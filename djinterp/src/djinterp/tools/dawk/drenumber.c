@@ -59,11 +59,17 @@ struct dj_internal_lines
     size_t  capacity;
 };
 
-/*
-d_internal_views_split
-  The lines between each `_nl`, and the text after the last, which a text
-ending in a line end has empty: joined with `_nl` they give the text back.
-*/
+/**
+ * @brief The lines between each `_nl`, and the text after the last, which a
+ *        text ending in a line end has empty: joined with `_nl` they give the
+ *        text back.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[in]  _nl      the line end.
+ * @param[out] _views   receives the views.
+ * @return true when split; false when the views cannot be allocated.
+ */
 static
 bool
 d_internal_views_split(
@@ -114,10 +120,14 @@ d_internal_views_split(
     return true;
 }
 
-/*
-d_internal_lines_push
-  Appends a copy of `_length` bytes as a line.
-*/
+/**
+ * @brief Appends a copy of `_length` bytes as a line.
+ *
+ * @param[in,out] _lines   the lines.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @return true when appended; false when memory runs out.
+ */
 static
 bool
 d_internal_lines_push(
@@ -169,10 +179,13 @@ d_internal_lines_push(
     return true;
 }
 
-/*
-d_internal_lines_printf
-  Appends a line written as printf writes it.
-*/
+/**
+ * @brief Appends a line written as printf writes it.
+ *
+ * @param[in,out] _lines   the lines.
+ * @param[in]     _format  the format, as printf takes it, and its values.
+ * @return true when appended; false when memory runs out.
+ */
 static
 bool
 d_internal_lines_printf(
@@ -228,10 +241,11 @@ d_internal_lines_printf(
     return pushed;
 }
 
-/*
-d_internal_lines_free
-  Every line, and the arrays.
-*/
+/**
+ * @brief Releases every line, and the arrays.
+ *
+ * @param[in,out] _lines  the lines; left empty.
+ */
 static
 void
 d_internal_lines_free(
@@ -252,10 +266,13 @@ d_internal_lines_free(
     return;
 }
 
-/*
-d_internal_lines_views
-  Views of written lines, to be read as a text's are.
-*/
+/**
+ * @brief Views of written lines, to be read as a text's are.
+ *
+ * @param[in]  _lines  the written lines.
+ * @param[out] _views  receives the views.
+ * @return true when made; false when memory runs out.
+ */
 static
 bool
 d_internal_lines_views(
@@ -286,10 +303,12 @@ d_internal_lines_views(
 // 2.  READING A LINE
 //==============================================================================
 
-/*
-d_internal_space
-  A blank or a tab.
-*/
+/**
+ * @brief Whether a character is a blank or a tab.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_space(
@@ -300,10 +319,12 @@ d_internal_space(
              (_c == '\t') );
 }
 
-/*
-d_internal_blank
-  Whether a line holds nothing but blanks.
-*/
+/**
+ * @brief Whether a line holds nothing but blanks.
+ *
+ * @param[in] _line  the line.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_blank(
@@ -321,10 +342,13 @@ d_internal_blank(
     return true;
 }
 
-/*
-d_internal_trimmed
-  Whether a line, its blanks at either end left out, is `_word`.
-*/
+/**
+ * @brief Whether a line, its blanks at either end left out, is `_word`.
+ *
+ * @param[in] _line  the line.
+ * @param[in] _word  the word.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_trimmed(
@@ -353,12 +377,16 @@ d_internal_trimmed(
                      end - start) == 0) );
 }
 
-/*
-d_internal_rule
-  Whether a line is a rule: `//`, perhaps a space, and one or more of
-`_fill` (`=` or `-`), or with `_fill` `/`, three or more slashes alone. Its
-indentation goes to `_indent`.
-*/
+/**
+ * @brief Whether a line is a rule: `//`, perhaps a space, and one or more of
+ *        `_fill` (`=` or `-`), or with `_fill` `/`, three or more slashes
+ *        alone.
+ *
+ * @param[in]  _line    the line.
+ * @param[in]  _fill    the fill: `=`, `-` or `/`.
+ * @param[out] _indent  receives the line's indentation.
+ * @return true when the line is a rule; false otherwise.
+ */
 static
 bool
 d_internal_rule(
@@ -411,10 +439,14 @@ d_internal_rule(
              (count >= ((_fill == '/') ? 3u : 1u)) );
 }
 
-/*
-d_internal_box_rule
-  A rule a section's box is made of: of `=`, or of slashes.
-*/
+/**
+ * @brief Whether a line is a rule a section's box is made of: of `=`, or of
+ *        slashes.
+ *
+ * @param[in]  _line    the line.
+ * @param[out] _indent  receives the line's indentation.
+ * @return true when it is; false otherwise.
+ */
 static
 bool
 d_internal_box_rule(
@@ -430,10 +462,12 @@ d_internal_box_rule(
                               _indent)) );
 }
 
-/*
-d_internal_comment_line
-  Whether a line, after its indentation, begins `//`.
-*/
+/**
+ * @brief Whether a line, after its indentation, begins `//`.
+ *
+ * @param[in] _line  the line.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_comment_line(
@@ -453,10 +487,12 @@ d_internal_comment_line(
              (_line->text[at + 1u] == '/') );
 }
 
-/*
-d_internal_roman_digit
-  One Roman digit's value, in either case; 0 for anything else.
-*/
+/**
+ * @brief One Roman digit's value, in either case; 0 for anything else.
+ *
+ * @param[in] _c  the character.
+ * @return the digit's value; 0 for anything else.
+ */
 static
 unsigned
 d_internal_roman_digit(
@@ -476,12 +512,18 @@ d_internal_roman_digit(
     }
 }
 
-/*
-d_internal_roman
-  A numeral's value when it is a Roman numeral written as one is written, in
-one case; 0 otherwise. The value is read, then written again: a numeral that
-doesn't come back as it was (`IIII`, `VX`, `CMC`) is not one.
-*/
+/**
+ * @brief A numeral's value when it is a Roman numeral written as one is
+ *        written, in one case; 0 otherwise.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the numeral's value; 0 when the text is no Roman numeral as one is
+ *         written.
+ *
+ * The value is read, then written again: a numeral that doesn't come back as it
+ * was (`IIII`, `VX`, `CMC`) is not one.
+ */
 static
 unsigned
 d_internal_roman(
@@ -560,11 +602,16 @@ d_internal_roman(
     return (unsigned)value;
 }
 
-/*
-d_internal_pad
-  Writes `_number` and blanks after it to `_width` characters, one blank at
-least, into `_buffer`.
-*/
+/**
+ * @brief Writes `_number` and blanks after it to `_width` characters, one blank
+ *        at least, into `_buffer`.
+ *
+ * @param[in]  _number  the number.
+ * @param[in]  _width   the width to pad to.
+ * @param[out] _buffer  receives the padded number, terminated.
+ * @param[in]  _size    the size of `_buffer`.
+ * @return `_buffer`.
+ */
 static
 const char*
 d_internal_pad(
@@ -641,12 +688,20 @@ struct dj_internal_doc
     const char*                 why;
 };
 
-/*
-d_internal_heading
-  Reads the text inside a box: a marker of letters or digits, a period,
-perhaps a second part right after it (`I.b`), blanks, and the name, its
-blanks at the end left out. False when the text has no such marker.
-*/
+/**
+ * @brief Reads the text inside a box: a marker of letters or digits, a period,
+ *        perhaps a second part right after it (`I.b`), blanks, and the name,
+ *        its blanks at the end left out.
+ *
+ * @param[in]  _text         the text.
+ * @param[in]  _length       the length of `_text`, in bytes.
+ * @param[out] _marker       receives the marker's start.
+ * @param[out] _second       receives whether the marker has a second part.
+ * @param[out] _name         receives where the name starts.
+ * @param[out] _name_length  receives the name's length, its blanks at the end
+ *                           left out.
+ * @return true when the text has such a marker; false otherwise.
+ */
 static
 bool
 d_internal_heading(
@@ -720,11 +775,14 @@ d_internal_heading(
     return (end > at);
 }
 
-/*
-d_internal_box_text
-  The text inside a box's one line: after `///` and before a closing `///`,
-or after `//`, its blanks at either end left out.
-*/
+/**
+ * @brief The text inside a box's one line: after `///` and before a closing
+ *        `///`, or after `//`, its blanks at either end left out.
+ *
+ * @param[in]     _line    the line.
+ * @param[in,out] _text    the text.
+ * @param[out]    _length  receives the length, in bytes.
+ */
 static
 void
 d_internal_box_text(
@@ -793,10 +851,13 @@ d_internal_box_text(
     return;
 }
 
-/*
-d_internal_section_add
-  Appends one; false when memory runs out.
-*/
+/**
+ * @brief Appends a section to the document.
+ *
+ * @param[in,out] _doc      what is read of the file.
+ * @param[in]     _section  the section.
+ * @return true when appended; false when memory runs out.
+ */
 static
 bool
 d_internal_section_add(
@@ -820,11 +881,16 @@ d_internal_section_add(
     return true;
 }
 
-/*
-d_internal_classify
-  A box's one line: numbered in Roman (in capitals), in decimal, or not at
-all; a numeral with a second part leaves the file whole.
-*/
+/**
+ * @brief Reads a box's one line: numbered in Roman (in capitals), in decimal,
+ *        or not at all; a numeral with a second part leaves the file whole.
+ *
+ * @param[in,out] _doc      what is read of the file.
+ * @param[in]     _inside   the box's line.
+ * @param[out]    _section  receives the section.
+ * @return true when read; false when the file is to be left whole, `_doc`
+ *         saying why.
+ */
 static
 bool
 d_internal_classify(
@@ -880,11 +946,14 @@ d_internal_classify(
     return true;
 }
 
-/*
-d_internal_sections
-  Finds every box: a rule, lines of comment, a rule. One whose rule is
-indented, or that holds more than one line, leaves the file whole.
-*/
+/**
+ * @brief Finds every box: a rule, lines of comment, a rule.
+ *
+ * @param[in]     _lines  the text's lines.
+ * @param[in,out] _doc    what is read of the file.
+ * @return true when every box was read; false when the file is to be left
+ *         whole, with `why`, or memory runs out, without.
+ */
 static
 bool
 d_internal_sections(
@@ -964,12 +1033,15 @@ d_internal_sections(
     return true;
 }
 
-/*
-d_internal_sub_line
-  Reads a subsection's heading: `//`, a blank, a marker of letters and a
-period or of numbers with periods between (`1.1`), two blanks or more, and
-the name.
-*/
+/**
+ * @brief Reads a subsection's heading: `//`, a blank, a marker of letters and a
+ *        period or of numbers with periods between (`1.1`), two blanks or more,
+ *        and the name.
+ *
+ * @param[in]  _line  the line.
+ * @param[out] _sub   receives the heading.
+ * @return true when the line is a subsection heading; false otherwise.
+ */
 static
 bool
 d_internal_sub_line(
@@ -1054,10 +1126,13 @@ d_internal_sub_line(
              (end > at) );
 }
 
-/*
-d_internal_subs
-  Every subsection heading under each box, up to the next.
-*/
+/**
+ * @brief Every subsection heading under each box, up to the next.
+ *
+ * @param[in]     _lines  the text's lines.
+ * @param[in,out] _doc    what is read of the file.
+ * @return true when every heading was read; false when memory runs out.
+ */
 static
 bool
 d_internal_subs(
@@ -1120,13 +1195,18 @@ enum
     D_INTERNAL_GROUP_DECIMAL
 };
 
-/*
-d_internal_group_kind
-  Siblings are counted in decimal when every marker is decimal; in Roman
-when every one is a Roman numeral, all in one case, and they rise; in
-letters otherwise - a letter that is no numeral among them (`A`, `B`)
-makes `C` and `I` letters too.
-*/
+/**
+ * @brief Siblings are counted in decimal when every marker is decimal; in Roman
+ *        when every one is a Roman numeral, all in one case, and they rise; in
+ *        letters otherwise - a letter that is no numeral among them (`A`, `B`)
+ *        makes `C` and `I` letters too.
+ *
+ * @param[in] _markers  each sibling's marker.
+ * @param[in] _lengths  each marker's length.
+ * @param[in] _count    how many there are.
+ * @return D_INTERNAL_GROUP_DECIMAL, D_INTERNAL_GROUP_ROMAN or
+ *         D_INTERNAL_GROUP_LETTERS.
+ */
 static
 int
 d_internal_group_kind(
@@ -1177,11 +1257,15 @@ d_internal_group_kind(
                : D_INTERNAL_GROUP_LETTERS;
 }
 
-/*
-d_internal_sub_values
-  Gives the subsections of each numbered section their values, when they are
-counted in Roman; one of those in a box of rules leaves the file whole.
-*/
+/**
+ * @brief Gives the subsections of each numbered section their values, when they
+ *        are counted in Roman; one of those in a box of rules leaves the file
+ *        whole.
+ *
+ * @param[in,out] _doc  what is read of the file.
+ * @return true when done; false when the file is to be left whole, `_doc`
+ *         saying why.
+ */
 static
 bool
 d_internal_sub_values(
@@ -1244,11 +1328,14 @@ d_internal_sub_values(
     return true;
 }
 
-/*
-d_internal_doc_read
-  Sections, subsections and their values; false with `why` when the file is
-left whole, and with no `why` when memory runs out.
-*/
+/**
+ * @brief Reads a file's sections, subsections and their values.
+ *
+ * @param[in]     _lines  the text's lines.
+ * @param[in,out] _doc    what is read of the file.
+ * @return true when read; false with `why` when the file is left whole, and
+ *         with no `why` when memory runs out.
+ */
 static
 bool
 d_internal_doc_read(
@@ -1267,10 +1354,11 @@ d_internal_doc_read(
              (d_internal_sub_values(_doc)) );
 }
 
-/*
-d_internal_doc_free
-  What d_internal_doc_read made.
-*/
+/**
+ * @brief What d_internal_doc_read made.
+ *
+ * @param[in,out] _doc  what is read of the file.
+ */
 static
 void
 d_internal_doc_free(
@@ -1290,11 +1378,15 @@ d_internal_doc_free(
 // 4.  THE TABLE OF CONTENTS
 //==============================================================================
 
-/*
-d_internal_toc_find
-  The table: a line opening a comment, `TABLE OF CONTENTS` under it, its
-rule, entries, and a line closing the comment. False when there is none.
-*/
+/**
+ * @brief The table: a line opening a comment, `TABLE OF CONTENTS` under it, its
+ *        rule, entries, and a line closing the comment.
+ *
+ * @param[in]  _lines  the text's lines.
+ * @param[out] _start  receives the line the table's comment opens on.
+ * @param[out] _end    receives the line it closes on.
+ * @return true when there is a table; false otherwise.
+ */
 static
 bool
 d_internal_toc_find(
@@ -1329,12 +1421,18 @@ d_internal_toc_find(
     return false;
 }
 
-/*
-d_internal_toc_entry
-  Reads a table's numbered line, from `_from`: blanks (the indentation, none
-for a section), a marker of letters or digits, a period, blanks, and the
-text. The marker's start and length, and the text's start, go out.
-*/
+/**
+ * @brief Reads a table's numbered line, from `_from`: blanks (the indentation,
+ *        none for a section), a marker of letters or digits, a period, blanks,
+ *        and the text.
+ *
+ * @param[in]  _line           the line.
+ * @param[in]  _from           the column to read from.
+ * @param[out] _marker         receives the marker's start.
+ * @param[out] _marker_length  receives its length.
+ * @param[out] _text           receives where the entry's text starts.
+ * @return true when the line is a numbered entry; false otherwise.
+ */
 static
 bool
 d_internal_toc_entry(
@@ -1390,11 +1488,17 @@ d_internal_toc_entry(
              (at < n) );
 }
 
-/*
-d_internal_toc_shifted
-  A line moved `_shift` columns: blanks added before it, or as many of its
-leading blanks as there are taken away.
-*/
+/**
+ * @brief Writes a line moved some columns: blanks added before it, or as many
+ *        of its leading blanks as there are taken away.
+ *
+ * @param[in,out] _out           the lines written, appended to.
+ * @param[in]     _line          the line.
+ * @param[in]     _shift         how many columns: right when positive, left
+ *                               when negative.
+ * @param[out]    _indent_after  receives the line's indentation after the move.
+ * @return true when written; false when memory runs out.
+ */
 static
 bool
 d_internal_toc_shifted(
@@ -1437,11 +1541,15 @@ d_internal_toc_shifted(
 //   variable: the words of a reason that carries numbers.
 static char d_internal_why[192];
 
-/*
-d_internal_name_agrees
-  Whether a table's text names a section: the name alone, or the name and
-two blanks before whatever the table adds.
-*/
+/**
+ * @brief Whether a table's text names a section: the name alone, or the name
+ *        and two blanks before whatever the table adds.
+ *
+ * @param[in] _text     the text.
+ * @param[in] _length   the length of `_text`, in bytes.
+ * @param[in] _section  the section.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_name_agrees(
@@ -1462,11 +1570,17 @@ d_internal_name_agrees(
                  (_text[n + 1u] == ' ') ) ) );
 }
 
-/*
-d_internal_toc_children
-  Whether an entry's children are counted in Roman, and how many there are;
-the lines are `_rest`'s.
-*/
+/**
+ * @brief Whether an entry's children are counted in Roman, and how many there
+ *        are.
+ *
+ * @param[in]  _lines     the text's lines.
+ * @param[in]  _rest      the indices of the lines under the entry.
+ * @param[in]  _count     how many `_rest` holds.
+ * @param[out] _children  receives how many children there are.
+ * @return 1 when they are counted in Roman; 0 when they are not; -1 when they
+ *         mix.
+ */
 static
 int
 d_internal_toc_children(
@@ -1509,11 +1623,17 @@ d_internal_toc_children(
                    : D_INTERNAL_GROUP_LETTERS;
 }
 
-/*
-d_internal_toc_child
-  A Roman child, moved with its entry and laid out as the guide's: its new
-indentation, its number padded to four columns, its text.
-*/
+/**
+ * @brief Writes a Roman child, moved with its entry and laid out as the guide
+ *        lays it out: its new indentation, its number padded to four columns,
+ *        its text.
+ *
+ * @param[in,out] _out    the lines written, appended to.
+ * @param[in]     _line   the line.
+ * @param[in]     _shift  how many columns: right when positive, left when
+ *                        negative.
+ * @return true when written; false when memory runs out.
+ */
 static
 bool
 d_internal_toc_child(
@@ -1555,13 +1675,23 @@ d_internal_toc_child(
                                    _line->text + text);
 }
 
-/*
-d_internal_toc_section
-  One section's entry and the lines under it: the entry checked against the
-section, and written with its number; the lines under it moved as far as its
-name moved; Roman children laid out again, when the body counts that
-section's subsections in Roman too, as many.
-*/
+/**
+ * @brief One section's entry and the lines under it: the entry checked against
+ *        the section, and written with its number; the lines under it moved as
+ *        far as its name moved; Roman children laid out again, when the body
+ *        counts that section's subsections in Roman too, as many.
+ *
+ * @param[in]     _lines  the text's lines.
+ * @param[in]     _entry  the entry's line.
+ * @param[in]     _rest   the indices of the lines under it.
+ * @param[in]     _count  how many `_rest` holds.
+ * @param[in]     _doc    what is read of the file.
+ * @param[in]     _s      the section's index.
+ * @param[in,out] _out    the lines written, appended to.
+ * @param[out]    _why    receives why the file is left whole.
+ * @return true when written; false when the entry disagrees with the section,
+ *         with `*_why`, or memory runs out, without.
+ */
 static
 bool
 d_internal_toc_section(
@@ -1695,11 +1825,19 @@ d_internal_toc_section(
     return true;
 }
 
-/*
-d_internal_toc_convert
-  The table converted with its body, empty lines taken out; false with
-`why` when it disagrees with the body, without when memory runs out.
-*/
+/**
+ * @brief The table converted with its body, empty lines taken out; false with
+ *        `why` when it disagrees with the body, without when memory runs out.
+ *
+ * @param[in]     _lines  the text's lines.
+ * @param[in]     _start  the table's first line.
+ * @param[in]     _end    its last.
+ * @param[in]     _doc    what is read of the file.
+ * @param[in,out] _out    the lines written, appended to.
+ * @param[out]    _why    receives why the file is left whole.
+ * @return true when converted; false when the table disagrees with the body,
+ *         with `*_why`, or memory runs out, without.
+ */
 static
 bool
 d_internal_toc_convert(
@@ -1829,10 +1967,13 @@ d_internal_toc_convert(
     "//---------------------------------------"                               \
     "---------------------------------------"
 
-/*
-d_internal_write_section
-  The guide's box for a numbered section.
-*/
+/**
+ * @brief Writes the guide's box for a numbered section.
+ *
+ * @param[in,out] _out      the lines written, appended to.
+ * @param[in]     _section  the section.
+ * @return true when written; false when memory runs out.
+ */
 static
 bool
 d_internal_write_section(
@@ -1864,12 +2005,17 @@ d_internal_write_section(
                                       D_INTERNAL_RULE_EQUALS)) );
 }
 
-/*
-d_internal_write_sub
-  A Roman subsection, numbered in decimal, with the guide's rule after it;
-the rule it had, and empty lines, are taken out: the guide has none between
-the rule and what follows. The line after what was taken out is returned.
-*/
+/**
+ * @brief Writes a Roman subsection, numbered in decimal, with the guide's rule
+ *        after it; the rule it had, and empty lines, are taken out.
+ *
+ * @param[in]     _lines  the text's lines.
+ * @param[in]     _doc    what is read of the file.
+ * @param[in]     _sub    the subsection.
+ * @param[in,out] _out    the lines written, appended to.
+ * @param[in,out] _ok     cleared when memory runs out.
+ * @return the line after what was taken out.
+ */
 static
 size_t
 d_internal_write_sub(
@@ -1919,11 +2065,19 @@ d_internal_write_sub(
     return next;
 }
 
-/*
-d_internal_write_body
-  Every line again: the table as converted, each numbered section's box as
-the guide's, each Roman subsection numbered; the rest as it was.
-*/
+/**
+ * @brief Writes every line again: the table as converted, each numbered
+ *        section's box as the guide's, each Roman subsection numbered, the rest
+ *        as it was.
+ *
+ * @param[in]     _lines      the text's lines.
+ * @param[in]     _doc        what is read of the file.
+ * @param[in]     _toc        the converted table.
+ * @param[in]     _toc_start  the table's first line.
+ * @param[in]     _toc_end    its last.
+ * @param[in,out] _out        the lines written, appended to.
+ * @return true when written; false when memory runs out.
+ */
 static
 bool
 d_internal_write_body(
@@ -2004,11 +2158,15 @@ d_internal_write_body(
 // 6.  WRITING A TABLE
 //==============================================================================
 
-/*
-d_internal_item_line
-  Reads an item's marker alone on its line, `// 1.1.1` or `// 1.1.1.1`: its
-level (3 or 4) and its last number. False for anything else.
-*/
+/**
+ * @brief Reads an item's marker alone on its line, `// 1.1.1` or `// 1.1.1.1`:
+ *        its level (3 or 4) and its last number.
+ *
+ * @param[in]  _line     the line.
+ * @param[out] _level    receives the marker's level: 3 or 4.
+ * @param[out] _ordinal  receives its last number.
+ * @return true when the line is an item marker; false for anything else.
+ */
 static
 bool
 d_internal_item_line(
@@ -2063,10 +2221,13 @@ d_internal_item_line(
              (dots <= 3u) );
 }
 
-/*
-d_internal_dots
-  How many periods a marker holds.
-*/
+/**
+ * @brief How many periods a marker holds.
+ *
+ * @param[in] _marker  the marker.
+ * @param[in] _length  the length of `_marker`, in bytes.
+ * @return the count.
+ */
 static
 size_t
 d_internal_dots(
@@ -2084,12 +2245,17 @@ d_internal_dots(
     return dots;
 }
 
-/*
-d_internal_write_entries
-  One section's entries, below its own: its subsections (`// 1.1    name`)
-four columns in, its items (`// 1.1.1` with the name on the next line) nine,
-and theirs fourteen, each with its own last number.
-*/
+/**
+ * @brief One section's entries, below its own: its subsections (`// 1.1
+ *        name`) four columns in, its items (`// 1.1.1` with the name on the
+ *        next line) nine, and theirs fourteen, each with its own last number.
+ *
+ * @param[in]     _lines  the text's lines.
+ * @param[in]     _from   the section's first line.
+ * @param[in]     _stop   the line its body stops before.
+ * @param[in,out] _toc    the table, appended to.
+ * @return true when written; false when memory runs out.
+ */
 static
 bool
 d_internal_write_entries(
@@ -2189,11 +2355,15 @@ d_internal_write_entries(
     return ok;
 }
 
-/*
-d_internal_underline
-  A rule of `-` four columns in, as wide as a name: as many as it has
-characters, a character of UTF-8 counted once however many bytes it takes.
-*/
+/**
+ * @brief Appends a rule of `-` four columns in, as wide as a name: a character
+ *        of UTF-8 counted once however many bytes it takes.
+ *
+ * @param[in,out] _toc     the table, appended to.
+ * @param[in]     _name    the name.
+ * @param[in]     _length  the length of `_name`, in bytes.
+ * @return true when appended; false when memory runs out.
+ */
 static
 bool
 d_internal_underline(
@@ -2232,11 +2402,15 @@ d_internal_underline(
     return pushed;
 }
 
-/*
-d_internal_write_toc
-  A table from the converted lines: each section with its rule of `-` under
-its name, and its entries.
-*/
+/**
+ * @brief Writes a table from the converted lines: each section with its rule of
+ *        `-` under its name, and its entries.
+ *
+ * @param[in]     _lines  the converted lines.
+ * @param[in]     _doc    what is read of the file.
+ * @param[in,out] _toc    the table, appended to.
+ * @return true when written; false when memory runs out.
+ */
 static
 bool
 d_internal_write_toc(
@@ -2288,12 +2462,15 @@ d_internal_write_toc(
                                       "*/")) );
 }
 
-/*
-d_internal_after_first_comment
-  Where a table goes: after the comment a file begins with, and the empty
-line after it. False when the file doesn't begin with a comment, or the
-comment is not followed by an empty line.
-*/
+/**
+ * @brief Where a table goes: after the comment a file begins with, and the
+ *        empty line after it.
+ *
+ * @param[in]  _lines  the lines.
+ * @param[out] _at     receives the line the table goes before.
+ * @return true when there is such a place; false when the file doesn't begin
+ *         with a comment followed by an empty line.
+ */
 static
 bool
 d_internal_after_first_comment(
@@ -2334,13 +2511,16 @@ d_internal_after_first_comment(
     return d_internal_blank(&line);
 }
 
-/*
-d_internal_wants_toc
-  Whether a header with no table gets one: numbered sections, every one of
-them numbered, each one more than the last. A box with no number would be
-left out of the table, and a number skipped would be a section the table
-can't name.
-*/
+/**
+ * @brief Whether a header with no table gets one: numbered sections, every one
+ *        of them numbered, each one more than the last.
+ *
+ * @param[in,out] _doc  what is read of the file.
+ * @return true if so; false otherwise.
+ *
+ * A box with no number would be left out of the table, and a number skipped
+ * would be a section the table can't name.
+ */
 static
 bool
 d_internal_wants_toc(
@@ -2368,11 +2548,14 @@ d_internal_wants_toc(
     return true;
 }
 
-/*
-d_internal_add_toc
-  Reads what was written again, and writes its table after the first
-comment, with an empty line after it.
-*/
+/**
+ * @brief Reads what was written again, and writes its table after the first
+ *        comment, with an empty line after it.
+ *
+ * @param[in,out] _out  the lines written.
+ * @return true when added; false when there is no place for it, or memory runs
+ *         out.
+ */
 static
 bool
 d_internal_add_toc(
@@ -2459,10 +2642,14 @@ d_internal_add_toc(
 // 7.  CONVERTING
 //==============================================================================
 
-/*
-d_internal_join
-  The lines joined with `_nl` into one allocation.
-*/
+/**
+ * @brief The lines joined with `_nl` into one allocation.
+ *
+ * @param[in]  _lines   the lines.
+ * @param[in]  _nl      the line end.
+ * @param[out] _length  receives the text's length.
+ * @return the text, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_join(
@@ -2509,11 +2696,16 @@ d_internal_join(
     return text;
 }
 
-/*
-d_internal_convert
-  The conversion of a text split into lines, into `_out`; false with
-`_doc->why` when the file is left whole, without when memory runs out.
-*/
+/**
+ * @brief Converts a text split into lines into `_out`.
+ *
+ * @param[in]     _lines   the text's lines.
+ * @param[in]     _header  whether the file is a header, which takes a table.
+ * @param[in,out] _doc     what is read of the file.
+ * @param[in,out] _out     the lines written, appended to.
+ * @return true when converted; false with `_doc->why` when the file is left
+ *         whole, without when memory runs out.
+ */
 static
 bool
 d_internal_convert(
@@ -2564,10 +2756,13 @@ d_internal_convert(
     return ok;
 }
 
-/*
-d_internal_crlf
-  Whether a text has a `\r\n` anywhere.
-*/
+/**
+ * @brief Whether a text has a `\r\n` anywhere.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_crlf(
@@ -2675,10 +2870,13 @@ struct dj_internal_walk
     bool                     ok;
 };
 
-/*
-d_internal_by_name
-  qsort's order for names: as strcmp has them.
-*/
+/**
+ * @brief qsort's order for names: as strcmp has them.
+ *
+ * @param[in] _a  the one name.
+ * @param[in] _b  the other.
+ * @return less than, equal to or greater than 0, as strcmp has them.
+ */
 static
 int
 d_internal_by_name(
@@ -2690,11 +2888,13 @@ d_internal_by_name(
                   *(const char* const*)_b);
 }
 
-/*
-d_internal_header
-  Whether a path names a header, which a table of contents may be written
-into.
-*/
+/**
+ * @brief Whether a path names a header, which a table of contents may be
+ *        written into.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_header(
@@ -2715,10 +2915,13 @@ d_internal_header(
                        ".hxx") == 0) ) );
 }
 
-/*
-d_internal_slurp
-  The whole file, with a terminator after it, or NULL.
-*/
+/**
+ * @brief Reads a whole file, with a terminator after it.
+ *
+ * @param[in]  _path    the path.
+ * @param[out] _length  receives the file's length.
+ * @return the text, for the caller to free; NULL when the file cannot be read.
+ */
 static
 char*
 d_internal_slurp(
@@ -2781,11 +2984,13 @@ d_internal_slurp(
     return text;
 }
 
-/*
-d_internal_renumber_file
-  One file: read, converted, written back when anything changed, and a line
-said of it when it was converted or left whole.
-*/
+/**
+ * @brief One file: read, converted, written back when anything changed, and a
+ *        line said of it when it was converted or left whole.
+ *
+ * @param[in,out] _walk  the walk.
+ * @param[in]     _path  the path.
+ */
 static
 void
 d_internal_renumber_file(
@@ -2877,10 +3082,12 @@ d_internal_renumber_file(
     return;
 }
 
-/*
-d_internal_renumber_directory
-  Every C and C++ file under a directory, its names in order.
-*/
+/**
+ * @brief Every C and C++ file under a directory, its names in order.
+ *
+ * @param[in,out] _walk       the walk.
+ * @param[in]     _directory  the directory's path.
+ */
 static
 void
 d_internal_renumber_directory(

@@ -25,7 +25,7 @@
 #include "../../../../../../inc/djinterp/tools/dawk/dss.h"               // D_DSS_NO_INDEX
 
 
-// d_internal_build
+// dj_internal_build
 //   struct: one build's tree, the records it reads, and a scratch buffer
 //   for values.
 struct dj_internal_build
@@ -37,10 +37,15 @@ struct dj_internal_build
     size_t                     scratch_capacity;
 };
 
-/*
-d_internal_number
-  Writes a count as an attribute's text, which the tree keeps as a number.
-*/
+/**
+ * @brief Writes a count as an attribute's text, which the tree keeps as a
+ *        number.
+ *
+ * @param[in,out] _tree   the node tree.
+ * @param[in]     _node   the node's index.
+ * @param[in]     _name   the name.
+ * @param[in]     _value  the value.
+ */
 static
 void
 d_internal_number(
@@ -64,11 +69,17 @@ d_internal_number(
     return;
 }
 
-/*
-d_internal_place
-  Gives a node the geometry of a record's first line: where it starts, and
-how far along that line it reaches.
-*/
+/**
+ * @brief Gives a node the geometry of a record's first line: where it starts,
+ *        and how far along that line it reaches.
+ *
+ * @param[in,out] _build   the build.
+ * @param[in]     _node    the node's index.
+ * @param[in]     _start   the offset where it starts.
+ * @param[in]     _end     the offset where it ends.
+ * @param[in]     _line    the line's number.
+ * @param[in]     _column  the column, counted from 1.
+ */
 static
 void
 d_internal_place(
@@ -101,10 +112,13 @@ d_internal_place(
     return;
 }
 
-/*
-d_internal_comment
-  Adds one comment beneath a parent.
-*/
+/**
+ * @brief Adds one comment beneath a parent.
+ *
+ * @param[in,out] _build    the build.
+ * @param[in]     _parent   the parent's index.
+ * @param[in]     _comment  the comment.
+ */
 static
 void
 d_internal_comment(
@@ -151,10 +165,13 @@ d_internal_comment(
     return;
 }
 
-/*
-d_internal_value
-  The argument's value, in the build's scratch buffer.
-*/
+/**
+ * @brief The argument's value, in the build's scratch buffer.
+ *
+ * @param[in,out] _build     the build.
+ * @param[in]     _argument  the argument.
+ * @return the value; NULL when it does not fit the scratch buffer.
+ */
 static
 const char*
 d_internal_value(
@@ -186,10 +203,13 @@ d_internal_value(
     return _build->scratch;
 }
 
-/*
-d_internal_argument
-  Adds one argument beneath its command.
-*/
+/**
+ * @brief Adds one argument beneath its command.
+ *
+ * @param[in,out] _build     the build.
+ * @param[in]     _command   the command's node.
+ * @param[in]     _argument  the argument.
+ */
 static
 void
 d_internal_argument(
@@ -259,10 +279,13 @@ d_internal_argument(
     return;
 }
 
-/*
-d_internal_case
-  Whether a name is written in lower case, upper case, or both.
-*/
+/**
+ * @brief Whether a name is written in lower case, upper case, or both.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _length  the length of `_name`, in bytes.
+ * @return "lower", "upper" or "mixed".
+ */
 static
 const char*
 d_internal_case(
@@ -289,11 +312,18 @@ d_internal_case(
          :                          "lower";
 }
 
-/*
-d_internal_command
-  Adds one command beneath a parent, its arguments and the comments among
-them in the order the file has them, and the comment cursor past them.
-*/
+/**
+ * @brief Adds one command beneath a parent, its arguments and the comments
+ *        among them in the order the file has them, and the comment cursor past
+ *        them.
+ *
+ * @param[in,out] _build    the build.
+ * @param[in]     _parent   the parent's index.
+ * @param[in]     _which    the command's index in the file.
+ * @param[in,out] _comment  the index of the next comment; moved past those
+ *                          added.
+ * @return the command's node; D_DSS_NO_INDEX when it cannot be stored.
+ */
 static
 uint32_t
 d_internal_command(
@@ -419,10 +449,14 @@ d_internal_command(
     return node;
 }
 
-/*
-d_internal_block
-  Opens a block node for an opener, beneath a parent.
-*/
+/**
+ * @brief Opens a block node for an opener, beneath a parent.
+ *
+ * @param[in,out] _build   the build.
+ * @param[in]     _parent  the parent's index.
+ * @param[in]     _which   the opener's index in the file.
+ * @return the block's node; D_DSS_NO_INDEX when it cannot be stored.
+ */
 static
 uint32_t
 d_internal_block(
@@ -489,11 +523,13 @@ d_internal_block(
     return node;
 }
 
-/*
-d_internal_tree
-  Walks the commands and the comments outside them together, nesting each
-block's commands beneath it.
-*/
+/**
+ * @brief Walks the commands and the comments outside them together, nesting
+ *        each block's commands beneath it.
+ *
+ * @param[in,out] _build  the build.
+ * @param[in]     _file   the file node's index.
+ */
 static
 void
 d_internal_tree(
@@ -778,10 +814,13 @@ d_ext_cmake_build(
     return file;
 }
 
-/*
-d_internal_slurp
-  Reads a whole file; the caller frees it.
-*/
+/**
+ * @brief Reads a whole file; the caller frees it.
+ *
+ * @param[in]  _path    the path.
+ * @param[out] _length  receives the file's length.
+ * @return the text; NULL when it cannot be read.
+ */
 static
 char*
 d_internal_slurp(

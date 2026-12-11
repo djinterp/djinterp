@@ -61,10 +61,14 @@
 // 1.  TEXT
 //==============================================================================
 
-/*
-d_internal_room
-  Room in a buffer for `_more` bytes and a terminator.
-*/
+/**
+ * @brief Room in a buffer for `_more` bytes and a terminator.
+ *
+ * @param[in,out] _buffer  the buffer.
+ * @param[in]     _more    how many bytes more.
+ * @return true when there is room; false once memory has run out, the buffer
+ *         failed.
+ */
 static
 bool
 d_internal_room(
@@ -118,6 +122,10 @@ d_internal_room(
     return true;
 }
 
+/*
+d_git_buffer_add
+  Room made for the text and a terminator, then the bytes copied.
+*/
 bool
 d_git_buffer_add(
     struct dj_git_buffer* _buffer,
@@ -146,6 +154,10 @@ d_git_buffer_add(
     return true;
 }
 
+/*
+d_git_buffer_add_text
+  d_git_buffer_add, with the string's length.
+*/
 bool
 d_git_buffer_add_text(
     struct dj_git_buffer* _buffer,
@@ -157,6 +169,10 @@ d_git_buffer_add_text(
                             (_text) ? strlen(_text) : 0u);
 }
 
+/*
+d_git_buffer_add_char
+  d_git_buffer_add, with one byte.
+*/
 bool
 d_git_buffer_add_char(
     struct dj_git_buffer* _buffer,
@@ -168,6 +184,11 @@ d_git_buffer_add_char(
                             1u);
 }
 
+/*
+d_git_buffer_take
+  The text handed over and the buffer zeroed; a failed buffer is freed and gives
+nothing, an empty one an empty string.
+*/
 char*
 d_git_buffer_take(
     struct dj_git_buffer* _buffer
@@ -197,6 +218,10 @@ d_git_buffer_take(
     return text;
 }
 
+/*
+d_git_buffer_free
+  The text freed and the buffer zeroed.
+*/
 void
 d_git_buffer_free(
     struct dj_git_buffer* _buffer
@@ -210,11 +235,16 @@ d_git_buffer_free(
     return;
 }
 
-/*
-d_internal_grow
-  Room in an array of records for one more, its capacity doubled when it is
-full; `_size` is a record's.
-*/
+/**
+ * @brief Room in an array of records for one more, its capacity doubled when it
+ *        is full; `_size` is a record's.
+ *
+ * @param[in,out] _items     the array; replaced when it grows.
+ * @param[in]     _count     how many it holds.
+ * @param[in,out] _capacity  how many it has room for.
+ * @param[in]     _size      a record's size.
+ * @return true when there is room; false when memory runs out.
+ */
 static
 bool
 d_internal_grow(
@@ -246,11 +276,15 @@ d_internal_grow(
     return true;
 }
 
-/*
-d_internal_store
-  Keeps `_length` bytes, terminated, among a file's strings, and gives
-their offset; D_GIT_TEXT_NONE when memory runs out.
-*/
+/**
+ * @brief Keeps `_length` bytes, terminated, among a file's strings, and gives
+ *        their offset; D_GIT_TEXT_NONE when memory runs out.
+ *
+ * @param[in,out] _text    the file's records.
+ * @param[in]     _bytes   the bytes.
+ * @param[in]     _length  how many.
+ * @return their offset; D_GIT_TEXT_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_store(
@@ -301,10 +335,14 @@ d_internal_store(
     return at;
 }
 
-/*
-d_internal_problem
-  Keeps a problem, on line `_line`.
-*/
+/**
+ * @brief Keeps a problem, on line `_line`.
+ *
+ * @param[in,out] _text  the file's records.
+ * @param[in]     _line  the line's index.
+ * @param[in]     _what  what it is.
+ * @return true when kept; false when memory runs out.
+ */
 static
 bool
 d_internal_problem(
@@ -379,10 +417,13 @@ static const struct dj_internal_kind_name d_internal_kind_words[] =
     { "modules",       D_GIT_TEXT_CONFIG     }
 };
 
-/*
-d_internal_same_folded
-  Whether two texts are alike in ASCII's letters of either case.
-*/
+/**
+ * @brief Whether two texts are alike in ASCII's letters of either case.
+ *
+ * @param[in] _left   the left side.
+ * @param[in] _right  the right side.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_folded(
@@ -415,11 +456,15 @@ d_internal_same_folded(
     return (*_left == *_right);
 }
 
-/*
-d_internal_kind_in
-  The kind a table names a name, in any case; D_GIT_TEXT_OTHER when it
-does not.
-*/
+/**
+ * @brief The kind a table names a name, in any case; D_GIT_TEXT_OTHER when it
+ *        does not.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _count  how many names it holds.
+ * @param[in] _name   the name.
+ * @return the kind; D_GIT_TEXT_OTHER for none.
+ */
 static
 enum dj_git_text_kind
 d_internal_kind_in(
@@ -442,6 +487,10 @@ d_internal_kind_in(
     return D_GIT_TEXT_OTHER;
 }
 
+/*
+d_git_text_kind_of
+  The path's last part, against a table of names.
+*/
 enum dj_git_text_kind
 d_git_text_kind_of(
     const char* _path
@@ -472,6 +521,10 @@ d_git_text_kind_of(
                               name);
 }
 
+/*
+d_git_text_kind_named
+  A program's words, then a file's name, as d_git_text_kind_of reads one.
+*/
 enum dj_git_text_kind
 d_git_text_kind_named(
     const char* _name
@@ -498,6 +551,10 @@ d_git_text_kind_named(
     return d_git_text_kind_of(_name);
 }
 
+/*
+d_git_text_kind_name
+  A table of the names, by kind.
+*/
 const char*
 d_git_text_kind_name(
     enum dj_git_text_kind _kind
@@ -525,13 +582,17 @@ d_git_text_kind_name(
 // 3.  LINES
 //==============================================================================
 
-/*
-d_internal_split
-  Splits the text into lines at each `\n`, a `\r` before one counted with
-the ending, as git counts it: a `\r` alone is text. A last line with no
-ending is a line; a text that ends with an ending has no empty line after
-it. Every line starts BLANK, for the reader of its kind to say otherwise.
-*/
+/**
+ * @brief Splits the text into lines at each `\n`, a `\r` before one counted
+ *        with the ending, as git counts it: a `\r` alone is text.
+ *
+ * @param[in,out] _text  the file's records.
+ * @return true when split; false when memory runs out.
+ *
+ * A last line with no ending is a line; a text that ends with an ending has no
+ * empty line after it. Every line starts BLANK, for the reader of its kind to
+ * say otherwise.
+ */
 static
 bool
 d_internal_split(
@@ -593,10 +654,13 @@ d_internal_split(
     return true;
 }
 
-/*
-d_internal_line_text
-  Where a line's text begins, past a byte-order mark on the first.
-*/
+/**
+ * @brief Where a line's text begins, past a byte-order mark on the first.
+ *
+ * @param[in] _text  the file's records.
+ * @param[in] _line  the line's index.
+ * @return the place.
+ */
 static
 size_t
 d_internal_line_text(
@@ -616,13 +680,15 @@ d_internal_line_text(
     return start;
 }
 
-/*
-d_internal_add_pattern
-  Keeps a pattern of line `_line`, written from `_start` to `_end`, that
-git matches as `_length` bytes from `_bytes` - a trailing `/` among them,
-taken off here as git takes it - and marks the line a pattern's or, for
-a macro, a macro's.
-*/
+/**
+ * @brief Keeps a pattern and the marks git reads off it: a trailing `/` taken
+ *        off, as git takes it.
+ *
+ * @param[in,out] _text     the file's records.
+ * @param[in]     _pattern  the pattern, as read.
+ * @param[in]     _bytes    the bytes git matches.
+ * @return true when kept; false when memory runs out.
+ */
 static
 bool
 d_internal_add_pattern(
@@ -677,12 +743,16 @@ d_internal_add_pattern(
     return true;
 }
 
-/*
-d_internal_trimmed
-  Where an ignore pattern ends once git has trimmed it: the last run of
-spaces is cut, unless a backslash escapes its first, or a backslash ends
-the line, which leaves every space before it.
-*/
+/**
+ * @brief Where an ignore pattern ends once git has trimmed it: the last run of
+ *        spaces is cut, unless a backslash escapes its first, or a backslash
+ *        ends the line, which leaves every space before it.
+ *
+ * @param[in] _text   the file's text.
+ * @param[in] _start  the pattern's start.
+ * @param[in] _end    the line's end.
+ * @return where it ends.
+ */
 static
 size_t
 d_internal_trimmed(
@@ -723,13 +793,18 @@ d_internal_trimmed(
     return (last_space != D_GIT_TEXT_NONE) ? last_space : _end;
 }
 
-/*
-d_internal_read_ignore_line
-  One line of an ignore file, as git's add_patterns_from_buffer reads it:
-`#` in the first column a comment, an empty line nothing, anything else a
-pattern - even white space other than spaces. A pattern ends at a NUL, as
-git's C string does, and a `\r` that ends the file is the ending git adds.
-*/
+/**
+ * @brief One line of an ignore file, as git's add_patterns_from_buffer reads
+ *        it: `#` in the first column a comment, an empty line nothing, anything
+ *        else a pattern - even white space other than spaces.
+ *
+ * @param[in,out] _text  the file's records.
+ * @param[in]     _line  the line's index.
+ * @return true when kept; false when memory runs out.
+ *
+ * A pattern ends at a NUL, as git's C string does, and a `\r` that ends the
+ * file is the ending git adds.
+ */
 static
 bool
 d_internal_read_ignore_line(
@@ -805,10 +880,12 @@ d_internal_read_ignore_line(
 // 4.  ATTRIBUTES
 //==============================================================================
 
-/*
-d_internal_blank
-  Whether a byte is one git's attribute lines are apart by.
-*/
+/**
+ * @brief Whether a byte is one git's attribute lines are apart by.
+ *
+ * @param[in] _byte  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_blank(
@@ -821,10 +898,14 @@ d_internal_blank(
              (_byte == '\n') );
 }
 
-/*
-d_internal_skip_blanks, d_internal_skip_token
-  Past the blanks from `_at`, and past the bytes that are not.
-*/
+/**
+ * @brief Past the blanks from a place.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _at    where to start.
+ * @param[in] _end   where to stop.
+ * @return where they end.
+ */
 static
 size_t
 d_internal_skip_blanks(
@@ -843,6 +924,14 @@ d_internal_skip_blanks(
     return _at;
 }
 
+/**
+ * @brief Past the bytes that are not blanks from a place.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _at    where to start.
+ * @param[in] _end   where to stop.
+ * @return where they end.
+ */
 static
 size_t
 d_internal_skip_token(
@@ -861,11 +950,14 @@ d_internal_skip_token(
     return _at;
 }
 
-/*
-d_internal_attribute_name
-  Whether `_length` bytes are an attribute's name to git: letters, digits,
-`-`, `.` and `_`, not beginning with `-`.
-*/
+/**
+ * @brief Whether `_length` bytes are an attribute's name to git: letters,
+ *        digits, `-`, `.` and `_`, not beginning with `-`.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _length  the length of `_name`, in bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_attribute_name(
@@ -903,13 +995,17 @@ d_internal_attribute_name(
     return true;
 }
 
-/*
-d_internal_parse_state
-  One state of an attribute line, the token from `_at` to `_end`: "name",
-"-name", "!name", or "name=value" - an `=` in "-name=value" leaves the
-state unset, its value unread, as git leaves it. False for a name git
-refuses.
-*/
+/**
+ * @brief One state of an attribute line, the token from `_at` to `_end`:
+ *        "name", "-name", "!name", or "name=value" - an `=` in "-name=value"
+ *        leaves the state unset, its value unread, as git leaves it.
+ *
+ * @param[in]  _text  the line's text.
+ * @param[in]  _at    the token's start.
+ * @param[in]  _end   its end.
+ * @param[out] _out   receives the state.
+ * @return true when read; false for a name git refuses.
+ */
 static
 bool
 d_internal_parse_state(
@@ -959,12 +1055,18 @@ d_internal_parse_state(
                                      split - name);
 }
 
-/*
-d_internal_parse_states
-  The states of an attribute line, from `_at` to `_end`, kept from the
-file's first free attribute on; false, with nothing kept, when one has a
-name git refuses - `_refused` then says so - or memory runs out.
-*/
+/**
+ * @brief The states of an attribute line, from `_at` to `_end`, kept from the
+ *        file's first free attribute on; false, with nothing kept, when one has
+ *        a name git refuses - `_refused` then says so - or memory runs out.
+ *
+ * @param[in,out] _text     the file's records.
+ * @param[in]     _at       where the states start.
+ * @param[in]     _end      the line's end.
+ * @param[out]    _refused  receives whether a name was refused.
+ * @return true when kept; false, nothing kept, for a name git refuses or when
+ *         memory runs out.
+ */
 static
 bool
 d_internal_parse_states(
@@ -1020,10 +1122,14 @@ d_internal_parse_states(
     return true;
 }
 
-/*
-d_internal_refuse
-  Marks a line one git reads no rule from, and says why.
-*/
+/**
+ * @brief Marks a line one git reads no rule from, and says why.
+ *
+ * @param[in,out] _text  the file's records.
+ * @param[in]     _line  the line's index.
+ * @param[in]     _why   why.
+ * @return true when kept; false when memory runs out.
+ */
 static
 bool
 d_internal_refuse(
@@ -1052,12 +1158,17 @@ struct dj_internal_attribute_line
     struct dj_git_buffer pattern;
 };
 
-/*
-d_internal_attribute_head
-  Reads an attribute line's first token, its pattern or macro: in C's
-quotes when it begins with one and they are sound, otherwise up to the
-first blank.
-*/
+/**
+ * @brief Reads an attribute line's first token, its pattern or macro: in C's
+ *        quotes when it begins with one and they are sound, otherwise up to the
+ *        first blank.
+ *
+ * @param[in]  _text  the file's records.
+ * @param[in]  _at    where the token starts.
+ * @param[in]  _end   the line's end.
+ * @param[out] _out   receives the token.
+ * @return true when read; false when memory runs out.
+ */
 static
 bool
 d_internal_attribute_head(
@@ -1098,11 +1209,17 @@ d_internal_attribute_head(
                             _out->end - _at);
 }
 
-/*
-d_internal_attribute_macro
-  Keeps an attribute line's macro, "[attr]name" and the states after it.
-The name follows the prefix, past any blanks a quoted token holds.
-*/
+/**
+ * @brief Keeps an attribute line's macro, "[attr]name" and the states after it.
+ *
+ * @param[in,out] _text  the file's records.
+ * @param[in]     _line  the line's index.
+ * @param[in]     _head  the line's first token.
+ * @param[in]     _end   the line's end.
+ * @return true when kept; false when memory runs out.
+ *
+ * The name follows the prefix, past any blanks a quoted token holds.
+ */
 static
 bool
 d_internal_attribute_macro(
@@ -1164,11 +1281,18 @@ d_internal_attribute_macro(
                                   &pattern[at]);
 }
 
-/*
-d_internal_attribute_pattern
-  Keeps an attribute line's pattern and its states. A negated pattern git
-refuses, as it does a state of a name it does not allow.
-*/
+/**
+ * @brief Keeps an attribute line's pattern and its states.
+ *
+ * @param[in,out] _text  the file's records.
+ * @param[in]     _line  the line's index.
+ * @param[in]     _head  the line's first token.
+ * @param[in]     _end   the line's end.
+ * @return true when kept; false when memory runs out.
+ *
+ * A negated pattern git refuses, as it does a state of a name it does not
+ * allow.
+ */
 static
 bool
 d_internal_attribute_pattern(
@@ -1226,14 +1350,19 @@ d_internal_attribute_pattern(
                                   : "");
 }
 
-/*
-d_internal_read_attribute_line
-  One line of an attribute file, as git's parse_attr_line reads it: blanks
-before anything skipped, `#` then a comment, a line of 2048 bytes or more
-ignored, a first token that begins "[attr]" and is longer a macro, and
-any other a pattern. A line ends at a NUL, as git's C string does.
-  Long as parse_attr_line is, which it follows.
-*/
+/**
+ * @brief One line of an attribute file, as git's parse_attr_line reads it:
+ *        blanks before anything skipped, `#` then a comment, a line of 2048
+ *        bytes or more ignored, a first token that begins "[attr]" and is
+ *        longer a macro, and any other a pattern.
+ *
+ * @param[in,out] _text  the file's records.
+ * @param[in]     _line  the line's index.
+ * @return true when kept; false when memory runs out.
+ *
+ * A line ends at a NUL, as git's C string does. Long as parse_attr_line is,
+ * which it follows.
+ */
 static
 bool
 d_internal_read_attribute_line(
@@ -1349,12 +1478,15 @@ struct dj_internal_config
     bool                      failed;
 };
 
-/*
-d_internal_next
-  The next character, as git's get_next_char gives it: `\r\n` as `\n`, a
-`\r` alone as itself, and the end as `\n`, with `eof` set. `_where`
-receives the place of its first byte - the end's is the text's length.
-*/
+/**
+ * @brief The next character, as git's get_next_char gives it: `\r\n` as `\n`, a
+ *        `\r` alone as itself, and the end as `\n`, with `eof` set.
+ *
+ * @param[in,out] _cursor  the place; moved past it.
+ * @param[out]    _where   receives the place of its first byte; the end's is
+ *                         the text's length.
+ * @return the character.
+ */
 static
 int
 d_internal_next(
@@ -1389,11 +1521,12 @@ d_internal_next(
     return (int)byte;
 }
 
-/*
-d_internal_space, d_internal_alpha, d_internal_keychar, d_internal_lower
-  Git's own classes, which no locale moves: its white space is a space,
-`\t`, `\n` and `\r`; a key's bytes are ASCII's letters and digits and `-`.
-*/
+/**
+ * @brief Whether a byte is git's white space: a space, `\t`, `\n` or `\r`.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_space(
@@ -1406,6 +1539,12 @@ d_internal_space(
              (_c == '\r') );
 }
 
+/**
+ * @brief Whether a byte is an ASCII letter.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_alpha(
@@ -1418,6 +1557,12 @@ d_internal_alpha(
                (_c <= 'Z') ) );
 }
 
+/**
+ * @brief Whether a byte is a key's: an ASCII letter or digit, or `-`.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_keychar(
@@ -1430,6 +1575,12 @@ d_internal_keychar(
              (_c == '-') );
 }
 
+/**
+ * @brief An ASCII letter's lower case, which no locale moves.
+ *
+ * @param[in] _c  the byte.
+ * @return the lower case; any other byte itself.
+ */
 static
 char
 d_internal_lower(
@@ -1440,10 +1591,13 @@ d_internal_lower(
              (_c <= 'Z') ) ? (char)(_c + 32) : (char)_c;
 }
 
-/*
-d_internal_stop
-  Reading stops at `_where`: git refuses the line it is on.
-*/
+/**
+ * @brief Reading stops at `_where`: git refuses the line it is on.
+ *
+ * @param[in,out] _config  the configuration being read.
+ * @param[in]     _where   where it stops.
+ * @return false, always.
+ */
 static
 bool
 d_internal_stop(
@@ -1456,10 +1610,14 @@ d_internal_stop(
     return false;
 }
 
-/*
-d_internal_add_text
-  Adds to a buffer, noting memory that ran out.
-*/
+/**
+ * @brief Adds to a buffer, noting memory that ran out.
+ *
+ * @param[in,out] _config  the configuration being read.
+ * @param[in,out] _buffer  the buffer.
+ * @param[in]     _byte    the byte.
+ * @return true when added; false when memory runs out.
+ */
 static
 bool
 d_internal_add_text(
@@ -1480,14 +1638,18 @@ d_internal_add_text(
     return true;
 }
 
-/*
-d_internal_subsection
-  A section header's subsection, as git's get_extended_base_var reads it:
-blanks after the name, then a quoted text, a `\` taking the next byte as
-itself, and `]` straight after the closing quote. `_c` is the blank that
-ended the name, at the name's end.
-  Long as get_extended_base_var is, which it follows step by step.
-*/
+/**
+ * @brief A section header's subsection, as git's get_extended_base_var reads
+ *        it: blanks after the name, then a quoted text, a `\` taking the next
+ *        byte as itself, and `]` straight after the closing quote.
+ *
+ * @param[in,out] _config   the configuration being read.
+ * @param[in]     _c        the blank that ended the name.
+ * @param[in,out] _section  the section; its subsection written.
+ * @return true when read; false where git refuses it, or memory runs out.
+ *
+ * Long as get_extended_base_var is, which it follows step by step.
+ */
 static
 bool
 d_internal_subsection(
@@ -1585,10 +1747,14 @@ d_internal_subsection(
     return true;
 }
 
-/*
-d_internal_keep_section
-  Keeps a section's header once read, and makes it the one entries are in.
-*/
+/**
+ * @brief Keeps a section's header once read, and makes it the one entries are
+ *        in.
+ *
+ * @param[in,out] _config   the configuration being read.
+ * @param[in,out] _section  the section; taken.
+ * @return true when kept; false when memory runs out.
+ */
 static
 bool
 d_internal_keep_section(
@@ -1630,14 +1796,18 @@ d_internal_keep_section(
     return true;
 }
 
-/*
-d_internal_config_section
-  A section's header, from its `[` at `_open`, as git's get_base_var reads
-it: a name of letters, digits, `-` and `.`, kept in lower case, then `]`,
-or blanks and a quoted subsection. A header with no name at all is
-refused.
-  Long as get_base_var is, which it follows.
-*/
+/**
+ * @brief A section's header, from its `[` at `_open`, as git's get_base_var
+ *        reads it: a name of letters, digits, `-` and `.`, kept in lower case,
+ *        then `]`, or blanks and a quoted subsection.
+ *
+ * @param[in,out] _config  the configuration being read.
+ * @param[in]     _open    the `[`'s place.
+ * @return true when read; false where git refuses it, or memory runs out.
+ *
+ * A header with no name at all is refused. Long as get_base_var is, which it
+ * follows.
+ */
 static
 bool
 d_internal_config_section(
@@ -1725,11 +1895,13 @@ d_internal_config_section(
                                    &section);
 }
 
-/*
-d_internal_escape
-  What a `\` and the byte after it are in a value: `\t`, `\b`, `\n`, `\\`
-and `\"`; -1 for any other, which git refuses.
-*/
+/**
+ * @brief What a `\` and the byte after it are in a value: `\t`, `\b`, `\n`,
+ *        `\\` and `\"`; -1 for any other, which git refuses.
+ *
+ * @param[in] _c  the byte after the `\`.
+ * @return the byte it stands for; -1 for one git refuses.
+ */
 static
 int
 d_internal_escape(
@@ -1758,7 +1930,7 @@ d_internal_escape(
     return -1;
 }
 
-// d_internal_value
+// dj_internal_value
 //   struct: a value being read: its text as git reads it, where it is
 //   written, whether a quote is open, a comment begun, and how many
 //   blanks wait to be written as spaces before the next byte.
@@ -1773,11 +1945,17 @@ struct dj_internal_value
     size_t               spaces;
 };
 
-/*
-d_internal_value_byte
-  One byte of a value that is written: the blanks before it, as spaces,
-then the byte - an escape's meaning, a quote's toggling, or itself.
-*/
+/**
+ * @brief One byte of a value that is written: the blanks before it, as spaces,
+ *        then the byte - an escape's meaning, a quote's toggling, or itself.
+ *
+ * @param[in,out] _config  the configuration being read.
+ * @param[in,out] _value   the value being read.
+ * @param[in]     _c       the byte.
+ * @param[in]     _where   its place.
+ * @return true when added; false for an escape git refuses, or when memory runs
+ *         out.
+ */
 static
 bool
 d_internal_value_byte(
@@ -1855,15 +2033,19 @@ d_internal_value_byte(
                                (char)_c);
 }
 
-/*
-d_internal_config_value
-  An entry's value, as git's parse_value reads it: blanks before it
-skipped, blanks within it - outside quotes - each a space, blanks after
-it dropped, `;` and `#` outside quotes beginning a comment, and a line's
-end inside quotes refused.
-  Long as parse_value is, which it follows: quotes, comments, blanks,
-escapes and continued lines.
-*/
+/**
+ * @brief An entry's value, as git's parse_value reads it: blanks before it
+ *        skipped, blanks within it - outside quotes - each a space, blanks
+ *        after it dropped, `;` and `#` outside quotes beginning a comment, and
+ *        a line's end inside quotes refused.
+ *
+ * @param[in,out] _config  the configuration being read.
+ * @param[in,out] _entry   the entry; its value written.
+ * @return true when read; false where git refuses it, or memory runs out.
+ *
+ * Long as parse_value is, which it follows: quotes, comments, blanks, escapes
+ * and continued lines.
+ */
 static
 bool
 d_internal_config_value(
@@ -1975,13 +2157,18 @@ d_internal_config_value(
     return !_config->failed;
 }
 
-/*
-d_internal_keep_entry
-  Keeps an entry once read, its key the section's prefix, a dot, and the
-name - or the name alone before any section, as git makes it - and
-counts it among its section's.
-  Long as the key is made, the entry kept and its section told, each a step.
-*/
+/**
+ * @brief Keeps an entry once read, its key the section's prefix, a dot, and the
+ *        name - or the name alone before any section, as git makes it - and
+ *        counts it among its section's.
+ *
+ * @param[in,out] _config  the configuration being read.
+ * @param[in,out] _entry   the entry; taken.
+ * @param[in,out] _name    the entry's name; freed.
+ * @return true when kept; false when memory runs out.
+ *
+ * Long as the key is made, the entry kept and its section told, each a step.
+ */
 static
 bool
 d_internal_keep_entry(
@@ -2068,13 +2255,17 @@ d_internal_keep_entry(
     return true;
 }
 
-/*
-d_internal_config_entry
-  An entry, from its name's first byte `_first` at `_start`, as git's
-get_value reads it: the name's letters, digits and `-`, kept in lower
-case, then spaces and tabs, then the line's end - a name alone - or `=`
-and a value.
-*/
+/**
+ * @brief An entry, from its name's first byte `_first` at `_start`, as git's
+ *        get_value reads it: the name's letters, digits and `-`, kept in lower
+ *        case, then spaces and tabs, then the line's end - a name alone - or
+ *        `=` and a value.
+ *
+ * @param[in,out] _config  the configuration being read.
+ * @param[in]     _start   the name's place.
+ * @param[in]     _first   the name's first byte.
+ * @return true when read; false where git refuses it, or memory runs out.
+ */
 static
 bool
 d_internal_config_entry(
@@ -2155,12 +2346,13 @@ d_internal_config_entry(
     return read;
 }
 
-/*
-d_internal_partial_mark
-  Reading stops at a byte-order mark begun and not finished, where the
-first byte that is not the mark's is; git counts a line past it when that
-byte is a line's end, or the text's.
-*/
+/**
+ * @brief Reading stops at a byte-order mark begun and not finished, where the
+ *        first byte that is not the mark's is; git counts a line past it when
+ *        that byte is a line's end, or the text's.
+ *
+ * @param[in,out] _config  the configuration being read.
+ */
 static
 void
 d_internal_partial_mark(
@@ -2187,14 +2379,17 @@ d_internal_partial_mark(
     return;
 }
 
-/*
-d_internal_config_walk
-  Reads a configuration's text as git's git_parse_source walks it: blanks
-and comments skipped, `[` a section's header, a letter an entry, anything
-else refused. A byte-order mark is read past; part of one is refused.
-  Long as git_parse_source is, which it follows: the mark, comments,
-sections and entries.
-*/
+/**
+ * @brief Reads a configuration's text as git's git_parse_source walks it:
+ *        blanks and comments skipped, `[` a section's header, a letter an
+ *        entry, anything else refused.
+ *
+ * @param[in,out] _config  the configuration being read.
+ *
+ * A byte-order mark is read past; part of one is refused. Long as
+ * git_parse_source is, which it follows: the mark, comments, sections and
+ * entries.
+ */
 static
 void
 d_internal_config_walk(
@@ -2282,15 +2477,17 @@ d_internal_config_walk(
     return;
 }
 
-/*
-d_internal_config_lines
-  Tells each line of a configuration what it is: a section's, an entry's
--- each line it spans - a comment's, a blank; and each the section it is
-in. From the line reading stopped at, every line that is not blank is
-refused.
-  Long as each line's kind is decided from the records over it, a step for
-each.
-*/
+/**
+ * @brief Tells each line of a configuration what it is: a section's, an entry's
+ *        - each line it spans - a comment's, a blank; and each the section it
+ *        is in.
+ *
+ * @param[in,out] _text  the file's records.
+ *
+ * From the line reading stopped at, every line that is not blank is refused.
+ * Long as each line's kind is decided from the records over it, a step for
+ * each.
+ */
 static
 void
 d_internal_config_lines(
@@ -2370,11 +2567,15 @@ d_internal_config_lines(
     return;
 }
 
-/*
-d_internal_read_config
-  Reads a configuration, then tells its lines what they are. Where git
-would stop reading, so does this, and the line is a problem.
-*/
+/**
+ * @brief Reads a configuration, then tells its lines what they are.
+ *
+ * @param[in,out] _text  the file's records.
+ * @return true when read, to its end or where git stops; false when memory runs
+ *         out.
+ *
+ * Where git would stop reading, so does this, and the line is a problem.
+ */
 static
 bool
 d_internal_read_config(
@@ -2436,6 +2637,11 @@ d_internal_read_config(
 // 6.  READING
 //==============================================================================
 
+/*
+d_git_text_read
+  The text borrowed and split into lines, then read by its kind's reader: a
+configuration whole, the others a line at a time.
+*/
 bool
 d_git_text_read(
     struct dj_git_text*   _out,
@@ -2503,6 +2709,10 @@ d_git_text_read(
     return read;
 }
 
+/*
+d_git_text_release
+  The arrays and strings freed; the records zeroed.
+*/
 void
 d_git_text_release(
     struct dj_git_text* _text
@@ -2534,6 +2744,10 @@ d_git_text_release(
 // 7.  RECORDS
 //==============================================================================
 
+/*
+d_git_text_string
+  An offset into the strings, checked.
+*/
 const char*
 d_git_text_string(
     const struct dj_git_text* _text,
@@ -2607,11 +2821,14 @@ struct dj_internal_wild
     unsigned             flags;
 };
 
-/*
-d_internal_at
-  The byte at `_at`, or 0 at or past `_end`: what a C string's terminator
-would be, where git's wildmatch reads one.
-*/
+/**
+ * @brief The byte at `_at`, or 0 at or past `_end`: what a C string's
+ *        terminator would be, where git's wildmatch reads one.
+ *
+ * @param[in] _at   the place.
+ * @param[in] _end  the text's end.
+ * @return the byte.
+ */
 static
 unsigned char
 d_internal_at(
@@ -2622,11 +2839,13 @@ d_internal_at(
     return (_at < _end) ? *_at : 0u;
 }
 
-/*
-d_internal_fold, d_internal_upper_of, d_internal_is_upper,
-d_internal_is_lower
-  ASCII's letters, in the case wildmatch compares them in.
-*/
+/**
+ * @brief A byte in the case wildmatch compares in: an ASCII letter's lower
+ *        case.
+ *
+ * @param[in] _c  the byte.
+ * @return the byte, folded.
+ */
 static
 unsigned char
 d_internal_fold(
@@ -2637,6 +2856,12 @@ d_internal_fold(
              (_c <= 'Z') ) ? (unsigned char)(_c + 32u) : _c;
 }
 
+/**
+ * @brief An ASCII letter's upper case.
+ *
+ * @param[in] _c  the byte.
+ * @return the upper case; any other byte itself.
+ */
 static
 unsigned char
 d_internal_upper_of(
@@ -2647,6 +2872,12 @@ d_internal_upper_of(
              (_c <= 'z') ) ? (unsigned char)(_c - 32u) : _c;
 }
 
+/**
+ * @brief Whether a byte is an ASCII capital.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_upper(
@@ -2657,6 +2888,12 @@ d_internal_is_upper(
              (_c <= 'Z') );
 }
 
+/**
+ * @brief Whether a byte is an ASCII small letter.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_lower(
@@ -2667,10 +2904,12 @@ d_internal_is_lower(
              (_c <= 'z') );
 }
 
-/*
-d_internal_glob_special
-  Whether a byte is one git's glob treats specially: `*`, `?`, `[`, `\`.
-*/
+/**
+ * @brief Whether a byte is one git's glob treats specially: `*`, `?`, `[`, `\`.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_glob_special(
@@ -2692,11 +2931,12 @@ struct dj_internal_class
     bool      (*holds)(unsigned char _c);
 };
 
-/*
-d_internal_class_alnum ... d_internal_class_xdigit
-  The classes as git's own ctype has them, which no locale moves: ASCII
-only, white space without `\v` and `\f`, and blanks the space and tab.
-*/
+/**
+ * @brief Whether a byte is an ASCII letter, as git's own ctype has it.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_class_alpha(
@@ -2707,6 +2947,12 @@ d_internal_class_alpha(
              (d_internal_is_lower(_c)) );
 }
 
+/**
+ * @brief Whether a byte is an ASCII digit, as git's own ctype has it.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_class_digit(
@@ -2717,6 +2963,12 @@ d_internal_class_digit(
              (_c <= '9') );
 }
 
+/**
+ * @brief Whether a byte is an ASCII letter or digit, as git's own ctype has it.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_class_alnum(
@@ -2727,6 +2979,12 @@ d_internal_class_alnum(
              (d_internal_class_digit(_c)) );
 }
 
+/**
+ * @brief Whether a byte is a space or a tab, as git's own ctype has it.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_class_blank(
@@ -2737,6 +2995,13 @@ d_internal_class_blank(
              (_c == '\t') );
 }
 
+/**
+ * @brief Whether a byte is a control: below 0x20, or 0x7F, as git's own ctype
+ *        has it.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_class_cntrl(
@@ -2747,6 +3012,13 @@ d_internal_class_cntrl(
              (_c == 0x7Fu) );
 }
 
+/**
+ * @brief Whether a byte is printable and not a space, as git's own ctype has
+ *        it.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_class_graph(
@@ -2757,6 +3029,13 @@ d_internal_class_graph(
              (_c < 0x7Fu) );
 }
 
+/**
+ * @brief Whether a byte is printable, a space among them, as git's own ctype
+ *        has it.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_class_print(
@@ -2767,6 +3046,12 @@ d_internal_class_print(
              (_c < 0x7Fu) );
 }
 
+/**
+ * @brief Whether a byte is ASCII punctuation, as git's own ctype has it.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_class_punct(
@@ -2777,6 +3062,13 @@ d_internal_class_punct(
              (!d_internal_class_alnum(_c)) );
 }
 
+/**
+ * @brief Whether a byte is white space, without `\v` and `\f`, as git's own
+ *        ctype has it.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_class_space(
@@ -2789,6 +3081,12 @@ d_internal_class_space(
              (_c == '\r') );
 }
 
+/**
+ * @brief Whether a byte is a hex digit, as git's own ctype has it.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_class_xdigit(
@@ -2824,6 +3122,15 @@ static const struct dj_internal_class d_internal_classes[] =
 //   past it, the pattern and text moved.
 #define D_INTERNAL_GO_ON 2
 
+/**
+ * @brief Git's dowild, from the pattern at `_p` and the text at `_t`.
+ *
+ * @param[in] _wild  the match.
+ * @param[in] _p     the place in the pattern.
+ * @param[in] _t     the place in the text.
+ * @return D_INTERNAL_MATCH, D_INTERNAL_NOMATCH, D_INTERNAL_ABORT_ALL or
+ *         D_INTERNAL_ABORT_STARSTAR.
+ */
 static
 int
 d_internal_wild_match(
@@ -2832,13 +3139,18 @@ d_internal_wild_match(
     const unsigned char*           _t
 );
 
-/*
-d_internal_named_class
-  Whether a byte is in the class [:name:], `_length` bytes from `_name`;
--1 for a name wildmatch does not know, which it abandons the match for.
-Folding makes [:upper:] hold the lower case too; [:lower:] holds what
-folding has already made lower.
-*/
+/**
+ * @brief Whether a byte is in the class [:name:], `_length` bytes from `_name`;
+ *        -1 for a name wildmatch does not know, which it abandons the match
+ *        for.
+ *
+ * @param[in] _name    the class's name.
+ * @param[in] _length  its length.
+ * @param[in] _tc      the text's byte.
+ * @param[in] _fold    whether letters match in either case.
+ * @return 1 when it is in the class; 0 when not; -1 for a name wildmatch does
+ *         not know.
+ */
 static
 int
 d_internal_named_class(
@@ -2901,11 +3213,15 @@ struct dj_internal_bracket
     bool                 matched;
 };
 
-/*
-d_internal_bracket_range
-  A range, a-z, from the byte before the `-`: the text's byte in it, or,
-folded, its upper case in it.
-*/
+/**
+ * @brief A range, a-z, from the byte before the `-`: the text's byte in it, or,
+ *        folded, its upper case in it.
+ *
+ * @param[in]     _wild     the match.
+ * @param[in,out] _bracket  the class being read.
+ * @return D_INTERNAL_GO_ON; D_INTERNAL_ABORT_ALL for a range the pattern ends
+ *         within.
+ */
 static
 int
 d_internal_bracket_range(
@@ -2947,11 +3263,17 @@ d_internal_bracket_range(
     return D_INTERNAL_GO_ON;
 }
 
-/*
-d_internal_bracket_class
-  A [:name:] within brackets. Without its closing ":]" the `[` is a byte
-like any other, and reading goes on from the `:` after it.
-*/
+/**
+ * @brief A [:name:] within brackets.
+ *
+ * @param[in]     _wild     the match.
+ * @param[in,out] _bracket  the class being read.
+ * @return D_INTERNAL_GO_ON; D_INTERNAL_ABORT_ALL for a class wildmatch does not
+ *         know.
+ *
+ * Without its closing ":]" the `[` is a byte like any other, and reading goes
+ * on from the `:` after it.
+ */
 static
 int
 d_internal_bracket_class(
@@ -3008,11 +3330,15 @@ d_internal_bracket_class(
     return D_INTERNAL_GO_ON;
 }
 
-/*
-d_internal_bracket_item
-  One item within brackets, at the bracket's byte: an escaped byte, a
-range, a [:class:], or a byte.
-*/
+/**
+ * @brief One item within brackets, at the bracket's byte: an escaped byte, a
+ *        range, a [:class:], or a byte.
+ *
+ * @param[in]     _wild     the match.
+ * @param[in,out] _bracket  the class being read.
+ * @return D_INTERNAL_GO_ON; D_INTERNAL_ABORT_ALL for an item that ends the
+ *         pattern, or a class wildmatch does not know.
+ */
 static
 int
 d_internal_bracket_item(
@@ -3066,13 +3392,20 @@ d_internal_bracket_item(
     return D_INTERNAL_GO_ON;
 }
 
-/*
-d_internal_wild_bracket
-  A [class], from its `[` at `*_p`: `!` or `^` first negates it, a `]`
-first is a byte of it, and the first `]` after that closes it. With
-D_GIT_TEXT_PATHNAME no class matches a `/`. Going on, `*_p` is left at
-the closing `]`.
-*/
+/**
+ * @brief A [class], from its `[` at `*_p`: `!` or `^` first negates it, a `]`
+ *        first is a byte of it, and the first `]` after that closes it.
+ *
+ * @param[in]     _wild  the match.
+ * @param[in,out] _p     the pattern's place; left at the closing `]` when it
+ *                       goes on.
+ * @param[in]     _tc    the text's byte.
+ * @return D_INTERNAL_GO_ON when it matches; D_INTERNAL_NOMATCH when not;
+ *         D_INTERNAL_ABORT_ALL for a class the pattern ends within.
+ *
+ * With D_GIT_TEXT_PATHNAME no class matches a `/`. Going on, `*_p` is left at
+ * the closing `]`.
+ */
 static
 int
 d_internal_wild_bracket(
@@ -3137,12 +3470,17 @@ d_internal_wild_bracket(
     return D_INTERNAL_GO_ON;
 }
 
-/*
-d_internal_star_slashes
-  Whether stars, the second at `_second` and the pattern going on at
-`_after`, are a `**` that matches directories: at the pattern's start or
-after a `/`, and at its end or before a `/`.
-*/
+/**
+ * @brief Whether stars, the second at `_second` and the pattern going on at
+ *        `_after`, are a `**` that matches directories: at the pattern's start
+ *        or after a `/`, and at its end or before a `/`.
+ *
+ * @param[in] _wild    the match.
+ * @param[in] _start   the pattern's start.
+ * @param[in] _second  the second star.
+ * @param[in] _after   where the pattern goes on.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_star_slashes(
@@ -3164,15 +3502,22 @@ d_internal_star_slashes(
                                 _wild->pattern_end) == '/') ) ) );
 }
 
-/*
-d_internal_star_scan
-  A star's search along the text, from `_t`, for where the rest of the
-pattern, from `_p`, matches. A literal byte next in the pattern lets the
-search leap to where the text has it; with `_slashes` false the star
-takes no `/`, and a search that reaches one hands back to the nearest
-`**`.
-  Long as dowild's handling of a `*` is, which it follows step by step.
-*/
+/**
+ * @brief A star's search along the text, from `_t`, for where the rest of the
+ *        pattern, from `_p`, matches.
+ *
+ * @param[in] _wild     the match.
+ * @param[in] _p        where the rest of the pattern starts.
+ * @param[in] _t        where the search starts.
+ * @param[in] _slashes  whether the star takes a `/`.
+ * @return D_INTERNAL_MATCH, D_INTERNAL_NOMATCH, D_INTERNAL_ABORT_ALL or
+ *         D_INTERNAL_ABORT_STARSTAR.
+ *
+ * A literal byte next in the pattern lets the search leap to where the text has
+ * it; with `_slashes` false the star takes no `/`, and a search that reaches
+ * one hands back to the nearest `**`. Long as dowild's handling of a `*` is,
+ * which it follows step by step.
+ */
 static
 int
 d_internal_star_scan(
@@ -3252,14 +3597,21 @@ d_internal_star_scan(
     return D_INTERNAL_ABORT_ALL;
 }
 
-/*
-d_internal_wild_star
-  Stars, from the first at `*_p`. Without D_GIT_TEXT_PATHNAME a star takes
-anything; with it, one takes no `/`, and `**` alone between slashes takes
-any number of directories - none among them, tried first. A star that
-ends the pattern takes the rest of the text; one before a `/` the rest of
-the name, the match going on past the slash, `*_p` and `*_t` moved.
-*/
+/**
+ * @brief Stars, from the first at `*_p`.
+ *
+ * @param[in]     _wild   the match.
+ * @param[in]     _start  the pattern's start.
+ * @param[in,out] _p      the first star; moved past the stars.
+ * @param[in,out] _t      the text's place.
+ * @return D_INTERNAL_GO_ON, or what the match answers.
+ *
+ * Without D_GIT_TEXT_PATHNAME a star takes anything; with it, one takes no `/`,
+ * and `**` alone between slashes takes any number of directories - none among
+ * them, tried first. A star that ends the pattern takes the rest of the text;
+ * one before a `/` the rest of the name, the match going on past the slash,
+ * `*_p` and `*_t` moved.
+ */
 static
 int
 d_internal_wild_star(
@@ -3346,16 +3698,19 @@ d_internal_wild_star(
                                 slashes);
 }
 
-/*
-d_internal_wild_match
-  Git's dowild, from the pattern at `_p` and the text at `_t`: a byte at a
-time, `?` any but a `/` of a path, `\` the next byte as itself - not
-folded, as git leaves it - stars and classes by their own parts. The
-text running out first abandons the whole match; the pattern running out
-first fails it. `_p` is where this match's pattern begins, which a `**`
-is measured from.
-  Long as dowild's loop is, which it follows.
-*/
+/**
+ * @brief Git's dowild, from the pattern at `_p` and the text at `_t`.
+ *
+ * @param[in] _wild  the match.
+ * @param[in] _p     the place in the pattern.
+ * @param[in] _t     the place in the text.
+ * @return D_INTERNAL_MATCH, D_INTERNAL_NOMATCH, D_INTERNAL_ABORT_ALL or
+ *         D_INTERNAL_ABORT_STARSTAR.
+ *
+ * The text running out first abandons the whole match; the pattern running out
+ * first fails it. `_p` is where this match's pattern begins, which a `**` is
+ * measured from. Long as dowild's loop is, which it follows.
+ */
 static
 int
 d_internal_wild_match(
@@ -3437,10 +3792,14 @@ d_internal_wild_match(
            : D_INTERNAL_MATCH;
 }
 
-/*
-d_internal_end_at_nul
-  Where text of `_length` bytes ends as a C string would: at its first NUL.
-*/
+/**
+ * @brief Where text of `_length` bytes ends as a C string would: at its first
+ *        NUL.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  its length.
+ * @return where it ends.
+ */
 static
 size_t
 d_internal_end_at_nul(
@@ -3456,6 +3815,10 @@ d_internal_end_at_nul(
     return (nul) ? (size_t)(nul - _text) : _length;
 }
 
+/*
+d_git_text_wildmatch
+  Each length cut at a NUL, then d_internal_wild_match from the starts.
+*/
 bool
 d_git_text_wildmatch(
     const char* _pattern,
@@ -3488,11 +3851,16 @@ d_git_text_wildmatch(
                                   text) == D_INTERNAL_MATCH);
 }
 
-/*
-d_internal_same_bytes
-  Whether `_length` bytes are alike, in either case of ASCII's letters
-when `_icase` says so, as git's fspathncmp compares them.
-*/
+/**
+ * @brief Whether `_length` bytes are alike, in either case of ASCII's letters
+ *        when `_icase` says so, as git's fspathncmp compares them.
+ *
+ * @param[in] _left    the one run.
+ * @param[in] _right   the other.
+ * @param[in] _length  how many bytes.
+ * @param[in] _icase   whether case is ignored.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_bytes(
@@ -3524,11 +3892,14 @@ d_internal_same_bytes(
     return true;
 }
 
-/*
-d_internal_simple_length
-  How many bytes a pattern begins with that are not glob-special, as git's
-simple_length counts them, but no more than its length.
-*/
+/**
+ * @brief How many bytes a pattern begins with that are not glob-special, as
+ *        git's simple_length counts them, but no more than its length.
+ *
+ * @param[in] _pattern  the pattern.
+ * @param[in] _length   its length.
+ * @return how many.
+ */
 static
 size_t
 d_internal_simple_length(
@@ -3549,11 +3920,14 @@ d_internal_simple_length(
     return at;
 }
 
-/*
-d_internal_below
-  Whether a path is below a scope's base: always, for the top's; for
-another, when it begins with the base and a `/`.
-*/
+/**
+ * @brief Whether a path is below a scope's base: always, for the top's; for
+ *        another, when it begins with the base and a `/`.
+ *
+ * @param[in] _base   the scope's base.
+ * @param[in] _query  the path asked about.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_below(
@@ -3572,13 +3946,19 @@ d_internal_below(
                                       _query->icase)) ) );
 }
 
-/*
-d_internal_match_pathname
-  A pattern with a slash, as git's match_pathname matches it: a leading
-`/` dropped, the path's part below the base compared, the literal bytes
-the pattern begins with first and the rest by wildmatch - so a `**` the
-literal part ends at counts as the pattern's beginning, as it does in git.
-*/
+/**
+ * @brief A pattern with a slash, as git's match_pathname matches it: a leading
+ *        `/` dropped, the path's part below the base compared, the literal
+ *        bytes the pattern begins with first and the rest by wildmatch - so a
+ *        `**` the literal part ends at counts as the pattern's beginning, as it
+ *        does in git.
+ *
+ * @param[in] _pattern  the pattern.
+ * @param[in] _length   its length.
+ * @param[in] _base     the length of the scope's base.
+ * @param[in] _query    the path asked about.
+ * @return true when it matches; false otherwise.
+ */
 static
 bool
 d_internal_match_pathname(
@@ -3642,6 +4022,11 @@ d_internal_match_pathname(
                                        : 0u));
 }
 
+/*
+d_git_text_matches
+  A pattern without a slash against the last name, by wildmatch; one with a
+slash by d_internal_match_pathname.
+*/
 bool
 d_git_text_matches(
     const struct dj_git_text_scope* _scope,
@@ -3710,11 +4095,16 @@ d_git_text_matches(
 // 9.  IGNORING
 //==============================================================================
 
-/*
-d_internal_last_match
-  The last pattern that matches a path, in the last scope that has one,
-as git's last_matching_pattern_from_lists finds it.
-*/
+/**
+ * @brief The last pattern that matches a path, in the last scope that has one,
+ *        as git's last_matching_pattern_from_lists finds it.
+ *
+ * @param[in]  _scopes  the scopes, lowest first.
+ * @param[in]  _count   how many.
+ * @param[in]  _query   the path asked about.
+ * @param[out] _out     receives the scope and the pattern.
+ * @return true when one matches; false otherwise.
+ */
 static
 bool
 d_internal_last_match(
@@ -3756,11 +4146,13 @@ d_internal_last_match(
     return false;
 }
 
-/*
-d_internal_normal_query
-  A query whose path has no trailing `/`: one it had says it is a
-directory's.
-*/
+/**
+ * @brief A query whose path has no trailing `/`: one it had says it is a
+ *        directory's.
+ *
+ * @param[in] _query  the path asked about.
+ * @return the query.
+ */
 static
 struct dj_git_text_query
 d_internal_normal_query(
@@ -3876,11 +4268,15 @@ struct dj_internal_attrs
     bool                            failed;
 };
 
-/*
-d_internal_decided_of
-  The index of an attribute among those decided, by name - names compare
-exactly - or D_GIT_TEXT_NONE.
-*/
+/**
+ * @brief The index of an attribute among those decided, by name - names compare
+ *        exactly - or D_GIT_TEXT_NONE.
+ *
+ * @param[in] _values  the attributes decided.
+ * @param[in] _name    the name.
+ * @param[in] _length  its length.
+ * @return the attribute's index; D_GIT_TEXT_NONE for none.
+ */
 static
 size_t
 d_internal_decided_of(
@@ -3905,11 +4301,18 @@ d_internal_decided_of(
     return D_GIT_TEXT_NONE;
 }
 
-/*
-d_internal_macro_of
-  The macro of a name that counts, as git's determine_macros finds it: the
-last defined, in the highest scope that allows macros; false when none is.
-*/
+/**
+ * @brief The macro of a name that counts, as git's determine_macros finds it:
+ *        the last defined, in the highest scope that allows macros; false when
+ *        none is.
+ *
+ * @param[in]  _attrs        the path's attributes being found.
+ * @param[in]  _name         the macro's name.
+ * @param[in]  _length       its length.
+ * @param[out] _out_scope    receives its scope's index.
+ * @param[out] _out_pattern  receives its pattern's index.
+ * @return true when one counts; false when none does.
+ */
 static
 bool
 d_internal_macro_of(
@@ -3957,14 +4360,18 @@ d_internal_macro_of(
     return false;
 }
 
-/*
-d_internal_decide
-  Decides what a line's states say of the attributes not yet decided, its
-last state first, as git's fill_one does; one set that is a macro decides
-what the macro says, the same way.
-  Long as fill's walk over the scopes and their lines, the last first, is,
-macros and all.
-*/
+/**
+ * @brief Decides what a line's states say of the attributes not yet decided,
+ *        its last state first, as git's fill_one does; one set that is a macro
+ *        decides what the macro says, the same way.
+ *
+ * @param[in,out] _attrs    the path's attributes being found.
+ * @param[in]     _scope    the line's scope.
+ * @param[in]     _pattern  its pattern's index.
+ *
+ * Long as fill's walk over the scopes and their lines, the last first, is,
+ * macros and all.
+ */
 static
 void
 d_internal_decide(
@@ -4041,10 +4448,13 @@ d_internal_decide(
     return;
 }
 
-/*
-d_internal_compare_values
-  Orders attributes by name, as bytes, a shorter name first.
-*/
+/**
+ * @brief Orders attributes by name, as bytes, a shorter name first.
+ *
+ * @param[in] _left   the one attribute.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_values(
@@ -4072,11 +4482,12 @@ d_internal_compare_values(
            : ( (left->name_length > right->name_length) ? 1 : 0 );
 }
 
-/*
-d_internal_fill
-  Walks the scopes, highest first, each pattern of a scope the path is
-below, its last first, and decides from each that matches.
-*/
+/**
+ * @brief Walks the scopes, highest first, each pattern of a scope the path is
+ *        below, its last first, and decides from each that matches.
+ *
+ * @param[in,out] _attrs  the path's attributes being found.
+ */
 static
 void
 d_internal_fill(
@@ -4116,10 +4527,11 @@ d_internal_fill(
     return;
 }
 
-/*
-d_internal_keep_specified
-  Leaves among the decided only what is specified, ordered by name.
-*/
+/**
+ * @brief Leaves among the decided only what is specified, ordered by name.
+ *
+ * @param[in,out] _values  the attributes decided.
+ */
 static
 void
 d_internal_keep_specified(
@@ -4233,6 +4645,10 @@ d_git_text_attributes(
     return !attrs.failed;
 }
 
+/*
+d_git_text_values_release
+  The values freed, then zeroed.
+*/
 void
 d_git_text_values_release(
     struct dj_git_text_values* _values
@@ -4252,6 +4668,10 @@ d_git_text_values_release(
     return;
 }
 
+/*
+d_git_text_value_of
+  d_internal_decided_of, by the whole name.
+*/
 const struct dj_git_text_value*
 d_git_text_value_of(
     const struct dj_git_text_values* _values,
@@ -4348,6 +4768,10 @@ d_git_text_key(
     return !_out->failed;
 }
 
+/*
+d_git_text_key_parts
+  The first dot and the last.
+*/
 void
 d_git_text_key_parts(
     const char* _key,
@@ -4370,6 +4794,11 @@ d_git_text_key_parts(
     return;
 }
 
+/*
+d_git_text_find_entry
+  Each entry after `_after`, its key compared, to the first line git cannot
+read.
+*/
 size_t
 d_git_text_find_entry(
     const struct dj_git_text* _text,
@@ -4401,6 +4830,11 @@ d_git_text_find_entry(
     return D_GIT_TEXT_NONE;
 }
 
+/*
+d_git_text_find_section
+  Each section after `_after`, its prefix compared, to the first line git cannot
+read.
+*/
 size_t
 d_git_text_find_section(
     const struct dj_git_text* _text,
@@ -4432,7 +4866,7 @@ d_git_text_find_section(
     return D_GIT_TEXT_NONE;
 }
 
-// d_internal_number
+// dj_internal_number
 //   struct: a number being read as strtoimax reads one: its sign, its
 //   magnitude, and where reading stopped.
 struct dj_internal_number
@@ -4444,10 +4878,13 @@ struct dj_internal_number
     bool        overflow;
 };
 
-/*
-d_internal_digit_of
-  A digit's worth in a base, or -1 for a byte that is not one of its.
-*/
+/**
+ * @brief A digit's worth in a base, or -1 for a byte that is not one of its.
+ *
+ * @param[in] _c     the byte.
+ * @param[in] _base  the base.
+ * @return its worth; -1 for a byte that is not one of the base's digits.
+ */
 static
 int
 d_internal_digit_of(
@@ -4467,12 +4904,15 @@ d_internal_digit_of(
              ((unsigned)worth < _base) ) ? worth : -1;
 }
 
-/*
-d_internal_read_number
-  Reads a number as strtoimax with a base of 0 does: white space, a sign,
-then 0x and hex, 0 and octal, or decimal. A magnitude past 64 bits is an
-overflow.
-*/
+/**
+ * @brief Reads a number as strtoimax with a base of 0 does: white space, a
+ *        sign, then 0x and hex, 0 and octal, or decimal.
+ *
+ * @param[in] _text  the text.
+ * @return the number read.
+ *
+ * A magnitude past 64 bits is an overflow.
+ */
 static
 struct dj_internal_number
 d_internal_read_number(
@@ -4543,11 +4983,13 @@ d_internal_read_number(
     return number;
 }
 
-/*
-d_internal_unit
-  The factor git's units give: none 1, k 1024, m 1024^2, g 1024^3, in
-either case; 0 for anything else.
-*/
+/**
+ * @brief The factor git's units give: none 1, k 1024, m 1024^2, g 1024^3, in
+ *        either case; 0 for anything else.
+ *
+ * @param[in] _unit  the unit; "" for none.
+ * @return the factor.
+ */
 static
 uint64_t
 d_internal_unit(
@@ -4572,12 +5014,17 @@ d_internal_unit(
          : 0u;
 }
 
-/*
-d_internal_scaled
-  A value read as git's git_parse_signed reads it, no larger in magnitude
-than `_most`: false for no number, a unit git does not know, or one too
-large.
-*/
+/**
+ * @brief A value read as git's git_parse_signed reads it, no larger in
+ *        magnitude than `_most`: false for no number, a unit git does not know,
+ *        or one too large.
+ *
+ * @param[in]  _value  the value.
+ * @param[in]  _most   the largest magnitude.
+ * @param[out] _out    receives the number.
+ * @return true when read; false for no number, a unit git does not know, or one
+ *         too large.
+ */
 static
 bool
 d_internal_scaled(
@@ -4614,6 +5061,10 @@ d_internal_scaled(
     return true;
 }
 
+/*
+d_git_text_int
+  d_internal_scaled, to 64 bits.
+*/
 bool
 d_git_text_int(
     const char* _value,
@@ -4625,6 +5076,10 @@ d_git_text_int(
                              _out);
 }
 
+/*
+d_git_text_bool
+  The words, in any case, then a number as git's int reads one.
+*/
 bool
 d_git_text_bool(
     const char* _value,
@@ -4764,6 +5219,10 @@ d_git_text_quote_value(
     return !_out->failed;
 }
 
+/*
+d_git_text_quote_subsection
+  Each byte, a quote or backslash escaped.
+*/
 bool
 d_git_text_quote_subsection(
     struct dj_git_buffer* _out,
@@ -4788,11 +5247,13 @@ d_git_text_quote_subsection(
     return !_out->failed;
 }
 
-/*
-d_internal_must_quote
-  Whether a byte of a path makes git quote it: a control byte, a quote, a
-backslash, or a byte past ASCII.
-*/
+/**
+ * @brief Whether a byte of a path makes git quote it: a control byte, a quote,
+ *        a backslash, or a byte past ASCII.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_must_quote(
@@ -4805,10 +5266,12 @@ d_internal_must_quote(
              (_c == '\\') );
 }
 
-/*
-d_internal_quote_byte
-  One byte of a quoted path: C's escape for it, or three octal digits.
-*/
+/**
+ * @brief One byte of a quoted path: C's escape for it, or three octal digits.
+ *
+ * @param[in,out] _out  the buffer the text is appended to.
+ * @param[in]     _c    the byte.
+ */
 static
 void
 d_internal_quote_byte(
@@ -4847,6 +5310,11 @@ d_internal_quote_byte(
     return;
 }
 
+/*
+d_git_text_quote_path
+  Quoted when any byte asks it; each such byte then escaped by
+d_internal_quote_byte.
+*/
 bool
 d_git_text_quote_path(
     struct dj_git_buffer* _out,
@@ -4898,12 +5366,16 @@ d_git_text_quote_path(
     return !_out->failed;
 }
 
-/*
-d_internal_unescape
-  The byte an escape in C's quotes stands for, from the byte after its
-`\` at `*_at`, which it moves past; -1 for one git refuses: an unknown
-letter, or octal not three digits from 0 to 3.
-*/
+/**
+ * @brief The byte an escape in C's quotes stands for, from the byte after its
+ *        `\` at `*_at`, which it moves past; -1 for one git refuses: an unknown
+ *        letter, or octal not three digits from 0 to 3.
+ *
+ * @param[in]     _text    the text.
+ * @param[in]     _length  its length.
+ * @param[in,out] _at      the byte after the `\`; moved past the escape.
+ * @return the byte; -1 for an escape git refuses.
+ */
 static
 int
 d_internal_unescape(
@@ -4962,6 +5434,10 @@ d_internal_unescape(
     return ((c - '0') << 6) | ((second - '0') << 3) | (third - '0');
 }
 
+/*
+d_git_text_unquote
+  Each byte to the closing quote, an escape by d_internal_unescape.
+*/
 bool
 d_git_text_unquote(
     struct dj_git_buffer* _out,

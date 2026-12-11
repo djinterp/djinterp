@@ -77,7 +77,7 @@ struct dj_internal_layer
 };
 
 // 1.1.4
-// d_internal_slide
+// dj_internal_slide
 //   struct: one slide, the media it holds as indices into the story's, and
 //   its layers, the base layer first.
 struct dj_internal_slide
@@ -132,10 +132,16 @@ struct dj_host_story
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_problem
-  Writes a reason into a caller's buffer, which may be NULL; always false.
-*/
+/**
+ * @brief Writes a reason into a caller's buffer, which may be NULL; always
+ *        false.
+ *
+ * @param[out] _problem   receives the reason; NULL writes nothing.
+ * @param[in]  _capacity  the size of `_problem`.
+ * @param[in]  _message   the message.
+ * @param[in]  _subject   what it is about, or NULL.
+ * @return false, always.
+ */
 static
 bool
 d_internal_problem(
@@ -159,10 +165,12 @@ d_internal_problem(
     return false;
 }
 
-/*
-d_internal_copy
-  Copies a string; NULL copies as "".
-*/
+/**
+ * @brief Copies a string; NULL copies as "".
+ *
+ * @param[in] _text  the text.
+ * @return the copy, for the caller to free; NULL when it cannot be allocated.
+ */
 static
 char*
 d_internal_copy(
@@ -184,11 +192,13 @@ d_internal_copy(
     return copy;
 }
 
-/*
-d_internal_base_name
-  The last part of a path, after any `/` or `\`: either separator, since a
-path from Windows may hold both.
-*/
+/**
+ * @brief The last part of a path, after any `/` or `\`: either separator, since
+ *        a path from Windows may hold both.
+ *
+ * @param[in] _path  the path.
+ * @return the last part.
+ */
 static
 const char*
 d_internal_base_name(
@@ -210,10 +220,13 @@ d_internal_base_name(
     return base;
 }
 
-/*
-d_internal_extension
-  The extension of a path's last part, without its dot; "" when it has none.
-*/
+/**
+ * @brief The extension of a path's last part, without its dot; "" when it has
+ *        none.
+ *
+ * @param[in] _path  the path.
+ * @return the extension; "" when it has none.
+ */
 static
 const char*
 d_internal_extension(
@@ -228,10 +241,13 @@ d_internal_extension(
              (dot != base) ) ? (dot + 1) : "";
 }
 
-/*
-d_internal_same_text
-  Compares two strings ignoring ASCII case, as extensions are compared.
-*/
+/**
+ * @brief Compares two strings ignoring ASCII case, as extensions are compared.
+ *
+ * @param[in] _left   the one string.
+ * @param[in] _right  the other.
+ * @return true when they are the same in any case; false otherwise.
+ */
 static
 bool
 d_internal_same_text(
@@ -259,10 +275,12 @@ d_internal_same_text(
     return (*_left == *_right);
 }
 
-/*
-d_internal_kind_of
-  A media file's kind, from its extension.
-*/
+/**
+ * @brief A media file's kind, from its extension.
+ *
+ * @param[in] _name  the file's name.
+ * @return the kind; D_STORY_MEDIA_OTHER for an extension none has.
+ */
 static
 enum dj_story_media_kind
 d_internal_kind_of(
@@ -315,10 +333,13 @@ d_internal_kind_of(
     return D_STORY_MEDIA_OTHER;
 }
 
-/*
-d_internal_slurp
-  Reads a whole file into memory.
-*/
+/**
+ * @brief Reads a whole file into memory.
+ *
+ * @param[in]  _path        the path.
+ * @param[out] _out_length  receives the file's length.
+ * @return the bytes, for the caller to free; NULL when they cannot be read.
+ */
 static
 unsigned char*
 d_internal_slurp(
@@ -443,10 +464,13 @@ d_story_add_slide(
     return _story->slide_count++;
 }
 
-/*
-d_internal_find_media
-  The index of a media file by name, or D_STORY_NONE.
-*/
+/**
+ * @brief The index of a media file by name, or D_STORY_NONE.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _name   the file's name.
+ * @return the file's index; D_STORY_NONE for none.
+ */
 static
 size_t
 d_internal_find_media(
@@ -466,10 +490,13 @@ d_internal_find_media(
     return D_STORY_NONE;
 }
 
-/*
-d_internal_new_media
-  Adds a media file the story has not seen.
-*/
+/**
+ * @brief Adds a media file the story has not seen.
+ *
+ * @param[in,out] _story  the story.
+ * @param[in]     _name   the file's name.
+ * @return the file's index; D_STORY_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_new_media(
@@ -809,8 +836,8 @@ d_story_set_sound_label(
 }
 
 /*
-d_story_set_layer_length, d_story_set_sound_length
-  A length a driver changed.
+d_story_set_layer_length
+  Bounds-checked, then set.
 */
 bool
 d_story_set_layer_length(
@@ -833,6 +860,10 @@ d_story_set_layer_length(
     return true;
 }
 
+/*
+d_story_set_sound_length
+  Bounds-checked, then set.
+*/
 bool
 d_story_set_sound_length(
     struct dj_story* _story,
@@ -1003,11 +1034,16 @@ d_story_free(
     return;
 }
 
-/*
-d_internal_same_file
-  Whether two paths name one file: by spelling, and by full name where both
-have one.  A path that names nothing yet cannot be a file that exists.
-*/
+/**
+ * @brief Whether two paths name one file: by spelling, and by full name where
+ *        both have one.
+ *
+ * @param[in] _left   the left side.
+ * @param[in] _right  the right side.
+ * @return true if so; false otherwise.
+ *
+ * A path that names nothing yet cannot be a file that exists.
+ */
 static
 bool
 d_internal_same_file(
@@ -1130,11 +1166,15 @@ d_story_slide_count(
     return (_story) ? _story->slide_count : 0u;
 }
 
-/*
-d_internal_number
-  Reads a run of decimal digits as a number, refusing an empty run, any other
-byte, and a value past what an index holds.
-*/
+/**
+ * @brief Reads a run of decimal digits as a number, refusing an empty run, any
+ *        other byte, and a value past what an index holds.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _out     receives the number.
+ * @return true when the text is such a number; false otherwise.
+ */
 static
 bool
 d_internal_number(
@@ -1237,10 +1277,13 @@ d_story_resolve(
     return 0;
 }
 
-/*
-d_internal_slide
-  The slide an ordinal names, or NULL.
-*/
+/**
+ * @brief The slide an ordinal names, or NULL.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @return the slide; NULL for one that is not there.
+ */
 static
 const struct dj_internal_slide*
 d_internal_slide(
@@ -1255,8 +1298,8 @@ d_internal_slide(
 }
 
 /*
-d_story_slide_name, d_story_slide_scene, d_story_slide_number
-  What the driver recorded for a slide.
+d_story_slide_name
+  What the driver recorded for the slide.
 */
 const char*
 d_story_slide_name(
@@ -1270,6 +1313,10 @@ d_story_slide_name(
     return (slide) ? slide->name : "";
 }
 
+/*
+d_story_slide_scene
+  What the driver recorded for the slide.
+*/
 size_t
 d_story_slide_scene(
     const struct dj_story* _story,
@@ -1282,6 +1329,10 @@ d_story_slide_scene(
     return (slide) ? slide->scene : 0u;
 }
 
+/*
+d_story_slide_number
+  What the driver recorded for the slide.
+*/
 size_t
 d_story_slide_number(
     const struct dj_story* _story,
@@ -1299,11 +1350,15 @@ d_story_slide_number(
 // 6.  MEDIA
 //==============================================================================
 
-/*
-d_internal_audio
-  The index into the story's media of a slide's k-th audio file, or
-D_STORY_NONE.
-*/
+/**
+ * @brief The index into the story's media of a slide's k-th audio file, or
+ *        D_STORY_NONE.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _audio  the audio's number, from 1.
+ * @return the media file's index; D_STORY_NONE for one that is not there.
+ */
 static
 size_t
 d_internal_audio(
@@ -1375,11 +1430,20 @@ d_story_audio_name(
     return (index != D_STORY_NONE) ? _story->media[index].name : "";
 }
 
-/*
-d_internal_replace_media
-  Every check is made before the file is read: a refusal costs nothing, and a
-rule that matches a thousand files is refused a thousand times quickly.
-*/
+/**
+ * @brief Replaces a media file of the story with a file from disk, every check
+ *        made before the file is read.
+ *
+ * @param[in,out] _story     the story.
+ * @param[in]     _index     the media file's index.
+ * @param[in]     _source    the replacement's path.
+ * @param[out]    _problem   receives why it was refused.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return D_STORY_REPLACED; D_STORY_FAILED, `_problem` saying why, otherwise.
+ *
+ * A refusal costs nothing, and a rule that matches a thousand files is refused
+ * a thousand times quickly.
+ */
 static
 enum dj_story_result
 d_internal_replace_media(
@@ -1513,11 +1577,14 @@ d_story_replace_audio(
 // 7.  LAYERS AND SOUNDS
 //==============================================================================
 
-/*
-d_internal_layer, d_internal_sound
-  The layer a slide's ordinal and a layer's number name, and the sound a
-layer's ordinal names; NULL for one that is not there.
-*/
+/**
+ * @brief The layer a slide and a layer number name.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _layer  the layer's number: 0 the base, the layers over it from 1.
+ * @return the layer; NULL for one that is not there.
+ */
 static
 const struct dj_internal_layer*
 d_internal_layer(
@@ -1534,6 +1601,15 @@ d_internal_layer(
                                              : NULL;
 }
 
+/**
+ * @brief The sound a slide, a layer and a sound number name.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _layer  the layer's number: 0 the base, the layers over it from 1.
+ * @param[in] _sound  the sound's number, from 1.
+ * @return the sound; NULL for one that is not there.
+ */
 static
 const struct dj_internal_sound*
 d_internal_sound(
@@ -1571,8 +1647,8 @@ d_story_layer_count(
 }
 
 /*
-d_story_layer_name, d_story_layer_length
-  What the driver recorded for a layer.
+d_story_layer_name
+  What the driver recorded for the layer.
 */
 const char*
 d_story_layer_name(
@@ -1588,6 +1664,10 @@ d_story_layer_name(
     return (layer) ? layer->name : "";
 }
 
+/*
+d_story_layer_length
+  What the driver recorded for the layer.
+*/
 long
 d_story_layer_length(
     const struct dj_story* _story,
@@ -1602,15 +1682,21 @@ d_story_layer_length(
     return (layer) ? layer->length : -1L;
 }
 
-/*
-d_internal_fold
-  A name as a loose comparison takes it: ASCII letters in lower case; the
-accented letters of Latin-1, and oe, OE and Y with diaeresis, as their plain
-letters; every run of blanks, '-', '_', '.' and apostrophes - straight or
-typographic - as one blank, none at either end.  So a file named for the
-layer "Bonnes pratiques" can call it bonnes-pratiques, and "Epuisement"
-epuisement.  False when it does not fit in _size bytes.
-*/
+/**
+ * @brief A name as a loose comparison takes it: ASCII letters in lower case;
+ *        the accented letters of Latin-1, and oe, OE and Y with diaeresis, as
+ *        their plain letters; every run of blanks, '-', '_', '.' and
+ *        apostrophes - straight or typographic - as one blank, none at either
+ *        end.
+ *
+ * @param[in]  _text  the name.
+ * @param[out] _out   receives the folded name, terminated.
+ * @param[in]  _size  the size of `_out`.
+ * @return true when it fit; false otherwise.
+ *
+ * So a file named for the layer "Bonnes pratiques" can call it
+ * bonnes-pratiques, and "Epuisement" epuisement.
+ */
 static
 bool
 d_internal_fold(
@@ -1854,9 +1940,8 @@ d_story_sound_count(
 }
 
 /*
-d_story_sound_label, d_story_sound_media, d_story_sound_captions,
-d_story_sound_start, d_story_sound_length
-  What the driver recorded for a sound.
+d_story_sound_label
+  What the driver recorded for the sound.
 */
 const char*
 d_story_sound_label(
@@ -1875,6 +1960,10 @@ d_story_sound_label(
     return (sound) ? sound->label : "";
 }
 
+/*
+d_story_sound_media
+  The media file the sound plays, by its name.
+*/
 const char*
 d_story_sound_media(
     const struct dj_story* _story,
@@ -1892,6 +1981,10 @@ d_story_sound_media(
     return (sound) ? _story->media[sound->media].name : "";
 }
 
+/*
+d_story_sound_captions
+  What the driver recorded for the sound.
+*/
 const char*
 d_story_sound_captions(
     const struct dj_story* _story,
@@ -1909,6 +2002,10 @@ d_story_sound_captions(
     return (sound) ? sound->captions : "";
 }
 
+/*
+d_story_sound_start
+  What the driver recorded for the sound.
+*/
 long
 d_story_sound_start(
     const struct dj_story* _story,
@@ -1926,6 +2023,10 @@ d_story_sound_start(
     return (sound) ? sound->start : -1L;
 }
 
+/*
+d_story_sound_length
+  What the driver recorded for the sound.
+*/
 long
 d_story_sound_length(
     const struct dj_story* _story,
@@ -2090,12 +2191,17 @@ d_story_add_audio(
 // 8.  RULES
 //==============================================================================
 
-/*
-d_internal_key
-  Takes the key out of a match: the group asked for, when one is and it took
-part, or else the last run of digits within the match, short of the name's
-extension: the 3 of .mp3 is no slide number.
-*/
+/**
+ * @brief Takes the key out of a match: the group asked for, when one is and it
+ *        took part, or else the last run of digits within the match, short of
+ *        the name's extension: the 3 of .mp3 is no slide number.
+ *
+ * @param[in]  _name      the file's name.
+ * @param[in]  _groups    the match's groups.
+ * @param[in]  _group     the group asked for, or 0 for none.
+ * @param[out] _key       receives the key, terminated.
+ * @param[in]  _key_size  the size of `_key`.
+ */
 static
 void
 d_internal_key(
@@ -2167,10 +2273,20 @@ d_internal_key(
     return;
 }
 
-/*
-d_internal_match_with
-  Matches a compiled rule against a name and takes the key out.
-*/
+/**
+ * @brief Matches a compiled rule against a name and takes the key out.
+ *
+ * @param[in]  _regex     the compiled rule.
+ * @param[in]  _path      the file's name.
+ * @param[in]  _group     the group asked for, or 0 for none.
+ * @param[out] _key       receives the key, terminated; "" when the rule does
+ *                        not match.
+ * @param[in]  _key_size  the size of `_key`.
+ * @param[out] _problem   receives why the match failed.
+ * @param[in]  _capacity  the size of `_problem`.
+ * @return true when matched or not; false when the group is past the rule's
+ *         groups or the match failed.
+ */
 static
 bool
 d_internal_match_with(
@@ -2286,11 +2402,12 @@ d_story_match(
 // 9.  HOST FUNCTIONS
 //==============================================================================
 
-/*
-d_internal_text, d_internal_index
-  An argument's text, and an argument as a 1-based index: a value below 1,
-or none at all, is 0, which names nothing.
-*/
+/**
+ * @brief An argument's text.
+ *
+ * @param[in] _value  the argument.
+ * @return the text; "" for none.
+ */
 static
 const char*
 d_internal_text(
@@ -2302,6 +2419,13 @@ d_internal_text(
                             NULL);
 }
 
+/**
+ * @brief An argument as a 1-based index: a value below 1, or none at all, is 0,
+ *        which names nothing.
+ *
+ * @param[in] _value  the argument.
+ * @return the index.
+ */
 static
 size_t
 d_internal_index(
@@ -2320,11 +2444,16 @@ d_internal_index(
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
 
-/*
-d_internal_needs_story
-  The functions that read or change a story need one open; calling them
-without one is a mistake in the program, and stops it.
-*/
+/**
+ * @brief Whether a story is open, for the functions that read or change one:
+ *        calling them without one is a mistake in the program, and stops it.
+ *
+ * @param[in]  _host      the extension's state.
+ * @param[in]  _function  the function's name, as the diagnostic gives it.
+ * @param[out] _problem   receives the diagnostic.
+ * @param[in]  _capacity  the size of `_problem`.
+ * @return true when one is; false otherwise.
+ */
 static
 bool
 d_internal_needs_story(
@@ -2348,10 +2477,13 @@ d_internal_needs_story(
     return false;
 }
 
-/*
-d_internal_fail_soft
-  Records a failure the program can recover from, and gives -1.
-*/
+/**
+ * @brief Records a failure the program can recover from, and gives -1.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives -1.
+ * @return true, always.
+ */
 static
 bool
 d_internal_fail_soft(
@@ -2373,11 +2505,24 @@ d_internal_fail_soft(
     return true;
 }
 
-/*
-story_open(path)
-  The slide count, or -1; a story already open is closed first, unsaved
-changes and all, as a program that opens a second has finished the first.
-*/
+/**
+ * @brief story_open(path): the slide count, or -1; a story already open is
+ *        closed first, unsaved changes and all, as a program that opens a
+ *        second has finished the first.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_open(
@@ -2416,10 +2561,22 @@ d_internal_story_open(
     return true;
 }
 
-/*
-story_close()
-  Always 1; closing nothing is not a mistake.
-*/
+/**
+ * @brief story_close(): always 1; closing nothing is not a mistake.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_close(
@@ -2446,10 +2603,23 @@ d_internal_story_close(
     return true;
 }
 
-/*
-story_error()
-  Why the last open, replacement or save failed; "" after one that worked.
-*/
+/**
+ * @brief story_error(): why the last open, replacement or save failed; "" after
+ *        one that worked.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_error(
@@ -2473,10 +2643,23 @@ d_internal_story_error(
                                   strlen(host->error));
 }
 
-/*
-story_notes()
-  What the driver noted of the story open, one note per line; "" with none.
-*/
+/**
+ * @brief story_notes(): what the driver noted of the story open, one note per
+ *        line; "" with none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_notes(
@@ -2509,10 +2692,23 @@ d_internal_story_notes(
                                   strlen(notes));
 }
 
-/*
-story_slides(), story_changes()
-  The slide count, and the replacements not yet saved.
-*/
+/**
+ * @brief story_slides(), story_changes(): the slide count, and the replacements
+ *        not yet saved.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_slides(
@@ -2544,6 +2740,22 @@ d_internal_story_slides(
     return true;
 }
 
+/**
+ * @brief story_changes(): how many changes the story has taken.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_changes(
@@ -2575,10 +2787,22 @@ d_internal_story_changes(
     return true;
 }
 
-/*
-story_slide(key)
-  The slide a key names, from 1, or 0.
-*/
+/**
+ * @brief story_slide(key): the slide a key names, from 1, or 0.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_slide(
@@ -2610,10 +2834,23 @@ d_internal_story_slide(
     return true;
 }
 
-/*
-story_slide_name(n), story_slide_scene(n), story_slide_number(n)
-  What the story says of a slide; "" or 0 for one that is not there.
-*/
+/**
+ * @brief story_slide_name(n), story_slide_scene(n), story_slide_number(n): what
+ *        the story says of a slide; "" or 0 for one that is not there.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_slide_name(
@@ -2646,6 +2883,22 @@ d_internal_story_slide_name(
                                  strlen(name));
 }
 
+/**
+ * @brief story_slide_scene(slide): a slide's scene's number.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_slide_scene(
@@ -2678,6 +2931,22 @@ d_internal_story_slide_scene(
     return true;
 }
 
+/**
+ * @brief story_slide_number(slide): a slide's number in its scene.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_slide_number(
@@ -2710,10 +2979,23 @@ d_internal_story_slide_number(
     return true;
 }
 
-/*
-story_audio(n), story_audio_name(n [, k])
-  How many audio files a slide holds, and the name of its k-th, 1 by default.
-*/
+/**
+ * @brief story_audio(n), story_audio_name(n [, k]): how many audio files a
+ *        slide holds, and the name of its k-th, 1 by default.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_audio(
@@ -2746,6 +3028,22 @@ d_internal_story_audio(
     return true;
 }
 
+/**
+ * @brief story_audio_name(slide[, k]): a slide's k-th audio file's name.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_audio_name(
@@ -2778,11 +3076,24 @@ d_internal_story_audio_name(
                                  strlen(name));
 }
 
-/*
-story_replace_audio(n, file [, k])
-  1 when replaced, 0 when the slide or its k-th audio is not there, -1 when
-refused or failed, with story_error() saying why.
-*/
+/**
+ * @brief story_replace_audio(n, file [, k]): 1 when replaced, 0 when the slide
+ *        or its k-th audio is not there, -1 when refused or failed, with
+ *        story_error() saying why.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_replace_audio(
@@ -2830,12 +3141,14 @@ d_internal_story_replace_audio(
     return true;
 }
 
-/*
-d_internal_layer_index
-  An argument as a layer: 0, the base layer, and up; a value below 0, or
-none at all, is D_STORY_NONE, which names nothing - so a layer a program
-looked for and did not find is never the base layer.
-*/
+/**
+ * @brief An argument as a layer: 0, the base layer, and up; a value below 0, or
+ *        none at all, is D_STORY_NONE, which names nothing - so a layer a
+ *        program looked for and did not find is never the base layer.
+ *
+ * @param[in] _value  the argument.
+ * @return the layer's number; D_STORY_NONE for a value below 0, or none.
+ */
 static
 size_t
 d_internal_layer_index(
@@ -2853,12 +3166,25 @@ d_internal_layer_index(
     return (number < 4294967296.0) ? (size_t)number : D_STORY_NONE;
 }
 
-/*
-story_layers(n), story_layer_name(n, l), story_layer_length(n [, l])
-  How many layers are over a slide's base layer; a layer's name, "" for the
-base layer; how long a layer's timeline is, in milliseconds, -1 when not
-known or not there.
-*/
+/**
+ * @brief story_layers(n), story_layer_name(n, l), story_layer_length(n [, l]):
+ *        how many layers are over a slide's base layer; a layer's name, "" for
+ *        the base layer; how long a layer's timeline is, in milliseconds, -1
+ *        when not known or not there.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_layers(
@@ -2891,6 +3217,22 @@ d_internal_story_layers(
     return true;
 }
 
+/**
+ * @brief story_layer_name(slide, layer): a layer's name.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_layer_name(
@@ -2925,6 +3267,23 @@ d_internal_story_layer_name(
                                  strlen(name));
 }
 
+/**
+ * @brief story_layer_length(slide[, layer]): a layer's timeline's length, in
+ *        milliseconds.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_layer_length(
@@ -2958,10 +3317,23 @@ d_internal_story_layer_length(
     return true;
 }
 
-/*
-story_layer(n, key)
-  The layer of slide n a key names - 0 for the base layer - or -1.
-*/
+/**
+ * @brief story_layer(n, key): the layer of slide n a key names - 0 for the base
+ *        layer - or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_layer(
@@ -2996,10 +3368,23 @@ d_internal_story_layer(
     return true;
 }
 
-/*
-story_sounds(n [, l])
-  The sounds on a slide's layer, the base layer when none is named.
-*/
+/**
+ * @brief story_sounds(n [, l]): the sounds on a slide's layer, the base layer
+ *        when none is named.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_sounds(
@@ -3089,14 +3474,27 @@ d_internal_story_sounds(
         return true;                                                           \
     }
 
-/*
-story_sound_name(n, l, k), story_sound_media(n, l, k),
-story_sound_captions(n, l, k), story_sound_start(n, l, k),
-story_sound_length(n, l, k)
-  What the story says of the k-th sound on layer l of slide n: the name a
-reader knows it by, the media it plays, its captions' name, where it starts
-and how long it plays, in milliseconds; "" or -1 for one that is not there.
-*/
+/**
+ * @brief story_sound_name(n, l, k), story_sound_media(n, l, k),
+ *        story_sound_captions(n, l, k), story_sound_start(n, l, k),
+ *        story_sound_length(n, l, k): what the story says of the k-th sound on
+ *        layer l of slide n - the name a reader knows it by, the media it
+ *        plays, its captions' name, where it starts and how long it plays, in
+ *        milliseconds; "" or -1 for one that is not there.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 D_INTERNAL_SOUND_TEXT(d_internal_story_sound_name, "story_sound_name",
                       d_story_sound_label)
 D_INTERNAL_SOUND_TEXT(d_internal_story_sound_media, "story_sound_media",
@@ -3108,11 +3506,24 @@ D_INTERNAL_SOUND_NUMBER(d_internal_story_sound_start, "story_sound_start",
 D_INTERNAL_SOUND_NUMBER(d_internal_story_sound_length, "story_sound_length",
                         d_story_sound_length)
 
-/*
-story_replace_sound(n, l, k, file)
-  1 when replaced, 0 when the slide, the layer or the sound is not there, -1
-when refused or failed, with story_error() saying why.
-*/
+/**
+ * @brief story_replace_sound(n, l, k, file): 1 when replaced, 0 when the
+ *        slide, the layer or the sound is not there, -1 when refused or
+ *        failed, with story_error() saying why.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_replace_sound(
@@ -3161,12 +3572,25 @@ d_internal_story_replace_sound(
     return true;
 }
 
-/*
-story_add_audio(n, l, file [, start])
-  1 when added to layer l of slide n, start milliseconds into its timeline
-(0 when not given), 0 when the slide or the layer is not there, -1 when
-refused or failed, with story_error() saying why.
-*/
+/**
+ * @brief story_add_audio(n, l, file [, start]): 1 when added to layer l of
+ *        slide n, start milliseconds into its timeline (0 when not given), 0
+ *        when the slide or the layer is not there, -1 when refused or failed,
+ *        with story_error() saying why.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_add_audio(
@@ -3218,12 +3642,26 @@ d_internal_story_add_audio(
     return true;
 }
 
-/*
-story_audio_length(file)
-  How long an audio file plays, in milliseconds, measured as a story records
-it; -1 for a file that cannot be read or is not MP3 or WAV audio.  It needs
-no story.
-*/
+/**
+ * @brief story_audio_length(file): how long an audio file plays, in
+ *        milliseconds, measured as a story records it; -1 for a file that
+ *        cannot be read or is not MP3 or WAV audio.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ *
+ * It needs no story.
+ */
 static
 bool
 d_internal_story_audio_length(
@@ -3263,10 +3701,22 @@ d_internal_story_audio_length(
     return true;
 }
 
-/*
-story_save(path)
-  1 when written, -1 otherwise.
-*/
+/**
+ * @brief story_save(path): 1 when written, -1 otherwise.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_story_save(
@@ -3309,12 +3759,26 @@ d_internal_story_save(
     return true;
 }
 
-/*
-story_match(expression, name [, group])
-  The key a rule reads out of a file's name, or "" when it does not match.
-The key is input-derived text, so "08" compares equal to 8.  A rule that does
-not compile is a mistake in the program, and stops it.
-*/
+/**
+ * @brief story_match(expression, name [, group]): the key a rule reads out of a
+ *        file's name, or "" when it does not match.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ *
+ * The key is input-derived text, so "08" compares equal to 8.  A rule that does
+ * not compile is a mistake in the program, and stops it.
+ */
 static
 bool
 d_internal_story_match(
@@ -3385,10 +3849,11 @@ d_internal_story_match(
 //   constant: how many host functions the extension adds.
 #define D_INTERNAL_STORY_FUNCTIONS 28
 
-/*
-d_internal_functions
-  The extension's host functions, as a program calls them.
-*/
+/**
+ * @brief The extension's host functions, as a program calls them.
+ *
+ * @return the table; static.
+ */
 static
 const struct dj_awk_host_function*
 d_internal_functions(void)

@@ -131,14 +131,31 @@ struct dj_host_cmake;
 //                                  or -1
 //   cmake_split(list[, keep])      the items of a list as CMake divides it,
 //                                  a line each; empty ones only when kept
+/**
+ * @brief Makes the cmake extension's state: no file open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
 struct dj_host_cmake*
 d_host_cmake_new(void);
 
+/**
+ * @brief Releases the cmake extension's state and every file it holds open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
 void
 d_host_cmake_free(
     struct dj_host_cmake* _host
 );
 
+/**
+ * @brief Installs the cmake extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 bool
 d_host_cmake_install(
     struct dj_host_cmake* _host,

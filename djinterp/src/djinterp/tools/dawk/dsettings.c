@@ -36,7 +36,7 @@ struct dj_internal_entry
     enum dj_setting_source       source;
 };
 
-// d_internal_key
+// dj_internal_key
 //   struct: one lookup row - a name or an alias, and its entry.
 struct dj_internal_key
 {
@@ -44,6 +44,9 @@ struct dj_internal_key
     size_t       entry;
 };
 
+// dj_settings
+//   struct: the registry: its settings, as registered, and the lookup rows of
+// their names and aliases, each array growing as it fills.
 struct dj_settings
 {
     struct dj_internal_entry* entries;
@@ -55,6 +58,13 @@ struct dj_settings
     size_t                  key_capacity;
 };
 
+/**
+ * @brief Orders two lookup rows by their keys, as strcmp has them.
+ *
+ * @param[in] _left   the one row.
+ * @param[in] _right  the other.
+ * @return less than, equal to or greater than 0, as strcmp has them.
+ */
 static
 int
 d_internal_key_compare(
@@ -66,11 +76,13 @@ d_internal_key_compare(
                   ((const struct dj_internal_key*)_right)->key);
 }
 
-/*
-d_internal_find
-  Bisects the sorted lookup for a name or alias.  Returns the entry index, or
-the entry count when the name is not registered.
-*/
+/**
+ * @brief Bisects the sorted lookup for a name or alias.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _name      the name.
+ * @return the entry's index; the entry count when the name is not registered.
+ */
 static
 size_t
 d_internal_find(
@@ -105,11 +117,14 @@ d_internal_find(
     return _settings->entry_count;
 }
 
-/*
-d_internal_distance
-  Edit distance between two short strings, capped: anything beyond three is
-reported as four, since only close names are worth suggesting.
-*/
+/**
+ * @brief Edit distance between two short strings, capped: anything beyond three
+ *        is reported as four, since only close names are worth suggesting.
+ *
+ * @param[in] _a  the one string.
+ * @param[in] _b  the other.
+ * @return the distance; 4 for anything beyond three.
+ */
 static
 size_t
 d_internal_distance(
@@ -164,10 +179,17 @@ d_internal_distance(
     return (row[m] > 3u) ? 4u : row[m];
 }
 
-/*
-d_internal_validate
-  Checks a value against its definition and writes the canonical text.
-*/
+/**
+ * @brief Checks a value against its definition and writes the canonical text.
+ *
+ * @param[in]  _def         the definition.
+ * @param[in]  _value       the value, as written.
+ * @param[out] _out         receives the canonical text, at most
+ *                          D_SETTINGS_VALUE_MAX bytes with its terminator.
+ * @param[out] _error       receives why the value was refused.
+ * @param[in]  _error_size  the size of `_error`.
+ * @return true when the value is valid; false otherwise.
+ */
 static
 bool
 d_internal_validate(
@@ -317,6 +339,10 @@ d_internal_validate(
     return false;
 }
 
+/*
+d_settings_new
+  Zeroed: no entries and no lookup rows, each array allocated as it first fills.
+*/
 struct dj_settings*
 d_settings_new(void)
 {
@@ -324,6 +350,11 @@ d_settings_new(void)
                   sizeof(struct dj_settings));
 }
 
+/*
+d_settings_free
+  The entries, the lookup rows, then the registry; the definitions are the
+caller's.
+*/
 void
 d_settings_free(
     struct dj_settings* _settings
@@ -339,9 +370,15 @@ d_settings_free(
     return;
 }
 
-/*
-d_internal_add_key
-*/
+/**
+ * @brief Appends a lookup row for a name or alias, growing the rows when they
+ *        are full; the caller sorts them.
+ *
+ * @param[in,out] _settings  the settings.
+ * @param[in]     _key       the name or alias.
+ * @param[in]     _entry     the entry's index.
+ * @return true when appended; false when the rows cannot grow.
+ */
 static
 bool
 d_internal_add_key(
@@ -473,6 +510,12 @@ d_settings_register(
     return true;
 }
 
+/*
+d_settings_set
+  The value is validated and made canonical first; it is stored only when its
+source stands at least as high as the source of the value it replaces.  An
+unknown name is refused with the nearest registered one, when one is near.
+*/
 bool
 d_settings_set(
     struct dj_settings*    _settings,
@@ -649,6 +692,10 @@ d_settings_apply(
     return true;
 }
 
+/*
+d_settings_text
+  A lookup by name or alias, as d_internal_find bisects for it.
+*/
 const char*
 d_settings_text(
     const struct dj_settings* _settings,
@@ -663,6 +710,10 @@ d_settings_text(
            ? _settings->entries[at].value : NULL;
 }
 
+/*
+d_settings_int
+  The text, as strtol reads it in base 10.
+*/
 long
 d_settings_int(
     const struct dj_settings* _settings,
@@ -677,6 +728,10 @@ d_settings_int(
                          10) : 0L;
 }
 
+/*
+d_settings_bool
+  The text is canonical, so true is "true".
+*/
 bool
 d_settings_bool(
     const struct dj_settings* _settings,
@@ -691,6 +746,10 @@ d_settings_bool(
                      "true") == 0) );
 }
 
+/*
+d_settings_is
+  The text, compared whole.
+*/
 bool
 d_settings_is(
     const struct dj_settings* _settings,
@@ -707,6 +766,10 @@ d_settings_is(
                      _word) == 0) );
 }
 
+/*
+d_settings_source
+  A lookup by name or alias, as d_internal_find bisects for it.
+*/
 enum dj_setting_source
 d_settings_source(
     const struct dj_settings* _settings,
@@ -721,6 +784,10 @@ d_settings_source(
            ? _settings->entries[at].source : D_SETTING_DEFAULT;
 }
 
+/*
+d_settings_count
+  A missing registry holds none.
+*/
 size_t
 d_settings_count(
     const struct dj_settings* _settings
@@ -729,6 +796,10 @@ d_settings_count(
     return _settings ? _settings->entry_count : 0u;
 }
 
+/*
+d_settings_def_at
+  Bounds-checked.
+*/
 const struct dj_setting_def*
 d_settings_def_at(
     const struct dj_settings* _settings,
@@ -740,6 +811,10 @@ d_settings_def_at(
            ? _settings->entries[_at].def : NULL;
 }
 
+/*
+d_settings_value_at
+  Bounds-checked.
+*/
 const char*
 d_settings_value_at(
     const struct dj_settings* _settings,
@@ -751,6 +826,10 @@ d_settings_value_at(
            ? _settings->entries[_at].value : NULL;
 }
 
+/*
+d_settings_source_at
+  Bounds-checked.
+*/
 enum dj_setting_source
 d_settings_source_at(
     const struct dj_settings* _settings,
@@ -762,6 +841,10 @@ d_settings_source_at(
            ? _settings->entries[_at].source : D_SETTING_DEFAULT;
 }
 
+/*
+d_settings_source_name
+  A table of four names.
+*/
 const char*
 d_settings_source_name(
     enum dj_setting_source _source

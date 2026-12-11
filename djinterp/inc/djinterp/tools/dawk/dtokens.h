@@ -135,6 +135,11 @@ d_tokens_read(
     FILE*                  _report
 );
 
+/**
+ * @brief Releases everything d_tokens_read made.
+ *
+ * @param[in,out] _file  the file; its fields are left empty.
+ */
 void
 d_tokens_free(
     struct dj_tokens_file* _file
@@ -162,6 +167,15 @@ d_tokens_clang_name(
 //------------------------------------------------------------------------------
 // each returns 0 when what it checks holds, 1 when it doesn't, having said why
 // on `_report`, and 2 when a file can't be read.
+/**
+ * @brief Writes a file's tokens, one a line: its name, its spelling and where
+ *        it stands.
+ *
+ * @param[in]     _path    the file's path.
+ * @param[in,out] _out     the stream the tokens are written to.
+ * @param[in,out] _report  the stream a failure is said on.
+ * @return 0 when written; 2 when the file cannot be read.
+ */
 int
 d_tokens_dump(
     const char* _path,
@@ -169,6 +183,16 @@ d_tokens_dump(
     FILE*       _report
 );
 
+/**
+ * @brief Checks that the fixer's lexer and Clang's agree on where each token of
+ *        a file stands.
+ *
+ * @param[in]     _path        the file's path.
+ * @param[in]     _clang_dump  the path of Clang's token dump of it.
+ * @param[in,out] _report      the stream a disagreement is said on.
+ * @return 0 when they agree; 1 when they don't, having said where; 2 when a
+ *         file can't be read.
+ */
 int
 d_tokens_agree(
     const char* _path,
@@ -176,6 +200,15 @@ d_tokens_agree(
     FILE*       _report
 );
 
+/**
+ * @brief Checks that two files hold the same tokens.
+ *
+ * @param[in]     _before  the first file's path.
+ * @param[in]     _after   the second's.
+ * @param[in,out] _report  the stream a difference is said on.
+ * @return 0 when they hold the same tokens; 1 when they don't, having said
+ *         where; 2 when a file can't be read.
+ */
 int
 d_tokens_same(
     const char* _before,
@@ -183,6 +216,16 @@ d_tokens_same(
     FILE*       _report
 );
 
+/**
+ * @brief Checks that the second of two files moves only whole lines of the
+ *        first.
+ *
+ * @param[in]     _before  the first file's path.
+ * @param[in]     _after   the second's.
+ * @param[in,out] _report  the stream a difference is said on.
+ * @return 0 when it holds; 1 when it doesn't, having said where; 2 when a file
+ *         can't be read.
+ */
 int
 d_tokens_moved(
     const char* _before,

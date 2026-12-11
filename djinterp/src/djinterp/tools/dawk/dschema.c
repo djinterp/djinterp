@@ -28,6 +28,11 @@ struct dj_schema_binding
     size_t                            limit;
 };
 
+/*
+d_schema_find
+  A linear search: a registry holds a few dozen properties, and a name is looked
+up once, when a sheet is bound.
+*/
 const struct dj_schema_property*
 d_schema_find(
     const struct dj_schema* _schema,
@@ -172,6 +177,10 @@ d_schema_bind(
     return binding;
 }
 
+/*
+d_schema_binding_free
+  The table by symbol, then the binding.
+*/
 void
 d_schema_binding_free(
     struct dj_schema_binding* _binding
@@ -186,6 +195,10 @@ d_schema_binding_free(
     return;
 }
 
+/*
+d_schema_lookup
+  One index into the table by symbol, which the binding filled once.
+*/
 const struct dj_schema_property*
 d_schema_lookup(
     const struct dj_schema_binding* _binding,

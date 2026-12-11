@@ -43,10 +43,12 @@ static int g_failed = 0;
 // 1.  HELPERS
 //==============================================================================
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       what is checked, as a failure names it.
+ */
 static
 void
 d_tests_check(
@@ -67,10 +69,13 @@ d_tests_check(
     return;
 }
 
-/*
-d_tests_is
-  Whether a text is the text expected; a difference is printed.
-*/
+/**
+ * @brief Whether a text is the text expected; a difference is printed.
+ *
+ * @param[in] _got       the text.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_is(
@@ -93,11 +98,14 @@ d_tests_is(
     return same;
 }
 
-/*
-d_tests_value
-  A value of a reading, unparsed, in a buffer the next call writes over;
-"" for none.
-*/
+/**
+ * @brief A value of a reading, unparsed, in a buffer the next call writes over;
+ *        "" for none.
+ *
+ * @param[in] _ninja  the reading.
+ * @param[in] _value  the value's index.
+ * @return the text; "(too long)" for one that does not fit.
+ */
 static
 const char*
 d_tests_value(
@@ -130,10 +138,15 @@ d_tests_value(
     return text;
 }
 
-/*
-d_tests_span_is
-  Whether a span of a reading's text is a text.
-*/
+/**
+ * @brief Whether a span of a reading's text is a text.
+ *
+ * @param[in] _ninja     the reading.
+ * @param[in] _start     the offset where it starts.
+ * @param[in] _end       the offset where it ends.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_span_is(
@@ -149,11 +162,17 @@ d_tests_span_is(
                      _end - _start) == 0) );
 }
 
-/*
-d_tests_path_is
-  Whether path `_k` of statement `_n` is in a section and unparses as a
-text.
-*/
+/**
+ * @brief Whether path `_k` of statement `_n` is in a section and unparses as a
+ *        text.
+ *
+ * @param[in] _ninja     the reading.
+ * @param[in] _n         the statement's index.
+ * @param[in] _k         the path's index.
+ * @param[in] _section   the section.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_path_is(
@@ -181,10 +200,17 @@ d_tests_path_is(
                          _expected)) );
 }
 
-/*
-d_tests_binding_is
-  Whether binding `_k` of statement `_n` has a name and unparses as a text.
-*/
+/**
+ * @brief Whether binding `_k` of statement `_n` has a name and unparses as a
+ *        text.
+ *
+ * @param[in] _ninja     the reading.
+ * @param[in] _n         the statement's index.
+ * @param[in] _k         the binding's index.
+ * @param[in] _name      the name.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_binding_is(
@@ -215,10 +241,12 @@ d_tests_binding_is(
                          _expected)) );
 }
 
-/*
-d_tests_doc
-  A document of a text that must read.
-*/
+/**
+ * @brief A document of a text that must read.
+ *
+ * @param[in] _text  the text.
+ * @return the document; NULL, reported, when it does not read.
+ */
 static
 struct dj_ninja_doc*
 d_tests_doc(
@@ -243,10 +271,14 @@ d_tests_doc(
     return doc;
 }
 
-/*
-d_tests_text_is
-  Whether a document's text is the text expected; a difference is printed.
-*/
+/**
+ * @brief Whether a document's text is the text expected; a difference is
+ *        printed.
+ *
+ * @param[in] _doc       the document.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_text_is(
@@ -274,11 +306,15 @@ d_tests_text_is(
     return same;
 }
 
-/*
-d_tests_kept
-  Whether a change was kept, and the document holds the text expected; why
-it was refused is printed.
-*/
+/**
+ * @brief Whether a change was kept, and the document holds the text expected;
+ *        why it was refused is printed.
+ *
+ * @param[in] _doc       the document.
+ * @param[in] _kept      what the change gave.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_kept(
@@ -299,10 +335,15 @@ d_tests_kept(
                               _expected)) );
 }
 
-/*
-d_tests_refused
-  Whether a change was refused, the document unchanged and saying why.
-*/
+/**
+ * @brief Whether a change was refused, the document unchanged and saying why.
+ *
+ * @param[in] _doc     the document.
+ * @param[in] _kept    what the change gave.
+ * @param[in] _before  the text before it.
+ * @param[in] _why     what the document must say.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_refused(
@@ -328,12 +369,18 @@ d_tests_refused(
                               _before)) );
 }
 
-/*
-d_tests_load
-  A build of a manifest's text, acted on as a version of ninja, its
-includes read from a directory; NULL when it would not load, `_problem`
-saying why.
-*/
+/**
+ * @brief A build of a manifest's text, acted on as a version of ninja, its
+ *        includes read from a directory; NULL when it would not load,
+ *        `_problem` saying why.
+ *
+ * @param[in]  _text       the text.
+ * @param[in]  _version    the version of ninja to act as.
+ * @param[in]  _directory  the directory's path.
+ * @param[out] _problem    receives why it failed.
+ * @param[in]  _capacity   the size of `_problem`.
+ * @return the build; NULL, `_problem` saying why, when it would not load.
+ */
 static
 struct dj_ninja_graph*
 d_tests_load(
@@ -359,10 +406,15 @@ d_tests_load(
                              _capacity);
 }
 
-/*
-d_tests_nodes_are
-  Whether a list of nodes is the paths expected, a space between each.
-*/
+/**
+ * @brief Whether a list of nodes is the paths expected, a space between each.
+ *
+ * @param[in] _graph     the build.
+ * @param[in] _nodes     the nodes.
+ * @param[in] _count     how many there are.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_nodes_are(
@@ -396,10 +448,15 @@ d_tests_nodes_are(
                       _expected);
 }
 
-/*
-d_tests_section_is
-  Whether a section of an edge holds the paths expected.
-*/
+/**
+ * @brief Whether a section of an edge holds the paths expected.
+ *
+ * @param[in] _graph     the build.
+ * @param[in] _edge      the edge's index.
+ * @param[in] _section   the section.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_section_is(
@@ -421,10 +478,16 @@ d_tests_section_is(
                              _expected);
 }
 
-/*
-d_tests_binding_of
-  Whether a binding of an edge evaluates as expected; the text is freed.
-*/
+/**
+ * @brief Whether a binding of an edge evaluates as expected; the text is freed.
+ *
+ * @param[in] _graph     the build.
+ * @param[in] _edge      the edge's index.
+ * @param[in] _name      the name.
+ * @param[in] _escape    whether $in and $out are shell-escaped.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_binding_of(
@@ -1252,10 +1315,13 @@ d_tests_load_refusals(void)
     return;
 }
 
-/*
-d_tests_put
-  Writes a file under a directory, its own directories made.
-*/
+/**
+ * @brief Writes a file under a directory, its own directories made.
+ *
+ * @param[in] _directory  the directory's path.
+ * @param[in] _name       the name.
+ * @param[in] _text       the text.
+ */
 static
 void
 d_tests_put(
@@ -2268,7 +2334,7 @@ d_tests_saving(
 // 5.  FUZZING
 //==============================================================================
 
-// d_tests_fuzz
+// dj_tests_fuzz
 //   struct: a fuzz run: its random state, its rounds, and what it found.
 struct dj_tests_fuzz
 {
@@ -2280,10 +2346,13 @@ struct dj_tests_fuzz
     size_t        failed;
 };
 
-/*
-d_tests_random
-  A number below a bound, from the run's state.
-*/
+/**
+ * @brief A number below a bound, from the run's state.
+ *
+ * @param[in,out] _fuzz   the fuzzer's state.
+ * @param[in]     _bound  the bound.
+ * @return the number; 0 for a bound of 0.
+ */
 static
 size_t
 d_tests_random(
@@ -2296,10 +2365,14 @@ d_tests_random(
     return (_bound > 0u) ? ((size_t)(_fuzz->state >> 8) % _bound) : 0u;
 }
 
-/*
-d_tests_pick
-  One of a list of texts, at random.
-*/
+/**
+ * @brief One of a list of texts, at random.
+ *
+ * @param[in,out] _fuzz   the fuzzer's state.
+ * @param[in]     _texts  the texts.
+ * @param[in]     _count  how many there are.
+ * @return the text.
+ */
 static
 const char*
 d_tests_pick(
@@ -2312,11 +2385,15 @@ d_tests_pick(
                                  _count)];
 }
 
-/*
-d_tests_one_change
-  One change at random, of each kind the document takes.
-  Long as it is a table of the changes, each a call.
-*/
+/**
+ * @brief One change at random, of each kind the document takes.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in,out] _fuzz  the fuzzer's state.
+ * @return true when the change was kept; false when refused.
+ *
+ * Long as it is a table of the changes, each a call.
+ */
 static
 bool
 d_tests_one_change(
@@ -2448,12 +2525,17 @@ d_tests_one_change(
                               strlen(piece));
 }
 
-/*
-d_tests_same_statement
-  Whether two statements, each of its own reading, are the same bytes, of
-the same kind, with as many paths and bindings, each path in the same
-section.
-*/
+/**
+ * @brief Whether two statements, each of its own reading, are the same bytes,
+ *        of the same kind, with as many paths and bindings, each path in the
+ *        same section.
+ *
+ * @param[in] _old  the one reading.
+ * @param[in] _a    its statement's index.
+ * @param[in] _new  the other reading.
+ * @param[in] _b    its statement's index.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_same_statement(
@@ -2492,13 +2574,20 @@ d_tests_same_statement(
     return true;
 }
 
-/*
-d_tests_same_outside
-  Whether two readings agree on the statements and the comments outside a
-change, found here afresh: as many wholly before `_start` in each, and
-wholly after its end in each, each the same.
-  Long as the statements and then the comments are placed and compared.
-*/
+/**
+ * @brief Whether two readings agree on the statements and the comments outside
+ *        a change, found here afresh: as many wholly before `_start` in each,
+ *        and wholly after its end in each, each the same.
+ *
+ * @param[in] _old      the reading before.
+ * @param[in] _new      the reading after.
+ * @param[in] _start    the offset where it starts.
+ * @param[in] _old_end  the change's end, before.
+ * @param[in] _new_end  its end, after.
+ * @return true if so; false otherwise.
+ *
+ * Long as the statements and then the comments are placed and compared.
+ */
 static
 bool
 d_tests_same_outside(
@@ -2625,12 +2714,17 @@ d_tests_same_outside(
     return true;
 }
 
-/*
-d_tests_fuzz_holds
-  Whether a change did what it says: kept, the text reads, the bytes
-before and after where it was are the text's own, and so are the
-statements outside it; refused, the text as it was.
-*/
+/**
+ * @brief Whether a change did what it says: kept, the text reads, the bytes
+ *        before and after where it was are the text's own, and so are the
+ *        statements outside it; refused, the text as it was.
+ *
+ * @param[in] _doc            the document.
+ * @param[in] _kept           what the change gave.
+ * @param[in] _before         the text before it.
+ * @param[in] _before_length  its length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_fuzz_holds(
@@ -2706,10 +2800,12 @@ d_tests_fuzz_holds(
     return held;
 }
 
-/*
-d_tests_fuzz_file
-  Makes the run's changes to one file.
-*/
+/**
+ * @brief Makes the run's changes to one file.
+ *
+ * @param[in]     _path  the path.
+ * @param[in,out] _fuzz  the fuzzer's state.
+ */
 static
 void
 d_tests_fuzz_file(
@@ -2775,10 +2871,12 @@ d_tests_fuzz_file(
     return;
 }
 
-/*
-d_tests_is_ninja
-  Whether a file name is a Ninja file's: *.ninja.
-*/
+/**
+ * @brief Whether a file name is a Ninja file's: *.ninja.
+ *
+ * @param[in] _name  the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_is_ninja(
@@ -2792,10 +2890,12 @@ d_tests_is_ninja(
                      ".ninja") == 0) );
 }
 
-/*
-d_tests_fuzz_walk
-  Every Ninja file under a directory, in name order.
-*/
+/**
+ * @brief Every Ninja file under a directory, in name order.
+ *
+ * @param[in]     _directory  the directory's path.
+ * @param[in,out] _fuzz       the fuzzer's state.
+ */
 static
 void
 d_tests_fuzz_walk(

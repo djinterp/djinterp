@@ -158,14 +158,31 @@ struct dj_host_wiki;
 //                                  matches
 //   wiki_exists(path)              1 for a file, 2 for a directory
 //   wiki_move(path, to)            a file renamed; never over another
+/**
+ * @brief Makes the wiki extension's state: no page open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
 struct dj_host_wiki*
 d_host_wiki_new(void);
 
+/**
+ * @brief Releases the wiki extension's state and every page it holds open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
 void
 d_host_wiki_free(
     struct dj_host_wiki* _host
 );
 
+/**
+ * @brief Installs the wiki extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 bool
 d_host_wiki_install(
     struct dj_host_wiki*  _host,

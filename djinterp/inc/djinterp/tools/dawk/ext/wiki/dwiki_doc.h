@@ -111,6 +111,18 @@ d_wiki_doc_read(
 
 // d_wiki_doc_make makes a document of a text, to be saved to `_path`;
 // the dialect, D_WIKI_OTHER, is the path's.
+/**
+ * @brief Makes a document of a text, to be saved to a path.
+ *
+ * @param[in]  _path      where it will be saved.
+ * @param[in]  _text      the text.
+ * @param[in]  _length    its length.
+ * @param[in]  _dialect   the dialect; D_WIKI_OTHER takes the path's.
+ * @param[out] _problem   receives why it cannot be made.
+ * @param[in]  _capacity  the size of `_problem`.
+ * @return the document; NULL when its dialect has no driver or memory runs out,
+ *         `_problem` saying why.
+ */
 struct dj_wiki_doc*
 d_wiki_doc_make(
     const char*          _path,
@@ -121,6 +133,11 @@ d_wiki_doc_make(
     size_t               _capacity
 );
 
+/**
+ * @brief Releases a document.
+ *
+ * @param[in,out] _doc  the document; NULL is accepted.
+ */
 void
 d_wiki_doc_free(
     struct dj_wiki_doc* _doc
@@ -131,26 +148,61 @@ d_wiki_doc_free(
 // its text. d_wiki_doc_changed says where the last change kept was: the
 // text before it from `start` to `old_end` is the text now from `start` to
 // `new_end`, and all else is as it was; false before any change.
+/**
+ * @brief A document's records, as of its last change.
+ *
+ * @param[in] _doc  the document.
+ * @return the records.
+ */
 const struct dj_wiki*
 d_wiki_doc_records(
     const struct dj_wiki_doc* _doc
 );
 
+/**
+ * @brief The path a document will be saved to.
+ *
+ * @param[in] _doc  the document.
+ * @return the path.
+ */
 const char*
 d_wiki_doc_path(
     const struct dj_wiki_doc* _doc
 );
 
+/**
+ * @brief A document's dialect.
+ *
+ * @param[in] _doc  the document.
+ * @return the dialect.
+ */
 enum dj_wiki_dialect
 d_wiki_doc_dialect(
     const struct dj_wiki_doc* _doc
 );
 
+/**
+ * @brief How many changes a document has taken.
+ *
+ * @param[in] _doc  the document.
+ * @return the count.
+ */
 size_t
 d_wiki_doc_changes(
     const struct dj_wiki_doc* _doc
 );
 
+/**
+ * @brief Where the last change kept was: the text before it from `start` to
+ *        `old_end` is the text now from `start` to `new_end`, and all else is
+ *        as it was.
+ *
+ * @param[in]  _doc          the document, or NULL.
+ * @param[out] _out_start    receives where it starts.
+ * @param[out] _out_old_end  receives where it ended before.
+ * @param[out] _out_new_end  receives where it ends now.
+ * @return true when there was one; false before any change.
+ */
 bool
 d_wiki_doc_changed(
     const struct dj_wiki_doc* _doc,
@@ -159,11 +211,24 @@ d_wiki_doc_changed(
     size_t*                   _out_new_end
 );
 
+/**
+ * @brief Why the last change failed.
+ *
+ * @param[in] _doc  the document.
+ * @return the reason; "" when none has.
+ */
 const char*
 d_wiki_doc_problem(
     const struct dj_wiki_doc* _doc
 );
 
+/**
+ * @brief A document's text, as of its last change.
+ *
+ * @param[in]  _doc         the document.
+ * @param[out] _out_length  receives its length; may be NULL.
+ * @return the text.
+ */
 const char*
 d_wiki_doc_text(
     const struct dj_wiki_doc* _doc,
@@ -203,6 +268,23 @@ d_wiki_doc_splice(
 // shows its destination - <https://...>, a bare one - has no label to
 // set.  d_wiki_doc_unlink replaces a link with the text it shows; an image
 // or a category it removes.
+/**
+ * @brief Gives a link a destination and a label, written in the link's own
+ *        form.
+ *
+ * @note A label "" leaves Gollum's or MediaWiki's [[...]] showing its page.
+ *
+ * @note A link that shows its destination - <https://...>, a bare one - has no
+ *       label to set.
+ *
+ * @param[in,out] _doc     the document.
+ * @param[in]     _link    the link's index.
+ * @param[in]     _target  the destination, as the dialect writes one; NULL
+ *                         keeps it.
+ * @param[in]     _label   the label, as markup; NULL keeps it.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 bool
 d_wiki_doc_set_link(
     struct dj_wiki_doc* _doc,
@@ -211,6 +293,15 @@ d_wiki_doc_set_link(
     const char*         _label
 );
 
+/**
+ * @brief Replaces a link with the text it shows; an image or a category it
+ *        removes.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in]     _link  the link's index.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 bool
 d_wiki_doc_unlink(
     struct dj_wiki_doc* _doc,
@@ -231,6 +322,20 @@ d_wiki_doc_unlink(
 //                             body only
 // A body or a section is written with a blank line before the heading that
 // follows it.
+/**
+ * @brief Replaces a section's own text, past its heading to its first
+ *        subsection.
+ *
+ * @note Sections are counted as the records count them, the lead 0.
+ *
+ * @note A body is written with a blank line before the heading that follows it.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _section  the section's index.
+ * @param[in]     _text     the text, which may hold no heading.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 bool
 d_wiki_doc_set_body(
     struct dj_wiki_doc* _doc,
@@ -238,6 +343,18 @@ d_wiki_doc_set_body(
     const char*         _text
 );
 
+/**
+ * @brief Replaces all of a section: its heading and its subsections.
+ *
+ * @note A section is written with a blank line before the heading that follows
+ *       it.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _section  the section's index, the lead 0.
+ * @param[in]     _text     the text, which must begin with a heading.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 bool
 d_wiki_doc_set_section(
     struct dj_wiki_doc* _doc,
@@ -245,6 +362,15 @@ d_wiki_doc_set_section(
     const char*         _text
 );
 
+/**
+ * @brief Replaces a heading's title, its level kept.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _section  the section's index, the lead 0.
+ * @param[in]     _title    the title, as markup.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 bool
 d_wiki_doc_rename_section(
     struct dj_wiki_doc* _doc,
@@ -252,6 +378,18 @@ d_wiki_doc_rename_section(
     const char*         _title
 );
 
+/**
+ * @brief Inserts a section before another, or after the last.
+ *
+ * @param[in,out] _doc     the document.
+ * @param[in]     _before  the index of the section it goes before; past them,
+ *                         after the last.
+ * @param[in]     _level   its heading's level.
+ * @param[in]     _title   its title, as markup.
+ * @param[in]     _body    its body; NULL for none.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 bool
 d_wiki_doc_insert_section(
     struct dj_wiki_doc* _doc,
@@ -261,6 +399,14 @@ d_wiki_doc_insert_section(
     const char*         _body
 );
 
+/**
+ * @brief Removes a section and its subsections; the lead's body only.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _section  the section's index, the lead 0.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 bool
 d_wiki_doc_remove_section(
     struct dj_wiki_doc* _doc,
@@ -274,6 +420,15 @@ d_wiki_doc_remove_section(
 // a section's own text, or of the page for D_WIKI_NONE;
 // d_wiki_doc_remove_region removes a region's markers, and its text unless
 // `_keep` says to keep it.
+/**
+ * @brief Sets the text between a region's markers.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in]     _name  the region's name.
+ * @param[in]     _text  the text.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 bool
 d_wiki_doc_set_region(
     struct dj_wiki_doc* _doc,
@@ -281,6 +436,17 @@ d_wiki_doc_set_region(
     const char*         _text
 );
 
+/**
+ * @brief Adds a region of a name no other has, at the end of a section's own
+ *        text, or of the page.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _name     the region's name.
+ * @param[in]     _text     its text.
+ * @param[in]     _section  the section's index; D_WIKI_NONE for the page's end.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 bool
 d_wiki_doc_add_region(
     struct dj_wiki_doc* _doc,
@@ -289,6 +455,15 @@ d_wiki_doc_add_region(
     size_t              _section
 );
 
+/**
+ * @brief Removes a region's markers, and its text unless asked to keep it.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in]     _name  the region's name.
+ * @param[in]     _keep  whether its text stays.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 bool
 d_wiki_doc_remove_region(
     struct dj_wiki_doc* _doc,
@@ -302,6 +477,21 @@ d_wiki_doc_remove_region(
 // it, as MediaWiki reads the last - keeping the space about a named one's
 // value, or adds it before the template's close, numbered when its key is
 // the next number; d_wiki_doc_remove_argument removes it, and its `|`.
+/**
+ * @brief Sets a template's argument of a key, or adds it before the template's
+ *        close.
+ *
+ * @note The last of the key is set, as MediaWiki reads the last, keeping the
+ *       space about a named one's value; an added argument is numbered when its
+ *       key is the next number.
+ *
+ * @param[in,out] _doc       the document.
+ * @param[in]     _template  the template's index.
+ * @param[in]     _key       the argument's key.
+ * @param[in]     _value     its value.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 bool
 d_wiki_doc_set_argument(
     struct dj_wiki_doc* _doc,
@@ -310,6 +500,15 @@ d_wiki_doc_set_argument(
     const char*         _value
 );
 
+/**
+ * @brief Removes a template's argument of a key, and its `|`.
+ *
+ * @param[in,out] _doc       the document.
+ * @param[in]     _template  the template's index.
+ * @param[in]     _key       the argument's key.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 bool
 d_wiki_doc_remove_argument(
     struct dj_wiki_doc* _doc,

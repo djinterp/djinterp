@@ -110,14 +110,30 @@ struct dj_wiki_driver
 // 2.1    The drivers
 //------------------------------------------------------------------------------
 // d_wiki_driver_of is a dialect's driver, NULL for one with none.
+/**
+ * @brief A dialect's driver.
+ *
+ * @param[in] _dialect  the dialect.
+ * @return the driver; NULL for a dialect with none.
+ */
 const struct dj_wiki_driver*
 d_wiki_driver_of(
     enum dj_wiki_dialect _dialect
 );
 
+/**
+ * @brief Markdown's driver: GitHub's, and Gollum's links.
+ *
+ * @return the driver; static.
+ */
 const struct dj_wiki_driver*
 d_wiki_markdown_driver(void);
 
+/**
+ * @brief MediaWiki's driver.
+ *
+ * @return the driver; static.
+ */
 const struct dj_wiki_driver*
 d_wiki_mediawiki_driver(void);
 
@@ -128,6 +144,15 @@ d_wiki_mediawiki_driver(void);
 // fields D_WIKI_NONE or 0, its segments those added after it;
 // d_wiki_add_segment adds a line to the last block's content.  A link, a
 // template or an argument is copied, and its text taken.
+/**
+ * @brief Begins a block of a kind at an offset, its other fields D_WIKI_NONE or
+ *        0, its segments those added after it.
+ *
+ * @param[in,out] _wiki   the records.
+ * @param[in]     _kind   the block's kind.
+ * @param[in]     _start  where it starts.
+ * @return the block's index; D_WIKI_NONE when memory runs out.
+ */
 size_t
 d_wiki_add_block(
     struct dj_wiki*         _wiki,
@@ -135,6 +160,16 @@ d_wiki_add_block(
     size_t                  _start
 );
 
+/**
+ * @brief Adds a line to the last block's content.
+ *
+ * @param[in,out] _wiki   the records.
+ * @param[in]     _start  where the line's bytes start.
+ * @param[in]     _end    where they end, its line ending not among them.
+ * @param[in]     _pad    the spaces before them, where a tab was taken in part
+ *                        by the indent.
+ * @return true when added; false when there is no block, or memory runs out.
+ */
 bool
 d_wiki_add_segment(
     struct dj_wiki* _wiki,
@@ -143,24 +178,52 @@ d_wiki_add_segment(
     size_t          _pad
 );
 
+/**
+ * @brief Adds a heading.
+ *
+ * @param[in,out] _wiki     the records.
+ * @param[in]     _heading  the heading, copied.
+ * @return the heading's index; D_WIKI_NONE when memory runs out.
+ */
 size_t
 d_wiki_add_heading(
     struct dj_wiki*               _wiki,
     const struct dj_wiki_heading* _heading
 );
 
+/**
+ * @brief Adds a link.
+ *
+ * @param[in,out] _wiki  the records.
+ * @param[in]     _link  the link, copied and its texts taken.
+ * @return the link's index; D_WIKI_NONE when memory runs out.
+ */
 size_t
 d_wiki_add_link(
     struct dj_wiki*            _wiki,
     const struct dj_wiki_link* _link
 );
 
+/**
+ * @brief Adds a template.
+ *
+ * @param[in,out] _wiki      the records.
+ * @param[in]     _template  the template, copied and its name taken.
+ * @return the template's index; D_WIKI_NONE when memory runs out.
+ */
 size_t
 d_wiki_add_template(
     struct dj_wiki*                _wiki,
     const struct dj_wiki_template* _template
 );
 
+/**
+ * @brief Adds a template's argument.
+ *
+ * @param[in,out] _wiki      the records.
+ * @param[in]     _argument  the argument, copied and its key taken.
+ * @return the argument's index; D_WIKI_NONE when memory runs out.
+ */
 size_t
 d_wiki_add_argument(
     struct dj_wiki*                _wiki,
@@ -168,6 +231,14 @@ d_wiki_add_argument(
 );
 
 // d_wiki_add_problem keeps what a reader would want to know, at an offset.
+/**
+ * @brief Keeps what a reader would want to know, at an offset.
+ *
+ * @param[in,out] _wiki    the records.
+ * @param[in]     _offset  the offset.
+ * @param[in]     _what    what it is.
+ * @return true when kept; false for no text, or when memory runs out.
+ */
 bool
 d_wiki_add_problem(
     struct dj_wiki* _wiki,
@@ -176,6 +247,14 @@ d_wiki_add_problem(
 );
 
 // d_wiki_new_link is a link of a form with nothing written, at a place.
+/**
+ * @brief Makes a link of a form with nothing written, at a place.
+ *
+ * @param[out] _link   receives the link.
+ * @param[in]  _form   the link's form.
+ * @param[in]  _start  where it starts.
+ * @param[in]  _end    where it ends.
+ */
 void
 d_wiki_new_link(
     struct dj_wiki_link* _link,
@@ -189,6 +268,16 @@ d_wiki_new_link(
 // d_wiki_utf8 reads the character at `_text`, of `_length` bytes left,
 // giving how many bytes it takes; a byte that begins no character is read
 // as U+FFFD, one byte long.  d_wiki_add_utf8 writes a character.
+/**
+ * @brief Reads the character at `_text`.
+ *
+ * @note A byte that begins no character is read as U+FFFD, one byte long.
+ *
+ * @param[in]  _text       the text.
+ * @param[in]  _length     how many bytes are left.
+ * @param[out] _out_bytes  receives how many bytes it takes.
+ * @return the character.
+ */
 uint32_t
 d_wiki_utf8(
     const char* _text,
@@ -196,6 +285,14 @@ d_wiki_utf8(
     size_t*     _out_bytes
 );
 
+/**
+ * @brief Writes a character as UTF-8; what is not one, as U+FFFD.
+ *
+ * @param[in,out] _out        the buffer written to.
+ * @param[in]     _character  the character.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 bool
 d_wiki_add_utf8(
     struct dj_wiki_buffer* _out,
@@ -205,6 +302,15 @@ d_wiki_add_utf8(
 // d_wiki_entity reads a character reference at `_text` - &name;, &#nn;,
 // &#xhh; - writing what it stands for, and gives its length, or 0 for
 // text that is not one.
+/**
+ * @brief Reads a character reference at `_text` - &name;, &#nn;, &#xhh; -
+ *        writing what it stands for.
+ *
+ * @param[in]     _text    the text.
+ * @param[in]     _length  how many bytes are left.
+ * @param[in,out] _out     the buffer written to.
+ * @return the reference's length; 0 for text that is not one.
+ */
 size_t
 d_wiki_entity(
     const char*            _text,
@@ -214,6 +320,14 @@ d_wiki_entity(
 
 // d_wiki_emoji writes the emoji GitHub names `_name` - "bulb" is U+1F4A1
 // - and says whether there is one.
+/**
+ * @brief Writes the emoji GitHub names a name: "bulb" is U+1F4A1.
+ *
+ * @param[in]     _name    the name.
+ * @param[in]     _length  the name's length.
+ * @param[in,out] _out     the buffer written to.
+ * @return true when there is one and it was written; false otherwise.
+ */
 bool
 d_wiki_emoji(
     const char*            _name,
@@ -225,21 +339,47 @@ d_wiki_emoji(
 // character as Unicode does: punctuation and symbols; space separators,
 // tab, line feed, form feed and carriage return; a word's letters, marks,
 // digits and connectors.  d_wiki_lower is its simple lower case.
+/**
+ * @brief Whether a character is punctuation or a symbol, as Unicode classes it.
+ *
+ * @param[in] _character  the character.
+ * @return true if so; false otherwise.
+ */
 bool
 d_wiki_is_punctuation(
     uint32_t _character
 );
 
+/**
+ * @brief Whether a character is a space separator, tab, line feed, form feed or
+ *        carriage return.
+ *
+ * @param[in] _character  the character.
+ * @return true if so; false otherwise.
+ */
 bool
 d_wiki_is_space(
     uint32_t _character
 );
 
+/**
+ * @brief Whether a character is a word's: a letter, a mark, a digit or a
+ *        connector, as Unicode classes it.
+ *
+ * @param[in] _character  the character.
+ * @return true if so; false otherwise.
+ */
 bool
 d_wiki_is_word(
     uint32_t _character
 );
 
+/**
+ * @brief A character's simple lower case.
+ *
+ * @param[in] _character  the character.
+ * @return the lower case; the character itself when it has none.
+ */
 uint32_t
 d_wiki_lower(
     uint32_t _character
@@ -248,11 +388,24 @@ d_wiki_lower(
 // d_wiki_has_scheme is whether a destination begins with a URL's scheme,
 // `https:`, `mailto:`; d_wiki_is_image whether a path names an image by
 // its extension.
+/**
+ * @brief Whether a destination begins with a URL's scheme: `https:`, `mailto:`.
+ *
+ * @param[in] _target  the destination.
+ * @return true if so; false otherwise.
+ */
 bool
 d_wiki_has_scheme(
     const char* _target
 );
 
+/**
+ * @brief Whether a path names an image by its extension, in any case.
+ *
+ * @param[in] _path    the path.
+ * @param[in] _length  the path's length.
+ * @return true if so; false otherwise.
+ */
 bool
 d_wiki_is_image(
     const char* _path,
@@ -261,6 +414,16 @@ d_wiki_is_image(
 
 // d_wiki_normalize_label writes a label as Markdown compares labels: its
 // runs of space one space, none at either end, in lower case.
+/**
+ * @brief Writes a label as Markdown compares labels: its runs of space one
+ *        space, none at either end, in lower case.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _label   the label.
+ * @param[in]     _length  the label's length.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 bool
 d_wiki_normalize_label(
     struct dj_wiki_buffer* _out,

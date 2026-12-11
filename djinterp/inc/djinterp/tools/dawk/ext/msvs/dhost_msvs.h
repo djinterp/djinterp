@@ -72,14 +72,32 @@ struct dj_host_msvs;
 //   msvs_kind(path)              what Visual Studio file its name says it
 //                                is: solution, project, filters, user,
 //                                props or other
+/**
+ * @brief Makes the msvs extension's state: no solution or project open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
 struct dj_host_msvs*
 d_host_msvs_new(void);
 
+/**
+ * @brief Releases the msvs extension's state and every solution or project it
+ *        holds open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
 void
 d_host_msvs_free(
     struct dj_host_msvs* _host
 );
 
+/**
+ * @brief Installs the msvs extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 bool
 d_host_msvs_install(
     struct dj_host_msvs*  _host,

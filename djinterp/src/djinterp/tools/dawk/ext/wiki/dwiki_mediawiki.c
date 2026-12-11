@@ -89,7 +89,7 @@ struct dj_internal_hidden
 };
 
 // 1.1.3
-// d_internal_part
+// dj_internal_part
 //   struct: one part of a piece: where it begins, and its first `=`.
 struct dj_internal_part
 {
@@ -168,7 +168,7 @@ struct dj_internal_magic
 };
 
 // 1.1.8
-// d_internal_named
+// dj_internal_named
 //   struct: what a template's first part says.  Given: where the part is,
 //   `start` to `end`, how many parts the template has, and whether it is
 //   a parameter's, {{{...}}}, whose name is only cleaned.  Found: its
@@ -224,7 +224,7 @@ enum dj_internal_cover
 };
 
 // 1.2.3
-// d_internal_stream
+// dj_internal_stream
 //   struct: text read as one: the page, or an element's content, with what
 //   is dropped gone and each element a mark; each place tied to the page.
 //   `covered` holds what covers each byte, a dj_internal_cover, and
@@ -244,7 +244,7 @@ struct dj_internal_stream
 };
 
 // 1.2.4
-// d_internal_opens
+// dj_internal_opens
 //   struct: the `[[`s of a stream, in order, `count` of them, and the one
 //   whose piece - to the next, or the stream's end - is being read.
 struct dj_internal_opens
@@ -294,10 +294,15 @@ struct dj_internal_image
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_grow
-  Room in an array for one more item.
-*/
+/**
+ * @brief Room in an array for one more item.
+ *
+ * @param[in,out] _items     the array; replaced when it grows.
+ * @param[in,out] _capacity  how many it has room for.
+ * @param[in]     _count     how many it holds.
+ * @param[in]     _size      an item's size.
+ * @return true when there is room; false when memory runs out.
+ */
 static
 bool
 d_internal_grow(
@@ -329,11 +334,12 @@ d_internal_grow(
     return true;
 }
 
-/*
-d_internal_lower, d_internal_is_alpha, d_internal_is_alnum,
-d_internal_is_hex, d_internal_is_space_or_tab
-  ASCII's classes, without the locale's say.
-*/
+/**
+ * @brief An ASCII letter's lower case, without the locale's say.
+ *
+ * @param[in] _c  the byte.
+ * @return the lower case; any other byte itself.
+ */
 static
 char
 d_internal_lower(
@@ -344,6 +350,12 @@ d_internal_lower(
              (_c <= 'Z') ) ? (char)(_c + 32) : _c;
 }
 
+/**
+ * @brief Whether a byte is an ASCII letter.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_alpha(
@@ -356,6 +368,12 @@ d_internal_is_alpha(
                (_c <= 'Z') ) );
 }
 
+/**
+ * @brief Whether a byte is an ASCII letter or digit.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_alnum(
@@ -367,6 +385,12 @@ d_internal_is_alnum(
                (_c <= '9') ) );
 }
 
+/**
+ * @brief Whether a byte is a hex digit, of either case.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_hex(
@@ -381,6 +405,12 @@ d_internal_is_hex(
                (_c <= 'F') ) );
 }
 
+/**
+ * @brief Whether a byte is a space or a tab.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_space_or_tab(
@@ -391,11 +421,13 @@ d_internal_is_space_or_tab(
              (_c == '\t') );
 }
 
-/*
-d_internal_is_space
-  Whether a byte is white space as a regular expression's \s is: space,
-a tab, a line ending, a form feed or a vertical tab.
-*/
+/**
+ * @brief Whether a byte is white space as a regular expression's \s is: space,
+ *        a tab, a line ending, a form feed or a vertical tab.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_space(
@@ -407,10 +439,14 @@ d_internal_is_space(
                      _c) != NULL) );
 }
 
-/*
-d_internal_starts_with
-  Whether text of a length begins with a word, in any case.
-*/
+/**
+ * @brief Whether text of a length begins with a word, in any case.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the text's length.
+ * @param[in] _word    the word.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_starts_with(
@@ -440,10 +476,15 @@ d_internal_starts_with(
     return true;
 }
 
-/*
-d_internal_in_list
-  Whether a name of a length is one of a list's, in any case.
-*/
+/**
+ * @brief Whether a name of a length is one of a list's, in any case.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _length  its length.
+ * @param[in] _list    the names.
+ * @param[in] _count   how many there are.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_in_list(
@@ -469,11 +510,15 @@ d_internal_in_list(
     return false;
 }
 
-/*
-d_internal_protocol
-  The length of a URL's protocol at `_text`, MediaWiki's own list, in any
-case; 0 for none.  `_relative` allows `//`.
-*/
+/**
+ * @brief The length of a URL's protocol at `_text`, MediaWiki's own list, in
+ *        any case; 0 for none.
+ *
+ * @param[in] _text      the text.
+ * @param[in] _length    the text's length.
+ * @param[in] _relative  whether `//` is allowed.
+ * @return the protocol's length; 0 for none.
+ */
 static
 size_t
 d_internal_protocol(
@@ -510,11 +555,13 @@ d_internal_protocol(
              (_text[1] == '/') ) ? 2u : 0u;
 }
 
-/*
-d_internal_is_url_byte
-  Whether a byte may be in a URL: not a bracket, `<`, `>`, `"`, a control,
-space or the mark.
-*/
+/**
+ * @brief Whether a byte may be in a URL: not a bracket, `<`, `>`, `"`, a
+ *        control, space or the mark.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_url_byte(
@@ -529,12 +576,15 @@ d_internal_is_url_byte(
                      _c) == NULL) );
 }
 
-/*
-d_internal_is_title_byte
-  Whether a byte may be in a link's title as MediaWiki reads one: not a
-bracket, `|`, `<`, `>`, a control or the mark.  Braces are allowed, for
-the templates a title may hold.
-*/
+/**
+ * @brief Whether a byte may be in a link's title as MediaWiki reads one: not a
+ *        bracket, `|`, `<`, `>`, a control or the mark.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ *
+ * Braces are allowed, for the templates a title may hold.
+ */
 static
 bool
 d_internal_is_title_byte(
@@ -549,11 +599,16 @@ d_internal_is_title_byte(
                      _c) == NULL) );
 }
 
-/*
-d_internal_is_magic
-  Whether a name of a length is one of a list of magic words: in its own
-case for one whose case is its own, else in any.
-*/
+/**
+ * @brief Whether a name of a length is one of a list of magic words: in its own
+ *        case for one whose case is its own, else in any.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _length  its length.
+ * @param[in] _list    the magic words.
+ * @param[in] _count   how many there are.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_magic(
@@ -590,12 +645,14 @@ d_internal_is_magic(
     return false;
 }
 
-/*
-d_internal_zs_width
-  The length of a space of Unicode's own, \p{Zs}, at `_at` but the ASCII
-space - U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000 - 0 for
-another character.
-*/
+/**
+ * @brief The length of a space of Unicode's own, \p{Zs}, at `_at` but the ASCII
+ *        space - U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000 - 0
+ *        for another character.
+ *
+ * @param[in] _at  where to read.
+ * @return the character's length; 0 for another.
+ */
 static
 size_t
 d_internal_zs_width(
@@ -626,12 +683,15 @@ d_internal_zs_width(
                (c[2] == 0x80u) ) ) ? 3u : 0u;
 }
 
-/*
-d_internal_url_char
-  The length of a character a URL may hold at `_at`, as MediaWiki's
-EXT_LINK_URL_CLASS has it: not a bracket, `<`, `>`, `"`, a control, a
-space - Unicode's spaces among them - nor U+FFFD; 0 for one it may not.
-*/
+/**
+ * @brief The length of a character a URL may hold at `_at`, as MediaWiki's
+ *        EXT_LINK_URL_CLASS has it: not a bracket, `<`, `>`, `"`, a control, a
+ *        space - Unicode's spaces among them - nor U+FFFD; 0 for one it may
+ *        not.
+ *
+ * @param[in] _at  where to read.
+ * @return the character's length; 0 for one a URL may not hold.
+ */
 static
 size_t
 d_internal_url_char(
@@ -669,11 +729,14 @@ d_internal_url_char(
     return width;
 }
 
-/*
-d_internal_url_stop
-  Whether a reference at `_at` ends a URL, as MediaWiki cuts one: &lt; and
-&gt;; and, for a bare URL, &nbsp; and the numbers of all three.
-*/
+/**
+ * @brief Whether a reference at `_at` ends a URL, as MediaWiki cuts one: &lt;
+ *        and &gt;; and, for a bare URL, &nbsp; and the numbers of all three.
+ *
+ * @param[in] _at    where to read.
+ * @param[in] _bare  whether the URL is bare.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_url_stop(
@@ -747,11 +810,15 @@ d_internal_url_stop(
                             4u) == 0) );
 }
 
-/*
-d_internal_ends_reference
-  Whether the text from `_from` to `_at` ends as a reference does before
-its `;`: `&` and a name, `&#` and digits, or `&#x` and hex digits.
-*/
+/**
+ * @brief Whether the text from `_from` to `_at` ends as a reference does before
+ *        its `;`: `&` and a name, `&#` and digits, or `&#x` and hex digits.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _from  the offset to start from.
+ * @param[in] _at    where to read.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_ends_reference(
@@ -821,13 +888,18 @@ d_internal_ends_reference(
     return true;
 }
 
-/*
-d_internal_html_tag
-  The length of an HTML tag at `_at` that MediaWiki's sanitizer keeps -
-open, closing or empty, its name one of its elements' - to its `>`, with
-no `<` before that; 0 for none, the `<` then text.
-  Long as the sanitizer's list of elements is, held here.
-*/
+/**
+ * @brief The length of an HTML tag at `_at` that MediaWiki's sanitizer keeps -
+ *        open, closing or empty, its name one of its elements' - to its `>`,
+ *        with no `<` before that; 0 for none, the `<` then text.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _at    where to read.
+ * @param[in] _end   where the text ends.
+ * @return the tag's length; 0 for none.
+ *
+ * Long as the sanitizer's list of elements is, held here.
+ */
 static
 size_t
 d_internal_html_tag(
@@ -905,11 +977,16 @@ d_internal_html_tag(
     return 0u;
 }
 
-/*
-d_internal_double_word
-  The length of a magic word of MediaWiki's between double underscores at
-`_at` - __TOC__, __NOTOC__ - which a page does not show; 0 for none.
-*/
+/**
+ * @brief The length of a magic word of MediaWiki's between double underscores
+ *        at `_at` - __TOC__, __NOTOC__ - which a page does not show; 0 for
+ *        none.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _at    where to read.
+ * @param[in] _end   where the text ends.
+ * @return the word's length, underscores included; 0 for none.
+ */
 static
 size_t
 d_internal_double_word(
@@ -960,10 +1037,15 @@ d_internal_double_word(
     return 0u;
 }
 
-/*
-d_internal_unescape
-  Writes text with its character references read.
-*/
+/**
+ * @brief Writes text with its character references read.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the text's length.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_unescape(
@@ -1010,10 +1092,15 @@ d_internal_unescape(
 // 3.  THE PREPROCESSOR
 //==============================================================================
 
-/*
-d_internal_hide
-  Keeps something set apart.
-*/
+/**
+ * @brief Keeps something set apart.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _kind   what it is.
+ * @param[in]     _start  where it starts.
+ * @param[in]     _end    where it ends.
+ * @return the record; NULL when memory runs out.
+ */
 static
 struct dj_internal_hidden*
 d_internal_hide(
@@ -1050,11 +1137,16 @@ d_internal_hide(
     return hidden;
 }
 
-/*
-d_internal_first_hidden
-  The first record of what is hidden that starts at or after `_at`; the
-count of them for none.  The records are in the order of their starts.
-*/
+/**
+ * @brief The first record of what is hidden that starts at or after `_at`; the
+ *        count of them for none.
+ *
+ * @param[in] _mw  the reader.
+ * @param[in] _at  where to read.
+ * @return the record's index; the count of them for none.
+ *
+ * The records are in the order of their starts.
+ */
 static
 size_t
 d_internal_first_hidden(
@@ -1084,11 +1176,13 @@ d_internal_first_hidden(
     return low;
 }
 
-/*
-d_internal_add_boundary
-  Keeps a place a template's syntax stands: a brace, or a pipe between its
-parts, which an external link may not cross.
-*/
+/**
+ * @brief Keeps a place a template's syntax stands: a brace, or a pipe between
+ *        its parts, which an external link may not cross.
+ *
+ * @param[in,out] _mw  the reader.
+ * @param[in]     _at  where to read.
+ */
 static
 void
 d_internal_add_boundary(
@@ -1112,10 +1206,15 @@ d_internal_add_boundary(
     return;
 }
 
-/*
-d_internal_tag_name
-  The length of a tag's name at `_at`, after `<` or `</`: letters, digits.
-*/
+/**
+ * @brief The length of a tag's name at `_at`, after `<` or `</`: letters,
+ *        digits.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _end   where the text ends.
+ * @param[in] _at    where to read.
+ * @return the name's length; 0 for none.
+ */
 static
 size_t
 d_internal_tag_name(
@@ -1143,11 +1242,18 @@ d_internal_tag_name(
     return at - _at;
 }
 
-/*
-d_internal_find_close_tag
-  Where `</name>` begins, in any case, from `_at`; D_WIKI_NONE for none,
-and where it ends.
-*/
+/**
+ * @brief Where `</name>` begins, in any case, from `_at`; D_WIKI_NONE for none,
+ *        and where it ends.
+ *
+ * @param[in]  _text     the text.
+ * @param[in]  _end      where the text ends.
+ * @param[in]  _at       where to read.
+ * @param[in]  _name     the tag's name.
+ * @param[in]  _length   its length.
+ * @param[out] _out_end  receives where it ends.
+ * @return where it begins; D_WIKI_NONE for none.
+ */
 static
 size_t
 d_internal_find_close_tag(
@@ -1208,13 +1314,19 @@ d_internal_find_close_tag(
     return D_WIKI_NONE;
 }
 
-/*
-d_internal_angle
-  A `<` the preprocessor reads at `_at`: a comment, a tag it drops, or an
-extension tag's element.  Gives where reading goes on, or 0 for text.
-  Long as the three kinds of what a `<` begins are read in turn, as the
-preprocessor reads them.
-*/
+/**
+ * @brief A `<` the preprocessor reads at `_at`: a comment, a tag it drops, or
+ *        an extension tag's element.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _at     where to read.
+ * @param[in]     _end    where the text ends.
+ * @param[in]     _depth  how deep within elements read apart it is.
+ * @return where reading goes on; 0 for text.
+ *
+ * Long as the three kinds of what a `<` begins are read in turn, as the
+ * preprocessor reads them.
+ */
 static
 size_t
 d_internal_angle(
@@ -1224,10 +1336,16 @@ d_internal_angle(
     size_t                 _depth
 );
 
-/*
-d_internal_new_piece
-  An opening pushed on the stack, with its first part after it.
-*/
+/**
+ * @brief An opening pushed on the stack, with its first part after it.
+ *
+ * @param[out] _piece    receives the opening.
+ * @param[in]  _open     its byte: `{`, `[`, `-` or `=`.
+ * @param[in]  _count    how many there are.
+ * @param[in]  _start    where they begin.
+ * @param[in]  _content  where its first part begins.
+ * @return true when made; false when memory runs out.
+ */
 static
 bool
 d_internal_new_piece(
@@ -1260,10 +1378,13 @@ d_internal_new_piece(
     return true;
 }
 
-/*
-d_internal_add_part
-  A part after a pipe.
-*/
+/**
+ * @brief A part after a pipe.
+ *
+ * @param[in,out] _piece  the opening.
+ * @param[in]     _start  where the part begins.
+ * @return true when added; false when memory runs out.
+ */
 static
 bool
 d_internal_add_part(
@@ -1287,10 +1408,13 @@ d_internal_add_part(
     return true;
 }
 
-/*
-d_internal_trimmed
-  Bounds a span past the space at either end.
-*/
+/**
+ * @brief Bounds a span past the space at either end.
+ *
+ * @param[in]  _text   the text.
+ * @param[out] _start  receives the offset where it starts.
+ * @param[in]  _end    where the text ends.
+ */
 static
 void
 d_internal_trimmed(
@@ -1320,11 +1444,14 @@ d_internal_trimmed(
     return;
 }
 
-/*
-d_internal_is_function
-  Whether a name is one of MediaWiki's parser functions, as written
-before its `:`.
-*/
+/**
+ * @brief Whether a name is one of MediaWiki's parser functions, as written
+ *        before its `:`.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _length  the text's length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_function(
@@ -1380,10 +1507,13 @@ d_internal_is_function(
                                sizeof(functions) / sizeof(functions[0]));
 }
 
-/*
-d_internal_is_variable
-  Whether a name is one of MediaWiki's variables, written alone.
-*/
+/**
+ * @brief Whether a name is one of MediaWiki's variables, written alone.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _length  the text's length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_variable(
@@ -1443,12 +1573,18 @@ d_internal_is_variable(
                                sizeof(variables) / sizeof(variables[0]));
 }
 
-/*
-d_internal_clean_name
-  Copies the bytes from `_start` to `_end` but those of the comments and
-dropped tags among them, as MediaWiki reads a template's name, each one's
-place on the page kept in `_at`; gives how many there are.
-*/
+/**
+ * @brief Copies the bytes from `_start` to `_end` but those of the comments and
+ *        dropped tags among them, as MediaWiki reads a template's name, each
+ *        one's place on the page kept in `_at`; gives how many there are.
+ *
+ * @param[in]  _mw     the reader.
+ * @param[in]  _start  where the name starts.
+ * @param[in]  _end    where it ends.
+ * @param[out] _out    receives the bytes kept.
+ * @param[out] _at     receives each byte's place on the page.
+ * @return how many bytes were kept.
+ */
 static
 size_t
 d_internal_clean_name(
@@ -1508,11 +1644,17 @@ d_internal_clean_name(
     return count;
 }
 
-/*
-d_internal_take_prefix
-  Takes a prefix, in any case, off the start of a name, `*_first` to
-`_end`; gives whether it was there.
-*/
+/**
+ * @brief Takes a prefix, in any case, off the start of a name, `*_first` to
+ *        `_end`; gives whether it was there.
+ *
+ * @param[in]     _name    the name.
+ * @param[in,out] _first   the name's start; moved past the prefix when it is
+ *                         there.
+ * @param[in]     _end     the name's end.
+ * @param[in]     _prefix  the prefix.
+ * @return true when it was there; false otherwise.
+ */
 static
 bool
 d_internal_take_prefix(
@@ -1538,13 +1680,17 @@ d_internal_take_prefix(
     return true;
 }
 
-/*
-d_internal_function_colon
-  Past `msgnw:` or `msg:`, then `raw:`, which MediaWiki takes off a
-template's name, `*_first` to `_end`, where a parser function's `:` is: a
-name of MediaWiki's before it, or any after `#`, the extensions' -
-the name's end for one with none; D_WIKI_NONE for no function.
-*/
+/**
+ * @brief Past `msgnw:` or `msg:`, then `raw:`, which MediaWiki takes off a
+ *        template's name, `*_first` to `_end`, where a parser function's `:`
+ *        is: a name of MediaWiki's before it, or any after `#`, the extensions'
+ *        - the name's end for one with none; D_WIKI_NONE for no function.
+ *
+ * @param[in]     _name   the name.
+ * @param[in,out] _first  the name's start; moved past the prefixes taken off.
+ * @param[in]     _end    the name's end.
+ * @return the `:`'s place; D_WIKI_NONE for none.
+ */
 static
 size_t
 d_internal_function_colon(
@@ -1587,17 +1733,21 @@ d_internal_function_colon(
     return D_WIKI_NONE;
 }
 
-/*
-d_internal_template_kind
-  What a template's name says it is, as MediaWiki's braceSubstitution
-reads it: `subst:` a function of its own, as the page shows it; past
-`safesubst:`, a variable, by a name of MediaWiki's with no arguments;
-past `msgnw:` or `msg:`, then `raw:`, a parser function, by a name of
-MediaWiki's before `:`, or by `#` for the extensions' functions; else a
-template.  Fills in the rest of `_named`.
-  Long as braceSubstitution's order is, which it follows: each prefix,
-then each kind, read in turn.
-*/
+/**
+ * @brief What a template's name says it is, as MediaWiki's braceSubstitution
+ *        reads it: `subst:` a function of its own, as the page shows it; past
+ *        `safesubst:`, a variable, by a name of MediaWiki's with no arguments;
+ *        past `msgnw:` or `msg:`, then `raw:`, a parser function, by a name of
+ *        MediaWiki's before `:`, or by `#` for the extensions' functions; else
+ *        a template.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in,out] _named  the template's first part; the rest of it filled in.
+ * @return the template's kind.
+ *
+ * Long as braceSubstitution's order is, which it follows: each prefix, then
+ * each kind, read in turn.
+ */
 static
 enum dj_wiki_template_kind
 d_internal_template_kind(
@@ -1695,11 +1845,17 @@ d_internal_template_kind(
     return kind;
 }
 
-/*
-d_internal_add_argument
-  Keeps one argument of a template, from `_start` to `_end`, its `=` at
-`_equals` when it is named; a numbered one is given `_number`.
-*/
+/**
+ * @brief Keeps one argument of a template, from `_start` to `_end`, its `=` at
+ *        `_equals` when it is named; a numbered one is given `_number`.
+ *
+ * @param[in,out] _mw      the reader.
+ * @param[in]     _start   where it starts.
+ * @param[in]     _end     where it ends.
+ * @param[in]     _equals  where its `=` is; D_WIKI_NONE for a numbered one.
+ * @param[in,out] _number  the next number; counted on when one is given.
+ * @return true when kept; false when memory runs out.
+ */
 static
 bool
 d_internal_add_argument(
@@ -1762,12 +1918,16 @@ d_internal_add_argument(
     return true;
 }
 
-/*
-d_internal_template_boundaries
-  A template's syntax, as boundaries an external link may not cross: its
-braces, `_start` to its first part and its last part's end to `_end`, and
-each `|` between its parts.
-*/
+/**
+ * @brief A template's syntax, as boundaries an external link may not cross: its
+ *        braces, `_start` to its first part and its last part's end to `_end`,
+ *        and each `|` between its parts.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _piece  the template's piece.
+ * @param[in]     _start  where its braces start.
+ * @param[in]     _end    where they end.
+ */
 static
 void
 d_internal_template_boundaries(
@@ -1798,12 +1958,17 @@ d_internal_template_boundaries(
     return;
 }
 
-/*
-d_internal_add_template
-  Keeps a template closed: a piece's last `_braces` braces to `_close`.
-  Long as a template's record is filled from its piece in turn: its name,
-its first argument after a function's `:`, then each other part.
-*/
+/**
+ * @brief Keeps a template closed: a piece's last `_braces` braces to `_close`.
+ *
+ * @param[in,out] _mw      the reader.
+ * @param[in]     _piece   the template's piece.
+ * @param[in]     _braces  how many braces close it: 2 or 3.
+ * @param[in]     _close   where they end.
+ *
+ * Long as a template's record is filled from its piece in turn: its name, its
+ * first argument after a function's `:`, then each other part.
+ */
 static
 void
 d_internal_add_template(
@@ -1904,13 +2069,16 @@ d_internal_add_template(
     return;
 }
 
-/*
-d_internal_enclose
-  Takes the headings found since a template or a heading opened at
-`_start` off the top: what one holds is not a heading of the page's own.
-Those found since are the last found, as one closes only after all it
-holds.
-*/
+/**
+ * @brief Takes the headings found since a template or a heading opened at
+ *        `_start` off the top: what one holds is not a heading of the page's
+ *        own.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _start  the offset where it starts.
+ *
+ * Those found since are the last found, as one closes only after all it holds.
+ */
 static
 void
 d_internal_enclose(
@@ -1936,12 +2104,16 @@ d_internal_enclose(
     return;
 }
 
-/*
-d_internal_one_line
-  Whether a heading's title, `_start` to `_end`, is on one line once
-MediaWiki expands it: a line ending within it must be in a comment, an
-element or a template, which leave none.
-*/
+/**
+ * @brief Whether a heading's title, `_start` to `_end`, is on one line once
+ *        MediaWiki expands it: a line ending within it must be in a comment, an
+ *        element or a template, which leave none.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _start  the offset where it starts.
+ * @param[in]     _end    where the text ends.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_one_line(
@@ -1994,16 +2166,21 @@ d_internal_one_line(
     return true;
 }
 
-/*
-d_internal_close_heading
-  Closes the heading open at a line's end, `_at`: its level is the fewer
-`=`s of its two ends, past space and comments at the end; a line all `=`s
-is a heading of half of them.  A heading holds those found within it, as
-MediaWiki's does, though it is none itself when its title is on more
-than one line once expanded.
-  Long as the preprocessor's line-end case is, which it follows: the close
-sought back past space and comments, the level, then the heading kept.
-*/
+/**
+ * @brief Closes the heading open at a line's end, `_at`: its level is the fewer
+ *        `=`s of its two ends, past space and comments at the end; a line all
+ *        `=`s is a heading of half of them.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _piece  the heading's opening.
+ * @param[in]     _at     the line's end.
+ * @param[in]     _top    whether it stands at the top.
+ *
+ * A heading holds those found within it, as MediaWiki's does, though it is none
+ * itself when its title is on more than one line once expanded. Long as the
+ * preprocessor's line-end case is, which it follows: the close sought back past
+ * space and comments, the level, then the heading kept.
+ */
 static
 void
 d_internal_close_heading(
@@ -2133,11 +2310,14 @@ d_internal_close_heading(
     return;
 }
 
-/*
-d_internal_free_stack
-  Frees the pieces left on a stack, keeping a problem for each template
-left open.
-*/
+/**
+ * @brief Frees the pieces left on a stack, keeping a problem for each template
+ *        left open.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in,out] _stack  the stack; its pieces freed.
+ * @param[in]     _count  how many there are.
+ */
 static
 void
 d_internal_free_stack(
@@ -2167,13 +2347,18 @@ d_internal_free_stack(
     return;
 }
 
-/*
-d_internal_preprocess
-  Reads `_from` to `_end` as MediaWiki's preprocessor does, with a stack of
-its own; `_depth` counts the elements it is within.
-  Long as Preprocessor_Hash's main loop is, which it follows: one state
-machine over the bytes, its stack the state.
-*/
+/**
+ * @brief Reads `_from` to `_end` as MediaWiki's preprocessor does, with a stack
+ *        of its own; `_depth` counts the elements it is within.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _from   the offset to start from.
+ * @param[in]     _end    where the text ends.
+ * @param[in]     _depth  how deep within elements read apart it is.
+ *
+ * Long as Preprocessor_Hash's main loop is, which it follows: one state machine
+ * over the bytes, its stack the state.
+ */
 static
 void
 d_internal_preprocess(
@@ -2469,12 +2654,18 @@ d_internal_preprocess(
     return;
 }
 
-/*
-d_internal_attribute
-  Where the value of a tag's attribute of a name begins, among its
-attributes from `_from` to `_to`, quoted or not, and where it ends;
-D_WIKI_NONE for none.
-*/
+/**
+ * @brief Where the value of a tag's attribute of a name begins, among its
+ *        attributes from `_from` to `_to`, quoted or not, and where it ends;
+ *        D_WIKI_NONE for none.
+ *
+ * @param[in]  _text     the tag's text.
+ * @param[in]  _from     where its attributes start.
+ * @param[in]  _to       where they end.
+ * @param[in]  _name     the attribute's name.
+ * @param[out] _out_end  receives where the value ends.
+ * @return where the value begins; D_WIKI_NONE for none.
+ */
 static
 size_t
 d_internal_attribute(
@@ -2551,13 +2742,19 @@ d_internal_attribute(
     return D_WIKI_NONE;
 }
 
-/*
-d_internal_include_only
-  <includeonly>, its open tag at `_at` to `_open_end`, set apart with
-what it holds to its close, or the text's end: a page shows none of it,
-but what it holds is read apart, for the pages and templates it uses.
-Gives where reading goes on.
-*/
+/**
+ * @brief <includeonly>, its open tag at `_at` to `_open_end`, set apart with
+ *        what it holds to its close, or the text's end: a page shows none of
+ *        it, but what it holds is read apart, for the pages and templates it
+ *        uses.
+ *
+ * @param[in,out] _mw        the reader.
+ * @param[in]     _at        where to read.
+ * @param[in]     _open_end  where its open tag ends.
+ * @param[in]     _end       where the text ends.
+ * @param[in]     _depth     how deep within elements read apart it is.
+ * @return where reading goes on.
+ */
 static
 size_t
 d_internal_include_only(
@@ -2614,6 +2811,19 @@ d_internal_include_only(
     return hidden->end;
 }
 
+/**
+ * @brief A `<` the preprocessor reads at `_at`: a comment, a tag it drops, or
+ *        an extension tag's element.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _at     where to read.
+ * @param[in]     _end    where the text ends.
+ * @param[in]     _depth  how deep within elements read apart it is.
+ * @return where reading goes on; 0 for text.
+ *
+ * Long as the three kinds of what a `<` begins are read in turn, as the
+ * preprocessor reads them.
+ */
 static
 size_t
 d_internal_angle(
@@ -2879,10 +3089,14 @@ d_internal_angle(
 // 4.  STREAMS
 //==============================================================================
 
-/*
-d_internal_stream_add
-  Adds a run of the page to a stream.
-*/
+/**
+ * @brief Adds a run of the page to a stream.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _source  where the run starts on the page.
+ * @param[in]     _length  its length.
+ * @param[in]     _text    its text.
+ */
 static
 void
 d_internal_stream_add(
@@ -2919,10 +3133,13 @@ d_internal_stream_add(
     return;
 }
 
-/*
-d_internal_stream_source
-  Where a place in a stream stands on the page.
-*/
+/**
+ * @brief Where a place in a stream stands on the page.
+ *
+ * @param[in] _stream  the stream.
+ * @param[in] _at      the place.
+ * @return the place on the page; 0 for an empty stream.
+ */
 static
 size_t
 d_internal_stream_source(
@@ -2961,11 +3178,12 @@ d_internal_stream_source(
     return piece->source + ((into > piece->length) ? piece->length : into);
 }
 
-/*
-d_internal_shut
-  Covers what of a stream is a table's cells' attributes, which hold no
-link.
-*/
+/**
+ * @brief Covers what of a stream is a table's cells' attributes, which hold no
+ *        link.
+ *
+ * @param[in,out] _stream  the stream.
+ */
 static
 void
 d_internal_shut(
@@ -3002,11 +3220,16 @@ d_internal_shut(
     return;
 }
 
-/*
-d_internal_build_stream
-  The text from `_from` to `_end` as a stream: what is dropped gone, each
-element a mark, from the record of what is hidden at `_hidden` on.
-*/
+/**
+ * @brief The text from `_from` to `_end` as a stream: what is dropped gone,
+ *        each element a mark, from the record of what is hidden at `_hidden`
+ *        on.
+ *
+ * @param[out] _stream  receives the stream.
+ * @param[in]  _from    where the text starts.
+ * @param[in]  _end     where it ends.
+ * @param[in]  _hidden  the index of the first record of what is hidden to read.
+ */
 static
 void
 d_internal_build_stream(
@@ -3085,10 +3308,11 @@ d_internal_build_stream(
     return;
 }
 
-/*
-d_internal_free_stream
-  Frees what a stream holds.
-*/
+/**
+ * @brief Frees what a stream holds.
+ *
+ * @param[in,out] _stream  the stream.
+ */
 static
 void
 d_internal_free_stream(
@@ -3103,10 +3327,14 @@ d_internal_free_stream(
     return;
 }
 
-/*
-d_internal_crosses
-  Whether a span of the page holds a boundary of a template.
-*/
+/**
+ * @brief Whether a span of the page holds a boundary of a template.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _start  the offset where it starts.
+ * @param[in]     _end    where the text ends.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_crosses(
@@ -3138,10 +3366,13 @@ d_internal_crosses(
              (_mw->boundaries[low] < _end) );
 }
 
-/*
-d_internal_compare_offsets
-  Orders offsets.
-*/
+/**
+ * @brief Orders offsets.
+ *
+ * @param[in] _left   the one offset.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_offsets(
@@ -3160,14 +3391,19 @@ d_internal_compare_offsets(
 // 5.  PLAIN TEXT
 //==============================================================================
 
-/*
-d_internal_plain
-  Writes what wikitext of a stream shows, `_from` to `_to`: links as their
-labels, templates as nothing, emphasis' apostrophes, the HTML tags the
-sanitizer keeps, magic words and marks gone, references read; another
-tag is text.
-  Long as a dispatch on what the byte read begins is.
-*/
+/**
+ * @brief Writes what wikitext of a stream shows, `_from` to `_to`: links as
+ *        their labels, templates as nothing, emphasis' apostrophes, the HTML
+ *        tags the sanitizer keeps, magic words and marks gone, references read;
+ *        another tag is text.
+ *
+ * @param[in]     _stream  the stream.
+ * @param[in]     _from    where to start.
+ * @param[in]     _to      where to stop.
+ * @param[in,out] _out     the buffer written to.
+ *
+ * Long as a dispatch on what the byte read begins is.
+ */
 static
 void
 d_internal_plain(
@@ -3182,11 +3418,14 @@ d_internal_plain(
 // 6.  LINKS
 //==============================================================================
 
-/*
-d_internal_namespace
-  The namespace a title is in, by its prefix: 1 for File or Image, 2 for
-Media, 3 for Category, 0 for any other.
-*/
+/**
+ * @brief The namespace a title is in, by its prefix: 1 for File or Image, 2 for
+ *        Media, 3 for Category, 0 for any other.
+ *
+ * @param[in] _title   the title.
+ * @param[in] _length  its length.
+ * @return the namespace: 1, 2, 3, or 0.
+ */
 static
 int
 d_internal_namespace(
@@ -3245,11 +3484,17 @@ d_internal_namespace(
          : 0;
 }
 
-/*
-d_internal_listed
-  Whether a part, in its own case, is one of a list's words - or, with
-`_prefix`, begins with one.
-*/
+/**
+ * @brief Whether a part, in its own case, is one of a list's words - or, with
+ *        `_prefix`, begins with one.
+ *
+ * @param[in] _part    the part.
+ * @param[in] _length  its length.
+ * @param[in] _list    the words.
+ * @param[in] _count   how many there are.
+ * @param[in] _prefix  whether beginning with one is enough.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_listed(
@@ -3278,14 +3523,20 @@ d_internal_listed(
     return false;
 }
 
-/*
-d_internal_image_part
-  Reads one part of an image's link, trimmed, as MediaWiki's makeImage
-reads its options, in their own case: a format - the first only,
-`*_seen` set, and framed unless frameless; alt= and link=, where their
-values are; another option; or, the last of what is none, its caption.
-  Long as makeImage's option words are, listed here.
-*/
+/**
+ * @brief Reads one part of an image's link, trimmed, as MediaWiki's makeImage
+ *        reads its options, in their own case: a format - the first only,
+ *        `*_seen` set, and framed unless frameless; alt= and link=, where their
+ *        values are; another option; or, the last of what is none, its caption.
+ *
+ * @param[in]     _text   the stream's text.
+ * @param[in]     _start  the part's start.
+ * @param[in]     _end    its end.
+ * @param[in,out] _seen   whether a format has been read; set by the first.
+ * @param[in,out] _out    the image's parts; what this one says written.
+ *
+ * Long as makeImage's option words are, listed here.
+ */
 static
 void
 d_internal_image_part(
@@ -3401,11 +3652,15 @@ d_internal_image_part(
     return;
 }
 
-/*
-d_internal_image_parts
-  Reads an image's parts, `_from` to `_to` of a stream: apart by `|`, but
-for one within a link or a template.
-*/
+/**
+ * @brief Reads an image's parts, `_from` to `_to` of a stream: apart by `|`,
+ *        but for one within a link or a template.
+ *
+ * @param[in]  _stream  the stream.
+ * @param[in]  _from    where the parts start.
+ * @param[in]  _to      where they end.
+ * @param[out] _out     receives what they say.
+ */
 static
 void
 d_internal_image_parts(
@@ -3486,10 +3741,14 @@ d_internal_image_parts(
     return;
 }
 
-/*
-d_internal_image_label
-  An image's text: its caption, or its alt=.
-*/
+/**
+ * @brief An image's text: its caption, or its alt=.
+ *
+ * @param[in]     _stream  the stream.
+ * @param[in]     _from    where the parts start.
+ * @param[in]     _to      where they end.
+ * @param[in,out] _out     the buffer written to.
+ */
 static
 void
 d_internal_image_label(
@@ -3529,11 +3788,15 @@ d_internal_image_label(
     return;
 }
 
-/*
-d_internal_find_close
-  Where the first `]]` is in a stream from `_at` to `_end`; D_WIKI_NONE for
-none.
-*/
+/**
+ * @brief Where the first `]]` is in a stream from `_at` to `_end`; D_WIKI_NONE
+ *        for none.
+ *
+ * @param[in] _stream  the stream.
+ * @param[in] _at      where to read.
+ * @param[in] _end     where the text ends.
+ * @return the `]]`'s place; D_WIKI_NONE for none.
+ */
 static
 size_t
 d_internal_find_close(
@@ -3558,10 +3821,13 @@ d_internal_find_close(
     return D_WIKI_NONE;
 }
 
-/*
-d_internal_keep
-  Adds a link found in a stream, its places in the stream given.
-*/
+/**
+ * @brief Adds a link found in a stream, its places in the stream given.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in,out] _link    the link; its texts taken.
+ * @return the link's index; D_WIKI_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_keep(
@@ -3585,11 +3851,13 @@ d_internal_keep(
     return index;
 }
 
-/*
-d_internal_page_and_anchor
-  Splits a link's title, decoded, at its `#`: the page before, its leading
-`:` and space gone, and the anchor after.
-*/
+/**
+ * @brief Splits a link's title, decoded, at its `#`: the page before, its
+ *        leading `:` and space gone, and the anchor after.
+ *
+ * @param[in,out] _link  the link; its page and anchor written.
+ * @return true when both were written; false when memory runs out.
+ */
 static
 bool
 d_internal_page_and_anchor(
@@ -3626,14 +3894,20 @@ d_internal_page_and_anchor(
              (_link->anchor) );
 }
 
-/*
-d_internal_link_title
-  The start of a piece after `[[` at `_open`, to `_next`: a title, then
-]] or a label and ]] - or, with no ]] in the piece, an image whose caption
-holds links.  Gives whether it begins a link, and what it holds.
-  Long as a title's end is read four ways: ]], `|`, {{!}}, or no ]] at
-all for an image whose caption holds links.
-*/
+/**
+ * @brief The start of a piece after `[[` at `_open`, to `_next`: a title, then
+ *        ]] or a label and ]] - or, with no ]] in the piece, an image whose
+ *        caption holds links.
+ *
+ * @param[in]  _stream  the stream.
+ * @param[in]  _open    the `[[`'s place.
+ * @param[in]  _next    the next `[[`'s place, or the stream's end.
+ * @param[out] _out     receives what it holds.
+ * @return true when it begins a link; false otherwise.
+ *
+ * Long as a title's end is read four ways: ]], `|`, {{!}}, or no ]] at all for
+ * an image whose caption holds links.
+ */
 static
 bool
 d_internal_link_title(
@@ -3732,12 +4006,17 @@ d_internal_link_title(
                                   true) == 0u) );
 }
 
-/*
-d_internal_image_close
-  Where an image whose caption holds links closes: the `]]` after the link
-the first `]]` of a later piece closes.  Gives whether it does; an image
-needs its namespace written, with nothing before it.
-*/
+/**
+ * @brief Where an image whose caption holds links closes: the `]]` after the
+ *        link the first `]]` of a later piece closes.
+ *
+ * @param[in]     _stream  the stream.
+ * @param[in]     _opens   the stream's `[[`s.
+ * @param[in,out] _link    the image; its `]]` written.
+ * @return true when it closes; false otherwise.
+ *
+ * An image needs its namespace written, with nothing before it.
+ */
 static
 bool
 d_internal_image_close(
@@ -3787,11 +4066,16 @@ d_internal_image_close(
     return false;
 }
 
-/*
-d_internal_percent_decode
-  Writes text with each `%` and two hex digits the byte they stand for, as
-PHP's rawurldecode does.
-*/
+/**
+ * @brief Writes text with each `%` and two hex digits the byte they stand for,
+ *        as PHP's rawurldecode does.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the text's length.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_percent_decode(
@@ -3838,11 +4122,16 @@ d_internal_percent_decode(
     return !_out->failed;
 }
 
-/*
-d_internal_title_text
-  Writes a link's title as MediaWiki reads it: percent-decoded when it
-holds `%`, then its references read.
-*/
+/**
+ * @brief Writes a link's title as MediaWiki reads it: percent-decoded when it
+ *        holds `%`, then its references read.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _title   the title.
+ * @param[in]     _length  its length.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_title_text(
@@ -3875,12 +4164,14 @@ d_internal_title_text(
     return ok;
 }
 
-/*
-d_internal_valid_page
-  Whether a page's name, decoded, is one MediaWiki's titles may have: no
-control, bracket, `|`, `<` or `>`; no `%` and two hex digits, nor a
-reference, left in it; no `~~~`; not `.` or `..` as a part of a path.
-*/
+/**
+ * @brief Whether a page's name, decoded, is one MediaWiki's titles may have: no
+ *        control, bracket, `|`, `<` or `>`; no `%` and two hex digits, nor a
+ *        reference, left in it; no `~~~`; not `.` or `..` as a part of a path.
+ *
+ * @param[in] _page  the page's name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_valid_page(
@@ -3945,12 +4236,16 @@ d_internal_valid_page(
                        "/..") != 0) ) );
 }
 
-/*
-d_internal_whole_url
-  Whether a text is a URL, whole, its protocol `_scheme` bytes: an
-address - IPv6's in brackets - then the characters a URL may hold, to
-its end.
-*/
+/**
+ * @brief Whether a text is a URL, whole, its protocol `_scheme` bytes: an
+ *        address - IPv6's in brackets - then the characters a URL may hold, to
+ *        its end.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _scheme  the protocol's length.
+ * @param[in] _length  the text's length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_whole_url(
@@ -4001,11 +4296,16 @@ d_internal_whole_url(
     return (at > _scheme);
 }
 
-/*
-d_internal_holds_pair
-  Whether a stream's text from `_from` to `_to` holds two of a byte in a
-row: `[[`, `{{`.
-*/
+/**
+ * @brief Whether a stream's text from `_from` to `_to` holds two of a byte in a
+ *        row: `[[`, `{{`.
+ *
+ * @param[in] _text  the stream's text.
+ * @param[in] _from  where to start.
+ * @param[in] _to    where to stop.
+ * @param[in] _c     the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_holds_pair(
@@ -4029,12 +4329,16 @@ d_internal_holds_pair(
     return false;
 }
 
-/*
-d_internal_option_target
-  Where an image's link= leads, from what its value shows: a URL as it is,
-or a page by its title percent-decoded, the link then kept when MediaWiki
-would have a title of it.
-*/
+/**
+ * @brief Where an image's link= leads, from what its value shows: a URL as it
+ *        is, or a page by its title percent-decoded, the link then kept when
+ *        MediaWiki would have a title of it.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in,out] _link    the link; where it leads written.
+ * @param[in,out] _shown   what the value shows; taken.
+ * @param[in]     _scheme  the protocol's length; 0 for a page.
+ */
 static
 void
 d_internal_option_target(
@@ -4111,14 +4415,19 @@ d_internal_option_target(
     return;
 }
 
-/*
-d_internal_option_link
-  An image's link=, its value `_value` to `_end` of a stream, kept as a link
-of its own, as MediaWiki's parseLinkParameter reads it: none for nothing,
-a URL for a value with a protocol that is one whole, else a page by its
-title percent-decoded.  A value that holds a link or a template makes
-none: what it holds is the link.
-*/
+/**
+ * @brief An image's link=, its value `_value` to `_end` of a stream, kept as a
+ *        link of its own, as MediaWiki's parseLinkParameter reads it: none for
+ *        nothing, a URL for a value with a protocol that is one whole, else a
+ *        page by its title percent-decoded.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _value   the value.
+ * @param[in]     _end     where the text ends.
+ *
+ * A value that holds a link or a template makes none: what it holds is the
+ * link.
+ */
 static
 void
 d_internal_option_link(
@@ -4195,12 +4504,14 @@ d_internal_option_link(
     return;
 }
 
-/*
-d_internal_image_kept
-  What an image kept holds: its caption, shown when it is framed, may hold
-bare URLs; its parts are read again, on their own, for [url text]; and
-its link= is a link of its own.
-*/
+/**
+ * @brief What an image kept holds: its caption, shown when it is framed, may
+ *        hold bare URLs; its parts are read again, on their own, for [url
+ *        text]; and its link= is a link of its own.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _parts   what the image holds.
+ */
 static
 void
 d_internal_image_kept(
@@ -4255,12 +4566,14 @@ d_internal_image_kept(
     return;
 }
 
-/*
-d_internal_destination
-  Where a link's title, decoded, leads by its namespace: Media: to a file,
-with a `:` before it or not; File:, Image: and Category: in place, without
-one; any other to a page.
-*/
+/**
+ * @brief Where a link's title, decoded, leads by its namespace: Media: to a
+ *        file, with a `:` before it or not; File:, Image: and Category: in
+ *        place, without one; any other to a page.
+ *
+ * @param[in] _title  the title, decoded.
+ * @return where it leads.
+ */
 static
 enum dj_wiki_target
 d_internal_destination(
@@ -4279,15 +4592,19 @@ d_internal_destination(
          :                D_WIKI_TO_PAGE;
 }
 
-/*
-d_internal_internal_record
-  The link a piece read makes, kept: where it is, its trail with it for a
-link to a page; where it leads, its title percent-decoded and its
-references read, none for a title MediaWiki would not have; and what it
-holds, which no other link may be within - but for an image's.
-  Long as a link's record is filled in turn: its places, its title
-decoded, its trail, its page and anchor, then what it covers.
-*/
+/**
+ * @brief The link a piece read makes, kept: where it is, its trail with it for
+ *        a link to a page; where it leads, its title percent-decoded and its
+ *        references read, none for a title MediaWiki would not have; and what
+ *        it holds, which no other link may be within - but for an image's.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _open    the `[[`'s place.
+ * @param[in]     _parts   what the piece holds.
+ *
+ * Long as a link's record is filled in turn: its places, its title decoded, its
+ * trail, its page and anchor, then what it covers.
+ */
 static
 void
 d_internal_internal_record(
@@ -4389,12 +4706,14 @@ d_internal_internal_record(
     return;
 }
 
-/*
-d_internal_internal_link
-  One piece after a `[[` of a stream, to the next `[[` or the stream's end:
-a link if it begins with a title and ends with ]], or an image whose
-caption holds links, ending at the ]] after theirs.
-*/
+/**
+ * @brief One piece after a `[[` of a stream, to the next `[[` or the stream's
+ *        end: a link if it begins with a title and ends with ]], or an image
+ *        whose caption holds links, ending at the ]] after theirs.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _opens   the stream's `[[`s.
+ */
 static
 void
 d_internal_internal_link(
@@ -4428,12 +4747,16 @@ d_internal_internal_link(
     return;
 }
 
-/*
-d_internal_may_begin
-  Whether a link may begin over a byte a cover holds: in the page, where
-nothing does; within an image, where it does alone - its caption shown
-or not; and, for a bare URL, in a caption shown besides.
-*/
+/**
+ * @brief Whether a link may begin over a byte a cover holds: in the page, where
+ *        nothing does; within an image, where it does alone - its caption shown
+ *        or not; and, for a bare URL, in a caption shown besides.
+ *
+ * @param[in] _cover  what covers the byte.
+ * @param[in] _image  whether the link is within an image.
+ * @param[in] _bare   whether it is a bare URL.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_may_begin(
@@ -4451,16 +4774,21 @@ d_internal_may_begin(
                : (_cover == D_INTERNAL_FREE);
 }
 
-/*
-d_internal_url_end
-  Where a URL whose protocol ends at `_from` ends in a stream: an address
-first - IPv6's in brackets - then the characters a URL may hold, to two
-apostrophes or more, emphasis by then, but for those left over; a magic
-word; a reference that ends one; or, for a bare URL, what covers it or a
-template's boundary.
-  Long as each of what ends a URL is tested in turn, as MediaWiki's
-earlier passes have left the text.
-*/
+/**
+ * @brief Where a URL whose protocol ends at `_from` ends in a stream: an
+ *        address first - IPv6's in brackets - then the characters a URL may
+ *        hold, to two apostrophes or more, emphasis by then, but for those left
+ *        over; a magic word; a reference that ends one; or, for a bare URL,
+ *        what covers it or a template's boundary.
+ *
+ * @param[in] _stream  the stream.
+ * @param[in] _from    where the protocol ends.
+ * @param[in] _bare    whether the URL is bare.
+ * @return where it ends.
+ *
+ * Long as each of what ends a URL is tested in turn, as MediaWiki's earlier
+ * passes have left the text.
+ */
 static
 size_t
 d_internal_url_end(
@@ -4543,11 +4871,17 @@ d_internal_url_end(
     return end;
 }
 
-/*
-d_internal_external_link
-  Keeps [url label] from `_at` to the `]` at `_close` of a stream, its URL
-to `_url` and its label from `_label`; what it covers is not read again.
-*/
+/**
+ * @brief Keeps [url label] from `_at` to the `]` at `_close` of a stream, its
+ *        URL to `_url` and its label from `_label`; what it covers is not read
+ *        again.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _at      the `[`'s place.
+ * @param[in]     _url     where the URL ends.
+ * @param[in]     _label   where the label starts.
+ * @param[in]     _close   the `]`'s place.
+ */
 static
 void
 d_internal_external_link(
@@ -4623,12 +4957,17 @@ d_internal_external_link(
     return;
 }
 
-/*
-d_internal_label_end
-  Where an external link's label, from `_label`, ends in a stream: at its
-`]`, a line ending or a control but a tab, what is not the link's own -
-another link, or in the page an image - passed whole.
-*/
+/**
+ * @brief Where an external link's label, from `_label`, ends in a stream: at
+ *        its `]`, a line ending or a control but a tab, what is not the link's
+ *        own - another link, or in the page an image - passed whole.
+ *
+ * @param[in] _stream  the stream.
+ * @param[in] _label   where the label starts.
+ * @param[in] _to      where to stop.
+ * @param[in] _image   whether it is within an image.
+ * @return where it ends.
+ */
 static
 size_t
 d_internal_label_end(
@@ -4670,15 +5009,20 @@ d_internal_label_end(
     return close;
 }
 
-/*
-d_internal_external_links
-  [url label] in a stream, `_from` to `_to`: in the page, where no link
-is, what another holds taken whole; or within an image, `_image`, where
-what it holds is its own.  An HTML tag the sanitizer keeps is passed
-whole, and none crosses a template's boundary.
-  Long as handleExternalLinks' expression is read a part at a time: the
-`[`, the protocol, the URL, the space, the label and the `]`.
-*/
+/**
+ * @brief [url label] in a stream, `_from` to `_to`: in the page, where no link
+ *        is, what another holds taken whole; or within an image, `_image`,
+ *        where what it holds is its own.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _from    where to start.
+ * @param[in]     _to      where to stop.
+ * @param[in]     _image   whether it is within an image.
+ *
+ * An HTML tag the sanitizer keeps is passed whole, and none crosses a
+ * template's boundary. Long as handleExternalLinks' expression is read a part
+ * at a time: the `[`, the protocol, the URL, the space, the label and the `]`.
+ */
 static
 void
 d_internal_external_links(
@@ -4764,12 +5108,16 @@ d_internal_external_links(
     return;
 }
 
-/*
-d_internal_url_trail
-  Where a bare URL ends, from `_at`, once what trails it to `_end` is left
-off, as MediaWiki's makeFreeExternalLink leaves it: `,;\.:!?`, and `)` in
-one without `(`; but a `;` that ends a reference stays.
-*/
+/**
+ * @brief Where a bare URL ends, from `_at`, once what trails it to `_end` is
+ *        left off, as MediaWiki's makeFreeExternalLink leaves it: `,;\.:!?`,
+ *        and `)` in one without `(`; but a `;` that ends a reference stays.
+ *
+ * @param[in] _text  the stream's text.
+ * @param[in] _at    where the URL starts.
+ * @param[in] _end   where it may end at most.
+ * @return where it ends.
+ */
 static
 size_t
 d_internal_url_trail(
@@ -4806,12 +5154,14 @@ d_internal_url_trail(
     return end;
 }
 
-/*
-d_internal_clean_url
-  A URL, its references read, as MediaWiki's cleanUrl makes it, and a bare
-one shows: a bracket, `<`, `>`, `"`, `|`, a control and space each `%` and
-two hex digits.
-*/
+/**
+ * @brief A URL, its references read, as MediaWiki's cleanUrl makes it, and a
+ *        bare one shows: a bracket, `<`, `>`, `"`, `|`, a control and space
+ *        each `%` and two hex digits.
+ *
+ * @param[in] _url  the URL.
+ * @return the URL, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_clean_url(
@@ -4853,11 +5203,15 @@ d_internal_clean_url(
     return d_wiki_buffer_take(&out);
 }
 
-/*
-d_internal_bare_link
-  Keeps a bare URL from `_at` to `_end` of a stream, its protocol
-`_scheme` bytes; it shows itself as MediaWiki's cleanUrl leaves it.
-*/
+/**
+ * @brief Keeps a bare URL from `_at` to `_end` of a stream, its protocol
+ *        `_scheme` bytes; it shows itself as MediaWiki's cleanUrl leaves it.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _at      where it starts.
+ * @param[in]     _scheme  the protocol's length.
+ * @param[in]     _end     where it ends.
+ */
 static
 void
 d_internal_bare_link(
@@ -4914,12 +5268,13 @@ d_internal_bare_link(
     return;
 }
 
-/*
-d_internal_bare_links
-  Bare URLs in a stream: a protocol after a byte not a word's, the URL to
-what ends it and short of what trails it; outside links, but for a caption
-shown, and the HTML tags the sanitizer keeps.
-*/
+/**
+ * @brief Bare URLs in a stream: a protocol after a byte not a word's, the URL
+ *        to what ends it and short of what trails it; outside links, but for a
+ *        caption shown, and the HTML tags the sanitizer keeps.
+ *
+ * @param[in,out] _stream  the stream.
+ */
 static
 void
 d_internal_bare_links(
@@ -4987,11 +5342,13 @@ d_internal_bare_links(
     return;
 }
 
-/*
-d_internal_find_opens
-  Each `[[` of a stream, as MediaWiki splits its text at them, left to
-right; none in the attributes of a tag the sanitizer keeps.
-*/
+/**
+ * @brief Each `[[` of a stream, as MediaWiki splits its text at them, left to
+ *        right; none in the attributes of a tag the sanitizer keeps.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in,out] _out     the buffer written to.
+ */
 static
 void
 d_internal_find_opens(
@@ -5041,11 +5398,12 @@ d_internal_find_opens(
     return;
 }
 
-/*
-d_internal_stream_links
-  Every link of a stream: [[...]] first, then [url label] - in the page,
-and within each image - then bare.
-*/
+/**
+ * @brief Every link of a stream: [[...]] first, then [url label] - in the page,
+ *        and within each image - then bare.
+ *
+ * @param[in,out] _stream  the stream.
+ */
 static
 void
 d_internal_stream_links(
@@ -5101,6 +5459,19 @@ d_internal_stream_links(
     return;
 }
 
+/**
+ * @brief Writes what wikitext of a stream shows, `_from` to `_to`: links as
+ *        their labels, templates as nothing, emphasis' apostrophes, the HTML
+ *        tags the sanitizer keeps, magic words and marks gone, references read;
+ *        another tag is text.
+ *
+ * @param[in]     _stream  the stream.
+ * @param[in]     _from    where to start.
+ * @param[in]     _to      where to stop.
+ * @param[in,out] _out     the buffer written to.
+ *
+ * Long as a dispatch on what the byte read begins is.
+ */
 static
 void
 d_internal_plain(
@@ -5308,10 +5679,13 @@ d_internal_plain(
 // 7.  BLOCKS
 //==============================================================================
 
-/*
-d_internal_line_end
-  Where a line's text ends, its ending not among it.
-*/
+/**
+ * @brief Where a line's text ends, its ending not among it.
+ *
+ * @param[in] _wiki  the records.
+ * @param[in] _line  the line's index.
+ * @return the place.
+ */
 static
 size_t
 d_internal_line_end(
@@ -5339,10 +5713,14 @@ d_internal_line_end(
     return end;
 }
 
-/*
-d_internal_line_after
-  Where the line after a line begins: past its ending, or the text's end.
-*/
+/**
+ * @brief Where the line after a line begins: past its ending, or the text's
+ *        end.
+ *
+ * @param[in] _wiki  the records.
+ * @param[in] _line  the line's index.
+ * @return the place.
+ */
 static
 size_t
 d_internal_line_after(
@@ -5354,10 +5732,13 @@ d_internal_line_after(
                ? _wiki->line_starts[_line + 1u] : _wiki->length;
 }
 
-/*
-d_internal_compare_spans
-  Orders spans, two offsets each, by where they start.
-*/
+/**
+ * @brief Orders spans, two offsets each, by where they start.
+ *
+ * @param[in] _left   the one span.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_spans(
@@ -5371,11 +5752,12 @@ d_internal_compare_spans(
     return (left[0] < right[0]) ? -1 : (left[0] > right[0]) ? 1 : 0;
 }
 
-/*
-d_internal_find_reach
-  For each line, how far what began before its start - a comment, an
-element, a template - reaches past it: the line's start for nothing.
-*/
+/**
+ * @brief For each line, how far what began before its start - a comment, an
+ *        element, a template - reaches past it: the line's start for nothing.
+ *
+ * @param[in,out] _mw  the reader.
+ */
 static
 void
 d_internal_find_reach(
@@ -5446,10 +5828,14 @@ d_internal_find_reach(
     return;
 }
 
-/*
-d_internal_first_non_space
-  The first byte of a line that is not a space or tab.
-*/
+/**
+ * @brief The first byte of a line that is not a space or tab.
+ *
+ * @param[in] _wiki   the records.
+ * @param[in] _start  the line's start.
+ * @param[in] _end    its end.
+ * @return the byte's place; `_end` for none.
+ */
 static
 size_t
 d_internal_first_non_space(
@@ -5470,11 +5856,16 @@ d_internal_first_non_space(
     return at;
 }
 
-/*
-d_internal_hidden_at
-  The first record of what is hidden that starts at `_at`; NULL for none.
-The records are in the order of their starts.
-*/
+/**
+ * @brief The first record of what is hidden that starts at `_at`; NULL for
+ *        none.
+ *
+ * @param[in] _mw  the reader.
+ * @param[in] _at  where to read.
+ * @return the record; NULL for none.
+ *
+ * The records are in the order of their starts.
+ */
 static
 const struct dj_internal_hidden*
 d_internal_hidden_at(
@@ -5505,11 +5896,16 @@ d_internal_hidden_at(
              (_mw->hidden[low].start == _at) ) ? &_mw->hidden[low] : NULL;
 }
 
-/*
-d_internal_is_comment_line
-  Whether a line holds a comment and space alone, and where the comment's
-last line ends.
-*/
+/**
+ * @brief Whether a line holds a comment and space alone, and where the
+ *        comment's last line ends.
+ *
+ * @param[in,out] _mw       the reader.
+ * @param[in]     _start    the offset where it starts.
+ * @param[in]     _end      where the text ends.
+ * @param[out]    _out_end  receives the offset where it ends.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_comment_line(
@@ -5554,11 +5950,14 @@ d_internal_is_comment_line(
     return false;
 }
 
-/*
-d_internal_literal_at
-  The literal element that begins at `_at`, if it is <pre>,
-<syntaxhighlight> or <source>; NULL for none.
-*/
+/**
+ * @brief The literal element that begins at `_at`, if it is <pre>,
+ *        <syntaxhighlight> or <source>; NULL for none.
+ *
+ * @param[in] _mw  the reader.
+ * @param[in] _at  where to read.
+ * @return the record; NULL for none.
+ */
 static
 const struct dj_internal_hidden*
 d_internal_literal_at(
@@ -5596,10 +5995,13 @@ d_internal_literal_at(
     return NULL;
 }
 
-/*
-d_internal_language
-  The lang="..." of a code element, kept as a block's info.
-*/
+/**
+ * @brief The lang="..." of a code element, kept as a block's info.
+ *
+ * @param[in]     _mw      the reader.
+ * @param[in]     _hidden  the code's element.
+ * @param[in,out] _block   the block; its info written.
+ */
 static
 void
 d_internal_language(
@@ -5626,11 +6028,15 @@ d_internal_language(
     return;
 }
 
-/*
-d_internal_add_lines
-  Adds lines `_first` to `_last` to the last block's content, from
-`_skip` bytes into each.
-*/
+/**
+ * @brief Adds lines `_first` to `_last` to the last block's content, from
+ *        `_skip` bytes into each.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _first  the first line.
+ * @param[in]     _last   the last.
+ * @param[in]     _skip   how many bytes into each to start.
+ */
 static
 void
 d_internal_add_lines(
@@ -5663,13 +6069,17 @@ d_internal_add_lines(
     return;
 }
 
-/*
-d_internal_code_lines
-  A code block's content: its element's, a line at a time, without the
-line endings after its open tag and before its close.
-  Long as the line endings either side of the content are passed one
-at a time, CR and LF.
-*/
+/**
+ * @brief A code block's content: its element's, a line at a time, without the
+ *        line endings after its open tag and before its close.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _code   the code's element.
+ * @param[in]     _block  the block's index.
+ *
+ * Long as the line endings either side of the content are passed one at a time,
+ * CR and LF.
+ */
 static
 void
 d_internal_code_lines(
@@ -5751,10 +6161,13 @@ d_internal_code_lines(
     return;
 }
 
-/*
-d_internal_heading_at
-  The heading the preprocessor found at a line's start; NULL for none.
-*/
+/**
+ * @brief The heading the preprocessor found at a line's start; NULL for none.
+ *
+ * @param[in,out] _mw  the reader.
+ * @param[in]     _at  where to read.
+ * @return the heading; NULL for none.
+ */
 static
 struct dj_internal_found_heading*
 d_internal_heading_at(
@@ -5785,11 +6198,14 @@ d_internal_heading_at(
              (_mw->headings[low].start == _at) ) ? &_mw->headings[low] : NULL;
 }
 
-/*
-d_internal_table_end
-  The line a table that begins on `_line` ends on: its |}, tables within
-it counted; the last line for one not closed.
-*/
+/**
+ * @brief The line a table that begins on `_line` ends on: its |}, tables within
+ *        it counted; the last line for one not closed.
+ *
+ * @param[in,out] _mw    the reader.
+ * @param[in]     _line  the line it begins on.
+ * @return the line it ends on.
+ */
 static
 size_t
 d_internal_table_end(
@@ -5859,10 +6275,18 @@ d_internal_table_end(
     return (wiki->line_count > 0u) ? (wiki->line_count - 1u) : 0u;
 }
 
-/*
-d_internal_begin_block
-  A block of a kind on lines `_first` to `_last`, its content those lines.
-*/
+/**
+ * @brief A block of a kind on lines `_first` to `_last`, its content those
+ *        lines.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _kind   the block's kind.
+ * @param[in]     _start  where it starts.
+ * @param[in]     _first  the first line.
+ * @param[in]     _last   the last.
+ * @param[in]     _skip   how many bytes into each line its content starts.
+ * @return the block's index; D_WIKI_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_begin_block(
@@ -5909,10 +6333,14 @@ d_internal_begin_block(
     return block;
 }
 
-/*
-d_internal_add_heading
-  The heading of a block, from what the preprocessor found.
-*/
+/**
+ * @brief The heading of a block, from what the preprocessor found.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _found  what the preprocessor found.
+ * @param[in]     _block  the block's index.
+ * @param[in]     _top    whether it stands at the top.
+ */
 static
 void
 d_internal_add_heading(
@@ -5950,11 +6378,16 @@ d_internal_add_heading(
     return;
 }
 
-/*
-d_internal_classify_line
-  The kind of block a line begins, and the line it ends on.
-  Long as a dispatch on what a line begins with is.
-*/
+/**
+ * @brief The kind of block a line begins, and the line it ends on.
+ *
+ * @param[in,out] _mw        the reader.
+ * @param[in]     _line      the line's index.
+ * @param[out]    _out_last  receives the line it ends on.
+ * @return the block's kind.
+ *
+ * Long as a dispatch on what a line begins with is.
+ */
 static
 enum dj_wiki_block_kind
 d_internal_classify_line(
@@ -6050,12 +6483,14 @@ d_internal_classify_line(
     return D_WIKI_PARAGRAPH;
 }
 
-/*
-d_internal_read_blocks
-  The page's blocks, a line at a time: a line within what began on an
-earlier line - a comment, an element, a template - goes with it.
-  Long as a dispatch on what each line begins is.
-*/
+/**
+ * @brief The page's blocks, a line at a time: a line within what began on an
+ *        earlier line - a comment, an element, a template - goes with it.
+ *
+ * @param[in,out] _mw  the reader.
+ *
+ * Long as a dispatch on what each line begins is.
+ */
 static
 void
 d_internal_read_blocks(
@@ -6241,12 +6676,16 @@ d_internal_read_blocks(
 // 8.  READING
 //==============================================================================
 
-/*
-d_internal_cell_attributes
-  A cell's attributes, from `_cell` to `_end`: its text before its first
-`|` that is no template's, when no `[[` is before that, kept as a span
-that holds no link, and the `|` a boundary in `_out`.
-*/
+/**
+ * @brief A cell's attributes, from `_cell` to `_end`: its text before its first
+ *        `|` that is no template's, when no `[[` is before that, kept as a span
+ *        that holds no link, and the `|` a boundary in `_out`.
+ *
+ * @param[in,out] _mw    the reader.
+ * @param[in]     _cell  where the cell's text starts.
+ * @param[in]     _end   where it ends.
+ * @param[in,out] _out   the spans kept.
+ */
 static
 void
 d_internal_cell_attributes(
@@ -6322,12 +6761,15 @@ d_internal_cell_attributes(
     return;
 }
 
-/*
-d_internal_row_cells
-  A table's line of cells, as MediaWiki's handleTables splits one: after
-its `|` or `!`, at `||` - and `!!` in a row of headers - that is no
-template's, each a boundary in `_out`; then each cell's attributes.
-*/
+/**
+ * @brief A table's line of cells, as MediaWiki's handleTables splits one: after
+ *        its `|` or `!`, at `||` - and `!!` in a row of headers - that is no
+ *        template's, each a boundary in `_out`; then each cell's attributes.
+ *
+ * @param[in,out] _mw    the reader.
+ * @param[in]     _line  the line's number.
+ * @param[in,out] _out   the buffer written to.
+ */
 static
 void
 d_internal_row_cells(
@@ -6404,12 +6846,15 @@ d_internal_row_cells(
     return;
 }
 
-/*
-d_internal_table_cells
-  The cells of each table's rows, as MediaWiki splits them before it finds
-links: the splits are boundaries no URL crosses, and the attributes hold
-no link.  A line within what began on one before it is no row's.
-*/
+/**
+ * @brief The cells of each table's rows, as MediaWiki splits them before it
+ *        finds links: the splits are boundaries no URL crosses, and the
+ *        attributes hold no link.
+ *
+ * @param[in,out] _mw  the reader.
+ *
+ * A line within what began on one before it is no row's.
+ */
 static
 void
 d_internal_table_cells(
@@ -6474,16 +6919,21 @@ d_internal_table_cells(
     return;
 }
 
-/*
-d_internal_gallery_file
-  The file a line of a <gallery> names, `_start` to `_end`, as MediaWiki's
-renderImageGallery reads it - percent-decoded when the line holds `%`,
-in File: when it names no namespace - kept as a link to an image, its
-caption after `|` to `_line_end`; none for a page no title can name or a
-page not a file.
-  Long as renderImageGallery's reading of a name is followed: its
-namespace, its decoding, and its title's validity.
-*/
+/**
+ * @brief The file a line of a <gallery> names, `_start` to `_end`, as
+ *        MediaWiki's renderImageGallery reads it - percent-decoded when the
+ *        line holds `%`, in File: when it names no namespace - kept as a link
+ *        to an image, its caption after `|` to `_line_end`; none for a page no
+ *        title can name or a page not a file.
+ *
+ * @param[in,out] _mw        the reader.
+ * @param[in]     _start     where the name starts.
+ * @param[in]     _end       where it ends.
+ * @param[in]     _line_end  where the line ends.
+ *
+ * Long as renderImageGallery's reading of a name is followed: its namespace,
+ * its decoding, and its title's validity.
+ */
 static
 void
 d_internal_gallery_file(
@@ -6570,12 +7020,15 @@ d_internal_gallery_file(
     return;
 }
 
-/*
-d_internal_gallery_line
-  One line of a <gallery>, `_start` to `_end`: the file it names, to its
-first `|`, and what follows, wikitext read on its own, as MediaWiki reads
-it - its caption, alt= and link= among it.
-*/
+/**
+ * @brief One line of a <gallery>, `_start` to `_end`: the file it names, to its
+ *        first `|`, and what follows, wikitext read on its own, as MediaWiki
+ *        reads it - its caption, alt= and link= among it.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _start  the offset where it starts.
+ * @param[in]     _end    where the text ends.
+ */
 static
 void
 d_internal_gallery_line(
@@ -6651,11 +7104,13 @@ d_internal_gallery_line(
     return;
 }
 
-/*
-d_internal_gallery
-  A <gallery>'s caption, and its lines, each read on its own, as
-MediaWiki's gallery reads them.
-*/
+/**
+ * @brief A <gallery>'s caption, and its lines, each read on its own, as
+ *        MediaWiki's gallery reads them.
+ *
+ * @param[in,out] _mw       the reader.
+ * @param[in]     _gallery  the gallery's element.
+ */
 static
 void
 d_internal_gallery(
@@ -6724,12 +7179,13 @@ d_internal_gallery(
     return;
 }
 
-/*
-d_internal_read_streams
-  The links of the page's stream, then of each element's content and of
-what each <includeonly> holds, each a stream of its own; and each line of
-a <gallery>.
-*/
+/**
+ * @brief The links of the page's stream, then of each element's content and of
+ *        what each <includeonly> holds, each a stream of its own; and each line
+ *        of a <gallery>.
+ *
+ * @param[in,out] _mw  the reader.
+ */
 static
 void
 d_internal_read_streams(
@@ -6807,11 +7263,17 @@ d_internal_read_streams(
     return;
 }
 
-/*
-d_internal_plain_span
-  Writes what the page shows from `_start` to `_end`, read as a stream of
-its own; an image's caption, when `_image` says it is one.
-*/
+/**
+ * @brief Writes what the page shows from `_start` to `_end`, read as a stream
+ *        of its own; an image's caption, when `_image` says it is one.
+ *
+ * @param[in,out] _mw     the reader.
+ * @param[in]     _start  where to start.
+ * @param[in]     _end    where to stop.
+ * @param[in]     _image  whether it is an image's caption.
+ * @param[in,out] _out    the buffer written to.
+ * @return true when written; false when memory runs out.
+ */
 static
 bool
 d_internal_plain_span(
@@ -6883,10 +7345,13 @@ d_internal_plain_span(
     return ok;
 }
 
-/*
-d_internal_compare_length
-  Orders links, as their lengths and indices, the shortest first.
-*/
+/**
+ * @brief Orders links, as their lengths and indices, the shortest first.
+ *
+ * @param[in] _left   the one link.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_length(
@@ -6903,12 +7368,15 @@ d_internal_compare_length(
          : (left[1] > right[1]) ?  1 : 0;
 }
 
-/*
-d_internal_label
-  What a link shows: a page's link its label, or its title, and its trail;
-an image its caption; a category its sort key; an external link its
-label.
-*/
+/**
+ * @brief What a link shows: a page's link its label, or its title, and its
+ *        trail; an image its caption; a category its sort key; an external link
+ *        its label.
+ *
+ * @param[in,out] _mw    the reader.
+ * @param[in,out] _link  the link; its label written.
+ * @return true when written; false when memory runs out.
+ */
 static
 bool
 d_internal_label(
@@ -6976,11 +7444,12 @@ d_internal_label(
              (_link->label != NULL) );
 }
 
-/*
-d_internal_labels
-  Each link's label, the shortest links first, so a link within another
-shows its own label in the other's.
-*/
+/**
+ * @brief Each link's label, the shortest links first, so a link within another
+ *        shows its own label in the other's.
+ *
+ * @param[in,out] _mw  the reader.
+ */
 static
 void
 d_internal_labels(
@@ -7030,11 +7499,13 @@ d_internal_labels(
     return;
 }
 
-/*
-d_internal_titles
-  The headings no block has kept - within templates, elements, tables -
-kept as headings not at the top; then each heading's title as plain text.
-*/
+/**
+ * @brief The headings no block has kept - within templates, elements, tables -
+ *        kept as headings not at the top; then each heading's title as plain
+ *        text.
+ *
+ * @param[in,out] _mw  the reader.
+ */
 static
 void
 d_internal_titles(
@@ -7103,10 +7574,11 @@ d_internal_titles(
     return;
 }
 
-/*
-d_internal_redirect
-  #REDIRECT [[Page]] at the page's start: the link it leads by.
-*/
+/**
+ * @brief #REDIRECT [[Page]] at the page's start: the link it leads by.
+ *
+ * @param[in,out] _mw  the reader.
+ */
 static
 void
 d_internal_redirect(
@@ -7167,10 +7639,13 @@ d_internal_redirect(
     return;
 }
 
-/*
-d_internal_compare_headings
-  Orders the headings found by where they start.
-*/
+/**
+ * @brief Orders the headings found by where they start.
+ *
+ * @param[in] _left   the one heading.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_headings(
@@ -7185,14 +7660,17 @@ d_internal_compare_headings(
          : (left->start > right->start) ?  1 : 0;
 }
 
-/*
-d_internal_read
-  Reads a page as MediaWiki does: its preprocessor, then its blocks, its
-tables' cells, its links - of the page, of each element, of each
-gallery - the labels, the titles and a redirect.
-  Long as the passes run in MediaWiki's order, each after the last has
-succeeded.
-*/
+/**
+ * @brief Reads a page as MediaWiki does: its preprocessor, then its blocks, its
+ *        tables' cells, its links - of the page, of each element, of each
+ *        gallery - the labels, the titles and a redirect.
+ *
+ * @param[in,out] _wiki  the records.
+ * @return true when read; false when memory runs out.
+ *
+ * Long as the passes run in MediaWiki's order, each after the last has
+ * succeeded.
+ */
 static
 bool
 d_internal_read(
@@ -7288,11 +7766,13 @@ d_internal_read(
 // 9.  ANCHORS
 //==============================================================================
 
-/*
-d_internal_space_width
-  The length of a character MediaWiki's titles count as white space at
-`_at` - space, `_`, and Unicode's spaces - 0 for another.
-*/
+/**
+ * @brief The length of a character MediaWiki's titles count as white space at
+ *        `_at` - space, `_`, and Unicode's spaces - 0 for another.
+ *
+ * @param[in] _at  where to read.
+ * @return the character's length; 0 for another.
+ */
 static
 size_t
 d_internal_space_width(
@@ -7336,11 +7816,13 @@ d_internal_space_width(
                (c[2] == 0x80u) ) ) ? 3u : 0u;
 }
 
-/*
-d_internal_mark_width
-  The length of a mark that sets a direction at `_at`, which MediaWiki's
-titles drop - U+200E, U+200F, U+202A to U+202E - 0 for another.
-*/
+/**
+ * @brief The length of a mark that sets a direction at `_at`, which MediaWiki's
+ *        titles drop - U+200E, U+200F, U+202A to U+202E - 0 for another.
+ *
+ * @param[in] _at  where to read.
+ * @return the mark's length; 0 for another.
+ */
 static
 size_t
 d_internal_mark_width(
@@ -7357,12 +7839,15 @@ d_internal_mark_width(
                  (c[2] <= 0xAEu) ) ) ) ? 3u : 0u;
 }
 
-/*
-d_internal_add_id_byte
-  Writes one byte of an anchor as an id escapes it: HTML5's, a tab, a line
-ending or a form feed `_`; else the legacy form's, a byte but a letter, a
-digit, `_`, `.`, `-` or `:` written `.` and two hex digits.
-*/
+/**
+ * @brief Writes one byte of an anchor as an id escapes it: HTML5's, a tab, a
+ *        line ending or a form feed `_`; else the legacy form's, a byte but a
+ *        letter, a digit, `_`, `.`, `-` or `:` written `.` and two hex digits.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _c       the byte.
+ * @param[in]     _legacy  whether the legacy form is written.
+ */
 static
 void
 d_internal_add_id_byte(
@@ -7406,14 +7891,19 @@ d_internal_add_id_byte(
     return;
 }
 
-/*
-d_internal_fragment
-  Writes a title, its runs of space and `_` one space already, as
-MediaWiki makes it a fragment, then an id: the marks that set a direction
-gone, each run of white space one `_` but for one at its end, 1024
-characters at most - unless it holds U+FFFD, which it leaves as it is -
-then escaped, HTML5's way or the legacy way.
-*/
+/**
+ * @brief Writes a title, its runs of space and `_` one space already, as
+ *        MediaWiki makes it a fragment, then an id: the marks that set a
+ *        direction gone, each run of white space one `_` but for one at its
+ *        end, 1024 characters at most - unless it holds U+FFFD, which it leaves
+ *        as it is - then escaped, HTML5's way or the legacy way.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _title   the title.
+ * @param[in]     _legacy  whether the legacy form is written.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_fragment(
@@ -7485,12 +7975,18 @@ d_internal_fragment(
     return !_out->failed;
 }
 
-/*
-d_internal_anchor_form
-  MediaWiki's anchor of a title, as its finalizeHeadings makes it: trimmed,
-each run of spaces and underscores one space, trimmed again; then the
-fragment that is, as an id, escaped HTML5's way or the legacy way.
-*/
+/**
+ * @brief MediaWiki's anchor of a title, as its finalizeHeadings makes it:
+ *        trimmed, each run of spaces and underscores one space, trimmed again;
+ *        then the fragment that is, as an id, escaped HTML5's way or the legacy
+ *        way.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _title   the title.
+ * @param[in]     _legacy  whether the legacy form is written.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_anchor_form(
@@ -7559,10 +8055,14 @@ d_internal_anchor_form(
     return ok;
 }
 
-/*
-d_internal_anchor
-  MediaWiki's anchor of a title, its HTML5 id.
-*/
+/**
+ * @brief MediaWiki's anchor of a title, its HTML5 id.
+ *
+ * @param[in,out] _out    the buffer written to.
+ * @param[in]     _title  the title.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_anchor(
@@ -7575,11 +8075,16 @@ d_internal_anchor(
                                   false);
 }
 
-/*
-d_internal_key_kept
-  Whether a key is among those kept, `_count` of them; a key made of the
-key given and `_2`, `_3`, ... when `_number` is not 0.
-*/
+/**
+ * @brief Whether a key is among those kept, `_count` of them; a key made of the
+ *        key given and `_2`, `_3`, ... when `_number` is not 0.
+ *
+ * @param[in] _keys    the keys.
+ * @param[in] _count   how many there are.
+ * @param[in] _key     the key.
+ * @param[in] _number  the number made with it; 0 for none.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_key_kept(
@@ -7615,12 +8120,16 @@ d_internal_key_kept(
     return false;
 }
 
-/*
-d_internal_keep_key
-  Keeps a key, lower case, or one made of it and the first number from 2
-that makes it a key not kept; gives that number, 0 for none, and
-D_WIKI_NONE for memory that ran out.
-*/
+/**
+ * @brief Keeps a key, lower case, or one made of it and the first number from 2
+ *        that makes it a key not kept; gives that number, 0 for none, and
+ *        D_WIKI_NONE for memory that ran out.
+ *
+ * @param[in,out] _keys   the keys; replaced when they grow.
+ * @param[in,out] _count  how many there are.
+ * @param[in]     _key    the key.
+ * @return the number; 0 for none; D_WIKI_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_keep_key(
@@ -7683,14 +8192,18 @@ d_internal_keep_key(
     return number;
 }
 
-/*
-d_internal_number
-  Tells the headings' anchors apart as MediaWiki's finalizeHeadings does:
-each anchor and its legacy form are looked up, without the case of ASCII
-letters, among those kept so far; one kept already is given the first
-`_2`, `_3`, ... that is not, and kept so.  A legacy form that is its
-anchor's is none, kept as `0`, as PHP keeps `false` as a key.
-*/
+/**
+ * @brief Tells the headings' anchors apart as MediaWiki's finalizeHeadings
+ *        does: each anchor and its legacy form are looked up, without the case
+ *        of ASCII letters, among those kept so far; one kept already is given
+ *        the first `_2`, `_3`, ... that is not, and kept so.
+ *
+ * @param[in,out] _wiki  the records; their anchors told apart.
+ * @return true when done; false when memory runs out.
+ *
+ * A legacy form that is its anchor's is none, kept as `0`, as PHP keeps `false`
+ * as a key.
+ */
 static
 bool
 d_internal_number(
@@ -7779,10 +8292,12 @@ d_internal_number(
 // 10. WRITING
 //==============================================================================
 
-/*
-d_internal_add_line
-  Writes text on one line: each line ending a space.
-*/
+/**
+ * @brief Writes text on one line: each line ending a space.
+ *
+ * @param[in,out] _out   the buffer written to.
+ * @param[in]     _text  the text.
+ */
 static
 void
 d_internal_add_line(
@@ -7815,11 +8330,13 @@ d_internal_add_line(
     return;
 }
 
-/*
-d_internal_add_literal
-  Writes text to be read as it is within <pre> or <nowiki>: `&` and `<`
-as references.
-*/
+/**
+ * @brief Writes text to be read as it is within <pre> or <nowiki>: `&` and `<`
+ *        as references.
+ *
+ * @param[in,out] _out   the buffer written to.
+ * @param[in]     _text  the text.
+ */
 static
 void
 d_internal_add_literal(
@@ -7851,6 +8368,16 @@ d_internal_add_literal(
     return;
 }
 
+/**
+ * @brief Writes a heading's line, its level's `=`s either side: MediaWiki's
+ *        heading writer.
+ *
+ * @param[in,out] _out    the buffer written to.
+ * @param[in]     _level  its level.
+ * @param[in]     _title  its title.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_heading(
@@ -7886,12 +8413,18 @@ d_internal_write_heading(
     return !_out->failed;
 }
 
-/*
-d_internal_write_page_link
-  Writes [[Page#anchor|label]]: refused for a title MediaWiki's cannot hold
--- one with `#`, `|`, a bracket or a brace, `<` or `>` - an anchor with
-what would end the link, or a label with a link's brackets.
-*/
+/**
+ * @brief Writes [[Page#anchor|label]]: refused for a title MediaWiki's cannot
+ *        hold - one with `#`, `|`, a bracket or a brace, `<` or `>` - an
+ *        anchor with what would end the link, or a label with a link's
+ *        brackets.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _page    the page; "" for this one.
+ * @param[in]     _anchor  the anchor; NULL for none.
+ * @param[in]     _label   the label; NULL for none.
+ * @return true when written; false when refused, or once memory has run out.
+ */
 static
 bool
 d_internal_write_page_link(
@@ -7955,11 +8488,13 @@ d_internal_write_page_link(
     return !_out->failed;
 }
 
-/*
-d_internal_add_url
-  Writes a URL with what a URL may not hold in wikitext encoded: space,
-brackets, `<`, `>`, `"`.
-*/
+/**
+ * @brief Writes a URL with what a URL may not hold in wikitext encoded: space,
+ *        brackets, `<`, `>`, `"`.
+ *
+ * @param[in,out] _out  the buffer written to.
+ * @param[in]     _url  the URL.
+ */
 static
 void
 d_internal_add_url(
@@ -7992,6 +8527,16 @@ d_internal_add_url(
     return;
 }
 
+/**
+ * @brief Writes a URL bare, when it has nothing a bare one would lose, or [url
+ *        label]: MediaWiki's URL link writer.
+ *
+ * @param[in,out] _out    the buffer written to.
+ * @param[in]     _url    the URL.
+ * @param[in]     _label  the label; NULL for none.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_url_link(
@@ -8067,11 +8612,15 @@ d_internal_write_url_link(
     return !_out->failed;
 }
 
-/*
-d_internal_write_image
-  Writes [[File:source|alt=text]]: refused for a file's name a title cannot
-hold, or a text that would end the option or the link.
-*/
+/**
+ * @brief Writes [[File:source|alt=text]]: refused for a file's name a title
+ *        cannot hold, or a text that would end the option or the link.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _source  the file's name.
+ * @param[in]     _text    its text.
+ * @return true when written; false when refused, or once memory has run out.
+ */
 static
 bool
 d_internal_write_image(
@@ -8122,6 +8671,16 @@ d_internal_write_image(
     return !_out->failed;
 }
 
+/**
+ * @brief Writes a block of code: in <syntaxhighlight> with a language, else in
+ *        <pre>: MediaWiki's code writer.
+ *
+ * @param[in,out] _out       the buffer written to.
+ * @param[in]     _code      the code.
+ * @param[in]     _language  its language; NULL for none.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_code(
@@ -8190,6 +8749,15 @@ d_internal_write_code(
     return !_out->failed;
 }
 
+/**
+ * @brief Writes code in <code><nowiki>, `&` and `<` as references: MediaWiki's
+ *        inline code writer.
+ *
+ * @param[in,out] _out   the buffer written to.
+ * @param[in]     _code  the code; "" writes nothing.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_inline_code(
@@ -8235,6 +8803,17 @@ d_internal_write_inline_code(
     return !_out->failed;
 }
 
+/**
+ * @brief Writes a list's item, a marker for each level: MediaWiki's item
+ *        writer.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _text     the item's text.
+ * @param[in]     _depth    its depth, from 1.
+ * @param[in]     _ordered  whether the list is numbered.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_item(
@@ -8261,11 +8840,16 @@ d_internal_write_item(
     return !_out->failed;
 }
 
-/*
-d_internal_write_cell
-  Writes a table's cell: its `|` a reference, and in a header its `!` too,
-but for those within a link's or a template's brackets, which keep them.
-*/
+/**
+ * @brief Writes a table's cell: its `|` a reference, and in a header its `!`
+ *        too, but for those within a link's or a template's brackets, which
+ *        keep them.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _cell    the cell.
+ * @param[in]     _length  its length.
+ * @param[in]     _header  whether it is a header's.
+ */
 static
 void
 d_internal_write_cell(
@@ -8336,6 +8920,14 @@ d_internal_write_cell(
     return;
 }
 
+/**
+ * @brief Writes a table, {| to |}: MediaWiki's table writer.
+ *
+ * @param[in,out] _out   the buffer written to.
+ * @param[in]     _rows  its rows, a line each, a row's cells apart by tabs.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_table(
@@ -8401,11 +8993,14 @@ d_internal_write_table(
     return !_out->failed;
 }
 
-/*
-d_internal_ends_protocol
-  Whether the `:` at `_colon` of a text ends the name of a URL's protocol,
-mailto:, that begins a word.
-*/
+/**
+ * @brief Whether the `:` at `_colon` of a text ends the name of a URL's
+ *        protocol, mailto:, that begins a word.
+ *
+ * @param[in] _text   the text.
+ * @param[in] _colon  the `:`'s place.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_ends_protocol(
@@ -8438,15 +9033,20 @@ d_internal_ends_protocol(
                 == (size_t)(_colon - start) + 1u);
 }
 
-/*
-d_internal_write_escape
-  Writes text so it reads as itself: each byte that would begin markup, as
-a reference - `&`, `<`, `>`, brackets, braces, `|`; two apostrophes,
-`~~~` and `__`; `:` at a line's start, before `//` or ending a protocol's
-name, as mailto: does; what begins a line's markup there; and a `=` that
-ends a line.
-  Long as a dispatch on what each byte would begin is.
-*/
+/**
+ * @brief Writes text so it reads as itself: each byte that would begin markup,
+ *        as a reference - `&`, `<`, `>`, brackets, braces, `|`; two
+ *        apostrophes, `~~~` and `__`; `:` at a line's start, before `//` or
+ *        ending a protocol's name, as mailto: does; what begins a line's markup
+ *        there; and a `=` that ends a line.
+ *
+ * @param[in,out] _out   the buffer written to.
+ * @param[in]     _text  the text.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ *
+ * Long as a dispatch on what each byte would begin is.
+ */
 static
 bool
 d_internal_write_escape(
@@ -8533,11 +9133,15 @@ d_internal_write_escape(
     return !_out->failed;
 }
 
-/*
-d_internal_write_option
-  What stands in an image's link=: a URL, whole, or a page's title, which
-holds no `|`, bracket, brace, `<`, `>` or line ending.
-*/
+/**
+ * @brief What stands in an image's link=: a URL, whole, or a page's title,
+ *        which holds no `|`, bracket, brace, `<`, `>` or line ending.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _target  the destination.
+ * @return true when written; false for a destination it cannot hold, or once
+ *         memory has run out.
+ */
 static
 bool
 d_internal_write_option(
@@ -8584,13 +9188,19 @@ d_internal_write_option(
     return !_out->failed;
 }
 
-/*
-d_internal_write_target
-  What stands in a link's destination, in its form: a title, kept a page's
-link with `:` where its namespace would put it in place; a URL.
-  Long as each form's destination has rules of its own: a title's, a
-gallery's file's, a URL's.
-*/
+/**
+ * @brief What stands in a link's destination, in its form: a title, kept a
+ *        page's link with `:` where its namespace would put it in place; a URL.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _link    the link.
+ * @param[in]     _target  the destination.
+ * @return true when written; false for a destination its form cannot hold, or
+ *         once memory has run out.
+ *
+ * Long as each form's destination has rules of its own: a title's, a gallery's
+ * file's, a URL's.
+ */
 static
 bool
 d_internal_write_target(
@@ -8692,10 +9302,15 @@ d_internal_write_target(
     return !_out->failed;
 }
 
-/*
-d_internal_write_link_label
-  What stands in a link's label, in its form.
-*/
+/**
+ * @brief What stands in a link's label, in its form.
+ *
+ * @param[in,out] _out    the buffer written to.
+ * @param[in]     _link   the link.
+ * @param[in]     _label  the label.
+ * @return true when written; false for a label its form cannot hold, or once
+ *         memory has run out.
+ */
 static
 bool
 d_internal_write_link_label(

@@ -202,6 +202,15 @@ struct dj_awk_program
 
 // 2.1    Parsing
 //------------------------------------------------------------------------------
+/**
+ * @brief Parses a complete awk program.
+ *
+ * @param[in] _source  the program text.
+ * @param[in] _length  its length in bytes.
+ * @param[in] _origin  the name used in diagnostics; may be NULL.
+ * @return The program, or NULL on failure, with the diagnostic in
+ *         d_awk_parse_error.
+ */
 struct dj_awk_program*
 d_awk_parse(
     const char* _source,
@@ -209,6 +218,11 @@ d_awk_parse(
     const char* _origin
 );
 
+/**
+ * @brief Releases a parsed program.
+ *
+ * @param[in,out] _program  the program to release; may be NULL.
+ */
 void
 d_awk_program_free(
     struct dj_awk_program* _program
@@ -219,6 +233,12 @@ d_awk_program_free(
 // the diagnostic of the last parse on the calling thread that failed, or
 // NULL after one that succeeded: each thread its own, so two may parse at
 // once.
+/**
+ * @brief The diagnostic from the most recent failed parse on the calling
+ *        thread.
+ *
+ * @return The diagnostic, or NULL when the last parse succeeded.
+ */
 const char*
 d_awk_parse_error(void);
 

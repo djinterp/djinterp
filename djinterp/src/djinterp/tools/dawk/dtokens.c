@@ -33,10 +33,13 @@
 // 1.  READING
 //==============================================================================
 
-/*
-d_internal_tokens_slurp
-  The whole file, or NULL.
-*/
+/**
+ * @brief Reads a whole file.
+ *
+ * @param[in]  _path    the path.
+ * @param[out] _length  receives the file's length.
+ * @return the text, for the caller to free; NULL when it cannot be read.
+ */
 static
 char*
 d_internal_tokens_slurp(
@@ -253,12 +256,16 @@ static const struct
     { "->*", "arrowstar" },           { "<=>", "spaceship" }
 };
 
-/*
-d_internal_tokens_literal
-  A character or string literal's name, by its encoding prefix: L wide, u8
-UTF-8, u UTF-16, U UTF-32; a raw string's R after the prefix changes
-nothing.
-*/
+/**
+ * @brief A character or string literal's name, by its encoding prefix: L wide,
+ *        u8 UTF-8, u UTF-16, U UTF-32; a raw string's R after the prefix
+ *        changes nothing.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _string  whether it is a string literal; a character constant
+ *                     otherwise.
+ * @return the name, as Clang's dump spells it.
+ */
 static
 const char*
 d_internal_tokens_literal(
@@ -356,12 +363,19 @@ d_tokens_clang_name(
     return "unknown";
 }
 
-/*
-d_internal_tokens_text
-  A token's spelling with its line splices taken out, into `_buffer`: what
-the compiler reads. Cut short at the buffer's end, which only a spelling
-longer than any line could reach.
-*/
+/**
+ * @brief A token's spelling with its line splices taken out, into `_buffer`:
+ *        what the compiler reads.
+ *
+ * @param[in]  _file    the file.
+ * @param[in]  _token   the token.
+ * @param[out] _buffer  receives the spelling, terminated.
+ * @param[in]  _size    the size of `_buffer`.
+ * @return `_buffer`.
+ *
+ * Cut short at the buffer's end, which only a spelling longer than any line
+ * could reach.
+ */
 static
 const char*
 d_internal_tokens_text(
@@ -405,12 +419,17 @@ d_internal_tokens_text(
     return _buffer;
 }
 
-/*
-d_internal_tokens_text_is
-  Whether a token's spelling, its line splices taken out, is `_text`, of
-`_length` bytes: d_internal_tokens_text without a buffer to fill, for a
-spelling of any length.
-*/
+/**
+ * @brief Whether a token's spelling, its line splices taken out, is `_text`, of
+ *        `_length` bytes: d_internal_tokens_text without a buffer to fill, for
+ *        a spelling of any length.
+ *
+ * @param[in] _file    the file.
+ * @param[in] _token   the token.
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_tokens_text_is(
@@ -457,11 +476,16 @@ d_internal_tokens_text_is(
     return (used == _length);
 }
 
-/*
-d_internal_tokens_same_text
-  Whether two tokens are spelled the same once their line splices are taken
-out, at any length.
-*/
+/**
+ * @brief Whether two tokens are spelled the same once their line splices are
+ *        taken out, at any length.
+ *
+ * @param[in] _a_file  the one file.
+ * @param[in] _a       its token.
+ * @param[in] _b_file  the other file.
+ * @param[in] _b       its token.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_tokens_same_text(
@@ -493,12 +517,16 @@ d_internal_tokens_same_text(
     return same;
 }
 
-/*
-d_internal_tokens_byte_column
-  A token's column counted in bytes, as Clang counts it; the lexer counts
-code points, as the style guide measures a line. On the first line, a
-byte-order mark the source skipped counts too.
-*/
+/**
+ * @brief A token's column counted in bytes, as Clang counts it; the lexer
+ *        counts code points, as the style guide measures a line.
+ *
+ * @param[in] _file   the file.
+ * @param[in] _token  the token.
+ * @return the column, counted from 1.
+ *
+ * On the first line, a byte-order mark the source skipped counts too.
+ */
 static
 uint32_t
 d_internal_tokens_byte_column(
@@ -531,11 +559,16 @@ struct dj_internal_columns
     size_t line_start;  // where the line holding `scanned` begins
 };
 
-/*
-d_internal_columns_of
-  A token's byte column, as d_internal_tokens_byte_column gives it, for
-tokens asked about in the order they stand.
-*/
+/**
+ * @brief A token's byte column, as d_internal_tokens_byte_column gives it, for
+ *        tokens asked about in the order they stand.
+ *
+ * @param[in,out] _columns  where the last line asked about began; moved
+ *                          forward.
+ * @param[in]     _file     the file.
+ * @param[in]     _token    the token.
+ * @return the column, counted from 1.
+ */
 static
 uint32_t
 d_internal_columns_of(
@@ -629,11 +662,14 @@ struct dj_internal_clang_token
     uint32_t    column;
 };
 
-/*
-d_internal_clang_blank
-  Whether a record is white space, which Clang's dump keeps as `unknown` and
-parse's lexer skips: blanks, line ends and the line splices among them.
-*/
+/**
+ * @brief Whether a record is white space, which Clang's dump keeps as `unknown`
+ *        and parse's lexer skips: blanks, line ends and the line splices among
+ *        them.
+ *
+ * @param[in] _token  the token.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_clang_blank(
@@ -662,15 +698,20 @@ d_internal_clang_blank(
     return true;
 }
 
-/*
-d_internal_clang_next
-  The record from `*_at`, a token Clang read: `name 'spelling'`, a tab, flags,
-then `Loc=<path:line:column>` and the end of the line. A spelling may hold line
-ends, quotes and a location's text; it ends at the first quote before a tab,
-and the location is the one after it. It is the spelling with its line splices
-taken out; the flags then hold the one with them (`[UnClean='...']`). False at
-the dump's end.
-*/
+/**
+ * @brief Reads one record of Clang's token dump: `name 'spelling'`, a tab,
+ *        flags, then `Loc=<path:line:column>` and the end of the line.
+ *
+ * @param[in,out] _at     where to read from; moved past the record.
+ * @param[in]     _end    the dump's end.
+ * @param[out]    _token  receives the record.
+ * @return true for a record; false at the end of the dump.
+ *
+ * A spelling may hold line ends, quotes and a location's text; it ends at the
+ * first quote before a tab, and the location is the one after it. It is the
+ * spelling with its line splices taken out; the flags then hold the one with
+ * them (`[UnClean='...']`). False at the dump's end.
+ */
 static
 bool
 d_internal_clang_next(
@@ -737,10 +778,14 @@ d_internal_clang_next(
     return true;
 }
 
-/*
-d_internal_clang_say
-  A disagreement, once: where, what parse's lexer read, what Clang did.
-*/
+/**
+ * @brief A disagreement, once: where, what parse's lexer read, what Clang did.
+ *
+ * @param[in,out] _report  the stream a difference is said on.
+ * @param[in]     _file    the file.
+ * @param[in]     _token   the token.
+ * @param[in]     _clang   Clang's record.
+ */
 static
 void
 d_internal_clang_say(
@@ -790,11 +835,14 @@ d_internal_clang_say(
     return;
 }
 
-/*
-d_internal_clang_lead
-  How many bytes of line splices begin a token, before its first character:
-each a backslash, a carriage return or none, and a newline.
-*/
+/**
+ * @brief How many bytes of line splices begin a token, before its first
+ *        character: each a backslash, a carriage return or none, and a newline.
+ *
+ * @param[in] _file   the file.
+ * @param[in] _token  the token.
+ * @return the count of bytes.
+ */
 static
 size_t
 d_internal_clang_lead(
@@ -829,14 +877,21 @@ d_internal_clang_lead(
     return at;
 }
 
-/*
-d_internal_clang_matches
-  Whether a token and a record agree: name, spelling, line and column (the
-token's, in bytes, `_column`). Clang spells a token without its line
-splices, as the compiler reads it, but a comment as it is written, from its
-first character: the splices before that are left out, those inside kept.
-Line and column are where the token begins, at its first splice.
-*/
+/**
+ * @brief Whether a token and a record agree: name, spelling, line and column
+ *        (the token's, in bytes, `_column`).
+ *
+ * @param[in] _file    the file.
+ * @param[in] _token   the token.
+ * @param[in] _column  the token's column, in bytes.
+ * @param[in] _clang   Clang's record.
+ * @return true if so; false otherwise.
+ *
+ * Clang spells a token without its line splices, as the compiler reads it, but
+ * a comment as it is written, from its first character: the splices before that
+ * are left out, those inside kept. Line and column are where the token begins,
+ * at its first splice.
+ */
 static
 bool
 d_internal_clang_matches(
@@ -872,13 +927,20 @@ d_internal_clang_matches(
              (_column == _clang->column) );
 }
 
-/*
-d_internal_clang_compare
-  Walks the two readings together, the blanks of Clang's left out. A header
-name in angle brackets is one token to parse's lexer and the tokens it holds
-to Clang's raw lexer: those are the records that begin inside it. Stops at the
-first disagreement.
-*/
+/**
+ * @brief Walks the two readings together, the blanks of Clang's left out.
+ *
+ * @param[in]     _file    the file.
+ * @param[in]     _dump    Clang's dump.
+ * @param[in]     _size    the dump's length.
+ * @param[in,out] _report  the stream a difference is said on.
+ * @return true when they agree throughout; false at the first disagreement,
+ *         said.
+ *
+ * A header name in angle brackets is one token to parse's lexer and the tokens
+ * it holds to Clang's raw lexer: those are the records that begin inside it.
+ * Stops at the first disagreement.
+ */
 static
 bool
 d_internal_clang_compare(
@@ -1050,10 +1112,16 @@ struct dj_internal_sigs
     size_t                  capacity;
 };
 
-/*
-d_internal_sigs_push
-  Appends one; false when memory runs out.
-*/
+/**
+ * @brief Appends an entry to a file as the compiler reads it.
+ *
+ * @param[in,out] _sigs           the entries.
+ * @param[in]     _token          the token's index.
+ * @param[in]     _directive_end  whether the entry is the end of a directive.
+ * @param[in]     _space          whether white space before it means anything,
+ *                                and if so whether there is any: -1, 0 or 1.
+ * @return true when appended; false when memory runs out.
+ */
 static
 bool
 d_internal_sigs_push(
@@ -1087,10 +1155,13 @@ d_internal_sigs_push(
     return true;
 }
 
-/*
-d_internal_tokens_is
-  Whether a token is the punctuator spelled `_spelling`.
-*/
+/**
+ * @brief Whether a token is the punctuator spelled `_spelling`.
+ *
+ * @param[in] _token     the token.
+ * @param[in] _spelling  the spelling.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_tokens_is(
@@ -1106,10 +1177,14 @@ d_internal_tokens_is(
                      _spelling) == 0) );
 }
 
-/*
-d_internal_tokens_word
-  Whether a token is the identifier or keyword spelled `_word`.
-*/
+/**
+ * @brief Whether a token is the identifier or keyword spelled `_word`.
+ *
+ * @param[in] _file   the file.
+ * @param[in] _token  the token.
+ * @param[in] _word   the word.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_tokens_word(
@@ -1128,11 +1203,14 @@ d_internal_tokens_word(
                      length) == 0) );
 }
 
-/*
-d_internal_tokens_capitals
-  Whether an identifier is spelled in capitals, digits and underscores, with
-a capital among them: a macro, by the style guide's naming.
-*/
+/**
+ * @brief Whether an identifier is spelled in capitals, digits and underscores,
+ *        with a capital among them: a macro, by the style guide's naming.
+ *
+ * @param[in] _file   the file.
+ * @param[in] _token  the token.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_tokens_capitals(
@@ -1164,10 +1242,13 @@ d_internal_tokens_capitals(
     return capital;
 }
 
-/*
-d_internal_tokens_code
-  The next token from `_at` that isn't a comment, or `_file->count`.
-*/
+/**
+ * @brief The next token from `_at` that isn't a comment, or `_file->count`.
+ *
+ * @param[in] _file  the file.
+ * @param[in] _at    the index to look from.
+ * @return the token's index; `_file->count` when there is none.
+ */
 static
 size_t
 d_internal_tokens_code(
@@ -1184,11 +1265,15 @@ d_internal_tokens_code(
     return _at;
 }
 
-/*
-d_internal_tokens_stringifies
-  Whether the `#define` whose name is token `_name` turns a parameter into a
-string: a `#` (not `##`) in its replacement list, before an identifier.
-*/
+/**
+ * @brief Whether the `#define` whose name is token `_name` turns a parameter
+ *        into a string: a `#` (not `##`) in its replacement list, before an
+ *        identifier.
+ *
+ * @param[in] _file  the file.
+ * @param[in] _name  the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_tokens_stringifies(
@@ -1228,11 +1313,15 @@ d_internal_tokens_stringifies(
     return false;
 }
 
-/*
-d_internal_tokens_stringifier
-  Whether a call of the identifier at `_callee` may turn its arguments into
-strings: `assert`, a macro in capitals, or one this file defines that does.
-*/
+/**
+ * @brief Whether a call of the identifier at `_callee` may turn its arguments
+ *        into strings: `assert`, a macro in capitals, or one this file defines
+ *        that does.
+ *
+ * @param[in] _file    the file.
+ * @param[in] _callee  the identifier's index.
+ * @return true when it may; false otherwise.
+ */
 static
 bool
 d_internal_tokens_stringifier(
@@ -1283,12 +1372,17 @@ struct dj_internal_space_state
     size_t previous;      // the previous code token
 };
 
-/*
-d_internal_tokens_space_define
-  Inside a `#define`: the `(` right after the name, whose white space makes
-the macro object-like, and the replacement list, between whose tokens white
-space is part of the definition.
-*/
+/**
+ * @brief Inside a `#define`: the `(` right after the name, whose white space
+ *        makes the macro object-like, and the replacement list, between whose
+ *        tokens white space is part of the definition.
+ *
+ * @param[in]     _file   the file.
+ * @param[in]     _at     the token's index.
+ * @param[in,out] _state  where the scan stands.
+ * @return 1 or 0 when white space before the token means something, and there
+ *         is some or none; -1 when it means nothing.
+ */
 static
 int
 d_internal_tokens_space_define(
@@ -1346,13 +1440,18 @@ d_internal_tokens_space_define(
     return (spaced) ? 1 : 0;
 }
 
-/*
-d_internal_tokens_space_call
-  Inside the arguments of a call that may stringify: white space between two
-tokens of one argument becomes a space in the string; before an argument's
-first token, around a comma between arguments and before the closing `)`,
-it is dropped.
-*/
+/**
+ * @brief Inside the arguments of a call that may stringify: white space between
+ *        two tokens of one argument becomes a space in the string; before an
+ *        argument's first token, around a comma between arguments and before
+ *        the closing `)`, it is dropped.
+ *
+ * @param[in]     _file   the file.
+ * @param[in]     _at     the token's index.
+ * @param[in,out] _state  where the scan stands.
+ * @return 1 or 0 when white space before the token means something, and there
+ *         is some or none; -1 when it means nothing.
+ */
 static
 int
 d_internal_tokens_space_call(
@@ -1394,11 +1493,16 @@ d_internal_tokens_space_call(
     return space;
 }
 
-/*
-d_internal_tokens_space
-  Whether white space before a code token means anything, and if so whether
-there is any: -1, 0 or 1.
-*/
+/**
+ * @brief Whether white space before a code token means anything, and if so
+ *        whether there is any: -1, 0 or 1.
+ *
+ * @param[in]     _file   the file.
+ * @param[in]     _at     the token's index.
+ * @param[in,out] _state  where the scan stands.
+ * @return 1 or 0 when white space before the token means something, and there
+ *         is some or none; -1 when it means nothing.
+ */
 static
 int
 d_internal_tokens_space(
@@ -1447,11 +1551,15 @@ d_internal_tokens_space(
     return space;
 }
 
-/*
-d_internal_tokens_sigs
-  A file as the compiler reads it: its code tokens in order, the end of each
-directive after its last, and white space where it means something.
-*/
+/**
+ * @brief A file as the compiler reads it: its code tokens in order, the end of
+ *        each directive after its last, and white space where it means
+ *        something.
+ *
+ * @param[in]  _file  the file.
+ * @param[out] _sigs  receives the entries.
+ * @return true when read; false when memory runs out.
+ */
 static
 bool
 d_internal_tokens_sigs(
@@ -1521,10 +1629,13 @@ d_internal_tokens_sigs(
                                    -1)) );
 }
 
-/*
-d_internal_tokens_say_sig
-  One side of a difference: where, and what stands there.
-*/
+/**
+ * @brief One side of a difference: where, and what stands there.
+ *
+ * @param[in,out] _report  the stream a difference is said on.
+ * @param[in]     _file    the file.
+ * @param[in]     _sig     the entry.
+ */
 static
 void
 d_internal_tokens_say_sig(
@@ -1563,10 +1674,15 @@ d_internal_tokens_say_sig(
     return;
 }
 
-/*
-d_internal_tokens_sig_equal
-  Whether two entries say the same to the compiler.
-*/
+/**
+ * @brief Whether two entries say the same to the compiler.
+ *
+ * @param[in] _before  the one file.
+ * @param[in] _a       its entry.
+ * @param[in] _after   the other file.
+ * @param[in] _b       its entry.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_tokens_sig_equal(
@@ -1600,10 +1716,15 @@ d_internal_tokens_sig_equal(
                                           y)) );
 }
 
-/*
-d_internal_tokens_same_files
-  Compares two lexed files; says the first difference.
-*/
+/**
+ * @brief Compares two lexed files; says the first difference.
+ *
+ * @param[in]     _before  the one file.
+ * @param[in]     _after   the other.
+ * @param[in,out] _report  the stream a difference is said on.
+ * @return true when they read the same to the compiler; false otherwise, the
+ *         first difference said.
+ */
 static
 bool
 d_internal_tokens_same_files(
@@ -1750,11 +1871,14 @@ struct dj_internal_moved
     bool                    clean;
 };
 
-/*
-d_internal_side_build
-  Indexes a file's code tokens, and where its lines begin: a token begins
-its line when no earlier token reaches that line.
-*/
+/**
+ * @brief Indexes a file's code tokens, and where its lines begin: a token
+ *        begins its line when no earlier token reaches that line.
+ *
+ * @param[out] _side  receives the index.
+ * @param[in]  _file  the file.
+ * @return true when built; false when memory runs out.
+ */
 static
 bool
 d_internal_side_build(
@@ -1807,10 +1931,11 @@ d_internal_side_build(
     return true;
 }
 
-/*
-d_internal_side_free
-  What d_internal_side_build made.
-*/
+/**
+ * @brief Releases what d_internal_side_build made.
+ *
+ * @param[in,out] _side  the side.
+ */
 static
 void
 d_internal_side_free(
@@ -1825,10 +1950,13 @@ d_internal_side_free(
     return;
 }
 
-/*
-d_internal_moved_token
-  Code token `_c` of one side.
-*/
+/**
+ * @brief Code token `_c` of one side.
+ *
+ * @param[in] _side  the side.
+ * @param[in] _c     the code token's index.
+ * @return the token.
+ */
 static
 const struct dj_token*
 d_internal_moved_token(
@@ -1839,11 +1967,14 @@ d_internal_moved_token(
     return &_side->file->tokens[_side->code[_c]];
 }
 
-/*
-d_internal_moved_directive
-  Whether code token `_c` stands in a directive, which the checks leave
-alone.
-*/
+/**
+ * @brief Whether code token `_c` stands in a directive, which the checks leave
+ *        alone.
+ *
+ * @param[in] _moved  the moved lines.
+ * @param[in] _c      the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_moved_directive(
@@ -1868,10 +1999,12 @@ struct dj_internal_frame
     bool   label;
 };
 
-/*
-d_internal_moved_closes
-  The bracket a closing punctuator closes, or 0.
-*/
+/**
+ * @brief The bracket a closing punctuator closes, or 0.
+ *
+ * @param[in] _token  the token.
+ * @return the bracket: '(', '[' or '{'; 0 for any other token.
+ */
 static
 char
 d_internal_moved_closes(
@@ -1887,10 +2020,12 @@ d_internal_moved_closes(
                                                 : '\0';
 }
 
-/*
-d_internal_moved_opens
-  The bracket an opening punctuator opens, or 0.
-*/
+/**
+ * @brief The bracket an opening punctuator opens, or 0.
+ *
+ * @param[in] _token  the token.
+ * @return the bracket: '(', '[' or '{'; 0 for any other token.
+ */
 static
 char
 d_internal_moved_opens(
@@ -1906,12 +2041,15 @@ d_internal_moved_opens(
                                                 : '\0';
 }
 
-/*
-d_internal_moved_label_starts
-  Whether a token beginning a statement begins a label: `case`, `default`
-before its colon, or a name right before a lone colon (a `goto` label, or
-`public:` and its kind).
-*/
+/**
+ * @brief Whether a token beginning a statement begins a label: `case`,
+ *        `default` before its colon, or a name right before a lone colon (a
+ *        `goto` label, or `public:` and its kind).
+ *
+ * @param[in] _moved  the moved lines.
+ * @param[in] _c      the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_moved_label_starts(
@@ -1943,11 +2081,16 @@ d_internal_moved_label_starts(
                (d_token_is_keyword(token->kind)) ) );
 }
 
-/*
-d_internal_moved_close
-  A closing bracket: it closes the innermost frame if that is its kind, and
-a `}` ends the statement it belonged to in the frame outside.
-*/
+/**
+ * @brief A closing bracket: it closes the innermost frame if that is its kind,
+ *        and a `}` ends the statement it belonged to in the frame outside.
+ *
+ * @param[in,out] _moved  the moved lines.
+ * @param[in,out] _stack  the frames.
+ * @param[in,out] _depth  how many frames are open.
+ * @param[in]     _c      the bracket's code index.
+ * @param[in]     _kind   the bracket it closes.
+ */
 static
 void
 d_internal_moved_close(
@@ -1986,12 +2129,17 @@ d_internal_moved_close(
     return;
 }
 
-/*
-d_internal_moved_step
-  One code token outside a directive, read into the structure: the frame it
-stands in, and in a block or the file, the statement and head it belongs
-to; `;` ends both, a label's colon ends the statement.
-*/
+/**
+ * @brief One code token outside a directive, read into the structure: the frame
+ *        it stands in, and in a block or the file, the statement and head it
+ *        belongs to; `;` ends both, a label's colon ends the statement.
+ *
+ * @param[in,out] _moved  the moved lines.
+ * @param[in,out] _stack  the frames.
+ * @param[in,out] _depth  how many frames are open.
+ * @param[in]     _c      the token's code index.
+ * @return true when read; false when the brackets go deeper than the stack.
+ */
 static
 bool
 d_internal_moved_step(
@@ -2060,10 +2208,13 @@ d_internal_moved_step(
     return true;
 }
 
-/*
-d_internal_moved_structure
-  Reads the code outside directives, bracket by bracket.
-*/
+/**
+ * @brief Reads the code outside directives, bracket by bracket.
+ *
+ * @param[in,out] _moved  the moved lines.
+ * @return true when read; false when the brackets go deeper than the stack, or
+ *         memory runs out.
+ */
 static
 bool
 d_internal_moved_structure(
@@ -2146,10 +2297,13 @@ d_internal_moved_structure(
     return ok;
 }
 
-/*
-d_internal_moved_col
-  Where code token `_c` stands on one side: its column, in code points.
-*/
+/**
+ * @brief Where code token `_c` stands on one side: its column, in code points.
+ *
+ * @param[in] _side  the side.
+ * @param[in] _c     the code token's index.
+ * @return the column, counted from 1.
+ */
 static
 uint32_t
 d_internal_moved_col(
@@ -2161,10 +2315,13 @@ d_internal_moved_col(
                                   _c)->span.column;
 }
 
-/*
-d_internal_moved_first
-  Whether code token `_c` begins its line on one side.
-*/
+/**
+ * @brief Whether code token `_c` begins its line on one side.
+ *
+ * @param[in] _side  the side.
+ * @param[in] _c     the code token's index.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_moved_first(
@@ -2175,10 +2332,13 @@ d_internal_moved_first(
     return _side->first[_side->code[_c]];
 }
 
-/*
-d_internal_moved_line_col
-  The column the first token of code token `_c`'s line stands in, after.
-*/
+/**
+ * @brief The column the first token of code token `_c`'s line stands in, after.
+ *
+ * @param[in] _moved  the moved lines.
+ * @param[in] _c      the code token's index.
+ * @return the column, counted from 1.
+ */
 static
 uint32_t
 d_internal_moved_line_col(
@@ -2191,12 +2351,17 @@ d_internal_moved_line_col(
     return after->file->tokens[after->line[after->code[_c]]].span.column;
 }
 
-/*
-d_internal_moved_line_delta
-  How far the line code token `_c` was on moved: its first token's move,
-when that token is a code token beginning a line on both sides; false
-otherwise, when the line has no move of its own to compare with.
-*/
+/**
+ * @brief How far the line code token `_c` was on moved: its first token's move,
+ *        when that token is a code token beginning a line on both sides; false
+ *        otherwise, when the line has no move of its own to compare with.
+ *
+ * @param[in]  _moved  the moved lines.
+ * @param[in]  _c      the code token's index.
+ * @param[out] _delta  receives how many columns it moved.
+ * @param[out] _line   receives the line's number, after.
+ * @return true when the line has a move of its own; false otherwise.
+ */
 static
 bool
 d_internal_moved_line_delta(
@@ -2227,10 +2392,13 @@ d_internal_moved_line_delta(
     return true;
 }
 
-/*
-d_internal_moved_say
-  One finding, as `after:line: what`.
-*/
+/**
+ * @brief One finding, as `after:line: what`.
+ *
+ * @param[in,out] _moved   the moved lines.
+ * @param[in]     _line    the line's number, after.
+ * @param[in]     _format  the format, as printf takes it, and its values.
+ */
 static
 void
 d_internal_moved_say(
@@ -2268,10 +2436,14 @@ struct dj_internal_expect
     const char* under;
 };
 
-/*
-d_internal_moved_previous
-  The code token before `_c` outside directives, or none.
-*/
+/**
+ * @brief The code token before `_c` outside directives, or none.
+ *
+ * @param[in] _moved  the moved lines.
+ * @param[in] _c      the code token's index.
+ * @return the previous token's code index; D_INTERNAL_MOVED_NONE when there is
+ *         none.
+ */
 static
 size_t
 d_internal_moved_previous(
@@ -2293,12 +2465,15 @@ d_internal_moved_previous(
     return D_INTERNAL_MOVED_NONE;
 }
 
-/*
-d_internal_moved_expect_bracket
-  A token given a line inside a `(` or `[`: a level in from the line the
-bracket opens on, when its first token was given a line too; otherwise under
-that first token, beside the bracket.
-*/
+/**
+ * @brief A token given a line inside a `(` or `[`: a level in from the line the
+ *        bracket opens on, when its first token was given a line too; otherwise
+ *        under that first token, beside the bracket.
+ *
+ * @param[in]  _moved   the moved lines.
+ * @param[in]  _opener  the bracket's code index.
+ * @param[out] _expect  receives where the token goes.
+ */
 static
 void
 d_internal_moved_expect_bracket(
@@ -2331,14 +2506,20 @@ d_internal_moved_expect_bracket(
     return;
 }
 
-/*
-d_internal_moved_expect
-  Where the layout puts code token `_c` on a line of its own, after: false
-where nothing says. A closing bracket under the line its opener is on; a `{`
-under the line its head begins on; `else`, `while` or `catch` under the `}`
-before it; inside a `(` or `[`, as d_internal_moved_expect_bracket says; a
-statement a level in from its block's line, or from its label's.
-*/
+/**
+ * @brief Where the layout puts code token `_c` on a line of its own, after:
+ *        false where nothing says.
+ *
+ * @param[in]  _moved   the moved lines.
+ * @param[in]  _c       the code token's index.
+ * @param[out] _expect  receives where the token goes.
+ * @return true when the layout says; false where nothing does.
+ *
+ * A closing bracket under the line its opener is on; a `{` under the line its
+ * head begins on; `else`, `while` or `catch` under the `}` before it; inside a
+ * `(` or `[`, as d_internal_moved_expect_bracket says; a statement a level in
+ * from its block's line, or from its label's.
+ */
 static
 bool
 d_internal_moved_expect(
@@ -2438,10 +2619,12 @@ d_internal_moved_expect(
     return true;
 }
 
-/*
-d_internal_moved_given
-  A token given a line of its own: it stands where the layout puts it.
-*/
+/**
+ * @brief A token given a line of its own: it stands where the layout puts it.
+ *
+ * @param[in] _moved  the moved lines.
+ * @param[in] _c      the character.
+ */
 static
 void
 d_internal_moved_given(
@@ -2476,12 +2659,17 @@ d_internal_moved_given(
     return;
 }
 
-/*
-d_internal_moved_follow
-  A token that kept its line and must move as another line did: `_anchor`'s,
-named by `_what`. Where the layout puts it is as good: a repair may bring a
-token to its place.
-*/
+/**
+ * @brief A token that kept its line and must move as another line did:
+ *        `_anchor`'s, named by `_what`.
+ *
+ * @param[in] _moved   the moved lines.
+ * @param[in] _c       the token's code index.
+ * @param[in] _anchor  the code index of the token it moves with.
+ * @param[in] _what    what `_anchor` is, as a finding names it.
+ *
+ * Where the layout puts it is as good: a repair may bring a token to its place.
+ */
 static
 void
 d_internal_moved_follow(
@@ -2547,10 +2735,14 @@ d_internal_moved_follow(
     return;
 }
 
-/*
-d_internal_moved_earlier
-  Whether code token `_a` stood on an earlier line than `_b`, before.
-*/
+/**
+ * @brief Whether code token `_a` stood on an earlier line than `_b`, before.
+ *
+ * @param[in] _moved  the moved lines.
+ * @param[in] _a      the one token's code index.
+ * @param[in] _b      the other's.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_moved_earlier(
@@ -2566,14 +2758,18 @@ d_internal_moved_earlier(
                                      _b)->span.line) );
 }
 
-/*
-d_internal_moved_kept
-  A token that began its line before and after. A closing bracket moves as
-the line its opener is on; a token in a `(` or `[` as the line the bracket
-opens on; a `{` as the line its head begins on; a line continuing a
-statement as the statement's first line. True when none of these holds it,
-and it begins a statement, for d_internal_moved_siblings.
-*/
+/**
+ * @brief A token that began its line before and after.
+ *
+ * @param[in] _moved  the moved lines.
+ * @param[in] _c      the token's code index.
+ * @return true when it moved as it belongs; false when it did not, said.
+ *
+ * A closing bracket moves as the line its opener is on; a token in a `(` or `[`
+ * as the line the bracket opens on; a `{` as the line its head begins on; a
+ * line continuing a statement as the statement's first line. True when none of
+ * these holds it, and it begins a statement, for d_internal_moved_siblings.
+ */
 static
 bool
 d_internal_moved_kept(
@@ -2659,12 +2855,17 @@ d_internal_moved_kept(
     return true;
 }
 
-/*
-d_internal_moved_siblings
-  Statements that stood in one column of one block stand in one column
-still: each against the first of them, labels apart from statements. `_heads`
-holds the statements' code indices, in order.
-*/
+/**
+ * @brief Statements that stood in one column of one block stand in one column
+ *        still: each against the first of them, labels apart from statements.
+ *
+ * @param[in] _moved  the moved lines.
+ * @param[in] _heads  the statements' code indices, in order.
+ * @param[in] _count  how many `_heads` holds.
+ * @return true when they stand in one column; false when they do not, said.
+ *
+ * `_heads` holds the statements' code indices, in order.
+ */
 static
 bool
 d_internal_moved_siblings(
@@ -2735,11 +2936,18 @@ d_internal_moved_siblings(
     return true;
 }
 
-/*
-d_internal_moved_ref
-  How far a line moved whose first token, before, is token `_r`: a code
-token by its index, a comment by `_map`; false when it begins no line after.
-*/
+/**
+ * @brief How far a line moved whose first token, before, is token `_r`: a code
+ *        token by its index, a comment by `_map`; false when it begins no line
+ *        after.
+ *
+ * @param[in]  _moved  the moved lines.
+ * @param[in]  _map    each comment's token index, by comment.
+ * @param[in]  _r      the line's first token, before.
+ * @param[out] _delta  receives how many columns it moved.
+ * @param[out] _line   receives the line's number, after.
+ * @return true when the line begins a line after; false otherwise.
+ */
 static
 bool
 d_internal_moved_ref(
@@ -2769,12 +2977,15 @@ d_internal_moved_ref(
     return true;
 }
 
-/*
-d_internal_moved_comment
-  A comment on a line of its own, before and after: if it stood in the
-column of the line after it, it moves as that line did; if not, and it stood
-in the column of the line before it, as that one did.
-*/
+/**
+ * @brief A comment on a line of its own, before and after: if it stood in the
+ *        column of the line after it, it moves as that line did; if not, and it
+ *        stood in the column of the line before it, as that one did.
+ *
+ * @param[in] _moved  the moved lines.
+ * @param[in] _map    each comment's token index, by comment.
+ * @param[in] _k      the comment's index.
+ */
 static
 void
 d_internal_moved_comment(
@@ -2846,13 +3057,18 @@ d_internal_moved_comment(
     return;
 }
 
-/*
-d_internal_moved_comments
-  Pairs the comments of the two files: between the same two code tokens, as
-many on each side, in order. A repair that rewrote the comments between two
-tokens into more or fewer leaves those unpaired, and unchecked. Then checks
-each paired comment that has a line of its own on both sides.
-*/
+/**
+ * @brief Pairs the comments of the two files: between the same two code tokens,
+ *        as many on each side, in order.
+ *
+ * @param[in] _moved  the moved lines.
+ * @return true when every paired comment moved as it belongs; false otherwise,
+ *         said.
+ *
+ * A repair that rewrote the comments between two tokens into more or fewer
+ * leaves those unpaired, and unchecked. Then checks each paired comment that
+ * has a line of its own on both sides.
+ */
 static
 bool
 d_internal_moved_comments(
@@ -2921,11 +3137,13 @@ d_internal_moved_comments(
     return true;
 }
 
-/*
-d_internal_moved_same_code
-  Whether the two files hold the same code tokens, which pairing them by
-their place in order needs.
-*/
+/**
+ * @brief Whether the two files hold the same code tokens, which pairing them by
+ *        their place in order needs.
+ *
+ * @param[in] _moved  the moved lines.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_moved_same_code(
@@ -2954,11 +3172,13 @@ d_internal_moved_same_code(
     return true;
 }
 
-/*
-d_internal_moved_lines
-  Every line's first token, after, held to what it belongs with; then the
-statements against their siblings, and the comments.
-*/
+/**
+ * @brief Every line's first token, after, held to what it belongs with; then
+ *        the statements against their siblings, and the comments.
+ *
+ * @param[in] _moved  the moved lines.
+ * @return true when every line moved as it belongs; false otherwise, each said.
+ */
 static
 bool
 d_internal_moved_lines(
@@ -3007,10 +3227,11 @@ d_internal_moved_lines(
     return ok;
 }
 
-/*
-d_internal_moved_free
-  What the check made.
-*/
+/**
+ * @brief What the check made.
+ *
+ * @param[in] _moved  the moved lines.
+ */
 static
 void
 d_internal_moved_free(
@@ -3029,10 +3250,14 @@ d_internal_moved_free(
     return;
 }
 
-/*
-d_internal_moved_files
-  The check over two lexed files.
-*/
+/**
+ * @brief The check over two lexed files.
+ *
+ * @param[in]     _before  the one file.
+ * @param[in]     _after   the other.
+ * @param[in,out] _report  the stream a difference is said on.
+ * @return 0 when it holds; 1 when it doesn't, having said where.
+ */
 static
 int
 d_internal_moved_files(

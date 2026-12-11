@@ -446,16 +446,35 @@ struct dj_wiki_buffer
 // d_wiki_dialect_named by a name a program gives - "markdown", "md",
 // "github", "gfm", "mediawiki", "wiki", "wikitext"; and d_wiki_dialect_name
 // gives the dialect's own name, "markdown" or "mediawiki", or "other".
+/**
+ * @brief A page's dialect, by its file's extension, in any case.
+ *
+ * @param[in] _path  the file's path, or NULL.
+ * @return the dialect; D_WIKI_OTHER for an extension none has, or no path.
+ */
 enum dj_wiki_dialect
 d_wiki_dialect_of(
     const char* _path
 );
 
+/**
+ * @brief A dialect by a name a program gives: "markdown", "md", "github",
+ *        "gfm", "mediawiki", "wiki" or "wikitext", in any case.
+ *
+ * @param[in] _name  the name.
+ * @return the dialect; D_WIKI_OTHER for any other name.
+ */
 enum dj_wiki_dialect
 d_wiki_dialect_named(
     const char* _name
 );
 
+/**
+ * @brief A dialect's own name.
+ *
+ * @param[in] _dialect  the dialect.
+ * @return "markdown" or "mediawiki"; "other" for any other.
+ */
 const char*
 d_wiki_dialect_name(
     enum dj_wiki_dialect _dialect
@@ -490,6 +509,11 @@ d_wiki_read(
     size_t               _capacity
 );
 
+/**
+ * @brief Releases the records' arrays and the texts they took.
+ *
+ * @param[in,out] _wiki  the records; NULL is accepted.
+ */
 void
 d_wiki_release(
     struct dj_wiki* _wiki
@@ -499,6 +523,14 @@ d_wiki_release(
 //------------------------------------------------------------------------------
 // d_wiki_line_of gives the line, from 1, of an offset into the text, and
 // its column, from 1, in bytes; `_out_column` may be NULL.
+/**
+ * @brief The line and column of an offset into the text.
+ *
+ * @param[in]  _wiki        the records.
+ * @param[in]  _offset      the offset.
+ * @param[out] _out_column  receives the column, from 1, in bytes; may be NULL.
+ * @return the line, from 1.
+ */
 size_t
 d_wiki_line_of(
     const struct dj_wiki* _wiki,
@@ -508,6 +540,16 @@ d_wiki_line_of(
 
 // d_wiki_content writes a block's content as its reader takes it: each of
 // its segments, padded, a line feed after each but the last.
+/**
+ * @brief Writes a block's content as its reader takes it: each of its segments,
+ *        padded, a line feed after each but the last.
+ *
+ * @param[in]     _wiki   the records.
+ * @param[in]     _block  the block's index.
+ * @param[in,out] _out    the buffer written to.
+ * @return true when written; false for a block not there, or when memory runs
+ *         out.
+ */
 bool
 d_wiki_content(
     const struct dj_wiki*  _wiki,
@@ -518,12 +560,27 @@ d_wiki_content(
 // d_wiki_find_region is the region of a name, d_wiki_find_definition the
 // definition a label names, compared as Markdown compares labels; each
 // D_WIKI_NONE when there is none.
+/**
+ * @brief The region of a name.
+ *
+ * @param[in] _wiki  the records.
+ * @param[in] _name  the region's name.
+ * @return the region's index; D_WIKI_NONE when there is none.
+ */
 size_t
 d_wiki_find_region(
     const struct dj_wiki* _wiki,
     const char*           _name
 );
 
+/**
+ * @brief The definition a label names, compared as Markdown compares labels.
+ *
+ * @param[in] _wiki    the records.
+ * @param[in] _label   the label.
+ * @param[in] _length  the label's length.
+ * @return the definition's index; D_WIKI_NONE when there is none.
+ */
 size_t
 d_wiki_find_definition(
     const struct dj_wiki* _wiki,
@@ -575,6 +632,19 @@ d_wiki_page_file(
 // with dashes - and the first letter in any case.
 // d_wiki_page_key writes a name as names compare, so two that name one
 // page are written alike.
+/**
+ * @brief Whether two names name one page.
+ *
+ * @note A GitHub wiki's compare in any case, with spaces and dashes alike;
+ *       MediaWiki's with spaces, underscores and dashes alike - a page kept in
+ *       a file is named with dashes - and the first letter in any case.
+ *
+ * @param[in] _left     the one name; NULL reads as "".
+ * @param[in] _right    the other.
+ * @param[in] _dialect  the dialect.
+ * @return true when they name one page; false otherwise, or when memory runs
+ *         out.
+ */
 bool
 d_wiki_same_page(
     const char*          _left,
@@ -582,6 +652,18 @@ d_wiki_same_page(
     enum dj_wiki_dialect _dialect
 );
 
+/**
+ * @brief Writes a name as names compare, so two that name one page are written
+ *        alike.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _name     the page's name.
+ * @param[in]     _dialect  the dialect.
+ * @return true when written; false when memory runs out.
+ *
+ * Trimmed, its runs of space, `_` and `-` - a file names a page with dashes for
+ * its spaces - one space, and in lower case, all of it or its first letter.
+ */
 bool
 d_wiki_page_key(
     struct dj_wiki_buffer* _out,
@@ -594,6 +676,21 @@ d_wiki_page_key(
 // spaces dashes; MediaWiki's as its finalizeHeadings makes it, each run of
 // white space - Unicode's among it - an underscore but for one at its
 // end, and the marks that set a direction gone.
+/**
+ * @brief Writes the anchor a title is linked by, before it is made unique on
+ *        its page.
+ *
+ * @note GitHub's is in lower case, its punctuation dropped and its spaces
+ *       dashes; MediaWiki's as its finalizeHeadings makes it, each run of white
+ *       space - Unicode's among it - an underscore but for one at its end, and
+ *       the marks that set a direction gone.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _dialect  the dialect.
+ * @param[in]     _title    the title.
+ * @return true when the buffer holds all written; false for a dialect with no
+ *         driver, or when memory runs out.
+ */
 bool
 d_wiki_anchor(
     struct dj_wiki_buffer* _out,
@@ -605,6 +702,19 @@ d_wiki_anchor(
 // given on a page that has them in that order: each made unique among
 // those before it, as the dialect makes them - what a table of contents
 // written before its page links to.
+/**
+ * @brief Writes the anchors headings of titles, one to a line, are given on a
+ *        page that has them in that order: each made unique among those before
+ *        it, as the dialect makes them.
+ *
+ * @note What a table of contents written before its page links to.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _dialect  the dialect.
+ * @param[in]     _titles   the titles, one to a line; NULL reads as "".
+ * @return true when the buffer holds all written; false for a dialect with no
+ *         driver, or when memory runs out.
+ */
 bool
 d_wiki_anchors(
     struct dj_wiki_buffer* _out,
@@ -617,6 +727,15 @@ d_wiki_anchors(
 // d_wiki_buffer_add and its kin write to a buffer, and say whether it holds
 // all that has been written; d_wiki_buffer_take gives its text, which the
 // caller frees, leaving it empty; d_wiki_buffer_free frees it.
+/**
+ * @brief Writes text of a length to a buffer.
+ *
+ * @param[in,out] _buffer  the buffer written to.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  its length.
+ * @return true when the buffer holds all that has been written; false once
+ *         memory has run out.
+ */
 bool
 d_wiki_buffer_add(
     struct dj_wiki_buffer* _buffer,
@@ -624,23 +743,51 @@ d_wiki_buffer_add(
     size_t                 _length
 );
 
+/**
+ * @brief Writes a string to a buffer.
+ *
+ * @param[in,out] _buffer  the buffer written to.
+ * @param[in]     _text    the text.
+ * @return true when the buffer holds all that has been written; false once
+ *         memory has run out.
+ */
 bool
 d_wiki_buffer_add_text(
     struct dj_wiki_buffer* _buffer,
     const char*            _text
 );
 
+/**
+ * @brief Writes a byte to a buffer.
+ *
+ * @param[in,out] _buffer  the buffer written to.
+ * @param[in]     _byte    the byte.
+ * @return true when the buffer holds all that has been written; false once
+ *         memory has run out.
+ */
 bool
 d_wiki_buffer_add_char(
     struct dj_wiki_buffer* _buffer,
     char                   _byte
 );
 
+/**
+ * @brief Gives a buffer's text, leaving it empty.
+ *
+ * @param[in,out] _buffer  the buffer written to.
+ * @return the text, for the caller to free; NULL when the buffer failed, which
+ *         leaves it emptied too.
+ */
 char*
 d_wiki_buffer_take(
     struct dj_wiki_buffer* _buffer
 );
 
+/**
+ * @brief Frees a buffer's text, leaving it empty.
+ *
+ * @param[in,out] _buffer  the buffer written to.
+ */
 void
 d_wiki_buffer_free(
     struct dj_wiki_buffer* _buffer
@@ -648,6 +795,13 @@ d_wiki_buffer_free(
 
 // d_wiki_copy copies text of a length, terminated, for the caller to free;
 // NULL when memory runs out.
+/**
+ * @brief Copies text of a length, terminated.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  its length.
+ * @return the copy, for the caller to free; NULL when memory runs out.
+ */
 char*
 d_wiki_copy(
     const char* _text,
@@ -679,6 +833,16 @@ d_wiki_copy(
 // markup, written as it is but for what would break what holds it: a
 // label's unbalanced brackets, a line ending within a line. Text that must
 // read as itself is escaped first, by d_wiki_write_escape.
+/**
+ * @brief Writes a heading's line.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _dialect  the dialect.
+ * @param[in]     _level    its level, from 1 to D_WIKI_MOST_LEVEL.
+ * @param[in]     _title    its title, as markup; NULL reads as "".
+ * @return true when the buffer holds all written; false for a level out of
+ *         range, a dialect with no driver, or when memory runs out.
+ */
 bool
 d_wiki_write_heading(
     struct dj_wiki_buffer* _out,
@@ -687,6 +851,18 @@ d_wiki_write_heading(
     const char*            _title
 );
 
+/**
+ * @brief Writes a link to a page, perhaps at an anchor, perhaps showing a
+ *        label.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _dialect  the dialect.
+ * @param[in]     _page     the page; "" links to an anchor of this one.
+ * @param[in]     _anchor   the anchor; NULL or "" for none.
+ * @param[in]     _label    the label, as markup; NULL or "" for none.
+ * @return true when the buffer holds all written; false for a dialect with no
+ *         driver, or when memory runs out.
+ */
 bool
 d_wiki_write_page_link(
     struct dj_wiki_buffer* _out,
@@ -696,6 +872,16 @@ d_wiki_write_page_link(
     const char*            _label
 );
 
+/**
+ * @brief Writes a link to a URL, perhaps showing a label.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _dialect  the dialect.
+ * @param[in]     _url      the URL.
+ * @param[in]     _label    the label, as markup; NULL or "" for none.
+ * @return true when the buffer holds all written; false for a dialect with no
+ *         driver, or when memory runs out.
+ */
 bool
 d_wiki_write_url_link(
     struct dj_wiki_buffer* _out,
@@ -704,6 +890,16 @@ d_wiki_write_url_link(
     const char*            _label
 );
 
+/**
+ * @brief Writes an image, shown in place, with its text.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _dialect  the dialect.
+ * @param[in]     _source   the image's path or URL.
+ * @param[in]     _text     its text.
+ * @return true when the buffer holds all written; false for a dialect with no
+ *         driver, or when memory runs out.
+ */
 bool
 d_wiki_write_image(
     struct dj_wiki_buffer* _out,
@@ -712,6 +908,16 @@ d_wiki_write_image(
     const char*            _text
 );
 
+/**
+ * @brief Writes a block of code, as it is, perhaps naming its language.
+ *
+ * @param[in,out] _out       the buffer written to.
+ * @param[in]     _dialect   the dialect.
+ * @param[in]     _code      the code.
+ * @param[in]     _language  the language; NULL or "" for none.
+ * @return true when the buffer holds all written; false for a dialect with no
+ *         driver, or when memory runs out.
+ */
 bool
 d_wiki_write_code(
     struct dj_wiki_buffer* _out,
@@ -720,6 +926,15 @@ d_wiki_write_code(
     const char*            _language
 );
 
+/**
+ * @brief Writes code within a line.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _dialect  the dialect.
+ * @param[in]     _code     the code.
+ * @return true when the buffer holds all written; false for a dialect with no
+ *         driver, or when memory runs out.
+ */
 bool
 d_wiki_write_inline_code(
     struct dj_wiki_buffer* _out,
@@ -727,6 +942,17 @@ d_wiki_write_inline_code(
     const char*            _code
 );
 
+/**
+ * @brief Writes a list's item.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _dialect  the dialect.
+ * @param[in]     _text     the item's text, as markup.
+ * @param[in]     _depth    its depth, from 1.
+ * @param[in]     _ordered  whether the list is numbered.
+ * @return true when the buffer holds all written; false for a dialect with no
+ *         driver, or when memory runs out.
+ */
 bool
 d_wiki_write_item(
     struct dj_wiki_buffer* _out,
@@ -736,6 +962,16 @@ d_wiki_write_item(
     bool                   _ordered
 );
 
+/**
+ * @brief Writes a table.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _dialect  the dialect.
+ * @param[in]     _rows     its rows, a line each, a row's cells apart by tabs,
+ *                          the first row its header.
+ * @return true when the buffer holds all written; false for a dialect with no
+ *         driver, or when memory runs out.
+ */
 bool
 d_wiki_write_table(
     struct dj_wiki_buffer* _out,
@@ -743,6 +979,15 @@ d_wiki_write_table(
     const char*            _rows
 );
 
+/**
+ * @brief Writes text to be read as itself.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _dialect  the dialect.
+ * @param[in]     _text     the text.
+ * @return true when the buffer holds all written; false for a dialect with no
+ *         driver, or when memory runs out.
+ */
 bool
 d_wiki_write_escape(
     struct dj_wiki_buffer* _out,
@@ -750,6 +995,15 @@ d_wiki_write_escape(
     const char*            _text
 );
 
+/**
+ * @brief Writes a comment, as HTML writes one in either dialect.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _dialect  the dialect.
+ * @param[in]     _text     its text; `--` and `-->` within it broken.
+ * @return true when the buffer holds all written; false for a dialect with no
+ *         driver, or when memory runs out.
+ */
 bool
 d_wiki_write_comment(
     struct dj_wiki_buffer* _out,
@@ -757,6 +1011,17 @@ d_wiki_write_comment(
     const char*            _text
 );
 
+/**
+ * @brief Writes a region a program manages, its markers about the text, as
+ *        c/text writes one.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _dialect  the dialect.
+ * @param[in]     _name     the region's name, by c/text's rule.
+ * @param[in]     _text     its text; NULL reads as "".
+ * @return true when the buffer holds all written; false for a dialect with no
+ *         driver, a name c/text refuses, or when memory runs out.
+ */
 bool
 d_wiki_write_region(
     struct dj_wiki_buffer* _out,

@@ -17,10 +17,14 @@
 #include <string.h>  // strlen
 
 
-/*
-d_tests_dawk_input_add
-  Adds a NUL-terminated text, named, to a run.
-*/
+/**
+ * @brief Adds a NUL-terminated text, named, to a run.
+ *
+ * @param[in,out] _run   the run.
+ * @param[in]     _name  the name.
+ * @param[in]     _text  the text.
+ * @return true when added; false when the run refuses it.
+ */
 static
 bool
 d_tests_dawk_input_add(

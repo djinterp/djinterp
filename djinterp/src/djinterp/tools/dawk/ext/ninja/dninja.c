@@ -31,7 +31,7 @@
 // 1.1    Tokens
 //------------------------------------------------------------------------------
 // 1.1.1
-// d_internal_token
+// dj_internal_token
 //   enum: the tokens of ninja's lexer, in its order.
 enum dj_internal_token
 {
@@ -83,10 +83,15 @@ struct dj_internal_reader
 // 2.  RECORDS
 //==============================================================================
 
-/*
-d_internal_grow
-  Room for one more record in an array that doubles as it fills.
-*/
+/**
+ * @brief Room for one more record in an array that doubles as it fills.
+ *
+ * @param[in,out] _array     the array; replaced when it grows.
+ * @param[in,out] _capacity  the array's capacity, in records.
+ * @param[in]     _count     how many records it holds.
+ * @param[in]     _size      a record's size.
+ * @return true when there is room; false when it cannot grow.
+ */
 static
 bool
 d_internal_grow(
@@ -160,10 +165,12 @@ d_ninja_line_of(
     return low + 1u;
 }
 
-/*
-d_internal_lines
-  The table of line starts: one at 0, and one past each line feed.
-*/
+/**
+ * @brief The table of line starts: one at 0, and one past each line feed.
+ *
+ * @param[in,out] _ninja  the records.
+ * @return true when made; false when memory runs out.
+ */
 static
 bool
 d_internal_lines(
@@ -210,11 +217,15 @@ d_internal_lines(
     return true;
 }
 
-/*
-d_internal_fail
-  Says why reading stopped, at the place ninja's lexer last read, as ninja
-words it; and gives false.
-*/
+/**
+ * @brief Says why reading stopped, at the place ninja's lexer last read, as
+ *        ninja words it; and gives false.
+ *
+ * @param[in,out] _reader   the reader.
+ * @param[in]     _at       the place.
+ * @param[in]     _message  ninja's words.
+ * @return false, always.
+ */
 static
 bool
 d_internal_fail(
@@ -251,10 +262,12 @@ d_internal_fail(
     return false;
 }
 
-/*
-d_internal_no_memory
-  Fails for memory that ran out.
-*/
+/**
+ * @brief Fails for memory that ran out.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return false, always.
+ */
 static
 bool
 d_internal_no_memory(
@@ -266,10 +279,14 @@ d_internal_no_memory(
                            "out of memory");
 }
 
-/*
-d_internal_add_comment
-  Records a comment line, `#` to its line ending.
-*/
+/**
+ * @brief Records a comment line, `#` to its line ending.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _start   the `#`'s place.
+ * @param[in]     _end     its line ending.
+ * @return true when recorded; false when memory runs out.
+ */
 static
 bool
 d_internal_add_comment(
@@ -308,11 +325,12 @@ d_internal_add_comment(
 // 3.  THE LEXER
 //==============================================================================
 
-/*
-d_internal_is_name_byte, d_internal_is_simple_byte
-  A byte of ninja's varname, `[a-zA-Z0-9_.-]`, and of its simple_varname,
-the same without `.`.
-*/
+/**
+ * @brief Whether a byte is one of ninja's simple_varname, `[a-zA-Z0-9_-]`.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_simple_byte(
@@ -329,6 +347,12 @@ d_internal_is_simple_byte(
              (_c == '-') );
 }
 
+/**
+ * @brief Whether a byte is one of ninja's varname, `[a-zA-Z0-9_.-]`.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_name_byte(
@@ -339,10 +363,14 @@ d_internal_is_name_byte(
              (_c == '.') );
 }
 
-/*
-d_internal_name_run
-  How many bytes of names stand from a place.
-*/
+/**
+ * @brief How many bytes of names stand from a place.
+ *
+ * @param[in] _reader  the reader.
+ * @param[in] _at      the place.
+ * @param[in] _simple  whether only simple_varname bytes count.
+ * @return how many.
+ */
 static
 size_t
 d_internal_name_run(
@@ -364,11 +392,14 @@ d_internal_name_run(
     return at - _at;
 }
 
-/*
-d_internal_byte
-  The byte at a place, or NUL past the end, as ninja's lexer reads its
-terminated input.
-*/
+/**
+ * @brief The byte at a place, or NUL past the end, as ninja's lexer reads its
+ *        terminated input.
+ *
+ * @param[in] _reader  the reader.
+ * @param[in] _at      the place.
+ * @return the byte.
+ */
 static
 char
 d_internal_byte(
@@ -379,10 +410,11 @@ d_internal_byte(
     return (_at < _reader->length) ? _reader->text[_at] : '\0';
 }
 
-/*
-d_internal_eat_whitespace
-  Ninja's EatWhitespace: blanks, and `$` line continuations.
-*/
+/**
+ * @brief Ninja's EatWhitespace: blanks, and `$` line continuations.
+ *
+ * @param[in,out] _reader  the reader.
+ */
 static
 void
 d_internal_eat_whitespace(
@@ -423,11 +455,14 @@ d_internal_eat_whitespace(
     return;
 }
 
-/*
-d_internal_keyword
-  The keyword a name of `_length` bytes is, or D_INTERNAL_IDENT: a
-keyword's rule wins over the name's only at the same length.
-*/
+/**
+ * @brief The keyword a name of `_length` bytes is, or D_INTERNAL_IDENT: a
+ *        keyword's rule wins over the name's only at the same length.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the token.
+ */
 static
 enum dj_internal_token
 d_internal_keyword(
@@ -461,11 +496,15 @@ d_internal_keyword(
     return D_INTERNAL_IDENT;
 }
 
-/*
-d_internal_comment_at
-  The end of a comment line from a place - blanks, `#`, the rest, and its
-line feed - or the place itself when none stands there.
-*/
+/**
+ * @brief The end of a comment line from a place - blanks, `#`, the rest, and
+ *        its line feed - or the place itself when none stands there.
+ *
+ * @param[in,out] _reader    the reader.
+ * @param[in]     _at        the place.
+ * @param[out]    _out_hash  receives the `#`'s place.
+ * @return the end; `_at` when no comment line stands there.
+ */
 static
 size_t
 d_internal_comment_at(
@@ -510,13 +549,16 @@ d_internal_comment_at(
     return (size_t)(feed - _reader->text) + 1u;
 }
 
-/*
-d_internal_read_token
-  Ninja's ReadToken: comment lines skipped and recorded, then the token at
-`at`, `last` left at its start, and the blanks after it eaten unless it
-ends a line or the file.
-  Long as it is a table of the tokens, each a line or two.
-*/
+/**
+ * @brief Ninja's ReadToken: comment lines skipped and recorded, then the token
+ *        at `at`, `last` left at its start, and the blanks after it eaten
+ *        unless it ends a line or the file.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return the token; D_INTERNAL_ERROR when none can be read.
+ *
+ * Long as it is a table of the tokens, each a line or two.
+ */
 static
 enum dj_internal_token
 d_internal_read_token(
@@ -643,10 +685,11 @@ d_internal_read_token(
     return token;
 }
 
-/*
-d_internal_unread, d_internal_peek
-  Ninja's UnreadToken, back to the last token's start, and PeekToken.
-*/
+/**
+ * @brief Ninja's UnreadToken, back to the last token's start, and PeekToken.
+ *
+ * @param[in,out] _reader  the reader.
+ */
 static
 void
 d_internal_unread(
@@ -658,6 +701,13 @@ d_internal_unread(
     return;
 }
 
+/**
+ * @brief Ninja's PeekToken: takes the token wanted, or puts back any other.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _token   the token wanted.
+ * @return true when it was taken; false otherwise.
+ */
 static
 bool
 d_internal_peek(
@@ -676,10 +726,12 @@ d_internal_peek(
     return false;
 }
 
-/*
-d_internal_token_name
-  A token as ninja's messages name it.
-*/
+/**
+ * @brief A token as ninja's messages name it.
+ *
+ * @param[in] _token  the token.
+ * @return the name.
+ */
 static
 const char*
 d_internal_token_name(
@@ -696,11 +748,14 @@ d_internal_token_name(
     return names[_token];
 }
 
-/*
-d_internal_describe
-  Ninja's DescribeLastError: a tab says so; anything else is a lexing
-error.
-*/
+/**
+ * @brief Ninja's DescribeLastError: a tab says so; anything else is a lexing
+ *        error.
+ *
+ * @param[in] _reader  the reader.
+ * @return "tabs are not allowed, use spaces" for a tab; "lexing error"
+ *         otherwise.
+ */
 static
 const char*
 d_internal_describe(
@@ -712,11 +767,14 @@ d_internal_describe(
                ? "tabs are not allowed, use spaces" : "lexing error";
 }
 
-/*
-d_internal_expect
-  Ninja's ExpectToken: the token wanted, or a failure that names the one
-found.
-*/
+/**
+ * @brief Ninja's ExpectToken: the token wanted, or a failure that names the one
+ *        found.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _token   the token wanted.
+ * @return true when it was found; false otherwise, the reader failed.
+ */
 static
 bool
 d_internal_expect(
@@ -746,11 +804,15 @@ d_internal_expect(
                            message);
 }
 
-/*
-d_internal_read_ident
-  Ninja's ReadIdent: a name at `at`, its span given, and the blanks after
-it eaten; false, `last` at the place, when no name stands there.
-*/
+/**
+ * @brief Ninja's ReadIdent: a name at `at`, its span given, and the blanks
+ *        after it eaten; false, `last` at the place, when no name stands there.
+ *
+ * @param[in,out] _reader     the reader.
+ * @param[out]    _out_start  receives the name's start.
+ * @param[out]    _out_end    receives its end.
+ * @return true when a name was read; false when none stands there.
+ */
 static
 bool
 d_internal_read_ident(
@@ -784,11 +846,19 @@ d_internal_read_ident(
 // 4.  VALUES
 //==============================================================================
 
-/*
-d_internal_add_piece
-  Adds a piece to the value being read: text runs into the text before it,
-as ninja's EvalString joins its text.
-*/
+/**
+ * @brief Adds a piece to the value being read: text runs into the text before
+ *        it, as ninja's EvalString joins its text.
+ *
+ * @param[in,out] _reader      the reader.
+ * @param[in,out] _value       the value being read.
+ * @param[in]     _kind        the piece's kind.
+ * @param[in]     _start       its start.
+ * @param[in]     _end         its end.
+ * @param[in]     _name_start  a reference's name's start.
+ * @param[in]     _name_end    its end.
+ * @return true when added; false when memory runs out.
+ */
 static
 bool
 d_internal_add_piece(
@@ -835,12 +905,20 @@ d_internal_add_piece(
     return true;
 }
 
-/*
-d_internal_dollar
-  One `$` escape at `_at`: its length, and whether it is a reference, whose
-name is given; 0 for a bad escape, after ninja's message is made.
-  Long as it is a table of the escapes, each a line or two.
-*/
+/**
+ * @brief One `$` escape at `_at`: its length, and whether it is a reference,
+ *        whose name is given; 0 for a bad escape, after ninja's message is
+ *        made.
+ *
+ * @param[in,out] _reader          the reader.
+ * @param[in]     _at              the `$`'s place.
+ * @param[out]    _out_reference   receives whether it is a reference.
+ * @param[out]    _out_name_start  receives a reference's name's start.
+ * @param[out]    _out_name_end    receives its end.
+ * @return the escape's length; 0 for a bad escape.
+ *
+ * Long as it is a table of the escapes, each a line or two.
+ */
 static
 size_t
 d_internal_dollar(
@@ -938,11 +1016,13 @@ d_internal_dollar(
     return 0u;
 }
 
-/*
-d_internal_plain
-  Whether a byte is text to ReadEvalString, which ends a run only at `$`,
-space, `:`, a line ending, `|` or NUL.
-*/
+/**
+ * @brief Whether a byte is text to ReadEvalString, which ends a run only at
+ *        `$`, space, `:`, a line ending, `|` or NUL.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_plain(
@@ -958,13 +1038,20 @@ d_internal_plain(
              (_c != '\0') );
 }
 
-/*
-d_internal_value_step
-  One step of ReadEvalString at `p`: the text, escape or reference there
-added to the value, `p` moved past it; 1 to go on, 0 at the value's end,
-`p` then at its delimiter, and -1 for a failure.
-  Long as it is a table of what may stand at the place.
-*/
+/**
+ * @brief One step of ReadEvalString at `p`: the text, escape or reference there
+ *        added to the value, `p` moved past it; 1 to go on, 0 at the value's
+ *        end, `p` then at its delimiter, and -1 for a failure.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in,out] _value   the value being read.
+ * @param[in]     _path    whether a path is being read, which ends at a space,
+ *                         `:` or `|` too.
+ * @param[in,out] _p       the place; moved past the step.
+ * @return 1 to go on; 0 at the end of the value; -1 for a failure.
+ *
+ * Long as it is a table of what may stand at the place.
+ */
 static
 int
 d_internal_value_step(
@@ -1082,13 +1169,19 @@ d_internal_value_step(
     return -1;
 }
 
-/*
-d_internal_read_value
-  Ninja's ReadEvalString: a value, or a path, at `at`; its index is given.
-A path ends before a space, `:`, `|` or a line ending, and the blanks after
-it are eaten; a value ends at its line ending, which is read with it but is
-no part of it.
-*/
+/**
+ * @brief Ninja's ReadEvalString: a value, or a path, at `at`; its index is
+ *        given.
+ *
+ * @param[in,out] _reader     the reader.
+ * @param[in]     _path       whether to read a path.
+ * @param[out]    _out_value  receives the value's index.
+ * @return true when read; false otherwise, the reader failed.
+ *
+ * A path ends before a space, `:`, `|` or a line ending, and the blanks after
+ * it are eaten; a value ends at its line ending, which is read with it but is
+ * no part of it.
+ */
 static
 bool
 d_internal_read_value(
@@ -1152,10 +1245,14 @@ d_internal_read_value(
 // 5.  STATEMENTS
 //==============================================================================
 
-/*
-d_internal_begin
-  A statement begun at `_start`, of a kind; NULL when memory runs out.
-*/
+/**
+ * @brief A statement begun at `_start`, of a kind; NULL when memory runs out.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _kind    the kind.
+ * @param[in]     _start   where it starts.
+ * @return the statement; NULL when memory runs out.
+ */
 static
 struct dj_ninja_statement*
 d_internal_begin(
@@ -1197,11 +1294,13 @@ d_internal_begin(
     return statement;
 }
 
-/*
-d_internal_finish
-  Keeps the statement begun: it ends at `_end`, and ninja reads next at
-`at`, past any comment.
-*/
+/**
+ * @brief Keeps the statement begun: it ends at `_end`, and ninja reads next at
+ *        `at`, past any comment.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _end     the offset where it ends.
+ */
 static
 void
 d_internal_finish(
@@ -1243,10 +1342,14 @@ d_internal_finish(
     return;
 }
 
-/*
-d_internal_add_path
-  A path of the statement begun, in a section.
-*/
+/**
+ * @brief A path of the statement begun, in a section.
+ *
+ * @param[in,out] _reader   the reader.
+ * @param[in]     _value    the path's value's index.
+ * @param[in]     _section  the section.
+ * @return true when added; false when memory runs out.
+ */
 static
 bool
 d_internal_add_path(
@@ -1274,11 +1377,15 @@ d_internal_add_path(
     return true;
 }
 
-/*
-d_internal_paths
-  The paths of a section, read until one is empty: true when at least one
-was read, which `_out_any` says.
-*/
+/**
+ * @brief The paths of a section, read until one is empty: true when at least
+ *        one was read, which `_out_any` says.
+ *
+ * @param[in,out] _reader   the reader.
+ * @param[in]     _section  the section.
+ * @param[out]    _out_any  receives whether one was read.
+ * @return true when read; false for a failure.
+ */
 static
 bool
 d_internal_paths(
@@ -1324,11 +1431,15 @@ d_internal_paths(
     }
 }
 
-/*
-d_internal_let
-  Ninja's ParseLet at `at`: a name, `=`, and a value to its line's end,
-whose index is given.
-*/
+/**
+ * @brief Ninja's ParseLet: a name, `=`, and a value to its line's end.
+ *
+ * @param[in,out] _reader          the reader.
+ * @param[out]    _out_name_start  receives the name's start.
+ * @param[out]    _out_name_end    receives its end.
+ * @param[out]    _out_value       receives the value's index.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
 bool
 d_internal_let(
@@ -1355,12 +1466,16 @@ d_internal_let(
                                     _out_value)) );
 }
 
-/*
-d_internal_bindings
-  The bindings indented beneath the statement begun, each line a binding,
-the comment lines among them skipped; the end of the last, or `_end`, is
-given.
-*/
+/**
+ * @brief The bindings indented beneath the statement begun, each line a
+ *        binding, the comment lines among them skipped; the end of the last, or
+ *        `_end`, is given.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in,out] _io_end  the statement's end; moved to the end of its last
+ *                         binding.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
 bool
 d_internal_bindings(
@@ -1411,10 +1526,14 @@ d_internal_bindings(
     return true;
 }
 
-/*
-d_internal_binding_is
-  Whether a binding of the statement begun has a name.
-*/
+/**
+ * @brief Whether a binding of the statement begun has a name.
+ *
+ * @param[in] _reader   the reader.
+ * @param[in] _binding  the binding.
+ * @param[in] _name     the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_binding_is(
@@ -1431,11 +1550,14 @@ d_internal_binding_is(
                      span) == 0) );
 }
 
-/*
-d_internal_has_value
-  Whether the statement begun has a binding of a name whose value is not
-empty, as ninja's `bindings_[name].empty()` asks.
-*/
+/**
+ * @brief Whether the statement begun has a binding of a name whose value is not
+ *        empty, as ninja's `bindings_[name].empty()` asks.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _name    the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_has_value(
@@ -1466,12 +1588,18 @@ d_internal_has_value(
     return has;
 }
 
-/*
-d_internal_check_bindings
-  Ninja's checks of a rule's or a pool's bindings, which it makes as it
-reads them: each may have only its own; a rule needs its command, and
-both or neither of rspfile and rspfile_content; a pool needs its depth.
-*/
+/**
+ * @brief Ninja's checks of a rule's or a pool's bindings, which it makes as it
+ *        reads them: each may have only its own; a rule needs its command, and
+ *        both or neither of rspfile and rspfile_content; a pool needs its
+ *        depth.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _kind    the kind: a rule or a pool.
+ * @param[in]     _next    where the statement's next line starts, which a
+ *                         failure names.
+ * @return true when they pass; false otherwise, the reader failed.
+ */
 static
 bool
 d_internal_check_bindings(
@@ -1547,11 +1675,14 @@ d_internal_check_bindings(
     return true;
 }
 
-/*
-d_internal_named
-  A rule or a pool: its name, its line's end, and its bindings, checked
-as ninja checks them.
-*/
+/**
+ * @brief A rule or a pool: its name, its line's end, and its bindings, checked
+ *        as ninja checks them.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _kind    the kind: a rule or a pool.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
 bool
 d_internal_named(
@@ -1615,11 +1746,13 @@ d_internal_named(
     return true;
 }
 
-/*
-d_internal_variable
-  A variable at the top level: its name, `=` and its value; the version a
-ninja_required_version asks for is kept, for `$^`.
-*/
+/**
+ * @brief A variable at the top level: its name, `=` and its value; the version
+ *        a ninja_required_version asks for is kept, for `$^`.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
 bool
 d_internal_variable(
@@ -1695,10 +1828,12 @@ d_internal_variable(
     return true;
 }
 
-/*
-d_internal_default
-  A default: its targets, at least one, and its line's end.
-*/
+/**
+ * @brief A default: its targets, at least one, and its line's end.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
 bool
 d_internal_default(
@@ -1742,10 +1877,13 @@ d_internal_default(
     return true;
 }
 
-/*
-d_internal_file
-  An include or a subninja: its file, and its line's end.
-*/
+/**
+ * @brief An include or a subninja: its file, and its line's end.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _kind    the kind: an include or a subninja.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
 bool
 d_internal_file(
@@ -1787,11 +1925,14 @@ d_internal_file(
     return true;
 }
 
-/*
-d_internal_sections
-  A build's sections after its outputs: `:`, its rule, its inputs, and the
-three that follow a pipe, each when its pipe stands there.
-*/
+/**
+ * @brief A build's sections after its outputs: `:`, its rule, its inputs, and
+ *        the three that follow a pipe, each when its pipe stands there.
+ *
+ * @param[in,out] _reader     the reader.
+ * @param[in,out] _statement  the build.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
 bool
 d_internal_sections(
@@ -1851,11 +1992,13 @@ d_internal_sections(
     return true;
 }
 
-/*
-d_internal_build
-  A build: its outputs, its implicit outputs after a `|`, the rest of its
-line, its line's end, and its bindings.
-*/
+/**
+ * @brief A build: its outputs, its implicit outputs after a `|`, the rest of
+ *        its line, its line's end, and its bindings.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
 bool
 d_internal_build(
@@ -1923,11 +2066,13 @@ d_internal_build(
     return true;
 }
 
-/*
-d_internal_statement
-  One statement, by the token that opens it; a line ending alone is none.
-1 for a statement read, 0 at the file's end, -1 for a failure.
-*/
+/**
+ * @brief One statement, by the token that opens it; a line ending alone is
+ *        none.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return 1 for a statement read; 0 at the file's end; -1 for a failure.
+ */
 static
 int
 d_internal_statement(
@@ -1995,10 +2140,11 @@ d_internal_statement(
     return -1;
 }
 
-/*
-d_internal_place_comments
-  Each comment among a statement's bindings is that statement's.
-*/
+/**
+ * @brief Each comment among a statement's bindings is that statement's.
+ *
+ * @param[in,out] _ninja  the records.
+ */
 static
 void
 d_internal_place_comments(
@@ -2030,6 +2176,11 @@ d_internal_place_comments(
     return;
 }
 
+/*
+d_ninja_read
+  The line table first; then, a NUL being ninja's end of input, each statement
+to the file's end, the first failure ending it.
+*/
 bool
 d_ninja_read(
     struct dj_ninja* _out,
@@ -2104,6 +2255,10 @@ d_ninja_read(
     return (step == 0);
 }
 
+/*
+d_ninja_release
+  Every array, then the record emptied.
+*/
 void
 d_ninja_release(
     struct dj_ninja* _ninja
@@ -2134,6 +2289,10 @@ d_ninja_release(
 // 6.  NAMES AND VALUES
 //==============================================================================
 
+/*
+d_ninja_kind_name
+  A table, read by the kind.
+*/
 const char*
 d_ninja_kind_name(
     enum dj_ninja_kind _kind
@@ -2148,6 +2307,10 @@ d_ninja_kind_name(
                ? names[_kind] : "";
 }
 
+/*
+d_ninja_section_name
+  A table, read by the section.
+*/
 const char*
 d_ninja_section_name(
     enum dj_ninja_section _section
@@ -2163,6 +2326,10 @@ d_ninja_section_name(
                ? names[_section] : "";
 }
 
+/*
+d_ninja_is_name
+  Each byte checked as ninja's varname takes it.
+*/
 bool
 d_ninja_is_name(
     const char* _text,
@@ -2189,6 +2356,10 @@ d_ninja_is_name(
     return true;
 }
 
+/*
+d_ninja_is_reserved
+  The name compared with each of the eleven.
+*/
 bool
 d_ninja_is_reserved(
     const char* _name,
@@ -2328,10 +2499,18 @@ d_ninja_unparse(
 // 7.  WRITING
 //==============================================================================
 
-/*
-d_internal_escape_byte
-  How one byte is written, into `_out`: its length, or 0 when it cannot be.
-*/
+/**
+ * @brief How one byte is written, into `_out`: its length, or 0 when it cannot
+ *        be.
+ *
+ * @param[in]  _c        the byte.
+ * @param[in]  _path     whether it is written in a path.
+ * @param[in]  _newline  whether a line ending may be written, as `$` and a
+ *                       newline.
+ * @param[in]  _first    whether it is the first byte.
+ * @param[out] _out      receives the bytes; room for two.
+ * @return how many bytes; 0 when it cannot be written.
+ */
 static
 size_t
 d_internal_escape_byte(
@@ -2380,6 +2559,11 @@ d_internal_escape_byte(
     return 1u;
 }
 
+/*
+d_ninja_escape
+  Each byte written as d_internal_escape_byte writes it; the first that cannot
+be ends it.
+*/
 char*
 d_ninja_escape(
     const char* _text,
@@ -2436,10 +2620,13 @@ d_ninja_escape(
 // 8.  PATHS
 //==============================================================================
 
-/*
-d_internal_separator
-  Whether a byte separates a path's components: `/`, and `\` on Windows.
-*/
+/**
+ * @brief Whether a byte separates a path's components: `/`, and `\` on Windows.
+ *
+ * @param[in] _c      the character.
+ * @param[in] _win32  whether paths are Windows paths.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_separator(
@@ -2452,11 +2639,16 @@ d_internal_separator(
                (_c == '\\') ) );
 }
 
-/*
-d_internal_back_up
-  Takes the destination back to the start of the component before it, as
-CanonicalizePath backs up over one for a `..`.
-*/
+/**
+ * @brief Takes the destination back to the start of the component before it, as
+ *        CanonicalizePath backs up over one for a `..`.
+ *
+ * @param[out] _out    the path being written.
+ * @param[in]  _dst    where the destination stands.
+ * @param[in]  _dst0   where it began.
+ * @param[in]  _win32  whether `\\` separates too.
+ * @return the destination, backed up.
+ */
 static
 size_t
 d_internal_back_up(
@@ -2479,11 +2671,23 @@ d_internal_back_up(
     return dst;
 }
 
-/*
-d_internal_component
-  One component of a path being made canonical, `_src` to `_next` with its
-separator, or to the end without one: dropped, backed over, or copied.
-*/
+/**
+ * @brief One component of a path being made canonical, `_src` to `_next` with
+ *        its separator, or to the end without one: dropped, backed over, or
+ *        copied.
+ *
+ * @param[in]     _path      the path.
+ * @param[in]     _src       the component's start.
+ * @param[in]     _next      its end, its separator past it.
+ * @param[in]     _last      whether it is the last.
+ * @param[in,out] _out       the path being written.
+ * @param[in]     _dst       where the destination stands.
+ * @param[in]     _dst0      where it began.
+ * @param[in,out] _io_count  how many components stand written; changed as one
+ *                           is copied or backed over.
+ * @param[in]     _win32     whether `\\` separates too.
+ * @return where the destination stands after.
+ */
 static
 size_t
 d_internal_component(
@@ -2675,11 +2879,13 @@ d_ninja_canonical(
     return dst;
 }
 
-/*
-d_internal_shell_safe
-  A byte a shell takes as itself: a letter, a digit, `_`, `+`, `-`, `.`,
-`/`.
-*/
+/**
+ * @brief Whether a shell takes a byte as itself: a letter, a digit, `_`, `+`,
+ *        `-`, `.` or `/`.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_shell_safe(
@@ -2699,11 +2905,15 @@ d_internal_shell_safe(
              (_c == '/') );
 }
 
-/*
-d_internal_needs_quotes
-  Whether a path needs quoting: a byte a shell would not take as itself,
-or, on Windows, a space or a quote.
-*/
+/**
+ * @brief Whether a path needs quoting: a byte a shell would not take as itself,
+ *        or, on Windows, a space or a quote.
+ *
+ * @param[in] _path    the path.
+ * @param[in] _length  the length of `_path`, in bytes.
+ * @param[in] _win32   whether paths are Windows paths.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_needs_quotes(
@@ -2729,6 +2939,11 @@ d_internal_needs_quotes(
     return false;
 }
 
+/*
+d_ninja_shell_escape
+  The path as it stands when d_internal_shell_safe takes every byte; otherwise
+quoted, as the platform quotes.
+*/
 char*
 d_ninja_shell_escape(
     const char* _path,

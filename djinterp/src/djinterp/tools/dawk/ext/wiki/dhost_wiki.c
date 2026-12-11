@@ -61,11 +61,12 @@ struct dj_internal_found
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_text, d_internal_index
-  An argument's text, and an argument as an index from 1: a value below 1,
-or not a number, is 0.
-*/
+/**
+ * @brief An argument's text.
+ *
+ * @param[in] _value  the argument.
+ * @return the text; "" for none.
+ */
 static
 const char*
 d_internal_text(
@@ -77,6 +78,13 @@ d_internal_text(
                             NULL);
 }
 
+/**
+ * @brief An argument as an index from 1: a value below 1, or not a number, is
+ *        0.
+ *
+ * @param[in] _value  the argument.
+ * @return the index.
+ */
 static
 size_t
 d_internal_index(
@@ -94,11 +102,15 @@ d_internal_index(
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
 
-/*
-d_internal_fail
-  Gives -1 for a failure a program can recover from, wiki_error() saying
-why.
-*/
+/**
+ * @brief Records a failure a program can recover from, wiki_error() saying why,
+ *        and gives -1.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the value.
+ * @param[in]     _why   why.
+ * @return true, always.
+ */
 static
 bool
 d_internal_fail(
@@ -129,10 +141,13 @@ d_internal_fail(
     return true;
 }
 
-/*
-d_internal_set_text, d_internal_set_span, d_internal_set_buffer
-  Gives text: a string's, a span of a page's, a buffer's, which is freed.
-*/
+/**
+ * @brief Gives a string.
+ *
+ * @param[out] _out   receives the value.
+ * @param[in]  _text  the string.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_set_text(
@@ -145,6 +160,15 @@ d_internal_set_text(
                                   (_text) ? strlen(_text) : 0u);
 }
 
+/**
+ * @brief Gives a span of a page's text.
+ *
+ * @param[out] _out    receives the value.
+ * @param[in]  _doc    the page.
+ * @param[in]  _start  the span's start; D_WIKI_NONE for none, which gives "".
+ * @param[in]  _end    its end.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_set_span(
@@ -173,6 +197,16 @@ d_internal_set_span(
                                   _end - _start);
 }
 
+/**
+ * @brief Gives a buffer's text, and frees the buffer; a writer that could not
+ *        write fails as d_internal_fail does.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[out]    _out     receives the value.
+ * @param[in,out] _buffer  the buffer; freed.
+ * @param[in]     _ok      whether the writer wrote it.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_set_buffer(
@@ -203,10 +237,13 @@ d_internal_set_buffer(
     return set;
 }
 
-/*
-d_internal_page
-  The page a handle names, or NULL, wiki_error() saying why.
-*/
+/**
+ * @brief The page a handle names, or NULL, wiki_error() saying why.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the page's handle.
+ * @return the page; NULL when the handle names none.
+ */
 static
 struct dj_wiki_doc*
 d_internal_page(
@@ -232,10 +269,14 @@ d_internal_page(
     return _host->pages[handle - 1u];
 }
 
-/*
-d_internal_dialect
-  A dialect, by its name or by a page's handle; D_WIKI_OTHER for neither.
-*/
+/**
+ * @brief A dialect, by its name or by a page's handle; D_WIKI_OTHER for
+ *        neither.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _value  the argument.
+ * @return the dialect; D_WIKI_OTHER for neither.
+ */
 static
 enum dj_wiki_dialect
 d_internal_dialect(
@@ -270,10 +311,13 @@ d_internal_dialect(
     return D_WIKI_OTHER;
 }
 
-/*
-d_internal_copy_arg
-  An argument's text, copied, as the next argument's may be read over it.
-*/
+/**
+ * @brief An argument's text, copied, as the next argument's may be read over
+ *        it.
+ *
+ * @param[in] _value  the argument.
+ * @return the copy, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_copy_arg(
@@ -289,10 +333,13 @@ d_internal_copy_arg(
                        length);
 }
 
-/*
-d_internal_same
-  Whether a field's name is the one given.
-*/
+/**
+ * @brief Whether a field's name is the one given.
+ *
+ * @param[in] _field  the field.
+ * @param[in] _name   the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same(
@@ -304,10 +351,14 @@ d_internal_same(
                    _name) == 0);
 }
 
-/*
-d_internal_unknown_field
-  Gives "" for a field not known, wiki_error() saying so.
-*/
+/**
+ * @brief Gives "" for a field not known, wiki_error() saying so.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[out]    _out    receives the value.
+ * @param[in]     _field  the field's name.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_unknown_field(
@@ -326,11 +377,16 @@ d_internal_unknown_field(
                                   0u);
 }
 
-/*
-d_internal_changed
-  Gives 1 for a change kept, or -1 for one refused, the document saying
-why.
-*/
+/**
+ * @brief Gives 1 for a change kept, or -1 for one refused, the document saying
+ *        why.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the value.
+ * @param[in]     _doc   the page.
+ * @param[in]     _ok    whether the change was kept.
+ * @return true, always.
+ */
 static
 bool
 d_internal_changed(
@@ -359,10 +415,14 @@ d_internal_changed(
 // 3.  PAGES
 //==============================================================================
 
-/*
-d_internal_add_page
-  Keeps a page, and gives its handle.
-*/
+/**
+ * @brief Keeps a page, and gives its handle.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the value.
+ * @param[in,out] _doc   the page, taken: freed when it cannot be kept.
+ * @return true, always.
+ */
 static
 bool
 d_internal_add_page(
@@ -400,10 +460,23 @@ d_internal_add_page(
     return true;
 }
 
-/*
-wiki_open(path[, dialect]), wiki_new(path[, dialect[, text]])
-  A page from its file, or of a text.
-*/
+/**
+ * @brief wiki_open(path[, dialect]), wiki_new(path[, dialect[, text]]): a page
+ *        from its file, or of a text.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_open(
@@ -467,6 +540,23 @@ d_internal_wiki_open(
                                doc);
 }
 
+/**
+ * @brief wiki_new(path[, dialect[, text]]): a page not yet on disk, of the
+ *        text: its handle, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_new(
@@ -537,9 +627,22 @@ d_internal_wiki_new(
                                doc);
 }
 
-/*
-wiki_save(p[, path]), wiki_close(p), wiki_error()
-*/
+/**
+ * @brief wiki_save(p[, path]): 1 written, 0 unchanged, -1 failed.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_save(
@@ -589,6 +692,22 @@ d_internal_wiki_save(
     return true;
 }
 
+/**
+ * @brief wiki_close(p): 1, or 0 for no page.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_close(
@@ -626,6 +745,22 @@ d_internal_wiki_close(
     return true;
 }
 
+/**
+ * @brief wiki_error(): why the last failure failed.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_error(
@@ -648,10 +783,16 @@ d_internal_wiki_error(
                                host->error);
 }
 
-/*
-wiki_path(p), wiki_dialect(p), wiki_text(p), wiki_changes(p), wiki_page(p)
-  What a page is, by the field each names.
-*/
+/**
+ * @brief What a page is, by the field each of wiki_path(p), wiki_dialect(p),
+ *        wiki_text(p), wiki_changes(p) and wiki_page(p) names.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the page's handle.
+ * @param[out]    _out     receives the value.
+ * @param[in]     _field   the field's name.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_page_field(
@@ -723,6 +864,22 @@ d_internal_page_field(
     return ok;
 }
 
+/**
+ * @brief wiki_path(p): the file it was read from, or is to be saved to.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_path(
@@ -744,6 +901,22 @@ d_internal_wiki_path(
                                  "path");
 }
 
+/**
+ * @brief wiki_dialect(p): its dialect's name.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_dialect(
@@ -765,6 +938,22 @@ d_internal_wiki_dialect(
                                  "dialect");
 }
 
+/**
+ * @brief wiki_text(p): its text as it is now.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_text(
@@ -786,6 +975,22 @@ d_internal_wiki_text(
                                  "text");
 }
 
+/**
+ * @brief wiki_changes(p): how many changes it has taken.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_changes(
@@ -807,6 +1012,22 @@ d_internal_wiki_changes(
                                  "changes");
 }
 
+/**
+ * @brief wiki_page(p): the page's name, from its file's.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_page(
@@ -846,11 +1067,14 @@ enum dj_internal_counted
     D_INTERNAL_PROBLEMS
 };
 
-/*
-d_internal_count_of
-  How many of a kind of record a page has; its headed sections, the lead
-not among them.
-*/
+/**
+ * @brief How many of a kind of record a page has; its headed sections, the lead
+ *        not among them.
+ *
+ * @param[in] _wiki  the records.
+ * @param[in] _kind  the kind.
+ * @return the count.
+ */
 static
 size_t
 d_internal_count_of(
@@ -871,6 +1095,15 @@ d_internal_count_of(
     }
 }
 
+/**
+ * @brief Gives how many of a kind of record a page has; -1 for no page.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the page's handle.
+ * @param[out]    _out     receives the value.
+ * @param[in]     _kind    the kind.
+ * @return true, always.
+ */
 static
 bool
 d_internal_count(
@@ -898,6 +1131,22 @@ d_internal_count(
     return true;
 }
 
+/**
+ * @brief wiki_blocks(p): how many blocks a page has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_blocks(
@@ -919,6 +1168,22 @@ d_internal_wiki_blocks(
                             D_INTERNAL_BLOCKS);
 }
 
+/**
+ * @brief wiki_sections(p): how many headed sections a page has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_sections(
@@ -940,6 +1205,22 @@ d_internal_wiki_sections(
                             D_INTERNAL_SECTIONS);
 }
 
+/**
+ * @brief wiki_headings(p): how many headings a page has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_headings(
@@ -961,6 +1242,22 @@ d_internal_wiki_headings(
                             D_INTERNAL_HEADINGS);
 }
 
+/**
+ * @brief wiki_links(p): how many links a page has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_links(
@@ -982,6 +1279,22 @@ d_internal_wiki_links(
                             D_INTERNAL_LINKS);
 }
 
+/**
+ * @brief wiki_templates(p): how many templates a page has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_templates(
@@ -1003,6 +1316,22 @@ d_internal_wiki_templates(
                             D_INTERNAL_TEMPLATES);
 }
 
+/**
+ * @brief wiki_regions(p): how many regions a page has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_regions(
@@ -1024,6 +1353,22 @@ d_internal_wiki_regions(
                             D_INTERNAL_REGIONS);
 }
 
+/**
+ * @brief wiki_problems(p): how many problems reading a page found.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_problems(
@@ -1045,11 +1390,18 @@ d_internal_wiki_problems(
                             D_INTERNAL_PROBLEMS);
 }
 
-/*
-d_internal_record
-  The page and the index of one of its records, from 1 - from 0 for a
-section - or NULL, wiki_error() saying why.
-*/
+/**
+ * @brief The page and the index of one of its records, from 1 - from 0 for a
+ *        section - or NULL, wiki_error() saying why.
+ *
+ * @param[in,out] _host       the extension's state.
+ * @param[in]     _handle     the page's handle.
+ * @param[in]     _index      the record's index, as the program gave it.
+ * @param[in]     _kind       the kind.
+ * @param[out]    _out_index  receives the record's index, from 0.
+ * @return the page; NULL, wiki_error() saying why, for no page or no such
+ *         record.
+ */
 static
 const struct dj_wiki_doc*
 d_internal_record(
@@ -1097,9 +1449,22 @@ d_internal_record(
     return doc;
 }
 
-/*
-wiki_problem(p, i, field)
-*/
+/**
+ * @brief wiki_problem(p, i, field): a problem's line or what it is.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_problem(
@@ -1158,11 +1523,12 @@ d_internal_wiki_problem(
                                     field);
 }
 
-/*
-d_internal_block_kind_name, d_internal_form_name, d_internal_target_name,
-d_internal_template_kind_name
-  The names a program reads kinds by.
-*/
+/**
+ * @brief The name a program reads a block's kind by.
+ *
+ * @param[in] _kind  the kind.
+ * @return the name.
+ */
 static
 const char*
 d_internal_block_kind_name(
@@ -1179,6 +1545,12 @@ d_internal_block_kind_name(
                ? names[_kind] : "other";
 }
 
+/**
+ * @brief The name a program reads a link's form by.
+ *
+ * @param[in] _form  the form.
+ * @return the name.
+ */
 static
 const char*
 d_internal_form_name(
@@ -1195,6 +1567,12 @@ d_internal_form_name(
                ? names[_form] : "other";
 }
 
+/**
+ * @brief The name a program reads where a link leads by.
+ *
+ * @param[in] _target  where it leads.
+ * @return the name.
+ */
 static
 const char*
 d_internal_target_name(
@@ -1210,6 +1588,12 @@ d_internal_target_name(
                ? names[_target] : "other";
 }
 
+/**
+ * @brief The name a program reads a template's kind by.
+ *
+ * @param[in] _kind  the kind.
+ * @return the name.
+ */
 static
 const char*
 d_internal_template_kind_name(
@@ -1225,10 +1609,13 @@ d_internal_template_kind_name(
                ? names[_kind] : "other";
 }
 
-/*
-d_internal_number_or_none
-  Gives a number from 1 for an index, 0 for none.
-*/
+/**
+ * @brief Gives a number from 1 for an index, 0 for none.
+ *
+ * @param[out] _out    receives the value.
+ * @param[in]  _index  the index; D_WIKI_NONE for none.
+ * @return true, always.
+ */
 static
 bool
 d_internal_number_or_none(
@@ -1243,9 +1630,22 @@ d_internal_number_or_none(
     return true;
 }
 
-/*
-wiki_block(p, i, field)
-*/
+/**
+ * @brief wiki_block(p, i, field): a block's field.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_block(
@@ -1386,11 +1786,15 @@ d_internal_wiki_block(
                                     field);
 }
 
-/*
-d_internal_section_path
-  A section's path: its title, after the titles of those that hold it,
-apart by `/`.
-*/
+/**
+ * @brief A section's path: its title, after the titles of those that hold it,
+ *        apart by `/`.
+ *
+ * @param[in]     _wiki     the records.
+ * @param[in]     _section  the section's index.
+ * @param[in,out] _out      the buffer written to.
+ * @return true when written; false when memory runs out.
+ */
 static
 bool
 d_internal_section_path(
@@ -1424,9 +1828,22 @@ d_internal_section_path(
                                       .title);
 }
 
-/*
-wiki_section(p, i, field)
-*/
+/**
+ * @brief wiki_section(p, i, field): a section's field.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_section(
@@ -1590,9 +2007,23 @@ d_internal_wiki_section(
                                     field);
 }
 
-/*
-wiki_find_section(p, name[, after])
-*/
+/**
+ * @brief wiki_find_section(p, name[, after]): the first section after `after`
+ *        whose title, anchor or path is the name; 0 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_find_section(
@@ -1663,9 +2094,22 @@ d_internal_wiki_find_section(
     return true;
 }
 
-/*
-wiki_heading(p, i, field)
-*/
+/**
+ * @brief wiki_heading(p, i, field): a heading's field.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_heading(
@@ -1742,9 +2186,22 @@ d_internal_wiki_heading(
                                     field);
 }
 
-/*
-wiki_link(p, i, field)
-*/
+/**
+ * @brief wiki_link(p, i, field): a link's field.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_link(
@@ -1879,9 +2336,23 @@ d_internal_wiki_link(
                                     field);
 }
 
-/*
-wiki_find_link(p, name[, after])
-*/
+/**
+ * @brief wiki_find_link(p, name[, after]): the first link after `after` to the
+ *        page of that name, or of that target; 0 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_find_link(
@@ -1948,9 +2419,22 @@ d_internal_wiki_find_link(
     return true;
 }
 
-/*
-wiki_template(p, i, field)
-*/
+/**
+ * @brief wiki_template(p, i, field): a template's field.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_template(
@@ -2045,9 +2529,23 @@ d_internal_wiki_template(
                                     field);
 }
 
-/*
-wiki_find_template(p, name[, after])
-*/
+/**
+ * @brief wiki_find_template(p, name[, after]): the first template after `after`
+ *        of that name; 0 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_find_template(
@@ -2105,10 +2603,14 @@ d_internal_wiki_find_template(
     return true;
 }
 
-/*
-d_internal_argument
-  The last argument of a template of a key, D_WIKI_NONE for none.
-*/
+/**
+ * @brief The last argument of a template of a key, D_WIKI_NONE for none.
+ *
+ * @param[in] _wiki      the records.
+ * @param[in] _template  the template's index.
+ * @param[in] _key       the key.
+ * @return the argument's index; D_WIKI_NONE for none.
+ */
 static
 size_t
 d_internal_argument(
@@ -2134,9 +2636,17 @@ d_internal_argument(
     return found;
 }
 
-/*
-wiki_arg(p, t, key), wiki_has_arg(p, t, key), wiki_arg_key(p, t, n)
-*/
+/**
+ * @brief wiki_arg(p, t, key), wiki_has_arg(p, t, key) and wiki_arg_key(p, t,
+ *        n): a template's argument's value, whether it has one of a key, and
+ *        its n-th argument's key.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _args   the call's arguments.
+ * @param[out]    _out    receives the value.
+ * @param[in]     _which  which: 0 wiki_arg, 1 wiki_has_arg, 2 wiki_arg_key.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_arg_common(
@@ -2237,6 +2747,22 @@ d_internal_arg_common(
                                end);
 }
 
+/**
+ * @brief wiki_arg(p, t, key): the value, a named one trimmed.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_arg(
@@ -2258,6 +2784,22 @@ d_internal_wiki_arg(
                                  0);
 }
 
+/**
+ * @brief wiki_has_arg(p, t, key): whether a template has an argument of a key.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_has_arg(
@@ -2279,6 +2821,22 @@ d_internal_wiki_has_arg(
                                  1);
 }
 
+/**
+ * @brief wiki_arg_key(p, t, n): a template's n-th argument's key.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_arg_key(
@@ -2300,9 +2858,22 @@ d_internal_wiki_arg_key(
                                  2);
 }
 
-/*
-wiki_region(p, i, field), wiki_find_region(p, name)
-*/
+/**
+ * @brief wiki_region(p, i, field): a region's field.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_region(
@@ -2371,6 +2942,22 @@ d_internal_wiki_region(
                                     field);
 }
 
+/**
+ * @brief wiki_find_region(p, name): the region of a name; 0 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_find_region(
@@ -2410,11 +2997,17 @@ d_internal_wiki_find_region(
 // 5.  CHANGES
 //==============================================================================
 
-/*
-d_internal_changing
-  The page a change is made to, and an index of it - from 1, or from 0 for
-a section - checked; NULL when there is none.
-*/
+/**
+ * @brief The page a change is made to, and an index of it - from 1, or from 0
+ *        for a section - checked; NULL when there is none.
+ *
+ * @param[in,out] _host       the extension's state.
+ * @param[in,out] _handle     the page's handle.
+ * @param[in,out] _index      the record's index, as the program gave it.
+ * @param[in]     _kind       the kind.
+ * @param[out]    _out_index  receives the record's index, from 0.
+ * @return the page; NULL, wiki_error() saying why, when there is none.
+ */
 static
 struct dj_wiki_doc*
 d_internal_changing(
@@ -2437,10 +3030,24 @@ d_internal_changing(
     return (struct dj_wiki_doc*)doc;
 }
 
-/*
-wiki_set_link(p, i, target[, label]), wiki_set_label(p, i, label),
-wiki_unlink(p, i)
-*/
+/**
+ * @brief wiki_set_link(p, i, target[, label]), wiki_set_label(p, i, label),
+ *        wiki_unlink(p, i): a link given a destination or a label, or replaced
+ *        by what it shows: 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_set_link(
@@ -2496,6 +3103,22 @@ d_internal_wiki_set_link(
                               ok);
 }
 
+/**
+ * @brief wiki_set_label(p, i, label): a link's label set: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_set_label(
@@ -2545,6 +3168,22 @@ d_internal_wiki_set_label(
                               ok);
 }
 
+/**
+ * @brief wiki_unlink(p, i): the link replaced by what it shows: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_unlink(
@@ -2583,10 +3222,18 @@ d_internal_wiki_unlink(
                                                 index));
 }
 
-/*
-wiki_set_body(p, i, text), wiki_set_section(p, i, text),
-wiki_rename_section(p, i, title), wiki_remove_section(p, i)
-*/
+/**
+ * @brief wiki_set_body(p, i, text), wiki_set_section(p, i, text),
+ *        wiki_rename_section(p, i, title) and wiki_remove_section(p, i): a
+ *        change to a section.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _args   the call's arguments.
+ * @param[out]    _out    receives the value.
+ * @param[in]     _which  which: 0 set_body, 1 set_section, 2 rename_section, 3
+ *                        remove_section.
+ * @return true, always.
+ */
 static
 bool
 d_internal_section_change(
@@ -2644,6 +3291,22 @@ d_internal_section_change(
                               ok);
 }
 
+/**
+ * @brief wiki_set_body(p, i, text): a section's own text set: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_set_body(
@@ -2665,6 +3328,22 @@ d_internal_wiki_set_body(
                                      0);
 }
 
+/**
+ * @brief wiki_set_section(p, i, text): all of a section set: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_set_section(
@@ -2686,6 +3365,22 @@ d_internal_wiki_set_section(
                                      1);
 }
 
+/**
+ * @brief wiki_rename_section(p, i, title): a heading's title set: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_rename_section(
@@ -2707,6 +3402,23 @@ d_internal_wiki_rename_section(
                                      2);
 }
 
+/**
+ * @brief wiki_remove_section(p, i): a section and its subsections removed: 1,
+ *        or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_remove_section(
@@ -2728,11 +3440,13 @@ d_internal_wiki_remove_section(
                                      3);
 }
 
-/*
-d_internal_top_level
-  The level a page's top sections are at: the shallowest there is, or the
-dialect's own, 1 for Markdown and 2 for MediaWiki.
-*/
+/**
+ * @brief The level a page's top sections are at: the shallowest there is, or
+ *        the dialect's own, 1 for Markdown and 2 for MediaWiki.
+ *
+ * @param[in] _wiki  the records.
+ * @return the level.
+ */
 static
 size_t
 d_internal_top_level(
@@ -2757,10 +3471,24 @@ d_internal_top_level(
     return level;
 }
 
-/*
-wiki_insert_section(p, before, level, title[, body]),
-wiki_add_section(p, parent, title[, body])
-*/
+/**
+ * @brief wiki_insert_section(p, before, level, title[, body]),
+ *        wiki_add_section(p, parent, title[, body]): a section inserted before
+ *        another, or added as the last subsection of one: 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_insert_section(
@@ -2813,6 +3541,23 @@ d_internal_wiki_insert_section(
                               ok);
 }
 
+/**
+ * @brief wiki_add_section(p, parent, title[, body]): the last subsection of a
+ *        section, a level below it, added: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_add_section(
@@ -2916,10 +3661,24 @@ d_internal_wiki_add_section(
                               false);
 }
 
-/*
-wiki_set_region(p, name, text), wiki_add_region(p, name, text[, section]),
-wiki_remove_region(p, name[, keep])
-*/
+/**
+ * @brief wiki_set_region(p, name, text), wiki_add_region(p, name, text[,
+ *        section]), wiki_remove_region(p, name[, keep]): a region's text set, a
+ *        region added, or a region removed: 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_set_region(
@@ -2968,6 +3727,23 @@ d_internal_wiki_set_region(
                               ok);
 }
 
+/**
+ * @brief wiki_add_region(p, name, text[, section]): a region added at a
+ *        section's own text's end, or the page's: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_add_region(
@@ -3021,6 +3797,23 @@ d_internal_wiki_add_region(
                               ok);
 }
 
+/**
+ * @brief wiki_remove_region(p, name[, keep]): a region's markers removed, and
+ *        its text unless kept: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_remove_region(
@@ -3066,9 +3859,22 @@ d_internal_wiki_remove_region(
                               ok);
 }
 
-/*
-wiki_set_arg(p, t, key, value), wiki_remove_arg(p, t, key)
-*/
+/**
+ * @brief wiki_set_arg(p, t, key, value): a template's argument set: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_set_arg(
@@ -3134,10 +3940,15 @@ d_internal_wiki_set_arg(
 // 6.  WRITING
 //==============================================================================
 
-/*
-d_internal_writer
-  The dialect a writer is asked for, its first argument: -1 for none.
-*/
+/**
+ * @brief The dialect a writer is asked for, its first argument: -1 for none.
+ *
+ * @param[in,out] _host         the extension's state.
+ * @param[in]     _args         the call's arguments.
+ * @param[out]    _out          receives the value.
+ * @param[out]    _out_dialect  receives the dialect.
+ * @return true for a dialect a driver writes; false otherwise, the result -1.
+ */
 static
 bool
 d_internal_writer(
@@ -3163,9 +3974,22 @@ d_internal_writer(
     return true;
 }
 
-/*
-wiki_heading_text(d, level, title)
-*/
+/**
+ * @brief wiki_heading_text(d, level, title): a heading's line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_heading_text(
@@ -3210,9 +4034,22 @@ d_internal_wiki_heading_text(
                                  ok);
 }
 
-/*
-wiki_link_text(d, page[, label[, anchor]])
-*/
+/**
+ * @brief wiki_link_text(d, page[, label[, anchor]]): a link to a page.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_link_text(
@@ -3260,11 +4097,18 @@ d_internal_wiki_link_text(
                                  ok);
 }
 
-/*
-d_internal_two_writer
-  A writer of one text and a second perhaps: url and label, source and
-text, code and language.
-*/
+/**
+ * @brief A writer of one text and a second perhaps: url and label, source and
+ *        text, code and language.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _args   the call's arguments.
+ * @param[in]     _count  how many arguments there are.
+ * @param[out]    _out    receives the value.
+ * @param[in]     _which  which: 0 url_text, 1 image_text, 2 code_text, 3
+ *                        inline_code, 4 table_text, 5 escape, 6 comment_text.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_two_writer(
@@ -3360,6 +4204,22 @@ d_internal_two_writer(
                                  ok);
 }
 
+/**
+ * @brief wiki_url_text(d, url[, label]): a link to a URL.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_url_text(
@@ -3381,6 +4241,22 @@ d_internal_wiki_url_text(
                                  0);
 }
 
+/**
+ * @brief wiki_image_text(d, source[, text]): an image.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_image_text(
@@ -3402,6 +4278,22 @@ d_internal_wiki_image_text(
                                  1);
 }
 
+/**
+ * @brief wiki_code_text(d, code[, language]): a block of code.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_code_text(
@@ -3423,6 +4315,22 @@ d_internal_wiki_code_text(
                                  2);
 }
 
+/**
+ * @brief wiki_inline_code(d, code): code within a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_inline_code(
@@ -3444,6 +4352,23 @@ d_internal_wiki_inline_code(
                                  3);
 }
 
+/**
+ * @brief wiki_table_text(d, rows): a table, its rows a line each, cells apart
+ *        by tabs.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_table_text(
@@ -3465,6 +4390,22 @@ d_internal_wiki_table_text(
                                  4);
 }
 
+/**
+ * @brief wiki_escape(d, text): text, to be read as itself.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_escape(
@@ -3486,6 +4427,22 @@ d_internal_wiki_escape(
                                  5);
 }
 
+/**
+ * @brief wiki_comment_text(d, text): a comment.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_comment_text(
@@ -3507,6 +4464,22 @@ d_internal_wiki_comment_text(
                                  6);
 }
 
+/**
+ * @brief wiki_region_text(d, name, text): a region, its markers about the text.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_region_text(
@@ -3528,9 +4501,22 @@ d_internal_wiki_region_text(
                                  7);
 }
 
-/*
-wiki_item_text(d, text[, depth[, ordered]])
-*/
+/**
+ * @brief wiki_item_text(d, text[, depth[, ordered]]): a list's item.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_item_text(
@@ -3577,9 +4563,22 @@ d_internal_wiki_item_text(
                                  ok);
 }
 
-/*
-wiki_toc(p[, least[, most]])
-*/
+/**
+ * @brief wiki_toc(p[, least[, most]]): a list of links to its headings.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_toc(
@@ -3633,11 +4632,20 @@ d_internal_wiki_toc(
 // 7.  NAMES AND FILES
 //==============================================================================
 
-/*
-wiki_page_name(path[, d]), wiki_page_file(name[, d]),
-wiki_same_page(name, name[, d]), wiki_anchor(d, title),
-wiki_anchors(d, titles), wiki_dialect_of(path)
-*/
+/**
+ * @brief wiki_page_name(path[, d]), wiki_page_file(name[, d]),
+ *        wiki_same_page(name, name[, d]), wiki_anchor(d, title),
+ *        wiki_anchors(d, titles), wiki_page_key(name[, d]) and
+ *        wiki_dialect_of(path): names, as a dialect writes and compares them.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _args   the call's arguments.
+ * @param[in]     _count  how many arguments there are.
+ * @param[out]    _out    receives the value.
+ * @param[in]     _which  which: 0 page_name, 1 page_file, 2 same_page, 3
+ *                        anchor, 4 dialect_of, 5 page_key, 6 anchors.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_names(
@@ -3750,6 +4758,22 @@ d_internal_names(
                                  ok);
 }
 
+/**
+ * @brief wiki_page_name(path[, d]): a page's name, from its file's.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_page_name(
@@ -3771,6 +4795,22 @@ d_internal_wiki_page_name(
                             0);
 }
 
+/**
+ * @brief wiki_page_file(name[, d]): a page's file's name, from its name.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_page_file(
@@ -3792,6 +4832,22 @@ d_internal_wiki_page_file(
                             1);
 }
 
+/**
+ * @brief wiki_same_page(name, name[, d]): whether two names name one page.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_same_page(
@@ -3813,6 +4869,22 @@ d_internal_wiki_same_page(
                             2);
 }
 
+/**
+ * @brief wiki_anchor(d, title): a title's anchor.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_anchor(
@@ -3834,6 +4906,23 @@ d_internal_wiki_anchor(
                             3);
 }
 
+/**
+ * @brief wiki_anchors(d, titles): the anchors of headings of these titles, a
+ *        line each, on a page in this order.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_anchors(
@@ -3855,6 +4944,23 @@ d_internal_wiki_anchors(
                             6);
 }
 
+/**
+ * @brief wiki_page_key(name[, d]): the name as names compare, alike for two
+ *        that name one page.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_page_key(
@@ -3876,6 +4982,22 @@ d_internal_wiki_page_key(
                             5);
 }
 
+/**
+ * @brief wiki_dialect_of(path): markdown, mediawiki, or other.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_dialect_of(
@@ -3897,11 +5019,14 @@ d_internal_wiki_dialect_of(
                             4);
 }
 
-/*
-d_internal_match
-  Whether a name matches a pattern: `*` any run, `?` any byte, [...] a set
-or range, `[!...]` its complement, anything else itself.
-*/
+/**
+ * @brief Whether a name matches a pattern: `*` any run, `?` any byte, [...] a
+ *        set or range, `[!...]` its complement, anything else itself.
+ *
+ * @param[in] _pattern  the pattern.
+ * @param[in] _name     the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_match(
@@ -3993,11 +5118,14 @@ d_internal_match(
                                _name + 1)) );
 }
 
-/*
-d_internal_matches_any
-  Whether a name matches any of a list of patterns, apart by spaces; a
-list of none, any wiki page's.
-*/
+/**
+ * @brief Whether a name matches any of a list of patterns, apart by spaces; a
+ *        list of none, any wiki page's.
+ *
+ * @param[in] _patterns  the patterns; "" for none.
+ * @param[in] _name      the file's name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_matches_any(
@@ -4047,10 +5175,12 @@ d_internal_matches_any(
     return false;
 }
 
-/*
-d_internal_keep_path
-  Keeps a path found.
-*/
+/**
+ * @brief Keeps a path found.
+ *
+ * @param[in,out] _found  the paths found.
+ * @param[in,out] _path   the path, taken: freed when it cannot be kept.
+ */
 static
 void
 d_internal_keep_path(
@@ -4086,11 +5216,16 @@ d_internal_keep_path(
     return;
 }
 
-/*
-d_internal_walk
-  The files of a directory that match, and, deep, of those within it;
-names that begin with `.` are passed over.
-*/
+/**
+ * @brief The files of a directory that match, and, deep, of those within it;
+ *        names that begin with `.` are passed over.
+ *
+ * @param[in]     _directory  the directory.
+ * @param[in]     _patterns   the patterns; "" for any wiki page.
+ * @param[in]     _deep       whether to walk within its directories.
+ * @param[in]     _depth      how deep the walk is, to stop a loop.
+ * @param[in,out] _found      the paths found.
+ */
 static
 void
 d_internal_walk(
@@ -4177,6 +5312,13 @@ d_internal_walk(
     return;
 }
 
+/**
+ * @brief Orders paths by their bytes.
+ *
+ * @param[in] _left   the one path.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_paths(
@@ -4188,9 +5330,17 @@ d_internal_compare_paths(
                   *(char* const*)_right);
 }
 
-/*
-wiki_pages(directory[, deep]), wiki_files(directory, patterns[, deep])
-*/
+/**
+ * @brief wiki_pages(directory[, deep]) and wiki_files(directory, patterns[,
+ *        deep]): the paths found, sorted, one to a line.
+ *
+ * @param[in,out] _host       the extension's state.
+ * @param[in]     _args       the call's arguments.
+ * @param[in]     _count      how many arguments there are.
+ * @param[out]    _out        receives the value.
+ * @param[in]     _patterned  whether patterns are given: wiki_files.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_listing(
@@ -4267,6 +5417,23 @@ d_internal_listing(
                                  !found.failed);
 }
 
+/**
+ * @brief wiki_pages(directory[, deep]): the pages a directory holds, sorted,
+ *        one to a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_pages(
@@ -4288,6 +5455,23 @@ d_internal_wiki_pages(
                               false);
 }
 
+/**
+ * @brief wiki_files(directory, patterns[, deep]): the files whose names a
+ *        pattern matches.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_files(
@@ -4309,9 +5493,22 @@ d_internal_wiki_files(
                               true);
 }
 
-/*
-wiki_exists(path), wiki_move(path, to)
-*/
+/**
+ * @brief wiki_exists(path): 1 for a file, 2 for a directory, 0 for neither.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_exists(
@@ -4338,6 +5535,22 @@ d_internal_wiki_exists(
     return true;
 }
 
+/**
+ * @brief wiki_move(path, to): a file renamed, never over another: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_wiki_move(
@@ -4414,10 +5627,12 @@ d_internal_wiki_move(
 // 8.  THE EXTENSION
 //==============================================================================
 
-/*
-d_internal_functions
-  The extension's host functions, as a program calls them, and how many.
-*/
+/**
+ * @brief The extension's host functions, as a program calls them.
+ *
+ * @param[out] _out_count  receives how many there are.
+ * @return the table; static.
+ */
 static
 const struct dj_awk_host_function*
 d_internal_functions(
@@ -4501,6 +5716,10 @@ d_internal_functions(
     return functions;
 }
 
+/*
+d_host_wiki_new
+  Zeroed: no page open, no error yet.
+*/
 struct dj_host_wiki*
 d_host_wiki_new(void)
 {
@@ -4508,6 +5727,10 @@ d_host_wiki_new(void)
                   sizeof(struct dj_host_wiki));
 }
 
+/*
+d_host_wiki_free
+  Each page still open, then the pages and the state.
+*/
 void
 d_host_wiki_free(
     struct dj_host_wiki* _host
@@ -4531,6 +5754,10 @@ d_host_wiki_free(
     return;
 }
 
+/*
+d_host_wiki_install
+  d_awk_interp_add_functions with the table.
+*/
 bool
 d_host_wiki_install(
     struct dj_host_wiki*  _host,

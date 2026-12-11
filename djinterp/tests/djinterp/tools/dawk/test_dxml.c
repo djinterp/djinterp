@@ -20,10 +20,12 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       what is checked, as a failure names it.
+ */
 static
 void
 d_tests_check(
@@ -44,10 +46,14 @@ d_tests_check(
     return;
 }
 
-/*
-d_tests_same
-  Whether a span holds exactly a string.
-*/
+/**
+ * @brief Whether a span holds exactly a string.
+ *
+ * @param[in] _span      the span.
+ * @param[in] _length    the length of `_span`, in bytes.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_same(

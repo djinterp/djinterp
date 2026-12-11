@@ -24,11 +24,17 @@
 #include <string.h>  // strcmp, strlen, strstr, memcpy
 
 
-/*
-d_internal_same_name
-  Compares a sheet's name with a tree's: as symbols when the sheet is bound
-to the tree's table, as text otherwise.
-*/
+/**
+ * @brief Compares a sheet's name with a tree's: as symbols when the sheet is
+ *        bound to the tree's table, as text otherwise.
+ *
+ * @param[in] _sheet    the sheet.
+ * @param[in] _tree     the node tree.
+ * @param[in] _bound    whether the sheet is bound to the tree's symbol table.
+ * @param[in] _simple   the simple selector.
+ * @param[in] _tree_id  the tree's symbol for the name.
+ * @return true when they name the same; false otherwise.
+ */
 static
 bool
 d_internal_same_name(
@@ -57,12 +63,20 @@ d_internal_same_name(
                                _tree_id)) == 0);
 }
 
-/*
-d_internal_attribute_matches
-  Evaluates one attribute predicate against a node.  A numeric operator on a
-non-numeric value never matches, rather than comparing as text: the two
-readings disagree and the silent one is the wrong one to pick.
-*/
+/**
+ * @brief Evaluates one attribute predicate against a node.
+ *
+ * @param[in] _sheet   the sheet.
+ * @param[in] _tree    the node tree.
+ * @param[in] _bound   whether the sheet is bound to the tree's symbol table.
+ * @param[in] _node    the node.
+ * @param[in] _simple  the simple selector.
+ * @return true when the predicate holds; false otherwise.
+ *
+ * A numeric operator on a non-numeric value never matches, rather than
+ * comparing as text: the two readings disagree and the silent one is the wrong
+ * one to pick.
+ */
 static
 bool
 d_internal_attribute_matches(
@@ -160,10 +174,14 @@ d_internal_attribute_matches(
     return false;
 }
 
-/*
-d_internal_nth_holds
-  Whether a one-based position is An+B for some n >= 0.
-*/
+/**
+ * @brief Whether a one-based position is An+B for some n >= 0.
+ *
+ * @param[in] _a         A.
+ * @param[in] _b         B.
+ * @param[in] _position  the position, from 1.
+ * @return true when it is; false otherwise.
+ */
 static
 bool
 d_internal_nth_holds(
@@ -185,12 +203,19 @@ d_internal_nth_holds(
              ((offset / (long)_a) >= 0) );
 }
 
-/*
-d_internal_position
-  Counts the present siblings before and after a node, of its type only when
-asked.  Position is document position, so an absent node - a placeholder for
-something the file does not carry - is not a sibling for this purpose.
-*/
+/**
+ * @brief Counts the present siblings before and after a node, of its type only
+ *        when asked.
+ *
+ * @param[in]  _tree        the node tree.
+ * @param[in]  _node_index  the node's index.
+ * @param[in]  _same_type   whether only siblings of its type count.
+ * @param[out] _out_before  receives how many come before it.
+ * @param[out] _out_after   receives how many come after it.
+ *
+ * Position is document position, so an absent node - a placeholder for
+ * something the file does not carry - is not a sibling for this purpose.
+ */
 static
 void
 d_internal_position(
@@ -243,6 +268,15 @@ d_internal_position(
     return;
 }
 
+/**
+ * @brief Whether a relative selector, anchored at a node, finds a match.
+ *
+ * @param[in] _sheet     the sheet.
+ * @param[in] _tree      the node tree.
+ * @param[in] _anchor    the anchor's index.
+ * @param[in] _selector  the selector's index.
+ * @return true when it does; false otherwise.
+ */
 static
 bool
 d_internal_has(
@@ -252,11 +286,16 @@ d_internal_has(
     uint32_t                   _selector
 );
 
-/*
-d_internal_functional_matches
-  :not holds when no argument selector matches, :is when one does, :has when
-one of its relative selectors finds a match anchored at the node.
-*/
+/**
+ * @brief :not holds when no argument selector matches, :is when one does, :has
+ *        when one of its relative selectors finds a match anchored at the node.
+ *
+ * @param[in] _sheet       the sheet.
+ * @param[in] _tree        the node tree.
+ * @param[in] _node_index  the node's index.
+ * @param[in] _simple      the simple selector.
+ * @return true when the pseudo-class holds; false otherwise.
+ */
 static
 bool
 d_internal_functional_matches(
@@ -293,13 +332,21 @@ d_internal_functional_matches(
               (is) );
 }
 
-/*
-d_internal_pseudo_matches
-  Evaluates a pseudo-class: the functional three by their selector arguments,
-the structural ones by the node's position among its present siblings.  A
-root node has no siblings, so every structural pseudo-class is false there;
-the functional ones still apply.
-*/
+/**
+ * @brief Evaluates a pseudo-class: the functional three by their selector
+ *        arguments, the structural ones by the node's position among its
+ *        present siblings.
+ *
+ * @param[in] _sheet       the sheet.
+ * @param[in] _tree        the node tree.
+ * @param[in] _node_index  the node's index.
+ * @param[in] _simple      the simple selector.
+ * @return true when the pseudo-class holds; false otherwise, and for every
+ *         structural one on a root.
+ *
+ * A root node has no siblings, so every structural pseudo-class is false there;
+ * the functional ones still apply.
+ */
 static
 bool
 d_internal_pseudo_matches(
@@ -368,10 +415,15 @@ d_internal_pseudo_matches(
     }
 }
 
-/*
-d_internal_compound_matches
-  Every simple in the compound must hold.
-*/
+/**
+ * @brief Whether every simple selector of a compound holds on a node.
+ *
+ * @param[in] _sheet       the sheet.
+ * @param[in] _tree        the node tree.
+ * @param[in] _node_index  the node's index.
+ * @param[in] _compound    the compound's index.
+ * @return true when they all do; false otherwise.
+ */
 static
 bool
 d_internal_compound_matches(
@@ -458,11 +510,16 @@ d_internal_compound_matches(
     return true;
 }
 
-/*
-d_internal_previous_sibling
-  Walks the parent's children to find the node immediately before this one.
-Nodes link forwards only, so this is a scan rather than a field.
-*/
+/**
+ * @brief Walks the parent's children to find the node immediately before this
+ *        one.
+ *
+ * @param[in] _tree        the node tree.
+ * @param[in] _node_index  the node's index.
+ * @return the sibling's index; D_DSS_NO_INDEX for a first child or a root.
+ *
+ * Nodes link forwards only, so this is a scan rather than a field.
+ */
 static
 uint32_t
 d_internal_previous_sibling(
@@ -507,12 +564,20 @@ d_internal_previous_sibling(
     return D_DSS_NO_INDEX;
 }
 
-/*
-d_internal_chain
-  Having matched the compound at `_step_index` on `_node_index`, satisfies
-everything to its left.  A step index of D_DSS_NO_INDEX means the head has
-been reached and the selector is satisfied.
-*/
+/**
+ * @brief Having matched the compound at `_step_index` on `_node_index`,
+ *        satisfies everything to its left.
+ *
+ * @param[in] _sheet       the sheet.
+ * @param[in] _tree        the node tree.
+ * @param[in] _node_index  the node's index.
+ * @param[in] _selector    the selector.
+ * @param[in] _step_index  the step's index; D_DSS_NO_INDEX at the head.
+ * @return true when the selector is satisfied; false otherwise.
+ *
+ * A step index of D_DSS_NO_INDEX means the head has been reached and the
+ * selector is satisfied.
+ */
 static
 bool
 d_internal_chain(
@@ -665,12 +730,17 @@ d_internal_chain(
     }
 }
 
-/*
-d_internal_next_in_subtree
-  The node after `_at` in a preorder walk of the subtree rooted at `_root`, or
-D_DSS_NO_INDEX when the walk is done.  Iterative, so a deep tree costs no
-stack.
-*/
+/**
+ * @brief The node after `_at` in a preorder walk of the subtree rooted at
+ *        `_root`, or D_DSS_NO_INDEX when the walk is done.
+ *
+ * @param[in] _tree  the node tree.
+ * @param[in] _root  the subtree's root.
+ * @param[in] _at    the index.
+ * @return the next node's index; D_DSS_NO_INDEX when the walk is done.
+ *
+ * Iterative, so a deep tree costs no stack.
+ */
 static
 uint32_t
 d_internal_next_in_subtree(
@@ -704,13 +774,21 @@ d_internal_next_in_subtree(
     return D_DSS_NO_INDEX;
 }
 
-/*
-d_internal_forward
-  Satisfies a relative selector's compounds left to right from an anchor: the
-compound at `_part` (0 is the head) must match a node related to `_anchor` by
-the combinator that introduces it, and the rest must follow from there.
-Recursion is bounded by the selector's length, not the tree's size.
-*/
+/**
+ * @brief Satisfies a relative selector's compounds left to right from an
+ *        anchor: the compound at `_part` (0 is the head) must match a node
+ *        related to `_anchor` by the combinator that introduces it, and the
+ *        rest must follow from there.
+ *
+ * @param[in] _sheet     the sheet.
+ * @param[in] _tree      the node tree.
+ * @param[in] _anchor    the anchor's index.
+ * @param[in] _selector  the relative selector.
+ * @param[in] _part      the compound's place in it; 0 is the head.
+ * @return true when the rest follows; false otherwise.
+ *
+ * Recursion is bounded by the selector's length, not the tree's size.
+ */
 static
 bool
 d_internal_forward(
@@ -774,10 +852,15 @@ d_internal_forward(
     return false;
 }
 
-/*
-d_internal_has
-  Whether a relative selector, anchored at a node, finds a match.
-*/
+/**
+ * @brief Whether a relative selector, anchored at a node, finds a match.
+ *
+ * @param[in] _sheet     the sheet.
+ * @param[in] _tree      the node tree.
+ * @param[in] _anchor    the anchor's index.
+ * @param[in] _selector  the selector's index.
+ * @return true when it does; false otherwise.
+ */
 static
 bool
 d_internal_has(
@@ -897,11 +980,15 @@ d_match_rule(
     return false;
 }
 
-/*
-d_internal_unsupported_in
-  Finds a simple the matcher cannot evaluate in one selector, looking inside
-the arguments of :not, :is and :has as well; nesting is bounded by the sheet.
-*/
+/**
+ * @brief Finds a simple the matcher cannot evaluate in one selector, looking
+ *        inside the arguments of :not, :is and :has as well; nesting is bounded
+ *        by the sheet.
+ *
+ * @param[in] _sheet     the sheet.
+ * @param[in] _selector  the selector's index.
+ * @return the simple selector; NULL when the matcher can evaluate them all.
+ */
 static
 const struct dj_dss_simple*
 d_internal_unsupported_in(

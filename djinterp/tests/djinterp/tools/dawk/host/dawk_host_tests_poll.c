@@ -22,10 +22,13 @@ struct d_tests_dawk_poll_state
                          // for none
 };
 
-/*
-d_tests_dawk_poll
-  The poll: counts the questions, and says stop from the one a test names.
-*/
+/**
+ * @brief The poll: counts the questions, and says stop from the one a test
+ *        names.
+ *
+ * @param[in,out] _user  the poll's state.
+ * @return true to stop; false to go on.
+ */
 static
 bool
 d_tests_dawk_poll(

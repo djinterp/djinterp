@@ -122,17 +122,38 @@ d_zip_free(
 //------------------------------------------------------------------------------
 // the entries keep the order the archive's directory gives them, with added
 // ones after; a name is the archive's own, `/` between its parts.
+/**
+ * @brief How many entries an archive holds: those its directory listed, and
+ *        those added since.
+ *
+ * @param[in] _zip  the archive.
+ * @return the count; 0 for a missing archive.
+ */
 size_t
 d_zip_count(
     const struct dj_zip* _zip
 );
 
+/**
+ * @brief An entry's name, as the archive spells it, `/` between its parts.
+ *
+ * @param[in] _zip    the archive.
+ * @param[in] _index  the entry's index.
+ * @return the name; NULL past the end.
+ */
 const char*
 d_zip_name(
     const struct dj_zip* _zip,
     size_t               _index
 );
 
+/**
+ * @brief An entry, by name.
+ *
+ * @param[in] _zip   the archive.
+ * @param[in] _name  the entry's name, as the archive spells it.
+ * @return the entry's index; D_ZIP_NONE when there is none.
+ */
 size_t
 d_zip_find(
     const struct dj_zip* _zip,
@@ -230,6 +251,15 @@ d_zip_save(
 //------------------------------------------------------------------------------
 // the IEEE 802.3 CRC-32 a ZIP entry carries: d_zip_crc32(0, ...) starts one,
 // and passing a result back as `_crc` continues it over more bytes.
+/**
+ * @brief The IEEE 802.3 CRC-32 a ZIP entry carries, started or continued.
+ *
+ * @param[in] _crc     0 to start one, or a result to continue it over more
+ *                     bytes.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  the length of `_bytes`, in bytes.
+ * @return the checksum.
+ */
 unsigned long
 d_zip_crc32(
     unsigned long        _crc,

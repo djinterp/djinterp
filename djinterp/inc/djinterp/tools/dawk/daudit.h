@@ -87,6 +87,18 @@ struct dj_audit_claim
 
 // 2.1    Verification
 //------------------------------------------------------------------------------
+/**
+ * @brief Checks a repair against what it claims to have done: the line before
+ *        it, the line after it, and the claim must agree.
+ *
+ * @param[in]  _before      the line before the repair.
+ * @param[in]  _after       the line after it.
+ * @param[in]  _claim       what the repair claims: its kind, the run it changed
+ *                          and what that run held.
+ * @param[out] _out_reason  receives why the repair was refused, or NULL when it
+ *                          was accepted; may be NULL.
+ * @return true when the repair did only what it claims; false otherwise.
+ */
 bool
 d_audit_verify(
     const char*                  _before,

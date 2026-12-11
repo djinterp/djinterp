@@ -25,12 +25,22 @@
 #include "../../../../inc/djinterp/tools/dawk/dedit.h"  // d_edit_trim_end
 
 
-/*
-d_internal_field
-  Adds one `* label: value` banner field as a node with its label recorded as
-an attribute and the value's columns measured.  The value's start column is
-what the guide's "values all begin on character 14" rule compares against.
-*/
+/**
+ * @brief Adds one `* label: value` banner field as a node with its label
+ *        recorded as an attribute and the value's columns measured.
+ *
+ * @param[in,out] _tree         the node tree.
+ * @param[in]     _banner       the banner node's index.
+ * @param[in]     _name         the name.
+ * @param[in]     _line         the line's text.
+ * @param[in]     _length       the length of `_line`, in bytes.
+ * @param[in]     _value_start  the column the value starts at, counted from 0.
+ * @param[in]     _line_number  the line's number.
+ * @return the field node's index; D_DSS_NO_INDEX when it cannot be stored.
+ *
+ * The value's start column is what the guide's "values all begin on character
+ * 14" rule compares against.
+ */
 static
 uint32_t
 d_internal_field(
@@ -98,14 +108,19 @@ d_internal_field(
     return field;
 }
 
-/*
-d_internal_find_label
-  Finds a field label - `created:`, `date:`, `revised:` - only where it
-begins a word.  A plain substring search finds `date:` inside `update:`, and
-the label repair then rewrites prose: `read-copy-update:` became
-`read-copy-upcreated:` in a run over this tree.  A label is a whole word or
-it is not a label.
-*/
+/**
+ * @brief Finds a field label - `created:`, `date:`, `revised:` - only where it
+ *        begins a word.
+ *
+ * @param[in] _line   the line's text.
+ * @param[in] _label  the label.
+ * @return where the label begins; NULL when it does not begin a word anywhere
+ *         on the line.
+ *
+ * A plain substring search finds `date:` inside `update:`, and the label repair
+ * then rewrites prose: `read-copy-update:` became `read-copy-upcreated:` in a
+ * run over this tree.  A label is a whole word or it is not a label.
+ */
 static
 const char*
 d_internal_find_label(
@@ -131,13 +146,21 @@ d_internal_find_label(
     return NULL;
 }
 
-/*
-d_internal_label
-  Attaches the literal label a field was written with - `created`, `date`,
-`link(s)` - as a child node, measured where it sits on the line.  The field's
-`name` attribute is the canonical meaning; this node is the spelling.  Keeping
-them apart is what lets a sheet say "this means created but is spelled date".
-*/
+/**
+ * @brief Attaches the literal label a field was written with - `created`,
+ *        `date`, `link(s)` - as a child node, measured where it sits on the
+ *        line.
+ *
+ * @param[in,out] _tree         the node tree.
+ * @param[in]     _field        the field.
+ * @param[in]     _spelling     the label as written.
+ * @param[in]     _column       the column, counted from 1.
+ * @param[in]     _line_number  the line's number.
+ *
+ * The field's `name` attribute is the canonical meaning; this node is the
+ * spelling.  Keeping them apart is what lets a sheet say "this means created
+ * but is spelled date".
+ */
 static
 void
 d_internal_label(
@@ -178,14 +201,18 @@ d_internal_label(
     return;
 }
 
-/*
-d_internal_span_unit
-  Makes a date field's own geometry cover its label and its value, so a rule
-can anchor `created: 2026.07.14` as the unit the guide describes.  Anchoring
-only the value moves it within the field; when the label has drifted right,
-that cannot bring the pair back to column 80, and the line is reported as
-unfixable when it is not.
-*/
+/**
+ * @brief Makes a date field's own geometry cover its label and its value, so a
+ *        rule can anchor `created: 2026.07.14` as the unit the guide describes.
+ *
+ * @param[in] _tree          the node tree.
+ * @param[in] _field         the field.
+ * @param[in] _label_column  the column the label starts at.
+ *
+ * Anchoring only the value moves it within the field; when the label has
+ * drifted right, that cannot bring the pair back to column 80, and the line is
+ * reported as unfixable when it is not.
+ */
 static
 void
 d_internal_span_unit(
@@ -218,17 +245,22 @@ d_internal_span_unit(
     return;
 }
 
-/*
-d_internal_repository_part
-  Where, in a root, the part a banner spells begins.  A banner's path starts
-at the repository: /inc/djinterp/..., /src/djinterp/..., /tests/...,
-/build/cmake/...  So the part begins at the root's last `inc`, `src`, `tests`
-or `build` directory, however far below it the root reaches and whatever
-stands above it - a checkout's own directory, a copy made elsewhere.  A root
-that names none of them is taken by its last two directories, which is what
-every root was taken by before, and was right only for a root exactly two
-deep.
-*/
+/**
+ * @brief Where, in a root, the part a banner spells begins.
+ *
+ * @param[in] _root    the tree's root.
+ * @param[in] _length  the length of `_root`, in bytes.
+ * @return the offset where the part begins; 0 when the root names no such
+ *         directory.
+ *
+ * A banner's path starts at the repository: /inc/djinterp/...,
+ * /src/djinterp/..., /tests/..., /build/cmake/...  So the part begins at the
+ * root's last `inc`, `src`, `tests` or `build` directory, however far below it
+ * the root reaches and whatever stands above it - a checkout's own directory, a
+ * copy made elsewhere.  A root that names none of them is taken by its last two
+ * directories, which is what every root was taken by before, and was right only
+ * for a root exactly two deep.
+ */
 static
 size_t
 d_internal_repository_part(

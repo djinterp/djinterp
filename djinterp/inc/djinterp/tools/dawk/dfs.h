@@ -122,6 +122,14 @@ d_fs_make_directory(
 
 // d_fs_make_parent makes the directory a file's path names, as
 // d_fs_make_directory does: everything before its last separator.
+/**
+ * @brief Makes the directory a file's path names: everything before its last
+ *        separator, as d_fs_make_directory makes it.
+ *
+ * @param[in] _path  the file's path.
+ * @return true when the directory exists, made or already there; false
+ *         otherwise.
+ */
 bool
 d_fs_make_parent(
     const char* _path

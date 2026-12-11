@@ -52,10 +52,13 @@ struct dj_node_tree
     bool                      owns_symbols;
 };
 
-/*
-d_internal_node_hash
-  FNV-1a over a counted string.
-*/
+/**
+ * @brief FNV-1a over a counted string.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the hash.
+ */
 static
 uint32_t
 d_internal_node_hash(
@@ -74,10 +77,13 @@ d_internal_node_hash(
     return hash;
 }
 
-/*
-d_internal_node_rehash
-  Doubles the bucket array and refiles every identifier.
-*/
+/**
+ * @brief Doubles the bucket array and refiles every identifier.
+ *
+ * @param[in,out] _tree  the node tree.
+ * @return true when refiled; false when the larger array cannot be allocated,
+ *         the tree left as it was.
+ */
 static
 bool
 d_internal_node_rehash(
@@ -596,6 +602,10 @@ d_node_set_text(
     return (_tree->nodes[_node].text != D_DSS_NO_INDEX);
 }
 
+/*
+d_node_count
+  A missing tree holds no nodes.
+*/
 size_t
 d_node_count(
     const struct dj_node_tree* _tree
@@ -604,6 +614,11 @@ d_node_count(
     return _tree ? _tree->node_count : 0u;
 }
 
+/*
+d_node_at
+  Bounds-checked: the node array grows, so a pointer into it is good only until
+the next node is added.
+*/
 struct dj_node*
 d_node_at(
     struct dj_node_tree* _tree,
@@ -619,6 +634,10 @@ d_node_at(
     return &_tree->nodes[_at];
 }
 
+/*
+d_node_attribute_at
+  Bounds-checked, as d_node_at is.
+*/
 const struct dj_node_attribute*
 d_node_attribute_at(
     const struct dj_node_tree* _tree,
@@ -634,6 +653,10 @@ d_node_attribute_at(
     return &_tree->attributes[_at];
 }
 
+/*
+d_node_text
+  Bounds-checked against the ids the tree has given.
+*/
 const char*
 d_node_text(
     const struct dj_node_tree* _tree,
@@ -650,6 +673,10 @@ d_node_text(
     return _tree->text + _tree->offsets[_id];
 }
 
+/*
+d_node_find_id
+  A lookup in the tree's symbol table, which adds nothing.
+*/
 uint32_t
 d_node_find_id(
     const struct dj_node_tree* _tree,
@@ -667,6 +694,10 @@ d_node_find_id(
                               strlen(_text));
 }
 
+/*
+d_node_find_text
+  A lookup in the hash of texts, which adds nothing.
+*/
 uint32_t
 d_node_find_text(
     const struct dj_node_tree* _tree,
@@ -704,6 +735,10 @@ d_node_find_text(
     return D_DSS_NO_INDEX;
 }
 
+/*
+d_node_name
+  The symbol table's text for the symbol.
+*/
 const char*
 d_node_name(
     const struct dj_node_tree* _tree,
@@ -714,6 +749,10 @@ d_node_name(
                                       _symbol) : "";
 }
 
+/*
+d_node_tree_symbols
+  The table the tree was made with, its own or shared.
+*/
 struct dj_text_intern*
 d_node_tree_symbols(
     const struct dj_node_tree* _tree

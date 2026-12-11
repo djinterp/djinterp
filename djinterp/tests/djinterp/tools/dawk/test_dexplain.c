@@ -28,10 +28,12 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-/*
-d_tests_check
-  Counts a check, and reports it when it fails.
-*/
+/**
+ * @brief Counts a check, and reports it when it fails.
+ *
+ * @param[in] _ok    whether the check held: nonzero when it did.
+ * @param[in] _what  what is checked, as a failure names it.
+ */
 static
 void
 d_tests_check(
@@ -52,10 +54,15 @@ d_tests_check(
     return;
 }
 
-/*
-d_tests_slice_is
-  Whether a stretch of a source is exactly the text expected.
-*/
+/**
+ * @brief Whether a stretch of a source is exactly the text expected.
+ *
+ * @param[in] _source    the source.
+ * @param[in] _start     the offset where it starts.
+ * @param[in] _end       the offset where it ends.
+ * @param[in] _expected  what is expected.
+ * @return 1 when it is; 0 otherwise.
+ */
 static
 int
 d_tests_slice_is(
@@ -74,11 +81,17 @@ d_tests_slice_is(
                       length) == 0) );
 }
 
-/*
-d_tests_has_item
-  Whether an explanation has an item of a level and kind whose place is
-exactly the text expected.
-*/
+/**
+ * @brief Whether an explanation has an item of a level and kind whose place is
+ *        exactly the text expected.
+ *
+ * @param[in] _ex      the explanation being built.
+ * @param[in] _source  the source.
+ * @param[in] _level   the level.
+ * @param[in] _kind    the kind.
+ * @param[in] _text    the text.
+ * @return 1 when it has; 0 otherwise.
+ */
 static
 int
 d_tests_has_item(
@@ -110,11 +123,16 @@ d_tests_has_item(
     return 0;
 }
 
-/*
-d_tests_role_of
-  The role of the nth token whose text is the text given, or
-D_AWK_ROLE_COUNT when there is none.
-*/
+/**
+ * @brief The role of the nth token whose text is the text given, or
+ *        D_AWK_ROLE_COUNT when there is none.
+ *
+ * @param[in] _ex      the explanation being built.
+ * @param[in] _source  the source.
+ * @param[in] _text    the text.
+ * @param[in] _nth     which of them, counted from 0.
+ * @return the role; D_AWK_ROLE_COUNT when there is none.
+ */
 static
 enum dj_awk_role
 d_tests_role_of(
@@ -143,10 +161,9 @@ d_tests_role_of(
     return D_AWK_ROLE_COUNT;
 }
 
-/*
-d_tests_places
-  The parser's places: a node's bytes are its construct's.
-*/
+/**
+ * @brief The parser's places: a node's bytes are its construct's.
+ */
 static
 void
 d_tests_places(void)
@@ -242,10 +259,9 @@ d_tests_places(void)
     return;
 }
 
-/*
-d_tests_roles
-  Each token's role, where context decides it.
-*/
+/**
+ * @brief Each token's role, where context decides it.
+ */
 static
 void
 d_tests_roles(void)
@@ -385,10 +401,9 @@ d_tests_roles(void)
     return;
 }
 
-/*
-d_tests_items
-  Groups, statements and expressions, placed.
-*/
+/**
+ * @brief Groups, statements and expressions, placed.
+ */
 static
 void
 d_tests_items(void)
@@ -478,10 +493,9 @@ d_tests_items(void)
     return;
 }
 
-/*
-d_tests_storyboard
-  The storyboard read aloud, whole.
-*/
+/**
+ * @brief The storyboard read aloud, whole.
+ */
 static
 void
 d_tests_storyboard(void)
@@ -676,10 +690,9 @@ d_tests_errors(void)
     return;
 }
 
-/*
-d_tests_json
-  The JSON rendering holds what a front end reads.
-*/
+/**
+ * @brief The JSON rendering holds what a front end reads.
+ */
 static
 void
 d_tests_json(void)

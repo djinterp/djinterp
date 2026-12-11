@@ -202,10 +202,16 @@ struct dj_internal_slide_part
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_problem
-  Writes a reason into a caller's buffer, which may be NULL; always false.
-*/
+/**
+ * @brief Writes a reason into a caller's buffer, which may be NULL; always
+ *        false.
+ *
+ * @param[out] _problem   receives the reason; NULL writes nothing.
+ * @param[in]  _capacity  the size of `_problem`.
+ * @param[in]  _message   the message.
+ * @param[in]  _subject   what it is about, or NULL.
+ * @return false, always.
+ */
 static
 bool
 d_internal_problem(
@@ -229,10 +235,13 @@ d_internal_problem(
     return false;
 }
 
-/*
-d_internal_ends_with
-  Whether a string ends with another, ignoring ASCII case.
-*/
+/**
+ * @brief Whether a string ends with another, ignoring ASCII case.
+ *
+ * @param[in] _text  the part's text.
+ * @param[in] _end   the end.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_ends_with(
@@ -266,11 +275,15 @@ d_internal_ends_with(
     return true;
 }
 
-/*
-d_internal_attribute
-  An attribute's value, decoded, as an allocated string; NULL when the tag
-has no such attribute or memory ran out.
-*/
+/**
+ * @brief An attribute's value, decoded, as an allocated string; NULL when the
+ *        tag has no such attribute or memory ran out.
+ *
+ * @param[in] _token  the tag.
+ * @param[in] _name   the attribute's name.
+ * @return the value, for the caller to free; NULL when the tag has no such
+ *         attribute or memory ran out.
+ */
 static
 char*
 d_internal_attribute(
@@ -303,10 +316,17 @@ d_internal_attribute(
     return value;
 }
 
-/*
-d_internal_read_part
-  Reads a part as text; NULL when the package does not hold it.
-*/
+/**
+ * @brief Reads a part as text; NULL when the package does not hold it.
+ *
+ * @param[in,out] _zip         the package.
+ * @param[in]     _part        the part's name.
+ * @param[out]    _out_length  receives the text's length.
+ * @param[out]    _problem     receives why it could not be read.
+ * @param[in]     _capacity    the size of `_problem`.
+ * @return the text, for the caller to free; NULL when the package does not hold
+ *         it.
+ */
 static
 char*
 d_internal_read_part(
@@ -348,13 +368,17 @@ d_internal_read_part(
     return (char*)bytes;
 }
 
-/*
-d_internal_resolve
-  The package name a relationship's target names: an absolute target is the
-part's name without its leading `/`; a relative one is joined to the
-directory of the part the relationship belongs to, with `..` and `.` taken
-out.
-*/
+/**
+ * @brief The package name a relationship's target names: an absolute target is
+ *        the part's name without its leading `/`; a relative one is joined to
+ *        the directory of the part the relationship belongs to, with `..` and
+ *        `.` taken out.
+ *
+ * @param[in] _base_directory  the directory of the part the relationship
+ *                             belongs to.
+ * @param[in] _target          the target.
+ * @return the name, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_resolve(
@@ -432,12 +456,15 @@ d_internal_resolve(
     return out;
 }
 
-/*
-d_internal_rels_of
-  The relationship part of a part: dir/_rels/name.rels.  `_out_directory`
-receives the part's directory, with its `/`, which its relative targets are
-read against.
-*/
+/**
+ * @brief The relationship part of a part: dir/_rels/name.rels.
+ *
+ * @param[in]  _part           the part's name.
+ * @param[out] _out_directory  receives the part's directory, with its `/`,
+ *                             which its relative targets are read against.
+ * @return the relationship part's name, for the caller to free; NULL when
+ *         memory runs out.
+ */
 static
 char*
 d_internal_rels_of(
@@ -481,11 +508,16 @@ d_internal_rels_of(
 // 3.  MD5
 //==============================================================================
 
-/*
-d_internal_md5
-  RFC 1321.  The checksum the XML records for each media part; it is no
-safeguard here, only a value to keep in step.
-*/
+/**
+ * @brief RFC 1321.
+ *
+ * @param[in]  _bytes   the bytes.
+ * @param[in]  _length  the length of `_bytes`, in bytes.
+ * @param[out] _out     receives the result.
+ *
+ * The checksum the XML records for each media part; it is no safeguard here,
+ * only a value to keep in step.
+ */
 static
 void
 d_internal_md5(
@@ -619,12 +651,16 @@ d_internal_md5(
     return;
 }
 
-/*
-d_internal_spell
-  Spells a digest the three ways the XML might record it: lower-case hex,
-upper-case hex, and base64 without its padding, which a padded value still
-begins with.
-*/
+/**
+ * @brief Spells a digest the three ways the XML might record it: lower-case
+ *        hex, upper-case hex, and base64 without its padding, which a padded
+ *        value still begins with.
+ *
+ * @param[in]  _digest  the 16 bytes.
+ * @param[out] _lower   receives the lower-case hex.
+ * @param[out] _upper   receives the upper-case hex.
+ * @param[out] _base64  receives the base64, without its padding.
+ */
 static
 void
 d_internal_spell(
@@ -677,12 +713,21 @@ d_internal_spell(
 // 4.  READING THE PACKAGE
 //==============================================================================
 
-/*
-d_internal_each_media
-  Calls `_visit` for every relationship of type "media" in one relationship
-part, with the part it targets.  A type is "media" itself or a URI ending in
-"/media"; an external target is not a part of the package and is skipped.
-*/
+/**
+ * @brief Calls `_visit` for every relationship of type "media" in one
+ *        relationship part, with the part it targets.
+ *
+ * @param[in,out] _zip        the package.
+ * @param[in]     _rels       the relationship part.
+ * @param[in]     _directory  the directory relative targets are read against.
+ * @param[in]     _visit      what to call: a false from it ends the walk.
+ * @param[in]     _user       the visit's data.
+ * @return true when every visit was true, or the part has no relationship part;
+ *         false when a visit was not, or memory ran out.
+ *
+ * A type is "media" itself or a URI ending in "/media"; an external target is
+ * not a part of the package and is skipped.
+ */
 static
 bool
 d_internal_each_media(
@@ -764,10 +809,13 @@ d_internal_each_media(
     return ok;
 }
 
-/*
-d_internal_count_use
-  Counts one use of a media part, as d_internal_each_media visits it.
-*/
+/**
+ * @brief Counts one use of a media part, as d_internal_each_media visits it.
+ *
+ * @param[in,out] _user  the driver's state.
+ * @param[in]     _part  the part's name.
+ * @return true when counted; false when memory runs out.
+ */
 static
 bool
 d_internal_count_use(
@@ -815,12 +863,16 @@ d_internal_count_use(
     return true;
 }
 
-/*
-d_internal_count_uses
-  Counts every media relationship of every relationship part: a slide's, a
-layout's, a master's, the story's own.  What the count is for is refusing to
-replace a part through one slide that something else also shows.
-*/
+/**
+ * @brief Counts every media relationship of every relationship part: a slide's,
+ *        a layout's, a master's, the story's own.
+ *
+ * @param[in,out] _state  the driver's state.
+ * @return true when counted; false otherwise.
+ *
+ * What the count is for is refusing to replace a part through one slide that
+ * something else also shows.
+ */
 static
 bool
 d_internal_count_uses(
@@ -874,10 +926,16 @@ d_internal_count_uses(
     return true;
 }
 
-/*
-d_internal_add_part
-  Appends a slide part to the list being built.
-*/
+/**
+ * @brief Appends a slide part to the list being built.
+ *
+ * @param[in,out] _parts  the list; replaced when it grows.
+ * @param[in,out] _count  how many it holds.
+ * @param[in,out] _part   the part's name, taken.
+ * @param[in]     _scene  its scene's number.
+ * @param[in]     _order  its order in its scene.
+ * @return true when added; false when memory runs out, the name freed.
+ */
 static
 bool
 d_internal_add_part(
@@ -909,11 +967,15 @@ d_internal_add_part(
     return true;
 }
 
-/*
-d_internal_relationship_target
-  The target the story's relationship part gives an id; NULL for an id it
-does not have.
-*/
+/**
+ * @brief The target the story's relationship part gives an id; NULL for an id
+ *        it does not have.
+ *
+ * @param[in,out] _zip  the package.
+ * @param[in]     _id   the id.
+ * @return the target, for the caller to free; NULL for an id the part does not
+ *         have.
+ */
 static
 char*
 d_internal_relationship_target(
@@ -972,11 +1034,16 @@ d_internal_relationship_target(
     return found;
 }
 
-/*
-d_internal_slide_id
-  The relationship id an <sldId> holds: as an r:id or id attribute, or as its
-text.
-*/
+/**
+ * @brief The relationship id an <sldId> holds: as an r:id or id attribute, or
+ *        as its text.
+ *
+ * @param[in] _xml    the scan, at the <sldId>; read ahead on a copy, so left
+ *                    where it is.
+ * @param[in] _token  the tag.
+ * @return the id, for the caller to free; NULL when there is none or memory ran
+ *         out.
+ */
 static
 char*
 d_internal_slide_id(
@@ -1019,13 +1086,22 @@ d_internal_slide_id(
     return id;
 }
 
-/*
-d_internal_scene_slides
-  The slides the scene list names, in order: the assumption most worth
-checking against a real .story.  Scenes are the <scene> elements inside
-<sceneLst>, so the question banks' scenes, which are elsewhere, are not slides
-of the story.
-*/
+/**
+ * @brief The slides the scene list names, in order: the assumption most worth
+ *        checking against a real .story.
+ *
+ * @param[in,out] _zip       the package.
+ * @param[in,out] _parts     the list, added to.
+ * @param[in,out] _count     how many it holds.
+ * @param[out]    _problem   receives why it failed.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true when the story part was read, though it may list no slides;
+ *         false when the package has no story part or memory runs out,
+ *         `_problem` saying why.
+ *
+ * Scenes are the <scene> elements inside <sceneLst>, so the question banks'
+ * scenes, which are elsewhere, are not slides of the story.
+ */
 static
 bool
 d_internal_scene_slides(
@@ -1136,10 +1212,14 @@ d_internal_scene_slides(
                                    NULL);
 }
 
-/*
-d_internal_compare_parts
-  Orders slide parts by the number in their names, slide2 before slide10.
-*/
+/**
+ * @brief Orders slide parts by the number in their names, slide2 before
+ *        slide10.
+ *
+ * @param[in] _left   the one part.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_parts(
@@ -1155,10 +1235,14 @@ d_internal_compare_parts(
          :                                 0;
 }
 
-/*
-d_internal_named_slides
-  The fallback order: every story/slides/slideN.xml, by N.
-*/
+/**
+ * @brief The fallback order: every story/slides/slideN.xml, by N.
+ *
+ * @param[in,out] _zip    the package.
+ * @param[in,out] _parts  the list, added to.
+ * @param[in,out] _count  how many it holds.
+ * @return true when found; false when memory runs out.
+ */
 static
 bool
 d_internal_named_slides(
@@ -1221,10 +1305,14 @@ d_internal_named_slides(
     return true;
 }
 
-/*
-d_internal_slide_name
-  The name the root <sld> of a slide part gives it; "" when it gives none.
-*/
+/**
+ * @brief The name the root <sld> of a slide part gives it; "" when it gives
+ *        none.
+ *
+ * @param[in,out] _zip   the package.
+ * @param[in]     _part  the part's name.
+ * @return the name, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_slide_name(
@@ -1277,11 +1365,14 @@ struct dj_internal_slide_media
     size_t           slide;
 };
 
-/*
-d_internal_add_slide_media
-  Adds one media part to the slide being built, as d_internal_each_media
-visits it.
-*/
+/**
+ * @brief Adds one media part to the slide being built, as d_internal_each_media
+ *        visits it.
+ *
+ * @param[in,out] _user  the driver's state.
+ * @param[in]     _part  the part's name.
+ * @return true when added; false when memory runs out.
+ */
 static
 bool
 d_internal_add_slide_media(
@@ -1297,10 +1388,14 @@ d_internal_add_slide_media(
             D_STORY_NONE);
 }
 
-/*
-d_internal_build
-  Adds every slide, with its name and its media, to the story.
-*/
+/**
+ * @brief Adds every slide, with its name and its media, to the story.
+ *
+ * @param[in,out] _state  the driver's state.
+ * @param[in]     _parts  the slide parts, in order.
+ * @param[in]     _count  how many there are.
+ * @return true when built; false when memory runs out.
+ */
 static
 bool
 d_internal_build(
@@ -1378,10 +1473,12 @@ d_internal_build(
 // 5.1    Small things
 //------------------------------------------------------------------------------
 
-/*
-d_internal_copy_text
-  A copy of a string; NULL when memory ran out.
-*/
+/**
+ * @brief A copy of a string; NULL when memory ran out.
+ *
+ * @param[in] _text  the part's text.
+ * @return the copy, for the caller to free; NULL when memory ran out.
+ */
 static
 char*
 d_internal_copy_text(
@@ -1402,10 +1499,12 @@ d_internal_copy_text(
     return copy;
 }
 
-/*
-d_internal_grid
-  A length rounded up to the timeline's step.
-*/
+/**
+ * @brief A length rounded up to the timeline's step.
+ *
+ * @param[in] _milliseconds  the length.
+ * @return the length, rounded.
+ */
 static
 long
 d_internal_grid(
@@ -1416,12 +1515,14 @@ d_internal_grid(
            D_INTERNAL_GRID;
 }
 
-/*
-d_internal_random
-  The next of a sequence that only has to make names no story holds yet:
-splitmix64 over a seed taken from the clock, the state's address and a
-count, so two runs a second apart do not repeat each other.
-*/
+/**
+ * @brief The next of a sequence that only has to make names no story holds yet:
+ *        splitmix64 over a seed taken from the clock, the state's address and a
+ *        count, so two runs a second apart do not repeat each other.
+ *
+ * @param[in,out] _state  the driver's state.
+ * @return the next number.
+ */
 static
 unsigned long long
 d_internal_random(
@@ -1445,10 +1546,12 @@ d_internal_random(
     return z ^ (z >> 31);
 }
 
-/*
-d_internal_new_guid
-  A random GUID, as Storyline writes them: lower-case, version 4.
-*/
+/**
+ * @brief A random GUID, as Storyline writes them: lower-case, version 4.
+ *
+ * @param[in,out] _state  the driver's state.
+ * @param[out]    _out    receives the GUID, terminated.
+ */
 static
 void
 d_internal_new_guid(
@@ -1494,11 +1597,14 @@ d_internal_new_guid(
     return;
 }
 
-/*
-d_internal_new_word
-  _count random letters and digits, as Storyline's media names and morph
-keys are.
-*/
+/**
+ * @brief _count random letters and digits, as Storyline's media names and morph
+ *        keys are.
+ *
+ * @param[in,out] _state  the driver's state.
+ * @param[out]    _out    receives the letters, terminated.
+ * @param[in]     _count  how many.
+ */
 static
 void
 d_internal_new_word(
@@ -1520,15 +1626,17 @@ d_internal_new_word(
     return;
 }
 
-/*
-d_internal_now
-  The time now as Storyline writes a date: local, to the ten-millionth of a
-second, with its offset from UTC.
-NOTE:
-  The broken-down times are the thread-safe forms', each system's own:
-  localtime_s and gmtime_s on Windows, localtime_r and gmtime_r elsewhere.
-  A time either cannot break down is the epoch's, at no offset.
-*/
+/**
+ * @brief The time now as Storyline writes a date: local, to the ten-millionth
+ *        of a second, with its offset from UTC.
+ *
+ * @note The broken-down times are the thread-safe forms', each system's own:
+ *       localtime_s and gmtime_s on Windows, localtime_r and gmtime_r
+ *       elsewhere. A time either cannot break down is the epoch's, at no
+ *       offset.
+ *
+ * @param[out] _out  receives the result.
+ */
 static
 void
 d_internal_now(
@@ -1593,11 +1701,15 @@ d_internal_now(
     return;
 }
 
-/*
-d_internal_hex_digest
-  A digest read from 32 hex digits, of either case; false for anything
-else.
-*/
+/**
+ * @brief A digest read from 32 hex digits, of either case; false for anything
+ *        else.
+ *
+ * @param[in]  _text    the part's text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _out     receives the 16 bytes.
+ * @return true for 32 hex digits; false for anything else.
+ */
 static
 bool
 d_internal_hex_digest(
@@ -1636,10 +1748,12 @@ d_internal_hex_digest(
     return true;
 }
 
-/*
-d_internal_base_name
-  A path's last part, after any `/` or `\`.
-*/
+/**
+ * @brief A path's last part, after any `/` or `\`.
+ *
+ * @param[in] _path  the path.
+ * @return the last part.
+ */
 static
 const char*
 d_internal_base_name(
@@ -1683,10 +1797,14 @@ struct dj_internal_edits
     bool                     failed;
 };
 
-/*
-d_internal_edit
-  Records an edit; a failure to is remembered, and fails the save.
-*/
+/**
+ * @brief Records an edit; a failure to is remembered, and fails the save.
+ *
+ * @param[in,out] _edits   the edits.
+ * @param[in]     _at      where it starts.
+ * @param[in]     _length  how many bytes it replaces; 0 inserts.
+ * @param[in]     _text    what it writes.
+ */
 static
 void
 d_internal_edit(
@@ -1733,10 +1851,14 @@ d_internal_edit(
     return;
 }
 
-/*
-d_internal_edit_number
-  An edit putting a number in place of an attribute's value.
-*/
+/**
+ * @brief An edit putting a number in place of an attribute's value.
+ *
+ * @param[in,out] _edits   the edits.
+ * @param[in]     _at      where the value starts.
+ * @param[in]     _length  the old value's length.
+ * @param[in]     _number  the number.
+ */
 static
 void
 d_internal_edit_number(
@@ -1760,10 +1882,11 @@ d_internal_edit_number(
     return;
 }
 
-/*
-d_internal_release_edits
-  Frees the edits' texts and list.
-*/
+/**
+ * @brief Releases the edits' texts and list.
+ *
+ * @param[in,out] _edits  the edits.
+ */
 static
 void
 d_internal_release_edits(
@@ -1783,10 +1906,13 @@ d_internal_release_edits(
     return;
 }
 
-/*
-d_internal_compare_edits
-  By place; an insertion before a replacement at the same place.
-*/
+/**
+ * @brief By place; an insertion before a replacement at the same place.
+ *
+ * @param[in] _a  the one edit.
+ * @param[in] _b  the other.
+ * @return less than 0 when `_a` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_edits(
@@ -1805,11 +1931,18 @@ d_internal_compare_edits(
     return (a->length < b->length) ? -1 : (a->length > b->length) ? 1 : 0;
 }
 
-/*
-d_internal_apply_edits
-  The part's text with its edits, which overlap none, as the part's new
-bytes; true when there was nothing to do.
-*/
+/**
+ * @brief The part's text with its edits, which overlap none, as the part's new
+ *        bytes; true when there was nothing to do.
+ *
+ * @param[in,out] _zip     the package.
+ * @param[in]     _index   the part's index in the package.
+ * @param[in]     _text    the part's text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @param[in]     _edits   the edits.
+ * @return true when applied, or there was nothing to do; false when an edit
+ *         failed, one lies inside one before it, or memory ran out.
+ */
 static
 bool
 d_internal_apply_edits(
@@ -1887,11 +2020,13 @@ d_internal_apply_edits(
     return ok;
 }
 
-/*
-d_internal_escaped
-  A value as XML text in an attribute: the five characters that would end
-or confuse it, as entities.  Allocated; NULL when memory ran out.
-*/
+/**
+ * @brief A value as XML text in an attribute: the five characters that would
+ *        end or confuse it, as entities.
+ *
+ * @param[in] _value  the value, as written.
+ * @return the value, for the caller to free; NULL when memory ran out.
+ */
 static
 char*
 d_internal_escaped(
@@ -1946,11 +2081,17 @@ d_internal_escaped(
     return out;
 }
 
-/*
-d_internal_value_at
-  Where an attribute's value is in the scanned text, and how long it is;
-false when the tag has no such attribute.
-*/
+/**
+ * @brief Where an attribute's value is in the scanned text, and how long it is;
+ *        false when the tag has no such attribute.
+ *
+ * @param[in]  _token   the tag.
+ * @param[in]  _text    the part's text.
+ * @param[in]  _name    the attribute's name.
+ * @param[out] _at      receives where the value is.
+ * @param[out] _length  receives how long it is.
+ * @return true when the tag has it; false otherwise.
+ */
 static
 bool
 d_internal_value_at(
@@ -1976,11 +2117,16 @@ d_internal_value_at(
     return true;
 }
 
-/*
-d_internal_set_attribute
-  An edit putting a value, escaped, in place of an attribute's, where the
-tag has it.
-*/
+/**
+ * @brief An edit putting a value, escaped, in place of an attribute's, where
+ *        the tag has it.
+ *
+ * @param[in,out] _edits  the edits.
+ * @param[in]     _token  the tag.
+ * @param[in]     _text   the part's text.
+ * @param[in]     _name   the attribute's name.
+ * @param[in]     _value  the value.
+ */
 static
 void
 d_internal_set_attribute(
@@ -2022,11 +2168,16 @@ d_internal_set_attribute(
     return;
 }
 
-/*
-d_internal_set_number
-  An edit putting a number in place of an attribute's value, where the tag
-has it.
-*/
+/**
+ * @brief An edit putting a number in place of an attribute's value, where the
+ *        tag has it.
+ *
+ * @param[in,out] _edits   the edits.
+ * @param[in]     _token   the tag.
+ * @param[in]     _text    the part's text.
+ * @param[in]     _name    the attribute's name.
+ * @param[in]     _number  the number.
+ */
 static
 void
 d_internal_set_number(
@@ -2055,10 +2206,13 @@ d_internal_set_number(
     return;
 }
 
-/*
-d_internal_has_attribute
-  Whether a tag has an attribute.
-*/
+/**
+ * @brief Whether a tag has an attribute.
+ *
+ * @param[in] _token  the tag.
+ * @param[in] _name   the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_has_attribute(
@@ -2075,10 +2229,14 @@ d_internal_has_attribute(
                            &length);
 }
 
-/*
-d_internal_long_attribute
-  An attribute's value as a whole number; _fallback when it has none.
-*/
+/**
+ * @brief An attribute's value as a whole number; _fallback when it has none.
+ *
+ * @param[in] _token     the tag.
+ * @param[in] _name      the attribute's name.
+ * @param[in] _fallback  what to give when it has none.
+ * @return the number; `_fallback` when the tag has none.
+ */
 static
 long
 d_internal_long_attribute(
@@ -2112,10 +2270,13 @@ d_internal_long_attribute(
                   10);
 }
 
-/*
-d_internal_guid_attribute
-  An attribute's value as a GUID, lower-cased; "" when it has none.
-*/
+/**
+ * @brief An attribute's value as a GUID, lower-cased; "" when it has none.
+ *
+ * @param[in]  _token  the tag.
+ * @param[in]  _name   the name.
+ * @param[out] _out    receives the result.
+ */
 static
 void
 d_internal_guid_attribute(
@@ -2206,10 +2367,11 @@ struct dj_internal_slide_map
     long                          height;
 };
 
-/*
-d_internal_release_map
-  Frees a slide map.
-*/
+/**
+ * @brief Frees a slide map.
+ *
+ * @param[in,out] _map  the map; left empty.
+ */
 static
 void
 d_internal_release_map(
@@ -2237,10 +2399,13 @@ d_internal_release_map(
     return;
 }
 
-/*
-d_internal_map_layer
-  A new layer at the end of the map; NULL when memory ran out.
-*/
+/**
+ * @brief A new layer at the end of the map; NULL when memory ran out.
+ *
+ * @param[in,out] _map   the slide map.
+ * @param[in,out] _name  the layer's name, taken.
+ * @return the layer; NULL when memory ran out, the name freed.
+ */
 static
 struct dj_internal_layer_map*
 d_internal_map_layer(
@@ -2275,10 +2440,12 @@ d_internal_map_layer(
     return layer;
 }
 
-/*
-d_internal_map_timed
-  A new object at the end of a layer; NULL when memory ran out.
-*/
+/**
+ * @brief A new object at the end of a layer; NULL when memory ran out.
+ *
+ * @param[in,out] _layer  the layer.
+ * @return the object; NULL when memory ran out.
+ */
 static
 struct dj_internal_timed*
 d_internal_map_timed(
@@ -2315,10 +2482,14 @@ d_internal_map_timed(
     return timed;
 }
 
-/*
-d_internal_named
-  Whether an element's local name, held by start and length, is _name.
-*/
+/**
+ * @brief Whether an element's local name, held by start and length, is _name.
+ *
+ * @param[in] _start   the start.
+ * @param[in] _length  the length of `_start`, in bytes.
+ * @param[in] _name    the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_named(
@@ -2339,13 +2510,18 @@ d_internal_named(
                      size) == 0) );
 }
 
-/*
-d_internal_map_slide
-  Reads a slide part's layers: the shape list and the timeline properties of
-<sld> are the base layer's, those of each <sldLayer> in its <sldLayerLst>
-each layer's; an element directly in a layer's shape list is an object on
-it, and the first timeline context in its <tmCtxLst> its timeline.
-*/
+/**
+ * @brief Reads a slide part's layers: the shape list and the timeline
+ *        properties of <sld> are the base layer's, those of each <sldLayer> in
+ *        its <sldLayerLst> each layer's; an element directly in a layer's shape
+ *        list is an object on it, and the first timeline context in its
+ *        <tmCtxLst> its timeline.
+ *
+ * @param[in]  _text    the part's text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _out     receives the map.
+ * @return true when read; false when the part is malformed or memory ran out.
+ */
 static
 bool
 d_internal_map_slide(
@@ -2615,12 +2791,14 @@ d_internal_map_slide(
 // 5.4    The story part's assets
 //------------------------------------------------------------------------------
 
-/*
-d_internal_read_assets
-  The audio assets of the story part, and its captions: each <audio> with a
-GUID, its display name, its captions' GUID and its stream checksum; each
-<media> of type Vtt, its GUID and display name.
-*/
+/**
+ * @brief The audio assets of the story part, and its captions: each <audio>
+ *        with a GUID, its display name, its captions' GUID and its stream
+ *        checksum; each <media> of type Vtt, its GUID and display name.
+ *
+ * @param[in,out] _state  the driver's state.
+ * @return true when read; false when the part cannot be read or memory ran out.
+ */
 static
 bool
 d_internal_read_assets(
@@ -2763,10 +2941,13 @@ d_internal_read_assets(
     return ok;
 }
 
-/*
-d_internal_asset_of
-  The asset a GUID names, or NULL.
-*/
+/**
+ * @brief The asset a GUID names, or NULL.
+ *
+ * @param[in] _state  the driver's state.
+ * @param[in] _guid   the GUID.
+ * @return the asset; NULL for none.
+ */
 static
 const struct dj_internal_asset*
 d_internal_asset_of(
@@ -2786,10 +2967,13 @@ d_internal_asset_of(
     return NULL;
 }
 
-/*
-d_internal_caption_of
-  The name of the captions a GUID names, or "".
-*/
+/**
+ * @brief The name of the captions a GUID names, or "".
+ *
+ * @param[in] _state  the driver's state.
+ * @param[in] _guid   the GUID.
+ * @return the name; "" for none.
+ */
 static
 const char*
 d_internal_caption_of(
@@ -2812,11 +2996,14 @@ d_internal_caption_of(
     return "";
 }
 
-/*
-d_internal_part_of_digest
-  The media part of the story whose bytes have a checksum, or NULL: what
-ties an asset to the part it is.
-*/
+/**
+ * @brief The media part of the story whose bytes have a checksum, or NULL: what
+ *        ties an asset to the part it is.
+ *
+ * @param[in] _state  the driver's state.
+ * @param[in] _md5    the checksum.
+ * @return the part; NULL for none.
+ */
 static
 const char*
 d_internal_part_of_digest(
@@ -2837,12 +3024,18 @@ d_internal_part_of_digest(
     return NULL;
 }
 
-/*
-d_internal_same_audio
-  The audio part, other than _except, whose bytes have a checksum; NULL for
-none.  Two parts with one checksum are two assets the XML cannot tell apart,
-since a checksum is all that ties an asset to its part.
-*/
+/**
+ * @brief The audio part, other than _except, whose bytes have a checksum; NULL
+ *        for none.
+ *
+ * @param[in] _state   the driver's state.
+ * @param[in] _md5     the checksum.
+ * @param[in] _except  the part set aside.
+ * @return the part; NULL for none.
+ *
+ * Two parts with one checksum are two assets the XML cannot tell apart, since a
+ * checksum is all that ties an asset to its part.
+ */
 static
 const char*
 d_internal_same_audio(
@@ -2867,10 +3060,14 @@ d_internal_same_audio(
     return NULL;
 }
 
-/*
-d_internal_set_digest
-  An audio part's checksum, as its bytes now are.
-*/
+/**
+ * @brief An audio part's checksum, as its bytes now are.
+ *
+ * @param[in,out] _state  the driver's state.
+ * @param[in]     _part   the part's name.
+ * @param[in]     _md5    the checksum.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_set_digest(
@@ -2916,11 +3113,13 @@ d_internal_set_digest(
     return true;
 }
 
-/*
-d_internal_digest_media
-  The checksum of each audio part the story's slides use; two parts that
-hold the same audio are noted.
-*/
+/**
+ * @brief The checksum of each audio part the story's slides use; two parts that
+ *        hold the same audio are noted.
+ *
+ * @param[in,out] _state  the driver's state.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_digest_media(
@@ -3020,10 +3219,19 @@ d_internal_digest_media(
     return true;
 }
 
-/*
-d_internal_place
-  Records a sound read from a slide, where the model has it.
-*/
+/**
+ * @brief Records a sound read from a slide, where the model has it.
+ *
+ * @param[in,out] _state   the driver's state.
+ * @param[in]     _slide   the slide's index, from 0.
+ * @param[in]     _layer   the layer's index, from 0.
+ * @param[in]     _sound   the sound's index, from 0.
+ * @param[in]     _asset   the asset's GUID.
+ * @param[in]     _media   the media part's name.
+ * @param[in]     _start   where it starts, in milliseconds.
+ * @param[in]     _length  how long it plays.
+ * @return true when recorded; false when memory runs out.
+ */
 static
 bool
 d_internal_place(
@@ -3072,11 +3280,13 @@ d_internal_place(
     return true;
 }
 
-/*
-d_internal_build_layers
-  Each slide's layers and the sounds on them, into the story: a sound whose
-asset names no media part the slides use is left out, and noted.
-*/
+/**
+ * @brief Each slide's layers and the sounds on them, into the story: a sound
+ *        whose asset names no media part the slides use is left out, and noted.
+ *
+ * @param[in,out] _state  the driver's state.
+ * @return true when built; false when memory runs out.
+ */
 static
 bool
 d_internal_build_layers(
@@ -3199,11 +3409,15 @@ d_internal_build_layers(
 // 5.5    Lengths in the model
 //------------------------------------------------------------------------------
 
-/*
-d_internal_lengthen
-  A layer's timeline made long enough to hold what ends at _end, in the
-model: never shorter, and to the timeline's step.
-*/
+/**
+ * @brief A layer's timeline made long enough to hold what ends at _end, in the
+ *        model: never shorter, and to the timeline's step.
+ *
+ * @param[in,out] _state  the driver's state.
+ * @param[in]     _slide  the slide's index, from 0.
+ * @param[in]     _layer  the layer's index, from 0.
+ * @param[in]     _end    where what it must hold ends, in milliseconds.
+ */
 static
 void
 d_internal_lengthen(
@@ -3231,12 +3445,17 @@ d_internal_lengthen(
     return;
 }
 
-/*
-d_internal_measured
-  The model told of a part's new audio: each sound that plays it as long as
-the audio, and its layer long enough; its captions, if it has any, noted
-as following the old audio still.
-*/
+/**
+ * @brief The model told of a part's new audio: each sound that plays it as long
+ *        as the audio, and its layer long enough; its captions, if it has any,
+ *        noted as following the old audio still.
+ *
+ * @param[in,out] _state     the driver's state.
+ * @param[in]     _media     the media part's name.
+ * @param[in]     _facts     the new audio's facts.
+ * @param[in]     _measured  whether the facts could be measured.
+ * @param[in]     _source    the new file's path, as a note names it.
+ */
 static
 void
 d_internal_measured(
@@ -3333,10 +3552,13 @@ d_internal_measured(
 // 5.6    Adding
 //------------------------------------------------------------------------------
 
-/*
-d_internal_addition_of
-  The addition, not yet saved, that made a media part; NULL for none.
-*/
+/**
+ * @brief The addition, not yet saved, that made a media part; NULL for none.
+ *
+ * @param[in] _state  the driver's state.
+ * @param[in] _part   the part's name.
+ * @return the addition; NULL for none.
+ */
 static
 struct dj_internal_addition*
 d_internal_addition_of(
@@ -3357,13 +3579,25 @@ d_internal_addition_of(
     return NULL;
 }
 
-/*
-d_internal_add_audio
-  A new media part with the file's bytes, and the sound and the asset a save
-will write for it, recorded; the model told of the sound, and of its layer
-made long enough.  Only MP3 is added: it is what a .story keeps its audio
-as, and the only format its assets are known to describe.
-*/
+/**
+ * @brief A new media part with the file's bytes, and the sound and the asset a
+ *        save will write for it, recorded; the model told of the sound, and of
+ *        its layer made long enough.
+ *
+ * @param[in,out] _state     the driver's state.
+ * @param[in]     _slide     the slide's index, from 0.
+ * @param[in]     _layer     the layer's index, from 0.
+ * @param[in]     _source    the file's path.
+ * @param[in]     _bytes     its bytes.
+ * @param[in]     _length    how many there are.
+ * @param[in]     _start     where it starts, in milliseconds.
+ * @param[out]    _problem   receives why it was refused.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true when added; false when refused, `_problem` saying why.
+ *
+ * Only MP3 is added: it is what a .story keeps its audio as, and the only
+ * format its assets are known to describe.
+ */
 static
 bool
 d_internal_add_audio(
@@ -3574,13 +3808,17 @@ d_internal_add_audio(
 // 5.7    Saving
 //------------------------------------------------------------------------------
 
-/*
-d_internal_asset_text
-  An added clip's asset, as the story part lists its audio: allocated, or
-NULL when memory ran out.  Its decoded copy is Storyline's to make: the
-props name a file no machine holds yet, beside the copies the course
-already names where it names one.
-*/
+/**
+ * @brief An added clip's asset, as the story part lists its audio: allocated,
+ *        or NULL when memory ran out.
+ *
+ * @param[in] _addition  the addition.
+ * @param[in] _cache     the directory of the decoded copies.
+ * @return the asset, for the caller to free; NULL when memory ran out.
+ *
+ * Its decoded copy is Storyline's to make: the props name a file no machine
+ * holds yet, beside the copies the course already names where it names one.
+ */
 static
 char*
 d_internal_asset_text(
@@ -3663,12 +3901,20 @@ d_internal_asset_text(
     return out;
 }
 
-/*
-d_internal_sound_text
-  An added clip's sound, as a layer's shape list holds one: allocated, or
-NULL when memory ran out.  It is placed as Storyline places audio, left of
-the slide, and plays once, at the volume a new sound has, with no captions.
-*/
+/**
+ * @brief An added clip's sound, as a layer's shape list holds one: allocated,
+ *        or NULL when memory ran out.
+ *
+ * @param[in,out] _state     the driver's state.
+ * @param[in]     _addition  the addition.
+ * @param[in]     _z         its place in the layer's order.
+ * @param[in]     _width     the slide's width.
+ * @param[in]     _height    its height.
+ * @return the sound, for the caller to free; NULL when memory ran out.
+ *
+ * It is placed as Storyline places audio, left of the slide, and plays once, at
+ * the volume a new sound has, with no captions.
+ */
 static
 char*
 d_internal_sound_text(
@@ -3780,11 +4026,13 @@ d_internal_sound_text(
     return out;
 }
 
-/*
-d_internal_pending
-  Whether a save has anything here to write: a replacement not yet applied,
-or an addition.
-*/
+/**
+ * @brief Whether a save has anything here to write: a replacement not yet
+ *        applied, or an addition.
+ *
+ * @param[in] _state  the driver's state.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_pending(
@@ -3810,14 +4058,21 @@ d_internal_pending(
     return false;
 }
 
-/*
-d_internal_write_assets
-  In every XML part: each audio asset of a replaced part takes the new
-file's size, name and place, and a decoded copy to be made again; each
-added clip's asset is listed after the part's last audio asset, or first in
-its media list.  The GUIDs of the replaced parts' assets are gathered for
-the slides.
-*/
+/**
+ * @brief In every XML part: each audio asset of a replaced part takes the new
+ *        file's size, name and place, and a decoded copy to be made again; each
+ *        added clip's asset is listed after the part's last audio asset, or
+ *        first in its media list.
+ *
+ * @param[in,out] _state    the driver's state.
+ * @param[out]    _guids    receives the GUIDs of the replaced parts' assets,
+ *                          for the caller to free.
+ * @param[out]    _changes  receives each GUID's change, for the caller to free.
+ * @param[out]    _count    receives how many there are.
+ * @return true when written; false when a part cannot be or memory ran out.
+ *
+ * The GUIDs of the replaced parts' assets are gathered for the slides.
+ */
 static
 bool
 d_internal_write_assets(
@@ -4186,13 +4441,20 @@ d_internal_write_assets(
     return ok;
 }
 
-/*
-d_internal_write_slide
-  One slide part: each sound of a replaced part plays as long as its new
-audio; each clip added to it is placed last on its layer; a layer whose
-sounds now run past its end is made long enough, to the timeline's step,
-and an object it shows to the end is shown to the new end.
-*/
+/**
+ * @brief One slide part: each sound of a replaced part plays as long as its new
+ *        audio; each clip added to it is placed last on its layer; a layer
+ *        whose sounds now run past its end is made long enough, to the
+ *        timeline's step, and an object it shows to the end is shown to the new
+ *        end.
+ *
+ * @param[in,out] _state    the driver's state.
+ * @param[in]     _slide    the slide's index, from 0.
+ * @param[in]     _guids    the replaced parts' assets' GUIDs.
+ * @param[in]     _changes  each GUID's change.
+ * @param[in]     _count    how many there are.
+ * @return true when written; false when the part cannot be or memory ran out.
+ */
 static
 bool
 d_internal_write_slide(
@@ -4410,11 +4672,13 @@ d_internal_write_slide(
     return ok;
 }
 
-/*
-d_internal_write_relationships
-  Each added clip related from its slide: a media relationship in the
-slide's relationship part, made where there is none.
-*/
+/**
+ * @brief Each added clip related from its slide: a media relationship in the
+ *        slide's relationship part, made where there is none.
+ *
+ * @param[in,out] _state  the driver's state.
+ * @return true when written; false when a part cannot be or memory ran out.
+ */
 static
 bool
 d_internal_write_relationships(
@@ -4531,11 +4795,14 @@ d_internal_write_relationships(
     return ok;
 }
 
-/*
-d_internal_write_content_types
-  The package's content types given MP3, where an added clip needs it and
-the package has none.
-*/
+/**
+ * @brief The package's content types given MP3, where an added clip needs it
+ *        and the package has none.
+ *
+ * @param[in,out] _state  the driver's state.
+ * @return true when written, or not needed; false when the part cannot be or
+ *         memory ran out.
+ */
 static
 bool
 d_internal_write_content_types(
@@ -4634,12 +4901,18 @@ d_internal_write_content_types(
     return ok;
 }
 
-/*
-d_internal_write_sounds
-  Everything a save writes for sounds, before the checksums are rewritten:
-the assets, which name the GUIDs the slides' sounds use; each slide; the
-added clips' relationships and content type.  The additions are then saved.
-*/
+/**
+ * @brief Everything a save writes for sounds, before the checksums are
+ *        rewritten: the assets, which name the GUIDs the slides' sounds use;
+ *        each slide; the added clips' relationships and content type.
+ *
+ * @param[in,out] _state     the driver's state.
+ * @param[out]    _problem   receives why it failed.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true when written; false otherwise, `_problem` saying why.
+ *
+ * The additions are then saved.
+ */
 static
 bool
 d_internal_write_sounds(
@@ -4701,10 +4974,12 @@ d_internal_write_sounds(
 // 6.  THE DRIVER'S OPERATIONS
 //==============================================================================
 
-/*
-d_internal_claims
-  A .story file, in any case.
-*/
+/**
+ * @brief Whether a path is a .story file, in any case.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_claims(
@@ -4715,10 +4990,11 @@ d_internal_claims(
                                 ".story");
 }
 
-/*
-d_internal_close
-  Releases the package and the bookkeeping.
-*/
+/**
+ * @brief Releases the package and the bookkeeping: the driver's close.
+ *
+ * @param[in,out] _state  the driver's state; freed.
+ */
 static
 void
 d_internal_close(
@@ -4787,11 +5063,18 @@ d_internal_close(
     return;
 }
 
-/*
-d_internal_open
-  Opens the package, counts every media use, finds the slides - by the scene
-list, or else by name, saying so - and builds the story from them.
-*/
+/**
+ * @brief Opens the package, counts every media use, finds the slides - by the
+ *        scene list, or else by name, saying so - and builds the story from
+ *        them: the driver's open.
+ *
+ * @param[in,out] _story      the story, built.
+ * @param[in]     _path       the package's path.
+ * @param[out]    _out_state  receives the driver's state.
+ * @param[out]    _problem    receives why it failed.
+ * @param[in]     _capacity   the size of `_problem`.
+ * @return true when opened; false otherwise, `_problem` saying why.
+ */
 static
 bool
 d_internal_open(
@@ -4896,10 +5179,17 @@ d_internal_open(
     return true;
 }
 
-/*
-d_internal_change_of
-  The record of a part's replacement, made when the part is first replaced.
-*/
+/**
+ * @brief The record of a part's replacement, made when the part is first
+ *        replaced.
+ *
+ * @param[in,out] _state     the driver's state.
+ * @param[in]     _part      the part's name.
+ * @param[in]     _index     the part's index in the package.
+ * @param[out]    _problem   receives why it failed.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return the record; NULL when memory runs out.
+ */
 static
 struct dj_internal_change*
 d_internal_change_of(
@@ -4990,10 +5280,19 @@ d_internal_change_of(
     return change;
 }
 
-/*
-d_internal_replace
-  Refuses a part another part also uses, then overwrites the part's bytes.
-*/
+/**
+ * @brief Replaces a media part's bytes, refusing a part another part also uses:
+ *        the driver's replace.
+ *
+ * @param[in,out] _state     the driver's state.
+ * @param[in]     _media     the media part's name.
+ * @param[in]     _bytes     the new bytes.
+ * @param[in]     _length    how many there are.
+ * @param[in]     _source    the new file's path.
+ * @param[out]    _problem   receives why it was refused.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true when replaced; false otherwise, `_problem` saying why.
+ */
 static
 bool
 d_internal_replace(
@@ -5203,12 +5502,15 @@ d_internal_replace(
     return true;
 }
 
-/*
-d_internal_rewrite
-  Rewrites every spelling of one checksum in one part's text, in place: each
-spelling of the new checksum is as long as the old one's.  Returns how many
-were rewritten.
-*/
+/**
+ * @brief Rewrites every spelling of one checksum in one part's text, in place:
+ *        each spelling of the new checksum is as long as the old one's.
+ *
+ * @param[in,out] _text    the part's text; rewritten in place.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @param[in]     _change  the replacement.
+ * @return how many were rewritten.
+ */
 static
 size_t
 d_internal_rewrite(
@@ -5262,11 +5564,15 @@ d_internal_rewrite(
     return rewritten;
 }
 
-/*
-d_internal_apply_checksums
-  Rewrites the checksums of every change not yet applied, in every XML part,
-and notes a change whose checksum no part holds.
-*/
+/**
+ * @brief Rewrites the checksums of every change not yet applied, in every XML
+ *        part, and notes a change whose checksum no part holds.
+ *
+ * @param[in,out] _state     the driver's state.
+ * @param[out]    _problem   receives why it failed.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true when applied; false otherwise, `_problem` saying why.
+ */
 static
 bool
 d_internal_apply_checksums(
@@ -5369,10 +5675,16 @@ d_internal_apply_checksums(
     return ok;
 }
 
-/*
-d_internal_save
-  The sounds, then the checksums, then the package.
-*/
+/**
+ * @brief Writes the sounds, then the checksums, then the package: the driver's
+ *        save.
+ *
+ * @param[in,out] _state     the driver's state.
+ * @param[in]     _path      where to save.
+ * @param[out]    _problem   receives why it failed.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true when saved; false otherwise, `_problem` saying why.
+ */
 static
 bool
 d_internal_save(

@@ -35,7 +35,7 @@
 // 1.1    The reader
 //------------------------------------------------------------------------------
 // 1.1.1
-// d_internal_open
+// dj_internal_open
 //   struct: a conditional open: its last branch read, and whether a bare
 //   `else` was among them.
 struct dj_internal_open

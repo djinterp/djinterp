@@ -25,11 +25,15 @@
 #include "../../../../inc/djinterp/tools/dawk/dedit.h"    // d_edit_trim_end
 
 
-/*
-d_internal_symbol
-  Copies the identifier that follows a directive, stopping at whitespace or a
-comment.  Returns its length.
-*/
+/**
+ * @brief Copies the identifier that follows a directive, stopping at whitespace
+ *        or a comment.
+ *
+ * @param[in]  _text      the text after the directive.
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _out_size  the size of `_out`.
+ * @return its length; 0 when there is none.
+ */
 static
 size_t
 d_internal_symbol(
@@ -64,11 +68,17 @@ d_internal_symbol(
     return length;
 }
 
-/*
-d_internal_part
-  Adds one guard part - ifndef, define or endif - with the symbol it names
-as its text and the geometry a layout rule would need.
-*/
+/**
+ * @brief Adds one guard part - ifndef, define or endif - with the symbol it
+ *        names as its text and the geometry a layout rule would need.
+ *
+ * @param[in,out] _tree    the node tree.
+ * @param[in]     _guard   the guard node's index.
+ * @param[in]     _type    the type.
+ * @param[in]     _symbol  the symbol the part names.
+ * @param[in]     _line    the line's number.
+ * @param[in]     _column  the column, counted from 1.
+ */
 static
 void
 d_internal_part(

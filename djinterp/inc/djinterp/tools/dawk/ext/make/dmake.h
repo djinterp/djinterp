@@ -275,17 +275,43 @@ struct dj_make_problem
 // or a call of one of its functions, `$(call ...`, GNU. A file with none of
 // these is GNU's when an assignment by `:=` or a pattern rule suggests it,
 // as POSIX mode refuses both, and POSIX's otherwise.
+/**
+ * @brief A make's name: gnu, posix, bsd or nmake.
+ *
+ * @param[in] _dialect  the make.
+ * @return the name; "" for a value past the makes.
+ */
 const char*
 d_make_dialect_name(
     enum dj_make_dialect _dialect
 );
 
+/**
+ * @brief The make a name names.
+ *
+ * @param[in]  _name  the name.
+ * @param[out] _out   receives the make.
+ * @return true for a make's name; false for a name that is none.
+ */
 bool
 d_make_dialect_of(
     const char*           _name,
     enum dj_make_dialect* _out
 );
 
+/**
+ * @brief Guesses a file's make from the first of its lines, outside a recipe,
+ *        that only one make reads: a directive of BSD's, of NMake's, or of
+ *        GNU's, or a call of one of GNU's functions.
+ *
+ * @note A file with none of these is GNU's when an assignment by `:=` or a
+ *       pattern rule suggests it, as POSIX mode refuses both, and POSIX's
+ *       otherwise.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the make.
+ */
 enum dj_make_dialect
 d_make_guess(
     const char* _text,
@@ -313,6 +339,12 @@ d_make_lines_read(
     enum dj_make_dialect  _dialect
 );
 
+/**
+ * @brief Releases a file's logical lines, leaving the record empty, so a second
+ *        release does nothing.
+ *
+ * @param[in,out] _lines  the lines.
+ */
 void
 d_make_lines_release(
     struct dj_make_lines* _lines
@@ -320,6 +352,15 @@ d_make_lines_release(
 
 // d_make_continues reports whether a physical line, from `_start` to
 // `_end`, its ending no part of it, continues on the next in a make.
+/**
+ * @brief Whether a physical line continues on the next, in a make.
+ *
+ * @param[in] _text     the text.
+ * @param[in] _start    the line's start.
+ * @param[in] _end      its end, its line ending no part of it.
+ * @param[in] _dialect  the make.
+ * @return true when it continues; false otherwise.
+ */
 bool
 d_make_continues(
     const char*          _text,
@@ -354,12 +395,25 @@ d_make_read(
     struct dj_make_problem* _problem
 );
 
+/**
+ * @brief Releases a file's records, leaving them empty, so a second release
+ *        does nothing.
+ *
+ * @param[in,out] _make  the records.
+ */
 void
 d_make_release(
     struct dj_make* _make
 );
 
 // d_make_line_of gives the physical line, from 1, that holds a place.
+/**
+ * @brief The physical line that holds a place.
+ *
+ * @param[in] _make  the records.
+ * @param[in] _at    the place.
+ * @return the line, counted from 1.
+ */
 size_t
 d_make_line_of(
     const struct dj_make* _make,
@@ -374,11 +428,29 @@ d_make_line_of(
 // the `$` at `_at`, as make finds its end: `$(` and `${` closed by the
 // bracket that matches, brackets of the same kind counted and others not,
 // or the line's end, `_end`, for one never closed; `$x` and `$$` two bytes.
+/**
+ * @brief A statement kind's name: assignment, define, rule, recipe,
+ *        conditional, include, directive, expansion or loop.
+ *
+ * @param[in] _kind  the kind.
+ * @return the name; "" for a value past the kinds.
+ */
 const char*
 d_make_kind_name(
     enum dj_make_kind _kind
 );
 
+/**
+ * @brief The place past a reference that starts with a `$`, as make finds its
+ *        end: `$(` and `${` closed by the bracket that matches, brackets of the
+ *        same kind counted and others not.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _at    the `$`'s place.
+ * @param[in] _end   the line's end.
+ * @return the place past it; `_end` for one never closed; two past `_at` for
+ *         `$x` and `$$`.
+ */
 size_t
 d_make_reference_end(
     const char* _text,
@@ -390,6 +462,17 @@ d_make_reference_end(
 // targets or prerequisites: at blanks, a continuation among them, outside
 // every reference, so `$(a b)` is one word; up to `_room` words' places go
 // to `_out`, which may be `NULL`, and how many there are is returned.
+/**
+ * @brief The words of a part, as make splits a list of targets or
+ *        prerequisites: at blanks, a continuation among them, outside every
+ *        reference, so `$(a b)` is one word.
+ *
+ * @param[in]  _make  the records.
+ * @param[in]  _span  the part.
+ * @param[out] _out   receives up to `_room` words' places; may be NULL.
+ * @param[in]  _room  how many places `_out` holds.
+ * @return how many words there are.
+ */
 size_t
 d_make_words(
     const struct dj_make* _make,

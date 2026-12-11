@@ -2247,6 +2247,11 @@ d_tests_fuzz(
 // 9.  MAIN
 //==============================================================================
 
+/*
+main
+  Runs the unit tests; `--corpus [dir]` reads a corpus of real makefiles
+instead, and `--fuzz [seed] [rounds]` fuzzes the readers.
+*/
 int
 main(
     int    _argc,

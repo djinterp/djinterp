@@ -107,6 +107,13 @@ struct dj_schema_binding;
 
 // 2.1    Validation
 //------------------------------------------------------------------------------
+/**
+ * @brief A property of a registry, by name.
+ *
+ * @param[in] _schema  the registry.
+ * @param[in] _name    the name.
+ * @return the property; NULL when the registry has none of that name.
+ */
 const struct dj_schema_property*
 d_schema_find(
     const struct dj_schema* _schema,
@@ -150,12 +157,24 @@ d_schema_bind(
     struct dj_text_intern*  _symbols
 );
 
+/**
+ * @brief Releases a binding.
+ *
+ * @param[in,out] _binding  the binding; NULL is accepted.
+ */
 void
 d_schema_binding_free(
     struct dj_schema_binding* _binding
 );
 
 // the entry for a property symbol, or NULL
+/**
+ * @brief The registry's entry for a property symbol.
+ *
+ * @param[in] _binding  the binding of the registry to a symbol table.
+ * @param[in] _symbol   the property's symbol.
+ * @return the entry; NULL for a symbol the registry does not know.
+ */
 const struct dj_schema_property*
 d_schema_lookup(
     const struct dj_schema_binding* _binding,

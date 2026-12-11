@@ -28,10 +28,14 @@ static int  g_checks = 0;
 static int  g_failed = 0;
 static char g_path[1024];
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       what is checked, as a failure names it.
+ * @param[in] _ends       the line ends the check ran with, as a failure names
+ *                        them.
+ */
 static
 void
 d_tests_check(
@@ -54,11 +58,15 @@ d_tests_check(
     return;
 }
 
-/*
-d_tests_spell
-  Writes `_text`, whose lines end in `\n`, into `_out` with each `\n`
-spelled as `_eol`.
-*/
+/**
+ * @brief Writes `_text`, whose lines end in `\n`, into `_out` with each `\n`
+ *        spelled as `_eol`.
+ *
+ * @param[in]  _text      the text.
+ * @param[in]  _eol       the line end.
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _out_size  the size of `_out`.
+ */
 static
 void
 d_tests_spell(
@@ -91,10 +99,13 @@ d_tests_spell(
     return;
 }
 
-/*
-d_tests_write
-  Writes the test file, its line ends spelled as `_eol`.
-*/
+/**
+ * @brief Writes the test file, its line ends spelled as `_eol`.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _eol   the line end.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_write(
@@ -126,11 +137,14 @@ d_tests_write(
              (ok) );
 }
 
-/*
-d_tests_holds
-  Whether the test file holds exactly `_text`, its line ends spelled as
-`_eol`.
-*/
+/**
+ * @brief Whether the test file holds exactly `_text`, its line ends spelled as
+ *        `_eol`.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _eol   the line end.
+ * @return true when it does; false otherwise.
+ */
 static
 bool
 d_tests_holds(
@@ -245,16 +259,16 @@ d_tests_replace(
     return;
 }
 
-/*
-d_tests_shift
-  d_edit_may_shift_lines and d_edit_shift_lines, with the line ends given:
-  - a run moved right by four, its empty line left empty
-  - the same run moved back, to what it was
-  - left past a line's spaces: refused, and the file unchanged
-  - right past 80 characters: refused, and the file unchanged; at exactly
-    80 it moves
-  - a run past the file's end: refused
-*/
+/**
+ * @brief Tests d_edit_may_shift_lines and d_edit_shift_lines, with the line
+ *        ends given: a run moved right by four, its empty line left empty; the
+ *        same run moved back; left past a line's spaces, refused and the file
+ *        unchanged; right past 80 characters, refused, and at exactly 80 moved;
+ *        a run past the file's end, refused.
+ *
+ * @param[in] _eol   the line end.
+ * @param[in] _name  the line end's name, as a failure gives it.
+ */
 static
 void
 d_tests_shift(
@@ -361,12 +375,15 @@ d_tests_shift(
     return;
 }
 
-/*
-d_tests_insert
-  d_edit_insert_line, with the line ends given: an empty line put in the
-middle, a line at the top and one past the last line each take the file's
-own terminator; a line past that is refused, and the file left unchanged.
-*/
+/**
+ * @brief Tests d_edit_insert_line, with the line ends given: an empty line put
+ *        in the middle, a line at the top and one past the last line each take
+ *        the file's own terminator; a line past that is refused, and the file
+ *        left unchanged.
+ *
+ * @param[in] _eol   the line end.
+ * @param[in] _name  the line end's name, as a failure gives it.
+ */
 static
 void
 d_tests_insert(

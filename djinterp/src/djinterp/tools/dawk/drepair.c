@@ -25,10 +25,12 @@
 #include "../../../../inc/djinterp/tools/dawk/dedit.h"    // d_edit_*
 
 
-/*
-d_internal_is_blank
-  A line of nothing but spaces, tabs and its own terminator.
-*/
+/**
+ * @brief Whether a line is nothing but spaces, tabs and its own terminator.
+ *
+ * @param[in] _text  the text.
+ * @return true when it is; false otherwise.
+ */
 static
 bool
 d_internal_is_blank(
@@ -49,11 +51,14 @@ d_internal_is_blank(
     return true;
 }
 
-/*
-d_internal_attribute
-  A node's attribute by name: the value's text, or NULL when the node has no
-such attribute.
-*/
+/**
+ * @brief A node's attribute by name: the value's text.
+ *
+ * @param[in] _tree  the node tree.
+ * @param[in] _node  the node.
+ * @param[in] _name  the name.
+ * @return the text; NULL when the node has no such attribute.
+ */
 static
 const char*
 d_internal_attribute(
@@ -81,11 +86,16 @@ d_internal_attribute(
     return NULL;
 }
 
-/*
-d_internal_refused
-  Says which repair was not made and why, as dcheck's own refusals are said,
-and counts it.
-*/
+/**
+ * @brief Says which repair was not made and why, as dcheck's own refusals are
+ *        said, and counts it.
+ *
+ * @param[in,out] _refused  the count of edits refused, added to.
+ * @param[in]     _path     the path.
+ * @param[in]     _line     the line's number.
+ * @param[in]     _what     what is checked, as a failure names it.
+ * @param[in]     _why      why.
+ */
 static
 void
 d_internal_refused(
@@ -107,11 +117,14 @@ d_internal_refused(
     return;
 }
 
-/*
-d_internal_order
-  Last line first; on one line, what rewrites it before what moves it, which
-is the order of dj_repair_kind.
-*/
+/**
+ * @brief Last line first; on one line, what rewrites it before what moves it,
+ *        which is the order of dj_repair_kind.
+ *
+ * @param[in] _a  the one edit.
+ * @param[in] _b  the other.
+ * @return less than 0 when `_a` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_order(
@@ -131,11 +144,16 @@ d_internal_order(
     return (int)a->kind - (int)b->kind;
 }
 
-/*
-d_internal_opens_line
-  Reports whether a line, as the file now stands, begins at a column: that
-is, whether the node noted there is still there and is first on its line.
-*/
+/**
+ * @brief Reports whether a line, as the file now stands, begins at a column:
+ *        that is, whether the node noted there is still there and is first on
+ *        its line.
+ *
+ * @param[in] _path    the path.
+ * @param[in] _line    the line's number.
+ * @param[in] _column  the column, counted from 1.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_opens_line(
@@ -163,16 +181,20 @@ d_internal_opens_line(
     return ((first + 1u) == _column);
 }
 
-/*
-d_internal_apply_blanks
-  Counts the empty lines above the line as the file now stands and adds or
-removes the difference. The node must open its line: an empty line above a
-line says nothing of what stands in the middle of it, and would only part
-the line from the comment over it. A line is removed only after it has been
-read and found empty, so nothing but white space can be lost; each removal
-is of the line just above, which is where the next empty one sits once the
-one before it is gone.
-*/
+/**
+ * @brief Counts the empty lines above the line as the file now stands and adds
+ *        or removes the difference.
+ *
+ * @param[in] _path  the path.
+ * @param[in] _edit  the edit.
+ * @return how many lines it added or removed.
+ *
+ * The node must open its line: an empty line above a line says nothing of what
+ * stands in the middle of it, and would only part the line from the comment
+ * over it. A line is removed only after it has been read and found empty, so
+ * nothing but white space can be lost; each removal is of the line just above,
+ * which is where the next empty one sits once the one before it is gone.
+ */
 static
 size_t
 d_internal_apply_blanks(
@@ -238,13 +260,16 @@ d_internal_apply_blanks(
     return done;
 }
 
-/*
-d_internal_summary_column
-  Where a comment added to a line should begin so as to stand in the column
-its neighbours' comments stand in: the include above or below it, when
-that one carries a summary. 0 when neither does, and the comment goes two
-spaces after the line's text.
-*/
+/**
+ * @brief Where a comment added to a line should begin so as to stand in the
+ *        column its neighbours' comments stand in: the include above or below
+ *        it, when that one carries a summary.
+ *
+ * @param[in] _path  the path.
+ * @param[in] _line  the line's number.
+ * @return the column; 0 when neither neighbour carries a summary, and the
+ *         comment goes two spaces after the line's text.
+ */
 static
 size_t
 d_internal_summary_column(
@@ -277,17 +302,25 @@ d_internal_summary_column(
     return 0u;
 }
 
-/*
-d_internal_apply_comment
-  Adds `// words` to a line that has no comment. A line that has one is a
-person's to reword: its comment may say something the words would lose. The
-comment goes in its neighbours' column when they have one it can reach, and
-two spaces after the text otherwise; and a line that would pass 80
-characters by it is left, since a repair may not buy one rule with another
--- unless the rule states the comment `unmeasured`, of a line no rule
-measures. The audit is asked as well as the check here, since it is the
-gate every repair of dcheck's passes.
-*/
+/**
+ * @brief Adds `// words` to a line that has no comment.
+ *
+ * @param[in]     _path        the path.
+ * @param[in]     _line        the line's number.
+ * @param[in]     _words       the comment's words.
+ * @param[in]     _unmeasured  whether the line's neighbours' comments go
+ *                             unmeasured.
+ * @param[in,out] _refused     the count of edits refused, added to.
+ * @return how many lines it changed: 1, or 0 when it was refused.
+ *
+ * A line that has one is a person's to reword: its comment may say something
+ * the words would lose. The comment goes in its neighbours' column when they
+ * have one it can reach, and two spaces after the text otherwise; and a line
+ * that would pass 80 characters by it is left, since a repair may not buy one
+ * rule with another - unless the rule states the comment `unmeasured`, of a
+ * line no rule measures. The audit is asked as well as the check here, since it
+ * is the gate every repair of dcheck's passes.
+ */
 static
 size_t
 d_internal_apply_comment(
@@ -411,7 +444,7 @@ struct dj_internal_region
     size_t  close;
 };
 
-// d_internal_writer
+// dj_internal_writer
 //   struct: a text being written, and how much of it is.
 struct dj_internal_writer
 {
@@ -432,13 +465,19 @@ struct dj_internal_parts
     bool    named;
 };
 
-/*
-d_internal_read_region
-  Reads a bracketed run's lines into one text, joined by line feeds, and
-finds its brackets in it. `_pair` is the two brackets expected. Fails when
-the run is too long, a line cannot be read, or the brackets are not where
-the edit says.
-*/
+/**
+ * @brief Reads a bracketed run's lines into one text, joined by line feeds, and
+ *        finds its brackets in it.
+ *
+ * @param[in]  _path  the path.
+ * @param[in]  _edit  the edit.
+ * @param[in]  _pair  the two brackets expected.
+ * @param[out] _out   receives the text and where its brackets and lines are.
+ * @return true when read; false otherwise.
+ *
+ * Fails when the run is too long, a line cannot be read, or the brackets are
+ * not where the edit says.
+ */
 static
 bool
 d_internal_read_region(
@@ -498,12 +537,15 @@ d_internal_read_region(
              (_out->text[_out->close] == _pair[1]) );
 }
 
-/*
-d_internal_same_run
-  Reports whether two texts hold the same characters that are neither
-spaces nor line feeds, in the same order: what a repair of layout must
-leave as it found.
-*/
+/**
+ * @brief Reports whether two texts hold the same characters that are neither
+ *        spaces nor line feeds, in the same order: what a repair of layout must
+ *        leave as it found.
+ *
+ * @param[in] _a  the one text.
+ * @param[in] _b  the other.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_run(
@@ -542,13 +584,19 @@ d_internal_same_run(
              (_b[at_b] == '\0') );
 }
 
-/*
-d_internal_put
-  Appends to a bounded text and reports whether it fitted. With `_text`
-NULL, appends `_length` spaces. With `_words` set, each run of spaces in the
-text becomes one: a parameter's own spacing was for the column it stood in,
-which it is leaving.
-*/
+/**
+ * @brief Appends to a bounded text and reports whether it fitted.
+ *
+ * @param[in,out] _out     the text being written.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @param[in]     _words   whether each run of spaces becomes one.
+ * @return true when it fitted; false otherwise.
+ *
+ * With `_text` NULL, appends `_length` spaces.  With `_words` set, each run of
+ * spaces in the text becomes one: a parameter's own spacing was for the column
+ * it stood in, which it is leaving.
+ */
 static
 bool
 d_internal_put(
@@ -586,16 +634,23 @@ d_internal_put(
     return true;
 }
 
-/*
-d_internal_put_head
-  Writes what stood before a brace that is moving to a line of its own: as
-it stands, but for an `else` behind a closing brace. `} else` and
-`} else if (...)` are written with the `}` alone on its line and the `else`
-under it, which is where the tree has every other `else`: the brace being
-moved goes under its owner, and a head left `} else` above it would be laid
-out as nothing else in the tree is. The `}` must stand `_indent` spaces in,
-where the moving brace is going, or the head is written as it stands.
-*/
+/**
+ * @brief Writes what stood before a brace that is moving to a line of its own:
+ *        as it stands, but for an `else` behind a closing brace.
+ *
+ * @param[in,out] _out     the text being written.
+ * @param[in]     _head    what stood before the brace.
+ * @param[in]     _length  the length of `_head`, in bytes.
+ * @param[in]     _indent  the owner's column, where an `else` goes.
+ * @return true when it fitted; false otherwise.
+ *
+ * `} else` and `} else if (...)` are written with the `}` alone on its line and
+ * the `else` under it, which is where the tree has every other `else`: the
+ * brace being moved goes under its owner, and a head left `} else` above it
+ * would be laid out as nothing else in the tree is. The `}` must stand
+ * `_indent` spaces in, where the moving brace is going, or the head is written
+ * as it stands.
+ */
 static
 bool
 d_internal_put_head(
@@ -656,13 +711,18 @@ d_internal_put_head(
                              false)) );
 }
 
-/*
-d_internal_apply_split
-  Moves a brace that ends its line to a line of its own. The line must still
-read as it did when the edit was noted - the brace at its column, nothing
-after it, something before it - or the edit is dropped for the next pass to
-measure again. What is written is checked first.
-*/
+/**
+ * @brief Moves a brace that ends its line to a line of its own.
+ *
+ * @param[in]     _path     the path.
+ * @param[in]     _edit     the edit.
+ * @param[in,out] _refused  the count of edits refused, added to.
+ * @return how many lines it changed; 0 when the edit was dropped.
+ *
+ * The line must still read as it did when the edit was noted - the brace at its
+ * column, nothing after it, something before it - or the edit is dropped for
+ * the next pass to measure again. What is written is checked first.
+ */
 static
 size_t
 d_internal_apply_split(
@@ -745,10 +805,15 @@ d_internal_apply_split(
            : 0u;
 }
 
-/*
-d_internal_offset
-  Where a line and column of the file fall in a region's text.
-*/
+/**
+ * @brief Where a line and column of the file fall in a region's text.
+ *
+ * @param[in] _region  the region read.
+ * @param[in] _edit    the edit.
+ * @param[in] _line    the line's number.
+ * @param[in] _column  the column, counted from 1.
+ * @return the offset.
+ */
 static
 size_t
 d_internal_offset(
@@ -761,13 +826,20 @@ d_internal_offset(
     return _region->begins[_line - _edit->line] + _column - 1u;
 }
 
-/*
-d_internal_part
-  Finds one parameter in the list's text: from its first token to the comma
-that ends it, or to the list's `)` for the last, with the comma and the
-space around it left off. Fails when the parameter runs over a line's end,
-since joining its lines is more than moving it.
-*/
+/**
+ * @brief Finds one parameter in the list's text: from its first token to the
+ *        comma that ends it, or to the list's `)` for the last, with the comma
+ *        and the space around it left off.
+ *
+ * @param[in]     _region  the region read.
+ * @param[in]     _edit    the edit.
+ * @param[in]     _which   the parameter's index.
+ * @param[in,out] _out     the parts; the parameter's added.
+ * @return true when found; false otherwise.
+ *
+ * Fails when the parameter runs over a line's end, since joining its lines is
+ * more than moving it.
+ */
 static
 bool
 d_internal_part(
@@ -825,12 +897,18 @@ d_internal_part(
                      end - start) == NULL) );
 }
 
-/*
-d_internal_measure
-  Finds every parameter and, for each, where its name splits it: after a
-type and inside its own text. Names go in one column only when every
-parameter has one to split at; the column is a space past the longest type.
-*/
+/**
+ * @brief Finds every parameter and, for each, where its name splits it: after a
+ *        type and inside its own text.
+ *
+ * @param[in]  _region  the region read.
+ * @param[in]  _edit    the edit.
+ * @param[out] _out     receives the parameters and their name column.
+ * @return true when every parameter was found; false otherwise.
+ *
+ * Names go in one column only when every parameter has one to split at; the
+ * column is a space past the longest type.
+ */
 static
 bool
 d_internal_measure(
@@ -880,11 +958,18 @@ d_internal_measure(
     return true;
 }
 
-/*
-d_internal_put_part
-  Writes one parameter on a line of its own, one level in from the
-function: its type, then its name in the names' column when they have one.
-*/
+/**
+ * @brief Writes one parameter on a line of its own, one level in from the
+ *        function: its type, then its name in the names' column when they have
+ *        one.
+ *
+ * @param[in]     _region  the region read.
+ * @param[in]     _parts   the parameters, measured.
+ * @param[in]     _which   the parameter's index.
+ * @param[in]     _indent  the function's column.
+ * @param[in,out] _out     the text being written.
+ * @return true when it fitted; false otherwise.
+ */
 static
 bool
 d_internal_put_part(
@@ -936,13 +1021,19 @@ d_internal_put_part(
                                true)) ) );
 }
 
-/*
-d_internal_lay_out
-  Writes the list again: the text up to its `(` as it was, each parameter
-on a line of its own, and the `)` under the function with whatever followed
-it. A parameter with no name to split at - a function pointer, whose name
-is inside its own brackets - leaves every name a space from its type.
-*/
+/**
+ * @brief Writes the list again: the text up to its `(` as it was, each
+ *        parameter on a line of its own, and the `)` under the function with
+ *        whatever followed it.
+ *
+ * @param[in]     _region  the region read.
+ * @param[in]     _edit    the edit.
+ * @param[in,out] _out     the text being written.
+ * @return true when it fitted; false otherwise.
+ *
+ * A parameter with no name to split at - a function pointer, whose name is
+ * inside its own brackets - leaves every name a space from its type.
+ */
 static
 bool
 d_internal_lay_out(
@@ -995,14 +1086,20 @@ d_internal_lay_out(
                              false)) );
 }
 
-/*
-d_internal_apply_layout
-  Lays a parameter list out one to a line. The function must still open its
-line where it did, and the list its brackets; a list that holds a comment, a
-directive or a quoted text is left, since moving its lines might move what a
-comment is beside or what a quote holds. What is written is checked first:
-the same characters, in the same order, but for spaces and line ends.
-*/
+/**
+ * @brief Lays a parameter list out one to a line.
+ *
+ * @param[in]     _path     the path.
+ * @param[in]     _edit     the edit.
+ * @param[in,out] _refused  the count of edits refused, added to.
+ * @return how many lines it changed; 0 when the edit was dropped.
+ *
+ * The function must still open its line where it did, and the list its
+ * brackets; a list that holds a comment, a directive or a quoted text is left,
+ * since moving its lines might move what a comment is beside or what a quote
+ * holds. What is written is checked first: the same characters, in the same
+ * order, but for spaces and line ends.
+ */
 static
 size_t
 d_internal_apply_layout(
@@ -1077,14 +1174,20 @@ d_internal_apply_layout(
            : 0u;
 }
 
-/*
-d_internal_apply_join
-  Puts an empty pair of braces on one line: `{` and, on a later line, `}`
-with nothing between them become `{}`, followed by whatever followed the
-`}`. The opening brace must still be first on its line - one that ends a
-line of text is the brace rule's to move first - and there must be nothing
-between the two but space.
-*/
+/**
+ * @brief Puts an empty pair of braces on one line: `{` and, on a later line,
+ *        `}` with nothing between them become `{}`, followed by whatever
+ *        followed the `}`.
+ *
+ * @param[in]     _path     the path.
+ * @param[in]     _edit     the edit.
+ * @param[in,out] _refused  the count of edits refused, added to.
+ * @return how many lines it changed; 0 when the edit was dropped.
+ *
+ * The opening brace must still be first on its line - one that ends a line of
+ * text is the brace rule's to move first - and there must be nothing between
+ * the two but space.
+ */
 static
 size_t
 d_internal_apply_join(
@@ -1148,12 +1251,16 @@ d_internal_apply_join(
            : 0u;
 }
 
-/*
-d_internal_put_held
-  Writes each thing a pair of braces holds on a line of its own, one level
-in from the braces: from where it begins to where the next does, or to the
-closing brace, with the space after it left off.
-*/
+/**
+ * @brief Writes each thing a pair of braces holds on a line of its own, one
+ *        level in from the braces: from where it begins to where the next does,
+ *        or to the closing brace, with the space after it left off.
+ *
+ * @param[in]     _region  the region read.
+ * @param[in]     _edit    the edit.
+ * @param[in,out] _out     the text being written.
+ * @return true when it fitted; false otherwise.
+ */
 static
 bool
 d_internal_put_held(
@@ -1197,16 +1304,21 @@ d_internal_put_held(
     return true;
 }
 
-/*
-d_internal_apply_expand
-  Lays out a body that stands on its brace's line: the text before the
-brace keeps its line (d_internal_put_head), the brace goes under its owner,
-each thing the braces
-hold goes on a line of its own one level in, and the closing brace goes
-under the opening one with whatever followed it. A body that holds a
-comment is left, and so is one followed by another body on the same line,
-as `} else { ... }` is: each is more than this moves.
-*/
+/**
+ * @brief Lays out a body that stands on its brace's line: the text before the
+ *        brace keeps its line (d_internal_put_head), the brace goes under its
+ *        owner, each thing the braces hold goes on a line of its own one level
+ *        in, and the closing brace goes under the opening one with whatever
+ *        followed it.
+ *
+ * @param[in]     _path     the path.
+ * @param[in]     _edit     the edit.
+ * @param[in,out] _refused  the count of edits refused, added to.
+ * @return how many lines it changed; 0 when the edit was dropped.
+ *
+ * A body that holds a comment is left, and so is one followed by another body
+ * on the same line, as `} else { ... }` is: each is more than this moves.
+ */
 static
 size_t
 d_internal_apply_expand(
@@ -1298,10 +1410,14 @@ d_internal_apply_expand(
            : 0u;
 }
 
-/*
-d_internal_number_of
-  A node's numeric attribute by name, or 0 when it has none.
-*/
+/**
+ * @brief A node's numeric attribute by name, or 0 when it has none.
+ *
+ * @param[in] _tree  the node tree.
+ * @param[in] _node  the node.
+ * @param[in] _name  the name.
+ * @return the number; 0 when the node has no such attribute.
+ */
 static
 uint32_t
 d_internal_number_of(
@@ -1329,11 +1445,16 @@ d_internal_number_of(
     return 0u;
 }
 
-/*
-d_internal_is
-  Reports whether a node is of a type, and, when a name is given, carries
-that attribute.
-*/
+/**
+ * @brief Reports whether a node is of a type, and, when a name is given,
+ *        carries that attribute.
+ *
+ * @param[in] _tree      the node tree.
+ * @param[in] _node      the node.
+ * @param[in] _type      the type.
+ * @param[in] _carrying  the attribute it must carry, or NULL.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is(
@@ -1371,12 +1492,16 @@ d_internal_is(
     return (_carrying == NULL);
 }
 
-/*
-d_internal_note_part
-  Records one parameter of a list being noted: where it begins, and where
-its declared name stands when the name is the parameter's own child - a
-function pointer's is a level further in, and is left unrecorded.
-*/
+/**
+ * @brief Records one parameter of a list being noted: where it begins, and
+ *        where its declared name stands when the name is the parameter's own
+ *        child - a function pointer's is a level further in, and is left
+ *        unrecorded.
+ *
+ * @param[in]     _tree  the node tree.
+ * @param[in]     _part  the parameter.
+ * @param[in,out] _out   the edit; the parameter added.
+ */
 static
 void
 d_internal_note_part(
@@ -1419,11 +1544,14 @@ d_internal_note_part(
     return;
 }
 
-/*
-d_internal_note_parts
-  Records every parameter that is a group's own child, up to the most an
-edit can carry.
-*/
+/**
+ * @brief Records every parameter that is a group's own child, up to the most an
+ *        edit can carry.
+ *
+ * @param[in]     _tree   the node tree.
+ * @param[in]     _group  the list's group.
+ * @param[in,out] _out    the edit; the parameters added.
+ */
 static
 void
 d_internal_note_parts(
@@ -1459,15 +1587,20 @@ d_internal_note_parts(
     return;
 }
 
-/*
-d_internal_layout_from
-  Finds a function's parameter list - its first parenthesis that holds a
-parameter - and records where the list and each parameter stand. A list of
-one parameter, or of more than an edit can carry, is left. So is a function
-that does not open its line, or stands in another column than its level
-gives: its column is what the list is laid out from, and a wrong one would
-only be copied into the lines written.
-*/
+/**
+ * @brief Finds a function's parameter list - its first parenthesis that holds a
+ *        parameter - and records where the list and each parameter stand.
+ *
+ * @param[in]  _tree  the node tree.
+ * @param[in]  _node  the node.
+ * @param[out] _out   receives the edit.
+ * @return true when the list was noted; false when it is left.
+ *
+ * A list of one parameter, or of more than an edit can carry, is left. So is a
+ * function that does not open its line, or stands in another column than its
+ * level gives: its column is what the list is laid out from, and a wrong one
+ * would only be copied into the lines written.
+ */
 static
 bool
 d_internal_layout_from(
@@ -1533,10 +1666,13 @@ d_internal_layout_from(
     return false;
 }
 
-/*
-d_internal_stated
-  The rule's own `repair` declaration, or NULL when it states none.
-*/
+/**
+ * @brief The rule's own `repair` declaration, or NULL when it states none.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _rule   the rule.
+ * @return the declaration; NULL when the rule states none.
+ */
 static
 const struct dj_dss_declaration*
 d_internal_stated(
@@ -1561,12 +1697,18 @@ d_internal_stated(
     return NULL;
 }
 
-/*
-d_internal_words
-  The words of a `trailing-comment` repair: a string is the words, and a
-name is the node's attribute that holds them. NULL when there are none, or
-more than an edit can carry.
-*/
+/**
+ * @brief The words of a `trailing-comment` repair: a string is the words, and a
+ *        name is the node's attribute that holds them.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _tree   the node tree.
+ * @param[in] _node   the node.
+ * @param[in] _what   the declaration's value.
+ * @return the words; NULL when there are none, or more than an edit can carry.
+ *
+ * NULL when there are none, or more than an edit can carry.
+ */
 static
 const char*
 d_internal_words(
@@ -1597,14 +1739,19 @@ d_internal_words(
     return words;
 }
 
-/*
-d_internal_owner_indent
-  Where a brace moved to its own line goes: under the item that owns it - a
-statement, a definition, a type - at that item's own column. A block that
-is a statement by itself owns its own brace and has no column to give but
-the brace's; when it stands after a case label on the label's line, it goes
-under the label. Any other is left.
-*/
+/**
+ * @brief Where a brace moved to its own line goes: under the item that owns it
+ *        - a statement, a definition, a type - at that item's own column.
+ *
+ * @param[in]  _tree        the node tree.
+ * @param[in]  _node        the node.
+ * @param[out] _out_indent  receives the column.
+ * @return true when the brace has an owner to go under; false when it is left.
+ *
+ * A block that is a statement by itself owns its own brace and has no column to
+ * give but the brace's; when it stands after a case label on the label's line,
+ * it goes under the label. Any other is left.
+ */
 static
 bool
 d_internal_owner_indent(
@@ -1673,12 +1820,17 @@ d_internal_owner_indent(
     return true;
 }
 
-/*
-d_internal_brace_from
-  Turns `repair: own-line` into an edit against a brace. One whose partner
-is on a later line is moved; one whose partner is on its own line has what
-is between them noted, to be laid out under it.
-*/
+/**
+ * @brief Turns `repair: own-line` into an edit against a brace.
+ *
+ * @param[in]  _tree  the node tree.
+ * @param[in]  _node  the node.
+ * @param[out] _out   receives the edit.
+ * @return true when an edit was noted; false otherwise.
+ *
+ * One whose partner is on a later line is moved; one whose partner is on its
+ * own line has what is between them noted, to be laid out under it.
+ */
 static
 bool
 d_internal_brace_from(
@@ -1731,11 +1883,15 @@ d_internal_brace_from(
     return (_out->parts > 0u);
 }
 
-/*
-d_internal_third_is
-  Whether the third value of a `repair` declaration is a given word: what
-may follow a `trailing-comment`'s words.
-*/
+/**
+ * @brief Whether the third value of a `repair` declaration is a given word:
+ *        what may follow a `trailing-comment`'s words.
+ *
+ * @param[in] _sheet   the sheet.
+ * @param[in] _stated  the declaration.
+ * @param[in] _word    the word.
+ * @return true when it is; false otherwise.
+ */
 static
 bool
 d_internal_third_is(
@@ -1757,11 +1913,19 @@ d_internal_third_is(
                      _word) == 0) );
 }
 
-/*
-d_internal_comment_from
-  Turns `repair: trailing-comment` into an edit: the comment's words, from
-the declaration or from the node. Nothing is noted when there are none.
-*/
+/**
+ * @brief Turns `repair: trailing-comment` into an edit: the comment's words,
+ *        from the declaration or from the node.
+ *
+ * @param[in]  _sheet  the sheet.
+ * @param[in]  _tree   the node tree.
+ * @param[in]  _node   the node.
+ * @param[in]  _what   the declaration's second value.
+ * @param[out] _out    receives the edit.
+ * @return true when an edit was noted; false when there are no words.
+ *
+ * Nothing is noted when there are none.
+ */
 static
 bool
 d_internal_comment_from(
@@ -1790,12 +1954,17 @@ d_internal_comment_from(
     return true;
 }
 
-/*
-d_internal_join_from
-  Turns `repair: join` into an edit against a brace: where it stands, and
-where the tree says its partner does. Nothing is noted for a pair already
-on one line.
-*/
+/**
+ * @brief Turns `repair: join` into an edit against a brace: where it stands,
+ *        and where the tree says its partner does.
+ *
+ * @param[in]  _tree  the node tree.
+ * @param[in]  _node  the node.
+ * @param[out] _out   receives the edit.
+ * @return true when an edit was noted; false for a pair already on one line.
+ *
+ * Nothing is noted for a pair already on one line.
+ */
 static
 bool
 d_internal_join_from(
@@ -1815,14 +1984,21 @@ d_internal_join_from(
     return (_out->close_line > _node->line);
 }
 
-/*
-d_internal_edit_from
-  Turns a `repair` declaration into an edit against the node's line. The
-three forms are told by the first word. A brace is moved only when its owner
-is an item - a statement, a definition, a type - whose own column says
-where the brace goes; a compound statement standing by itself has no such
-owner and is left.
-*/
+/**
+ * @brief Turns a `repair` declaration into an edit against the node's line.
+ *
+ * @param[in]  _sheet   the sheet.
+ * @param[in]  _tree    the node tree.
+ * @param[in]  _node    the node.
+ * @param[in]  _stated  the rule's `repair` declaration.
+ * @param[out] _out     receives the edit.
+ * @return true when an edit was noted; false otherwise.
+ *
+ * The three forms are told by the first word. A brace is moved only when its
+ * owner is an item - a statement, a definition, a type - whose own column says
+ * where the brace goes; a compound statement standing by itself has no such
+ * owner and is left.
+ */
 static
 bool
 d_internal_edit_from(
@@ -1906,12 +2082,17 @@ d_internal_edit_from(
                                     _out)) );
 }
 
-/*
-d_internal_comment_lines
-  Where a comment that begins its line in a column ends: its last line, a
-block comment counted to the line that closes it. 0 for a node that is no
-such comment.
-*/
+/**
+ * @brief Where a comment that begins its line in a column ends: its last line,
+ *        a block comment counted to the line that closes it.
+ *
+ * @param[in] _tree    the node tree.
+ * @param[in] _node    the node.
+ * @param[in] _column  the column.
+ * @return the last line; 0 for a node that is no such comment.
+ *
+ * 0 for a node that is no such comment.
+ */
 static
 uint32_t
 d_internal_comment_lines(
@@ -1942,16 +2123,20 @@ d_internal_comment_lines(
     return last;
 }
 
-/*
-d_internal_comments_above
-  The line the comments that stand before an item begin on, or the item's
-own. They are its siblings just before it that are comments in its column,
-with nothing between them and it but each other and empty lines: a comment
-above an item, in the item's column, speaks of the item.
-  A comment left where it was when the item under it moved would stand in
-another column than what it speaks of, and no rule would say so: a comment
-has no level.
-*/
+/**
+ * @brief The line the comments that stand before an item begin on, or the
+ *        item's own.
+ *
+ * @param[in] _tree  the node tree.
+ * @param[in] _node  the node.
+ * @return the line they begin on.
+ *
+ * They are its siblings just before it that are comments in its column, with
+ * nothing between them and it but each other and empty lines: a comment above
+ * an item, in the item's column, speaks of the item. A comment left where it
+ * was when the item under it moved would stand in another column than what it
+ * speaks of, and no rule would say so: a comment has no level.
+ */
 static
 uint32_t
 d_internal_comments_above(
@@ -1993,14 +2178,20 @@ d_internal_comments_above(
     return (first != 0u) ? first : _node->line;
 }
 
-/*
-d_internal_comments_below
-  The line the comments that stand after an item end on, or `_last`, the
-item's own last. They are its siblings just after it that are comments in
-its column - when what follows them is not in that column, or nothing
-follows: they close what the item began. When what follows them is in the
-item's column they are that one's, and move when it does.
-*/
+/**
+ * @brief The line the comments that stand after an item end on, or `_last`, the
+ *        item's own last.
+ *
+ * @param[in] _tree  the node tree.
+ * @param[in] _node  the node.
+ * @param[in] _last  the item's own last line.
+ * @return the line they end on.
+ *
+ * They are its siblings just after it that are comments in its column - when
+ * what follows them is not in that column, or nothing follows: they close what
+ * the item began. When what follows them is in the item's column they are that
+ * one's, and move when it does.
+ */
 static
 uint32_t
 d_internal_comments_below(
@@ -2041,22 +2232,27 @@ d_internal_comments_below(
     return (below > _last) ? below : _last;
 }
 
-/*
-d_internal_shift_from
-  Turns `repair: shift` into an edit: the rule's own `start-column` says
-where the node belongs, the node says where it is, and the tree says which
-line the node ends on. Nothing is noted for a rule with no column to move
-towards, or a node already in it. Nor for three kinds of node, each left
-for a person:
-  - one that is not an item. A body's brace has no last line of its own
-    here, and moved alone would leave its partner where it was; it moves
-    with the item that owns it.
-  - a parameter. Where a parameter stands follows from how its function's
-    head is laid out, which has repairs of its own.
-  - one that is not a whole number of levels from its column. A level is
-    four columns; what stands 25 from where its level puts it was put
-    there to line up with something.
-*/
+/**
+ * @brief Turns `repair: shift` into an edit: the rule's own `start-column` says
+ *        where the node belongs, the node says where it is, and the tree says
+ *        which line the node ends on.
+ *
+ * @param[in]  _sheet  the sheet.
+ * @param[in]  _tree   the node tree.
+ * @param[in]  _node   the node.
+ * @param[in]  _rule   the rule.
+ * @param[out] _out    receives the edit.
+ * @return true when an edit was noted; false otherwise.
+ *
+ * Nothing is noted for a rule with no column to move towards, or a node already
+ * in it. Nor for three kinds of node, each left for a person: - one that is not
+ * an item. A body's brace has no last line of its own here, and moved alone
+ * would leave its partner where it was; it moves with the item that owns it. -
+ * a parameter. Where a parameter stands follows from how its function's head is
+ * laid out, which has repairs of its own. - one that is not a whole number of
+ * levels from its column. A level is four columns; what stands 25 from where
+ * its level puts it was put there to line up with something.
+ */
 static
 bool
 d_internal_shift_from(
@@ -2127,14 +2323,20 @@ struct dj_internal_move
     bool      may;
 };
 
-/*
-d_internal_gather_moves
-  Lists a plan's shifts as they would be made, from the first line down,
-and says of each whether its lines may move. An item that lies inside one
-already listed is passed over: its lines move with the item around it, or
-stay with it, and the next pass measures it again. `_moves` has room for
-one move an edit; how many it was given is returned.
-*/
+/**
+ * @brief Lists a plan's shifts as they would be made, from the first line down,
+ *        and says of each whether its lines may move.
+ *
+ * @param[in]  _plan   the plan.
+ * @param[in]  _path   the path.
+ * @param[out] _moves  receives the moves; room for one an edit.
+ * @return how many moves there are.
+ *
+ * An item that lies inside one already listed is passed over: its lines move
+ * with the item around it, or stay with it, and the next pass measures it
+ * again. `_moves` has room for one move an edit; how many it was given is
+ * returned.
+ */
 static
 size_t
 d_internal_gather_moves(
@@ -2179,16 +2381,19 @@ d_internal_gather_moves(
     return count;
 }
 
-/*
-d_internal_apply_shifts
-  Makes a plan's shifts and nothing else: each item with the comments that
-are its (d_internal_comments_above, d_internal_comments_below).
-  An item whose lines cannot all move is left whole, and what is inside it
-with it, so that no item is ever half moved. Its siblings that were to move
-as far are left with it, so that what stood in one column still does: a
-`case` label is not moved away from the one statement under it that has no
-room to follow.
-*/
+/**
+ * @brief Makes a plan's shifts and nothing else: each item with the comments
+ *        that are its (d_internal_comments_above, d_internal_comments_below).
+ *
+ * @param[in] _plan  the plan.
+ * @param[in] _path  the path.
+ * @return how many lines it changed.
+ *
+ * An item whose lines cannot all move is left whole, and what is inside it with
+ * it, so that no item is ever half moved. Its siblings that were to move as far
+ * are left with it, so that what stood in one column still does: a `case` label
+ * is not moved away from the one statement under it that has no room to follow.
+ */
 static
 size_t
 d_internal_apply_shifts(
@@ -2381,11 +2586,15 @@ d_repair_plan_note(
     return true;
 }
 
-/*
-d_internal_apply_one
-  Makes one edit of a kind that is made beside others, and reports how many
-lines it changed.
-*/
+/**
+ * @brief Makes one edit of a kind that is made beside others, and reports how
+ *        many lines it changed.
+ *
+ * @param[in]     _path     the path.
+ * @param[in]     _edit     the edit.
+ * @param[in,out] _refused  the count of edits refused, added to.
+ * @return how many lines it changed; 0 when it was refused or dropped.
+ */
 static
 size_t
 d_internal_apply_one(
@@ -2435,10 +2644,12 @@ d_internal_apply_one(
                                   _refused);
 }
 
-/*
-d_internal_has_shift
-  Whether a plan holds a shift.
-*/
+/**
+ * @brief Whether a plan holds a shift.
+ *
+ * @param[in] _plan  the plan.
+ * @return true when it does; false otherwise.
+ */
 static
 bool
 d_internal_has_shift(

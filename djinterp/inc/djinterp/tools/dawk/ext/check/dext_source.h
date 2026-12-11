@@ -44,6 +44,12 @@ TABLE OF CONTENTS
 // 1.1    Building
 //------------------------------------------------------------------------------
 // whether a path names C or C++ source or a header, by its extension
+/**
+ * @brief Whether a path names C or C++ source or a header, by its extension.
+ *
+ * @param[in] _path  the path.
+ * @return true when it does; false otherwise.
+ */
 bool
 d_ext_source_accepts(
     const char* _path

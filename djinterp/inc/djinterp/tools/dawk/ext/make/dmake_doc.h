@@ -147,6 +147,11 @@ d_make_doc_make(
     struct dj_make_problem* _problem
 );
 
+/**
+ * @brief Releases a document.
+ *
+ * @param[in,out] _doc  the document; NULL is accepted.
+ */
 void
 d_make_doc_free(
     struct dj_make_doc* _doc
@@ -157,21 +162,50 @@ d_make_doc_free(
 // d_make_doc_changed says where the last change kept was: the text before
 // it from `start` to `old_end` is the text now from `start` to `new_end`,
 // and all else is as it was; false before any change.
+/**
+ * @brief A document's records, as of its last change.
+ *
+ * @param[in] _doc  the document.
+ * @return the records; NULL for a missing document.
+ */
 const struct dj_make*
 d_make_doc_records(
     const struct dj_make_doc* _doc
 );
 
+/**
+ * @brief The path a document was read from or made for.
+ *
+ * @param[in] _doc  the document.
+ * @return the path; "" for a missing document.
+ */
 const char*
 d_make_doc_path(
     const struct dj_make_doc* _doc
 );
 
+/**
+ * @brief How many changes a document has taken.
+ *
+ * @param[in] _doc  the document.
+ * @return the count; 0 for a missing document.
+ */
 size_t
 d_make_doc_changes(
     const struct dj_make_doc* _doc
 );
 
+/**
+ * @brief Where the last change kept was: the text before it from `start` to
+ *        `old_end` is the text now from `start` to `new_end`, and all else is
+ *        as it was.
+ *
+ * @param[in]  _doc          the document.
+ * @param[out] _out_start    receives where it starts.
+ * @param[out] _out_old_end  receives where it ended before.
+ * @param[out] _out_new_end  receives where it ends now.
+ * @return true when there was one; false before any change.
+ */
 bool
 d_make_doc_changed(
     const struct dj_make_doc* _doc,
@@ -180,11 +214,24 @@ d_make_doc_changed(
     size_t*                   _out_new_end
 );
 
+/**
+ * @brief Why the last change failed.
+ *
+ * @param[in] _doc  the document.
+ * @return the reason; "" when it did not fail.
+ */
 const char*
 d_make_doc_problem(
     const struct dj_make_doc* _doc
 );
 
+/**
+ * @brief A document's text, as of its last change.
+ *
+ * @param[in]  _doc         the document.
+ * @param[out] _out_length  receives its length; may be NULL.
+ * @return the text; "" for a missing document.
+ */
 const char*
 d_make_doc_text(
     const struct dj_make_doc* _doc,
@@ -225,6 +272,21 @@ d_make_doc_splice(
 // d_make_doc_problem saying why: a part the statement has not, an operator
 // its make does not read, text that would read as more or other than the
 // part.
+/**
+ * @brief Sets a statement's part to a text: its text, its name, its operator or
+ *        its body, as it is written in the file.
+ *
+ * @note A body's text is its lines, a line feed ending the last.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _statement  the statement's index.
+ * @param[in] _part       the part.
+ * @param[in] _text       the text, its references and escapes and all.
+ * @return true if the change was kept; false otherwise, d_make_doc_problem
+ *         saying why.  A part the statement has not, an operator its make does
+ *         not read, and text that would read as more or other than the part are
+ *         refused.
+ */
 bool
 d_make_doc_set(
     struct dj_make_doc* _doc,
@@ -246,6 +308,17 @@ d_make_doc_set(
 //                           the `|` with the last order-only one
 // Each gives `true` if the change was kept, and `false` otherwise,
 // d_make_doc_problem saying why: a rule left with no target is refused.
+/**
+ * @brief Sets a word of a list part to a text.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _statement  the statement's index.
+ * @param[in] _part       the part: targets, prerequisites or order-only ones.
+ * @param[in] _word       the word's index, from 0, as d_make_words splits them.
+ * @param[in] _text       the word.
+ * @return true if the change was kept; false otherwise, d_make_doc_problem
+ *         saying why.
+ */
 bool
 d_make_doc_set_word(
     struct dj_make_doc* _doc,
@@ -255,6 +328,19 @@ d_make_doc_set_word(
     const char*         _text
 );
 
+/**
+ * @brief Writes a word into a list part, a space from its neighbours.
+ *
+ * @note A first order-only word is written after a `|`, in GNU's make alone.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _statement  the statement's index.
+ * @param[in] _part       the part: targets, prerequisites or order-only ones.
+ * @param[in] _place      the word's place, from 0; one past the last appends.
+ * @param[in] _text       the word.
+ * @return true if the change was kept; false otherwise, d_make_doc_problem
+ *         saying why.
+ */
 bool
 d_make_doc_insert_word(
     struct dj_make_doc* _doc,
@@ -264,6 +350,17 @@ d_make_doc_insert_word(
     const char*         _text
 );
 
+/**
+ * @brief Removes a word of a list part, and the blanks before it; the last
+ *        order-only one takes its `|` with it.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _statement  the statement's index.
+ * @param[in] _part       the part: targets, prerequisites or order-only ones.
+ * @param[in] _word       the word's index, from 0.
+ * @return true if the change was kept; false otherwise, d_make_doc_problem
+ *         saying why.  A rule left with no target is refused.
+ */
 bool
 d_make_doc_remove_word(
     struct dj_make_doc* _doc,
@@ -282,6 +379,17 @@ d_make_doc_remove_word(
 //   d_make_doc_remove_command  recipe line `_statement` goes, with its line
 // Each gives `true` if the change was kept, and `false` otherwise,
 // d_make_doc_problem saying why. A command's text is set with d_make_doc_set.
+/**
+ * @brief Writes a line among a rule's commands, led by the prefix its others
+ *        have, a tab for the first.
+ *
+ * @param[in] _doc    the document.
+ * @param[in] _rule   the rule's index.
+ * @param[in] _place  the command's place, from 0; one past the last appends.
+ * @param[in] _text   the command's text.
+ * @return true if the change was kept; false otherwise, d_make_doc_problem
+ *         saying why.
+ */
 bool
 d_make_doc_add_command(
     struct dj_make_doc* _doc,
@@ -290,6 +398,14 @@ d_make_doc_add_command(
     const char*         _text
 );
 
+/**
+ * @brief Removes a recipe line, with its line.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _statement  the recipe line's index.
+ * @return true if the change was kept; false otherwise, d_make_doc_problem
+ *         saying why.
+ */
 bool
 d_make_doc_remove_command(
     struct dj_make_doc* _doc,
@@ -309,6 +425,18 @@ d_make_doc_remove_command(
 //                                 lines and the comments among them
 // Each gives `true` if the change was kept, and `false` otherwise,
 // d_make_doc_problem saying why.
+/**
+ * @brief Writes whole statements before another, and above the comment lines
+ *        that lead into it.
+ *
+ * @param[in] _doc     the document.
+ * @param[in] _before  the statement's index; the count writes them after the
+ *                     last.
+ * @param[in] _text    the statements, as they are written, with comments among
+ *                     them if wished; a line feed is added to end them.
+ * @return true if the change was kept; false otherwise, d_make_doc_problem
+ *         saying why.
+ */
 bool
 d_make_doc_insert_statements(
     struct dj_make_doc* _doc,
@@ -316,6 +444,15 @@ d_make_doc_insert_statements(
     const char*         _text
 );
 
+/**
+ * @brief Replaces a statement by one other of its kind.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _statement  the statement's index.
+ * @param[in] _text       the statement, as it is written.
+ * @return true if the change was kept; false otherwise, d_make_doc_problem
+ *         saying why.
+ */
 bool
 d_make_doc_set_statement(
     struct dj_make_doc* _doc,
@@ -323,6 +460,15 @@ d_make_doc_set_statement(
     const char*         _text
 );
 
+/**
+ * @brief Removes statements, their lines and the comments among them.
+ *
+ * @param[in] _doc    the document.
+ * @param[in] _first  the first's index.
+ * @param[in] _last   the last's.
+ * @return true if the change was kept; false otherwise, d_make_doc_problem
+ *         saying why.
+ */
 bool
 d_make_doc_remove_statements(
     struct dj_make_doc* _doc,

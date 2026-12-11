@@ -16,10 +16,13 @@
 #include <string.h>  // memcmp, memset, strlen
 
 
-/*
-d_tests_dawk_errors_hold
-  Gives a run an error sink that keeps what it is given in `_sink`.
-*/
+/**
+ * @brief Gives a run an error sink that keeps what it is given in `_sink`.
+ *
+ * @param[in,out] _run   the run.
+ * @param[out]    _sink  receives what the error sink is given.
+ * @return true when the run took the sink; false otherwise.
+ */
 static
 bool
 d_tests_dawk_errors_hold(
@@ -41,10 +44,13 @@ d_tests_dawk_errors_hold(
                                          &sink);
 }
 
-/*
-d_tests_dawk_errors_held
-  Whether an error sink holds exactly _expected.
-*/
+/**
+ * @brief Whether an error sink holds exactly _expected.
+ *
+ * @param[in] _sink      the sink.
+ * @param[in] _expected  what is expected.
+ * @return true when it does; false otherwise.
+ */
 static
 bool
 d_tests_dawk_errors_held(

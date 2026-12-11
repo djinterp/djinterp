@@ -45,10 +45,12 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       what is checked, as a failure names it.
+ */
 static
 void
 d_tests_check(
@@ -116,10 +118,15 @@ static const char THEME_XML[] =
     "<media id=\"b\" md5Checksum=\"331CD7C7563C586123B19760D084E44F\"/>"
     "</mediaLst></theme>\n";
 
-/*
-d_tests_slide_rels
-  A slide's relationship part, with up to three media targets.
-*/
+/**
+ * @brief A slide's relationship part, with up to three media targets.
+ *
+ * @param[out] _out     receives the part, terminated.
+ * @param[in]  _size    the size of `_out`.
+ * @param[in]  _first   the first target, or NULL.
+ * @param[in]  _second  the second, or NULL.
+ * @param[in]  _third   the third, or NULL.
+ */
 static
 void
 d_tests_slide_rels(
@@ -159,10 +166,14 @@ d_tests_slide_rels(
     return;
 }
 
-/*
-d_tests_add_text
-  Adds a text part to an archive being built.
-*/
+/**
+ * @brief Adds a text part to an archive being built.
+ *
+ * @param[in,out] _zip   the archive.
+ * @param[in]     _name  the part's name.
+ * @param[in]     _text  the part's text.
+ * @return true when added; false otherwise.
+ */
 static
 bool
 d_tests_add_text(
@@ -177,11 +188,16 @@ d_tests_add_text(
                      strlen(_text));
 }
 
-/*
-d_tests_make_story
-  Builds the synthetic story and writes it to `_path`.  With `_scenes`
-false, the story part has no scene list, which is the fallback's case.
-*/
+/**
+ * @brief Builds the synthetic story and writes it to `_path`.
+ *
+ * @param[in] _path    the file's path.
+ * @param[in] _scenes  whether the story part has a scene list.
+ * @return true when written; false otherwise.
+ *
+ * With `_scenes` false, the story part has no scene list, which is the
+ * fallback's case.
+ */
 static
 bool
 d_tests_make_story(
@@ -294,10 +310,14 @@ d_tests_make_story(
     return ok;
 }
 
-/*
-d_tests_write_bytes
-  Writes a file of the bytes given, for a replacement's source.
-*/
+/**
+ * @brief Writes a file of the bytes given, for a replacement's source.
+ *
+ * @param[in] _path    the file's path.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  how many there are.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_write_bytes(
@@ -326,10 +346,13 @@ d_tests_write_bytes(
     return ok;
 }
 
-/*
-d_tests_write
-  Writes a small file of text, for a replacement's source.
-*/
+/**
+ * @brief Writes a small file of text, for a replacement's source.
+ *
+ * @param[in] _path  the file's path.
+ * @param[in] _text  the text.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_write(
@@ -342,10 +365,13 @@ d_tests_write(
                                strlen(_text));
 }
 
-/*
-d_tests_part
-  Reads one part of a saved package as text; NULL when it is not there.
-*/
+/**
+ * @brief Reads one part of a saved package as text; NULL when it is not there.
+ *
+ * @param[in] _path  the file's path.
+ * @param[in] _name  the part's name.
+ * @return the text, for the caller to free; NULL when it is not there.
+ */
 static
 char*
 d_tests_part(
@@ -769,16 +795,24 @@ d_tests_fallback(
 // AUDIO: what daudio.c measures
 //==============================================================================
 
-// the frame most tests are made of: MPEG-1 layer III, 128 kbit/s, 44.1 kHz,
-// mono, no CRC - 417 bytes, 1152 samples, its side information 17 bytes
+// D_TESTS_FRAME_SIZE
+//   constant: the size of the frame most tests are made of: MPEG-1 layer III,
+// 128 kbit/s, 44.1 kHz, mono, no CRC - 417 bytes, 1152 samples, its side
+// information 17 bytes.
 #define D_TESTS_FRAME_SIZE 417u
 
-/*
-d_tests_frames
-  Writes `_count` frames whose header is `_header` (each `_size` bytes, the
-rest zero, which layer III decodes as silence) at `_out`, and returns how many
-bytes that is.
-*/
+/**
+ * @brief Writes frames of silence at `_out`.
+ *
+ * @param[out] _out     receives the frames.
+ * @param[in]  _header  the frame header's 4 bytes.
+ * @param[in]  _size    each frame's size.
+ * @param[in]  _count   how many frames.
+ * @return how many bytes that is.
+ *
+ * Each frame is `_size` bytes, `_header` then zeros, which layer III decodes as
+ * silence.
+ */
 static
 size_t
 d_tests_frames(
@@ -801,11 +835,14 @@ d_tests_frames(
     return _count * _size;
 }
 
-/*
-d_tests_lame
-  Writes a LAME tag at `_out`: its encoder's name, then the encoder's delay
-and padding where the tag keeps them, 21 bytes in, 12 bits each.
-*/
+/**
+ * @brief Writes a LAME tag at `_out`: its encoder's name, then the encoder's
+ *        delay and padding where the tag keeps them, 21 bytes in, 12 bits each.
+ *
+ * @param[out] _out      receives the tag.
+ * @param[in]  _delay    the encoder's delay, in samples.
+ * @param[in]  _padding  the padding, in samples.
+ */
 static
 void
 d_tests_lame(
@@ -824,10 +861,13 @@ d_tests_lame(
     return;
 }
 
-/*
-d_tests_little
-  Writes a little-endian word of `_size` bytes.
-*/
+/**
+ * @brief Writes a little-endian word of `_size` bytes.
+ *
+ * @param[out] _out    receives the result.
+ * @param[in]  _value  the value.
+ * @param[in]  _size   the size of `_out`.
+ */
 static
 void
 d_tests_little(
@@ -1217,10 +1257,13 @@ struct d_tests_text
     bool   ok;
 };
 
-/*
-d_tests_say
-  Adds to a text being built, as printf formats it.
-*/
+/**
+ * @brief Adds to a text being built, as printf formats it.
+ *
+ * @param[in,out] _text    the text; grown as needed.
+ * @param[in]     _format  the format, as printf reads it, and its arguments
+ *                         after.
+ */
 static
 void
 d_tests_say(
@@ -1260,11 +1303,14 @@ d_tests_say(
     return;
 }
 
-/*
-d_tests_guid
-  A GUID of the fixture's: made from a kind and an index, so the story is the
-same each time it is written.
-*/
+/**
+ * @brief A GUID of the fixture's: made from a kind and an index, so the story
+ *        is the same each time it is written.
+ *
+ * @param[out] _out    receives the result.
+ * @param[in]  _kind   the kind.
+ * @param[in]  _index  the index.
+ */
 static
 void
 d_tests_guid(
@@ -1283,11 +1329,14 @@ d_tests_guid(
     return;
 }
 
-/*
-d_tests_silence
-  A clip's bytes: `_frames` frames of silence and an ID3v1 tag naming
-`_title`, into a buffer the caller frees; NULL when memory runs out.
-*/
+/**
+ * @brief A clip's bytes: frames of silence and an ID3v1 tag.
+ *
+ * @param[in]  _frames      how many frames of silence.
+ * @param[in]  _title       the tag's title.
+ * @param[out] _out_length  receives the clip's length.
+ * @return the bytes, for the caller to free; NULL when memory runs out.
+ */
 static
 unsigned char*
 d_tests_silence(
@@ -1324,11 +1373,15 @@ d_tests_silence(
     return bytes;
 }
 
-/*
-d_tests_write_silence
-  Writes a clip of silence to a file, for a replacement's or an addition's
-source.
-*/
+/**
+ * @brief Writes a clip of silence to a file, for a replacement's or an
+ *        addition's source.
+ *
+ * @param[in] _path    the file's path.
+ * @param[in] _frames  how many frames of silence.
+ * @param[in] _title   the tag's title.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_write_silence(
@@ -1351,11 +1404,13 @@ d_tests_write_silence(
     return ok;
 }
 
-/*
-d_tests_clip_ms
-  How long a clip of silence plays, as Storyline measures it: whole frames of
-1152 samples at 44.1 kHz, in milliseconds, truncated.
-*/
+/**
+ * @brief How long a clip of silence plays, as Storyline measures it: whole
+ *        frames of 1152 samples at 44.1 kHz, in milliseconds, truncated.
+ *
+ * @param[in] _frames  how many frames of silence.
+ * @return the length, in milliseconds.
+ */
 static
 long
 d_tests_clip_ms(
@@ -1365,10 +1420,13 @@ d_tests_clip_ms(
     return (long)(((unsigned long)_frames * 1152ul * 1000ul) / 44100ul);
 }
 
-/*
-d_tests_sound_xml
-  A <sound> on a layer, as Storyline writes one.
-*/
+/**
+ * @brief A <sound> on a layer, as Storyline writes one.
+ *
+ * @param[in,out] _xml   the text being built.
+ * @param[in]     _clip  the clip's number.
+ * @param[in]     _z     its place in the layer's order.
+ */
 static
 void
 d_tests_sound_xml(
@@ -1419,11 +1477,12 @@ d_tests_sound_xml(
     return;
 }
 
-/*
-d_tests_media_xml
-  The course's audio assets, each tied to its media part by its checksum, as
-story.xml lists them and theme.xml lists them again.
-*/
+/**
+ * @brief The course's audio assets, each tied to its media part by its
+ *        checksum, as story.xml lists them and theme.xml lists them again.
+ *
+ * @param[in] _xml  the XML reader.
+ */
 static
 void
 d_tests_media_xml(
@@ -1485,11 +1544,13 @@ d_tests_media_xml(
     return;
 }
 
-/*
-d_tests_slide_xml
-  A slide's part: its timeline, a title shown to its end, its base layer's
-sounds, and its layers, each its own timeline and sound.
-*/
+/**
+ * @brief A slide's part: its timeline, a title shown to its end, its base
+ *        layer's sounds, and its layers, each its own timeline and sound.
+ *
+ * @param[in] _xml    the XML reader.
+ * @param[in] _slide  the slide's index.
+ */
 static
 void
 d_tests_slide_xml(
@@ -1595,10 +1656,12 @@ d_tests_slide_xml(
     return;
 }
 
-/*
-d_tests_make_course
-  Builds the course with layers and writes it to `_path`.
-*/
+/**
+ * @brief Builds the course with layers and writes it to `_path`.
+ *
+ * @param[in] _path  the file's path.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_make_course(

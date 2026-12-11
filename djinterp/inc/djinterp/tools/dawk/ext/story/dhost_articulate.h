@@ -55,6 +55,12 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 // the driver claims a file whose name ends in .story, in any case; the
 // descriptor is static, and outlives every story opened with it.
+/**
+ * @brief The Articulate Storyline driver: it claims a file whose name ends in
+ *        .story, in any case.
+ *
+ * @return the descriptor; static, and outliving every story opened with it.
+ */
 const struct dj_story_driver*
 d_articulate_driver(void);
 

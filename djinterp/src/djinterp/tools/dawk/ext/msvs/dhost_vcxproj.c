@@ -49,7 +49,7 @@
 // 1.1    Extension
 //------------------------------------------------------------------------------
 // 1.1.1
-// d_internal_file
+// dj_internal_file
 //   struct: one file open, or none once closed, and the extension's handle
 //   for each of the document's, 0 until given.
 struct dj_internal_file
@@ -86,7 +86,7 @@ struct dj_host_vcxproj
 };
 
 // 1.1.4
-// d_internal_at
+// dj_internal_at
 //   struct: an element a handle names: its file, the file's records, and
 //   its index there.
 struct dj_internal_at
@@ -102,11 +102,12 @@ struct dj_internal_at
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_text, d_internal_number
-  An argument's text, and an argument as a handle: a value below 1 is 0,
-which names nothing.
-*/
+/**
+ * @brief An argument's text.
+ *
+ * @param[in] _value  the argument.
+ * @return the text; "" for none.
+ */
 static
 const char*
 d_internal_text(
@@ -118,6 +119,13 @@ d_internal_text(
                             NULL);
 }
 
+/**
+ * @brief An argument as a handle: a value below 1, or not a number, is 0, which
+ *        names nothing.
+ *
+ * @param[in] _value  the argument.
+ * @return the handle.
+ */
 static
 size_t
 d_internal_number(
@@ -135,11 +143,15 @@ d_internal_number(
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
 
-/*
-d_internal_fail
-  Gives -1 for a failure the program can recover from, vcxproj_error()
-saying why.
-*/
+/**
+ * @brief Gives -1 for a failure the program can recover from, vcxproj_error()
+ *        saying why.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives -1.
+ * @param[in]     _why   why, as vcxproj_error() gives it.
+ * @return true, always.
+ */
 static
 bool
 d_internal_fail(
@@ -159,10 +171,13 @@ d_internal_fail(
     return true;
 }
 
-/*
-d_internal_scratch
-  Room for a decoded text of up to `_length` bytes.
-*/
+/**
+ * @brief Room for a decoded text of up to `_length` bytes.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _length  how many bytes.
+ * @return the room; NULL when memory runs out.
+ */
 static
 char*
 d_internal_scratch(
@@ -189,10 +204,15 @@ d_internal_scratch(
     return _host->scratch;
 }
 
-/*
-d_internal_attribute
-  An attribute's value, decoded into the scratch room; NULL when absent.
-*/
+/**
+ * @brief An attribute's value, decoded into the scratch room; NULL when absent.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[in]     _records  the file's records.
+ * @param[in]     _element  the element's index.
+ * @param[in]     _name     the attribute's name.
+ * @return the value; NULL when absent.
+ */
 static
 const char*
 d_internal_attribute(
@@ -229,10 +249,14 @@ d_internal_attribute(
     return out;
 }
 
-/*
-d_internal_element_text
-  An element's text, decoded into the scratch room.
-*/
+/**
+ * @brief An element's text, decoded into the scratch room.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[in]     _records  the file's records.
+ * @param[in]     _element  the element's index.
+ * @return the text; NULL when memory runs out.
+ */
 static
 const char*
 d_internal_element_text(
@@ -262,11 +286,15 @@ d_internal_element_text(
 // 3.  FILES AND HANDLES
 //==============================================================================
 
-/*
-d_internal_give
-  The extension's handle for an element of a file, given the first time it
-is asked for; 0 when memory runs out.
-*/
+/**
+ * @brief The extension's handle for an element of a file, given the first time
+ *        it is asked for; 0 when memory runs out.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[in]     _file     the file's index.
+ * @param[in]     _element  the element's index.
+ * @return the handle; 0 when memory runs out.
+ */
 static
 size_t
 d_internal_give(
@@ -345,10 +373,15 @@ d_internal_give(
     return global;
 }
 
-/*
-d_internal_give_out
-  Gives the program an element's handle, 0 for none.
-*/
+/**
+ * @brief Gives the program an element's handle, 0 for none.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[out]    _out      receives the handle.
+ * @param[in]     _file     the file's index.
+ * @param[in]     _element  the element's index.
+ * @return true, always.
+ */
 static
 bool
 d_internal_give_out(
@@ -369,10 +402,14 @@ d_internal_give_out(
     return true;
 }
 
-/*
-d_internal_find
-  The element a program's handle names, in a file open; false for none.
-*/
+/**
+ * @brief The element a program's handle names, in a file open.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _value  the handle.
+ * @param[out]    _out    receives the file and the element.
+ * @return true when it names one; false otherwise.
+ */
 static
 bool
 d_internal_find(
@@ -402,11 +439,15 @@ d_internal_find(
     return (_out->element != D_MSVS_NONE);
 }
 
-/*
-d_internal_take
-  Makes a document a file open, and gives its root's handle; -1 when memory
-runs out.
-*/
+/**
+ * @brief Makes a document a file open, and gives its root's handle; -1 when
+ *        memory runs out.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[in,out] _doc   the document, taken: freed when it cannot be kept.
+ * @param[out]    _out   receives its root's handle, or -1.
+ * @return true, always.
+ */
 static
 bool
 d_internal_take(
@@ -471,11 +512,13 @@ d_internal_take(
     return true;
 }
 
-/*
-d_internal_skeleton
-  The text of a new file of a kind: a declaration, and a root as Visual
-Studio writes it for that kind, with nothing in it.
-*/
+/**
+ * @brief The text of a new file of a kind: a declaration, and a root as Visual
+ *        Studio writes it for that kind, with nothing in it.
+ *
+ * @param[in] _kind  the kind.
+ * @return the text; static.
+ */
 static
 const char*
 d_internal_skeleton(
@@ -509,10 +552,22 @@ d_internal_skeleton(
 // 4.  FILES
 //==============================================================================
 
-/*
-vcxproj_open(path)
-  The root's handle, or -1.
-*/
+/**
+ * @brief vcxproj_open(path): the root's handle, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_open(
@@ -548,10 +603,23 @@ d_internal_vcxproj_open(
                            _out);
 }
 
-/*
-vcxproj_new(path[, template])
-  The root's handle of a file not yet saved, or -1.
-*/
+/**
+ * @brief vcxproj_new(path[, template]): the root's handle of a file not yet
+ *        saved, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_new(
@@ -639,10 +707,22 @@ d_internal_vcxproj_new(
                            _out);
 }
 
-/*
-vcxproj_save(e[, path])
-  1 written, 2 the file held it already, or -1.
-*/
+/**
+ * @brief vcxproj_save(e[, path]): 1 written, 2 the file held it already, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_save(
@@ -689,10 +769,23 @@ d_internal_vcxproj_save(
     return true;
 }
 
-/*
-vcxproj_close(e)
-  1, or 0 when `e` names nothing; the file's place is kept, empty.
-*/
+/**
+ * @brief vcxproj_close(e): 1, or 0 when `e` names nothing; the file's place is
+ *        kept, empty.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_close(
@@ -735,10 +828,22 @@ d_internal_vcxproj_close(
     return true;
 }
 
-/*
-vcxproj_error()
-  Why the last -1 was given.
-*/
+/**
+ * @brief vcxproj_error(): why the last -1 was given.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_error(
@@ -762,10 +867,23 @@ d_internal_vcxproj_error(
                                   strlen(host->error));
 }
 
-/*
-vcxproj_path(e), vcxproj_kind(e), vcxproj_changes(e)
-  The file's path, its kind, and the changes it has had.
-*/
+/**
+ * @brief vcxproj_path(e), vcxproj_kind(e), vcxproj_changes(e): the file's path,
+ *        its kind, and the changes it has had.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_path(
@@ -797,6 +915,22 @@ d_internal_vcxproj_path(
                                   strlen(path));
 }
 
+/**
+ * @brief vcxproj_kind(e): project, filters, user, props or other.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_kind(
@@ -832,6 +966,22 @@ d_internal_vcxproj_kind(
                                   strlen(kind));
 }
 
+/**
+ * @brief vcxproj_changes(e): changes made since it was opened or saved.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_changes(
@@ -863,10 +1013,16 @@ d_internal_vcxproj_changes(
 // 5.  ELEMENTS
 //==============================================================================
 
-/*
-vcxproj_root(e), vcxproj_parent(e), vcxproj_first(e), vcxproj_next(e)
-  An element's relations, each 0 for none.
-*/
+/**
+ * @brief vcxproj_root(e), vcxproj_parent(e), vcxproj_first(e), vcxproj_next(e):
+ *        an element's root, parent, first child or next sibling.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _value  the element's handle.
+ * @param[out]    _out    receives the relation's handle, 0 for none.
+ * @param[in]     _which  which relation.
+ * @return true, always.
+ */
 static
 bool
 d_internal_relation(
@@ -902,6 +1058,22 @@ d_internal_relation(
                                related);
 }
 
+/**
+ * @brief vcxproj_root(e): the root.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_root(
@@ -923,6 +1095,22 @@ d_internal_vcxproj_root(
                                0);
 }
 
+/**
+ * @brief vcxproj_parent(e): the parent; 0 for the root.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_parent(
@@ -944,6 +1132,22 @@ d_internal_vcxproj_parent(
                                1);
 }
 
+/**
+ * @brief vcxproj_first(e): the first child; 0 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_first(
@@ -965,6 +1169,22 @@ d_internal_vcxproj_first(
                                2);
 }
 
+/**
+ * @brief vcxproj_next(e): the next sibling; 0 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_next(
@@ -986,10 +1206,18 @@ d_internal_vcxproj_next(
                                3);
 }
 
-/*
-vcxproj_children(e), vcxproj_line(e), vcxproj_depth(e)
-  Counts and places, each 0 for an element not there.
-*/
+/**
+ * @brief vcxproj_children(e), vcxproj_line(e), vcxproj_depth(e): how many
+ *        children an element has, the line it starts on, or how many elements
+ *        hold it.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _value  the element's handle.
+ * @param[out]    _out    receives the count or the line, 0 for an element not
+ *                        there.
+ * @param[in]     _which  which measure.
+ * @return true, always.
+ */
 static
 bool
 d_internal_measure(
@@ -1021,6 +1249,22 @@ d_internal_measure(
     return true;
 }
 
+/**
+ * @brief vcxproj_children(e): how many children it has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_children(
@@ -1042,6 +1286,22 @@ d_internal_vcxproj_children(
                               0);
 }
 
+/**
+ * @brief vcxproj_line(e): the line it starts on.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_line(
@@ -1063,6 +1323,22 @@ d_internal_vcxproj_line(
                               1);
 }
 
+/**
+ * @brief vcxproj_depth(e): how many elements hold it.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_depth(
@@ -1084,11 +1360,23 @@ d_internal_vcxproj_depth(
                               2);
 }
 
-/*
-vcxproj_find(e, name[, after])
-  Within an element, its descendants follow it in order up to the first
-element that starts past its end.
-*/
+/**
+ * @brief vcxproj_find(e, name[, after]): within an element, its descendants
+ *        follow it in order up to the first element that starts past its end.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_find(
@@ -1157,10 +1445,23 @@ d_internal_vcxproj_find(
     return true;
 }
 
-/*
-vcxproj_name(e), vcxproj_text(e)
-  An element's name, as written, and its text, decoded.
-*/
+/**
+ * @brief vcxproj_name(e), vcxproj_text(e): an element's name, as written, and
+ *        its text, decoded.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_name(
@@ -1196,6 +1497,22 @@ d_internal_vcxproj_name(
                                   element->name_length);
 }
 
+/**
+ * @brief vcxproj_text(e): its text; "" when it holds elements.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_text(
@@ -1241,10 +1558,23 @@ d_internal_vcxproj_text(
                                  strlen(text));
 }
 
-/*
-vcxproj_attr(e, name), vcxproj_has(e, name)
-  An attribute's value, decoded, and whether it is there.
-*/
+/**
+ * @brief vcxproj_attr(e, name), vcxproj_has(e, name): an attribute's value,
+ *        decoded, and whether it is there.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_attr(
@@ -1286,6 +1616,22 @@ d_internal_vcxproj_attr(
                                             0u);
 }
 
+/**
+ * @brief vcxproj_has(e, name): 1 when it has the attribute.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_has(
@@ -1325,11 +1671,17 @@ d_internal_vcxproj_has(
 // 6.  MSBUILD
 //==============================================================================
 
-/*
-d_internal_condition
-  What an element's own Condition tests, with the configuration it tests in
-`_tested`.
-*/
+/**
+ * @brief What an element's own Condition tests, with the configuration it tests
+ *        in `_tested`.
+ *
+ * @param[in,out] _host      the extension's state.
+ * @param[in]     _records   the file's records.
+ * @param[in]     _element   the element's index.
+ * @param[out]    _tested    receives the configuration it tests.
+ * @param[in]     _capacity  the size of `_tested`.
+ * @return what it tests.
+ */
 static
 enum dj_msvs_condition
 d_internal_condition(
@@ -1350,13 +1702,20 @@ d_internal_condition(
                                _capacity);
 }
 
-/*
-d_internal_applies
-  1 when nothing from an element out to the root says it does not apply to
-a configuration, 2 when nothing says so but something is not understood,
-and 0 when something says so.  With no configuration, only an element no
-Condition on configurations holds applies.
-*/
+/**
+ * @brief 1 when nothing from an element out to the root says it does not apply
+ *        to a configuration, 2 when nothing says so but something is not
+ *        understood, and 0 when something says so.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[in]     _records  the file's records.
+ * @param[in]     _element  the element's index.
+ * @param[in]     _config   the configuration, "Debug|x64", or NULL.
+ * @return 1, 2 or 0.
+ *
+ * With no configuration, only an element no Condition on configurations holds
+ * applies.
+ */
 static
 int
 d_internal_applies(
@@ -1399,10 +1758,22 @@ d_internal_applies(
     return applies;
 }
 
-/*
-vcxproj_condition(e)
-  "", the configuration tested, or "?".
-*/
+/**
+ * @brief vcxproj_condition(e): "", the configuration tested, or "?".
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_condition(
@@ -1446,10 +1817,22 @@ d_internal_vcxproj_condition(
                                   strlen(said));
 }
 
-/*
-vcxproj_applies(e, config)
-  1, 0 or 2.
-*/
+/**
+ * @brief vcxproj_applies(e, config): 1, 0 or 2.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_applies(
@@ -1493,11 +1876,24 @@ d_internal_vcxproj_applies(
     return true;
 }
 
-/*
-vcxproj_property(e, name[, config])
-  Every property group's child so named, in order, the last that applies
-winning, as MSBuild's evaluation would leave it if nothing were expanded.
-*/
+/**
+ * @brief vcxproj_property(e, name[, config]): every property group's child so
+ *        named, in order, the last that applies winning, as MSBuild's
+ *        evaluation would leave it if nothing were expanded.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_property(
@@ -1591,11 +1987,16 @@ d_internal_vcxproj_property(
                                            0u);
 }
 
-/*
-d_internal_item
-  The item of a type naming a file, among a file's item groups; D_MSVS_NONE
-for none.
-*/
+/**
+ * @brief The item of a type naming a file, among a file's item groups;
+ *        D_MSVS_NONE for none.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[in]     _records  the file's records.
+ * @param[in]     _type     the item's type.
+ * @param[in]     _include  the file it names.
+ * @return the item's index; D_MSVS_NONE for none.
+ */
 static
 size_t
 d_internal_item(
@@ -1639,10 +2040,22 @@ d_internal_item(
     return D_MSVS_NONE;
 }
 
-/*
-vcxproj_item(e, type, include)
-  The item's handle, or 0.
-*/
+/**
+ * @brief vcxproj_item(e, type, include): the item's handle, or 0.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_item(
@@ -1687,13 +2100,17 @@ d_internal_vcxproj_item(
                                                d_internal_text(_args[2])));
 }
 
-/*
-d_internal_group_for
-  The item group an item of a type joins: the last holding items of that
-type, or a new one - in a project, before the import of the C++ targets,
-where Visual Studio keeps its items; elsewhere, after the last child.
-D_MSVS_NONE when one cannot be made.
-*/
+/**
+ * @brief The item group an item of a type joins: the last holding items of that
+ *        type, or a new one - in a project, before the import of the C++
+ *        targets, where Visual Studio keeps its items; elsewhere, after the
+ *        last child.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[in,out] _doc   the document.
+ * @param[in]     _type  the item's type.
+ * @return the group's index; D_MSVS_NONE when one cannot be made.
+ */
 static
 size_t
 d_internal_group_for(
@@ -1760,12 +2177,18 @@ d_internal_group_for(
     return group;
 }
 
-/*
-d_internal_place_in
-  The child of a group an item goes before, so items of its type stay in
-order of their files: the first of its type naming a file after it, or
-the sibling after the last of its type; D_MSVS_NONE to go last.
-*/
+/**
+ * @brief The child of a group an item goes before, so items of its type stay in
+ *        order of their files: the first of its type naming a file after it, or
+ *        the sibling after the last of its type; D_MSVS_NONE to go last.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[in]     _records  the file's records.
+ * @param[in]     _group    the group's index.
+ * @param[in]     _type     the item's type.
+ * @param[in]     _include  the file it names.
+ * @return the child's index; D_MSVS_NONE to go last.
+ */
 static
 size_t
 d_internal_place_in(
@@ -1810,12 +2233,18 @@ d_internal_place_in(
                                  : _records->elements[last].next_sibling;
 }
 
-/*
-d_internal_add_filter
-  Makes a filter, and each filter holding it, unless there: a <Filter> item
-with a UniqueIdentifier made from its name.  The filters' group is the one
-holding filters, or a new one first in the file.
-*/
+/**
+ * @brief Makes a filter, and each filter holding it, unless there: a <Filter>
+ *        item with a UniqueIdentifier made from its name.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in,out] _doc     the filters file.
+ * @param[in]     _filter  the filter's name.
+ * @return true when made, or there; false otherwise, the document saying why.
+ *
+ * The filters' group is the one holding filters, or a new one first in the
+ * file.
+ */
 static
 bool
 d_internal_add_filter(
@@ -1940,10 +2369,15 @@ d_internal_add_filter(
     return ok;
 }
 
-/*
-d_internal_set_filter
-  Gives an item of a filters file its <Filter>, in place of the one it has.
-*/
+/**
+ * @brief Gives an item of a filters file its <Filter>, in place of the one it
+ *        has.
+ *
+ * @param[in,out] _doc     the filters file.
+ * @param[in]     _item    the item's index.
+ * @param[in]     _filter  the filter's name.
+ * @return true when given; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_set_filter(
@@ -1974,11 +2408,24 @@ d_internal_set_filter(
             != D_MSVS_NONE);
 }
 
-/*
-vcxproj_add_item(e, type, include[, filter])
-  The item, beside its kind and in order; one already there is the item,
-given the filter when one is named.
-*/
+/**
+ * @brief vcxproj_add_item(e, type, include[, filter]): the item, beside its
+ *        kind and in order; one already there is the item, given the filter
+ *        when one is named.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_add_item(
@@ -2097,10 +2544,22 @@ d_internal_vcxproj_add_item(
                                item);
 }
 
-/*
-vcxproj_remove_item(e, type, include)
-  1, 0 for none, or -1.
-*/
+/**
+ * @brief vcxproj_remove_item(e, type, include): 1, 0 for none, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_remove_item(
@@ -2167,12 +2626,18 @@ d_internal_vcxproj_remove_item(
 // 7.  CHANGES
 //==============================================================================
 
-/*
-d_internal_add_element
-  vcxproj_add and vcxproj_insert: an element made of the arguments after
-the handle - its name, its text, and attributes in pairs - beneath a
-parent, before a sibling or last.
-*/
+/**
+ * @brief vcxproj_add and vcxproj_insert: an element made of the arguments after
+ *        the handle - its name, its text, and attributes in pairs - beneath a
+ *        parent, before a sibling or last.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _args    the call's arguments.
+ * @param[in]     _count   how many there are.
+ * @param[out]    _out     receives the element's handle, or -1.
+ * @param[in]     _before  whether it goes before the sibling the handle names.
+ * @return true, always.
+ */
 static
 bool
 d_internal_add_element(
@@ -2274,11 +2739,24 @@ d_internal_add_element(
                                made);
 }
 
-/*
-vcxproj_add(e, name[, text[, attr, value]...]),
-vcxproj_insert(e, name[, text[, attr, value]...])
-  A last child, and a sibling before.
-*/
+/**
+ * @brief vcxproj_add(e, name[, text[, attr, value]...]), vcxproj_insert(e,
+ *        name[, text[, attr, value]...]): vcxproj_insert(e, name[, text[, attr,
+ *        value]...]) A last child, and a sibling before.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_add(
@@ -2300,6 +2778,23 @@ d_internal_vcxproj_add(
                                   false);
 }
 
+/**
+ * @brief vcxproj_insert(e, name[, text[, attr, value]...]): a sibling before
+ *        `e`; its handle, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_insert(
@@ -2321,10 +2816,15 @@ d_internal_vcxproj_insert(
                                   true);
 }
 
-/*
-d_internal_changed
-  1 for a change kept, or -1 with the document's reason.
-*/
+/**
+ * @brief 1 for a change kept, or -1 with the document's reason.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives 1 or -1.
+ * @param[in]     _doc   the document.
+ * @param[in]     _kept  whether the change was kept.
+ * @return true, always.
+ */
 static
 bool
 d_internal_changed(
@@ -2348,11 +2848,24 @@ d_internal_changed(
     return true;
 }
 
-/*
-vcxproj_set_attr(e, name, value), vcxproj_remove_attr(e, name),
-vcxproj_set_text(e, text), vcxproj_remove(e)
-  The document's own changes.
-*/
+/**
+ * @brief vcxproj_set_attr(e, name, value), vcxproj_remove_attr(e, name),
+ *        vcxproj_set_text(e, text), vcxproj_remove(e): vcxproj_set_text(e,
+ *        text), vcxproj_remove(e) The document's own changes.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_set_attr(
@@ -2396,6 +2909,22 @@ d_internal_vcxproj_set_attr(
                                   d_internal_text(_args[2])));
 }
 
+/**
+ * @brief vcxproj_remove_attr(e, name): 1, 0 when absent, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_remove_attr(
@@ -2447,6 +2976,22 @@ d_internal_vcxproj_remove_attr(
                                   d_internal_text(_args[1])));
 }
 
+/**
+ * @brief vcxproj_set_text(e, text): 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_set_text(
@@ -2482,6 +3027,23 @@ d_internal_vcxproj_set_text(
                                                   d_internal_text(_args[1])));
 }
 
+/**
+ * @brief vcxproj_remove(e): removes an element: 1, or -1; the handles within it
+ *        name nothing after.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_vcxproj_remove(
@@ -2525,10 +3087,11 @@ d_internal_vcxproj_remove(
 //   constant: how many host functions the extension adds.
 #define D_INTERNAL_VCXPROJ_FUNCTIONS 32u
 
-/*
-d_internal_functions
-  The extension's host functions, as a program calls them.
-*/
+/**
+ * @brief The extension's host functions, as a program calls them.
+ *
+ * @return the table; static.
+ */
 static
 const struct dj_awk_host_function*
 d_internal_functions(void)

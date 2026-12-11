@@ -99,7 +99,7 @@ struct dj_internal_indices
 };
 
 // 1.1.5
-// d_internal_expect
+// dj_internal_expect
 //   struct: what a change to one statement is to leave of it: a binding
 //   changed or added, or some gone, a path changed, added or gone, or a
 //   value or a name changed; D_NINJA_NONE for none of a kind.
@@ -123,10 +123,14 @@ struct dj_internal_expect
 // 2.  BUFFERS
 //==============================================================================
 
-/*
-d_internal_add, d_internal_add_char
-  Appends to a buffer, which remembers a failure and takes nothing more.
-*/
+/**
+ * @brief Appends to a buffer, which remembers a failure and takes nothing more.
+ *
+ * @param[in,out] _buffer  the buffer.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @return true when appended; false when this or an earlier append failed.
+ */
 static
 bool
 d_internal_add(
@@ -181,6 +185,13 @@ d_internal_add(
     return true;
 }
 
+/**
+ * @brief Appends one character to a buffer, as d_internal_add does.
+ *
+ * @param[in,out] _buffer  the buffer.
+ * @param[in]     _c       the character.
+ * @return true when appended; false when this or an earlier append failed.
+ */
 static
 bool
 d_internal_add_char(
@@ -193,6 +204,11 @@ d_internal_add_char(
                           1u);
 }
 
+/**
+ * @brief Releases a buffer's bytes.
+ *
+ * @param[in,out] _buffer  the buffer.
+ */
 static
 void
 d_internal_buffer_free(
@@ -207,10 +223,13 @@ d_internal_buffer_free(
     return;
 }
 
-/*
-d_internal_copy
-  A string of its own.
-*/
+/**
+ * @brief Copies a run of bytes into a string of its own.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the copy, for the caller to free; NULL when it cannot be allocated.
+ */
 static
 char*
 d_internal_copy(
@@ -232,10 +251,15 @@ d_internal_copy(
     return copy;
 }
 
-/*
-d_internal_same_text
-  Whether two spans hold the same bytes.
-*/
+/**
+ * @brief Whether two spans hold the same bytes.
+ *
+ * @param[in] _left          the one span.
+ * @param[in] _left_length   its length.
+ * @param[in] _right         the other span.
+ * @param[in] _right_length  its length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_text(
@@ -257,11 +281,17 @@ d_internal_same_text(
 // 3.  DOCUMENTS
 //==============================================================================
 
-/*
-d_internal_new
-  A document of a text it takes, read; NULL, the text freed, when it does
-not read as Ninja.
-*/
+/**
+ * @brief A document of a text it takes, read; NULL, the text freed, when it
+ *        does not read as Ninja.
+ *
+ * @param[in]     _path      where it will be saved.
+ * @param[in,out] _text      the text, taken: freed on failure.
+ * @param[in]     _length    the length of `_text`, in bytes.
+ * @param[out]    _problem   receives why the text does not read.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return the document; NULL, the text freed, when it does not read as Ninja.
+ */
 static
 struct dj_ninja_doc*
 d_internal_new(
@@ -316,6 +346,10 @@ d_internal_new(
     return doc;
 }
 
+/*
+d_ninja_doc_read
+  The file is read whole, and taken by d_internal_new.
+*/
 struct dj_ninja_doc*
 d_ninja_doc_read(
     const char* _path,
@@ -356,6 +390,10 @@ d_ninja_doc_read(
                           _capacity);
 }
 
+/*
+d_ninja_doc_make
+  The text is copied, and the copy taken by d_internal_new.
+*/
 struct dj_ninja_doc*
 d_ninja_doc_make(
     const char* _path,
@@ -387,6 +425,10 @@ d_ninja_doc_make(
                           _capacity);
 }
 
+/*
+d_ninja_doc_free
+  The text, the records and the path, then the document.
+*/
 void
 d_ninja_doc_free(
     struct dj_ninja_doc* _doc
@@ -406,6 +448,10 @@ d_ninja_doc_free(
     return;
 }
 
+/*
+d_ninja_doc_records
+  The records kept with the last change.
+*/
 const struct dj_ninja*
 d_ninja_doc_records(
     const struct dj_ninja_doc* _doc
@@ -414,6 +460,10 @@ d_ninja_doc_records(
     return (_doc) ? &_doc->records : NULL;
 }
 
+/*
+d_ninja_doc_path
+  Kept as it was given.
+*/
 const char*
 d_ninja_doc_path(
     const struct dj_ninja_doc* _doc
@@ -422,6 +472,10 @@ d_ninja_doc_path(
     return (_doc) ? _doc->path : "";
 }
 
+/*
+d_ninja_doc_changes
+  Counted as each change is kept.
+*/
 size_t
 d_ninja_doc_changes(
     const struct dj_ninja_doc* _doc
@@ -430,6 +484,10 @@ d_ninja_doc_changes(
     return (_doc) ? _doc->changes : 0u;
 }
 
+/*
+d_ninja_doc_changed
+  The span d_internal_commit recorded.
+*/
 bool
 d_ninja_doc_changed(
     const struct dj_ninja_doc* _doc,
@@ -466,6 +524,10 @@ d_ninja_doc_changed(
     return true;
 }
 
+/*
+d_ninja_doc_problem
+  Written by the last change that failed, and cleared by the next that is kept.
+*/
 const char*
 d_ninja_doc_problem(
     const struct dj_ninja_doc* _doc
@@ -474,6 +536,10 @@ d_ninja_doc_problem(
     return (_doc) ? _doc->problem : "";
 }
 
+/*
+d_ninja_doc_text
+  The text kept with the last change.
+*/
 const char*
 d_ninja_doc_text(
     const struct dj_ninja_doc* _doc,
@@ -489,10 +555,13 @@ d_ninja_doc_text(
     return (_doc) ? _doc->text : "";
 }
 
-/*
-d_internal_fail
-  Says why a change failed, and gives false.
-*/
+/**
+ * @brief Says why a change failed, and gives false.
+ *
+ * @param[in,out] _doc  the document.
+ * @param[in]     _why  why.
+ * @return false, always.
+ */
 static
 bool
 d_internal_fail(
@@ -513,11 +582,14 @@ d_internal_fail(
 // 4.  COMPARING RECORDS
 //==============================================================================
 
-/*
-d_internal_moved
-  A place, or a line, of the old text as it is in the new: moved when it is
-after the splice.
-*/
+/**
+ * @brief A place, or a line, of the old text as it is in the new: moved when it
+ *        is after the splice.
+ *
+ * @param[in] _at     the place.
+ * @param[in] _shift  how far the splice moved what follows it.
+ * @return the place in the new text.
+ */
 static
 size_t
 d_internal_moved(
@@ -528,10 +600,16 @@ d_internal_moved(
     return (size_t)((ptrdiff_t)_at + _shift);
 }
 
-/*
-d_internal_same_value
-  Whether a value of the old records is one of the new, moved.
-*/
+/**
+ * @brief Whether a value of the old records is one of the new, moved.
+ *
+ * @param[in] _old    the old records.
+ * @param[in] _left   the value's index there.
+ * @param[in] _new    the new.
+ * @param[in] _right  its index there.
+ * @param[in] _shift  how far the splice moved places.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_value(
@@ -559,12 +637,19 @@ d_internal_same_value(
              (a->piece_count == b->piece_count) );
 }
 
-/*
-d_internal_same_statement
-  Whether a statement of the old records is one of the new, moved: where it
-is, its name, its paths in their sections, and its bindings.
-  Long as each part of a statement is compared in turn.
-*/
+/**
+ * @brief Whether a statement of the old records is one of the new, moved: where
+ *        it is, its name, its paths in their sections, and its bindings.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _candidate  the candidate.
+ * @param[in] _left       the statement's index in the old.
+ * @param[in] _right      its index in the new.
+ * @param[in] _after      whether it lies after the splice.
+ * @return true if so; false otherwise.
+ *
+ * Long as each part of a statement is compared in turn.
+ */
 static
 bool
 d_internal_same_statement(
@@ -660,11 +745,16 @@ d_internal_same_statement(
     return true;
 }
 
-/*
-d_internal_mapped_within
-  Whether a comment's statement in the old records is its statement in the
-new: before the splice the same, after it moved, between it any between.
-*/
+/**
+ * @brief Whether a comment's statement in the old records is its statement in
+ *        the new: before the splice the same, after it moved, between it any
+ *        between.
+ *
+ * @param[in] _candidate  the candidate.
+ * @param[in] _old        the comment's statement in the old.
+ * @param[in] _new        its statement in the new.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_mapped_within(
@@ -693,14 +783,17 @@ d_internal_mapped_within(
              (_new < _candidate->new_after) );
 }
 
-/*
-d_internal_place_statements
-  How the statements of both texts fall about the splice: those wholly
-before it in the old, which the new must hold as they were - a statement
-the splice cut may end where it starts now, and is not among them - and
-those wholly after it in each; false when the new has too few, or as many
-do not lie after it in both.
-*/
+/**
+ * @brief How the statements of both texts fall about the splice: those wholly
+ *        before it in the old, which the new must hold as they were - a
+ *        statement the splice cut may end where it starts now, and is not among
+ *        them - and those wholly after it in each; false when the new has too
+ *        few, or as many do not lie after it in both.
+ *
+ * @param[in]     _doc        the document.
+ * @param[in,out] _candidate  the candidate; its counts set.
+ * @return true when they fall as they must; false otherwise.
+ */
 static
 bool
 d_internal_place_statements(
@@ -746,11 +839,15 @@ d_internal_place_statements(
                (fresh->statement_count - right) ) );
 }
 
-/*
-d_internal_outside_statements
-  Whether every statement outside the splice is the file's own; gives the
-line of the first that is not.
-*/
+/**
+ * @brief Whether every statement outside the splice is the file's own; gives
+ *        the line of the first that is not.
+ *
+ * @param[in]  _doc        the document.
+ * @param[in]  _candidate  the candidate.
+ * @param[out] _out_line   receives the line's number.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_outside_statements(
@@ -798,13 +895,18 @@ d_internal_outside_statements(
     return true;
 }
 
-/*
-d_internal_outside_comments
-  Whether every comment outside the splice is the file's own: those before
-it the same, those after it moved, as many of each.
-  Long as the two lists are walked side by side through the three places,
-each a loop.
-*/
+/**
+ * @brief Whether every comment outside the splice is the file's own: those
+ *        before it the same, those after it moved, as many of each.
+ *
+ * @param[in]  _doc        the document.
+ * @param[in]  _candidate  the candidate.
+ * @param[out] _out_line   receives the line's number.
+ * @return true if so; false otherwise.
+ *
+ * Long as the two lists are walked side by side through the three places, each
+ * a loop.
+ */
 static
 bool
 d_internal_outside_comments(
@@ -902,10 +1004,15 @@ d_internal_outside_comments(
 // 5.  CHANGES
 //==============================================================================
 
-/*
-d_internal_with_endings
-  Text with each lone line feed written as the file ends its lines.
-*/
+/**
+ * @brief Text with each lone line feed written as the file ends its lines.
+ *
+ * @param[in]     _doc     the document.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @param[in,out] _out     the buffer, appended to.
+ * @return true when appended; false when the buffer failed.
+ */
 static
 bool
 d_internal_with_endings(
@@ -939,10 +1046,13 @@ d_internal_with_endings(
     return !_out->failed;
 }
 
-/*
-d_internal_count_lines
-  How many line feeds a span holds.
-*/
+/**
+ * @brief How many line feeds a span holds.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the count.
+ */
 static
 ptrdiff_t
 d_internal_count_lines(
@@ -961,6 +1071,11 @@ d_internal_count_lines(
     return count;
 }
 
+/**
+ * @brief Releases what a candidate holds.
+ *
+ * @param[in,out] _candidate  the candidate; left empty.
+ */
 static
 void
 d_internal_discard(
@@ -976,11 +1091,18 @@ d_internal_discard(
     return;
 }
 
-/*
-d_internal_build
-  The candidate's text: the file before the splice, the text written with
-the file's endings, and the file after.
-*/
+/**
+ * @brief The candidate's text: the file before the splice, the text written
+ *        with the file's endings, and the file after.
+ *
+ * @param[in]  _doc     the document.
+ * @param[in]  _start   the splice's start.
+ * @param[in]  _end     its end.
+ * @param[in]  _text    the text written.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _out     receives the candidate.
+ * @return true when built; false when memory runs out.
+ */
 static
 bool
 d_internal_build(
@@ -1047,11 +1169,18 @@ d_internal_build(
     return true;
 }
 
-/*
-d_internal_try
-  Makes a candidate of a splice, and keeps it only if the file outside it
-reads as it did.
-*/
+/**
+ * @brief Makes a candidate of a splice, and keeps it only if the file outside
+ *        it reads as it did.
+ *
+ * @param[in,out] _doc     the document.
+ * @param[in]     _start   the splice's start.
+ * @param[in]     _end     its end.
+ * @param[in]     _text    the text written.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @param[out]    _out     receives the candidate, when kept.
+ * @return true when it was kept; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_try(
@@ -1140,10 +1269,13 @@ d_internal_try(
     return true;
 }
 
-/*
-d_internal_commit
-  Keeps a candidate: the file is its text and records now.
-*/
+/**
+ * @brief Keeps a candidate: the file is its text and records now.
+ *
+ * @param[in,out] _doc        the document.
+ * @param[in,out] _candidate  the candidate; its text and records taken.
+ * @return true, always.
+ */
 static
 bool
 d_internal_commit(
@@ -1168,6 +1300,10 @@ d_internal_commit(
     return true;
 }
 
+/*
+d_ninja_doc_splice
+  A candidate is tried, and kept when it passes.
+*/
 bool
 d_ninja_doc_splice(
     struct dj_ninja_doc* _doc,
@@ -1207,11 +1343,14 @@ d_ninja_doc_splice(
 // 6.  READING BACK
 //==============================================================================
 
-/*
-d_internal_unparsed
-  A value of a reading, unparsed, for the caller to free; NULL when memory
-runs out.
-*/
+/**
+ * @brief A value of a reading, unparsed, for the caller to free; NULL when
+ *        memory runs out.
+ *
+ * @param[in] _ninja  the reading.
+ * @param[in] _value  the value's index.
+ * @return the value, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_unparsed(
@@ -1240,10 +1379,15 @@ d_internal_unparsed(
     return out;
 }
 
-/*
-d_internal_same_unparsed
-  Whether two values, each of its own reading, unparse alike.
-*/
+/**
+ * @brief Whether two values, each of its own reading, unparse alike.
+ *
+ * @param[in] _left   the one reading.
+ * @param[in] _a      its value's index.
+ * @param[in] _right  the other reading.
+ * @param[in] _b      its value's index.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_unparsed(
@@ -1268,11 +1412,16 @@ d_internal_same_unparsed(
     return same;
 }
 
-/*
-d_internal_raw_is
-  Whether a value of a reading is written as a text, the file's line
-endings aside.
-*/
+/**
+ * @brief Whether a value of a reading is written as a text, the file's line
+ *        endings aside.
+ *
+ * @param[in] _doc    the document.
+ * @param[in] _ninja  the ninja text.
+ * @param[in] _value  the value.
+ * @param[in] _text   the text.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_raw_is(
@@ -1307,10 +1456,15 @@ d_internal_raw_is(
     return same;
 }
 
-/*
-d_internal_name_is
-  Whether a span of a reading's text is a name.
-*/
+/**
+ * @brief Whether a span of a reading's text is a name.
+ *
+ * @param[in] _ninja  the ninja text.
+ * @param[in] _start  the offset where it starts.
+ * @param[in] _end    the offset where it ends.
+ * @param[in] _name   the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_name_is(
@@ -1326,12 +1480,19 @@ d_internal_name_is(
                                 strlen(_name));
 }
 
-/*
-d_internal_alike
-  Whether two statements, each of its own reading, say the same: kind,
-name, value, paths in their sections, and bindings, each value unparsed.
-  Long as each part is compared in turn.
-*/
+/**
+ * @brief Whether two statements, each of its own reading, say the same: kind,
+ *        name, value, paths in their sections, and bindings, each value
+ *        unparsed.
+ *
+ * @param[in] _left   the one reading.
+ * @param[in] _a      its statement's index.
+ * @param[in] _right  the other reading.
+ * @param[in] _b      its statement's index.
+ * @return true if so; false otherwise.
+ *
+ * Long as each part is compared in turn.
+ */
 static
 bool
 d_internal_alike(
@@ -1403,11 +1564,17 @@ d_internal_alike(
     return true;
 }
 
-/*
-d_internal_paths_back
-  Whether the new statement's paths are the old's, but for the one the
-change set, added or took away, which holds the text in its section.
-*/
+/**
+ * @brief Whether the new statement's paths are the old's, but for the one the
+ *        change set, added or took away, which holds the text in its section.
+ *
+ * @param[in] _doc     the document.
+ * @param[in] _fresh   the new reading.
+ * @param[in] _a       the old statement.
+ * @param[in] _b       the new.
+ * @param[in] _expect  what the change was to leave.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_paths_back(
@@ -1477,10 +1644,13 @@ d_internal_paths_back(
     return true;
 }
 
-/*
-d_internal_removed
-  Whether an old binding is among those the change removes.
-*/
+/**
+ * @brief Whether an old binding is among those the change removes.
+ *
+ * @param[in] _expect   what the change was to leave.
+ * @param[in] _binding  the old binding's index.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_removed(
@@ -1501,13 +1671,20 @@ d_internal_removed(
     return false;
 }
 
-/*
-d_internal_bindings_back
-  Whether the new statement's bindings are the old's, but for those the
-change set, added or took away: one set or added holds its name and the
-text.
-  Long as the old bindings are walked beside the new, past those removed.
-*/
+/**
+ * @brief Whether the new statement's bindings are the old's, but for those the
+ *        change set, added or took away: one set or added holds its name and
+ *        the text.
+ *
+ * @param[in] _doc     the document.
+ * @param[in] _fresh   the new reading.
+ * @param[in] _a       the old statement.
+ * @param[in] _b       the new.
+ * @param[in] _expect  what the change was to leave.
+ * @return true if so; false otherwise.
+ *
+ * Long as the old bindings are walked beside the new, past those removed.
+ */
 static
 bool
 d_internal_bindings_back(
@@ -1590,13 +1767,23 @@ d_internal_bindings_back(
     return true;
 }
 
-/*
-d_internal_statement_change
-  Tries a splice within statement `_n`, and keeps it if the statement reads
-back as the change was to leave it: the one statement cut, its kind, its
-name, its value, its paths and its bindings each as expected.
-  Long as each part of the expectation is checked in turn.
-*/
+/**
+ * @brief Tries a splice within statement `_n`, and keeps it if the statement
+ *        reads back as the change was to leave it: the one statement cut, its
+ *        kind, its name, its value, its paths and its bindings each as
+ *        expected.
+ *
+ * @param[in] _doc     the document.
+ * @param[in] _n       the statement's index.
+ * @param[in] _expect  what the change was to leave.
+ * @param[in] _start   the splice's start.
+ * @param[in] _end     its end.
+ * @param[in] _splice  the text spliced.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ *
+ * Long as each part of the expectation is checked in turn.
+ */
 static
 bool
 d_internal_statement_change(
@@ -1687,10 +1874,12 @@ d_internal_statement_change(
                              &candidate);
 }
 
-/*
-d_internal_expect_none
-  An expectation that the statement is left as it was.
-*/
+/**
+ * @brief An expectation that the statement is left as it was.
+ *
+ * @param[out] _expect  receives the expectation.
+ * @param[in]  _text    the text the change was given.
+ */
 static
 void
 d_internal_expect_none(
@@ -1708,10 +1897,13 @@ d_internal_expect_none(
     return;
 }
 
-/*
-d_internal_statement_at
-  Statement `_n`, or NULL, the document saying why.
-*/
+/**
+ * @brief Statement `_n`, or NULL, the document saying why.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _n    the statement's index.
+ * @return the statement; NULL, the document saying why, when there is none.
+ */
 static
 const struct dj_ninja_statement*
 d_internal_statement_at(
@@ -1738,11 +1930,16 @@ d_internal_statement_at(
 // 7.  VALUES, NAMES AND BINDINGS
 //==============================================================================
 
-/*
-d_internal_after_equals
-  The text a value is spliced in as: a space before it where the value
-stands against its `=`, so it does not run into it.
-*/
+/**
+ * @brief The text a value is spliced in as: a space before it where the value
+ *        stands against its `=`, so it does not run into it.
+ *
+ * @param[in]     _doc    the document.
+ * @param[in]     _start  where the value starts.
+ * @param[in]     _text   the text.
+ * @param[in,out] _out    the buffer, appended to.
+ * @return true when written; false when the buffer failed.
+ */
 static
 bool
 d_internal_after_equals(
@@ -1768,6 +1965,11 @@ d_internal_after_equals(
     return !_out->failed;
 }
 
+/*
+d_ninja_doc_set_value
+  A splice within the statement, kept only when the statement reads back as the
+change was to leave it, as d_internal_statement_change tries it.
+*/
 bool
 d_ninja_doc_set_value(
     struct dj_ninja_doc* _doc,
@@ -1824,6 +2026,11 @@ d_ninja_doc_set_value(
     return kept;
 }
 
+/*
+d_ninja_doc_set_name
+  A splice within the statement, kept only when the statement reads back as the
+change was to leave it, as d_internal_statement_change tries it.
+*/
 bool
 d_ninja_doc_set_name(
     struct dj_ninja_doc* _doc,
@@ -1878,11 +2085,15 @@ d_ninja_doc_set_name(
                                        _name);
 }
 
-/*
-d_internal_last_binding
-  The last binding of a name of a statement, from 0 among its bindings, or
-D_NINJA_NONE.
-*/
+/**
+ * @brief The last binding of a name of a statement, from 0 among its bindings,
+ *        or D_NINJA_NONE.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _statement  the statement.
+ * @param[in] _name       the binding's name.
+ * @return the binding's index; D_NINJA_NONE when it has none.
+ */
 static
 size_t
 d_internal_last_binding(
@@ -1912,11 +2123,15 @@ d_internal_last_binding(
     return found;
 }
 
-/*
-d_internal_line_ending
-  Where the line ending a statement's last line stands: the CR of a CR LF,
-or the LF; the statement's end for a last line the file does not end.
-*/
+/**
+ * @brief Where the line ending a statement's last line stands: the CR of a CR
+ *        LF, or the LF; the statement's end for a last line the file does not
+ *        end.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _statement  the statement.
+ * @return the place.
+ */
 static
 size_t
 d_internal_line_ending(
@@ -1937,12 +2152,18 @@ d_internal_line_ending(
              (_doc->text[end - 2u] == '\r') ) ? (end - 2u) : (end - 1u);
 }
 
-/*
-d_internal_new_binding
-  A binding added after a statement's last, before that line's ending: a
-line ending, the indentation of its first binding or two spaces, the name,
-` = ` and the text.
-*/
+/**
+ * @brief A binding added after a statement's last, before that line's ending: a
+ *        line ending, the indentation of its first binding or two spaces, the
+ *        name, ` = ` and the text.
+ *
+ * @param[in]     _doc        the document.
+ * @param[in]     _statement  the statement.
+ * @param[in]     _name       the binding's name.
+ * @param[in]     _text       the value's text.
+ * @param[in,out] _out        the buffer, appended to.
+ * @return true when written; false when the buffer failed.
+ */
 static
 bool
 d_internal_new_binding(
@@ -2185,10 +2406,14 @@ d_ninja_doc_remove_binding(
 // 8.  PATHS
 //==============================================================================
 
-/*
-d_internal_path_value
-  The value of a statement's path `_k`.
-*/
+/**
+ * @brief The value of a statement's path `_k`.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _statement  the statement.
+ * @param[in] _k          the path's index.
+ * @return the value.
+ */
 static
 const struct dj_ninja_value*
 d_internal_path_value(
@@ -2202,6 +2427,11 @@ d_internal_path_value(
     return &_doc->records.values[value];
 }
 
+/*
+d_ninja_doc_set_path
+  A splice within the statement, kept only when the statement reads back as the
+change was to leave it, as d_internal_statement_change tries it.
+*/
 bool
 d_ninja_doc_set_path(
     struct dj_ninja_doc* _doc,
@@ -2252,14 +2482,26 @@ d_ninja_doc_set_path(
                                        _text);
 }
 
-/*
-d_internal_section_place
-  Where a path inserted as the `_place`th of its section goes, and what
-sets it apart: before the path there, after the section's last, or, for a
-section with none, after what ninja reads before it, with its pipe.  The
-index the path takes among the statement's is given.
-  Long as it is a table of the sections and what each follows.
-*/
+/**
+ * @brief Where a path inserted as the `_place`th of its section goes, and what
+ *        sets it apart: before the path there, after the section's last, or,
+ *        for a section with none, after what ninja reads before it, with its
+ *        pipe.
+ *
+ * @param[in]  _doc        the document.
+ * @param[in]  _statement  the statement.
+ * @param[in]  _section    the section.
+ * @param[in]  _place      the path's place in it.
+ * @param[out] _out_at     receives where it goes.
+ * @param[out] _out_lead   receives what sets it apart.
+ * @param[out] _out_index  receives the index it takes among the statement's
+ *                         paths.
+ * @return true when there is a place; false when the build cannot hold the
+ *         section, the document saying why.
+ *
+ * The index the path takes among the statement's is given.  Long as it is a
+ * table of the sections and what each follows.
+ */
 static
 bool
 d_internal_section_place(
@@ -2347,6 +2589,11 @@ d_internal_section_place(
     return true;
 }
 
+/*
+d_ninja_doc_insert_path
+  A splice within the statement, kept only when the statement reads back as the
+change was to leave it, as d_internal_statement_change tries it.
+*/
 bool
 d_ninja_doc_insert_path(
     struct dj_ninja_doc*  _doc,
@@ -2433,12 +2680,16 @@ d_ninja_doc_insert_path(
     return kept;
 }
 
-/*
-d_internal_back_over_blanks
-  Back from a place over the blanks before it, and over each line
-continued with `$` that the blanks stand on, and the blanks before that;
-never before the statement's first byte.
-*/
+/**
+ * @brief Back from a place over the blanks before it, and over each line
+ *        continued with `$` that the blanks stand on, and the blanks before
+ *        that; never before the statement's first byte.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _statement  the statement.
+ * @param[in] _at         the place.
+ * @return the place backed to.
+ */
 static
 size_t
 d_internal_back_over_blanks(
@@ -2488,11 +2739,16 @@ d_internal_back_over_blanks(
     return at;
 }
 
-/*
-d_internal_path_span
-  The span a path takes with it: the blanks before it, and its section's
-pipe and the blanks before that when it was the section's only path.
-*/
+/**
+ * @brief The span a path takes with it: the blanks before it, and its section's
+ *        pipe and the blanks before that when it was the section's only path.
+ *
+ * @param[in]  _doc        the document.
+ * @param[in]  _statement  the statement.
+ * @param[in]  _k          the path's index.
+ * @param[out] _out_start  receives the span's start.
+ * @param[out] _out_end    receives its end.
+ */
 static
 void
 d_internal_path_span(
@@ -2548,6 +2804,11 @@ d_internal_path_span(
     return;
 }
 
+/*
+d_ninja_doc_remove_path
+  A splice within the statement, kept only when the statement reads back as the
+change was to leave it, as d_internal_statement_change tries it.
+*/
 bool
 d_ninja_doc_remove_path(
     struct dj_ninja_doc* _doc,
@@ -2604,11 +2865,16 @@ d_ninja_doc_remove_path(
 // 9.  STATEMENTS
 //==============================================================================
 
-/*
-d_internal_read_alone
-  Reads a text of statements alone: false, the document saying why, when it
-does not read, or holds none.
-*/
+/**
+ * @brief Reads a text of statements alone: false, the document saying why, when
+ *        it does not read, or holds none.
+ *
+ * @param[in]  _doc   the document.
+ * @param[in]  _text  the text.
+ * @param[out] _out   receives the reading.
+ * @return true when it reads and holds a statement; false otherwise, the
+ *         document saying why.
+ */
 static
 bool
 d_internal_read_alone(
@@ -2647,10 +2913,14 @@ d_internal_read_alone(
     return true;
 }
 
-/*
-d_internal_with_ending
-  A text, a line ending added when its last line has none.
-*/
+/**
+ * @brief A text, a line ending added when its last line has none.
+ *
+ * @param[in]     _text   the text.
+ * @param[in]     _first  whether a line ending goes before it.
+ * @param[in,out] _out    the buffer, appended to.
+ * @return true when written; false when the buffer failed.
+ */
 static
 bool
 d_internal_with_ending(
@@ -2683,11 +2953,21 @@ d_internal_with_ending(
     return !_out->failed;
 }
 
-/*
-d_internal_statements_change
-  Tries a splice that replaces statements `_first` to `_first + _cut`, and
-keeps it if the statements there read as `_written`'s do.
-*/
+/**
+ * @brief Tries a splice that replaces statements `_first` to `_first + _cut`,
+ *        and keeps it if the statements there read as `_written`'s do.
+ *
+ * @param[in] _doc      the document.
+ * @param[in] _first    the first statement's index.
+ * @param[in] _cut      how many it replaces.
+ * @param[in] _written  the statements as written, read alone.
+ * @param[in] _start    the splice's start.
+ * @param[in] _end      its end.
+ * @param[in] _splice   the text spliced.
+ * @param[in] _length   the length of `_splice`, in bytes.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 static
 bool
 d_internal_statements_change(
@@ -2745,12 +3025,15 @@ d_internal_statements_change(
                              &candidate);
 }
 
-/*
-d_internal_lead
-  The first line of the comments that lead into a statement: each comment
-line directly above it, and above that, that no statement holds; the
-statement's own line when there is none.
-*/
+/**
+ * @brief The first line of the comments that lead into a statement: each
+ *        comment line directly above it, and above that, that no statement
+ *        holds; the statement's own line when there is none.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _statement  the statement.
+ * @return the offset of that line.
+ */
 static
 size_t
 d_internal_lead(
@@ -2787,6 +3070,12 @@ d_internal_lead(
     return start;
 }
 
+/*
+d_ninja_doc_insert_statements
+  The text is read alone first; the splice goes above the comments that lead
+into the statement, and is kept only when the statements there read as the
+text's do.
+*/
 bool
 d_ninja_doc_insert_statements(
     struct dj_ninja_doc* _doc,
@@ -2853,6 +3142,11 @@ d_ninja_doc_insert_statements(
     return kept;
 }
 
+/*
+d_ninja_doc_set_statement
+  The text is read alone first, and must be one statement of the old one's kind;
+the splice is kept only when it reads back so.
+*/
 bool
 d_ninja_doc_set_statement(
     struct dj_ninja_doc* _doc,
@@ -2918,6 +3212,10 @@ d_ninja_doc_set_statement(
     return kept;
 }
 
+/*
+d_ninja_doc_remove_statements
+  The statements' whole lines go, and the comments among them.
+*/
 bool
 d_ninja_doc_remove_statements(
     struct dj_ninja_doc* _doc,
@@ -2960,6 +3258,11 @@ d_ninja_doc_remove_statements(
 // 10. SAVING
 //==============================================================================
 
+/*
+d_ninja_doc_save
+  A file that holds the text already is left as it is; otherwise the directories
+it goes in are made, and the text is written whole, as d_text_write writes it.
+*/
 enum dj_ninja_saved
 d_ninja_doc_save(
     struct dj_ninja_doc* _doc,

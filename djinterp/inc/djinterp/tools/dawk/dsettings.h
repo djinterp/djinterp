@@ -112,14 +112,33 @@ struct dj_settings;
 
 // 2.1    Lifecycle and registration
 //------------------------------------------------------------------------------
+/**
+ * @brief Allocates an empty registry.
+ *
+ * @return the registry; NULL when it cannot be allocated.
+ */
 struct dj_settings*
 d_settings_new(void);
 
+/**
+ * @brief Releases a registry.
+ *
+ * @param[in,out] _settings  the registry; NULL is accepted.
+ */
 void
 d_settings_free(
     struct dj_settings* _settings
 );
 
+/**
+ * @brief Adds definitions, and gives each its default.
+ *
+ * @param[in,out] _settings  the settings.
+ * @param[in]     _defs      the definitions; they must outlive the registry.
+ * @param[in]     _count     how many `_defs` holds.
+ * @return true when all were added; false, adding none, when a name or alias is
+ *         already taken or a default fails its own definition.
+ */
 bool
 d_settings_register(
     struct dj_settings*          _settings,
@@ -129,6 +148,19 @@ d_settings_register(
 
 // 2.2    Assignment
 //------------------------------------------------------------------------------
+/**
+ * @brief Sets a setting from a source, by name or alias.
+ *
+ * @param[in]  _settings    the settings.
+ * @param[in]  _name        the name.
+ * @param[in]  _value       the value, as written.
+ * @param[in]  _source      where the value comes from: it yields only to a
+ *                          source of equal or higher standing.
+ * @param[out] _error       receives why the value was refused.
+ * @param[in]  _error_size  the size of `_error`.
+ * @return true when the value was accepted, whether or not it took effect;
+ *         false when refused.
+ */
 bool
 d_settings_set(
     struct dj_settings*    _settings,
@@ -139,6 +171,17 @@ d_settings_set(
     size_t                 _error_size
 );
 
+/**
+ * @brief Applies a comma-separated list of name=value pairs, as the environment
+ *        supplies them.
+ *
+ * @param[in,out] _settings    the settings.
+ * @param[in]     _list        the list.
+ * @param[in]     _source      where the values come from.
+ * @param[out]    _error       receives why the first bad pair was refused.
+ * @param[in]     _error_size  the size of `_error`.
+ * @return true when every pair was accepted; false at the first that was not.
+ */
 bool
 d_settings_apply(
     struct dj_settings*    _settings,
@@ -150,24 +193,54 @@ d_settings_apply(
 
 // 2.3    Reading
 //------------------------------------------------------------------------------
+/**
+ * @brief A setting's value, as text, by name or alias.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _name      the name.
+ * @return the value; NULL for a name the registry does not hold.
+ */
 const char*
 d_settings_text(
     const struct dj_settings* _settings,
     const char*               _name
 );
 
+/**
+ * @brief A setting's value, as an integer.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _name      the name.
+ * @return the value; 0 for a name the registry does not hold.
+ */
 long
 d_settings_int(
     const struct dj_settings* _settings,
     const char*               _name
 );
 
+/**
+ * @brief Whether a setting's value is true.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _name      the name.
+ * @return true when it is; false otherwise, or for a name the registry does not
+ *         hold.
+ */
 bool
 d_settings_bool(
     const struct dj_settings* _settings,
     const char*               _name
 );
 
+/**
+ * @brief Whether a setting's value is a given word.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _name      the name.
+ * @param[in] _word      the word.
+ * @return true when it is; false otherwise.
+ */
 bool
 d_settings_is(
     const struct dj_settings* _settings,
@@ -175,6 +248,13 @@ d_settings_is(
     const char*               _word
 );
 
+/**
+ * @brief Where a setting's value came from.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _name      the name.
+ * @return the source; D_SETTING_DEFAULT for a name the registry does not hold.
+ */
 enum dj_setting_source
 d_settings_source(
     const struct dj_settings* _settings,
@@ -183,29 +263,62 @@ d_settings_source(
 
 // 2.4    Listing
 //------------------------------------------------------------------------------
+/**
+ * @brief How many settings a registry holds.
+ *
+ * @param[in] _settings  the registry; NULL holds none.
+ * @return the count.
+ */
 size_t
 d_settings_count(
     const struct dj_settings* _settings
 );
 
+/**
+ * @brief A setting's definition, by index.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _at        the setting's index, in the order of registration.
+ * @return the definition; NULL past the end.
+ */
 const struct dj_setting_def*
 d_settings_def_at(
     const struct dj_settings* _settings,
     size_t                    _at
 );
 
+/**
+ * @brief A setting's value, by index.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _at        the setting's index.
+ * @return the value; NULL past the end.
+ */
 const char*
 d_settings_value_at(
     const struct dj_settings* _settings,
     size_t                    _at
 );
 
+/**
+ * @brief Where a setting's value came from, by index.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _at        the setting's index.
+ * @return the source; D_SETTING_DEFAULT past the end.
+ */
 enum dj_setting_source
 d_settings_source_at(
     const struct dj_settings* _settings,
     size_t                    _at
 );
 
+/**
+ * @brief A source's name, as listings print it.
+ *
+ * @param[in] _source  the source.
+ * @return the name; "?" for a value past the sources.
+ */
 const char*
 d_settings_source_name(
     enum dj_setting_source _source
@@ -213,6 +326,20 @@ d_settings_source_name(
 
 // 2.5    Command line
 //------------------------------------------------------------------------------
+/**
+ * @brief Consumes one command-line setting: `--set name=value`, `--name=value`,
+ *        `--name` for true or `--no-name` for false.
+ *
+ * @param[in,out] _settings    the settings.
+ * @param[in]     _argc        how many arguments there are.
+ * @param[in]     _argv        the arguments.
+ * @param[in,out] _at          the argument's index; moved past what is
+ *                             consumed.
+ * @param[out]    _error       receives why the option was refused.
+ * @param[in]     _error_size  the size of `_error`.
+ * @return 1 when one was consumed; 0 when the argument is not a setting option,
+ *         which is left to the caller; -1 when it is one and is refused.
+ */
 int
 d_settings_take_option(
     struct dj_settings* _settings,
@@ -223,6 +350,13 @@ d_settings_take_option(
     size_t              _error_size
 );
 
+/**
+ * @brief Writes every setting: its value and where it came from, what it does,
+ *        what it accepts, and any older name it answers to.
+ *
+ * @param[in]     _settings  the settings.
+ * @param[in,out] _out       the stream it is written to.
+ */
 void
 d_settings_describe(
     const struct dj_settings* _settings,

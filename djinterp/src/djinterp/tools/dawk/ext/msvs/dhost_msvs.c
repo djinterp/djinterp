@@ -70,11 +70,14 @@ enum dj_internal_which
 // 2.  GLOBS
 //==============================================================================
 
-/*
-d_internal_match
-  Whether a name matches a pattern part: `*` any run, `?` any byte, [...] a
-set or range, `[!...]` its complement, anything else itself.
-*/
+/**
+ * @brief Whether a name matches a pattern part: `*` any run, `?` any byte,
+ *        [...] a set or range, `[!...]` its complement, anything else itself.
+ *
+ * @param[in] _pattern  the pattern.
+ * @param[in] _name     the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_match(
@@ -165,10 +168,12 @@ d_internal_match(
                                _name + 1)) );
 }
 
-/*
-d_internal_keep
-  Adds a path found.
-*/
+/**
+ * @brief Adds a path found.
+ *
+ * @param[in,out] _found  the paths found; failed when memory runs out.
+ * @param[in]     _path   the path.
+ */
 static
 void
 d_internal_keep(
@@ -219,11 +224,15 @@ d_internal_keep(
     return;
 }
 
-/*
-d_internal_join
-  A directory and a name, `/` between unless the directory is "" or ends
-in one.
-*/
+/**
+ * @brief A directory and a name, `/` between unless the directory is "" or ends
+ *        in one.
+ *
+ * @param[in] _directory    the directory's path.
+ * @param[in] _name         the name.
+ * @param[in] _name_length  its length.
+ * @return the path, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_join(
@@ -252,11 +261,16 @@ d_internal_join(
     return path;
 }
 
-/*
-d_internal_glob
-  Walks the parts of a pattern from `_rest`, under `_directory`, keeping the
-paths of the kind asked for that the whole pattern names.
-*/
+/**
+ * @brief Walks the parts of a pattern from `_rest`, under `_directory`, keeping
+ *        the paths of the kind asked for that the whole pattern names.
+ *
+ * @param[in]     _directory  the directory's path.
+ * @param[in]     _rest       the pattern's parts still to walk.
+ * @param[in]     _which      the kind of path kept: files, directories, or
+ *                            both.
+ * @param[in,out] _found      the paths found.
+ */
 static
 void
 d_internal_glob(
@@ -374,10 +388,13 @@ d_internal_glob(
     return;
 }
 
-/*
-d_internal_compare_paths
-  Byte order, for qsort over an array of paths.
-*/
+/**
+ * @brief Byte order, for qsort over an array of paths.
+ *
+ * @param[in] _left   the one path.
+ * @param[in] _right  the other.
+ * @return less than, equal to or greater than 0, as strcmp has them.
+ */
 static
 int
 d_internal_compare_paths(
@@ -394,10 +411,22 @@ d_internal_compare_paths(
 // 3.  FUNCTIONS
 //==============================================================================
 
-/*
-msvs_guid(name)
-  A version 5 GUID of the name.
-*/
+/**
+ * @brief msvs_guid(name): a version 5 GUID of the name.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_msvs_guid(
@@ -429,10 +458,23 @@ d_internal_msvs_guid(
                                   strlen(guid));
 }
 
-/*
-msvs_relative(directory, path[, separator])
-  The path from the directory.
-*/
+/**
+ * @brief msvs_relative(directory, path[, separator]): the path from the
+ *        directory.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_msvs_relative(
@@ -503,10 +545,22 @@ d_internal_msvs_relative(
     return ok;
 }
 
-/*
-msvs_glob(pattern[, which])
-  The paths, sorted, one to a line.
-*/
+/**
+ * @brief msvs_glob(pattern[, which]): the paths, sorted, one to a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_msvs_glob(
@@ -624,10 +678,23 @@ d_internal_msvs_glob(
     return ok;
 }
 
-/*
-msvs_exists(path), msvs_kind(path)
-  What a path names, and what its name says.
-*/
+/**
+ * @brief msvs_exists(path), msvs_kind(path): what a path names, and what its
+ *        name says.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_msvs_exists(
@@ -656,6 +723,23 @@ d_internal_msvs_exists(
     return true;
 }
 
+/**
+ * @brief msvs_kind(path): what Visual Studio file its name says it is:
+ *        solution, project, filters, user, props or other.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_msvs_kind(
@@ -694,10 +778,11 @@ d_internal_msvs_kind(
 //   constant: how many host functions the umbrella adds of its own.
 #define D_INTERNAL_MSVS_FUNCTIONS 5u
 
-/*
-d_internal_functions
-  The umbrella's own host functions, as a program calls them.
-*/
+/**
+ * @brief The umbrella's own host functions, as a program calls them.
+ *
+ * @return the table; static.
+ */
 static
 const struct dj_awk_host_function*
 d_internal_functions(void)

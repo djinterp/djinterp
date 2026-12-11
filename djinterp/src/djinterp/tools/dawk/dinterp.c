@@ -120,7 +120,7 @@ struct dj_internal_ahead
 };
 
 // 1.3.3
-// d_internal_stream
+// dj_internal_stream
 //   struct: one stream the program opened by name.  `eof` is remembered so a
 //   getline past the end keeps reporting zero rather than reopening; `ahead`
 //   holds what a read took past its record.
@@ -259,7 +259,7 @@ struct dj_awk_interp
 // 1.5    Places
 //------------------------------------------------------------------------------
 // 1.5.1
-// d_internal_place
+// dj_internal_place
 //   struct: an lvalue resolved once.  A compound assignment, an increment, and
 //   sub and gsub read their target and then write it; reading and writing
 //   through one resolution evaluates a subscript or a field number once, as
@@ -272,6 +272,15 @@ struct dj_internal_place
     size_t               field;
 };
 
+/**
+ * @brief Evaluates an expression.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the expression.
+ * @param[out]    _out   receives its value, for the caller to release.
+ * @return true when evaluated; false on a runtime error, the interpreter's flow
+ *         set to D_INTERNAL_FLOW_ERROR.
+ */
 static
 bool
 d_internal_eval(
@@ -280,6 +289,15 @@ d_internal_eval(
     struct dj_awk_value*  _out
 );
 
+/**
+ * @brief Executes a statement.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the statement.
+ * @return true when it ran, or ended its loop, function or rule as it was meant
+ *         to; false on a runtime error, the interpreter's flow set to
+ *         D_INTERNAL_FLOW_ERROR.
+ */
 static
 bool
 d_internal_exec(
@@ -287,6 +305,20 @@ d_internal_exec(
     struct dj_awk_node*   _node
 );
 
+/**
+ * @brief Reads one record from a stream, honouring RS: a character, paragraphs
+ *        when it is empty, and a regular expression when it is longer, as gawk,
+ *        mawk and the one true awk take it; D_AWK_STRICT_POSIX keeps POSIX's
+ *        first character.
+ *
+ * @param[in,out] _in          the interpreter, which owns the shared read
+ *                             buffer.
+ * @param[in,out] _stream      the stream to read, or NULL for the text the main
+ *                             input is reading.
+ * @param[in,out] _ahead       the stream's bytes read ahead; NULL for a text.
+ * @param[out]    _out_length  receives the record length.
+ * @return true if a record was read; false at end of stream.
+ */
 static
 bool
 d_internal_read_one(
@@ -296,6 +328,20 @@ d_internal_read_one(
     size_t*                   _out_length
 );
 
+/**
+ * @brief Reads one record by an RS of one character, or by paragraphs when it
+ *        is empty.
+ *
+ * @param[in,out] _in          the interpreter, which owns the shared read
+ *                             buffer.
+ * @param[in,out] _stream      the stream to read, or NULL for the text the main
+ *                             input is reading.
+ * @param[in,out] _ahead       the stream's bytes read ahead; NULL for a text.
+ * @param[in]     _rs          RS's text: its first character, or none for
+ *                             paragraphs.
+ * @param[out]    _out_length  receives the record length.
+ * @return true if a record was read; false at end of stream.
+ */
 static
 bool
 d_internal_read_chars(
@@ -306,12 +352,26 @@ d_internal_read_chars(
     size_t*                   _out_length
 );
 
+/**
+ * @brief Empties an input's bytes read ahead, for an input that ends or
+ *        changes.
+ *
+ * @param[in,out] _ahead  the bytes read ahead.
+ */
 static
 void
 d_internal_ahead_reset(
     struct dj_internal_ahead* _ahead
 );
 
+/**
+ * @brief The bytes read ahead of the input stream open on a handle, for
+ *        getline.
+ *
+ * @param[in] _in      the interpreter.
+ * @param[in] _handle  the handle d_internal_stream_open gave.
+ * @return Its bytes read ahead, or NULL for a handle no input stream has.
+ */
 static
 struct dj_internal_ahead*
 d_internal_stream_ahead(
@@ -319,6 +379,16 @@ d_internal_stream_ahead(
     FILE*                 _handle
 );
 
+/**
+ * @brief Reads the next record from the main input, advancing between operands.
+ *
+ * @note A plain getline shares this with the main loop, so the two never read
+ *       the same record twice.
+ *
+ * @param[in,out] _in          the interpreter.
+ * @param[out]    _out_length  receives the record length.
+ * @return true if a record was read; false when every input is exhausted.
+ */
 static
 bool
 d_internal_next_main_record(
@@ -326,6 +396,20 @@ d_internal_next_main_record(
     size_t*               _out_length
 );
 
+/**
+ * @brief Evaluates any of the six getline forms.
+ *
+ * @note Which counters move depends on the form, and the pattern is not
+ *       arbitrary: a form that reads the MAIN input advances NR and FNR, a form
+ *       that reads a command advances NR only, and a form that reads a named
+ *       file advances neither.  Setting $0 always recomputes NF, since the
+ *       fields are lazy.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the getline node.
+ * @param[out]    _out   receives 1, 0 at end of input, or -1 on error.
+ * @return true if the form was evaluated; false on a fatal error.
+ */
 static
 bool
 d_internal_getline(
@@ -334,6 +418,18 @@ d_internal_getline(
     struct dj_awk_value*  _out
 );
 
+/**
+ * @brief Finds a named stream, opening it on first use.
+ *
+ * @note A `>` redirection truncates only when the stream is first opened; every
+ *       later write to the same name appends, which is what makes `{ print >
+ *       "out" }` accumulate rather than keep one line.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _name  the file or command name.
+ * @param[in]     _kind  the direction and flavour wanted.
+ * @return The handle, or NULL on failure.
+ */
 static
 FILE*
 d_internal_stream_open(
@@ -342,6 +438,13 @@ d_internal_stream_open(
     enum dj_internal_stream_kind _kind
 );
 
+/**
+ * @brief Closes every stream open under a name.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _name  the name to close.
+ * @return The status of the last close, or -1 when nothing was open.
+ */
 static
 int
 d_internal_stream_close(
@@ -349,6 +452,16 @@ d_internal_stream_close(
     const char*           _name
 );
 
+/**
+ * @brief Flushes the output open under a name, or, for no name, standard
+ *        output, standard error and every output open, as POSIX's fflush has
+ *        it.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _name  the name to flush, or NULL for all.
+ * @return 0 when what was named was flushed, or -1 when a flush failed or
+ *         nothing is open for output under the name.
+ */
 static
 int
 d_internal_stream_flush(
@@ -356,16 +469,13 @@ d_internal_stream_flush(
     const char*           _name
 );
 
-/*
-d_internal_fail
-  Records a runtime diagnostic and raises the error flow.
-
-Parameter(s):
-  _in:      the interpreter.
-  _message: the text of the diagnostic.
-Return:
-  Always false, so callers can `return d_internal_fail(...)`.
-*/
+/**
+ * @brief Records a runtime diagnostic and raises the error flow.
+ *
+ * @param[in,out] _in       the interpreter.
+ * @param[in]     _message  the text of the diagnostic.
+ * @return Always false, so callers can `return d_internal_fail(...)`.
+ */
 static
 bool
 d_internal_fail(
@@ -387,12 +497,17 @@ d_internal_fail(
     return false;
 }
 
-/*
-d_internal_fail_about
-  Records a runtime diagnostic that names what it is about - the file that
-would not open, the function that does not exist - since a message that
-names neither leaves the reader to guess which of several it was.
-*/
+/**
+ * @brief Records a runtime diagnostic that names what it is about - the file
+ *        that would not open, the function that does not exist - since a
+ *        message that names neither leaves the reader to guess which of several
+ *        it was.
+ *
+ * @param[in,out] _in       the interpreter.
+ * @param[in]     _message  the message.
+ * @param[in]     _subject  what it is about: the file, the function.
+ * @return false, always, for the caller to return.
+ */
 static
 bool
 d_internal_fail_about(
@@ -420,15 +535,12 @@ d_internal_fail_about(
 // 2.  TEMPORARIES AND VARIABLES
 //==============================================================================
 
-/*
-d_internal_acquire
-  Takes a scratch cell from the free list, or makes one.
-
-Parameter(s):
-  _in: the interpreter.
-Return:
-  The cell, or NULL on failure.
-*/
+/**
+ * @brief Takes a scratch cell from the free list, or makes one.
+ *
+ * @param[in,out] _in  the interpreter.
+ * @return The cell, or NULL on failure.
+ */
 static
 struct dj_awk_value*
 d_internal_acquire(
@@ -448,16 +560,12 @@ d_internal_acquire(
     return d_awk_value_new();
 }
 
-/*
-d_internal_release
-  Returns a scratch cell to the free list.
-
-Parameter(s):
-  _in:   the interpreter.
-  _cell: the cell to return; may be NULL.
-Return:
-  none.
-*/
+/**
+ * @brief Returns a scratch cell to the free list.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in,out] _cell  the cell to return; may be NULL.
+ */
 static
 void
 d_internal_release(
@@ -500,17 +608,14 @@ d_internal_release(
     return;
 }
 
-/*
-d_internal_local
-  Finds a parameter or local of the innermost call, if any.
-
-Parameter(s):
-  _in:     the interpreter.
-  _name:   the variable name.
-  _out_at: receives the index within the frame; may be NULL.
-Return:
-  The frame holding it, or NULL when the name is not local.
-*/
+/**
+ * @brief Finds a parameter or local of the innermost call, if any.
+ *
+ * @param[in]  _in      the interpreter.
+ * @param[in]  _name    the variable name.
+ * @param[out] _out_at  receives the index within the frame; may be NULL.
+ * @return The frame holding it, or NULL when the name is not local.
+ */
 static
 struct dj_internal_frame*
 d_internal_local(
@@ -545,16 +650,13 @@ d_internal_local(
     return NULL;
 }
 
-/*
-d_internal_cell
-  Resolves a scalar variable to its cell, creating a global if needed.
-
-Parameter(s):
-  _in:   the interpreter.
-  _name: the variable name.
-Return:
-  The cell, or NULL on failure.
-*/
+/**
+ * @brief Resolves a scalar variable to its cell, creating a global if needed.
+ *
+ * @param[in] _in    the interpreter.
+ * @param[in] _name  the variable name.
+ * @return The cell, or NULL on failure.
+ */
 static
 struct dj_awk_value*
 d_internal_cell(
@@ -584,16 +686,13 @@ d_internal_cell(
                               strlen(_name));
 }
 
-/*
-d_internal_array
-  Resolves a variable to its array, creating one if needed.
-
-Parameter(s):
-  _in:   the interpreter.
-  _name: the variable name.
-Return:
-  The array, or NULL on failure.
-*/
+/**
+ * @brief Resolves a variable to its array, creating one if needed.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _name  the variable name.
+ * @return The array, or NULL on failure.
+ */
 static
 struct dj_awk_array*
 d_internal_array(
@@ -671,22 +770,19 @@ d_internal_array(
     return d_awk_value_array_of(cell);
 }
 
-/*
-d_internal_special
-  Returns the text of a special variable, or a default when it is unset.
-CAUTION:
-  Unset and empty are different, and the difference is load-bearing.  FS=""
-  splits a record into characters and RS="" selects paragraph mode; falling
-  back to the default whenever the text is empty makes both unreachable.  The
-  tag decides, not the length.
-
-Parameter(s):
-  _in:       the interpreter.
-  _name:     the variable name.
-  _fallback: the value to use when the variable holds nothing.
-Return:
-  The text, owned by the variable's cell.
-*/
+/**
+ * @brief Returns the text of a special variable, or a default when it is unset.
+ *
+ * @param[in] _in        the interpreter.
+ * @param[in] _name      the variable name.
+ * @param[in] _fallback  the value to use when the variable holds nothing.
+ * @return The text, owned by the variable's cell.
+ *
+ * CAUTION: Unset and empty are different, and the difference is load-bearing.
+ * FS="" splits a record into characters and RS="" selects paragraph mode;
+ * falling back to the default whenever the text is empty makes both
+ * unreachable.  The tag decides, not the length.
+ */
 static
 const char*
 d_internal_special(
@@ -723,19 +819,14 @@ d_internal_special(
 // field or NF forces a split; writing a field invalidates $0; writing $0
 // invalidates the fields.  Nothing else may touch them.
 
-/*
-d_internal_set_record
-  Replaces $0 and invalidates the fields.
-
-Parameter(s):
-  _in:     the interpreter.
-  _text:   the record bytes.
-  _length: the number of bytes.
-Return:
-  A boolean value corresponding to either:
-  - true, if the record was stored, or
-  - false, otherwise.
-*/
+/**
+ * @brief Replaces $0 and invalidates the fields.
+ *
+ * @param[in,out] _in      the interpreter.
+ * @param[in]     _text    the record bytes.
+ * @param[in]     _length  the number of bytes.
+ * @return true if the record was stored; false otherwise.
+ */
 static
 bool
 d_internal_set_record(
@@ -847,19 +938,14 @@ d_internal_set_record(
     return true;
 }
 
-/*
-d_internal_push_field
-  Appends one field to the field vector.
-
-Parameter(s):
-  _in:     the interpreter.
-  _text:   the field bytes.
-  _length: the number of bytes.
-Return:
-  A boolean value corresponding to either:
-  - true, if the field was appended, or
-  - false, otherwise.
-*/
+/**
+ * @brief Appends one field to the field vector.
+ *
+ * @param[in,out] _in      the interpreter.
+ * @param[in]     _text    the field bytes.
+ * @param[in]     _length  the number of bytes.
+ * @return true if the field was appended; false otherwise.
+ */
 static
 bool
 d_internal_push_field(
@@ -923,27 +1009,22 @@ d_internal_push_field(
     return true;
 }
 
-/*
-d_internal_split_into
-  Divides text by a separator, appending each piece through a callback.
-NOTE:
-  The three POSIX rules are all here.  A separator of a single blank splits on
-  runs of blanks and tabs and discards leading and trailing ones; any other
-  single character splits on that byte literally; anything longer is an
-  extended regular expression.
-
-Parameter(s):
-  _in:        the interpreter.
-  _text:      the bytes to divide.
-  _length:    the number of bytes.
-  _separator: the separator text.
-  _append:    receives each piece.
-  _user:      passed through to the callback.
-Return:
-  A boolean value corresponding to either:
-  - true, if the text was divided, or
-  - false, otherwise.
-*/
+/**
+ * @brief Divides text by a separator, appending each piece through a callback.
+ *
+ * @note The three POSIX rules are all here.  A separator of a single blank
+ *       splits on runs of blanks and tabs and discards leading and trailing
+ *       ones; any other single character splits on that byte literally;
+ *       anything longer is an extended regular expression.
+ *
+ * @param[in,out] _in         the interpreter.
+ * @param[in]     _text       the bytes to divide.
+ * @param[in]     _length     the number of bytes.
+ * @param[in]     _separator  the separator text.
+ * @param[in]     _append     receives each piece.
+ * @param[in,out] _user       passed through to the callback.
+ * @return true if the text was divided; false otherwise.
+ */
 static
 bool
 d_internal_split_into(
@@ -1118,20 +1199,15 @@ d_internal_split_into(
     return ok;
 }
 
-/*
-d_internal_field_sink
-  Appends one piece to the interpreter's field vector.
-
-Parameter(s):
-  _in:     the interpreter.
-  _user:   unused.
-  _text:   the piece bytes.
-  _length: the number of bytes.
-Return:
-  A boolean value corresponding to either:
-  - true, if the field was appended, or
-  - false, otherwise.
-*/
+/**
+ * @brief Appends one piece to the interpreter's field vector.
+ *
+ * @param[in,out] _in      the interpreter.
+ * @param[in]     _user    unused.
+ * @param[in]     _text    the piece bytes.
+ * @param[in]     _length  the number of bytes.
+ * @return true if the field was appended; false otherwise.
+ */
 static
 bool
 d_internal_field_sink(
@@ -1148,17 +1224,12 @@ d_internal_field_sink(
                                  _length);
 }
 
-/*
-d_internal_ensure_fields
-  Divides the record into fields if that has not already happened.
-
-Parameter(s):
-  _in: the interpreter.
-Return:
-  A boolean value corresponding to either:
-  - true, if the fields are available, or
-  - false, otherwise.
-*/
+/**
+ * @brief Divides the record into fields if that has not already happened.
+ *
+ * @param[in,out] _in  the interpreter.
+ * @return true if the fields are available; false otherwise.
+ */
 static
 bool
 d_internal_ensure_fields(
@@ -1189,17 +1260,12 @@ d_internal_ensure_fields(
                                  NULL);
 }
 
-/*
-d_internal_ensure_record
-  Rebuilds $0 from the fields if a field has been written since.
-
-Parameter(s):
-  _in: the interpreter.
-Return:
-  A boolean value corresponding to either:
-  - true, if $0 is current, or
-  - false, otherwise.
-*/
+/**
+ * @brief Rebuilds $0 from the fields if a field has been written since.
+ *
+ * @param[in,out] _in  the interpreter.
+ * @return true if $0 is current; false otherwise.
+ */
 static
 bool
 d_internal_ensure_record(
@@ -1278,15 +1344,12 @@ d_internal_ensure_record(
     return ok;
 }
 
-/*
-d_internal_field_count
-  Returns NF, forcing a split if needed.
-
-Parameter(s):
-  _in: the interpreter.
-Return:
-  The number of fields.
-*/
+/**
+ * @brief Returns NF, forcing a split if needed.
+ *
+ * @param[in] _in  the interpreter.
+ * @return The number of fields.
+ */
 static
 size_t
 d_internal_field_count(
@@ -1298,17 +1361,18 @@ d_internal_field_count(
     return _in->field_count;
 }
 
-/*
-d_internal_invalidate_record
-  Marks $0 as no longer agreeing with the fields, keeping the OFS in force
-now for the rebuild.
-NOTE:
-  POSIX has $0 recomputed when a field is assigned, with the OFS of that
-moment; the rebuild is lazy, so the separator is captured here, as FS is when
-a record arrives:  OFS = ":"; $3 = "x"; OFS = "-"; print  ->  a:b:x.  Each
-assignment captures it again, since each one conceptually rebuilds the whole
-record.
-*/
+/**
+ * @brief Marks $0 as no longer agreeing with the fields, keeping the OFS in
+ *        force now for the rebuild.
+ *
+ * @note POSIX has $0 recomputed when a field is assigned, with the OFS of that
+ *       moment; the rebuild is lazy, so the separator is captured here, as FS
+ *       is when a record arrives:  OFS = ":"; $3 = "x"; OFS = "-"; print  ->
+ *       a:b:x.  Each assignment captures it again, since each one conceptually
+ *       rebuilds the whole record.
+ *
+ * @param[in,out] _in  the interpreter.
+ */
 static
 void
 d_internal_invalidate_record(
@@ -1349,23 +1413,18 @@ d_internal_invalidate_record(
     return;
 }
 
-/*
-d_internal_set_field
-  Assigns one field, extending the record with empty fields if needed.
-NOTE:
-  Assigning to $0 replaces the record and forces a fresh split; assigning to a
-  field beyond NF creates the intervening empty fields, which is why merely
-  *referencing* such a field must not come through here.
-
-Parameter(s):
-  _in:    the interpreter.
-  _index: the field number; zero means the whole record.
-  _value: the value to assign.
-Return:
-  A boolean value corresponding to either:
-  - true, if the assignment succeeded, or
-  - false, otherwise.
-*/
+/**
+ * @brief Assigns one field, extending the record with empty fields if needed.
+ *
+ * @note Assigning to $0 replaces the record and forces a fresh split; assigning
+ *       to a field beyond NF creates the intervening empty fields, which is why
+ *       merely *referencing* such a field must not come through here.
+ *
+ * @param[in,out] _in     the interpreter.
+ * @param[in]     _index  the field number; zero means the whole record.
+ * @param[in]     _value  the value to assign.
+ * @return true if the assignment succeeded; false otherwise.
+ */
 static
 bool
 d_internal_set_field(
@@ -1427,21 +1486,18 @@ d_internal_set_field(
 // 4.  EXPRESSIONS
 //==============================================================================
 
-/*
-d_internal_regex_of
-  Returns the compiled pattern for a match operand.
-NOTE:
-  A literal is compiled once when the tree is built.  A dynamic pattern is a
-  string computed at run time and must be compiled here, so the caller is told
-  whether to release the result.
-
-Parameter(s):
-  _in:        the interpreter.
-  _node:      the operand.
-  _out_owned: receives whether the caller must free the pattern.
-Return:
-  The pattern, or NULL on failure.
-*/
+/**
+ * @brief Returns the compiled pattern for a match operand.
+ *
+ * @note A literal is compiled once when the tree is built.  A dynamic pattern
+ *       is a string computed at run time and must be compiled here, so the
+ *       caller is told whether to release the result.
+ *
+ * @param[in,out] _in         the interpreter.
+ * @param[in]     _node       the operand.
+ * @param[out]    _out_owned  receives whether the caller must free the pattern.
+ * @return The pattern, or NULL on failure.
+ */
 static
 struct dj_regex*
 d_internal_regex_of(
@@ -1511,18 +1567,14 @@ d_internal_regex_of(
     return regex;
 }
 
-/*
-d_internal_truth
-  Evaluates a node and reports its truth.
-
-Parameter(s):
-  _in:   the interpreter.
-  _node: the node to evaluate.
-Return:
-  A boolean value corresponding to either:
-  - true, if the value is true in awk's sense, or
-  - false, otherwise or on failure.
-*/
+/**
+ * @brief Evaluates a node and reports its truth.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the node to evaluate.
+ * @return true if the value is true in awk's sense; false otherwise or on
+ *         failure.
+ */
 static
 bool
 d_internal_truth(
@@ -1550,20 +1602,15 @@ d_internal_truth(
     return truth;
 }
 
-/*
-d_internal_subscript
-  Joins a node's subscript parts into a single key.
-
-Parameter(s):
-  _in:         the interpreter.
-  _node:       the node whose list holds the parts.
-  _buffer:     receives the key; owned by the caller on success.
-  _out_length: receives the key length.
-Return:
-  A boolean value corresponding to either:
-  - true, if the key was built, or
-  - false, otherwise.
-*/
+/**
+ * @brief Joins a node's subscript parts into a single key.
+ *
+ * @param[in,out] _in          the interpreter.
+ * @param[in]     _node        the node whose list holds the parts.
+ * @param[out]    _buffer      receives the key; owned by the caller on success.
+ * @param[out]    _out_length  receives the key length.
+ * @return true if the key was built; false otherwise.
+ */
 static
 bool
 d_internal_subscript(
@@ -1654,23 +1701,19 @@ d_internal_subscript(
     return true;
 }
 
-/*
-d_internal_field_number
-  Evaluates the number of a field reference.
-NOTE:
-  A number that is negative, not a number at all, or too large for a size_t
-  names no field, and converting one to size_t would be undefined behaviour,
-  so all three are refused here, before the conversion.
-
-Parameter(s):
-  _in:     the interpreter.
-  _index:  the expression after the `$`.
-  _out_at: receives the field number; 0 is the whole record.
-Return:
-  A boolean value corresponding to either:
-  - true, if the number names a field, or
-  - false, otherwise, with the error raised.
-*/
+/**
+ * @brief Evaluates the number of a field reference.
+ *
+ * @note A number that is negative, not a number at all, or too large for a
+ *       size_t names no field, and converting one to size_t would be undefined
+ *       behaviour, so all three are refused here, before the conversion.
+ *
+ * @param[in,out] _in      the interpreter.
+ * @param[in]     _index   the expression after the `$`.
+ * @param[out]    _out_at  receives the field number; 0 is the whole record.
+ * @return true if the number names a field; false otherwise, with the error
+ *         raised.
+ */
 static
 bool
 d_internal_field_number(
@@ -1717,22 +1760,17 @@ d_internal_field_number(
     return true;
 }
 
-/*
-d_internal_field_value
-  Reads a field by number.
-NOTE:
-  A field past NF reads as the uninitialised value and is NOT created; only an
-  assignment brings it into being.
-
-Parameter(s):
-  _in:  the interpreter.
-  _at:  the field number; 0 is the whole record.
-  _out: receives the field's value.
-Return:
-  A boolean value corresponding to either:
-  - true, if the field was read, or
-  - false, otherwise.
-*/
+/**
+ * @brief Reads a field by number.
+ *
+ * @note A field past NF reads as the uninitialised value and is NOT created;
+ *       only an assignment brings it into being.
+ *
+ * @param[in,out] _in   the interpreter.
+ * @param[in]     _at   the field number; 0 is the whole record.
+ * @param[out]    _out  receives the field's value.
+ * @return true if the field was read; false otherwise.
+ */
 static
 bool
 d_internal_field_value(
@@ -1779,12 +1817,15 @@ d_internal_field_value(
                            "out of memory");
 }
 
-/*
-d_internal_set_nf
-  Assigns NF, which is computed rather than stored: shrinking it discards
-fields, growing it appends empty ones, and either way $0 is rebuilt from what
-is left.
-*/
+/**
+ * @brief Assigns NF, which is computed rather than stored: shrinking it
+ *        discards fields, growing it appends empty ones, and either way $0 is
+ *        rebuilt from what is left.
+ *
+ * @param[in,out] _in     the interpreter.
+ * @param[in]     _value  the value assigned.
+ * @return true when assigned; false when the fields cannot grow.
+ */
 static
 bool
 d_internal_set_nf(
@@ -1840,24 +1881,21 @@ d_internal_set_nf(
     return true;
 }
 
-/*
-d_internal_place_of
-  Resolves an assignment target to a place, evaluating its subscript or its
-field number exactly once.
-NOTE:
-  An element's cell belongs to its array, so a place is good only until the
-  program next runs: whoever resolves one reads and writes it before any
-  further evaluation, which could delete the element and free the cell.
-
-Parameter(s):
-  _in:        the interpreter.
-  _target:    the variable, field or subscript.
-  _out_place: receives the place.
-Return:
-  A boolean value corresponding to either:
-  - true, if the target was resolved, or
-  - false, otherwise, with the error raised.
-*/
+/**
+ * @brief Resolves an assignment target to a place, evaluating its subscript or
+ *        its field number exactly once.
+ *
+ * @note An element's cell belongs to its array, so a place is good only until
+ *       the program next runs: whoever resolves one reads and writes it before
+ *       any further evaluation, which could delete the element and free the
+ *       cell.
+ *
+ * @param[in]  _in         the interpreter.
+ * @param[in]  _target     the variable, field or subscript.
+ * @param[out] _out_place  receives the place.
+ * @return true if the target was resolved; false otherwise, with the error
+ *         raised.
+ */
 static
 bool
 d_internal_place_of(
@@ -1938,10 +1976,14 @@ d_internal_place_of(
                            "out of memory");
 }
 
-/*
-d_internal_place_read
-  Reads the value at a place.
-*/
+/**
+ * @brief Reads the value at a place.
+ *
+ * @param[in]  _in     the interpreter.
+ * @param[in]  _place  the place.
+ * @param[out] _out    receives the result.
+ * @return true, always.
+ */
 static
 bool
 d_internal_place_read(
@@ -1974,11 +2016,17 @@ d_internal_place_read(
                                   _out);
 }
 
-/*
-d_internal_place_write
-  Stores a value at a place.  The container owns the cell, so assignment
-copies into it; a field and NF assign through the record machinery.
-*/
+/**
+ * @brief Stores a value at a place.
+ *
+ * @param[in,out] _in     the interpreter.
+ * @param[in]     _place  the place.
+ * @param[in,out] _value  the value.
+ * @return true when stored; false when the record or a cell cannot grow.
+ *
+ * The container owns the cell, so assignment copies into it; a field and NF
+ * assign through the record machinery.
+ */
 static
 bool
 d_internal_place_write(
@@ -2009,19 +2057,14 @@ d_internal_place_write(
                                 _value);
 }
 
-/*
-d_internal_assign_to
-  Stores a value into whatever a target node denotes.
-
-Parameter(s):
-  _in:     the interpreter.
-  _target: the variable, field or subscript to assign to.
-  _value:  the value to store.
-Return:
-  A boolean value corresponding to either:
-  - true, if the assignment succeeded, or
-  - false, otherwise.
-*/
+/**
+ * @brief Stores a value into whatever a target node denotes.
+ *
+ * @param[in,out] _in      the interpreter.
+ * @param[in]     _target  the variable, field or subscript to assign to.
+ * @param[in,out] _value   the value to store.
+ * @return true if the assignment succeeded; false otherwise.
+ */
 static
 bool
 d_internal_assign_to(
@@ -2050,21 +2093,18 @@ d_internal_assign_to(
 // 5.  FORMATTED OUTPUT
 //==============================================================================
 
-/*
-d_internal_grow
-  Ensures a growing text buffer can hold a number of bytes, doubling it so a
-run of appends costs amortised constant time.
-
-Parameter(s):
-  _in:       the interpreter, for the error.
-  _buffer:   the buffer; may be NULL, and is replaced when it moves.
-  _capacity: its capacity, updated with it.
-  _needed:   the bytes it must hold, a terminator included.
-Return:
-  A boolean value corresponding to either:
-  - true, if the buffer holds `_needed` bytes, or
-  - false, otherwise, with the error raised.
-*/
+/**
+ * @brief Ensures a growing text buffer can hold a number of bytes, doubling it
+ *        so a run of appends costs amortised constant time.
+ *
+ * @param[in]     _in        the interpreter, for the error.
+ * @param[out]    _buffer    the buffer; may be NULL, and is replaced when it
+ *                           moves.
+ * @param[in,out] _capacity  its capacity, updated with it.
+ * @param[in]     _needed    the bytes it must hold, a terminator included.
+ * @return true if the buffer holds `_needed` bytes; false otherwise, with the
+ *         error raised.
+ */
 static
 bool
 d_internal_grow(
@@ -2111,27 +2151,25 @@ d_internal_grow(
     return true;
 }
 
-/*
-d_internal_append_formatted
-  Appends one snprintf conversion to a growing text, whatever its length.
-NOTE:
-  The conversion is tried in the room left; one that did not fit is measured
-  by that same call, the buffer grown to hold it, and the call made again.  A
-  fixed scratch buffer here clamped every conversion to 511 bytes, so
-  `printf "%s", $0` silently cut a long line short.
-
-Parameter(s):
-  _in:       the interpreter, for the error.
-  _buffer:   the text; may be NULL, and is replaced when it moves.
-  _used:     the bytes it holds, advanced past the conversion.
-  _capacity: its capacity, updated with it.
-  _spec:     the one conversion, as snprintf reads it.
-  ...:       the conversion's argument.
-Return:
-  A boolean value corresponding to either:
-  - true, if the conversion was appended, or
-  - false, otherwise, with the error raised.
-*/
+/**
+ * @brief Appends one snprintf conversion to a growing text, whatever its
+ *        length.
+ *
+ * @note The conversion is tried in the room left; one that did not fit is
+ *       measured by that same call, the buffer grown to hold it, and the call
+ *       made again.  A fixed scratch buffer here clamped every conversion to
+ *       511 bytes, so `printf "%s", $0` silently cut a long line short.
+ *
+ * @param[in,out] _in        the interpreter, for the error.
+ * @param[out]    _buffer    the text; may be NULL, and is replaced when it
+ *                           moves.
+ * @param[in,out] _used      the bytes it holds, advanced past the conversion.
+ * @param[in,out] _capacity  its capacity, updated with it.
+ * @param[in]     _spec      the one conversion, as snprintf reads it. ...:
+ *                           the conversion's argument.
+ * @return true if the conversion was appended; false otherwise, with the error
+ *         raised.
+ */
 static
 bool
 d_internal_append_formatted(
@@ -2195,31 +2233,28 @@ d_internal_append_formatted(
     return true;
 }
 
-/*
-d_internal_format_integer
-  Renders %d, %i, %o, %u, %x or %X.
-NOTE:
-  A value outside what a long long, or for the unsigned conversions an
-  unsigned long long, can hold would be undefined behaviour to convert, so it
-  is rendered as its integral value with %.0f instead, keeping the flags and
-  the width: gawk's answer, and every digit is the value's.  NaN and the
-  infinities come out as the C library spells them.
-
-Parameter(s):
-  _in:          the interpreter.
-  _buffer:      the text, as d_internal_append_formatted takes it.
-  _used:        its length.
-  _capacity:    its capacity.
-  _spec:        the conversion so far, `%` through the precision, with room
-                for four more bytes and a terminator.
-  _spec_length: the length of `_spec`.
-  _conversion:  the conversion letter.
-  _number:      the value.
-Return:
-  A boolean value corresponding to either:
-  - true, if the conversion was appended, or
-  - false, otherwise.
-*/
+/**
+ * @brief Renders %d, %i, %o, %u, %x or %X.
+ *
+ * @note A value outside what a long long, or for the unsigned conversions an
+ *       unsigned long long, can hold would be undefined behaviour to convert,
+ *       so it is rendered as its integral value with %.0f instead, keeping the
+ *       flags and the width: gawk's answer, and every digit is the value's.
+ *       NaN and the infinities come out as the C library spells them.
+ *
+ * @param[in,out] _in           the interpreter.
+ * @param[out]    _buffer       the text, as d_internal_append_formatted takes
+ *                              it.
+ * @param[in,out] _used         its length.
+ * @param[in,out] _capacity     its capacity.
+ * @param[in,out] _spec         the conversion so far, `%` through the
+ *                              precision, with room for four more bytes and a
+ *                              terminator.
+ * @param[in]     _spec_length  the length of `_spec`.
+ * @param[in]     _conversion   the conversion letter.
+ * @param[in]     _number       the value.
+ * @return true if the conversion was appended; false otherwise.
+ */
 static
 bool
 d_internal_format_integer(
@@ -2295,12 +2330,16 @@ d_internal_format_integer(
                                        bits);
 }
 
-/*
-d_internal_star
-  Converts a `*` argument to the int its width or precision takes.  A value an
-int cannot hold, NaN included, is clamped rather than converted, which would
-be undefined.
-*/
+/**
+ * @brief Converts a `*` argument to the int its width or precision takes.
+ *
+ * @param[in] _number  the number.
+ * @return the int; INT_MAX or -INT_MAX for a value an int cannot hold, 0 for
+ *         NaN.
+ *
+ * A value an int cannot hold, NaN included, is clamped rather than converted,
+ * which would be undefined.
+ */
 static
 int
 d_internal_star(
@@ -2327,26 +2366,21 @@ d_internal_star(
     return (int)_number;
 }
 
-/*
-d_internal_format
-  Renders a printf-style format with awk's conversions.
-NOTE:
-  Each conversion is copied out into its own small format string and handed to
-  snprintf, which keeps the platform's own rounding and padding rather than
-  reimplementing them.  `*` takes its width or precision from the next
-  argument, as in C.
-  Arguments past the last conversion are still evaluated, in order, for what
-  they do: `sprintf("%d", 99, ++j)` increments j in every awk.
-
-Parameter(s):
-  _in:         the interpreter.
-  _node:       the node whose list holds the format and its arguments.
-  _out:        receives the rendered text.
-Return:
-  A boolean value corresponding to either:
-  - true, if the text was rendered, or
-  - false, otherwise.
-*/
+/**
+ * @brief Renders a printf-style format with awk's conversions.
+ *
+ * @note Each conversion is copied out into its own small format string and
+ *       handed to snprintf, which keeps the platform's own rounding and padding
+ *       rather than reimplementing them.  `*` takes its width or precision from
+ *       the next argument, as in C. Arguments past the last conversion are
+ *       still evaluated, in order, for what they do: `sprintf("%d", 99, ++j)`
+ *       increments j in every awk.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the node whose list holds the format and its arguments.
+ * @param[out]    _out   receives the rendered text.
+ * @return true if the text was rendered; false otherwise.
+ */
 static
 bool
 d_internal_format(
@@ -2647,30 +2681,25 @@ d_internal_format(
 // 6.  BUILTIN FUNCTIONS
 //==============================================================================
 
-/*
-d_internal_substitute
-  Implements sub and gsub.
-NOTE:
-  The replacement is measured once, before the scan: its literal bytes and
-  its unescaped `&`s, each of which expands to a whole match.  Sizing each
-  match's output from the replacement's length alone overran the buffer as
-  soon as a match was longer than two bytes.
-  An empty match where the previous match ended is not a match: replacing each
-  match of `b*` in "abc" with "-" gives "-a-c-", as in every awk, and not
-  "-a--c-".
-  The target is resolved to a place after the pattern and the replacement are
-  evaluated, read, and written back, so a subscript in it is evaluated once.
-
-Parameter(s):
-  _in:    the interpreter.
-  _node:  the call node.
-  _all:   true for gsub, false for sub.
-  _out:   receives the number of substitutions made.
-Return:
-  A boolean value corresponding to either:
-  - true, if the substitution ran, or
-  - false, otherwise.
-*/
+/**
+ * @brief Implements sub and gsub.
+ *
+ * @note The replacement is measured once, before the scan: its literal bytes
+ *       and its unescaped `&`s, each of which expands to a whole match.  Sizing
+ *       each match's output from the replacement's length alone overran the
+ *       buffer as soon as a match was longer than two bytes. An empty match
+ *       where the previous match ended is not a match: replacing each match of
+ *       `b*` in "abc" with "-" gives "-a-c-", as in every awk, and not
+ *       "-a--c-". The target is resolved to a place after the pattern and the
+ *       replacement are evaluated, read, and written back, so a subscript in it
+ *       is evaluated once.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the call node.
+ * @param[in]     _all   true for gsub, false for sub.
+ * @param[out]    _out   receives the number of substitutions made.
+ * @return true if the substitution ran; false otherwise.
+ */
 static
 bool
 d_internal_substitute(
@@ -2948,26 +2977,23 @@ d_internal_substitute(
     return ok;
 }
 
-/*
-d_internal_split_sink
-  Appends one piece to the array a split is filling.
-
-Parameter(s):
-  _in:     the interpreter.
-  _user:   the array and the running index.
-  _text:   the piece bytes.
-  _length: the number of bytes.
-Return:
-  A boolean value corresponding to either:
-  - true, if the element was stored, or
-  - false, otherwise.
-*/
+// dj_internal_split_target
+//   struct: the array a split is filling, and the index its next piece takes.
 struct dj_internal_split_target
 {
     struct dj_awk_array* array;
     size_t               index;
 };
 
+/**
+ * @brief Appends one piece to the array a split is filling.
+ *
+ * @param[in]     _in      the interpreter.
+ * @param[in,out] _user    the array and the running index.
+ * @param[in]     _text    the piece bytes.
+ * @param[in]     _length  the number of bytes.
+ * @return true if the element was stored; false otherwise.
+ */
 static
 bool
 d_internal_split_sink(
@@ -3005,19 +3031,14 @@ d_internal_split_sink(
                            "out of memory");
 }
 
-/*
-d_internal_builtin
-  Evaluates a call to a builtin function.
-
-Parameter(s):
-  _in:   the interpreter.
-  _node: the call node.
-  _out:  receives the result.
-Return:
-  A boolean value corresponding to either:
-  - true, if the call succeeded, or
-  - false, otherwise.
-*/
+/**
+ * @brief Evaluates a call to a builtin function.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the call node.
+ * @param[out]    _out   receives the result.
+ * @return true if the call succeeded; false otherwise.
+ */
 static
 bool
 d_internal_builtin(
@@ -3559,24 +3580,19 @@ d_internal_builtin(
 // 7.  USER FUNCTIONS
 //==============================================================================
 
-/*
-d_internal_call_host
-  Calls the host function a name denotes, when an extension added one; a call
-to a name nothing defines is a runtime error, naming it.
-NOTE:
-  The arguments are evaluated in order, as a user function's are, and handed
-  over by value.  The count is checked here, so an implementation indexes its
-  arguments without checking it.
-
-Parameter(s):
-  _in:   the interpreter.
-  _node: the call node.
-  _out:  receives the result.
-Return:
-  A boolean value corresponding to either:
-  - true, if the call completed, or
-  - false, otherwise, with the error raised.
-*/
+/**
+ * @brief Calls the host function a name denotes, when an extension added one; a
+ *        call to a name nothing defines is a runtime error, naming it.
+ *
+ * @note The arguments are evaluated in order, as a user function's are, and
+ *       handed over by value.  The count is checked here, so an implementation
+ *       indexes its arguments without checking it.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the call node.
+ * @param[out]    _out   receives the result.
+ * @return true if the call completed; false otherwise, with the error raised.
+ */
 static
 bool
 d_internal_call_host(
@@ -3682,24 +3698,19 @@ d_internal_call_host(
     return ok;
 }
 
-/*
-d_internal_call
-  Calls a user-defined function.
-NOTE:
-  Scalars pass by value and arrays by reference, which is awk's rule and the
-  only place an array crosses a frame boundary.  A parameter past those the
-  caller supplied is an uninitialised local, which is how awk declares locals
-  at all.
-
-Parameter(s):
-  _in:   the interpreter.
-  _node: the call node.
-  _out:  receives the return value.
-Return:
-  A boolean value corresponding to either:
-  - true, if the call completed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Calls a user-defined function.
+ *
+ * @note Scalars pass by value and arrays by reference, which is awk's rule and
+ *       the only place an array crosses a frame boundary.  A parameter past
+ *       those the caller supplied is an uninitialised local, which is how awk
+ *       declares locals at all.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the call node.
+ * @param[out]    _out   receives the return value.
+ * @return true if the call completed; false otherwise.
+ */
 static
 bool
 d_internal_call(
@@ -3935,6 +3946,12 @@ d_internal_call(
 // 8.  EVALUATION
 //==============================================================================
 
+/*
+d_internal_eval
+  One case a node kind; a value that is not the result is released before the
+case returns.  Long as awk has kinds of expression: each is a few lines, and
+splitting the switch would scatter one table.
+*/
 static
 bool
 d_internal_eval(
@@ -4634,21 +4651,18 @@ d_internal_eval(
 // A stream is identified by its name AND its direction, so "f" open for
 // reading and "f" open for writing are two entries and close("f") shuts both.
 
-/*
-d_internal_stream_open
-  Finds a named stream, opening it on first use.
-NOTE:
-  A `>` redirection truncates only when the stream is first opened; every
-  later write to the same name appends, which is what makes
-  `{ print > "out" }` accumulate rather than keep one line.
-
-Parameter(s):
-  _in:   the interpreter.
-  _name: the file or command name.
-  _kind: the direction and flavour wanted.
-Return:
-  The handle, or NULL on failure.
-*/
+/**
+ * @brief Finds a named stream, opening it on first use.
+ *
+ * @note A `>` redirection truncates only when the stream is first opened; every
+ *       later write to the same name appends, which is what makes `{ print >
+ *       "out" }` accumulate rather than keep one line.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _name  the file or command name.
+ * @param[in]     _kind  the direction and flavour wanted.
+ * @return The handle, or NULL on failure.
+ */
 static
 FILE*
 d_internal_stream_open(
@@ -4776,16 +4790,14 @@ d_internal_stream_open(
     return handle;
 }
 
-/*
-d_internal_stream_ahead
-  The bytes read ahead of the input stream open on a handle, for getline.
-
-Parameter(s):
-  _in:     the interpreter.
-  _handle: the handle d_internal_stream_open gave.
-Return:
-  Its bytes read ahead, or NULL for a handle no input stream has.
-*/
+/**
+ * @brief The bytes read ahead of the input stream open on a handle, for
+ *        getline.
+ *
+ * @param[in] _in      the interpreter.
+ * @param[in] _handle  the handle d_internal_stream_open gave.
+ * @return Its bytes read ahead, or NULL for a handle no input stream has.
+ */
 static
 struct dj_internal_ahead*
 d_internal_stream_ahead(
@@ -4808,16 +4820,13 @@ d_internal_stream_ahead(
     return NULL;
 }
 
-/*
-d_internal_stream_close
-  Closes every stream open under a name.
-
-Parameter(s):
-  _in:   the interpreter.
-  _name: the name to close.
-Return:
-  The status of the last close, or -1 when nothing was open.
-*/
+/**
+ * @brief Closes every stream open under a name.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _name  the name to close.
+ * @return The status of the last close, or -1 when nothing was open.
+ */
 static
 int
 d_internal_stream_close(
@@ -4871,25 +4880,23 @@ d_internal_stream_close(
     return found ? status : -1;
 }
 
-/*
-d_internal_put
-  Writes bytes to an output: to a file or a command as it stands, to standard
-output through the host's sink when one is set, and to standard error through
-the host's error sink when one is set.  Every byte print and printf write
-passes here, so a sink receives exactly what the standard output it stands in
-for would have.
-
-Parameter(s):
-  _in:     the interpreter.
-  _file:   the output; stdout is the main output, the sink's when one is set,
-           and stderr is "/dev/stderr", the error sink's when one is set.
-  _bytes:  the bytes.
-  _length: how many there are.
-Return:
-  A boolean value corresponding to either:
-  - true, if the bytes were written or handed over, or
-  - false, if a sink refused them, a runtime error.
-*/
+/**
+ * @brief Writes bytes to an output: to a file or a command as it stands, to
+ *        standard output through the host's sink when one is set, and to
+ *        standard error through the host's error sink when one is set.
+ *
+ * @param[in]     _in      the interpreter.
+ * @param[in,out] _file    the output; stdout is the main output, the sink's
+ *                         when one is set, and stderr is "/dev/stderr", the
+ *                         error sink's when one is set.
+ * @param[in]     _bytes   the bytes.
+ * @param[in]     _length  how many there are.
+ * @return true if the bytes were written or handed over; false if a sink
+ *         refused them, a runtime error.
+ *
+ * Every byte print and printf write passes here, so a sink receives exactly
+ * what the standard output it stands in for would have.
+ */
 static
 bool
 d_internal_put(
@@ -4938,16 +4945,13 @@ d_internal_put(
     return true;
 }
 
-/*
-d_internal_flush_main
-  Flushes the main output: standard output, or the host's sink, which may
-have no flush and then holds nothing to deliver.
-
-Parameter(s):
-  _in: the interpreter.
-Return:
-  0 when the output was flushed, or -1 when it could not be.
-*/
+/**
+ * @brief Flushes the main output: standard output, or the host's sink, which
+ *        may have no flush and then holds nothing to deliver.
+ *
+ * @param[in] _in  the interpreter.
+ * @return 0 when the output was flushed, or -1 when it could not be.
+ */
 static
 int
 d_internal_flush_main(
@@ -4964,16 +4968,13 @@ d_internal_flush_main(
     return (fflush(stdout) == 0) ? 0 : -1;
 }
 
-/*
-d_internal_flush_error
-  Flushes standard error, or the host's error sink, which may have no flush
-and then holds nothing to deliver.
-
-Parameter(s):
-  _in: the interpreter.
-Return:
-  0 when the output was flushed, or -1 when it could not be.
-*/
+/**
+ * @brief Flushes standard error, or the host's error sink, which may have no
+ *        flush and then holds nothing to deliver.
+ *
+ * @param[in] _in  the interpreter.
+ * @return 0 when the output was flushed, or -1 when it could not be.
+ */
 static
 int
 d_internal_flush_error(
@@ -4991,18 +4992,16 @@ d_internal_flush_error(
     return (fflush(stderr) == 0) ? 0 : -1;
 }
 
-/*
-d_internal_stream_flush
-  Flushes the output open under a name, or, for no name, standard output,
-standard error and every output open, as POSIX's fflush has it.
-
-Parameter(s):
-  _in:   the interpreter.
-  _name: the name to flush, or NULL for all.
-Return:
-  0 when what was named was flushed, or -1 when a flush failed or nothing
-  is open for output under the name.
-*/
+/**
+ * @brief Flushes the output open under a name, or, for no name, standard
+ *        output, standard error and every output open, as POSIX's fflush has
+ *        it.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _name  the name to flush, or NULL for all.
+ * @return 0 when what was named was flushed, or -1 when a flush failed or
+ *         nothing is open for output under the name.
+ */
 static
 int
 d_internal_stream_flush(
@@ -5059,18 +5058,13 @@ d_internal_stream_flush(
 // 10. STATEMENTS
 //==============================================================================
 
-/*
-d_internal_output
-  Writes a print or printf statement to standard output.
-
-Parameter(s):
-  _in:   the interpreter.
-  _node: the statement node.
-Return:
-  A boolean value corresponding to either:
-  - true, if the statement was written, or
-  - false, otherwise.
-*/
+/**
+ * @brief Writes a print or printf statement to standard output.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the statement node.
+ * @return true if the statement was written; false otherwise.
+ */
 static
 bool
 d_internal_output(
@@ -5230,6 +5224,12 @@ d_internal_output(
                           strlen(ors));
 }
 
+/*
+d_internal_exec
+  One case a statement kind; a loop, a function or a rule ends through the
+interpreter's flow, which each case checks.  Long as awk has kinds of statement,
+for the reason d_internal_eval is.
+*/
 static
 bool
 d_internal_exec(
@@ -5706,19 +5706,16 @@ d_internal_exec(
 // 11. THE MAIN LOOP
 //==============================================================================
 
-/*
-d_internal_text_of
-  Finds the text a host handed in as an ARGV entry, when the entry still
-holds the name the text was given.
-
-Parameter(s):
-  _in:     the interpreter.
-  _index:  the entry's index in ARGV.
-  _name:   what the entry holds.
-  _length: its length.
-Return:
-  The text, or NULL when the entry is no text's.
-*/
+/**
+ * @brief Finds the text a host handed in as an ARGV entry, when the entry still
+ *        holds the name the text was given.
+ *
+ * @param[in] _in      the interpreter.
+ * @param[in] _index   the entry's index in ARGV.
+ * @param[in] _name    what the entry holds.
+ * @param[in] _length  its length.
+ * @return The text, or NULL when the entry is no text's.
+ */
 static
 const struct dj_internal_text*
 d_internal_text_of(
@@ -5746,15 +5743,12 @@ d_internal_text_of(
     return NULL;
 }
 
-/*
-d_internal_ahead_reset
-  Empties an input's bytes read ahead, for an input that ends or changes.
-
-Parameter(s):
-  _ahead: the bytes read ahead.
-Return:
-  None.
-*/
+/**
+ * @brief Empties an input's bytes read ahead, for an input that ends or
+ *        changes.
+ *
+ * @param[in,out] _ahead  the bytes read ahead.
+ */
 static
 void
 d_internal_ahead_reset(
@@ -5769,19 +5763,16 @@ d_internal_ahead_reset(
     return;
 }
 
-/*
-d_internal_read_byte
-  Reads the next byte of an input: first what a read took past the last
-record, then a stream's, or, for no stream, that of the text the main input is
-reading.
-
-Parameter(s):
-  _in:     the interpreter.
-  _stream: the stream, or NULL for the current text.
-  _ahead:  the input's bytes read ahead; NULL for none.
-Return:
-  The byte, as an unsigned char, or EOF at the end.
-*/
+/**
+ * @brief Reads the next byte of an input: first what a read took past the last
+ *        record, then a stream's, or, for no stream, that of the text the main
+ *        input is reading.
+ *
+ * @param[in,out] _in      the interpreter.
+ * @param[in]     _stream  the stream, or NULL for the current text.
+ * @param[in,out] _ahead   the input's bytes read ahead; NULL for none.
+ * @return The byte, as an unsigned char, or EOF at the end.
+ */
 static
 int
 d_internal_read_byte(
@@ -5826,19 +5817,15 @@ d_internal_read_byte(
     return byte;
 }
 
-/*
-d_internal_unread_byte
-  Gives back the byte d_internal_read_byte last read, so the next read
-yields it again.
-
-Parameter(s):
-  _in:     the interpreter.
-  _stream: the stream, or NULL for the current text.
-  _ahead:  the input's bytes read ahead; NULL for none.
-  _byte:   the byte, or EOF, which gives nothing back.
-Return:
-  None.
-*/
+/**
+ * @brief Gives back the byte d_internal_read_byte last read, so the next read
+ *        yields it again.
+ *
+ * @param[in,out] _in      the interpreter.
+ * @param[in]     _stream  the stream, or NULL for the current text.
+ * @param[in,out] _ahead   the input's bytes read ahead; NULL for none.
+ * @param[in]     _byte    the byte, or EOF, which gives nothing back.
+ */
 static
 void
 d_internal_unread_byte(
@@ -5873,20 +5860,17 @@ d_internal_unread_byte(
     return;
 }
 
-/*
-d_internal_hold_record
-  Copies a record's bytes into the interpreter's read buffer, terminated.
-
-Parameter(s):
-  _in:         the interpreter.
-  _bytes:      the record's bytes.
-  _length:     how many there are.
-  _out_length: receives the record's length.
-Return:
-  A boolean value corresponding to either:
-  - true, if the record is held, or
-  - false, when memory ran out, a runtime error.
-*/
+/**
+ * @brief Copies a record's bytes into the interpreter's read buffer,
+ *        terminated.
+ *
+ * @param[in,out] _in          the interpreter.
+ * @param[in]     _bytes       the record's bytes.
+ * @param[in]     _length      how many there are.
+ * @param[out]    _out_length  receives the record's length.
+ * @return true if the record is held; false when memory ran out, a runtime
+ *         error.
+ */
 static
 bool
 d_internal_hold_record(
@@ -5925,17 +5909,15 @@ d_internal_hold_record(
     return true;
 }
 
-/*
-d_internal_rs_regex
-  RS compiled as a regular expression, compiled again only when RS changes.
-
-Parameter(s):
-  _in: the interpreter.
-  _rs: RS's text, of more than one character.
-Return:
-  The pattern, which the interpreter keeps, or NULL when it will not compile
-  or memory ran out, a runtime error.
-*/
+/**
+ * @brief RS compiled as a regular expression, compiled again only when RS
+ *        changes.
+ *
+ * @param[in,out] _in  the interpreter.
+ * @param[in]     _rs  RS's text, of more than one character.
+ * @return The pattern, which the interpreter keeps, or NULL when it will not
+ *         compile or memory ran out, a runtime error.
+ */
 static
 struct dj_regex*
 d_internal_rs_regex(
@@ -5989,23 +5971,19 @@ d_internal_rs_regex(
     return regex;
 }
 
-/*
-d_internal_rs_search
-  Finds the leftmost-longest match of RS at or after a place that matches
-something: a match of nothing would end a record of nothing, again and again,
-so RS separates only where it matches a byte at least.
-
-Parameter(s):
-  _regex:     RS, compiled.
-  _bytes:     the bytes to search.
-  _length:    how many there are.
-  _from:      where the search starts.
-  _out_match: receives the match.
-Return:
-  A boolean value corresponding to either:
-  - true, if a match of one byte or more was found, or
-  - false, otherwise.
-*/
+/**
+ * @brief Finds the leftmost-longest match of RS at or after a place that
+ *        matches something: a match of nothing would end a record of nothing,
+ *        again and again, so RS separates only where it matches a byte at
+ *        least.
+ *
+ * @param[in]  _regex      RS, compiled.
+ * @param[in]  _bytes      the bytes to search.
+ * @param[in]  _length     how many there are.
+ * @param[in]  _from       where the search starts.
+ * @param[out] _out_match  receives the match.
+ * @return true if a match of one byte or more was found; false otherwise.
+ */
 static
 bool
 d_internal_rs_search(
@@ -6040,22 +6018,18 @@ d_internal_rs_search(
     return false;
 }
 
-/*
-d_internal_ahead_fill
-  Reads more of a stream into its bytes read ahead: to the end of a line, or
-4096 bytes when a line is longer, so that a terminal is not waited on past the
-line it gave.
-
-Parameter(s):
-  _in:      the interpreter.
-  _stream:  the stream.
-  _ahead:   its bytes read ahead.
-  _out_eof: set when the stream ended.
-Return:
-  A boolean value corresponding to either:
-  - true, if the bytes were read, or the stream ended, or
-  - false, when memory ran out, a runtime error.
-*/
+/**
+ * @brief Reads more of a stream into its bytes read ahead: to the end of a
+ *        line, or 4096 bytes when a line is longer, so that a terminal is not
+ *        waited on past the line it gave.
+ *
+ * @param[in]     _in       the interpreter.
+ * @param[in]     _stream   the stream.
+ * @param[in,out] _ahead    its bytes read ahead.
+ * @param[out]    _out_eof  set when the stream ended.
+ * @return true if the bytes were read, or the stream ended; false when memory
+ *         ran out, a runtime error.
+ */
 static
 bool
 d_internal_ahead_fill(
@@ -6107,20 +6081,16 @@ d_internal_ahead_fill(
     return true;
 }
 
-/*
-d_internal_ahead_compact
-  Moves a stream's unread bytes to the front of its buffer, behind a byte the
-stream gave before them when it has begun: RS is searched from after that
-byte, so `^` matches only where the stream began.
-
-Parameter(s):
-  _in:    the interpreter.
-  _ahead: the stream's bytes read ahead.
-Return:
-  A boolean value corresponding to either:
-  - true, if the bytes were moved, or
-  - false, when memory ran out, a runtime error.
-*/
+/**
+ * @brief Moves a stream's unread bytes to the front of its buffer, behind a
+ *        byte the stream gave before them when it has begun: RS is searched
+ *        from after that byte, so `^` matches only where the stream began.
+ *
+ * @param[in]     _in     the interpreter.
+ * @param[in,out] _ahead  the stream's bytes read ahead.
+ * @return true if the bytes were moved; false when memory ran out, a runtime
+ *         error.
+ */
 static
 bool
 d_internal_ahead_compact(
@@ -6178,28 +6148,23 @@ d_internal_ahead_compact(
     return true;
 }
 
-/*
-d_internal_read_regex
-  Reads one record from a stream whose RS is a regular expression: what comes
-before RS's first match, the match itself dropped.  A match that ends where
-the bytes read so far end may go on, so the stream is read on until a match
-ends short of them, or the stream ends.  What follows the match waits in the
-stream's bytes read ahead, for the next read, whatever RS is then.
-NOTE:
-  As in gawk, a match is decided on the bytes read: a longer one starting
-earlier, which needs bytes not yet read, is not looked for.
-
-Parameter(s):
-  _in:         the interpreter.
-  _stream:     the stream.
-  _ahead:      its bytes read ahead.
-  _regex:      RS, compiled.
-  _out_length: receives the record's length.
-Return:
-  A boolean value corresponding to either:
-  - true, if a record was read, or
-  - false, at the stream's end, or on an error.
-*/
+/**
+ * @brief Reads one record from a stream whose RS is a regular expression: what
+ *        comes before RS's first match, the match itself dropped.
+ *
+ * @param[in,out] _in          the interpreter.
+ * @param[in,out] _stream      the stream.
+ * @param[in,out] _ahead       its bytes read ahead.
+ * @param[in]     _regex       RS, compiled.
+ * @param[out]    _out_length  receives the record's length.
+ * @return true if a record was read; false at the stream's end, or on an error.
+ *
+ * A match that ends where the bytes read so far end may go on, so the stream is
+ * read on until a match ends short of them, or the stream ends.  What follows
+ * the match waits in the stream's bytes read ahead, for the next read, whatever
+ * RS is then. NOTE: As in gawk, a match is decided on the bytes read: a longer
+ * one starting earlier, which needs bytes not yet read, is not looked for.
+ */
 static
 bool
 d_internal_read_regex(
@@ -6266,21 +6231,18 @@ d_internal_read_regex(
     }
 }
 
-/*
-d_internal_read_regex_text
-  Reads one record from the text the main input is reading, whose RS is a
-regular expression.  The text is whole, so its first match is final, and `^`
-matches only at the text's start.
-
-Parameter(s):
-  _in:         the interpreter.
-  _regex:      RS, compiled.
-  _out_length: receives the record's length.
-Return:
-  A boolean value corresponding to either:
-  - true, if a record was read, or
-  - false, at the text's end, or on an error.
-*/
+/**
+ * @brief Reads one record from the text the main input is reading, whose RS is
+ *        a regular expression.
+ *
+ * @param[in,out] _in          the interpreter.
+ * @param[in]     _regex       RS, compiled.
+ * @param[out]    _out_length  receives the record's length.
+ * @return true if a record was read; false at the text's end, or on an error.
+ *
+ * The text is whole, so its first match is final, and `^` matches only at the
+ * text's start.
+ */
 static
 bool
 d_internal_read_regex_text(
@@ -6324,22 +6286,17 @@ d_internal_read_regex_text(
                                   _out_length);
 }
 
-/*
-d_internal_read_rs
-  Reads one record by an RS that is a regular expression, from a stream or
-the text the main input is reading.
-
-Parameter(s):
-  _in:         the interpreter.
-  _stream:     the stream, or NULL for the current text.
-  _ahead:      the stream's bytes read ahead.
-  _rs:         RS's text.
-  _out_length: receives the record's length.
-Return:
-  A boolean value corresponding to either:
-  - true, if a record was read, or
-  - false, at the input's end, or on an error.
-*/
+/**
+ * @brief Reads one record by an RS that is a regular expression, from a stream
+ *        or the text the main input is reading.
+ *
+ * @param[in,out] _in          the interpreter.
+ * @param[in,out] _stream      the stream, or NULL for the current text.
+ * @param[in,out] _ahead       the stream's bytes read ahead.
+ * @param[in]     _rs          RS's text.
+ * @param[out]    _out_length  receives the record's length.
+ * @return true if a record was read; false at the input's end, or on an error.
+ */
 static
 bool
 d_internal_read_rs(
@@ -6370,22 +6327,18 @@ d_internal_read_rs(
                                       _out_length);
 }
 
-/*
-d_internal_next_stream
-  Opens the next input named by ARGV, applying any assignment operands.
-NOTE:
-  The walk reads ARGV at the moment it advances rather than from a list built
-  at startup, so a program that rewrites ARGV in BEGIN is obeyed.  An operand
-  of the form name=value is an assignment performed when it is reached, not a
-  file, which is how a program can change FS between files.
-
-Parameter(s):
-  _in: the interpreter.
-Return:
-  A boolean value corresponding to either:
-  - true, if a stream is open, or
-  - false, when the operands are exhausted.
-*/
+/**
+ * @brief Opens the next input named by ARGV, applying any assignment operands.
+ *
+ * @note The walk reads ARGV at the moment it advances rather than from a list
+ *       built at startup, so a program that rewrites ARGV in BEGIN is obeyed.
+ *       An operand of the form name=value is an assignment performed when it is
+ *       reached, not a file, which is how a program can change FS between
+ *       files.
+ *
+ * @param[in,out] _in  the interpreter.
+ * @return true if a stream is open; false when the operands are exhausted.
+ */
 static
 bool
 d_internal_next_stream(
@@ -6508,23 +6461,20 @@ d_internal_next_stream(
     return false;
 }
 
-/*
-d_internal_read_one
-  Reads one record from a stream, honouring RS: a character, paragraphs when
-it is empty, and a regular expression when it is longer, as gawk, mawk and
-the one true awk take it; D_AWK_STRICT_POSIX keeps POSIX's first character.
-
-Parameter(s):
-  _in:         the interpreter, which owns the shared read buffer.
-  _stream:     the stream to read, or NULL for the text the main input is
-               reading.
-  _ahead:      the stream's bytes read ahead; NULL for a text.
-  _out_length: receives the record length.
-Return:
-  A boolean value corresponding to either:
-  - true, if a record was read, or
-  - false, at end of stream.
-*/
+/**
+ * @brief Reads one record from a stream, honouring RS: a character, paragraphs
+ *        when it is empty, and a regular expression when it is longer, as gawk,
+ *        mawk and the one true awk take it; D_AWK_STRICT_POSIX keeps POSIX's
+ *        first character.
+ *
+ * @param[in,out] _in          the interpreter, which owns the shared read
+ *                             buffer.
+ * @param[in,out] _stream      the stream to read, or NULL for the text the main
+ *                             input is reading.
+ * @param[in,out] _ahead       the stream's bytes read ahead; NULL for a text.
+ * @param[out]    _out_length  receives the record length.
+ * @return true if a record was read; false at end of stream.
+ */
 static
 bool
 d_internal_read_one(
@@ -6559,23 +6509,20 @@ d_internal_read_one(
                                  _out_length);
 }
 
-/*
-d_internal_read_chars
-  Reads one record by an RS of one character, or by paragraphs when it is
-empty.
-
-Parameter(s):
-  _in:         the interpreter, which owns the shared read buffer.
-  _stream:     the stream to read, or NULL for the text the main input is
-               reading.
-  _ahead:      the stream's bytes read ahead; NULL for a text.
-  _rs:         RS's text: its first character, or none for paragraphs.
-  _out_length: receives the record length.
-Return:
-  A boolean value corresponding to either:
-  - true, if a record was read, or
-  - false, at end of stream.
-*/
+/**
+ * @brief Reads one record by an RS of one character, or by paragraphs when it
+ *        is empty.
+ *
+ * @param[in,out] _in          the interpreter, which owns the shared read
+ *                             buffer.
+ * @param[in,out] _stream      the stream to read, or NULL for the text the main
+ *                             input is reading.
+ * @param[in,out] _ahead       the stream's bytes read ahead; NULL for a text.
+ * @param[in]     _rs          RS's text: its first character, or none for
+ *                             paragraphs.
+ * @param[out]    _out_length  receives the record length.
+ * @return true if a record was read; false at end of stream.
+ */
 static
 bool
 d_internal_read_chars(
@@ -6699,14 +6646,19 @@ d_internal_read_chars(
     return true;
 }
 
-/*
-d_internal_next_record
-  Yields the next record from the host source when one is installed, and from
-RS splitting otherwise.  The source hands back a borrowed buffer, so its bytes
-are copied into the interpreter's read buffer before the loop sees them; that
-keeps the lifetime rule for a source as weak as possible - valid until the
-next call - and leaves every downstream invariant identical in both modes.
-*/
+/**
+ * @brief Yields the next record from the host source when one is installed, and
+ *        from RS splitting otherwise.
+ *
+ * @param[in,out] _in          the interpreter.
+ * @param[out]    _out_length  receives the record's length.
+ * @return true for a record; false at the end of the input, or on an error.
+ *
+ * The source hands back a borrowed buffer, so its bytes are copied into the
+ * interpreter's read buffer before the loop sees them; that keeps the lifetime
+ * rule for a source as weak as possible - valid until the next call - and
+ * leaves every downstream invariant identical in both modes.
+ */
 static
 bool
 d_internal_next_record(
@@ -6770,21 +6722,16 @@ d_internal_next_record(
     return true;
 }
 
-/*
-d_internal_next_main_record
-  Reads the next record from the main input, advancing between operands.
-NOTE:
-  A plain getline shares this with the main loop, so the two never read the
-  same record twice.
-
-Parameter(s):
-  _in:         the interpreter.
-  _out_length: receives the record length.
-Return:
-  A boolean value corresponding to either:
-  - true, if a record was read, or
-  - false, when every input is exhausted.
-*/
+/**
+ * @brief Reads the next record from the main input, advancing between operands.
+ *
+ * @note A plain getline shares this with the main loop, so the two never read
+ *       the same record twice.
+ *
+ * @param[in,out] _in          the interpreter.
+ * @param[out]    _out_length  receives the record length.
+ * @return true if a record was read; false when every input is exhausted.
+ */
 static
 bool
 d_internal_next_main_record(
@@ -6831,20 +6778,15 @@ d_internal_next_main_record(
     }
 }
 
-/*
-d_internal_read_named
-  Reads one record from an input stream the program opened by name, after
-the bytes an earlier read took past its record.
-
-Parameter(s):
-  _in:         the interpreter.
-  _stream:     the stream's handle.
-  _out_length: receives the record's length.
-Return:
-  A boolean value corresponding to either:
-  - true, if a record was read, or
-  - false, at the stream's end, or on an error.
-*/
+/**
+ * @brief Reads one record from an input stream the program opened by name,
+ *        after the bytes an earlier read took past its record.
+ *
+ * @param[in,out] _in          the interpreter.
+ * @param[in,out] _stream      the stream's handle.
+ * @param[out]    _out_length  receives the record's length.
+ * @return true if a record was read; false at the stream's end, or on an error.
+ */
 static
 bool
 d_internal_read_named(
@@ -6860,24 +6802,20 @@ d_internal_read_named(
                                _out_length);
 }
 
-/*
-d_internal_getline
-  Evaluates any of the six getline forms.
-NOTE:
-  Which counters move depends on the form, and the pattern is not arbitrary:
-  a form that reads the MAIN input advances NR and FNR, a form that reads a
-  command advances NR only, and a form that reads a named file advances
-  neither.  Setting $0 always recomputes NF, since the fields are lazy.
-
-Parameter(s):
-  _in:   the interpreter.
-  _node: the getline node.
-  _out:  receives 1, 0 at end of input, or -1 on error.
-Return:
-  A boolean value corresponding to either:
-  - true, if the form was evaluated, or
-  - false, on a fatal error.
-*/
+/**
+ * @brief Evaluates any of the six getline forms.
+ *
+ * @note Which counters move depends on the form, and the pattern is not
+ *       arbitrary: a form that reads the MAIN input advances NR and FNR, a form
+ *       that reads a command advances NR only, and a form that reads a named
+ *       file advances neither.  Setting $0 always recomputes NF, since the
+ *       fields are lazy.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the getline node.
+ * @param[out]    _out   receives 1, 0 at end of input, or -1 on error.
+ * @return true if the form was evaluated; false on a fatal error.
+ */
 static
 bool
 d_internal_getline(
@@ -7016,17 +6954,12 @@ d_internal_getline(
     return true;
 }
 
-/*
-d_internal_run_rules
-  Runs the main rules against the current record.
-
-Parameter(s):
-  _in: the interpreter.
-Return:
-  A boolean value corresponding to either:
-  - true, if the record was processed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Runs the main rules against the current record.
+ *
+ * @param[in,out] _in  the interpreter.
+ * @return true if the record was processed; false otherwise.
+ */
 static
 bool
 d_internal_run_rules(
@@ -7153,11 +7086,6 @@ d_internal_run_rules(
 /*
 d_awk_interp_new
   Creates an interpreter over a parsed program.
-
-Parameter(s):
-  _program: the program to run; borrowed, not owned.
-Return:
-  The interpreter, or NULL on failure.
 */
 struct dj_awk_interp*
 d_awk_interp_new(
@@ -7264,11 +7192,6 @@ d_awk_interp_new(
 /*
 d_awk_interp_free
   Releases an interpreter and everything it owns.
-
-Parameter(s):
-  _interp: the interpreter to release; may be NULL.
-Return:
-  none.
 */
 void
 d_awk_interp_free(
@@ -7369,13 +7292,18 @@ d_awk_interp_free(
     return;
 }
 
-/*
-d_internal_is_name_byte
-  Reports whether a byte may stand in an awk name: a letter of the portable
-character set or an underscore anywhere, a digit anywhere but first.  The
-ranges are spelled out, so the answer does not follow the C locale as isalpha
-would.
-*/
+/**
+ * @brief Reports whether a byte may stand in an awk name: a letter of the
+ *        portable character set or an underscore anywhere, a digit anywhere but
+ *        first.
+ *
+ * @param[in] _byte   the byte.
+ * @param[in] _first  whether it is the first byte of the name.
+ * @return true if so; false otherwise.
+ *
+ * The ranges are spelled out, so the answer does not follow the C locale as
+ * isalpha would.
+ */
 static
 bool
 d_internal_is_name_byte(
@@ -7512,14 +7440,6 @@ d_awk_interp_set_variable(
 /*
 d_awk_interp_add_input
   Appends a file operand to the input list.
-
-Parameter(s):
-  _interp: the interpreter.
-  _path:   the path to append.
-Return:
-  A boolean value corresponding to either:
-  - true, if the path was appended, or
-  - false, otherwise.
 */
 bool
 d_awk_interp_add_input(
@@ -7918,15 +7838,6 @@ d_awk_interp_add_functions(
 /*
 d_awk_interp_set_environ
   Fills ENVIRON from a `name=value` vector.
-
-Parameter(s):
-  _interp: the interpreter.
-  _vars:   the vector, terminated by a NULL entry; not named _environ, which
-           MinGW-w64's <stdlib.h> defines as a macro.
-Return:
-  A boolean value corresponding to either:
-  - true, if ENVIRON was filled, or
-  - false, otherwise.
 */
 bool
 d_awk_interp_set_environ(
@@ -7985,11 +7896,6 @@ NOTE:
   The record loop is skipped entirely when the program has no main or END
   rule, which is what lets `dawk 'BEGIN { ... }'` finish without reading
   standard input.
-
-Parameter(s):
-  _interp: the interpreter.
-Return:
-  The exit status the program requested, or 2 on a runtime error.
 */
 int
 d_awk_interp_run(
@@ -8147,11 +8053,6 @@ d_awk_interp_run(
 /*
 d_awk_interp_error
   Returns the runtime diagnostic, if any.
-
-Parameter(s):
-  _interp: the interpreter.
-Return:
-  The diagnostic, or NULL when none was recorded.
 */
 const char*
 d_awk_interp_error(

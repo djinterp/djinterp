@@ -48,6 +48,17 @@ TABLE OF CONTENTS
 
 // 1.1    Computed values
 //------------------------------------------------------------------------------
+/**
+ * @brief The text of the computed value a node's matching rules give a
+ *        property: the first value of the winning declaration.
+ *
+ * @param[in] _sheet     the sheet.
+ * @param[in] _tree      the node tree.
+ * @param[in] _node      the node's index.
+ * @param[in] _property  the property's name.
+ * @return the text; NULL when no matching rule declares the property, or its
+ *         value is no text.
+ */
 const char*
 d_layout_computed(
     const struct dj_dss_sheet* _sheet,
@@ -56,6 +67,17 @@ d_layout_computed(
     const char*                _property
 );
 
+/**
+ * @brief The computed value a property has on a node, as a number.
+ *
+ * @param[in] _sheet     the sheet.
+ * @param[in] _tree      the node tree.
+ * @param[in] _node      the node's index.
+ * @param[in] _property  the property's name.
+ * @param[in] _default   what to give when there is none.
+ * @return the number; `_default` when no matching rule declares the property,
+ *         or its value is no number.
+ */
 double
 d_layout_computed_number(
     const struct dj_dss_sheet* _sheet,
@@ -67,6 +89,17 @@ d_layout_computed_number(
 
 // 1.2    Table layout
 //------------------------------------------------------------------------------
+/**
+ * @brief Whether a table's cells start at its columns' computed starts, row by
+ *        row.
+ *
+ * @param[in]     _sheet          the sheet.
+ * @param[in,out] _tree           the node tree.
+ * @param[in]     _table          the table node's index.
+ * @param[out]    _out_evaluated  receives whether the table had rows to check.
+ * @return true when every cell starts at its column, or there are no rows;
+ *         false otherwise.
+ */
 bool
 d_layout_table_holds(
     const struct dj_dss_sheet* _sheet,
@@ -75,6 +108,18 @@ d_layout_table_holds(
     bool*                      _out_evaluated
 );
 
+/**
+ * @brief Rewrites a table's lines so that each cell starts at its column's
+ *        computed start.
+ *
+ * @param[in]     _sheet        the sheet.
+ * @param[in,out] _tree         the node tree.
+ * @param[in]     _table        the table node's index.
+ * @param[in]     _path         the file's path.
+ * @param[out]    _out_refusal  receives why no repair was made, or NULL; may be
+ *                              NULL.
+ * @return true when the lines were rewritten; false otherwise.
+ */
 bool
 d_layout_table_repair(
     const struct dj_dss_sheet* _sheet,

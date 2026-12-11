@@ -89,12 +89,14 @@ static const uint8_t  d_internal_distance_bits[30] =
     7u, 7u, 8u, 8u, 9u, 9u, 10u, 10u, 11u, 11u, 12u, 12u, 13u, 13u
 };
 
-/*
-d_internal_fill
-  Bits enough to hold `_need`, a byte at a time; past the stream's end,
-zeros, counted, so a peek near the end still reads, and a use of them is
-caught.
-*/
+/**
+ * @brief Bits enough to hold `_need`, a byte at a time; past the stream's end,
+ *        zeros, counted, so a peek near the end still reads, and a use of them
+ *        is caught.
+ *
+ * @param[in,out] _inflate  the stream being read.
+ * @param[in]     _need     how many bits.
+ */
 static
 void
 d_internal_fill(
@@ -123,10 +125,13 @@ d_internal_fill(
     return;
 }
 
-/*
-d_internal_take
-  The next `_need` bits, least significant first, used.
-*/
+/**
+ * @brief The next `_need` bits, least significant first, used.
+ *
+ * @param[in,out] _inflate  the stream being read.
+ * @param[in]     _need     how many bits.
+ * @return the bits; 0 for none asked.
+ */
 static
 uint32_t
 d_internal_take(
@@ -152,10 +157,12 @@ d_internal_take(
     return value;
 }
 
-/*
-d_internal_overrun
-  Whether more bits were used than the stream holds.
-*/
+/**
+ * @brief Whether more bits were used than the stream holds.
+ *
+ * @param[in,out] _inflate  the stream being read.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_overrun(
@@ -165,10 +172,13 @@ d_internal_overrun(
     return ((_inflate->past * 8u) > _inflate->count);
 }
 
-/*
-d_internal_reverse
-  A code's `_length` bits in the other order, as the stream holds them.
-*/
+/**
+ * @brief A code's `_length` bits in the other order, as the stream holds them.
+ *
+ * @param[in] _code    the code.
+ * @param[in] _length  its length in bits.
+ * @return the code, reversed.
+ */
 static
 unsigned
 d_internal_reverse(
@@ -187,14 +197,20 @@ d_internal_reverse(
     return reversed;
 }
 
-/*
-d_internal_build
-  A canonical code from its symbols' lengths, as RFC 1951's 3.2.2 has it;
-false for one over-subscribed, or incomplete but for a code of one symbol,
-which deflate may give a block.
-  Long as the codes are counted, numbered and tabled in one pass, as RFC
-1951's 3.2.2 has it.
-*/
+/**
+ * @brief A canonical code from its symbols' lengths, as RFC 1951's 3.2.2 has
+ *        it; false for one over-subscribed, or incomplete but for a code of one
+ *        symbol, which deflate may give a block.
+ *
+ * @param[out] _code     receives the code.
+ * @param[in]  _lengths  each symbol's length.
+ * @param[in]  _count    how many symbols.
+ * @return true when built; false for a code over-subscribed, or incomplete but
+ *         for one of one symbol.
+ *
+ * Long as the codes are counted, numbered and tabled in one pass, as RFC 1951's
+ * 3.2.2 has it.
+ */
 static
 bool
 d_internal_build(
@@ -278,12 +294,15 @@ d_internal_build(
              (codes <= 1u) );
 }
 
-/*
-d_internal_slow
-  A code longer than the table holds, bit by bit, as RFC 1951's canonical
-order lets it be read: at each length, the codes of that length are the
-next in order. -1 for bits that are no code.
-*/
+/**
+ * @brief A code longer than the table holds, bit by bit, as RFC 1951's
+ *        canonical order lets it be read: at each length, the codes of that
+ *        length are the next in order. -1 for bits that are no code.
+ *
+ * @param[in,out] _inflate  the stream being read.
+ * @param[in]     _code     the code.
+ * @return the symbol; -1 for bits that are no code.
+ */
 static
 int
 d_internal_slow(
@@ -318,11 +337,14 @@ d_internal_slow(
     return -1;
 }
 
-/*
-d_internal_decode
-  The next symbol of a code: from the table when its code is short, bit by
-bit when not.
-*/
+/**
+ * @brief The next symbol of a code: from the table when its code is short, bit
+ *        by bit when not.
+ *
+ * @param[in,out] _inflate  the stream being read.
+ * @param[in]     _code     the code.
+ * @return the symbol; -1 for bits that are no code.
+ */
 static
 int
 d_internal_decode(
@@ -351,10 +373,14 @@ d_internal_decode(
                            _code);
 }
 
-/*
-d_internal_room
-  Room for `_more` bytes of output, but not past a length that is known.
-*/
+/**
+ * @brief Room for `_more` bytes of output, but not past a length that is known.
+ *
+ * @param[in,out] _inflate  the stream being read.
+ * @param[in]     _more     how many bytes more.
+ * @return true when there is room; false past a known length, or when memory
+ *         runs out.
+ */
 static
 bool
 d_internal_room(
@@ -402,11 +428,14 @@ d_internal_room(
     return true;
 }
 
-/*
-d_internal_stored
-  A stored block: to a byte's boundary, its length and that length's
-complement, then that many bytes as they are.
-*/
+/**
+ * @brief A stored block: to a byte's boundary, its length and that length's
+ *        complement, then that many bytes as they are.
+ *
+ * @param[in,out] _inflate  the stream being read.
+ * @return true when read; false for a stream that is not deflate, ran out, or
+ *         overruns.
+ */
 static
 bool
 d_internal_stored(
@@ -443,11 +472,16 @@ d_internal_stored(
     return !d_internal_overrun(_inflate);
 }
 
-/*
-d_internal_copy_back
-  A length and distance: bytes copied from that far back in the output,
-the copy reaching into what it writes when the distance is the shorter.
-*/
+/**
+ * @brief A length and distance: bytes copied from that far back in the output,
+ *        the copy reaching into what it writes when the distance is the
+ *        shorter.
+ *
+ * @param[in,out] _inflate   the stream being read.
+ * @param[in]     _length    how many bytes.
+ * @param[in]     _distance  how far back.
+ * @return true when copied; false for a distance past the output, or no room.
+ */
 static
 bool
 d_internal_copy_back(
@@ -479,10 +513,15 @@ d_internal_copy_back(
     return true;
 }
 
-/*
-d_internal_codes
-  A block's literals, lengths and distances, until its end symbol.
-*/
+/**
+ * @brief A block's literals, lengths and distances, until its end symbol.
+ *
+ * @param[in,out] _inflate    the stream being read.
+ * @param[in]     _literals   the code of literals and lengths.
+ * @param[in]     _distances  the code of distances.
+ * @return true at the end symbol; false for bits that are no code, a copy that
+ *         cannot be made, or a stream that ran out.
+ */
 static
 bool
 d_internal_codes(
@@ -555,10 +594,12 @@ d_internal_codes(
     }
 }
 
-/*
-d_internal_fixed
-  A block of the fixed codes RFC 1951's 3.2.6 gives.
-*/
+/**
+ * @brief A block of the fixed codes RFC 1951's 3.2.6 gives.
+ *
+ * @param[in,out] _inflate  the stream being read.
+ * @return true when read; false otherwise.
+ */
 static
 bool
 d_internal_fixed(
@@ -600,11 +641,18 @@ d_internal_fixed(
                             &distances);
 }
 
-/*
-d_internal_dynamic_lengths
-  The lengths a dynamic block gives its codes, read by the code of code
-lengths: 0 to 15 a length, 16 the last repeated, 17 and 18 runs of zeros.
-*/
+/**
+ * @brief The lengths a dynamic block gives its codes, read by the code of code
+ *        lengths: 0 to 15 a length, 16 the last repeated, 17 and 18 runs of
+ *        zeros.
+ *
+ * @param[in,out] _inflate       the stream being read.
+ * @param[in]     _lengths_code  the code of code lengths.
+ * @param[out]    _lengths       receives the lengths.
+ * @param[in]     _count         how many.
+ * @return true when read; false for bits that are no code, a repeat with
+ *         nothing before it, a run past `_count`, or a stream that ran out.
+ */
 static
 bool
 d_internal_dynamic_lengths(
@@ -667,11 +715,13 @@ d_internal_dynamic_lengths(
     return !d_internal_overrun(_inflate);
 }
 
-/*
-d_internal_dynamic
-  A block of the codes it gives: their counts, the code of code lengths in
-its odd order, the lengths, and then the block.
-*/
+/**
+ * @brief A block of the codes it gives: their counts, the code of code lengths
+ *        in its odd order, the lengths, and then the block.
+ *
+ * @param[in,out] _inflate  the stream being read.
+ * @return true when read; false otherwise.
+ */
 static
 bool
 d_internal_dynamic(
@@ -738,10 +788,13 @@ d_internal_dynamic(
                             &distances);
 }
 
-/*
-d_internal_adler
-  The Adler-32 of bytes, as zlib's trailer holds it.
-*/
+/**
+ * @brief The Adler-32 of bytes, as zlib's trailer holds it.
+ *
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  how many.
+ * @return the checksum.
+ */
 static
 uint32_t
 d_internal_adler(
@@ -773,10 +826,12 @@ d_internal_adler(
     return (b << 16) | a;
 }
 
-/*
-d_internal_blocks
-  Every block, to the one marked last.
-*/
+/**
+ * @brief Every block, to the one marked last.
+ *
+ * @param[in,out] _inflate  the stream being read.
+ * @return true when every block read; false otherwise.
+ */
 static
 bool
 d_internal_blocks(

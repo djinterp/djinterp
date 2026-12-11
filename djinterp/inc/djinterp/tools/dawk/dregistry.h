@@ -48,6 +48,18 @@ TABLE OF CONTENTS
 
 // 1.1    Evaluation
 //------------------------------------------------------------------------------
+/**
+ * @brief Applies one geometry or presence declaration to one matched node.
+ *
+ * @param[in]  _sheet          the sheet.
+ * @param[in]  _tree           the node tree.
+ * @param[in]  _node           the node's index.
+ * @param[in]  _declaration    the declaration.
+ * @param[out] _out_evaluated  receives whether the property could be evaluated
+ *                             here.
+ * @return true when the node holds the declaration, or it could not be
+ *         evaluated; false when it fails.
+ */
 bool
 d_registry_evaluate(
     const struct dj_dss_sheet*       _sheet,
@@ -59,6 +71,18 @@ d_registry_evaluate(
 
 // 1.2    Derivation
 //------------------------------------------------------------------------------
+/**
+ * @brief Computes the value a `content:` declaration says a node should hold.
+ *
+ * @param[in]  _sheet        the sheet.
+ * @param[in]  _tree         the node tree.
+ * @param[in]  _node         the node's index.
+ * @param[in]  _declaration  the declaration.
+ * @param[out] _out          receives the text, terminated.
+ * @param[in]  _out_size     the size of `_out`.
+ * @return true when the value was derived; false when it needs a source this
+ *         build does not have, or does not fit.
+ */
 bool
 d_registry_derive(
     const struct dj_dss_sheet*       _sheet,
@@ -69,6 +93,13 @@ d_registry_derive(
     size_t                           _out_size
 );
 
+/**
+ * @brief A declaration's first numeric value.
+ *
+ * @param[in] _sheet        the sheet.
+ * @param[in] _declaration  the declaration.
+ * @return the number; -1 when the declaration carries none.
+ */
 double
 d_registry_number(
     const struct dj_dss_sheet*       _sheet,
@@ -77,6 +108,20 @@ d_registry_number(
 
 // 1.3    Repair
 //------------------------------------------------------------------------------
+/**
+ * @brief Computes the corrected text of a node that failed a geometry property.
+ *
+ * @param[in]  _tree       the node tree.
+ * @param[in]  _node       the node's index.
+ * @param[in]  _property   the property's name.
+ * @param[in]  _want       the value the property wants.
+ * @param[in]  _line_text  the text of the line the node sits on.
+ * @param[in]  _derived    the value a `content:` declaration derived, or NULL.
+ * @param[out] _out        receives the text, terminated.
+ * @param[in]  _out_size   the size of `_out`.
+ * @return true when a repair was derived; false when none is derivable without
+ *         asking a human.
+ */
 bool
 d_registry_repair(
     struct dj_node_tree* _tree,

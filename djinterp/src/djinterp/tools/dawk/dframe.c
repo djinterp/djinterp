@@ -126,6 +126,10 @@ static struct dj_internal_awk_frame d_internal_awk_frame =
 // THE CALLS
 //==============================================================================
 
+/*
+d_awk_frame
+  A static frame, its rows given their defaults before the first call.
+*/
 struct dj_option_env*
 d_awk_frame(void)
 {

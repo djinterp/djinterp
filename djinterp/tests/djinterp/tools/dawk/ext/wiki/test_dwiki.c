@@ -48,10 +48,12 @@ static int g_failed = 0;
 // helpers
 //==============================================================================
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       the check's name.
+ */
 static
 void
 d_tests_check(
@@ -72,11 +74,14 @@ d_tests_check(
     return;
 }
 
-/*
-d_tests_is
-  Counts one check that a text is the one expected, and shows both when it
-is not.
-*/
+/**
+ * @brief Counts one check that a text is the one expected, and shows both when
+ *        it is not.
+ *
+ * @param[in] _got   the text got.
+ * @param[in] _want  the text expected.
+ * @param[in] _what  the check's name.
+ */
 static
 void
 d_tests_is(
@@ -103,10 +108,13 @@ d_tests_is(
     return;
 }
 
-/*
-d_tests_count_is
-  Counts one check that a number is the one expected.
-*/
+/**
+ * @brief Counts one check that a number is the one expected.
+ *
+ * @param[in] _got   the number got.
+ * @param[in] _want  the number expected.
+ * @param[in] _what  the check's name.
+ */
 static
 void
 d_tests_count_is(
@@ -130,10 +138,15 @@ d_tests_count_is(
     return;
 }
 
-/*
-d_tests_read
-  Reads a text that must read; a failure is reported as the check named.
-*/
+/**
+ * @brief Reads a text that must read; a failure is reported as the check named.
+ *
+ * @param[out] _wiki     receives the records.
+ * @param[in]  _text     the text.
+ * @param[in]  _dialect  the dialect.
+ * @param[in]  _what     the check's name.
+ * @return true when it read; false otherwise, counted as a failure.
+ */
 static
 bool
 d_tests_read(
@@ -165,11 +178,14 @@ d_tests_read(
     return read;
 }
 
-/*
-d_tests_link_to
-  The first link whose target, as written, is the one named; D_WIKI_NONE
-for none.
-*/
+/**
+ * @brief The first link whose target, as written, is the one named; D_WIKI_NONE
+ *        for none.
+ *
+ * @param[in] _wiki    the records.
+ * @param[in] _target  the target, as written.
+ * @return the link's index; D_WIKI_NONE for none.
+ */
 static
 size_t
 d_tests_link_to(
@@ -192,10 +208,13 @@ d_tests_link_to(
     return D_WIKI_NONE;
 }
 
-/*
-d_tests_template_named
-  The first template of the name; D_WIKI_NONE for none.
-*/
+/**
+ * @brief The first template of the name; D_WIKI_NONE for none.
+ *
+ * @param[in] _wiki  the records.
+ * @param[in] _name  the template's name.
+ * @return the template's index; D_WIKI_NONE for none.
+ */
 static
 size_t
 d_tests_template_named(
@@ -217,10 +236,15 @@ d_tests_template_named(
     return D_WIKI_NONE;
 }
 
-/*
-d_tests_slice_is
-  Whether the text between two offsets of a page is the text expected.
-*/
+/**
+ * @brief Whether the text between two offsets of a page is the text expected.
+ *
+ * @param[in] _wiki   the records.
+ * @param[in] _start  the offset where it starts.
+ * @param[in] _end    the offset where it ends.
+ * @param[in] _want   what is wanted.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_slice_is(
@@ -239,11 +263,15 @@ d_tests_slice_is(
                      _end - _start) == 0) );
 }
 
-/*
-d_tests_content_is
-  Whether a block's content, its lines without their markers, is the text
-expected.
-*/
+/**
+ * @brief Whether a block's content, its lines without their markers, is the
+ *        text expected.
+ *
+ * @param[in] _wiki   the records.
+ * @param[in] _block  the block's index.
+ * @param[in] _want   the text expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_content_is(
@@ -317,10 +345,13 @@ d_tests_dialects(void)
     return;
 }
 
-/*
-d_tests_name_is
-  Counts one check of the page a file holds.
-*/
+/**
+ * @brief Counts one check of the page a file holds.
+ *
+ * @param[in] _path     the path.
+ * @param[in] _dialect  the dialect.
+ * @param[in] _want     what is wanted.
+ */
 static
 void
 d_tests_name_is(
@@ -345,10 +376,13 @@ d_tests_name_is(
     return;
 }
 
-/*
-d_tests_file_is
-  Counts one check of the file that holds a page.
-*/
+/**
+ * @brief Counts one check of the file that holds a page.
+ *
+ * @param[in] _name     the name.
+ * @param[in] _dialect  the dialect.
+ * @param[in] _want     what is wanted.
+ */
 static
 void
 d_tests_file_is(
@@ -373,10 +407,13 @@ d_tests_file_is(
     return;
 }
 
-/*
-d_tests_key_is
-  Counts one check of a name as names compare.
-*/
+/**
+ * @brief Counts one check of a name as names compare.
+ *
+ * @param[in] _name     the name.
+ * @param[in] _dialect  the dialect.
+ * @param[in] _want     what is wanted.
+ */
 static
 void
 d_tests_key_is(
@@ -404,10 +441,13 @@ d_tests_key_is(
     return;
 }
 
-/*
-d_tests_anchor_is
-  Counts one check of the anchor a title is linked by.
-*/
+/**
+ * @brief Counts one check of the anchor a title is linked by.
+ *
+ * @param[in] _title    the title.
+ * @param[in] _dialect  the dialect.
+ * @param[in] _want     what is wanted.
+ */
 static
 void
 d_tests_anchor_is(
@@ -435,10 +475,9 @@ d_tests_anchor_is(
     return;
 }
 
-/*
-d_tests_names
-  Pages' names from their files and back, keys and anchors.
-*/
+/**
+ * @brief Pages' names from their files and back, keys and anchors.
+ */
 static
 void
 d_tests_names(void)
@@ -590,11 +629,12 @@ static const char g_markdown[] =
     "\n"
     "<a href=\"Raw-Page\">raw</a> \\[not a link\\] `[[code]]`\n";
 
-/*
-d_tests_markdown_blocks
-  The blocks of g_markdown: front matter, headings of both kinds, code of
-both kinds, a quote, a list within a list, a table, and a comment.
-*/
+/**
+ * @brief The blocks of g_markdown: front matter, headings of both kinds, code
+ *        of both kinds, a quote, a list within a list, a table, and a comment.
+ *
+ * @param[in] _wiki  the records.
+ */
 static
 void
 d_tests_markdown_blocks(
@@ -682,12 +722,13 @@ d_tests_markdown_blocks(
     return;
 }
 
-/*
-d_tests_markdown_headings
-  The headings and sections of g_markdown: titles as text, anchors as
-GitHub makes them, a repeated title's made unique, and the sections'
-nesting.
-*/
+/**
+ * @brief The headings and sections of g_markdown: titles as text, anchors as
+ *        GitHub makes them, a repeated title's made unique, and the sections'
+ *        nesting.
+ *
+ * @param[in] _wiki  the records.
+ */
 static
 void
 d_tests_markdown_headings(
@@ -758,10 +799,11 @@ d_tests_markdown_headings(
     return;
 }
 
-/*
-d_tests_markdown_links
-  The links of g_markdown, of every form, each with where it leads.
-*/
+/**
+ * @brief The links of g_markdown, of every form, each with where it leads.
+ *
+ * @param[in] _wiki  the records.
+ */
 static
 void
 d_tests_markdown_links(
@@ -891,11 +933,10 @@ d_tests_markdown_links(
     return;
 }
 
-/*
-d_tests_markdown
-  g_markdown read, record by record; and what is odd about a page kept as
-its problems.
-*/
+/**
+ * @brief g_markdown read, record by record; and what is odd about a page kept
+ *        as its problems.
+ */
 static
 void
 d_tests_markdown(void)
@@ -1025,11 +1066,12 @@ static const char g_mediawiki[] =
     "== Usage ==\n"
     "text<ref>[[Ref Page]]</ref>\n";
 
-/*
-d_tests_mediawiki_links
-  The links of g_mediawiki: internal, with a trail and a label; external
-and bare; images and categories; and none where there are none.
-*/
+/**
+ * @brief The links of g_mediawiki: internal, with a trail and a label; external
+ *        and bare; images and categories; and none where there are none.
+ *
+ * @param[in] _wiki  the records.
+ */
 static
 void
 d_tests_mediawiki_links(
@@ -1101,10 +1143,11 @@ d_tests_mediawiki_links(
     return;
 }
 
-/*
-d_tests_mediawiki_templates
-  The templates of g_mediawiki, each of its kind, with its arguments.
-*/
+/**
+ * @brief The templates of g_mediawiki, each of its kind, with its arguments.
+ *
+ * @param[in] _wiki  the records.
+ */
 static
 void
 d_tests_mediawiki_templates(
@@ -1176,10 +1219,13 @@ d_tests_mediawiki_templates(
     return;
 }
 
-/*
-d_tests_kind_of
-  The kind of the first template of a name, or -1 for none.
-*/
+/**
+ * @brief The kind of the first template of a name, or -1 for none.
+ *
+ * @param[in] _wiki  the records.
+ * @param[in] _name  the template's name.
+ * @return its kind; -1 for none.
+ */
 static
 int
 d_tests_kind_of(
@@ -1193,12 +1239,11 @@ d_tests_kind_of(
     return (at == D_WIKI_NONE) ? -1 : (int)_wiki->templates[at].kind;
 }
 
-/*
-d_tests_mediawiki_magic
-  Templates' names read by MediaWiki's own magic words: a variable in its
-own case, a function before its `:`, the prefixes taken off, comments
-gone.
-*/
+/**
+ * @brief Templates' names read by MediaWiki's own magic words: a variable in
+ *        its own case, a function before its `:`, the prefixes taken off,
+ *        comments gone.
+ */
 static
 void
 d_tests_mediawiki_magic(void)
@@ -1248,11 +1293,11 @@ d_tests_mediawiki_magic(void)
     return;
 }
 
-/*
-d_tests_mediawiki_headings
-  Headings as MediaWiki's preprocessor and finalizeHeadings make them: the
-anchors, told apart; which are the page's own; and those that are none.
-*/
+/**
+ * @brief Headings as MediaWiki's preprocessor and finalizeHeadings make them:
+ *        the anchors, told apart; which are the page's own; and those that are
+ *        none.
+ */
 static
 void
 d_tests_mediawiki_headings(void)
@@ -1332,10 +1377,9 @@ d_tests_mediawiki_headings(void)
     return;
 }
 
-/*
-d_tests_mediawiki_urls
-  URLs ended as MediaWiki ends them, and titles read as it reads them.
-*/
+/**
+ * @brief URLs ended as MediaWiki ends them, and titles read as it reads them.
+ */
 static
 void
 d_tests_mediawiki_urls(void)
@@ -1407,10 +1451,9 @@ d_tests_mediawiki_urls(void)
     return;
 }
 
-/*
-d_tests_mediawiki_images
-  An image's link=, its caption's URLs, and a gallery's lines.
-*/
+/**
+ * @brief An image's link=, its caption's URLs, and a gallery's lines.
+ */
 static
 void
 d_tests_mediawiki_images(void)
@@ -1463,11 +1506,10 @@ d_tests_mediawiki_images(void)
     return;
 }
 
-/*
-d_tests_mediawiki
-  g_mediawiki read, record by record; a redirect; and what is odd kept as
-problems.
-*/
+/**
+ * @brief g_mediawiki read, record by record; a redirect; and what is odd kept
+ *        as problems.
+ */
 static
 void
 d_tests_mediawiki(void)
@@ -1569,10 +1611,14 @@ d_tests_mediawiki(void)
 // writing
 //==============================================================================
 
-/*
-d_tests_written_is
-  Counts one check of what a writer wrote, and frees it.
-*/
+/**
+ * @brief Counts one check of what a writer wrote, and frees it.
+ *
+ * @param[in]     _written  what the writer gave.
+ * @param[in,out] _out      what it wrote; freed.
+ * @param[in]     _want     the text expected.
+ * @param[in]     _what     the check's name.
+ */
 static
 void
 d_tests_written_is(
@@ -1592,11 +1638,15 @@ d_tests_written_is(
     return;
 }
 
-/*
-d_tests_link_reads
-  Counts one check that a link written reads back as its page, anchor and
-label.
-*/
+/**
+ * @brief Counts one check that a link written reads back as its page, anchor
+ *        and label.
+ *
+ * @param[in] _dialect  the dialect.
+ * @param[in] _page     the page.
+ * @param[in] _anchor   the anchor; NULL for none.
+ * @param[in] _label    the label; NULL for none.
+ */
 static
 void
 d_tests_link_reads(
@@ -1653,11 +1703,13 @@ d_tests_link_reads(
     return;
 }
 
-/*
-d_tests_escape_reads
-  Counts one check that text escaped reads back as itself: one paragraph,
-with no link.
-*/
+/**
+ * @brief Counts one check that text escaped reads back as itself: one
+ *        paragraph, with no link.
+ *
+ * @param[in] _dialect  the dialect.
+ * @param[in] _text     the text.
+ */
 static
 void
 d_tests_escape_reads(
@@ -1702,10 +1754,9 @@ d_tests_escape_reads(
     return;
 }
 
-/*
-d_tests_writing_markdown
-  Markdown's writers.
-*/
+/**
+ * @brief Markdown's writers.
+ */
 static
 void
 d_tests_writing_markdown(void)
@@ -1853,10 +1904,9 @@ d_tests_writing_markdown(void)
     return;
 }
 
-/*
-d_tests_writing_mediawiki
-  MediaWiki's writers.
-*/
+/**
+ * @brief MediaWiki's writers.
+ */
 static
 void
 d_tests_writing_mediawiki(void)
@@ -1989,11 +2039,10 @@ d_tests_writing_mediawiki(void)
     return;
 }
 
-/*
-d_tests_toc
-  A table of contents: the top headings, a level deeper than the one before
-at most, each a link to its anchor.
-*/
+/**
+ * @brief A table of contents: the top headings, a level deeper than the one
+ *        before at most, each a link to its anchor.
+ */
 static
 void
 d_tests_toc(void)
@@ -2051,11 +2100,18 @@ d_tests_toc(void)
 // documents
 //==============================================================================
 
-/*
-d_tests_changed
-  Counts one check of a change: kept or refused as expected, and the page's
-text after it.  A refused change must leave the text as it was.
-*/
+/**
+ * @brief Counts one check of a change: kept or refused as expected, and the
+ *        page's text after it.
+ *
+ * @param[in,out] _doc        the document.
+ * @param[in]     _kept       whether the change was kept.
+ * @param[in]     _want_kept  whether it should have been.
+ * @param[in]     _want       the page's text expected after it.
+ * @param[in]     _what       the check's name.
+ *
+ * A refused change must leave the text as it was.
+ */
 static
 void
 d_tests_changed(
@@ -2093,10 +2149,13 @@ d_tests_changed(
     return;
 }
 
-/*
-d_tests_doc_make
-  A document of a text that must read.
-*/
+/**
+ * @brief A document of a text that must read.
+ *
+ * @param[in] _path  where it would be saved.
+ * @param[in] _text  the text.
+ * @return the document; NULL, the reason printed, when it does not read.
+ */
 static
 struct dj_wiki_doc*
 d_tests_doc_make(
@@ -2143,11 +2202,12 @@ static const char g_doc_page[] =
     "[r]: http://old.example.com\n"
     "See [ref][r].\n";
 
-/*
-d_tests_doc_markdown_links
-  A Markdown page's links changed: each form, a label added, a reference's
-definition, and a link undone.
-*/
+/**
+ * @brief A Markdown page's links changed: each form, a label added, a
+ *        reference's definition, and a link undone.
+ *
+ * @param[in,out] _doc  the document.
+ */
 static
 void
 d_tests_doc_markdown_links(
@@ -2233,11 +2293,12 @@ d_tests_doc_markdown_links(
     return;
 }
 
-/*
-d_tests_doc_markdown_sections
-  A Markdown page's sections changed: a body, a title, one inserted, one
-removed, a region added and set; and refusals, each leaving the page.
-*/
+/**
+ * @brief A Markdown page's sections changed: a body, a title, one inserted, one
+ *        removed, a region added and set; and refusals, each leaving the page.
+ *
+ * @param[in,out] _doc  the document.
+ */
 static
 void
 d_tests_doc_markdown_sections(
@@ -2387,11 +2448,10 @@ d_tests_doc_markdown_sections(
     return;
 }
 
-/*
-d_tests_doc_mediawiki
-  A MediaWiki page's links, templates' arguments, regions and sections
-changed.
-*/
+/**
+ * @brief A MediaWiki page's links, templates' arguments, regions and sections
+ *        changed.
+ */
 static
 void
 d_tests_doc_mediawiki(void)
@@ -2530,11 +2590,10 @@ d_tests_doc_mediawiki(void)
     return;
 }
 
-/*
-d_tests_doc_endings
-  A page's CR LF endings, given to what a change writes, and its byte-order
-mark kept.
-*/
+/**
+ * @brief A page's CR LF endings, given to what a change writes, and its
+ *        byte-order mark kept.
+ */
 static
 void
 d_tests_doc_endings(void)
@@ -2740,10 +2799,13 @@ struct dj_tests_counts
     size_t failed;
 };
 
-/*
-d_tests_load
-  A file's bytes, allocated and terminated; NULL when it does not read.
-*/
+/**
+ * @brief A file's bytes, allocated and terminated; NULL when it does not read.
+ *
+ * @param[in]  _path        the file's path.
+ * @param[out] _out_length  receives the file's length.
+ * @return the bytes, for the caller to free; NULL when it does not read.
+ */
 static
 char*
 d_tests_load(
@@ -2808,12 +2870,14 @@ d_tests_load(
     return text;
 }
 
-/*
-d_tests_sound_blocks
-  Whether a page's blocks are sound: in order, each within the text and the
-block that holds it, a level deeper, its segments within it, and on the
-line its start is.
-*/
+/**
+ * @brief Whether a page's blocks are sound: in order, each within the text and
+ *        the block that holds it, a level deeper, its segments within it, and
+ *        on the line its start is.
+ *
+ * @param[in] _wiki  the records.
+ * @return what is wrong; NULL when they are sound.
+ */
 static
 const char*
 d_tests_sound_blocks(
@@ -2882,10 +2946,12 @@ d_tests_sound_blocks(
     return NULL;
 }
 
-/*
-d_tests_sound_headings
-  Whether a page's headings are sound, and the sections made from them.
-*/
+/**
+ * @brief Whether a page's headings are sound, and the sections made from them.
+ *
+ * @param[in] _wiki  the records.
+ * @return what is wrong; NULL when they are sound.
+ */
 static
 const char*
 d_tests_sound_headings(
@@ -2945,11 +3011,13 @@ d_tests_sound_headings(
     return NULL;
 }
 
-/*
-d_tests_sound_links
-  Whether a page's links are sound: in order, within the text, their parts
-within them, within their templates, and on the lines they say.
-*/
+/**
+ * @brief Whether a page's links are sound: in order, within the text, their
+ *        parts within them, within their templates, and on the lines they say.
+ *
+ * @param[in] _wiki  the records.
+ * @return what is wrong; NULL when they are sound.
+ */
 static
 const char*
 d_tests_sound_links(
@@ -3015,10 +3083,12 @@ d_tests_sound_links(
     return NULL;
 }
 
-/*
-d_tests_sound_templates
-  Whether a page's templates, their arguments and its regions are sound.
-*/
+/**
+ * @brief Whether a page's templates, their arguments and its regions are sound.
+ *
+ * @param[in] _wiki  the records.
+ * @return what is wrong; NULL when they are sound.
+ */
 static
 const char*
 d_tests_sound_templates(
@@ -3091,10 +3161,12 @@ d_tests_sound_templates(
     return NULL;
 }
 
-/*
-d_tests_corpus_file
-  One page read and proved sound, and its document made of its bytes.
-*/
+/**
+ * @brief One page read and proved sound, and its document made of its bytes.
+ *
+ * @param[in]     _path    the path.
+ * @param[in,out] _counts  the counts.
+ */
 static
 void
 d_tests_corpus_file(
@@ -3182,10 +3254,13 @@ d_tests_corpus_file(
     return;
 }
 
-/*
-d_tests_compare_names
-  Two names, for qsort, in byte order.
-*/
+/**
+ * @brief Two names, for qsort, in byte order.
+ *
+ * @param[in] _left   the one name.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first.
+ */
 static
 int
 d_tests_compare_names(
@@ -3202,11 +3277,14 @@ d_tests_compare_names(
 typedef void (*dj_tests_fn_page)(const char*            _path,
                                 struct dj_tests_counts* _counts);
 
-/*
-d_tests_walk
-  Every page under a directory, in name order, given to `_each`: a file
-whose extension is a dialect's, past names that begin with `.`.
-*/
+/**
+ * @brief Every page under a directory, in name order, given to `_each`: a file
+ *        whose extension is a dialect's, past names that begin with `.`.
+ *
+ * @param[in]     _directory  the directory.
+ * @param[in]     _each       what is given each page.
+ * @param[in,out] _counts     the counts `_each` keeps.
+ */
 static
 void
 d_tests_walk(
@@ -3286,11 +3364,13 @@ d_tests_walk(
 
 static unsigned long g_random = 1u;
 
-/*
-d_tests_random
-  A number below `_below`, from a generator of the test's own, so a seed
-makes the same changes on every system.
-*/
+/**
+ * @brief A number below `_below`, from a generator of the test's own, so a seed
+ *        makes the same changes on every system.
+ *
+ * @param[in] _below  the bound; 0 gives 0.
+ * @return the number.
+ */
 static
 size_t
 d_tests_random(
@@ -3326,10 +3406,13 @@ static const char* const g_snippets[] =
     "<!-- dawk:begin gen -->\n", "<!-- dawk:end gen -->\n", "[r]: /x\n"
 };
 
-/*
-d_tests_pick
-  One of an array's texts, at random.
-*/
+/**
+ * @brief One of an array's texts, at random.
+ *
+ * @param[in] _texts  the texts.
+ * @param[in] _count  how many there are.
+ * @return the text.
+ */
 static
 const char*
 d_tests_pick(
@@ -3340,12 +3423,14 @@ d_tests_pick(
     return _texts[d_tests_random(_count)];
 }
 
-/*
-d_tests_try
-  One random change to a document: of a link, a section, a region, a
-template's argument, or a splice of the text.  Gives whether it was kept,
-and its name.
-*/
+/**
+ * @brief One random change to a document: of a link, a section, a region, a
+ *        template's argument, or a splice of the text.
+ *
+ * @param[in,out] _doc       the document.
+ * @param[out]    _out_name  receives the change's name.
+ * @return true when it was kept; false otherwise.
+ */
 static
 bool
 d_tests_try(
@@ -3475,11 +3560,17 @@ struct dj_tests_change
     size_t new_end;
 };
 
-/*
-d_tests_same_record
-  Whether the `_a`-th record of a kind, 0 to 3 - blocks, headings, links,
-templates - of the old page is the `_b`-th of the new, moved by `_shift`.
-*/
+/**
+ * @brief Whether a record of a kind, 0 to 3 - blocks, headings, links,
+ *        templates - of the old page is one of the new, moved by `_shift`.
+ *
+ * @param[in] _kind   the kind.
+ * @param[in] _old    the old records.
+ * @param[in] _new    the new records.
+ * @param[in] _which  the record's index in the old, then in the new.
+ * @param[in] _shift  how far the change moved what follows it.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_same_record(
@@ -3547,11 +3638,17 @@ d_tests_same_record(
                   == 0) );
 }
 
-/*
-d_tests_span_of
-  Where a record of a kind, 0 to 3, begins and ends; and how many a page
-has, for an index past them.
-*/
+/**
+ * @brief Where a record of a kind, 0 to 3, begins and ends; and how many a page
+ *        has, for an index past them.
+ *
+ * @param[in]  _kind       the kind, 0 to 3.
+ * @param[in]  _wiki       the records.
+ * @param[in]  _index      the record's index.
+ * @param[out] _out_start  receives where it begins.
+ * @param[out] _out_end    receives where it ends.
+ * @return how many records of the kind the page has.
+ */
 static
 size_t
 d_tests_span_of(
@@ -3583,13 +3680,20 @@ d_tests_span_of(
     return count;
 }
 
-/*
-d_tests_next_outside
-  The next record of a kind, from `*_at`, that lies wholly before `_start`
--- or, when `_end` is not D_WIKI_NONE, wholly from `_end` on, past
-`_start` - and moves `*_at` past it.  A record that ends where the change
-begins is before it.  Gives D_WIKI_NONE when there is no more.
-*/
+/**
+ * @brief The next record of a kind, from `*_at`, that lies wholly before
+ *        `_start` - or, when `_end` is not D_WIKI_NONE, wholly from `_end` on,
+ *        past `_start` - and moves `*_at` past it.
+ *
+ * @param[in]     _kind   the kind, 0 to 3.
+ * @param[in]     _wiki   the records.
+ * @param[in,out] _at     where to look from; moved past the record given.
+ * @param[in]     _start  the change's start.
+ * @param[in]     _end    its end; D_WIKI_NONE to look before it only.
+ * @return the record's index; D_WIKI_NONE when there is no more.
+ *
+ * A record that ends where the change begins is before it.
+ */
 static
 size_t
 d_tests_next_outside(
@@ -3626,11 +3730,16 @@ d_tests_next_outside(
     return D_WIKI_NONE;
 }
 
-/*
-d_tests_outside_same
-  Whether every record of a kind outside what a change changed is the old
-page's: the same before it, and the same moved after it.
-*/
+/**
+ * @brief Whether every record of a kind outside what a change changed is the
+ *        old page's: the same before it, and the same moved after it.
+ *
+ * @param[in] _kind    the kind, 0 to 3.
+ * @param[in] _old     the old records.
+ * @param[in] _new     the new records.
+ * @param[in] _change  where the change was.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_outside_same(
@@ -3691,12 +3800,15 @@ d_tests_outside_same(
     return true;
 }
 
-/*
-d_tests_verify
-  Whether a change kept is sound: the text outside where the document says
-it changed is the old page's, its records are those of its text read
-afresh, and every record outside the change is the old page's.
-*/
+/**
+ * @brief Whether a change kept is sound: the text outside where the document
+ *        says it changed is the old page's, its records are those of its text
+ *        read afresh, and every record outside the change is the old page's.
+ *
+ * @param[in] _old  the records before the change.
+ * @param[in] _doc  the document after it.
+ * @return what is wrong; NULL when it is sound.
+ */
 static
 const char*
 d_tests_verify(
@@ -3784,11 +3896,13 @@ d_tests_verify(
     return wrong;
 }
 
-/*
-d_tests_fuzz_file
-  Random changes to one page: each refused one proved to leave the page as
-it was, each kept one proved sound.
-*/
+/**
+ * @brief Random changes to one page: each refused one proved to leave the page
+ *        as it was, each kept one proved sound.
+ *
+ * @param[in]     _path    the path.
+ * @param[in,out] _counts  the counts.
+ */
 static
 void
 d_tests_fuzz_file(
@@ -3898,10 +4012,12 @@ d_tests_fuzz_file(
 // --dump: a page's records as JSON lines
 //==============================================================================
 
-/*
-d_tests_json
-  Prints a text as a JSON string; `_length` of it, or to its end for -1.
-*/
+/**
+ * @brief Prints a text as a JSON string; `_length` of it, or to its end for -1.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ */
 static
 void
 d_tests_json(
@@ -3969,10 +4085,11 @@ static const char* const g_targets_named[] =
     "page", "anchor", "url", "mail", "file", "image", "category", "tag"
 };
 
-/*
-d_tests_dump_blocks
-  Prints a page's blocks and headings.
-*/
+/**
+ * @brief Prints a page's blocks and headings.
+ *
+ * @param[in] _wiki  the records.
+ */
 static
 void
 d_tests_dump_blocks(
@@ -4042,10 +4159,11 @@ d_tests_dump_blocks(
     return;
 }
 
-/*
-d_tests_dump_links
-  Prints a page's links and templates.
-*/
+/**
+ * @brief Prints a page's links and templates.
+ *
+ * @param[in] _wiki  the records.
+ */
 static
 void
 d_tests_dump_links(
@@ -4132,11 +4250,14 @@ d_tests_dump_links(
     return;
 }
 
-/*
-d_tests_dump
-  Prints a page's records, one to a line, as JSON: its blocks, headings,
-links, templates, regions and problems.
-*/
+/**
+ * @brief Prints a page's records, one to a line, as JSON: its blocks, headings,
+ *        links, templates, regions and problems.
+ *
+ * @param[in] _path     the page's path.
+ * @param[in] _dialect  the dialect's name, or NULL for the path's.
+ * @return 0 when printed; 1 when the page does not read.
+ */
 static
 int
 d_tests_dump(

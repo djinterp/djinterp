@@ -246,6 +246,12 @@ struct dj_msvs
 // 2.1    Reading
 //------------------------------------------------------------------------------
 // d_msvs_kind_of names a file's kind by its name, in any case.
+/**
+ * @brief A file's kind, by its name, in any case.
+ *
+ * @param[in] _path  the file's path.
+ * @return the kind; D_MSVS_OTHER for a name none has.
+ */
 enum dj_msvs_kind
 d_msvs_kind_of(
     const char* _path
@@ -281,6 +287,11 @@ d_msvs_read(
     size_t            _capacity
 );
 
+/**
+ * @brief Releases a file's records; the text was never the reader's.
+ *
+ * @param[in,out] _msvs  the records; left empty.
+ */
 void
 d_msvs_release(
     struct dj_msvs* _msvs
@@ -296,6 +307,14 @@ d_msvs_release(
 // more, returning the length written.  Decoding is XML's: line endings are
 // LF, and a value's tabs and line endings spaces, before references are
 // read, so a reference to either is kept.
+/**
+ * @brief Compares an element's name, which XML compares exactly.
+ *
+ * @param[in] _msvs     the records.
+ * @param[in] _element  the element.
+ * @param[in] _name     the name.
+ * @return true when the element has that name; false otherwise.
+ */
 bool
 d_msvs_is(
     const struct dj_msvs*         _msvs,
@@ -303,6 +322,17 @@ d_msvs_is(
     const char*                   _name
 );
 
+/**
+ * @brief Finds an element's attribute by its name, and gives its value raw,
+ *        between the quotes.
+ *
+ * @param[in]  _msvs        the records.
+ * @param[in]  _element     the element.
+ * @param[in]  _name        the attribute's name.
+ * @param[out] _out_start   receives where the value starts.
+ * @param[out] _out_length  receives its length.
+ * @return true when the element has it; false otherwise.
+ */
 bool
 d_msvs_attribute(
     const struct dj_msvs*         _msvs,
@@ -312,6 +342,20 @@ d_msvs_attribute(
     size_t*                       _out_length
 );
 
+/**
+ * @brief Writes an attribute's value decoded.
+ *
+ * @note Decoding is XML's: line endings are LF, and a value's tabs and line
+ *       endings spaces, before references are read, so a reference to either is
+ *       kept.
+ *
+ * @param[in]  _msvs    the records.
+ * @param[in]  _start   where the raw value starts.
+ * @param[in]  _length  its length.
+ * @param[out] _out     receives the value; it holds the raw length and one
+ *                      more.
+ * @return the length written.
+ */
 size_t
 d_msvs_value(
     const struct dj_msvs* _msvs,
@@ -320,6 +364,20 @@ d_msvs_value(
     char*                 _out
 );
 
+/**
+ * @brief Writes an element's text decoded: its content, when it holds no
+ *        element.
+ *
+ * @note Decoding is XML's: line endings are LF, and a value's tabs and line
+ *       endings spaces, before references are read, so a reference to either is
+ *       kept.
+ *
+ * @param[in]  _msvs     the records.
+ * @param[in]  _element  the element.
+ * @param[out] _out      receives the text; it holds the raw length and one
+ *                       more.
+ * @return the length written; 0 for an element that holds one.
+ */
 size_t
 d_msvs_text(
     const struct dj_msvs*         _msvs,
@@ -329,6 +387,14 @@ d_msvs_text(
 
 // d_msvs_child is the first child of `_element` named `_name`, or
 // D_MSVS_NONE; d_msvs_is_name is whether a text is an XML name.
+/**
+ * @brief The first child of an element with a name.
+ *
+ * @param[in] _msvs     the records.
+ * @param[in] _element  the element's index.
+ * @param[in] _name     the name.
+ * @return the child's index; D_MSVS_NONE for none.
+ */
 size_t
 d_msvs_child(
     const struct dj_msvs* _msvs,
@@ -336,6 +402,13 @@ d_msvs_child(
     const char*           _name
 );
 
+/**
+ * @brief Whether a text is an XML name.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return true when it is; false otherwise.
+ */
 bool
 d_msvs_is_name(
     const char* _text,
@@ -369,6 +442,15 @@ d_msvs_condition_of(
 // d_msvs_config_matches is whether a configuration a condition tests -
 // "Debug|x64", "Debug|*", "*|x64" - holds for one a caller names,
 // "Debug|x64", comparing without case, as MSBuild does.
+/**
+ * @brief Whether a configuration a condition tests - "Debug|x64", "Debug|*",
+ *        "*|x64" - holds for one a caller names, comparing without case, as
+ *        MSBuild does.
+ *
+ * @param[in] _tested  the configuration the condition tests.
+ * @param[in] _config  the one the caller names, "Debug|x64".
+ * @return true when it holds; false otherwise.
+ */
 bool
 d_msvs_config_matches(
     const char* _tested,
@@ -378,6 +460,14 @@ d_msvs_config_matches(
 // d_msvs_compare_paths orders two files' names as Visual Studio and MSBuild
 // compare them - in any case, with `/` and `\` alike - below 0, 0 or
 // above, as strcmp does.
+/**
+ * @brief Orders two files' names as Visual Studio and MSBuild compare them: in
+ *        any case, with `/` and `\\` alike.
+ *
+ * @param[in] _left   the one name.
+ * @param[in] _right  the other.
+ * @return below 0, 0 or above, as strcmp gives.
+ */
 int
 d_msvs_compare_paths(
     const char* _left,

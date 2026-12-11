@@ -49,6 +49,12 @@ TABLE OF CONTENTS
 // d_ext_cpp_build lexes a source as C++ at `_level` - zero for the newest -
 // and builds its tree beneath `_parent`, or beneath a new `file` node when
 // `_parent` is D_DSS_NO_INDEX.  The source is borrowed for the call only.
+/**
+ * @brief Whether a path is C++, by its extension.
+ *
+ * @param[in] _path  the path.
+ * @return true when it is; false otherwise.
+ */
 bool
 d_ext_cpp_accepts(
     const char* _path

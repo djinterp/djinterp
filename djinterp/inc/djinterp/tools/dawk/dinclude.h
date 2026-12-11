@@ -40,6 +40,16 @@ TABLE OF CONTENTS
 
 // 1.1    Construction
 //------------------------------------------------------------------------------
+/**
+ * @brief Reads a file's #include lines and builds them, grouped as the file
+ *        groups them, beneath the file's node.
+ *
+ * @param[in,out] _tree  the node tree.
+ * @param[in]     _file  the file node's index.
+ * @param[in]     _path  the path.
+ * @return the node of the includes; D_DSS_NO_INDEX when the file cannot be
+ *         read.
+ */
 uint32_t
 d_include_build(
     struct dj_node_tree* _tree,

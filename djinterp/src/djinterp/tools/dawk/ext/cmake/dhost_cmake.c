@@ -54,11 +54,12 @@ struct dj_host_cmake
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_text, d_internal_index
-  An argument's text, and an argument as an index from 1: a value below 1,
-or not a number, is 0.
-*/
+/**
+ * @brief An argument's text.
+ *
+ * @param[in] _value  the argument.
+ * @return the text; "" for none.
+ */
 static
 const char*
 d_internal_text(
@@ -70,6 +71,13 @@ d_internal_text(
                             NULL);
 }
 
+/**
+ * @brief An argument as an index from 1: a value below 1, or not a number, is
+ *        0.
+ *
+ * @param[in] _value  the argument.
+ * @return the index; 0 for one that names nothing.
+ */
 static
 size_t
 d_internal_index(
@@ -87,10 +95,13 @@ d_internal_index(
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
 
-/*
-d_internal_copy_arg
-  An argument's text, copied, as the next argument's may be read over it.
-*/
+/**
+ * @brief An argument's text, copied, as the next argument's may be read over
+ *        it.
+ *
+ * @param[in] _value  the argument.
+ * @return the copy, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_copy_arg(
@@ -115,11 +126,16 @@ d_internal_copy_arg(
     return copy;
 }
 
-/*
-d_internal_fail
-  Gives -1 for a failure a program can recover from, cmake_error() saying
-why.
-*/
+/**
+ * @brief Gives -1 for a failure a program can recover from, cmake_error()
+ *        saying why.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives -1.
+ * @param[in]     _why   why, as cmake_error() gives it.
+ * @return true, always: the failure is the program's to see, not a runtime
+ *         error.
+ */
 static
 bool
 d_internal_fail(
@@ -150,11 +166,13 @@ d_internal_fail(
     return true;
 }
 
-/*
-d_internal_set_text, d_internal_set_input, d_internal_set_number
-  Gives a string; text of the file, which compares as a number when it
-looks like one, as a field does; or a number.
-*/
+/**
+ * @brief Gives a string.
+ *
+ * @param[out] _out   receives the string.
+ * @param[in]  _text  the text.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_set_text(
@@ -167,6 +185,15 @@ d_internal_set_text(
                                   (_text) ? strlen(_text) : 0u);
 }
 
+/**
+ * @brief Gives text of the file, which compares as a number when it looks like
+ *        one, as a field does.
+ *
+ * @param[out] _out     receives the text.
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_set_input(
@@ -180,6 +207,13 @@ d_internal_set_input(
                                  _length);
 }
 
+/**
+ * @brief Gives a number.
+ *
+ * @param[out] _out     receives the number.
+ * @param[in]  _number  the number.
+ * @return true, always.
+ */
 static
 bool
 d_internal_set_number(
@@ -193,10 +227,14 @@ d_internal_set_number(
     return true;
 }
 
-/*
-d_internal_file
-  The file a handle names, or NULL, cmake_error() saying why.
-*/
+/**
+ * @brief The file a handle names, or NULL, cmake_error() saying why.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the file's handle.
+ * @return the file; NULL, cmake_error() saying why, for a handle that names
+ *         none.
+ */
 static
 struct dj_cmake_doc*
 d_internal_file(
@@ -222,10 +260,14 @@ d_internal_file(
     return _host->files[handle - 1u];
 }
 
-/*
-d_internal_field
-  A field's place among a table of names; `_count` for none.
-*/
+/**
+ * @brief A field's place among a table of names; `_count` for none.
+ *
+ * @param[in] _field  the field's name.
+ * @param[in] _names  the table's names.
+ * @param[in] _count  how many there are.
+ * @return the field's place; `_count` for none.
+ */
 static
 size_t
 d_internal_field(
@@ -248,10 +290,14 @@ d_internal_field(
     return _count;
 }
 
-/*
-d_internal_unknown_field
-  Gives "" for a field not known, cmake_error() saying so.
-*/
+/**
+ * @brief Gives "" for a field not known, cmake_error() saying so.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[out]    _out    receives "".
+ * @param[in]     _field  the field's name.
+ * @return true, always.
+ */
 static
 bool
 d_internal_unknown_field(
@@ -270,11 +316,16 @@ d_internal_unknown_field(
                                   0u);
 }
 
-/*
-d_internal_changed
-  Gives 1 for a change kept, or -1 for one refused, the document saying
-why.
-*/
+/**
+ * @brief Gives 1 for a change kept, or -1 for one refused, the document saying
+ *        why.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives 1 or -1.
+ * @param[in]     _doc   the document.
+ * @param[in]     _ok    whether the change was kept.
+ * @return true, always.
+ */
 static
 bool
 d_internal_changed(
@@ -296,11 +347,15 @@ d_internal_changed(
                                  1.0);
 }
 
-/*
-d_internal_value_of
-  An argument's value, allocated for the caller to free; NULL when memory
-runs out.
-*/
+/**
+ * @brief An argument's value, allocated for the caller to free; NULL when
+ *        memory runs out.
+ *
+ * @param[in]  _cmake       the records.
+ * @param[in]  _argument    the argument.
+ * @param[out] _out_length  receives the value's length.
+ * @return the value, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_value_of(
@@ -322,11 +377,16 @@ d_internal_value_of(
     return value;
 }
 
-/*
-d_internal_lines
-  Items terminated one after another, given as lines: each terminator but
-the last a line's end.
-*/
+/**
+ * @brief Items terminated one after another, given as lines: each terminator
+ *        but the last a line's end.
+ *
+ * @param[out]    _out    receives the lines.
+ * @param[in,out] _items  the items; their terminators made line ends.
+ * @param[in]     _used   how many bytes the items take.
+ * @param[in]     _count  how many items there are.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_lines(
@@ -357,10 +417,15 @@ d_internal_lines(
 // 3.  FILES
 //==============================================================================
 
-/*
-d_internal_add_file
-  Keeps a file, and gives its handle.
-*/
+/**
+ * @brief Keeps a file, and gives its handle.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the file's handle, or -1 when it cannot be
+ *                       kept, cmake_error() saying why.
+ * @param[in,out] _doc   the document, taken: freed when it cannot be kept.
+ * @return true, always.
+ */
 static
 bool
 d_internal_add_file(
@@ -397,10 +462,23 @@ d_internal_add_file(
                                  (double)_host->file_count);
 }
 
-/*
-cmake_open(path), cmake_new(path[, text])
-  A file from disk, or of a text.
-*/
+/**
+ * @brief cmake_open(path), cmake_new(path[, text]): a file from disk, or of a
+ *        text.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_open(
@@ -436,6 +514,23 @@ d_internal_cmake_open(
                                doc);
 }
 
+/**
+ * @brief cmake_new(path[, text]): a file not yet on disk, of the text; its
+ *        handle, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_new(
@@ -489,9 +584,23 @@ d_internal_cmake_new(
                                doc);
 }
 
-/*
-cmake_save(f[, path]), cmake_close(f), cmake_error()
-*/
+/**
+ * @brief cmake_save(f[, path]): saves a file: 1 written, 0 unchanged, -1
+ *        failed.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_save(
@@ -539,6 +648,22 @@ d_internal_cmake_save(
                                  (saved == D_CMAKE_SAVE_WRITTEN) ? 1.0 : 0.0);
 }
 
+/**
+ * @brief cmake_close(f): closes a file: 1, or 0 for no file.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_close(
@@ -573,6 +698,22 @@ d_internal_cmake_close(
                                  1.0);
 }
 
+/**
+ * @brief cmake_error(): why the last failure failed.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_error(
@@ -607,10 +748,16 @@ enum dj_internal_about
     D_INTERNAL_ABOUT_COMMENTS
 };
 
-/*
-d_internal_file_fact
-  One fact of a file, by what is asked.
-*/
+/**
+ * @brief One fact of a file, by what is asked.
+ *
+ * @param[in,out] _user    the extension's state.
+ * @param[in]     _handle  the file's handle.
+ * @param[out]    _out     receives the fact.
+ * @param[in]     _about   what is asked: the path, the text, the changes, or
+ *                         whether it was generated.
+ * @return true, always.
+ */
 static
 bool
 d_internal_file_fact(
@@ -672,10 +819,26 @@ d_internal_file_fact(
                                  (double)records->comment_count);
 }
 
-/*
-cmake_path(f), cmake_text(f), cmake_changes(f), cmake_generated(f),
-cmake_commands(f), cmake_comments(f)
-*/
+/**
+ * @brief cmake_path(f), cmake_text(f), cmake_changes(f), cmake_generated(f),
+ *        cmake_commands(f), cmake_comments(f): what a file is, by the field
+ *        each names: its path, its text, how many changes it has kept, 1 for a
+ *        file CMake or a generator wrote, and how many commands and comments it
+ *        holds.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_path(
@@ -697,6 +860,22 @@ d_internal_cmake_path(
                                 D_INTERNAL_ABOUT_PATH);
 }
 
+/**
+ * @brief cmake_text(f): the file's text.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_text(
@@ -718,6 +897,22 @@ d_internal_cmake_text(
                                 D_INTERNAL_ABOUT_TEXT);
 }
 
+/**
+ * @brief cmake_changes(f): how many changes the file has taken.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_changes(
@@ -739,6 +934,22 @@ d_internal_cmake_changes(
                                 D_INTERNAL_ABOUT_CHANGES);
 }
 
+/**
+ * @brief cmake_generated(f): 1 for a file CMake or a generator wrote.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_generated(
@@ -760,6 +971,22 @@ d_internal_cmake_generated(
                                 D_INTERNAL_ABOUT_GENERATED);
 }
 
+/**
+ * @brief cmake_commands(f): how many commands the file has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_commands(
@@ -781,6 +1008,22 @@ d_internal_cmake_commands(
                                 D_INTERNAL_ABOUT_COMMANDS);
 }
 
+/**
+ * @brief cmake_comments(f): how many comments the file has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_comments(
@@ -807,11 +1050,16 @@ d_internal_cmake_comments(
 // 4.  COMMANDS
 //==============================================================================
 
-/*
-d_internal_command_at
-  The command a handle and an index name, and its file, or NULL,
-cmake_error() saying why.
-*/
+/**
+ * @brief The command a handle and an index name, and its file, or NULL,
+ *        cmake_error() saying why.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[in]     _handle   the file's handle.
+ * @param[in]     _index    the command's index, from 1.
+ * @param[out]    _out_doc  receives its file.
+ * @return the command; NULL, cmake_error() saying why, when there is none.
+ */
 static
 const struct dj_cmake_command*
 d_internal_command_at(
@@ -850,10 +1098,14 @@ d_internal_command_at(
     return &records->commands[n - 1u];
 }
 
-/*
-d_internal_indent_of
-  The blanks a command's line begins with.
-*/
+/**
+ * @brief The blanks a command's line begins with.
+ *
+ * @param[in]  _cmake    the records.
+ * @param[in]  _command  the command.
+ * @param[out] _out      receives the blanks.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_indent_of(
@@ -885,11 +1137,18 @@ d_internal_indent_of(
                                   end - line);
 }
 
-/*
-d_internal_command_field
-  One field of a command.
-  Long as it is a table of the fields, each a line or two.
-*/
+/**
+ * @brief One field of a command.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[in]     _cmake    the records.
+ * @param[in]     _command  the command.
+ * @param[in]     _field    the field's name.
+ * @param[out]    _out      receives the field's value.
+ * @return true, always.
+ *
+ * Long as it is a table of the fields, each a line or two.
+ */
 static
 bool
 d_internal_command_field(
@@ -976,9 +1235,16 @@ d_internal_command_field(
                                     _field);
 }
 
-/*
-cmake_command(f, n, field), cmake_name(f, n), cmake_args(f, n)
-*/
+/**
+ * @brief cmake_command(f, n, field), cmake_name(f, n) and cmake_args(f, n): one
+ *        field of a command.
+ *
+ * @param[in,out] _user   the extension's state.
+ * @param[in]     _args   the call's arguments.
+ * @param[out]    _out    receives the field's value.
+ * @param[in]     _field  the field's name.
+ * @return true, always.
+ */
 static
 bool
 d_internal_command_common(
@@ -1011,6 +1277,24 @@ d_internal_command_common(
                                     _out);
 }
 
+/**
+ * @brief cmake_command(f, n, field): one field of a command: name, line,
+ *        column, end_line, depth, block, role, partner, unpaired, args, text or
+ *        indent.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_command(
@@ -1046,6 +1330,22 @@ d_internal_cmake_command(
     return ok;
 }
 
+/**
+ * @brief cmake_name(f, n): a command's name.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_name(
@@ -1067,6 +1367,22 @@ d_internal_cmake_name(
                                      "name");
 }
 
+/**
+ * @brief cmake_args(f, n): how many arguments a command has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_args(
@@ -1088,11 +1404,23 @@ d_internal_cmake_args(
                                      "args");
 }
 
-/*
-cmake_find(f, name[, after])
-  The first command after `after` - 0, the start, by default - whose name
-is `name`, as CMake compares names.
-*/
+/**
+ * @brief cmake_find(f, name[, after]): the first command after `after` - 0, the
+ *        start, by default - whose name is `name`, as CMake compares names.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_find(
@@ -1156,11 +1484,16 @@ d_internal_cmake_find(
 // 5.  ARGUMENTS
 //==============================================================================
 
-/*
-d_internal_argument_at
-  The argument a handle and two indices name, and its file, or NULL,
-cmake_error() saying why.
-*/
+/**
+ * @brief The argument a handle and two indices name, and its file, or NULL,
+ *        cmake_error() saying why.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[in]     _args     the call's arguments: the handle, the command's
+ *                          index and the argument's, each from 1.
+ * @param[out]    _out_doc  receives its file.
+ * @return the argument; NULL, cmake_error() saying why, when there is none.
+ */
 static
 const struct dj_cmake_argument*
 d_internal_argument_at(
@@ -1201,12 +1534,17 @@ d_internal_argument_at(
     return &records->arguments[command->first_argument + k - 1u];
 }
 
-/*
-d_internal_items
-  The arguments CMake passes for an argument, a line each: a quoted or a
-bracket one's value, whole; an unquoted one's text divided as a list, its
-empty items dropped.
-*/
+/**
+ * @brief The arguments CMake passes for an argument, a line each: a quoted or a
+ *        bracket one's value, whole; an unquoted one's text divided as a list,
+ *        its empty items dropped.
+ *
+ * @param[in,out] _host      the extension's state.
+ * @param[in]     _cmake     the records.
+ * @param[in]     _argument  the argument.
+ * @param[out]    _out       receives the lines.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_items(
@@ -1268,10 +1606,15 @@ d_internal_items(
     return set;
 }
 
-/*
-d_internal_argument_value
-  An argument's value, as text of the file.
-*/
+/**
+ * @brief An argument's value, as text of the file.
+ *
+ * @param[in,out] _host      the extension's state.
+ * @param[in]     _cmake     the records.
+ * @param[in]     _argument  the argument.
+ * @param[out]    _out       receives the value.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_argument_value(
@@ -1303,11 +1646,18 @@ d_internal_argument_value(
     return set;
 }
 
-/*
-d_internal_argument_field
-  One field of an argument.
-  Long as it is a table of the fields, each a line or two.
-*/
+/**
+ * @brief One field of an argument.
+ *
+ * @param[in,out] _host      the extension's state.
+ * @param[in]     _cmake     the records.
+ * @param[in]     _argument  the argument.
+ * @param[in]     _field     the field's name.
+ * @param[out]    _out       receives the field's value.
+ * @return true, always.
+ *
+ * Long as it is a table of the fields, each a line or two.
+ */
 static
 bool
 d_internal_argument_field(
@@ -1382,9 +1732,24 @@ d_internal_argument_field(
                                     _field);
 }
 
-/*
-cmake_arg(f, n, k[, field]), cmake_value(f, n, k)
-*/
+/**
+ * @brief cmake_arg(f, n, k[, field]): one field of an argument: its text, as
+ *        written, by default; value, items, kind, line, column, end_line,
+ *        legacy or paren.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_arg(
@@ -1439,6 +1804,22 @@ d_internal_cmake_arg(
     return ok;
 }
 
+/**
+ * @brief cmake_value(f, n, k): an argument's value.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_value(
@@ -1476,10 +1857,23 @@ d_internal_cmake_value(
                                      _out);
 }
 
-/*
-cmake_find_arg(f, n, value[, after])
-  The first argument of command n after `after` whose value is `value`.
-*/
+/**
+ * @brief cmake_find_arg(f, n, value[, after]): the first argument of command n
+ *        after `after` whose value is `value`.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_find_arg(
@@ -1564,12 +1958,16 @@ d_internal_cmake_find_arg(
 // 6.  COMMENTS
 //==============================================================================
 
-/*
-d_internal_body
-  What a comment says: a line comment's text past its `#`; a bracket
-comment's within its brackets, a newline directly after the opening one
-dropped, as a bracket argument drops it.
-*/
+/**
+ * @brief What a comment says: a line comment's text past its `#`; a bracket
+ *        comment's within its brackets, a newline directly after the opening
+ *        one dropped, as a bracket argument drops it.
+ *
+ * @param[in]  _cmake    the records.
+ * @param[in]  _comment  the comment.
+ * @param[out] _out      receives the text.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_body(
@@ -1621,11 +2019,16 @@ d_internal_body(
                                   to - from);
 }
 
-/*
-d_internal_comment_at
-  The comment a handle and an index name, or NULL, cmake_error() saying
-why.
-*/
+/**
+ * @brief The comment a handle and an index name, or NULL, cmake_error() saying
+ *        why.
+ *
+ * @param[in,out] _host         the extension's state.
+ * @param[in]     _handle       the file's handle.
+ * @param[in]     _index        the comment's index, from 1.
+ * @param[out]    _out_records  receives the records it is in.
+ * @return the comment; NULL, cmake_error() saying why, when there is none.
+ */
 static
 const struct dj_cmake_comment*
 d_internal_comment_at(
@@ -1664,10 +2067,26 @@ d_internal_comment_at(
     return &records->comments[index - 1u];
 }
 
-/*
-cmake_comment(f, i, field)
-  Long as it is a table of the fields, each a line or two.
-*/
+/**
+ * @brief cmake_comment(f, i, field): a comment's field: its text, its body,
+ *        where it is, whether it is bracketed or trails a command, and the
+ *        command whose arguments hold it.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ *
+ * Long as it is a table of the fields, each a line or two.
+ */
 static
 bool
 d_internal_cmake_comment(
@@ -1763,11 +2182,13 @@ d_internal_cmake_comment(
 // 7.  CHANGES
 //==============================================================================
 
-/*
-d_internal_less_one
-  An index from 1 as an index from 0; one that names nothing, 0 here, is
-past any the file has.
-*/
+/**
+ * @brief An index from 1 as an index from 0; one that names nothing, 0 here, is
+ *        past any the file has.
+ *
+ * @param[in] _value  the index, as an awk value.
+ * @return the index from 0; D_CMAKE_NONE for one that names nothing.
+ */
 static
 size_t
 d_internal_less_one(
@@ -1779,7 +2200,7 @@ d_internal_less_one(
     return (index > 0u) ? (index - 1u) : D_CMAKE_NONE;
 }
 
-// d_internal_edit
+// dj_internal_edit
 //   enum: the changes cmake_set_arg ... cmake_remove_command make.
 enum dj_internal_edit
 {
@@ -1793,11 +2214,13 @@ enum dj_internal_edit
     D_INTERNAL_REMOVE_COMMAND
 };
 
-/*
-d_internal_edit_text
-  Which argument holds a change's text: the last of those a change takes,
-or 0 for a change with none.
-*/
+/**
+ * @brief Which argument holds a change's text: the last of those a change
+ *        takes, or 0 for a change with none.
+ *
+ * @param[in] _edit  the change.
+ * @return the argument's index.
+ */
 static
 size_t
 d_internal_edit_text(
@@ -1826,11 +2249,19 @@ d_internal_edit_text(
     return 0u;
 }
 
-/*
-d_internal_edit_doc
-  Makes a change to a document, its indices from 0.
-  Long as it is a table of the changes, each a call.
-*/
+/**
+ * @brief Makes a change to a document, its indices from 0.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[in]     _edit   the change.
+ * @param[in]     _args   the call's arguments.
+ * @param[in]     _count  how many there are.
+ * @param[in]     _text   the change's text.
+ * @return true when the change was kept; false otherwise, the document saying
+ *         why.
+ *
+ * Long as it is a table of the changes, each a call.
+ */
 static
 bool
 d_internal_edit_doc(
@@ -1898,10 +2329,16 @@ d_internal_edit_doc(
                                            : n);
 }
 
-/*
-d_internal_edit
-  A change, by what it is, to the file the first argument names.
-*/
+/**
+ * @brief A change, by what it is, to the file the first argument names.
+ *
+ * @param[in,out] _user   the extension's state.
+ * @param[in]     _args   the call's arguments.
+ * @param[in]     _count  how many there are.
+ * @param[out]    _out    receives 1 for a change kept, or -1.
+ * @param[in]     _edit   the change.
+ * @return true, always.
+ */
 static
 bool
 d_internal_edit(
@@ -1951,12 +2388,27 @@ d_internal_edit(
                               ok);
 }
 
-/*
-cmake_set_arg(f, n, k, text), cmake_insert_arg(f, n, k, text),
-cmake_insert_after(f, n, k, text), cmake_remove_arg(f, n, k),
-cmake_set_name(f, n, name), cmake_set_command(f, n, text),
-cmake_insert_command(f, n, text), cmake_remove_command(f, n[, last])
-*/
+/**
+ * @brief cmake_set_arg(f, n, k, text), cmake_insert_arg(f, n, k, text),
+ *        cmake_insert_after(f, n, k, text), cmake_remove_arg(f, n, k),
+ *        cmake_set_name(f, n, name), cmake_set_command(f, n, text),
+ *        cmake_insert_command(f, n, text), cmake_remove_command(f, n[, last]):
+ *        a change to a command's arguments, its name, or the commands
+ *        themselves: 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_set_arg(
@@ -1978,6 +2430,23 @@ d_internal_cmake_set_arg(
                            D_INTERNAL_SET_ARG);
 }
 
+/**
+ * @brief cmake_insert_arg(f, n, k, text): an argument before argument k, in its
+ *        layout; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_insert_arg(
@@ -1999,6 +2468,23 @@ d_internal_cmake_insert_arg(
                            D_INTERNAL_INSERT_ARG);
 }
 
+/**
+ * @brief cmake_insert_after(f, n, k, text): an argument after argument k, in
+ *        its layout; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_insert_after(
@@ -2020,6 +2506,23 @@ d_internal_cmake_insert_after(
                            D_INTERNAL_INSERT_AFTER);
 }
 
+/**
+ * @brief cmake_remove_arg(f, n, k): removes an argument, with its line when it
+ *        stood alone there; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_remove_arg(
@@ -2041,6 +2544,23 @@ d_internal_cmake_remove_arg(
                            D_INTERNAL_REMOVE_ARG);
 }
 
+/**
+ * @brief cmake_set_name(f, n, name): renames a command, the part it takes in
+ *        its block kept; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_set_name(
@@ -2062,6 +2582,23 @@ d_internal_cmake_set_name(
                            D_INTERNAL_SET_NAME);
 }
 
+/**
+ * @brief cmake_set_command(f, n, text): one command for another, the part it
+ *        takes kept; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_set_command(
@@ -2083,6 +2620,23 @@ d_internal_cmake_set_command(
                            D_INTERNAL_SET_COMMAND);
 }
 
+/**
+ * @brief cmake_insert_command(f, n, text): commands on lines of their own
+ *        before command n; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_insert_command(
@@ -2104,6 +2658,23 @@ d_internal_cmake_insert_command(
                            D_INTERNAL_INSERT_COMMAND);
 }
 
+/**
+ * @brief cmake_remove_command(f, n[, last]): removes commands n to `last`; 1
+ *        kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_remove_command(
@@ -2130,11 +2701,17 @@ d_internal_cmake_remove_command(
 // 8.  WRITING
 //==============================================================================
 
-/*
-d_internal_written
-  Gives a text a writer made, and frees it; -1, cmake_error() saying why,
-for one it could not make.
-*/
+/**
+ * @brief Gives a text a writer made, and frees it; -1, cmake_error() saying
+ *        why, for one it could not make.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[out]    _out     receives the text, or -1.
+ * @param[in,out] _text    the text, taken: freed.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @param[in]     _why     why, when there is no text.
+ * @return true, always.
+ */
 static
 bool
 d_internal_written(
@@ -2162,11 +2739,17 @@ d_internal_written(
     return set;
 }
 
-/*
-d_internal_write_one
-  A value written as an argument of a kind, or as plainly as it can be at
-D_CMAKE_UNQUOTED with `_any`.
-*/
+/**
+ * @brief A value written as an argument of a kind, or as plainly as it can be
+ *        at D_CMAKE_UNQUOTED with `_any`.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _value  the value.
+ * @param[out]    _out    receives the argument, or -1.
+ * @param[in]     _kind   the kind.
+ * @param[in]     _any    whether any kind will do, the plainest first.
+ * @return true, always.
+ */
 static
 bool
 d_internal_write_one(
@@ -2200,9 +2783,22 @@ d_internal_write_one(
                                   : "out of memory");
 }
 
-/*
-cmake_quote(value), cmake_bracket(value), cmake_argument(value)
-*/
+/**
+ * @brief cmake_quote(value): a quoted argument.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_quote(
@@ -2225,6 +2821,22 @@ d_internal_cmake_quote(
                                 false);
 }
 
+/**
+ * @brief cmake_bracket(value): a bracket argument, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_bracket(
@@ -2247,6 +2859,23 @@ d_internal_cmake_bracket(
                                 false);
 }
 
+/**
+ * @brief cmake_argument(value): an argument, unquoted where it can be, else
+ *        quoted.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_argument(
@@ -2269,10 +2898,17 @@ d_internal_cmake_argument(
                                 true);
 }
 
-/*
-d_internal_join_call
-  The name, `(`, the values a space apart, and `)`; each value is freed.
-*/
+/**
+ * @brief The name, `(`, the values a space apart, and `)`; each value is freed.
+ *
+ * @param[in]  _name         the command's name.
+ * @param[in]  _name_length  its length.
+ * @param[in]  _values       the values, written as arguments; taken: freed.
+ * @param[in]  _lengths      each value's length.
+ * @param[in]  _count        how many values there are.
+ * @param[out] _out_length   receives the call's length.
+ * @return the call, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_join_call(
@@ -2334,11 +2970,23 @@ d_internal_join_call(
     return text;
 }
 
-/*
-cmake_call(name[, value ...])
-  A command of values, each written as plainly as it can be, a space
-apart.
-*/
+/**
+ * @brief cmake_call(name[, value ...]): a command of values, each written as
+ *        plainly as it can be, a space apart.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_call(
@@ -2420,10 +3068,23 @@ d_internal_cmake_call(
                               "out of memory");
 }
 
-/*
-cmake_unquote(text)
-  The value of a text read as the one argument of a command.
-*/
+/**
+ * @brief cmake_unquote(text): the value of a text read as the one argument of a
+ *        command.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_unquote(
@@ -2503,10 +3164,22 @@ d_internal_cmake_unquote(
                               "out of memory");
 }
 
-/*
-cmake_split(list[, keep])
-  The items, a line each.
-*/
+/**
+ * @brief cmake_split(list[, keep]): the items, a line each.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_cmake_split(
@@ -2558,10 +3231,12 @@ d_internal_cmake_split(
 // 9.  THE EXTENSION
 //==============================================================================
 
-/*
-d_internal_functions
-  The extension's host functions, as a program calls them.
-*/
+/**
+ * @brief The extension's host functions, as a program calls them.
+ *
+ * @param[out] _out_count  receives how many there are.
+ * @return the table; static.
+ */
 static
 const struct dj_awk_host_function*
 d_internal_functions(
@@ -2610,6 +3285,10 @@ d_internal_functions(
     return functions;
 }
 
+/*
+d_host_cmake_new
+  Zeroed: no file yet, the table allocated as the first is kept.
+*/
 struct dj_host_cmake*
 d_host_cmake_new(void)
 {
@@ -2617,6 +3296,10 @@ d_host_cmake_new(void)
                   sizeof(struct dj_host_cmake));
 }
 
+/*
+d_host_cmake_free
+  Every file it holds open, then the table, then the state.
+*/
 void
 d_host_cmake_free(
     struct dj_host_cmake* _host
@@ -2640,6 +3323,11 @@ d_host_cmake_free(
     return;
 }
 
+/*
+d_host_cmake_install
+  d_internal_functions' table, added to the interpreter whole, with the state as
+each function's user data.
+*/
 bool
 d_host_cmake_install(
     struct dj_host_cmake* _host,

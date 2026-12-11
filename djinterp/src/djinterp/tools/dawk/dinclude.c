@@ -23,10 +23,17 @@
 #include "../../../../inc/djinterp/tools/dawk/dedit.h"    // d_edit_trim_end
 
 
-/*
-d_internal_cell
-  Adds a cell node measured at `[_from, _from + _width)` on the line.
-*/
+/**
+ * @brief Adds a cell node measured at `[_from, _from + _width)` on the line.
+ *
+ * @param[in,out] _tree         the node tree.
+ * @param[in]     _row          the row's node.
+ * @param[in]     _type         the type.
+ * @param[in]     _line         the line's text.
+ * @param[in]     _from         the offset to start from.
+ * @param[in]     _width        the cell's width, in bytes.
+ * @param[in]     _line_number  the line's number.
+ */
 static
 void
 d_internal_cell(
@@ -64,11 +71,17 @@ d_internal_cell(
     return;
 }
 
-/*
-d_internal_row
-  Parses one include line into its cells.  Returns false when the line does
-not have the shape of an include row, in which case no cells are added.
-*/
+/**
+ * @brief Parses one include line into its cells.
+ *
+ * @param[in,out] _tree         the node tree.
+ * @param[in]     _row          the row's node.
+ * @param[in]     _line         the line's text.
+ * @param[in]     _length       the length of `_line`, in bytes.
+ * @param[in]     _line_number  the line's number.
+ * @return true when the line has the shape of an include row and its cells were
+ *         added; false otherwise, and none are.
+ */
 static
 bool
 d_internal_row(
@@ -178,6 +191,11 @@ d_internal_row(
     return true;
 }
 
+/*
+d_include_build
+  One pass over the file: each #include row is parsed into its cells, and rows
+go into a group until a line that is no include row ends it.
+*/
 uint32_t
 d_include_build(
     struct dj_node_tree* _tree,

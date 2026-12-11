@@ -46,10 +46,13 @@ static const uint32_t d_internal_sha256_k[64] =
     0x90befffau, 0xa4506cebu, 0xbef9a3f7u, 0xc67178f2u
 };
 
-/*
-d_internal_rotl, d_internal_rotr, d_internal_big
-  A word rotated left or right, and four bytes read big-endian.
-*/
+/**
+ * @brief A word rotated left.
+ *
+ * @param[in] _word  the word.
+ * @param[in] _by    how many bits.
+ * @return the word, rotated.
+ */
 static
 uint32_t
 d_internal_rotl(
@@ -60,6 +63,13 @@ d_internal_rotl(
     return (uint32_t)((_word << _by) | (_word >> (32u - _by)));
 }
 
+/**
+ * @brief A word rotated right.
+ *
+ * @param[in] _word  the word.
+ * @param[in] _by    how many bits.
+ * @return the word, rotated.
+ */
 static
 uint32_t
 d_internal_rotr(
@@ -70,6 +80,12 @@ d_internal_rotr(
     return (uint32_t)((_word >> _by) | (_word << (32u - _by)));
 }
 
+/**
+ * @brief Four bytes read big-endian.
+ *
+ * @param[in] _bytes  the bytes.
+ * @return the word.
+ */
 static
 uint32_t
 d_internal_big(
@@ -82,11 +98,16 @@ d_internal_big(
            (uint32_t)_bytes[3];
 }
 
-/*
-d_internal_sha1_round
-  The function and constant of SHA-1's round `_round`, applied: f(b, c, d)
-plus k, by the round's quarter.
-*/
+/**
+ * @brief The function and constant of SHA-1's round `_round`, applied: f(b, c,
+ *        d) plus k, by the round's quarter.
+ *
+ * @param[in] _round  the round, 0 to 79.
+ * @param[in] _b      the word b.
+ * @param[in] _c      the word c.
+ * @param[in] _d      the word d.
+ * @return f(b, c, d) plus k.
+ */
 static
 uint32_t
 d_internal_sha1_round(
@@ -113,11 +134,13 @@ d_internal_sha1_round(
     return (_b ^ _c ^ _d) + 0xca62c1d6u;
 }
 
-/*
-d_internal_sha1_block
-  One block compressed into SHA-1's state: the schedule of 80 words, then
-80 rounds.
-*/
+/**
+ * @brief One block compressed into SHA-1's state: the schedule of 80 words,
+ *        then 80 rounds.
+ *
+ * @param[in,out] _state  the state, eight words or five.
+ * @param[in]     _block  the block, 64 bytes.
+ */
 static
 void
 d_internal_sha1_block(
@@ -172,11 +195,13 @@ d_internal_sha1_block(
     return;
 }
 
-/*
-d_internal_sha256_block
-  One block compressed into SHA-256's state: the schedule of 64 words,
-then 64 rounds.
-*/
+/**
+ * @brief One block compressed into SHA-256's state: the schedule of 64 words,
+ *        then 64 rounds.
+ *
+ * @param[in,out] _state  the state, eight words or five.
+ * @param[in]     _block  the block, 64 bytes.
+ */
 static
 void
 d_internal_sha256_block(
@@ -251,10 +276,12 @@ d_internal_sha256_block(
     return;
 }
 
-/*
-d_internal_compress
-  A full block compressed, by the hash's kind.
-*/
+/**
+ * @brief A full block compressed, by the hash's kind.
+ *
+ * @param[in,out] _hash   the hash.
+ * @param[in]     _block  the block, 64 bytes.
+ */
 static
 void
 d_internal_compress(
@@ -277,6 +304,10 @@ d_internal_compress(
     return;
 }
 
+/*
+d_git_hash_size
+  32 for SHA-256, 20 otherwise.
+*/
 size_t
 d_git_hash_size(
     enum dj_git_hash_kind _kind
@@ -285,6 +316,10 @@ d_git_hash_size(
     return (_kind == D_GIT_HASH_SHA256) ? 32u : 20u;
 }
 
+/*
+d_git_hash_begin
+  The kind's initial state, nothing fed.
+*/
 void
 d_git_hash_begin(
     struct dj_git_hash*   _hash,
@@ -319,6 +354,10 @@ d_git_hash_begin(
     return;
 }
 
+/*
+d_git_hash_feed
+  Bytes gathered into a block, each full block compressed.
+*/
 void
 d_git_hash_feed(
     struct dj_git_hash* _hash,
@@ -355,6 +394,11 @@ d_git_hash_feed(
     return;
 }
 
+/*
+d_git_hash_end
+  Padded with 0x80, zeros and the length in bits, the last blocks compressed,
+the state written big-endian; then begun again.
+*/
 void
 d_git_hash_end(
     struct dj_git_hash* _hash,

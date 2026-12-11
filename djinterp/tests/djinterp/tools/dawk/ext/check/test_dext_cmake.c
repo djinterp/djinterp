@@ -21,30 +21,39 @@
 // std
 #include <stdio.h>   // printf, fopen, fputs, fclose, snprintf
 #include <string.h>  // strcmp, strlen, strstr
+// platform
+#if defined(_WIN32)
+// windows
+    #include <direct.h>    // _mkdir
+#else
+    #include <sys/stat.h>  // mkdir
+#endif  // _WIN32
 // djinterp
 #include "../../../../../../inc/djinterp/tools/dawk/dbanner.h"   // d_banner_build
 #include "../../../../../../inc/djinterp/tools/dawk/dfs.h"       // d_fs_kind_of
 #include "../../../../../../inc/djinterp/tools/dawk/dmatch.h"    // d_match_rule
 #include "../../../../../../inc/djinterp/tools/dawk/dsection.h"  // d_section_build_marked
 #include "../../../../../../inc/djinterp/tools/dawk/dss.h"       // d_dss_parse
-// the one directory call the test needs, which ISO C does not have
+
+
+// D_TESTS_MKDIR
+//   macro: makes the directory `_path`: the one directory call the test
+// needs, which ISO C does not have.
 #if defined(_WIN32)
-// windows
-    #include <direct.h>    // _mkdir
     #define D_TESTS_MKDIR(_path) _mkdir(_path)
 #else
-    #include <sys/stat.h>  // mkdir
-
     #define D_TESTS_MKDIR(_path) mkdir((_path), 0755)
-#endif
+#endif  // _WIN32
 
 static int g_checks = 0;
 static int g_failed = 0;
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       what is checked, as a failure names it.
+ */
 static
 void
 d_tests_check(
@@ -65,11 +74,15 @@ d_tests_check(
     return;
 }
 
-/*
-d_tests_attribute
-  A node's attribute by name: its text, "" for one with no value, or NULL
-for one it does not have.
-*/
+/**
+ * @brief A node's attribute by name: its text, "" for one with no value, or
+ *        NULL for one it does not have.
+ *
+ * @param[in] _tree  the node tree.
+ * @param[in] _node  the node's index.
+ * @param[in] _name  the name.
+ * @return the text; NULL when the node has no such attribute.
+ */
 static
 const char*
 d_tests_attribute(
@@ -108,10 +121,15 @@ d_tests_attribute(
     return NULL;
 }
 
-/*
-d_tests_is
-  Whether a node's attribute holds a text.
-*/
+/**
+ * @brief Whether a node's attribute holds a text.
+ *
+ * @param[in] _tree   the node tree.
+ * @param[in] _node   the node's index.
+ * @param[in] _name   the name.
+ * @param[in] _value  the value, as written.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_is(
@@ -130,10 +148,14 @@ d_tests_is(
                      _value) == 0) );
 }
 
-/*
-d_tests_find
-  The `_nth` node, from 0, of a type.
-*/
+/**
+ * @brief The `_nth` node, from 0, of a type.
+ *
+ * @param[in] _tree  the node tree.
+ * @param[in] _type  the type.
+ * @param[in] _nth   which of them, counted from 0.
+ * @return the node's index; D_DSS_NO_INDEX when there is none.
+ */
 static
 uint32_t
 d_tests_find(
@@ -159,10 +181,13 @@ d_tests_find(
     return D_DSS_NO_INDEX;
 }
 
-/*
-d_tests_matches
-  How many nodes of a CMake text's tree a one-rule sheet matches.
-*/
+/**
+ * @brief How many nodes of a CMake text's tree a one-rule sheet matches.
+ *
+ * @param[in] _rule  the rule.
+ * @param[in] _text  the text.
+ * @return the count; (size_t)-1 when the sheet or the text does not parse.
+ */
 static
 size_t
 d_tests_matches(
@@ -580,10 +605,13 @@ d_tests_relocation(void)
     return;
 }
 
-/*
-d_tests_write
-  Writes a text to a file, making the directories on its way.
-*/
+/**
+ * @brief Writes a text to a file, making the directories on its way.
+ *
+ * @param[in] _path  the path.
+ * @param[in] _text  the text.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_write(

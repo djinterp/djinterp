@@ -24,15 +24,11 @@ static int    g_failed    = 0;
 static char   g_out[4096];
 static size_t g_used;
 
-/*
-d_tests_emit
-  Appends formatted text to the rendering buffer.
-
-Parameter(s):
-  _format: a printf format.
-Return:
-  none.
-*/
+/**
+ * @brief Appends formatted text to the rendering buffer.
+ *
+ * @param[in] _format  a printf format, and its values.
+ */
 static
 void
 d_tests_emit(
@@ -43,6 +39,11 @@ d_tests_emit(
 // std
 #include <stdarg.h>  // va_list, va_start, va_end
 
+/*
+d_tests_emit
+  As vsnprintf writes, past what the buffer holds already; what does not fit is
+cut off.
+*/
 static
 void
 d_tests_emit(
@@ -72,22 +73,23 @@ d_tests_emit(
     return;
 }
 
+/**
+ * @brief Renders one node in the parenthesised form the expectations use.
+ *
+ * @param[in] _node  the node to render; may be NULL.
+ */
 static
 void
 d_tests_show(
     struct dj_awk_node* _node
 );
 
-/*
-d_tests_show_list
-  Renders a node's variadic children, separated.
-
-Parameter(s):
-  _node:      the node whose list to render.
-  _separator: the text placed between children.
-Return:
-  none.
-*/
+/**
+ * @brief Renders a node's variadic children, separated.
+ *
+ * @param[in] _node       the node whose list to render.
+ * @param[in] _separator  the text placed between children.
+ */
 static
 void
 d_tests_show_list(
@@ -110,15 +112,11 @@ d_tests_show_list(
     return;
 }
 
-/*
-d_tests_show
-  Renders one node in the parenthesised form the expectations use.
-
-Parameter(s):
-  _node: the node to render; may be NULL.
-Return:
-  none.
-*/
+/**
+ * @brief Renders one node in the parenthesised form the expectations use.
+ *
+ * @param[in] _node  the node to render; may be NULL.
+ */
 static
 void
 d_tests_show(
@@ -377,16 +375,14 @@ d_tests_show(
     return;
 }
 
-/*
-d_tests_expect
-  Parses a program and compares its rendered tree against an expectation.
-
-Parameter(s):
-  _source:   the program text.
-  _expected: the expected rendering, or NULL to expect a parse failure.
-Return:
-  none.
-*/
+/**
+ * @brief Parses a program and compares its rendered tree against an
+ *        expectation.
+ *
+ * @param[in] _source    the program text.
+ * @param[in] _expected  the expected rendering, or NULL to expect a parse
+ *                       failure.
+ */
 static
 void
 d_tests_expect(

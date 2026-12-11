@@ -62,6 +62,17 @@ TABLE OF CONTENTS
 
 // 2.1    Construction
 //------------------------------------------------------------------------------
+/**
+ * @brief Reads a header's banner block and builds the node tree for it beneath
+ *        the file's node.
+ *
+ * @param[in,out] _tree  the node tree.
+ * @param[in]     _path  the path.
+ * @param[in]     _root  the tree's root, so the banner's path can be checked
+ *                       relative to it.
+ * @return the banner node; D_DSS_NO_INDEX when the file has no banner, which
+ *         the caller counts as a finding.
+ */
 uint32_t
 d_banner_build(
     struct dj_node_tree* _tree,

@@ -169,16 +169,31 @@ struct dj_repair_plan
 //------------------------------------------------------------------------------
 // a plan starts empty, is cleared between files and keeps its storage until
 // freed; none of the three can fail
+/**
+ * @brief Starts a plan empty, with no storage yet.
+ *
+ * @param[out] _plan  the plan.
+ */
 void
 d_repair_plan_init(
     struct dj_repair_plan* _plan
 );
 
+/**
+ * @brief Forgets a plan's edits and keeps its storage for the next file.
+ *
+ * @param[in,out] _plan  the plan.
+ */
 void
 d_repair_plan_clear(
     struct dj_repair_plan* _plan
 );
 
+/**
+ * @brief Releases a plan's storage; the plan is empty again and may be reused.
+ *
+ * @param[in,out] _plan  the plan.
+ */
 void
 d_repair_plan_free(
     struct dj_repair_plan* _plan

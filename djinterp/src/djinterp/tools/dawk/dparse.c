@@ -89,64 +89,120 @@ struct dj_internal_parser
     static char g_error[256];
 #endif
 
+/**
+ * @brief Parses an expression, assignment included.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_expr(
     struct dj_internal_parser* _p
 );
 
+/**
+ * @brief Parses exponentiation, which associates to the right and binds tighter
+ *        than unary minus.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_power(
     struct dj_internal_parser* _p
 );
 
+/**
+ * @brief Parses logical negation and arithmetic sign.
+ *
+ * @note Unary sits BELOW exponentiation in awk, so `-2 ^ 2` is `-(2 ^ 2)` and
+ *       not `(-2) ^ 2`.  Putting the sign in the primary parser gets this
+ *       wrong, which is why it has a rung of its own.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_unary(
     struct dj_internal_parser* _p
 );
 
+/**
+ * @brief Attaches any postfix increment or decrement to a primary.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_postfix(
     struct dj_internal_parser* _p
 );
 
+/**
+ * @brief Parses a primary, placed: from its first token - the `$` of a field,
+ *        the `(` of a group - to its last, a call's or a group's `)` or a
+ *        subscript's `]`.
+ *
+ * @param[in] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_primary(
     struct dj_internal_parser* _p
 );
 
+/**
+ * @brief Parses concatenation, which is juxtaposition and has no operator.
+ *
+ * @param[in] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_concat(
     struct dj_internal_parser* _p
 );
 
+/**
+ * @brief Parses one statement, placed: from its keyword, which is read before
+ *        its node is made, to its last token - a `)` closing `do`'s condition,
+ *        a `]` closing `delete`'s subscript - and never over the terminators an
+ *        `if` reads past looking for `else`.
+ *
+ * @param[in] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_statement(
     struct dj_internal_parser* _p
 );
 
+/**
+ * @brief Parses a braced statement list.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_block(
     struct dj_internal_parser* _p
 );
 
-/*
-d_internal_error
-  Records the first diagnostic and stops the parse.
-
-Parameter(s):
-  _p:       the parser.
-  _message: the text of the diagnostic.
-Return:
-  none.
-*/
+/**
+ * @brief Records the first diagnostic and stops the parse.
+ *
+ * @param[in,out] _p        the parser.
+ * @param[in]     _line     the line's number.
+ * @param[in]     _column   the column, counted from 1.
+ * @param[in]     _message  the text of the diagnostic.
+ */
 static
 void
 d_internal_error_at(
@@ -175,16 +231,12 @@ d_internal_error_at(
     return;
 }
 
-/*
-d_internal_error
-  Records a diagnostic at the lookahead's position.
-
-Parameter(s):
-  _p:       the parser.
-  _message: the text of the diagnostic.
-Return:
-  none.
-*/
+/**
+ * @brief Records a diagnostic at the lookahead's position.
+ *
+ * @param[in] _p        the parser.
+ * @param[in] _message  the text of the diagnostic.
+ */
 static
 void
 d_internal_error(
@@ -200,18 +252,17 @@ d_internal_error(
     return;
 }
 
-/*
-d_internal_offset
-  The byte of the source a line and column name.  The scanner counts columns
-in bytes from one and lines from one, at each LF, as the index here does.
-
-Parameter(s):
-  _p:      the parser, holding the index of where each line begins.
-  _line:   the line, from one.
-  _column: the column, from one.
-Return:
-  The offset, never past the end of the source.
-*/
+/**
+ * @brief The byte of the source a line and column name.
+ *
+ * @param[in] _p       the parser, holding the index of where each line begins.
+ * @param[in] _line    the line, from one.
+ * @param[in] _column  the column, from one.
+ * @return The offset, never past the end of the source.
+ *
+ * The scanner counts columns in bytes from one and lines from one, at each LF,
+ * as the index here does.
+ */
 static
 size_t
 d_internal_offset(
@@ -234,15 +285,17 @@ d_internal_offset(
     return (at < _p->source_length) ? at : _p->source_length;
 }
 
-/*
-d_internal_advance
-  Reads the next token into the lookahead slot, copying its text.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  none.
-*/
+/**
+ * @brief Reads the next token from the scanner into `_out`, copying its text,
+ *        which the scanner reuses, into a buffer that grows to hold it.
+ *
+ * @param[in]     _p         the parser.
+ * @param[out]    _out       receives the token, its text in `*_buffer`.
+ * @param[in,out] _buffer    the buffer; replaced when it grows.
+ * @param[in,out] _capacity  the buffer's size; updated when it grows.
+ * @return true when a token was read; false when the scanner is finished, or
+ *         the buffer cannot grow.
+ */
 static
 bool
 d_internal_take(
@@ -295,15 +348,13 @@ d_internal_take(
     return true;
 }
 
-/*
-d_internal_peek_kind
-  Returns the kind of the token after the lookahead, reading it if needed.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The kind, or D_AWK_TOK_EOF at end of input.
-*/
+/**
+ * @brief Returns the kind of the token after the lookahead, reading it if
+ *        needed.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The kind, or D_AWK_TOK_EOF at end of input.
+ */
 static
 enum dj_awk_token_kind
 d_internal_peek_kind(
@@ -335,6 +386,12 @@ d_internal_peek_kind(
     return _p->saved.kind;
 }
 
+/**
+ * @brief Moves to the next token, reading it into the lookahead slot and
+ *        recording where what has been read now ends.
+ *
+ * @param[in,out] _p  the parser.
+ */
 static
 void
 d_internal_advance(
@@ -463,18 +520,13 @@ d_internal_advance(
     return;
 }
 
-/*
-d_internal_check
-  Reports whether the lookahead has a given kind.
-
-Parameter(s):
-  _p:    the parser.
-  _kind: the kind to test for.
-Return:
-  A boolean value corresponding to either:
-  - true, if the lookahead matches, or
-  - false, otherwise.
-*/
+/**
+ * @brief Reports whether the lookahead has a given kind.
+ *
+ * @param[in] _p     the parser.
+ * @param[in] _kind  the kind to test for.
+ * @return true if the lookahead matches; false otherwise.
+ */
 static
 bool
 d_internal_check(
@@ -486,18 +538,13 @@ d_internal_check(
              (_p->token.kind == _kind) );
 }
 
-/*
-d_internal_accept
-  Consumes the lookahead when it has a given kind.
-
-Parameter(s):
-  _p:    the parser.
-  _kind: the kind to accept.
-Return:
-  A boolean value corresponding to either:
-  - true, if the token was consumed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Consumes the lookahead when it has a given kind.
+ *
+ * @param[in,out] _p     the parser.
+ * @param[in]     _kind  the kind to accept.
+ * @return true if the token was consumed; false otherwise.
+ */
 static
 bool
 d_internal_accept(
@@ -517,18 +564,13 @@ d_internal_accept(
     return true;
 }
 
-/*
-d_internal_expect
-  Consumes the lookahead, reporting a diagnostic when it does not match.
-
-Parameter(s):
-  _p:    the parser.
-  _kind: the kind required.
-Return:
-  A boolean value corresponding to either:
-  - true, if the token was consumed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Consumes the lookahead, reporting a diagnostic when it does not match.
+ *
+ * @param[in] _p     the parser.
+ * @param[in] _kind  the kind required.
+ * @return true if the token was consumed; false otherwise.
+ */
 static
 bool
 d_internal_expect(
@@ -556,15 +598,11 @@ d_internal_expect(
     return false;
 }
 
-/*
-d_internal_skip_terminators
-  Consumes any run of newlines and semicolons.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  none.
-*/
+/**
+ * @brief Consumes any run of newlines and semicolons.
+ *
+ * @param[in,out] _p  the parser.
+ */
 static
 void
 d_internal_skip_terminators(
@@ -587,16 +625,13 @@ d_internal_skip_terminators(
 // 2.  NODE CONSTRUCTION
 //==============================================================================
 
-/*
-d_internal_node
-  Allocates a node of a given kind.
-
-Parameter(s):
-  _p:    the parser, for diagnostics.
-  _kind: the kind of node.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Allocates a node of a given kind.
+ *
+ * @param[in] _p     the parser, for diagnostics.
+ * @param[in] _kind  the kind of node.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_node(
@@ -625,19 +660,15 @@ d_internal_node(
     return node;
 }
 
-/*
-d_internal_place
-  Widens a construct to begin where its first token did and to end with the
-last token of it read: a keyword read before its node was made, and a
-closing parenthesis, bracket or brace read after.
-
-Parameter(s):
-  _p:     the parser.
-  _node:  the construct just read; may be NULL.
-  _start: the byte its first token began at.
-Return:
-  none.
-*/
+/**
+ * @brief Widens a construct to begin where its first token did and to end with
+ *        the last token of it read: a keyword read before its node was made,
+ *        and a closing parenthesis, bracket or brace read after.
+ *
+ * @param[in]     _p      the parser.
+ * @param[in,out] _node   the construct just read; may be NULL.
+ * @param[in]     _start  the byte its first token began at.
+ */
 static
 void
 d_internal_place(
@@ -666,19 +697,16 @@ d_internal_place(
     return;
 }
 
-/*
-d_internal_widen
-  Widens a node over everything beneath it, a child at a time, so that an
-operator's node covers both its operands and a statement its whole body.
-NOTE:
-  Recursive, as the parse and d_internal_node_free are: a tree is as deep as
-  the program's nesting.
-
-Parameter(s):
-  _node: the node; may be NULL.
-Return:
-  none.
-*/
+/**
+ * @brief Widens a node over everything beneath it, a child at a time, so that
+ *        an operator's node covers both its operands and a statement its whole
+ *        body.
+ *
+ * @note Recursive, as the parse and d_internal_node_free are: a tree is as deep
+ *       as the program's nesting.
+ *
+ * @param[in,out] _node  the node; may be NULL.
+ */
 static
 void
 d_internal_widen(
@@ -721,19 +749,14 @@ d_internal_widen(
     return;
 }
 
-/*
-d_internal_push
-  Appends a child to a node's variadic list.
-
-Parameter(s):
-  _p:     the parser, for diagnostics.
-  _node:  the node to extend.
-  _child: the child to append.
-Return:
-  A boolean value corresponding to either:
-  - true, if the child was appended, or
-  - false, otherwise.
-*/
+/**
+ * @brief Appends a child to a node's variadic list.
+ *
+ * @param[in]     _p      the parser, for diagnostics.
+ * @param[in,out] _node   the node to extend.
+ * @param[in]     _child  the child to append.
+ * @return true if the child was appended; false otherwise.
+ */
 static
 bool
 d_internal_push(
@@ -778,18 +801,13 @@ d_internal_push(
     return true;
 }
 
-/*
-d_internal_set_text
-  Copies the lookahead's text onto a node.
-
-Parameter(s):
-  _p:    the parser.
-  _node: the node to write to.
-Return:
-  A boolean value corresponding to either:
-  - true, if the text was copied, or
-  - false, otherwise.
-*/
+/**
+ * @brief Copies the lookahead's text onto a node.
+ *
+ * @param[in]     _p     the parser.
+ * @param[in,out] _node  the node to write to.
+ * @return true if the text was copied; false otherwise.
+ */
 static
 bool
 d_internal_set_text(
@@ -823,15 +841,11 @@ d_internal_set_text(
     return true;
 }
 
-/*
-d_awk_node_free
-  Releases a node and everything below it.
-
-Parameter(s):
-  _node: the node to release; may be NULL.
-Return:
-  none.
-*/
+/**
+ * @brief Releases a node and everything below it.
+ *
+ * @param[in,out] _node  the node to release; may be NULL.
+ */
 static
 void
 d_internal_node_free(
@@ -867,22 +881,17 @@ d_internal_node_free(
 // match, relational, concatenation, additive, multiplicative, unary, power,
 // increment, field, primary.
 
-/*
-d_internal_starts_expr
-  Reports whether a token kind can begin an expression.
-NOTE:
-  This is what makes concatenation parseable: it binds by juxtaposition, so
-  the only way to know a second operand follows is to ask whether the next
-  token could start one.  `+` and `-` are excluded because the additive rung
-  below has already taken them.
-
-Parameter(s):
-  _kind: the kind to test.
-Return:
-  A boolean value corresponding to either:
-  - true, if an expression may begin here, or
-  - false, otherwise.
-*/
+/**
+ * @brief Reports whether a token kind can begin an expression.
+ *
+ * @note This is what makes concatenation parseable: it binds by juxtaposition,
+ *       so the only way to know a second operand follows is to ask whether the
+ *       next token could start one.  `+` and `-` are excluded because the
+ *       additive rung below has already taken them.
+ *
+ * @param[in] _kind  the kind to test.
+ * @return true if an expression may begin here; false otherwise.
+ */
 static
 bool
 d_internal_starts_expr(
@@ -909,17 +918,12 @@ d_internal_starts_expr(
     }
 }
 
-/*
-d_internal_is_lvalue
-  Reports whether a node can be assigned to.
-
-Parameter(s):
-  _node: the node to test.
-Return:
-  A boolean value corresponding to either:
-  - true, if the node is a variable, field or subscript, or
-  - false, otherwise.
-*/
+/**
+ * @brief Reports whether a node can be assigned to.
+ *
+ * @param[in] _node  the node to test.
+ * @return true if the node is a variable, field or subscript; false otherwise.
+ */
 static
 bool
 d_internal_is_lvalue(
@@ -937,26 +941,23 @@ d_internal_is_lvalue(
              (_node->kind == D_AWK_N_INDEX) );
 }
 
-/*
-d_internal_check_builtin
-  Holds a builtin call to the arguments its function can take.
-NOTE:
-  POSIX fixes each builtin's arity, and a call outside it is an error when the
-  program is read.  Left to the interpreter, `atan2(1)` ran with a second
-  argument of zero and `split(s, 1)` dereferenced a name that was not there.
-  Two arguments are places rather than values: split's array, and the target
-  sub and gsub write back to, which must be a variable, field or element.
-
-Parameter(s):
-  _p:      the parser.
-  _node:   the builtin call, its arguments parsed.
-  _column: the column of the builtin's name, where an error is reported; its
-           line is the node's.
-Return:
-  A boolean value corresponding to either:
-  - true, if the call is well formed, or
-  - false, otherwise, with the error recorded.
-*/
+/**
+ * @brief Holds a builtin call to the arguments its function can take.
+ *
+ * @note POSIX fixes each builtin's arity, and a call outside it is an error
+ *       when the program is read.  Left to the interpreter, `atan2(1)` ran with
+ *       a second argument of zero and `split(s, 1)` dereferenced a name that
+ *       was not there. Two arguments are places rather than values: split's
+ *       array, and the target sub and gsub write back to, which must be a
+ *       variable, field or element.
+ *
+ * @param[in] _p       the parser.
+ * @param[in] _node    the builtin call, its arguments parsed.
+ * @param[in] _column  the column of the builtin's name, where an error is
+ *                     reported; its line is the node's.
+ * @return true if the call is well formed; false otherwise, with the error
+ *         recorded.
+ */
 static
 bool
 d_internal_check_builtin(
@@ -1059,15 +1060,13 @@ d_internal_check_builtin(
     return true;
 }
 
-/*
-d_internal_primary_body
-  Parses a literal, name, call, field, parenthesised group or unary form.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses a literal, name, call, field, parenthesised group or unary
+ *        form.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_primary_body(
@@ -1607,17 +1606,14 @@ d_internal_primary_body(
     return NULL;
 }
 
-/*
-d_internal_primary
-  Parses a primary, placed: from its first token - the `$` of a field, the
-`(` of a group - to its last, a call's or a group's `)` or a subscript's
-`]`.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses a primary, placed: from its first token - the `$` of a field,
+ *        the `(` of a group - to its last, a call's or a group's `)` or a
+ *        subscript's `]`.
+ *
+ * @param[in] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_primary(
@@ -1634,15 +1630,12 @@ d_internal_primary(
     return node;
 }
 
-/*
-d_internal_postfix
-  Attaches any postfix increment or decrement to a primary.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Attaches any postfix increment or decrement to a primary.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_postfix(
@@ -1685,16 +1678,13 @@ d_internal_postfix(
     return node;
 }
 
-/*
-d_internal_power
-  Parses exponentiation, which associates to the right and binds tighter than
-  unary minus.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses exponentiation, which associates to the right and binds tighter
+ *        than unary minus.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_power(
@@ -1743,18 +1733,15 @@ d_internal_power(
     return left;
 }
 
-/*
-d_internal_binary_left
-  Parses a left-associative rung of the precedence ladder.
-
-Parameter(s):
-  _p:     the parser.
-  _next:  the parser for the rung below.
-  _kinds: the operator kinds this rung accepts.
-  _count: how many kinds there are.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses a left-associative rung of the precedence ladder.
+ *
+ * @param[in,out] _p      the parser.
+ * @param[in]     _next   the parser of the next rung up.
+ * @param[in]     _kinds  the operator kinds this rung accepts.
+ * @param[in]     _count  how many kinds there are.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_binary_left(
@@ -1830,19 +1817,16 @@ d_internal_binary_left(
     return left;
 }
 
-/*
-d_internal_unary
-  Parses logical negation and arithmetic sign.
-NOTE:
-  Unary sits BELOW exponentiation in awk, so `-2 ^ 2` is `-(2 ^ 2)` and not
-  `(-2) ^ 2`.  Putting the sign in the primary parser gets this wrong, which
-  is why it has a rung of its own.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses logical negation and arithmetic sign.
+ *
+ * @note Unary sits BELOW exponentiation in awk, so `-2 ^ 2` is `-(2 ^ 2)` and
+ *       not `(-2) ^ 2`.  Putting the sign in the primary parser gets this
+ *       wrong, which is why it has a rung of its own.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_unary(
@@ -1884,15 +1868,12 @@ d_internal_unary(
     return d_internal_power(_p);
 }
 
-/*
-d_internal_multiplicative
-  Parses multiplication, division and remainder.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses multiplication, division and remainder.
+ *
+ * @param[in] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_multiplicative(
@@ -1910,15 +1891,12 @@ d_internal_multiplicative(
                                   3u);
 }
 
-/*
-d_internal_additive
-  Parses addition and subtraction.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses addition and subtraction.
+ *
+ * @param[in] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_additive(
@@ -1936,15 +1914,12 @@ d_internal_additive(
                                   2u);
 }
 
-/*
-d_internal_concat
-  Parses concatenation, which is juxtaposition and has no operator.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses concatenation, which is juxtaposition and has no operator.
+ *
+ * @param[in] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_concat(
@@ -1997,24 +1972,20 @@ d_internal_concat(
     return left;
 }
 
-/*
-d_internal_getline_pipe
-  Parses `command | getline [lvalue]`.
-NOTE:
-  Placement is empirical rather than read off the POSIX precedence table,
-  which appears to put Getline below the relational group.  A reference awk
-  runs `while ("cmd" | getline line > 0)` as `("cmd" | getline line) > 0`, so
-  the pipe binds tighter than a comparison and this rung sits directly above
-  concatenation.
-CAUTION:
-  Two tokens of lookahead are required.  A bare `|` after an expression is
-  print redirection, and only a following `getline` makes it this operator.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses `command | getline [lvalue]`.
+ *
+ * @note Placement is empirical rather than read off the POSIX precedence table,
+ *       which appears to put Getline below the relational group.  A reference
+ *       awk runs `while ("cmd" | getline line > 0)` as `("cmd" | getline line)
+ *       > 0`, so the pipe binds tighter than a comparison and this rung sits
+ *       directly above concatenation. CAUTION: Two tokens of lookahead are
+ *       required.  A bare `|` after an expression is print redirection, and
+ *       only a following `getline` makes it this operator.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_getline_pipe(
@@ -2076,19 +2047,16 @@ d_internal_getline_pipe(
     return left;
 }
 
-/*
-d_internal_relational
-  Parses one comparison.
-NOTE:
-  The relational operators do not associate in awk, so at most one is read
-  here and `a < b < c` is rejected rather than being read as a comparison
-  against a truth value.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses one comparison.
+ *
+ * @note The relational operators do not associate in awk, so at most one is
+ *       read here and `a < b < c` is rejected rather than being read as a
+ *       comparison against a truth value.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_relational(
@@ -2147,15 +2115,12 @@ d_internal_relational(
     return node;
 }
 
-/*
-d_internal_match
-  Parses the regular-expression matching operators.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses the regular-expression matching operators.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_match(
@@ -2205,15 +2170,12 @@ d_internal_match(
     return left;
 }
 
-/*
-d_internal_in
-  Parses the membership operator.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses the membership operator.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_in(
@@ -2274,15 +2236,12 @@ d_internal_in(
     return left;
 }
 
-/*
-d_internal_and
-  Parses logical conjunction.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses logical conjunction.
+ *
+ * @param[in] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_and(
@@ -2297,15 +2256,12 @@ d_internal_and(
                                   1u);
 }
 
-/*
-d_internal_or
-  Parses logical disjunction.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses logical disjunction.
+ *
+ * @param[in] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_or(
@@ -2320,15 +2276,12 @@ d_internal_or(
                                   1u);
 }
 
-/*
-d_internal_ternary
-  Parses the conditional operator, which associates to the right.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses the conditional operator, which associates to the right.
+ *
+ * @param[in] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_ternary(
@@ -2387,15 +2340,12 @@ d_internal_ternary(
     return node;
 }
 
-/*
-d_internal_expr
-  Parses an expression, assignment included.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses an expression, assignment included.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_expr(
@@ -2469,19 +2419,17 @@ d_internal_expr(
 // 4.  STATEMENTS
 //==============================================================================
 
-/*
-d_internal_simple_or_block
-  Parses the body of a control structure, skipping leading newlines.
-NOTE:
-  Only newlines are skipped.  POSIX's grammar has `newline_opt` before the
-  body, and a `;` there is the body: the empty statement.  Skipping it as a
-  terminator made `while (x) ;` take the statement after it as the loop body.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses the body of a control structure, skipping leading newlines.
+ *
+ * @note Only newlines are skipped.  POSIX's grammar has `newline_opt` before
+ *       the body, and a `;` there is the body: the empty statement.  Skipping
+ *       it as a terminator made `while (x) ;` take the statement after it as
+ *       the loop body.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_simple_or_block(
@@ -2498,16 +2446,13 @@ d_internal_simple_or_block(
     return d_internal_statement(_p);
 }
 
-/*
-d_internal_print
-  Parses a print or printf statement.
-
-Parameter(s):
-  _p:       the parser.
-  _is_printf: true for printf, false for print.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses a print or printf statement.
+ *
+ * @param[in,out] _p          the parser.
+ * @param[in]     _is_printf  true for printf, false for print.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_print(
@@ -2601,15 +2546,12 @@ d_internal_print(
     return node;
 }
 
-/*
-d_internal_statement_body
-  Parses one statement.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses one statement.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_statement_body(
@@ -3163,18 +3105,15 @@ d_internal_statement_body(
     return node;
 }
 
-/*
-d_internal_statement
-  Parses one statement, placed: from its keyword, which is read before its
-node is made, to its last token - a `)` closing `do`'s condition, a `]`
-closing `delete`'s subscript - and never over the terminators an `if` reads
-past looking for `else`.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses one statement, placed: from its keyword, which is read before
+ *        its node is made, to its last token - a `)` closing `do`'s condition,
+ *        a `]` closing `delete`'s subscript - and never over the terminators an
+ *        `if` reads past looking for `else`.
+ *
+ * @param[in] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_statement(
@@ -3191,15 +3130,12 @@ d_internal_statement(
     return node;
 }
 
-/*
-d_internal_block
-  Parses a braced statement list.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  The node, or NULL on failure.
-*/
+/**
+ * @brief Parses a braced statement list.
+ *
+ * @param[in,out] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
 static
 struct dj_awk_node*
 d_internal_block(
@@ -3283,18 +3219,13 @@ d_internal_block(
 // 5.  PROGRAM
 //==============================================================================
 
-/*
-d_internal_add_rule
-  Appends a rule to the program.
-
-Parameter(s):
-  _p:    the parser.
-  _rule: the rule to append.
-Return:
-  A boolean value corresponding to either:
-  - true, if the rule was appended, or
-  - false, otherwise.
-*/
+/**
+ * @brief Appends a rule to the program.
+ *
+ * @param[in] _p     the parser.
+ * @param[in] _rule  the rule to append.
+ * @return true if the rule was appended; false otherwise.
+ */
 static
 bool
 d_internal_add_rule(
@@ -3333,17 +3264,12 @@ d_internal_add_rule(
     return true;
 }
 
-/*
-d_internal_function
-  Parses a function definition.
-
-Parameter(s):
-  _p: the parser.
-Return:
-  A boolean value corresponding to either:
-  - true, if the definition was parsed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Parses a function definition.
+ *
+ * @param[in,out] _p  the parser.
+ * @return true if the definition was parsed; false otherwise.
+ */
 static
 bool
 d_internal_function(
@@ -3522,13 +3448,6 @@ d_internal_function(
 /*
 d_awk_parse
   Parses a complete awk program.
-
-Parameter(s):
-  _source: the program text.
-  _length: its length in bytes.
-  _origin: the name used in diagnostics; may be NULL.
-Return:
-  The program, or NULL on failure, with the diagnostic in d_awk_parse_error.
 */
 struct dj_awk_program*
 d_awk_parse(
@@ -3724,11 +3643,6 @@ d_awk_parse(
 /*
 d_awk_program_free
   Releases a parsed program.
-
-Parameter(s):
-  _program: the program to release; may be NULL.
-Return:
-  none.
 */
 void
 d_awk_program_free(
@@ -3768,11 +3682,6 @@ d_awk_program_free(
 d_awk_parse_error
   Returns the diagnostic from the most recent failed parse on the calling
 thread.
-
-Parameter(s):
-  none.
-Return:
-  The diagnostic, or NULL when the last parse succeeded.
 */
 const char*
 d_awk_parse_error(void)

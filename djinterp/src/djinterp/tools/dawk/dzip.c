@@ -82,7 +82,7 @@ struct dj_internal_zip_entry
 // 1.3    Archive
 //------------------------------------------------------------------------------
 // 1.3.1
-// d_zip
+// dj_zip
 //   struct: the open file, if any, and the entries.
 struct dj_zip
 {
@@ -99,11 +99,16 @@ struct dj_zip
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_problem
-  Writes a reason into a caller's buffer, which may be NULL; always false, so
-a failing path can return it.
-*/
+/**
+ * @brief Writes a reason into a caller's buffer, which may be NULL; always
+ *        false, so a failing path can return it.
+ *
+ * @param[out] _problem   receives the reason; NULL writes nothing.
+ * @param[in]  _capacity  the size of `_problem`.
+ * @param[in]  _message   the message.
+ * @param[in]  _subject   what it is about, or NULL.
+ * @return false, always.
+ */
 static
 bool
 d_internal_problem(
@@ -127,10 +132,12 @@ d_internal_problem(
     return false;
 }
 
-/*
-d_internal_le16, d_internal_le32
-  Read a little-endian 16- or 32-bit field, ZIP's only byte order.
-*/
+/**
+ * @brief Reads a little-endian 16-bit field, ZIP's only byte order.
+ *
+ * @param[in] _at  the field.
+ * @return its value.
+ */
 static
 unsigned
 d_internal_le16(
@@ -140,6 +147,12 @@ d_internal_le16(
     return (unsigned)_at[0] | ((unsigned)_at[1] << 8);
 }
 
+/**
+ * @brief Reads a little-endian 32-bit field.
+ *
+ * @param[in] _at  the field.
+ * @return its value.
+ */
 static
 unsigned long
 d_internal_le32(
@@ -152,10 +165,12 @@ d_internal_le32(
            ((unsigned long)_at[3] << 24);
 }
 
-/*
-d_internal_put16, d_internal_put32
-  Write a little-endian field into a record being built.
-*/
+/**
+ * @brief Write a little-endian field into a record being built.
+ *
+ * @param[in,out] _at     where it starts.
+ * @param[in]     _value  the value.
+ */
 static
 void
 d_internal_put16(
@@ -169,6 +184,12 @@ d_internal_put16(
     return;
 }
 
+/**
+ * @brief Writes a little-endian 32-bit field.
+ *
+ * @param[out] _at     receives the four bytes.
+ * @param[in]  _value  the value.
+ */
 static
 void
 d_internal_put32(
@@ -184,10 +205,15 @@ d_internal_put32(
     return;
 }
 
-/*
-d_internal_read_at
-  Reads exactly `_length` bytes from an offset of the archive's file.
-*/
+/**
+ * @brief Reads exactly `_length` bytes from an offset of the archive's file.
+ *
+ * @param[in]  _zip     the archive.
+ * @param[in]  _offset  the offset.
+ * @param[out] _out     receives the bytes.
+ * @param[in]  _length  the length of `_out`, in bytes.
+ * @return true when they were read; false otherwise.
+ */
 static
 bool
 d_internal_read_at(
@@ -213,10 +239,12 @@ d_internal_read_at(
                     _zip->file) == _length) );
 }
 
-/*
-d_internal_grow_entries
-  Makes room for one more entry.
-*/
+/**
+ * @brief Makes room for one more entry.
+ *
+ * @param[in,out] _zip  the archive.
+ * @return true when there is room; false when the entries cannot grow.
+ */
 static
 bool
 d_internal_grow_entries(
@@ -247,10 +275,13 @@ d_internal_grow_entries(
     return true;
 }
 
-/*
-d_internal_copy_text
-  Copies a run of bytes into an allocated, terminated string.
-*/
+/**
+ * @brief Copies a run of bytes into an allocated, terminated string.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the copy, for the caller to free; NULL when it cannot be allocated.
+ */
 static
 char*
 d_internal_copy_text(
@@ -367,11 +398,14 @@ struct dj_internal_huffman
 
 // 4.2    Decoding
 //------------------------------------------------------------------------------
-/*
-d_internal_bits
-  Takes `_need` bits from the input, least significant first, as DEFLATE packs
-them.
-*/
+/**
+ * @brief Takes `_need` bits from the input, least significant first, as DEFLATE
+ *        packs them.
+ *
+ * @param[in,out] _s     the inflater.
+ * @param[in]     _need  how many bits: up to 16.
+ * @return the bits; 0, the stream marked damaged, past the end of the input.
+ */
 static
 unsigned
 d_internal_bits(
@@ -402,11 +436,14 @@ d_internal_bits(
     return value;
 }
 
-/*
-d_internal_put
-  Appends one byte to the output, which is exactly as long as the directory
-says the entry is: a stream that would write past it is damaged.
-*/
+/**
+ * @brief Appends one byte to the output, which is exactly as long as the
+ *        directory says the entry is: a stream that would write past it is
+ *        damaged.
+ *
+ * @param[in,out] _s     the inflater.
+ * @param[in]     _byte  the byte.
+ */
 static
 void
 d_internal_put(
@@ -427,15 +464,17 @@ d_internal_put(
     return;
 }
 
-/*
-d_internal_huffman_build
-  Builds a canonical code from each symbol's code length, as RFC 1951 3.2.2
-assigns codes.
-Return:
-  0 for a complete code, a positive number for an incomplete one, which a
-single-distance-code block may legitimately have, and -1 for an
-over-subscribed one, which no stream can mean.
-*/
+/**
+ * @brief Builds a canonical code from each symbol's code length, as RFC 1951
+ *        3.2.2 assigns codes.
+ *
+ * @param[out] _h        receives the code.
+ * @param[in]  _lengths  each symbol's code length.
+ * @param[in]  _count    how many symbols there are.
+ * @return 0 for a complete code, a positive number for an incomplete one, which
+ *         a single-distance-code block may legitimately have, and -1 for an
+ *         over-subscribed one, which no stream can mean.
+ */
 static
 int
 d_internal_huffman_build(
@@ -497,13 +536,14 @@ d_internal_huffman_build(
     return left;
 }
 
-/*
-d_internal_decode
-  Decodes one symbol, a bit at a time: the code read so far is compared with
-the first code of each length until it falls among them.
-Return:
-  The symbol, or -1 for a code the table does not hold.
-*/
+/**
+ * @brief Decodes one symbol, a bit at a time: the code read so far is compared
+ *        with the first code of each length until it falls among them.
+ *
+ * @param[in,out] _s  the inflater.
+ * @param[in]     _h  the code.
+ * @return The symbol, or -1 for a code the table does not hold.
+ */
 static
 int
 d_internal_decode(
@@ -537,13 +577,15 @@ d_internal_decode(
     return -1;
 }
 
-/*
-d_internal_codes
-  Decodes the literals, lengths and distances of one compressed block, up to
-its end-of-block code.
-Return:
-  true at the end of the block; false for a damaged stream.
-*/
+/**
+ * @brief Decodes the literals, lengths and distances of one compressed block,
+ *        up to its end-of-block code.
+ *
+ * @param[in,out] _s          the inflater.
+ * @param[in]     _literals   the literal and length code.
+ * @param[in]     _distances  the distance code.
+ * @return true at the end of the block; false for a damaged stream.
+ */
 static
 bool
 d_internal_codes(
@@ -644,10 +686,12 @@ d_internal_codes(
     return false;
 }
 
-/*
-d_internal_stored
-  Copies a stored block, which begins at the next byte boundary.
-*/
+/**
+ * @brief Copies a stored block, which begins at the next byte boundary.
+ *
+ * @param[in,out] _s  the inflater.
+ * @return true when copied; false for a damaged stream.
+ */
 static
 bool
 d_internal_stored(
@@ -686,10 +730,12 @@ d_internal_stored(
     return !_s->failed;
 }
 
-/*
-d_internal_fixed
-  Decodes a block with the fixed codes of RFC 1951 3.2.6.
-*/
+/**
+ * @brief Decodes a block with the fixed codes of RFC 1951 3.2.6.
+ *
+ * @param[in,out] _s  the inflater.
+ * @return true at the end of the block; false for a damaged stream.
+ */
 static
 bool
 d_internal_fixed(
@@ -728,11 +774,13 @@ d_internal_fixed(
                             &distances);
 }
 
-/*
-d_internal_dynamic
-  Decodes a block that carries its own codes, themselves coded with a code
-of code lengths, as RFC 1951 3.2.7 describes.
-*/
+/**
+ * @brief Decodes a block that carries its own codes, themselves coded with a
+ *        code of code lengths, as RFC 1951 3.2.7 describes.
+ *
+ * @param[in,out] _s  the inflater.
+ * @return true at the end of the block; false for a damaged stream.
+ */
 static
 bool
 d_internal_dynamic(
@@ -879,11 +927,16 @@ d_internal_dynamic(
                             &distances);
 }
 
-/*
-d_internal_inflate_all
-  Inflates a whole raw DEFLATE stream into an output of exactly the size the
-directory gives, block by block until the last.
-*/
+/**
+ * @brief Inflates a whole raw DEFLATE stream into an output of exactly the size
+ *        the directory gives, block by block until the last.
+ *
+ * @param[in]  _in          the stream.
+ * @param[in]  _in_length   its length.
+ * @param[out] _out         receives the bytes.
+ * @param[in]  _out_length  the size the directory gives.
+ * @return true when the stream filled the output exactly; false otherwise.
+ */
 static
 bool
 d_internal_inflate_all(
@@ -950,11 +1003,14 @@ d_internal_inflate_all(
 // 5.  READING THE DIRECTORY
 //==============================================================================
 
-/*
-d_internal_find_end
-  Finds the end-of-directory record, searching back from the end of the file
-over the comment it may carry.
-*/
+/**
+ * @brief Finds the end-of-directory record, searching back from the end of the
+ *        file over the comment it may carry.
+ *
+ * @param[in,out] _zip     the archive.
+ * @param[out]    _record  receives the record.
+ * @return true when found; false when the file holds none.
+ */
 static
 bool
 d_internal_find_end(
@@ -1006,10 +1062,15 @@ d_internal_find_end(
     return false;
 }
 
-/*
-d_internal_read_directory
-  Reads every directory record into an entry.
-*/
+/**
+ * @brief Reads every directory record into an entry.
+ *
+ * @param[in,out] _zip       the archive.
+ * @param[out]    _problem   receives why it failed.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true when every record was read; false otherwise, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_read_directory(
@@ -1316,11 +1377,16 @@ d_zip_find(
     return D_ZIP_NONE;
 }
 
-/*
-d_internal_data_offset
-  Finds where an entry's data begins: after its local header, whose name and
-extra field may differ in length from the directory's.
-*/
+/**
+ * @brief Finds where an entry's data begins: after its local header, whose name
+ *        and extra field may differ in length from the directory's.
+ *
+ * @param[in,out] _zip         the archive.
+ * @param[in]     _entry       the entry.
+ * @param[out]    _out_offset  receives where its data begins.
+ * @return true when found; false when the local header cannot be read, or is
+ *         not one.
+ */
 static
 bool
 d_internal_data_offset(
@@ -1490,10 +1556,15 @@ d_zip_read(
 // 8.  CHANGES
 //==============================================================================
 
-/*
-d_internal_hold
-  Copies bytes into an entry as its replacement, releasing any it had.
-*/
+/**
+ * @brief Copies bytes into an entry as its replacement, releasing any it had.
+ *
+ * @param[in,out] _entry   the entry.
+ * @param[in]     _bytes   the bytes.
+ * @param[in]     _length  the length of `_bytes`, in bytes.
+ * @return true when held; false when they cannot be allocated, the entry as it
+ *         was.
+ */
 static
 bool
 d_internal_hold(
@@ -1630,11 +1701,16 @@ d_zip_add(
 // 9.  SAVING
 //==============================================================================
 
-/*
-d_internal_copy_data
-  Copies an unchanged entry's stored bytes from the archive to the output in
-pieces, so a large media file never needs to be held whole.
-*/
+/**
+ * @brief Copies an unchanged entry's stored bytes from the archive to the
+ *        output in pieces, so a large media file never needs to be held whole.
+ *
+ * @param[in]     _zip     the archive.
+ * @param[in]     _offset  where the data begins.
+ * @param[in]     _length  its length.
+ * @param[in,out] _out     the stream the archive is written to.
+ * @return true when copied; false when a read or a write fails.
+ */
 static
 bool
 d_internal_copy_data(
@@ -1679,10 +1755,15 @@ d_internal_copy_data(
     return true;
 }
 
-/*
-d_internal_write_entry
-  Writes one entry's local header and data, recording where it begins.
-*/
+/**
+ * @brief Writes one entry's local header and data, recording where it begins.
+ *
+ * @param[in,out] _zip         the archive.
+ * @param[in]     _entry       the entry.
+ * @param[in,out] _out         the stream the archive is written to.
+ * @param[out]    _out_offset  receives where the entry begins.
+ * @return true when written; false when a read or a write fails.
+ */
 static
 bool
 d_internal_write_entry(
@@ -1764,10 +1845,14 @@ d_internal_write_entry(
                                 _out);
 }
 
-/*
-d_internal_write_directory
-  Writes the directory records and the end record after the entries.
-*/
+/**
+ * @brief Writes the directory records and the end record after the entries.
+ *
+ * @param[in]     _zip      the archive.
+ * @param[in]     _offsets  where each entry begins.
+ * @param[in,out] _out      the stream the archive is written to.
+ * @return true when written; false when a write fails.
+ */
 static
 bool
 d_internal_write_directory(

@@ -119,11 +119,13 @@ d_git_file_read(
 
 #if defined(_WIN32)
 
-/*
-d_internal_is_separator, d_internal_make_directory, d_internal_is_directory
-  Whether a byte separates a path's parts - `/` and `\` - a directory
-made, 0 when it is, and whether a path is a directory.
-*/
+/**
+ * @brief Whether a byte separates a path's parts - `/` and `\` - a directory
+ *        made, 0 when it is, and whether a path is a directory.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_separator(
@@ -134,6 +136,12 @@ d_internal_is_separator(
              (_c == '\\') );
 }
 
+/**
+ * @brief Makes a directory, as the platform does.
+ *
+ * @param[in] _path  the path.
+ * @return 0 when made; -1 otherwise, errno saying why.
+ */
 static
 int
 d_internal_make_directory(
@@ -143,6 +151,12 @@ d_internal_make_directory(
     return _mkdir(_path);
 }
 
+/**
+ * @brief Whether a path names a directory.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_directory(
@@ -158,11 +172,13 @@ d_internal_is_directory(
 
 #else
 
-/*
-d_internal_is_separator, d_internal_make_directory, d_internal_is_directory
-  Whether a byte separates a path's parts - `/` - a directory made, 0
-when it is, and whether a path is a directory.
-*/
+/**
+ * @brief Whether a byte separates a path's parts - `/` - a directory made, 0
+ *        when it is, and whether a path is a directory.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_separator(
@@ -172,6 +188,12 @@ d_internal_is_separator(
     return (_c == '/');
 }
 
+/**
+ * @brief Makes a directory, as the platform does.
+ *
+ * @param[in] _path  the path.
+ * @return 0 when made; -1 otherwise, errno saying why.
+ */
 static
 int
 d_internal_make_directory(
@@ -182,6 +204,12 @@ d_internal_make_directory(
                  0777);
 }
 
+/**
+ * @brief Whether a path names a directory.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_directory(
@@ -197,10 +225,12 @@ d_internal_is_directory(
 
 #endif  // _WIN32
 
-/*
-d_internal_make_parents
-  Every directory a file's path names that is missing.
-*/
+/**
+ * @brief Makes every directory a file's path names that is missing.
+ *
+ * @param[in] _path  the file's path.
+ * @return true when they are all there; false when one cannot be made.
+ */
 static
 bool
 d_internal_make_parents(
@@ -392,6 +422,10 @@ d_git_file_info(
     return true;
 }
 
+/*
+d_git_file_link
+  Windows: git makes no links there, so none is read.
+*/
 char*
 d_git_file_link(
     const char* _path,
@@ -404,6 +438,10 @@ d_git_file_link(
     return NULL;
 }
 
+/*
+d_git_file_real
+  Windows: _fullpath, for a path that names something.
+*/
 char*
 d_git_file_real(
     const char* _path
@@ -424,6 +462,10 @@ d_git_file_real(
                      0u);
 }
 
+/*
+d_git_file_cwd
+  Windows: _getcwd, which allocates what the name needs.
+*/
 char*
 d_git_file_cwd(void)
 {
@@ -432,7 +474,7 @@ d_git_file_cwd(void)
 }
 
 /*
-d_git_file_open, d_git_file_read_at
+d_git_file_open
   Windows' 64-bit places, _fseeki64 and _ftelli64.
 */
 void*
@@ -468,6 +510,10 @@ d_git_file_open(
     return file;
 }
 
+/*
+d_git_file_read_at
+  Windows: _fseeki64 to the place, then fread.
+*/
 bool
 d_git_file_read_at(
     void*    _file,
@@ -589,6 +635,10 @@ d_git_file_link(
     return NULL;
 }
 
+/*
+d_git_file_real
+  POSIX: realpath.
+*/
 char*
 d_git_file_real(
     const char* _path
@@ -638,9 +688,9 @@ d_git_file_cwd(void)
 }
 
 /*
-d_git_file_open, d_git_file_read_at
-  POSIX's 64-bit places, fseeko and ftello, with off_t as wide as the
-build makes it.
+d_git_file_open
+  POSIX's 64-bit places, fseeko and ftello, with off_t as wide as the build
+makes it.
 */
 void*
 d_git_file_open(
@@ -675,6 +725,10 @@ d_git_file_open(
     return file;
 }
 
+/*
+d_git_file_read_at
+  POSIX: fseeko to the place, then fread.
+*/
 bool
 d_git_file_read_at(
     void*    _file,
@@ -697,6 +751,10 @@ d_git_file_read_at(
 
 #endif  // _WIN32
 
+/*
+d_git_file_close
+  fclose, for a file there is.
+*/
 void
 d_git_file_close(
     void* _file

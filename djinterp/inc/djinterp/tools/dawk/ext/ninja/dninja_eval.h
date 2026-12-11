@@ -122,6 +122,19 @@ d_ninja_load(
 
 // d_ninja_load_text loads a build from a manifest's text, named `_path`;
 // what it includes is read from disk.
+/**
+ * @brief Loads a build from a manifest's text; what it includes is read from
+ *        disk.
+ *
+ * @param[in]  _path      the manifest's name.
+ * @param[in]  _text      its text.
+ * @param[in]  _length    the length of `_text`, in bytes.
+ * @param[in]  _options   how to load; NULL for the defaults.
+ * @param[out] _problem   receives why it did not load.
+ * @param[in]  _capacity  the size of `_problem`.
+ * @return the build, for the caller to free with d_ninja_graph_free; NULL when
+ *         it does not load.
+ */
 struct dj_ninja_graph*
 d_ninja_load_text(
     const char*                    _path,
@@ -132,6 +145,11 @@ d_ninja_load_text(
     size_t                         _capacity
 );
 
+/**
+ * @brief Releases a build.
+ *
+ * @param[in,out] _graph  the build; NULL is accepted.
+ */
 void
 d_ninja_graph_free(
     struct dj_ninja_graph* _graph
@@ -144,23 +162,54 @@ d_ninja_graph_free(
 // D_NINJA_IMPLICIT, D_NINJA_ORDER_ONLY and D_NINJA_VALIDATION, each an array
 // the build owns; an edge's pool is "" for the default.  Its file and line
 // are the build statement's.
+/**
+ * @brief How many edges a build has, in the order the manifest gives them.
+ *
+ * @param[in] _graph  the build.
+ * @return the count; 0 for a missing build.
+ */
 size_t
 d_ninja_edge_count(
     const struct dj_ninja_graph* _graph
 );
 
+/**
+ * @brief The rule an edge uses.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _edge   the edge's index.
+ * @return the rule's name; "" past the edges.
+ */
 const char*
 d_ninja_edge_rule(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 );
 
+/**
+ * @brief Whether an edge is phony.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _edge   the edge's index.
+ * @return true when it is; false otherwise, or past the edges.
+ */
 bool
 d_ninja_edge_phony(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 );
 
+/**
+ * @brief An edge's nodes of a section.
+ *
+ * @param[in]  _graph      the build.
+ * @param[in]  _edge       the edge's index.
+ * @param[in]  _section    the section: D_NINJA_OUTPUT, D_NINJA_IMPLICIT_OUTPUT,
+ *                         D_NINJA_INPUT, D_NINJA_IMPLICIT, D_NINJA_ORDER_ONLY
+ *                         or D_NINJA_VALIDATION.
+ * @param[out] _out_nodes  receives the nodes, an array the build owns.
+ * @return how many there are; 0 past the edges or for another section.
+ */
 size_t
 d_ninja_edge_nodes(
     const struct dj_ninja_graph* _graph,
@@ -169,18 +218,39 @@ d_ninja_edge_nodes(
     const size_t**               _out_nodes
 );
 
+/**
+ * @brief The pool an edge runs in.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _edge   the edge's index.
+ * @return the name; "" for the default, and past the edges.
+ */
 const char*
 d_ninja_edge_pool(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 );
 
+/**
+ * @brief The file an edge's build statement is in.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _edge   the edge's index.
+ * @return the path; "" past the edges.
+ */
 const char*
 d_ninja_edge_file(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 );
 
+/**
+ * @brief The line of an edge's build statement.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _edge   the edge's index.
+ * @return the line, counted from 1; 0 past the edges.
+ */
 size_t
 d_ninja_edge_line(
     const struct dj_ninja_graph* _graph,
@@ -220,23 +290,52 @@ d_ninja_edge_binding(
 // out-edges are the edges it is an input of, and its validation edges
 // those it validates; each array is the node's.  d_ninja_node_find finds
 // a node by a path, made canonical first; D_NINJA_NONE for none.
+/**
+ * @brief How many nodes a build has, in the order the manifest first names
+ *        them.
+ *
+ * @param[in] _graph  the build.
+ * @return the count; 0 for a missing build.
+ */
 size_t
 d_ninja_node_count(
     const struct dj_ninja_graph* _graph
 );
 
+/**
+ * @brief A node's canonical path.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _node   the node's index.
+ * @return the path; "" past the nodes.
+ */
 const char*
 d_ninja_node_path(
     const struct dj_ninja_graph* _graph,
     size_t                       _node
 );
 
+/**
+ * @brief The edge that makes a node.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _node   the node's index.
+ * @return the edge's index; D_NINJA_NONE for a source, or past the nodes.
+ */
 size_t
 d_ninja_node_in_edge(
     const struct dj_ninja_graph* _graph,
     size_t                       _node
 );
 
+/**
+ * @brief The edges a node is an input of.
+ *
+ * @param[in]  _graph      the build.
+ * @param[in]  _node       the node's index.
+ * @param[out] _out_edges  receives the edges, an array the node owns.
+ * @return how many there are; 0 past the nodes.
+ */
 size_t
 d_ninja_node_out_edges(
     const struct dj_ninja_graph* _graph,
@@ -244,6 +343,14 @@ d_ninja_node_out_edges(
     const size_t**               _out_edges
 );
 
+/**
+ * @brief The edges a node validates.
+ *
+ * @param[in]  _graph      the build.
+ * @param[in]  _node       the node's index.
+ * @param[out] _out_edges  receives the edges, an array the node owns.
+ * @return how many there are; 0 past the nodes.
+ */
 size_t
 d_ninja_node_validation_edges(
     const struct dj_ninja_graph* _graph,
@@ -251,6 +358,14 @@ d_ninja_node_validation_edges(
     const size_t**               _out_edges
 );
 
+/**
+ * @brief A node, by a path made canonical first.
+ *
+ * @param[in] _graph   the build.
+ * @param[in] _path    the path.
+ * @param[in] _length  the length of `_path`, in bytes.
+ * @return the node's index; D_NINJA_NONE for none.
+ */
 size_t
 d_ninja_node_find(
     const struct dj_ninja_graph* _graph,
@@ -263,12 +378,27 @@ d_ninja_node_find(
 // the defaults the manifest names, in its order; the roots, every output
 // no edge takes as an input, in edge order, as ninja's RootNodes finds
 // them.  Each array is the build's.
+/**
+ * @brief The defaults the manifest names, in its order.
+ *
+ * @param[in]  _graph      the build.
+ * @param[out] _out_nodes  receives the nodes, an array the build owns.
+ * @return how many there are.
+ */
 size_t
 d_ninja_defaults(
     const struct dj_ninja_graph* _graph,
     const size_t**               _out_nodes
 );
 
+/**
+ * @brief The roots: every output no edge takes as an input, in edge order, as
+ *        ninja's RootNodes finds them.
+ *
+ * @param[in]  _graph      the build.
+ * @param[out] _out_nodes  receives the nodes, an array the build owns.
+ * @return how many there are.
+ */
 size_t
 d_ninja_roots(
     const struct dj_ninja_graph* _graph,
@@ -283,17 +413,40 @@ d_ninja_roots(
 // the caller to free.  The pools, the two ninja defines first - "" and
 // console - then the manifest's.  d_ninja_variable gives a variable of
 // the top scope, "" for none, for the caller to free.
+/**
+ * @brief How many rules the top scope has, phony among them, sorted by name, as
+ *        ninja's rules tool lists them.
+ *
+ * @param[in] _graph  the build.
+ * @return the count; 0 for a missing build.
+ */
 size_t
 d_ninja_rule_count(
     const struct dj_ninja_graph* _graph
 );
 
+/**
+ * @brief A rule's name.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _rule   the rule's index.
+ * @return the name; "" past the rules.
+ */
 const char*
 d_ninja_rule_name(
     const struct dj_ninja_graph* _graph,
     size_t                       _rule
 );
 
+/**
+ * @brief Writes one of a rule's bindings as ninja's Unparse does.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _rule   the rule's index.
+ * @param[in] _name   the binding's name.
+ * @return the binding, for the caller to free; NULL for one the rule does not
+ *         have.
+ */
 char*
 d_ninja_rule_binding(
     const struct dj_ninja_graph* _graph,
@@ -301,23 +454,52 @@ d_ninja_rule_binding(
     const char*                  _name
 );
 
+/**
+ * @brief How many pools a build has: the two ninja defines first - "" and
+ *        console - then the manifest's.
+ *
+ * @param[in] _graph  the build.
+ * @return the count; 0 for a missing build.
+ */
 size_t
 d_ninja_pool_count(
     const struct dj_ninja_graph* _graph
 );
 
+/**
+ * @brief A pool's name.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _pool   the pool's index.
+ * @return the name; "" past the pools.
+ */
 const char*
 d_ninja_pool_name(
     const struct dj_ninja_graph* _graph,
     size_t                       _pool
 );
 
+/**
+ * @brief A pool's depth.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _pool   the pool's index.
+ * @return the depth; 0 past the pools.
+ */
 int
 d_ninja_pool_depth(
     const struct dj_ninja_graph* _graph,
     size_t                       _pool
 );
 
+/**
+ * @brief A variable of the top scope.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _name   the variable's name.
+ * @return its value, for the caller to free, "" for none; NULL when memory runs
+ *         out.
+ */
 char*
 d_ninja_variable(
     const struct dj_ninja_graph* _graph,
@@ -329,22 +511,49 @@ d_ninja_variable(
 // the files read, the manifest first, then each include and subninja in
 // the order read; the warnings ninja would print as it loaded, in its
 // words.
+/**
+ * @brief How many files were read: the manifest first, then each include and
+ *        subninja in the order read.
+ *
+ * @param[in] _graph  the build.
+ * @return the count; 0 for a missing build.
+ */
 size_t
 d_ninja_file_count(
     const struct dj_ninja_graph* _graph
 );
 
+/**
+ * @brief A file's path.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _file   the file's index.
+ * @return the path; "" past the files.
+ */
 const char*
 d_ninja_file_path(
     const struct dj_ninja_graph* _graph,
     size_t                       _file
 );
 
+/**
+ * @brief How many warnings ninja would have printed as it loaded.
+ *
+ * @param[in] _graph  the build.
+ * @return the count; 0 for a missing build.
+ */
 size_t
 d_ninja_warning_count(
     const struct dj_ninja_graph* _graph
 );
 
+/**
+ * @brief A warning, in ninja's words.
+ *
+ * @param[in] _graph    the build.
+ * @param[in] _warning  the warning's index.
+ * @return the warning; "" past the warnings.
+ */
 const char*
 d_ninja_warning(
     const struct dj_ninja_graph* _graph,

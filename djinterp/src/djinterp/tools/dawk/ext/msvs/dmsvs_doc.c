@@ -44,7 +44,7 @@ struct dj_msvs_doc
     char              problem[320];
 };
 
-// d_internal_attribute
+// dj_internal_attribute
 //   struct: one attribute of a tag: the bytes from the space before its name
 //   to past its closing quote, its name, its value raw, and its quote.
 struct dj_internal_attribute
@@ -63,10 +63,13 @@ struct dj_internal_attribute
 // 1.  HELPERS
 //==============================================================================
 
-/*
-d_internal_say
-  Records why a change failed.
-*/
+/**
+ * @brief Records why a change failed.
+ *
+ * @param[in,out] _doc  the document.
+ * @param[in]     _why  why.
+ * @return false, always.
+ */
 static
 bool
 d_internal_say(
@@ -82,10 +85,13 @@ d_internal_say(
     return false;
 }
 
-/*
-d_internal_copy
-  A string of its own.
-*/
+/**
+ * @brief Copies a run of bytes into a string of its own.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the copy, for the caller to free; NULL when it cannot be allocated.
+ */
 static
 char*
 d_internal_copy(
@@ -111,10 +117,12 @@ d_internal_copy(
     return copy;
 }
 
-/*
-d_internal_is_space
-  XML's white space.
-*/
+/**
+ * @brief Whether a byte is XML's white space.
+ *
+ * @param[in] _byte  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_space(
@@ -127,10 +135,16 @@ d_internal_is_space(
              (_byte == '\n') );
 }
 
-/*
-d_internal_give_handles
-  Gives each element from `_from` to `_to` a handle never given before.
-*/
+/**
+ * @brief Gives each element from `_from` to `_to` a handle never given before.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in,out] _handles  each element's handle; given those from `_from` to
+ *                          `_to`.
+ * @param[in]     _from     the first element.
+ * @param[in]     _to       the element past the last.
+ * @return true when given; false when the handles run out.
+ */
 static
 bool
 d_internal_give_handles(
@@ -168,10 +182,16 @@ d_internal_give_handles(
     return true;
 }
 
-/*
-d_internal_new
-  A document owning a text, read as the kind its path names.
-*/
+/**
+ * @brief A document owning a text, read as the kind its path names.
+ *
+ * @param[in]     _path      where it will be saved; its name gives its kind.
+ * @param[in,out] _text      the text, taken: freed on failure.
+ * @param[in]     _length    the length of `_text`, in bytes.
+ * @param[out]    _problem   receives why the text does not read.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return the document; NULL, the text freed, when it does not read.
+ */
 static
 struct dj_msvs_doc*
 d_internal_new(
@@ -360,9 +380,8 @@ d_msvs_doc_free(
 }
 
 /*
-d_msvs_doc_records, d_msvs_doc_path, d_msvs_doc_kind, d_msvs_doc_changes,
-d_msvs_doc_problem
-  What the document holds.
+d_msvs_doc_records
+  The records read with the last change.
 */
 const struct dj_msvs*
 d_msvs_doc_records(
@@ -372,6 +391,10 @@ d_msvs_doc_records(
     return (_doc) ? &_doc->records : NULL;
 }
 
+/*
+d_msvs_doc_path
+  Kept as it was given.
+*/
 const char*
 d_msvs_doc_path(
     const struct dj_msvs_doc* _doc
@@ -380,6 +403,10 @@ d_msvs_doc_path(
     return (_doc) ? _doc->path : NULL;
 }
 
+/*
+d_msvs_doc_kind
+  The kind the records were read as.
+*/
 enum dj_msvs_kind
 d_msvs_doc_kind(
     const struct dj_msvs_doc* _doc
@@ -388,6 +415,10 @@ d_msvs_doc_kind(
     return (_doc) ? _doc->records.kind : D_MSVS_OTHER;
 }
 
+/*
+d_msvs_doc_changes
+  Counted as each change is kept, and reset by a save.
+*/
 size_t
 d_msvs_doc_changes(
     const struct dj_msvs_doc* _doc
@@ -396,6 +427,10 @@ d_msvs_doc_changes(
     return (_doc) ? _doc->changes : 0u;
 }
 
+/*
+d_msvs_doc_problem
+  Written by the last change or save that failed.
+*/
 const char*
 d_msvs_doc_problem(
     const struct dj_msvs_doc* _doc
@@ -450,10 +485,15 @@ d_msvs_doc_element(
     return _doc->places[_handle];
 }
 
-/*
-d_internal_same_name
-  Whether two elements, one of each reading, have one name.
-*/
+/**
+ * @brief Whether two elements, one of each reading, have one name.
+ *
+ * @param[in] _old          the one reading.
+ * @param[in] _old_element  its element's index.
+ * @param[in] _new          the other.
+ * @param[in] _new_element  its element's index.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_name(
@@ -472,12 +512,19 @@ d_internal_same_name(
                      old->name_length) == 0) );
 }
 
-/*
-d_internal_follow
-  Carries the handles from one reading to the next, across a splice of the
-bytes from `_start` to `_end`: before it, an element keeps its index; in it,
-it is gone; after it, it moves by what the splice added less what it took.
-*/
+/**
+ * @brief Carries the handles from one reading to the next, across a splice of
+ *        the bytes from `_start` to `_end`: before it, an element keeps its
+ *        index; in it, it is gone; after it, it moves by what the splice added
+ *        less what it took.
+ *
+ * @param[in,out] _doc    the document; its handles carried.
+ * @param[in]     _old    the reading before.
+ * @param[in]     _new    the reading after.
+ * @param[in]     _start  the splice's start.
+ * @param[in]     _end    its end.
+ * @return true when carried; false when memory runs out.
+ */
 static
 bool
 d_internal_follow(
@@ -691,10 +738,14 @@ d_msvs_doc_splice(
     return true;
 }
 
-/*
-d_internal_element_of
-  An element of the document by its index, or NULL with the failure said.
-*/
+/**
+ * @brief An element of the document by its index, or NULL with the failure
+ *        said.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _element  the element's index.
+ * @return the element; NULL, the failure said, when there is none.
+ */
 static
 const struct dj_msvs_element*
 d_internal_element_of(
@@ -715,11 +766,16 @@ d_internal_element_of(
     return &_doc->records.elements[_element];
 }
 
-/*
-d_internal_find_attribute
-  Walks a tag's attributes, which the reading has found sound, for one by
-its name.
-*/
+/**
+ * @brief Walks a tag's attributes, which the reading has found sound, for one
+ *        by its name.
+ *
+ * @param[in]  _doc      the document.
+ * @param[in]  _element  the element.
+ * @param[in]  _name     the attribute's name.
+ * @param[out] _out      receives where the attribute and its value stand.
+ * @return true when found; false otherwise.
+ */
 static
 bool
 d_internal_find_attribute(
@@ -807,11 +863,16 @@ d_internal_find_attribute(
     return false;
 }
 
-/*
-d_internal_escaped
-  A text escaped, allocated: an element's text for no quote, an attribute's
-value for the quote around it.
-*/
+/**
+ * @brief A text escaped, allocated: an element's text for no quote, an
+ *        attribute's value for the quote around it.
+ *
+ * @param[in]  _text        the text.
+ * @param[in]  _quote       the quote around an attribute's value; 0 for an
+ *                          element's text.
+ * @param[out] _out_length  receives the result's length.
+ * @return the text, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_escaped(
@@ -835,11 +896,14 @@ d_internal_escaped(
     return out;
 }
 
-/*
-d_internal_tag_end
-  Where the bytes after a tag's last attribute begin: past its name and the
-last byte of its attributes that is not space.
-*/
+/**
+ * @brief Where the bytes after a tag's last attribute begin: past its name and
+ *        the last byte of its attributes that is not space.
+ *
+ * @param[in] _doc      the document.
+ * @param[in] _element  the element.
+ * @return the place.
+ */
 static
 size_t
 d_internal_tag_end(
@@ -859,12 +923,15 @@ d_internal_tag_end(
     return at;
 }
 
-/*
-d_internal_local_name
-  Whether a name is one a change may write: an XML name with no prefix.  A
-prefix needs a namespace bound to it, which MSBuild, reading namespaces,
-requires, and no file Visual Studio writes uses one.
-*/
+/**
+ * @brief Whether a name is one a change may write: an XML name with no prefix.
+ *
+ * @param[in] _name  the name.
+ * @return true if so; false otherwise.
+ *
+ * A prefix needs a namespace bound to it, which MSBuild, reading namespaces,
+ * requires, and no file Visual Studio writes uses one.
+ */
 static
 bool
 d_internal_local_name(
@@ -1122,10 +1189,13 @@ d_msvs_doc_set_text(
     return ok;
 }
 
-/*
-d_internal_line_start
-  Where the line holding a byte begins.
-*/
+/**
+ * @brief Where the line holding a byte begins.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _at   the place.
+ * @return the place.
+ */
 static
 size_t
 d_internal_line_start(
@@ -1145,11 +1215,15 @@ d_internal_line_start(
     return at;
 }
 
-/*
-d_internal_indent
-  The space an element is indented by: what stands before it on its line,
-when that is all space; `NULL` when it shares its line.
-*/
+/**
+ * @brief The space an element is indented by: what stands before it on its
+ *        line, when that is all space; `NULL` when it shares its line.
+ *
+ * @param[in]  _doc         the document.
+ * @param[in]  _element     the element.
+ * @param[out] _out_length  receives the space's length.
+ * @return the space; NULL when the element shares its line.
+ */
 static
 const char*
 d_internal_indent(
@@ -1184,11 +1258,15 @@ d_internal_indent(
     return &_doc->text[from];
 }
 
-/*
-d_internal_step
-  The space the file indents a level by: the first element on a line of its
-own beneath the root, less the root's own; two spaces when there is none.
-*/
+/**
+ * @brief The space the file indents a level by: the first element on a line of
+ *        its own beneath the root, less the root's own; two spaces when there
+ *        is none.
+ *
+ * @param[in]     _doc         the document.
+ * @param[in,out] _out         the text being built.
+ * @param[out]    _out_length  receives the length, in bytes.
+ */
 static
 void
 d_internal_step(
@@ -1229,7 +1307,7 @@ d_internal_step(
     return;
 }
 
-// d_internal_writer
+// dj_internal_writer
 //   struct: a text being built, which grows.
 struct dj_internal_writer
 {
@@ -1239,10 +1317,13 @@ struct dj_internal_writer
     bool   failed;
 };
 
-/*
-d_internal_write
-  Adds bytes to a text being built.
-*/
+/**
+ * @brief Adds bytes to a text being built.
+ *
+ * @param[in,out] _writer  the text being built; failed when memory runs out.
+ * @param[in]     _text    the bytes.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ */
 static
 void
 d_internal_write(
@@ -1284,11 +1365,13 @@ d_internal_write(
     return;
 }
 
-/*
-d_internal_write_element
-  An element's tags: <name a="v" /> with no text, <name a="v">text</name>
-with one.
-*/
+/**
+ * @brief An element's tags: <name a="v" /> with no text, <name
+ *        a="v">text</name> with one.
+ *
+ * @param[in,out] _writer   the text being built; failed when memory runs out.
+ * @param[in]     _element  the element to write.
+ */
 static
 void
 d_internal_write_element(
@@ -1382,10 +1465,12 @@ d_internal_write_element(
     return;
 }
 
-/*
-d_internal_new_element_sound
-  Whether an element to add has names it can have.
-*/
+/**
+ * @brief Whether an element to add has names it can have.
+ *
+ * @param[in] _element  the element.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_new_element_sound(
@@ -1408,11 +1493,14 @@ d_internal_new_element_sound(
     return sound;
 }
 
-/*
-d_internal_child_indent
-  The space a new child of `_parent` is indented by: its siblings', when one
-stands on a line of its own; else its parent's and one step more.
-*/
+/**
+ * @brief The space a new child of `_parent` is indented by: its siblings', when
+ *        one stands on a line of its own; else its parent's and one step more.
+ *
+ * @param[in]     _doc     the document.
+ * @param[in]     _parent  the parent's index.
+ * @param[in,out] _out     the text being built.
+ */
 static
 void
 d_internal_child_indent(
@@ -1479,10 +1567,13 @@ d_internal_child_indent(
     return;
 }
 
-/*
-d_internal_parent_indent
-  The space a parent's end tag is indented by, on a line of its own.
-*/
+/**
+ * @brief The space a parent's end tag is indented by, on a line of its own.
+ *
+ * @param[in]     _doc     the document.
+ * @param[in]     _parent  the parent's index.
+ * @param[in,out] _out     the text being built.
+ */
 static
 void
 d_internal_parent_indent(

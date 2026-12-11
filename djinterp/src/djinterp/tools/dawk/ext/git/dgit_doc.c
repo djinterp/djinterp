@@ -81,10 +81,13 @@ struct dj_internal_span
 // 2.  DOCUMENTS
 //==============================================================================
 
-/*
-d_internal_copy
-  `_length` bytes, allocated and terminated; NULL when memory runs out.
-*/
+/**
+ * @brief Copies bytes into a string of their own.
+ *
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  how many.
+ * @return the copy, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_copy(
@@ -113,10 +116,13 @@ d_internal_copy(
     return copy;
 }
 
-/*
-d_internal_fail
-  Says why a change was refused, and refuses it.
-*/
+/**
+ * @brief Says why a change was refused, and refuses it.
+ *
+ * @param[in,out] _doc  the document.
+ * @param[in]     _why  why.
+ * @return false, always.
+ */
 static
 bool
 d_internal_fail(
@@ -132,11 +138,18 @@ d_internal_fail(
     return false;
 }
 
-/*
-d_internal_new_doc
-  A document of a text it takes, read; NULL, the text freed, when reading
-fails.
-*/
+/**
+ * @brief A document of a text it takes, read; NULL, the text freed, when
+ *        reading fails.
+ *
+ * @param[in]     _path      its path.
+ * @param[in]     _kind      its kind.
+ * @param[in,out] _text      the text, taken: freed when reading fails.
+ * @param[in]     _length    its length.
+ * @param[out]    _problem   receives why reading failed.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return the document; NULL, the text freed, when reading fails.
+ */
 static
 struct dj_git_doc*
 d_internal_new_doc(
@@ -198,6 +211,10 @@ d_internal_new_doc(
     return doc;
 }
 
+/*
+d_git_doc_read
+  The file read whole, then taken by d_internal_new_doc.
+*/
 struct dj_git_doc*
 d_git_doc_read(
     const char*           _path,
@@ -229,6 +246,10 @@ d_git_doc_read(
                               _capacity);
 }
 
+/*
+d_git_doc_make
+  The text copied, then taken by d_internal_new_doc.
+*/
 struct dj_git_doc*
 d_git_doc_make(
     const char*           _path,
@@ -260,6 +281,10 @@ d_git_doc_make(
                               _capacity);
 }
 
+/*
+d_git_doc_free
+  The records, the path, the text and the original, then the document.
+*/
 void
 d_git_doc_free(
     struct dj_git_doc* _doc
@@ -280,6 +305,10 @@ d_git_doc_free(
     return;
 }
 
+/*
+d_git_doc_records
+  The records kept with the last change.
+*/
 const struct dj_git_text*
 d_git_doc_records(
     const struct dj_git_doc* _doc
@@ -288,6 +317,10 @@ d_git_doc_records(
     return (_doc) ? &_doc->records : NULL;
 }
 
+/*
+d_git_doc_path
+  Kept as it was given.
+*/
 const char*
 d_git_doc_path(
     const struct dj_git_doc* _doc
@@ -296,6 +329,10 @@ d_git_doc_path(
     return (_doc) ? _doc->path : NULL;
 }
 
+/*
+d_git_doc_kind
+  Kept as it was read.
+*/
 enum dj_git_text_kind
 d_git_doc_kind(
     const struct dj_git_doc* _doc
@@ -304,6 +341,10 @@ d_git_doc_kind(
     return (_doc) ? _doc->kind : D_GIT_TEXT_OTHER;
 }
 
+/*
+d_git_doc_changes
+  Counted as each change is kept.
+*/
 size_t
 d_git_doc_changes(
     const struct dj_git_doc* _doc
@@ -312,6 +353,10 @@ d_git_doc_changes(
     return (_doc) ? _doc->changes : 0u;
 }
 
+/*
+d_git_doc_changed
+  The text compared with the original.
+*/
 bool
 d_git_doc_changed(
     const struct dj_git_doc* _doc
@@ -325,6 +370,10 @@ d_git_doc_changed(
                          _doc->length) != 0) ) ) );
 }
 
+/*
+d_git_doc_problem
+  Written by the last change refused, and cleared by the next kept.
+*/
 const char*
 d_git_doc_problem(
     const struct dj_git_doc* _doc
@@ -333,6 +382,10 @@ d_git_doc_problem(
     return (_doc) ? _doc->problem : "";
 }
 
+/*
+d_git_doc_text
+  The text kept with the last change.
+*/
 const char*
 d_git_doc_text(
     const struct dj_git_doc* _doc,
@@ -353,7 +406,7 @@ d_git_doc_text(
 // 3.  COMPARING
 //==============================================================================
 
-// d_internal_compare
+// dj_internal_compare
 //   struct: what the records outside a splice are compared with: the
 //   records before and after, the splice, and the sections it changed -
 //   from `old_first` up to `old_end` of the old, `new_first` up to
@@ -369,10 +422,14 @@ struct dj_internal_compare
     size_t                    new_end;
 };
 
-/*
-d_internal_moved
-  Whether an offset after the splice is where the splice moved it.
-*/
+/**
+ * @brief Whether an offset after the splice is where the splice moved it.
+ *
+ * @param[in] _compare  what is compared.
+ * @param[in] _old      the offset before.
+ * @param[in] _new      the offset after.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_moved(
@@ -386,11 +443,16 @@ d_internal_moved(
     return ((_new + (splice->end - splice->start)) == (_old + splice->length));
 }
 
-/*
-d_internal_same_string
-  Whether two offsets into two files' strings hold the same string, or
-both none.
-*/
+/**
+ * @brief Whether two offsets into two files' strings hold the same string, or
+ *        both none.
+ *
+ * @param[in] _left          the one file's records.
+ * @param[in] _left_offset   the offset into its strings.
+ * @param[in] _right         the other file's records.
+ * @param[in] _right_offset  the offset into its strings.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_string(
@@ -416,12 +478,14 @@ d_internal_same_string(
                    right) == 0);
 }
 
-/*
-d_internal_before, d_internal_after
-  Whether lines are wholly before the splice - their last ending at or
-before its start - or wholly after it, their first beginning at or past
-its end.
-*/
+/**
+ * @brief Whether lines are wholly before the splice: their last ending at or
+ *        before its start.
+ *
+ * @param[in] _compare    what is compared.
+ * @param[in] _last_line  the last line.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_before(
@@ -432,6 +496,14 @@ d_internal_before(
     return (_compare->old->lines[_last_line].next <= _compare->splice.start);
 }
 
+/**
+ * @brief Whether lines are wholly after the splice: their first beginning at or
+ *        past its end.
+ *
+ * @param[in] _compare     what is compared.
+ * @param[in] _first_line  the first line.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_after(
@@ -445,11 +517,16 @@ d_internal_after(
                                  _first_line)) );
 }
 
-/*
-d_internal_same_line
-  Whether a line before or after the splice reads as it did: its kind,
-and its place, moved by the splice when it is after.
-*/
+/**
+ * @brief Whether a line before or after the splice reads as it did: its kind,
+ *        and its place, moved by the splice when it is after.
+ *
+ * @param[in] _compare  what is compared.
+ * @param[in] _old      the line's index before the splice.
+ * @param[in] _new      its index after.
+ * @param[in] _after    whether it is after the splice.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_line(
@@ -483,10 +560,17 @@ d_internal_same_line(
              (old->end == now->end) );
 }
 
-/*
-d_internal_same_place
-  Whether a record's span is where it was, or where the splice moved it.
-*/
+/**
+ * @brief Whether a record's span is where it was, or where the splice moved it.
+ *
+ * @param[in] _compare    what is compared.
+ * @param[in] _old_start  where it started before.
+ * @param[in] _old_end    where it ended.
+ * @param[in] _new_start  where it starts now.
+ * @param[in] _new_end    where it ends.
+ * @param[in] _after      whether it is after the splice.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_place(
@@ -513,11 +597,16 @@ d_internal_same_place(
              (_old_end == _new_end) );
 }
 
-/*
-d_internal_same_pattern
-  Whether a pattern before or after the splice reads as it did: its place,
-its text and marks, and its states, each name, state and value.
-*/
+/**
+ * @brief Whether a pattern before or after the splice reads as it did: its
+ *        place, its text and marks, and its states, each name, state and value.
+ *
+ * @param[in] _compare  what is compared.
+ * @param[in] _old      the pattern's index before the splice.
+ * @param[in] _new      its index after.
+ * @param[in] _after    whether it is after the splice.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_pattern(
@@ -579,10 +668,15 @@ d_internal_same_pattern(
     return true;
 }
 
-/*
-d_internal_same_section
-  Whether a section before or after the splice reads as it did.
-*/
+/**
+ * @brief Whether a section before or after the splice reads as it did.
+ *
+ * @param[in] _compare  what is compared.
+ * @param[in] _old      the section's index before the splice.
+ * @param[in] _new      its index after.
+ * @param[in] _after    whether it is after the splice.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_section(
@@ -608,10 +702,13 @@ d_internal_same_section(
                                      n->prefix)) );
 }
 
-/*
-d_internal_name_of
-  An entry's name, in lower case: its key past the last dot.
-*/
+/**
+ * @brief An entry's name, in lower case: its key past the last dot.
+ *
+ * @param[in] _text   a file's records.
+ * @param[in] _entry  the entry's index.
+ * @return the name.
+ */
 static
 const char*
 d_internal_name_of(
@@ -627,12 +724,16 @@ d_internal_name_of(
     return (dot) ? (dot + 1) : key;
 }
 
-/*
-d_internal_same_membership
-  Whether an entry after the splice is in the section it was: none, if it
-was in none; the same section moved, if that section is outside the
-splice; one the splice changed, if its was changed.
-*/
+/**
+ * @brief Whether an entry after the splice is in the section it was: none, if
+ *        it was in none; the same section moved, if that section is outside the
+ *        splice; one the splice changed, if its was changed.
+ *
+ * @param[in] _compare  what is compared.
+ * @param[in] _old      the entry's index before the splice.
+ * @param[in] _new      its index after.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_membership(
@@ -670,11 +771,16 @@ d_internal_same_membership(
                 == (old + _compare->now->section_count));
 }
 
-/*
-d_internal_same_entry
-  Whether an entry before or after the splice reads as it did: its place,
-its name and value, and its section.
-*/
+/**
+ * @brief Whether an entry before or after the splice reads as it did: its
+ *        place, its name and value, and its section.
+ *
+ * @param[in] _compare  what is compared.
+ * @param[in] _old      the entry's index before the splice.
+ * @param[in] _new      its index after.
+ * @param[in] _after    whether it is after the splice.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_entry(
@@ -744,11 +850,14 @@ struct dj_internal_records
                    bool                             _after);
 };
 
-/*
-d_internal_pattern_lines, d_internal_section_lines, d_internal_entry_lines,
-d_internal_line_lines
-  The lines a record spans.
-*/
+/**
+ * @brief The lines a pattern spans.
+ *
+ * @param[in]  _text    a file's records.
+ * @param[in]  _record  the pattern's index.
+ * @param[out] _first   receives its first line.
+ * @param[out] _last    receives its last.
+ */
 static
 void
 d_internal_pattern_lines(
@@ -764,6 +873,14 @@ d_internal_pattern_lines(
     return;
 }
 
+/**
+ * @brief The lines a section spans.
+ *
+ * @param[in]  _text    a file's records.
+ * @param[in]  _record  the section's index.
+ * @param[out] _first   receives its first line.
+ * @param[out] _last    receives its last.
+ */
 static
 void
 d_internal_section_lines(
@@ -779,6 +896,14 @@ d_internal_section_lines(
     return;
 }
 
+/**
+ * @brief The lines a entry spans.
+ *
+ * @param[in]  _text    a file's records.
+ * @param[in]  _record  the entry's index.
+ * @param[out] _first   receives its first line.
+ * @param[out] _last    receives its last.
+ */
 static
 void
 d_internal_entry_lines(
@@ -794,6 +919,14 @@ d_internal_entry_lines(
     return;
 }
 
+/**
+ * @brief The lines a line spans.
+ *
+ * @param[in]  _text    a file's records.
+ * @param[in]  _record  the line's index.
+ * @param[out] _first   receives its first line.
+ * @param[out] _last    receives its last.
+ */
 static
 void
 d_internal_line_lines(
@@ -810,14 +943,19 @@ d_internal_line_lines(
     return;
 }
 
-/*
-d_internal_records_same
-  Compares one kind of record outside the splice: the old ones wholly
-before it are the new ones' first, alike; those wholly after it the new
-ones' last, alike but moved. The old records are in the text's order, so
-those before are a prefix and those after a suffix.
-  Long as the four kinds of record are compared in turn, each a few lines.
-*/
+/**
+ * @brief Compares one kind of record outside the splice: the old ones wholly
+ *        before it are the new ones' first, alike; those wholly after it the
+ *        new ones' last, alike but moved.
+ *
+ * @param[in] _compare  what is compared.
+ * @param[in] _records  the kind of record.
+ * @return true when they are alike; false otherwise.
+ *
+ * The old records are in the text's order, so those before are a prefix and
+ * those after a suffix. Long as the four kinds of record are compared in turn,
+ * each a few lines.
+ */
 static
 bool
 d_internal_records_same(
@@ -901,11 +1039,12 @@ d_internal_records_same(
     return true;
 }
 
-/*
-d_internal_changed_sections
-  The sections a splice changed, of the old and of the new: those neither
-wholly before it nor wholly after it.
-*/
+/**
+ * @brief The sections a splice changed, of the old and of the new: those
+ *        neither wholly before it nor wholly after it.
+ *
+ * @param[in,out] _compare  what is compared.
+ */
 static
 void
 d_internal_changed_sections(
@@ -944,12 +1083,17 @@ d_internal_changed_sections(
     return;
 }
 
-/*
-d_internal_outside_same
-  Whether everything outside a splice reads as it did: its lines, and the
-records of its kind. A configuration git read whole must still be read
-whole.
-*/
+/**
+ * @brief Whether everything outside a splice reads as it did: its lines, and
+ *        the records of its kind.
+ *
+ * @param[in] _old     the records before the splice.
+ * @param[in] _now     the records after it.
+ * @param[in] _splice  the splice.
+ * @return true if so; false otherwise.
+ *
+ * A configuration git read whole must still be read whole.
+ */
 static
 bool
 d_internal_outside_same(
@@ -1020,10 +1164,16 @@ d_internal_outside_same(
 // 4.  SPLICING
 //==============================================================================
 
-/*
-d_internal_make_candidate
-  The text a splice makes, and its records.
-*/
+/**
+ * @brief The text a splice makes, and its records.
+ *
+ * @param[in,out] _doc     the document.
+ * @param[in]     _splice  the splice.
+ * @param[in]     _text    what replaces the span.
+ * @param[out]    _out     receives the candidate.
+ * @return true when made; false, the document saying why, when its text does
+ *         not read or memory runs out.
+ */
 static
 bool
 d_internal_make_candidate(
@@ -1086,10 +1236,12 @@ d_internal_make_candidate(
     return true;
 }
 
-/*
-d_internal_keep
-  Keeps a candidate as the document's text, and counts the change.
-*/
+/**
+ * @brief Keeps a candidate as the document's text, and counts the change.
+ *
+ * @param[in,out] _doc        the document.
+ * @param[in,out] _candidate  the candidate.
+ */
 static
 void
 d_internal_keep(
@@ -1110,10 +1262,17 @@ d_internal_keep(
     return;
 }
 
-/*
-d_internal_splice_text
-  One splice, kept if everything outside it reads as it did.
-*/
+/**
+ * @brief One splice, kept if everything outside it reads as it did.
+ *
+ * @param[in,out] _doc     the document.
+ * @param[in]     _start   the splice's start.
+ * @param[in]     _end     its end.
+ * @param[in]     _text    what replaces the span.
+ * @param[in]     _length  its length.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
 static
 bool
 d_internal_splice_text(
@@ -1163,6 +1322,10 @@ d_internal_splice_text(
     return true;
 }
 
+/*
+d_git_doc_splice
+  d_internal_splice_text, as one change.
+*/
 bool
 d_git_doc_splice(
     struct dj_git_doc* _doc,
@@ -1195,10 +1358,13 @@ struct dj_internal_saved
     size_t changes;
 };
 
-/*
-d_internal_begin
-  Keeps the text a change begins from.
-*/
+/**
+ * @brief Keeps the text a change begins from.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[out]    _saved  receives the text.
+ * @return true when kept; false, the document saying why, when memory runs out.
+ */
 static
 bool
 d_internal_begin(
@@ -1215,11 +1381,16 @@ d_internal_begin(
                                                    "out of memory");
 }
 
-/*
-d_internal_finish
-  Ends a change: kept, it counts as one; refused, the document goes back
-to the text it began from, and the reason stays.
-*/
+/**
+ * @brief Ends a change: kept, it counts as one; refused, the document goes back
+ *        to the text it began from, and the reason stays.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[in,out] _saved  the text the change began from; freed.
+ * @param[in]     _kept   whether the change was kept.
+ * @return true when it was kept; false when it was refused, the document gone
+ *         back.
+ */
 static
 bool
 d_internal_finish(
@@ -1277,10 +1448,12 @@ d_internal_finish(
 // 5.  TEXT
 //==============================================================================
 
-/*
-d_internal_eol
-  The line ending a change writes: the file's first.
-*/
+/**
+ * @brief The line ending a change writes: the file's first.
+ *
+ * @param[in] _doc  the document.
+ * @return "\r\n" or "\n".
+ */
 static
 const char*
 d_internal_eol(
@@ -1290,10 +1463,13 @@ d_internal_eol(
     return (_doc->records.crlf) ? "\r\n" : "\n";
 }
 
-/*
-d_internal_ends_open
-  Whether the text's last line has no ending, so text after it needs one.
-*/
+/**
+ * @brief Whether the text's last line has no ending, so text after it needs
+ *        one.
+ *
+ * @param[in,out] _doc  the document.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_ends_open(
@@ -1304,10 +1480,13 @@ d_internal_ends_open(
              (_doc->text[_doc->length - 1u] != '\n') );
 }
 
-/*
-d_internal_line_text_start
-  Where a line's text begins, past a byte-order mark on the first.
-*/
+/**
+ * @brief Where a line's text begins, past a byte-order mark on the first.
+ *
+ * @param[in] _doc   the document.
+ * @param[in] _line  the line's index.
+ * @return the place.
+ */
 static
 size_t
 d_internal_line_text_start(
@@ -1321,10 +1500,12 @@ d_internal_line_text_start(
              (_doc->records.bom) ) ? (start + 3u) : start;
 }
 
-/*
-d_internal_one_line
-  Whether text is one line: no `\n` in it.
-*/
+/**
+ * @brief Whether text is one line: no `\n` in it.
+ *
+ * @param[in] _text  a file's records.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_one_line(
@@ -1336,10 +1517,14 @@ d_internal_one_line(
                       '\n')) );
 }
 
-/*
-d_internal_line_reads
-  Whether a line's text is exactly `_text`.
-*/
+/**
+ * @brief Whether a line's text is exactly `_text`.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in]     _line  the line's number.
+ * @param[in]     _text  a file's records.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_line_reads(
@@ -1365,11 +1550,13 @@ d_internal_line_reads(
                      length) == 0) );
 }
 
-/*
-d_internal_valid_name
-  Whether a name is one git allows an attribute: letters, digits, `-`, `.`
-and `_`, not beginning with `-`.
-*/
+/**
+ * @brief Whether a name is one git allows an attribute: letters, digits, `-`,
+ *        `.` and `_`, not beginning with `-`.
+ *
+ * @param[in] _name  the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_valid_name(
@@ -1405,10 +1592,12 @@ d_internal_valid_name(
     return true;
 }
 
-/*
-d_internal_has_blank
-  Whether text holds a byte attribute lines are apart by.
-*/
+/**
+ * @brief Whether text holds a byte attribute lines are apart by.
+ *
+ * @param[in] _text  a file's records.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_has_blank(
@@ -1518,6 +1707,10 @@ d_git_doc_insert_line(
                                                    : D_GIT_TEXT_NONE;
 }
 
+/*
+d_git_doc_set_line
+  The line's text replaced, its ending kept, and read back as given.
+*/
 size_t
 d_git_doc_set_line(
     struct dj_git_doc* _doc,
@@ -1578,6 +1771,10 @@ d_git_doc_set_line(
                               kept)) ? _line : D_GIT_TEXT_NONE;
 }
 
+/*
+d_git_doc_remove_line
+  The line and its ending taken away.
+*/
 bool
 d_git_doc_remove_line(
     struct dj_git_doc* _doc,
@@ -1627,10 +1824,15 @@ d_git_doc_remove_line(
 // 7.  ATTRIBUTES
 //==============================================================================
 
-/*
-d_internal_last_state
-  The last state of a name on a pattern's line, D_GIT_TEXT_NONE for none.
-*/
+/**
+ * @brief The last state of a name on a pattern's line, D_GIT_TEXT_NONE for
+ *        none.
+ *
+ * @param[in] _text     a file's records.
+ * @param[in] _pattern  the pattern's index.
+ * @param[in] _name     the attribute's name.
+ * @return the state's index; D_GIT_TEXT_NONE for none.
+ */
 static
 size_t
 d_internal_last_state(
@@ -1662,10 +1864,16 @@ d_internal_last_state(
     return D_GIT_TEXT_NONE;
 }
 
-/*
-d_internal_state_token
-  Writes a state as an attribute line writes it.
-*/
+/**
+ * @brief Writes a state as an attribute line writes it.
+ *
+ * @param[in,out] _out    the buffer written to.
+ * @param[in]     _name   the attribute's name.
+ * @param[in]     _state  the state.
+ * @param[in]     _value  its value, for a state that has one.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_state_token(
@@ -1702,10 +1910,16 @@ d_internal_state_token(
     return !_out->failed;
 }
 
-/*
-d_internal_state_reads
-  Whether a pattern's line says of a name, last, what it was given.
-*/
+/**
+ * @brief Whether a pattern's line says of a name, last, what it was given.
+ *
+ * @param[in] _doc      the document.
+ * @param[in] _pattern  the pattern's index.
+ * @param[in] _name     the attribute's name.
+ * @param[in] _state    the state given.
+ * @param[in] _value    its value.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_state_reads(
@@ -1851,6 +2065,11 @@ d_git_doc_set_state(
                              kept);
 }
 
+/*
+d_git_doc_remove_state
+  Each state of the name taken off the line, the last first, with the blank
+before it.
+*/
 bool
 d_git_doc_remove_state(
     struct dj_git_doc* _doc,
@@ -1925,7 +2144,7 @@ d_git_doc_remove_state(
 // 8.  CONFIGURATION
 //==============================================================================
 
-// d_internal_key
+// dj_internal_key
 //   struct: a key as given and as git compares it: the canonical key, the
 //   section's prefix it begins with, and the parts as given - the
 //   section's name, its subsection, D_GIT_TEXT_NONE long without one, and
@@ -1941,10 +2160,14 @@ struct dj_internal_key
     const char*          name;
 };
 
-/*
-d_internal_key_read
-  Reads a key git config would take; false, said, for one it refuses.
-*/
+/**
+ * @brief Reads a key git config would take; false, said, for one it refuses.
+ *
+ * @param[in,out] _doc  the document.
+ * @param[in]     _key  the key.
+ * @param[out]    _out  receives the key read.
+ * @return true when read; false, the document saying why, for one git refuses.
+ */
 static
 bool
 d_internal_key_read(
@@ -1997,10 +2220,11 @@ d_internal_key_read(
     return true;
 }
 
-/*
-d_internal_key_free
-  Lets go of a key's buffers.
-*/
+/**
+ * @brief Lets go of a key's buffers.
+ *
+ * @param[in] _key  the key.
+ */
 static
 void
 d_internal_key_free(
@@ -2013,10 +2237,14 @@ d_internal_key_free(
     return;
 }
 
-/*
-d_internal_count_key
-  How many entries have a key, and the last of them.
-*/
+/**
+ * @brief How many entries have a key, and the last of them.
+ *
+ * @param[in]  _text      a file's records.
+ * @param[in]  _key       the key, canonical.
+ * @param[out] _out_last  receives the last's index.
+ * @return how many.
+ */
 static
 size_t
 d_internal_count_key(
@@ -2045,11 +2273,15 @@ d_internal_count_key(
     return count;
 }
 
-/*
-d_internal_value_reads
-  Whether an entry's value is what it was given: the same text, or none
-for none.
-*/
+/**
+ * @brief Whether an entry's value is what it was given: the same text, or none
+ *        for none.
+ *
+ * @param[in] _text   a file's records.
+ * @param[in] _entry  the entry's index.
+ * @param[in] _value  the value, as written.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_value_reads(
@@ -2072,12 +2304,18 @@ d_internal_value_reads(
                    _value) == 0);
 }
 
-/*
-d_internal_entry_text
-  An entry as git config writes one: a tab, the name, " = " and the value
-quoted as git writes it - or the name alone for no value - and the line's
-ending.
-*/
+/**
+ * @brief An entry as git config writes one: a tab, the name, " = " and the
+ *        value quoted as git writes it - or the name alone for no value - and
+ *        the line's ending.
+ *
+ * @param[in]     _doc    the document.
+ * @param[in]     _name   the entry's name.
+ * @param[in]     _value  its value; NULL for the name alone.
+ * @param[in,out] _out    the buffer written to.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_entry_text(
@@ -2107,11 +2345,18 @@ d_internal_entry_text(
     return !_out->failed;
 }
 
-/*
-d_internal_header_text
-  A section's header as git config writes one: the name, and a subsection
-in quotes, as given.
-*/
+/**
+ * @brief A section's header as git config writes one: the name, and a
+ *        subsection in quotes, as given.
+ *
+ * @param[in]     _section            the section's name.
+ * @param[in]     _section_length     its length.
+ * @param[in]     _subsection         the subsection; NULL for none.
+ * @param[in]     _subsection_length  its length.
+ * @param[in,out] _out                the buffer written to.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_header_text(
@@ -2156,10 +2401,13 @@ d_internal_header_text(
     return !_out->failed;
 }
 
-/*
-d_internal_last_section
-  The last section of a prefix, D_GIT_TEXT_NONE for none.
-*/
+/**
+ * @brief The last section of a prefix, D_GIT_TEXT_NONE for none.
+ *
+ * @param[in] _text    a file's records.
+ * @param[in] _prefix  the prefix, canonical.
+ * @return the section's index; D_GIT_TEXT_NONE for none.
+ */
 static
 size_t
 d_internal_last_section(
@@ -2184,13 +2432,22 @@ d_internal_last_section(
     return last;
 }
 
-/*
-d_internal_add_place
-  Where git config adds an entry of a key, and what it writes there: after
-the last entry of the last section the key belongs in - after its header,
-for one with none - or, when there is no such section, a new one at the
-file's end. A line with no ending is given one first.
-*/
+/**
+ * @brief Where git config adds an entry of a key, and what it writes there:
+ *        after the last entry of the last section the key belongs in - after
+ *        its header, for one with none - or, when there is no such section, a
+ *        new one at the file's end.
+ *
+ * @param[in]     _doc     the document.
+ * @param[in]     _key     the key, read.
+ * @param[in]     _value   the value.
+ * @param[out]    _out_at  receives where it goes.
+ * @param[in,out] _out     the buffer written to.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ *
+ * A line with no ending is given one first.
+ */
 static
 bool
 d_internal_add_place(
@@ -2252,10 +2509,15 @@ d_internal_add_place(
                                  _out);
 }
 
-/*
-d_internal_add
-  Adds an entry of a key, read: one more of the key, the last its value.
-*/
+/**
+ * @brief Adds an entry of a key, read: one more of the key, the last its value.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[in]     _key    the key, read.
+ * @param[in]     _value  the value.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
 static
 bool
 d_internal_add(
@@ -2314,6 +2576,10 @@ d_internal_add(
     return true;
 }
 
+/*
+d_git_doc_add
+  The key read, then d_internal_add.
+*/
 bool
 d_git_doc_add(
     struct dj_git_doc* _doc,
@@ -2355,11 +2621,14 @@ d_git_doc_add(
                              kept);
 }
 
-/*
-d_internal_after_value
-  Whether anything but blanks follows an entry on its last line: a
-comment, which a name alone cannot have after it.
-*/
+/**
+ * @brief Whether anything but blanks follows an entry on its last line: a
+ *        comment, which a name alone cannot have after it.
+ *
+ * @param[in] _text   a file's records.
+ * @param[in] _entry  the entry's index.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_after_value(
@@ -2385,11 +2654,14 @@ d_internal_after_value(
     return false;
 }
 
-/*
-d_internal_continued
-  Whether an entry's value runs past its first line's end, a `\` joining
-the next line to it.
-*/
+/**
+ * @brief Whether an entry's value runs past its first line's end, a `\` joining
+ *        the next line to it.
+ *
+ * @param[in] _text   a file's records.
+ * @param[in] _entry  the entry's index.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_continued(
@@ -2403,14 +2675,22 @@ d_internal_continued(
              (entry->end > _text->lines[entry->line].end) );
 }
 
-/*
-d_internal_value_text
-  What replaces an entry's value, and where: " = value" after a name alone;
-a value of nothing written after its `=` with a space between; and for no
-value, nothing in place of the `=` and all after it. A value continued
-past its line is replaced to its last line's end, all it joined with it,
-as git config replaces one.
-*/
+/**
+ * @brief What replaces an entry's value, and where: " = value" after a name
+ *        alone; a value of nothing written after its `=` with a space between;
+ *        and for no value, nothing in place of the `=` and all after it.
+ *
+ * @param[in]     _text      a file's records.
+ * @param[in]     _entry     the entry's index.
+ * @param[in]     _value     the value; NULL for none.
+ * @param[out]    _out_span  receives the span it replaces.
+ * @param[in,out] _out       the buffer written to.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ *
+ * A value continued past its line is replaced to its last line's end, all it
+ * joined with it, as git config replaces one.
+ */
 static
 bool
 d_internal_value_text(
@@ -2461,11 +2741,16 @@ d_internal_value_text(
                                   _value);
 }
 
-/*
-d_internal_set_entry
-  Gives an entry a value, read: the same entry, of the same key, with the
-value.
-*/
+/**
+ * @brief Gives an entry a value, read: the same entry, of the same key, with
+ *        the value.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[in]     _entry  the entry's index.
+ * @param[in]     _value  the value; NULL for the name alone.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
 static
 bool
 d_internal_set_entry(
@@ -2547,6 +2832,10 @@ d_internal_set_entry(
                                      "given");
 }
 
+/*
+d_git_doc_set_entry
+  d_internal_set_entry, as one change.
+*/
 bool
 d_git_doc_set_entry(
     struct dj_git_doc* _doc,
@@ -2582,6 +2871,11 @@ d_git_doc_set_entry(
                              kept);
 }
 
+/*
+d_git_doc_set
+  The key read and counted: its one entry set, or a new one added; refused for
+several.
+*/
 bool
 d_git_doc_set(
     struct dj_git_doc* _doc,
@@ -2643,10 +2937,13 @@ d_git_doc_set(
                              kept);
 }
 
-/*
-d_internal_first_on_line
-  Whether nothing but blanks is before an offset on its line.
-*/
+/**
+ * @brief Whether nothing but blanks is before an offset on its line.
+ *
+ * @param[in,out] _doc     the document.
+ * @param[in]     _offset  the offset.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_first_on_line(
@@ -2675,12 +2972,15 @@ d_internal_first_on_line(
     return true;
 }
 
-/*
-d_internal_entry_span
-  The text taking an entry away takes: its lines whole when it begins its
-line - a comment after it with them - and otherwise the entry and the
-blanks before it, after the header it shares its line with.
-*/
+/**
+ * @brief The text taking an entry away takes: its lines whole when it begins
+ *        its line - a comment after it with them - and otherwise the entry and
+ *        the blanks before it, after the header it shares its line with.
+ *
+ * @param[in] _doc    the document.
+ * @param[in] _entry  the entry's index.
+ * @return the span.
+ */
 static
 struct dj_internal_span
 d_internal_entry_span(
@@ -2717,10 +3017,14 @@ d_internal_entry_span(
     return span;
 }
 
-/*
-d_internal_same_prefix
-  Whether a section's prefix is the one given.
-*/
+/**
+ * @brief Whether a section's prefix is the one given.
+ *
+ * @param[in] _text     a file's records.
+ * @param[in] _section  the section's index.
+ * @param[in] _prefix   the prefix.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_prefix(
@@ -2734,13 +3038,19 @@ d_internal_same_prefix(
                    _prefix) == 0);
 }
 
-/*
-d_internal_emptied_begin
-  Walks back from an entry being taken away, as git's maybe_remove_section
-does: past blanks and headers of the entry's own section, to an entry or
-another section's header, after which the section's text begins. A comment
-on the way, or an entry before any header of its own, keeps the section.
-*/
+/**
+ * @brief Walks back from an entry being taken away, as git's
+ *        maybe_remove_section does: past blanks and headers of the entry's own
+ *        section, to an entry or another section's header, after which the
+ *        section's text begins.
+ *
+ * @param[in]  _doc        the document.
+ * @param[in]  _entry      the entry's index.
+ * @param[in]  _prefix     its section's prefix.
+ * @param[out] _out_begin  receives where the section's text begins.
+ * @return true when a header of the entry's own section was passed; false
+ *         otherwise, or at a comment, which keeps the section.
+ */
 static
 bool
 d_internal_emptied_begin(
@@ -2797,13 +3107,18 @@ d_internal_emptied_begin(
     return seen;
 }
 
-/*
-d_internal_emptied_end
-  Walks on from an entry being taken away: past blanks, headers of its own
-section and entries also being taken away, to another section's header,
-where the section's text ends, or the file's end. A comment on the way, or
-an entry that stays, keeps the section.
-*/
+/**
+ * @brief Walks on from an entry being taken away: past blanks, headers of its
+ *        own section and entries also being taken away, to another section's
+ *        header, where the section's text ends, or the file's end.
+ *
+ * @param[in]  _doc       the document.
+ * @param[in]  _entry     the entry's index.
+ * @param[in]  _prefix    its section's prefix.
+ * @param[in]  _removing  which entries are being taken away.
+ * @param[out] _out_end   receives where the section's text ends.
+ * @return true when nothing keeps the section; false when something does.
+ */
 static
 bool
 d_internal_emptied_end(
@@ -2858,12 +3173,17 @@ d_internal_emptied_end(
     return true;
 }
 
-/*
-d_internal_removal_span
-  The text taking an entry away takes: its section's, when it is the last
-of the section's to go and no comment is within or about the section, as
-git config removes a section it empties; otherwise its own.
-*/
+/**
+ * @brief The text taking an entry away takes: its section's, when it is the
+ *        last of the section's to go and no comment is within or about the
+ *        section, as git config removes a section it empties; otherwise its
+ *        own.
+ *
+ * @param[in] _doc       the document.
+ * @param[in] _entry     the entry's index.
+ * @param[in] _removing  which entries are being taken away.
+ * @return the span.
+ */
 static
 struct dj_internal_span
 d_internal_removal_span(
@@ -2899,10 +3219,13 @@ d_internal_removal_span(
                                  _entry);
 }
 
-/*
-d_internal_compare_spans
-  Orders spans by where they begin.
-*/
+/**
+ * @brief Orders spans by where they begin.
+ *
+ * @param[in] _left   the one span.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_spans(
@@ -2917,11 +3240,16 @@ d_internal_compare_spans(
          : ( (left->start > right->start) ? 1 : 0 );
 }
 
-/*
-d_internal_take_spans
-  Takes spans of text away, the last first, so each one's place holds
-until it goes; spans that overlap are taken as one.
-*/
+/**
+ * @brief Takes spans of text away, the last first, so each one's place holds
+ *        until it goes; spans that overlap are taken as one.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[in,out] _spans  the spans; ordered.
+ * @param[in]     _count  how many.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
 static
 bool
 d_internal_take_spans(
@@ -2972,10 +3300,15 @@ d_internal_take_spans(
     return true;
 }
 
-/*
-d_internal_remove_entries
-  Takes away the entries marked, each with its section when it empties it.
-*/
+/**
+ * @brief Takes away the entries marked, each with its section when it empties
+ *        it.
+ *
+ * @param[in,out] _doc       the document.
+ * @param[in]     _removing  which entries to take away.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
 static
 bool
 d_internal_remove_entries(
@@ -3017,11 +3350,18 @@ d_internal_remove_entries(
     return taken;
 }
 
-/*
-d_internal_unset
-  Takes away the entries of a key, or the one given; one of several only
-when told to take them all.
-*/
+/**
+ * @brief Takes away the entries of a key, or the one given; one of several only
+ *        when told to take them all.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[in]     _key    the key.
+ * @param[in]     _entry  the entry's index; D_GIT_TEXT_NONE for every one of
+ *                        the key.
+ * @param[in]     _all    whether to take all of several.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
 static
 bool
 d_internal_unset(
@@ -3080,6 +3420,10 @@ d_internal_unset(
     return removed;
 }
 
+/*
+d_git_doc_unset
+  The key read, then d_internal_unset.
+*/
 bool
 d_git_doc_unset(
     struct dj_git_doc* _doc,
@@ -3138,6 +3482,10 @@ d_git_doc_unset(
                              kept);
 }
 
+/*
+d_git_doc_remove_entry
+  The entry marked, then d_internal_remove_entries, as one change.
+*/
 bool
 d_git_doc_remove_entry(
     struct dj_git_doc* _doc,
@@ -3186,12 +3534,17 @@ d_git_doc_remove_entry(
                              kept);
 }
 
-/*
-d_internal_section_name
-  Reads a section's name as git config takes one, "section" or
-"section.subsection": the prefix its keys begin with, and the parts as
-given. False, said, for a name git refuses.
-*/
+/**
+ * @brief Reads a section's name as git config takes one, "section" or
+ *        "section.subsection": the prefix its keys begin with, and the parts as
+ *        given.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in]     _name  the name.
+ * @param[out]    _out   receives the name read.
+ * @param[in,out] _key   a buffer for the name as a key.
+ * @return true when read; false, the document saying why, for one git refuses.
+ */
 static
 bool
 d_internal_section_name(
@@ -3238,10 +3591,15 @@ d_internal_section_name(
     return true;
 }
 
-/*
-d_internal_rename
-  Gives every header of a prefix the header of another, the last first.
-*/
+/**
+ * @brief Gives every header of a prefix the header of another, the last first.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in]     _from  the prefix, read.
+ * @param[in]     _to    the new name, read.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
 static
 bool
 d_internal_rename(
@@ -3307,6 +3665,10 @@ d_internal_rename(
                                 "stay")) ) );
 }
 
+/*
+d_git_doc_rename_section
+  Both names read, then d_internal_rename.
+*/
 bool
 d_git_doc_rename_section(
     struct dj_git_doc* _doc,
@@ -3375,11 +3737,15 @@ d_git_doc_rename_section(
                              kept);
 }
 
-/*
-d_internal_section_span
-  The text a section's removal takes: from its header - its line, when
-the header begins it - to the next section's header, or the file's end.
-*/
+/**
+ * @brief The text a section's removal takes: from its header - its line, when
+ *        the header begins it - to the next section's header, or the file's
+ *        end.
+ *
+ * @param[in] _doc      the document.
+ * @param[in] _section  the section's index.
+ * @return the span.
+ */
 static
 struct dj_internal_span
 d_internal_section_span(
@@ -3413,6 +3779,10 @@ d_internal_section_span(
     return span;
 }
 
+/*
+d_git_doc_remove_section
+  Each section of the name's span taken away, by d_internal_take_spans.
+*/
 bool
 d_git_doc_remove_section(
     struct dj_git_doc* _doc,
@@ -3489,6 +3859,11 @@ d_git_doc_remove_section(
 // 9.  SAVING
 //==============================================================================
 
+/*
+d_git_doc_save
+  A file that holds the text already is left as it is; otherwise
+d_git_file_write writes the text beside it and renames it into place.
+*/
 enum dj_git_saved
 d_git_doc_save(
     const struct dj_git_doc* _doc,

@@ -38,10 +38,12 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       what is checked, as a failure names it.
+ */
 static
 void
 d_tests_check(
@@ -62,10 +64,13 @@ d_tests_check(
     return;
 }
 
-/*
-d_tests_starts
-  Whether a text begins with another.
-*/
+/**
+ * @brief Whether a text begins with another.
+ *
+ * @param[in] _text   the text.
+ * @param[in] _start  the start.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starts(
@@ -78,10 +83,15 @@ d_tests_starts(
                     strlen(_start)) == 0);
 }
 
-/*
-d_tests_read
-  Reads a text that must read; a failure is reported as the check named.
-*/
+/**
+ * @brief Reads a text that must read; a failure is reported as the check named.
+ *
+ * @param[out] _msvs  receives the reading.
+ * @param[in]  _text  the text.
+ * @param[in]  _kind  the kind it is read as.
+ * @param[in]  _what  the check, as a failure names it.
+ * @return true when it read; false otherwise, reported.
+ */
 static
 bool
 d_tests_read(
@@ -113,10 +123,15 @@ d_tests_read(
     return read;
 }
 
-/*
-d_tests_attribute_is
-  Whether an element's attribute decodes to the text expected.
-*/
+/**
+ * @brief Whether an element's attribute decodes to the text expected.
+ *
+ * @param[in] _msvs      the reading.
+ * @param[in] _element   the element's index.
+ * @param[in] _name      the name.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_attribute_is(
@@ -151,10 +166,14 @@ d_tests_attribute_is(
                    _expected) == 0);
 }
 
-/*
-d_tests_text_is
-  Whether an element's text decodes to the text expected.
-*/
+/**
+ * @brief Whether an element's text decodes to the text expected.
+ *
+ * @param[in] _msvs      the reading.
+ * @param[in] _element   the element's index.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_text_is(
@@ -326,11 +345,12 @@ d_tests_tree(void)
     return;
 }
 
-/*
-d_tests_platforms_alone
-  Whether a .slnx naming platforms alone, as Visual Studio writes one for a
-new C++ project, builds Debug and Release on each.
-*/
+/**
+ * @brief Whether a .slnx naming platforms alone, as Visual Studio writes one
+ *        for a new C++ project, builds Debug and Release on each.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_platforms_alone(void)
@@ -925,7 +945,7 @@ d_tests_refusals(void)
     return;
 }
 
-// d_tests_corpus
+// dj_tests_corpus
 //   struct: what a corpus run counted.
 struct dj_tests_corpus
 {
@@ -937,13 +957,15 @@ struct dj_tests_corpus
     size_t failed;
 };
 
-/*
-d_tests_sound_solution
-  Proves a solution's records sound: each project's and folder's record its
-element, or lines from Project( to past EndProject; each section's lines
-from GlobalSection( to past EndGlobalSection, within Global.  Returns why
-not, or NULL.
-*/
+/**
+ * @brief Proves a solution's records sound: each project's and folder's record
+ *        its element, or lines from Project( to past EndProject; each section's
+ *        lines from GlobalSection( to past EndGlobalSection, within Global.
+ *
+ * @param[in]  _msvs   the reading.
+ * @param[out] _where  receives where, when it is not.
+ * @return why not; NULL when it is sound.
+ */
 static
 const char*
 d_tests_sound_solution(
@@ -1025,12 +1047,15 @@ d_tests_sound_solution(
     return NULL;
 }
 
-/*
-d_tests_sound
-  Proves a reading sound: every element within its parent, its tags at its
-places, its end tag repeating its name, its children in order, its line
-the one its offset gives.  Returns why not, or NULL.
-*/
+/**
+ * @brief Proves a reading sound: every element within its parent, its tags at
+ *        its places, its end tag repeating its name, its children in order, its
+ *        line the one its offset gives.
+ *
+ * @param[in]  _msvs   the reading.
+ * @param[out] _where  receives where, when it is not.
+ * @return why not; NULL when it is sound.
+ */
 static
 const char*
 d_tests_sound(
@@ -1102,10 +1127,12 @@ d_tests_sound(
                                   _where);
 }
 
-/*
-d_tests_corpus_file
-  Reads one file and proves the reading sound.
-*/
+/**
+ * @brief Reads one file and proves the reading sound.
+ *
+ * @param[in]     _path    the path.
+ * @param[in,out] _counts  the counts.
+ */
 static
 void
 d_tests_corpus_file(
@@ -1170,10 +1197,12 @@ d_tests_corpus_file(
     return;
 }
 
-/*
-d_tests_corpus_walk
-  Every Visual Studio file under a directory, in name order.
-*/
+/**
+ * @brief Every Visual Studio file under a directory, in name order.
+ *
+ * @param[in]     _directory  the directory's path.
+ * @param[in,out] _counts     the counts.
+ */
 static
 void
 d_tests_corpus_walk(
@@ -1234,11 +1263,12 @@ d_tests_corpus_walk(
     return;
 }
 
-/*
-d_tests_print_escaped
-  Prints a value as xml_tree.py does: a backslash, a quote, a tab, a CR and
-an LF escaped, and nothing else.
-*/
+/**
+ * @brief Prints a value as xml_tree.py does: a backslash, a quote, a tab, a CR
+ *        and an LF escaped, and nothing else.
+ *
+ * @param[in] _text  the text.
+ */
 static
 void
 d_tests_print_escaped(
@@ -1262,7 +1292,7 @@ d_tests_print_escaped(
     return;
 }
 
-// d_tests_attribute
+// dj_tests_attribute
 //   struct: one attribute, decoded, for printing in name order.
 struct dj_tests_attribute
 {
@@ -1270,10 +1300,13 @@ struct dj_tests_attribute
     char* value;
 };
 
-/*
-d_tests_compare_attributes
-  Name order, by bytes.
-*/
+/**
+ * @brief Orders two attributes by name, by bytes.
+ *
+ * @param[in] _left   the one attribute.
+ * @param[in] _right  the other.
+ * @return less than, equal to or greater than 0, as strcmp has them.
+ */
 static
 int
 d_tests_compare_attributes(
@@ -1285,12 +1318,14 @@ d_tests_compare_attributes(
                   ((const struct dj_tests_attribute*)_right)->name);
 }
 
-/*
-d_tests_dump
-  Prints a file's elements, one to a line: its depth, its local name, its
-attributes in name order but for namespace declarations, and, for one
-holding no element, its text.
-*/
+/**
+ * @brief Prints a file's elements, one to a line: its depth, its local name,
+ *        its attributes in name order but for namespace declarations, and, for
+ *        one holding no element, its text.
+ *
+ * @param[in] _path  the file's path.
+ * @return 0 when it read; 1 otherwise.
+ */
 static
 int
 d_tests_dump(

@@ -109,6 +109,11 @@ enum dj_awk_frame_row
 // d_awk_frame
 //   function: the awk frame, named awk: static, ready before the program
 // runs, and never null.
+/**
+ * @brief The awk frame, named awk: static, ready before the program runs.
+ *
+ * @return the frame; never NULL.
+ */
 struct dj_option_env*
 d_awk_frame(void);
 

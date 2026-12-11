@@ -363,6 +363,11 @@ d_cascade_rank(
     return true;
 }
 
+/*
+d_cascade_matched
+  A node's run of rules was ranked best first when the cascade was built, so the
+answer is that run as it stands.
+*/
 size_t
 d_cascade_matched(
     const struct dj_cascade* _cascade,
@@ -416,6 +421,11 @@ d_cascade_winning_rule(
     return D_DSS_NO_INDEX;
 }
 
+/*
+d_cascade_wins
+  Under D_CASCADE_ALL every matching declaration counts; otherwise only the
+winning rule's does.
+*/
 bool
 d_cascade_wins(
     const struct dj_cascade* _cascade,

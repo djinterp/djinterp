@@ -75,11 +75,12 @@ struct dj_internal_span
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_text, d_internal_number
-  An argument's text, and an argument as a number from 1: a value below 1
-is 0, which names nothing.
-*/
+/**
+ * @brief An argument's text.
+ *
+ * @param[in] _value  the argument.
+ * @return the text; "" for none.
+ */
 static
 const char*
 d_internal_text(
@@ -91,6 +92,13 @@ d_internal_text(
                             NULL);
 }
 
+/**
+ * @brief An argument as a number from 1: a value below 1, or not a number, is
+ *        0, which names nothing.
+ *
+ * @param[in] _value  the argument.
+ * @return the number.
+ */
 static
 size_t
 d_internal_number(
@@ -108,10 +116,13 @@ d_internal_number(
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
 
-/*
-d_internal_copy_arg
-  An argument's text into a buffer of the caller's, cut to fit.
-*/
+/**
+ * @brief An argument's text into a buffer of the caller's, cut to fit.
+ *
+ * @param[in]  _value     the value.
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ */
 static
 void
 d_internal_copy_arg(
@@ -128,11 +139,15 @@ d_internal_copy_arg(
     return;
 }
 
-/*
-d_internal_fail
-  Gives -1 for a failure the program can recover from, sln_error() saying
-why.
-*/
+/**
+ * @brief Gives -1 for a failure the program can recover from, sln_error()
+ *        saying why.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives -1.
+ * @param[in]     _why   why, as sln_error() gives it.
+ * @return true, always.
+ */
 static
 bool
 d_internal_fail(
@@ -152,10 +167,13 @@ d_internal_fail(
     return true;
 }
 
-/*
-d_internal_solution
-  The solution a number names, or NULL.
-*/
+/**
+ * @brief The solution a number names, or NULL.
+ *
+ * @param[in] _host   the extension's state.
+ * @param[in] _value  the solution's number.
+ * @return the solution; NULL when it names none.
+ */
 static
 struct dj_msvs_doc*
 d_internal_solution(
@@ -175,12 +193,15 @@ d_internal_solution(
     return _host->solutions[number - 1u];
 }
 
-/*
-d_internal_folder_of
-  A folder as the records write one, "/tools/dawk/", from any spelling of
-it: `\` or `/` between its names, with or without one at either end; ""
-for the top.
-*/
+/**
+ * @brief A folder as the records write one, "/tools/dawk/", from any spelling
+ *        of it: `\` or `/` between its names, with or without one at either
+ *        end; "" for the top.
+ *
+ * @param[in]  _folder    the folder, as given.
+ * @param[out] _out       receives the folder, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ */
 static
 void
 d_internal_folder_of(
@@ -233,10 +254,13 @@ d_internal_folder_of(
     return;
 }
 
-/*
-d_internal_project_at
-  The index of the project with a path, or D_MSVS_NONE.
-*/
+/**
+ * @brief The index of the project with a path, or D_MSVS_NONE.
+ *
+ * @param[in] _records  the solution's records.
+ * @param[in] _path     the project's path.
+ * @return the project's index; D_MSVS_NONE for none.
+ */
 static
 size_t
 d_internal_project_at(
@@ -258,11 +282,14 @@ d_internal_project_at(
     return D_MSVS_NONE;
 }
 
-/*
-d_internal_folder_at
-  The index of the folder with a path, as the records write one, or
-D_MSVS_NONE.
-*/
+/**
+ * @brief The index of the folder with a path, as the records write one, or
+ *        D_MSVS_NONE.
+ *
+ * @param[in] _records  the solution's records.
+ * @param[in] _folder   the folder's path, as the records write one.
+ * @return the folder's index; D_MSVS_NONE for none.
+ */
 static
 size_t
 d_internal_folder_at(
@@ -284,10 +311,13 @@ d_internal_folder_at(
     return D_MSVS_NONE;
 }
 
-/*
-d_internal_upper
-  A GUID as a .sln writes one: upper case, in braces.
-*/
+/**
+ * @brief A GUID as a .sln writes one: upper case, in braces.
+ *
+ * @param[in]  _guid      the GUID, as the records keep it.
+ * @param[out] _out       receives the GUID, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ */
 static
 void
 d_internal_upper(
@@ -315,10 +345,12 @@ d_internal_upper(
     return;
 }
 
-/*
-d_internal_eol
-  The line ending the solution uses.
-*/
+/**
+ * @brief The line ending the solution uses.
+ *
+ * @param[in] _doc  the solution.
+ * @return "\\r\\n" or "\\n".
+ */
 static
 const char*
 d_internal_eol(
@@ -328,10 +360,13 @@ d_internal_eol(
     return (d_msvs_doc_records(_doc)->crlf) ? "\r\n" : "\n";
 }
 
-/*
-d_internal_line_start, d_internal_line_end
-  Where the line holding a byte begins, and where the next begins.
-*/
+/**
+ * @brief Where the line holding a byte begins.
+ *
+ * @param[in] _records  the solution's records.
+ * @param[in] _at       the place.
+ * @return the place.
+ */
 static
 size_t
 d_internal_line_start(
@@ -351,6 +386,13 @@ d_internal_line_start(
     return at;
 }
 
+/**
+ * @brief Where the line after the one holding a byte begins.
+ *
+ * @param[in] _records  the solution's records.
+ * @param[in] _at       the place.
+ * @return the place; the text's end for the last line.
+ */
 static
 size_t
 d_internal_line_end(
@@ -370,10 +412,15 @@ d_internal_line_end(
     return (at < _records->length) ? (at + 1u) : at;
 }
 
-/*
-d_internal_trimmed
-  A line's bytes from `_start` to `_end`, without the space around them.
-*/
+/**
+ * @brief A line's bytes from `_start` to `_end`, without the space around them.
+ *
+ * @param[in]  _records    the solution's records.
+ * @param[in]  _start      the offset where it starts.
+ * @param[in]  _end        the offset where it ends.
+ * @param[out] _out_start  receives the offset where it starts.
+ * @param[out] _out_end    receives the offset where it ends.
+ */
 static
 void
 d_internal_trimmed(
@@ -409,11 +456,16 @@ d_internal_trimmed(
     return;
 }
 
-/*
-d_internal_left_is
-  Whether a line's text before its `=`, trimmed, is a text, compared without
-case: a GUID, or a configuration.
-*/
+/**
+ * @brief Whether a line's text before its `=`, trimmed, is a text, compared
+ *        without case: a GUID, or a configuration.
+ *
+ * @param[in] _records  the solution's records.
+ * @param[in] _line     the line's number.
+ * @param[in] _end      the offset where it ends.
+ * @param[in] _left     the left side.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_left_is(
@@ -465,10 +517,12 @@ d_internal_left_is(
                                  _left) == 0);
 }
 
-/*
-d_internal_type_of
-  The project type a .sln names a project by, from its file's ending.
-*/
+/**
+ * @brief The project type a .sln names a project by, from its file's ending.
+ *
+ * @param[in] _path  the project's path.
+ * @return the type, as a GUID; the C++ project's for an ending none has.
+ */
 static
 const char*
 d_internal_type_of(
@@ -509,10 +563,12 @@ d_internal_type_of(
     return "8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942";
 }
 
-/*
-d_internal_is_cpp
-  Whether a project is one that names x86 Win32: a C++ project's.
-*/
+/**
+ * @brief Whether a project is one that names x86 Win32: a C++ project's.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_cpp(
@@ -531,12 +587,18 @@ d_internal_is_cpp(
                 == 0) ) );
 }
 
-/*
-d_internal_project_id
-  The id a new project of a .sln is given: the one asked for; else its
-file's ProjectGuid, read from beside the solution; else one made from its
-path.  Lower case, without braces.
-*/
+/**
+ * @brief The id a new project of a .sln is given: the one asked for; else its
+ *        file's ProjectGuid, read from beside the solution; else one made from
+ *        its path.
+ *
+ * @param[in]  _doc    the solution.
+ * @param[in]  _path   the project's path.
+ * @param[in]  _asked  the id asked for, or NULL.
+ * @param[out] _out    receives the id.
+ *
+ * Lower case, without braces.
+ */
 static
 void
 d_internal_project_id(
@@ -674,10 +736,13 @@ d_internal_project_id(
     return;
 }
 
-/*
-d_internal_stem
-  A path's file name without its extension.
-*/
+/**
+ * @brief A path's file name without its extension.
+ *
+ * @param[in]  _path      the path.
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ */
 static
 void
 d_internal_stem(
@@ -713,10 +778,14 @@ d_internal_stem(
     return;
 }
 
-/*
-d_internal_splice_text
-  Splices a terminated text in at an offset.
-*/
+/**
+ * @brief Splices a terminated text in at an offset.
+ *
+ * @param[in,out] _doc   the solution.
+ * @param[in]     _at    the offset.
+ * @param[in]     _text  the text.
+ * @return true when kept; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_splice_text(
@@ -737,13 +806,21 @@ d_internal_splice_text(
 // 3.  .SLNX
 //==============================================================================
 
-/*
-d_internal_slnx_place
-  Where a child named `_name`, ordered by `_attribute`, goes beneath an
-element: before the first such child whose attribute sorts after
-`_value`; else after the last such child; else before the first child
-named `_after_none` - what such children stand before - or last.
-*/
+/**
+ * @brief Where a child named `_name`, ordered by `_attribute`, goes beneath an
+ *        element: before the first such child whose attribute sorts after
+ *        `_value`; else after the last such child; else before the first child
+ *        named `_after_none` - what such children stand before - or last.
+ *
+ * @param[in] _records     the solution's records.
+ * @param[in] _parent      the parent's index.
+ * @param[in] _name        the child's name.
+ * @param[in] _attribute   the attribute it is ordered by.
+ * @param[in] _value       the new child's value of it.
+ * @param[in] _after_none  the name of the children it goes after when there is
+ *                         none such, or NULL.
+ * @return the place.
+ */
 static
 size_t
 d_internal_slnx_place(
@@ -812,11 +889,17 @@ d_internal_slnx_place(
                                  : ahead;
 }
 
-/*
-d_internal_slnx_named
-  The child of an element named `_name` whose `_attribute` is `_value`, or
-D_MSVS_NONE.
-*/
+/**
+ * @brief The child of an element named `_name` whose `_attribute` is `_value`,
+ *        or D_MSVS_NONE.
+ *
+ * @param[in] _records    the solution's records.
+ * @param[in] _parent     the parent's index.
+ * @param[in] _name       the child's name.
+ * @param[in] _attribute  the attribute.
+ * @param[in] _value      its value.
+ * @return the child's index; D_MSVS_NONE for none.
+ */
 static
 size_t
 d_internal_slnx_named(
@@ -862,12 +945,14 @@ d_internal_slnx_named(
     return D_MSVS_NONE;
 }
 
-/*
-d_internal_slnx_add_folder
-  A <Folder> for the folder and each holding it, in order among the
-folders, ahead of the projects at the top.  The folder's element, or
-D_MSVS_NONE.
-*/
+/**
+ * @brief A <Folder> for the folder and each holding it, in order among the
+ *        folders, ahead of the projects at the top.
+ *
+ * @param[in,out] _doc     the solution.
+ * @param[in]     _folder  the folder, as the records write one.
+ * @return the folder's element; D_MSVS_NONE when it cannot be made.
+ */
 static
 size_t
 d_internal_slnx_add_folder(
@@ -931,10 +1016,15 @@ d_internal_slnx_add_folder(
     return folder;
 }
 
-/*
-d_internal_slnx_add_project
-  A <Project> in order beneath its folder, or the solution.
-*/
+/**
+ * @brief A <Project> in order beneath its folder, or the solution.
+ *
+ * @param[in,out] _doc     the solution.
+ * @param[in]     _path    the project's path.
+ * @param[in]     _folder  its folder, or "" for the top.
+ * @param[in]     _id      its id, or NULL.
+ * @return true when added; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_slnx_add_project(
@@ -973,10 +1063,15 @@ d_internal_slnx_add_project(
                               &made) != D_MSVS_NONE);
 }
 
-/*
-d_internal_slnx_remove_dependencies
-  Removes every <BuildDependency> on a project, beneath any project.
-*/
+/**
+ * @brief Removes every <BuildDependency> on a project, beneath any project.
+ *
+ * @param[in,out] _doc     the solution.
+ * @param[in]     _path    the project's path.
+ * @param[in]     _within  the project to look beneath, or D_MSVS_NONE for every
+ *                         one.
+ * @return true when removed; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_slnx_remove_dependencies(
@@ -1029,13 +1124,14 @@ d_internal_slnx_remove_dependencies(
     return ok;
 }
 
-/*
-d_internal_slnx_configurations
-  The <Configurations> element, made first in the solution when there is
-none, with the build types Visual Studio builds when none is named made
-explicit, so that one named does not take their place.  D_MSVS_NONE when
-it cannot be made.
-*/
+/**
+ * @brief The <Configurations> element, made first in the solution when there is
+ *        none, with the build types Visual Studio builds when none is named
+ *        made explicit, so that one named does not take their place.
+ *
+ * @param[in,out] _doc  the solution.
+ * @return the element; D_MSVS_NONE when it cannot be made.
+ */
 static
 size_t
 d_internal_slnx_configurations(
@@ -1095,10 +1191,15 @@ d_internal_slnx_configurations(
     return held;
 }
 
-/*
-d_internal_slnx_add_config
-  A <BuildType> and a <Platform>, each unless named already.
-*/
+/**
+ * @brief A <BuildType> and a <Platform>, each unless named already.
+ *
+ * @param[in,out] _doc       the solution.
+ * @param[in]     _type      the build type.
+ * @param[in]     _platform  the platform.
+ * @return true when added, or named already; false otherwise, the document
+ *         saying why.
+ */
 static
 bool
 d_internal_slnx_add_config(
@@ -1174,10 +1275,13 @@ d_internal_slnx_add_config(
 // 4.  .SLN
 //==============================================================================
 
-/*
-d_internal_sln_section
-  The index of a global section by its name, or D_MSVS_NONE.
-*/
+/**
+ * @brief The index of a global section by its name, or D_MSVS_NONE.
+ *
+ * @param[in] _records  the solution's records.
+ * @param[in] _name     the section's name.
+ * @return the section's index; D_MSVS_NONE for none.
+ */
 static
 size_t
 d_internal_sln_section(
@@ -1198,10 +1302,13 @@ d_internal_sln_section(
     return D_MSVS_NONE;
 }
 
-/*
-d_internal_sln_global
-  Global ... EndGlobal, made at the end of a .sln that has none.
-*/
+/**
+ * @brief Makes Global ... EndGlobal at the end of a .sln that has none.
+ *
+ * @param[in,out] _doc  the solution.
+ * @return true when there is one; false when it cannot be made, the document
+ *         saying why.
+ */
 static
 bool
 d_internal_sln_global(
@@ -1233,12 +1340,15 @@ d_internal_sln_global(
                                   text);
 }
 
-/*
-d_internal_sln_ensure
-  A global section, made where Visual Studio writes it, unless there:
-SolutionConfigurationPlatforms first; ProjectConfigurationPlatforms after
-it; NestedProjects before ExtensibilityGlobals, or last.
-*/
+/**
+ * @brief A global section, made where Visual Studio writes it, unless there:
+ *        SolutionConfigurationPlatforms first; ProjectConfigurationPlatforms
+ *        after it; NestedProjects before ExtensibilityGlobals, or last.
+ *
+ * @param[in,out] _doc   the solution.
+ * @param[in]     _name  the section's name.
+ * @return the section's index; D_MSVS_NONE when it cannot be made.
+ */
 static
 size_t
 d_internal_sln_ensure(
@@ -1314,10 +1424,14 @@ d_internal_sln_ensure(
                                   _name);
 }
 
-/*
-d_internal_sln_add_line
-  A line, indented twice, at the end of a global section.
-*/
+/**
+ * @brief A line, indented twice, at the end of a global section.
+ *
+ * @param[in,out] _doc      the solution.
+ * @param[in]     _section  the section's name.
+ * @param[in]     _line     the line.
+ * @return true when added; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_sln_add_line(
@@ -1349,11 +1463,17 @@ d_internal_sln_add_line(
                                   text);
 }
 
-/*
-d_internal_sln_project_lines
-  The lines of a project of the folder type, or of any other, before
-Global.
-*/
+/**
+ * @brief The lines of a project of the folder type, or of any other, before
+ *        Global.
+ *
+ * @param[in,out] _doc   the solution.
+ * @param[in]     _type  the project type.
+ * @param[in]     _name  the project's name.
+ * @param[in]     _path  its path.
+ * @param[in]     _id    its id.
+ * @return true when added; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_sln_project_lines(
@@ -1397,10 +1517,14 @@ d_internal_sln_project_lines(
                                   text);
 }
 
-/*
-d_internal_sln_nest
-  Nests one thing in a folder: a line of NestedProjects.
-*/
+/**
+ * @brief Nests one thing in a folder: a line of NestedProjects.
+ *
+ * @param[in,out] _doc     the solution.
+ * @param[in]     _child   the thing's id.
+ * @param[in]     _parent  the folder's id.
+ * @return true when nested; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_sln_nest(
@@ -1430,11 +1554,16 @@ d_internal_sln_nest(
                                    line);
 }
 
-/*
-d_internal_sln_add_folder
-  A folder project for the folder and each holding it, each nested in the
-one before; the folder's id, lower case, to `_out`, or "" for the top.
-*/
+/**
+ * @brief A folder project for the folder and each holding it, each nested in
+ *        the one before; the folder's id, lower case, to `_out`, or "" for the
+ *        top.
+ *
+ * @param[in,out] _doc     the solution.
+ * @param[in]     _folder  the folder, as the records write one.
+ * @param[out]    _out     receives the folder's id.
+ * @return true when added; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_sln_add_folder(
@@ -1535,11 +1664,14 @@ d_internal_sln_add_folder(
     return true;
 }
 
-/*
-d_internal_sln_platform
-  The platform a project builds for a solution's: Win32 for a C++ project's
-x86, and the solution's own otherwise.
-*/
+/**
+ * @brief The platform a project builds for a solution's: Win32 for a C++
+ *        project's x86, and the solution's own otherwise.
+ *
+ * @param[in] _path      the project's path.
+ * @param[in] _platform  the solution's platform.
+ * @return the platform.
+ */
 static
 const char*
 d_internal_sln_platform(
@@ -1553,11 +1685,16 @@ d_internal_sln_platform(
                                                              : _platform;
 }
 
-/*
-d_internal_sln_build_lines
-  A project's two lines for a configuration, in
-ProjectConfigurationPlatforms: what it builds, and that it builds.
-*/
+/**
+ * @brief A project's two lines for a configuration, in
+ *        ProjectConfigurationPlatforms: what it builds, and that it builds.
+ *
+ * @param[in,out] _doc     the solution.
+ * @param[in]     _id      the project's id.
+ * @param[in]     _path    its path.
+ * @param[in]     _config  the configuration, "Debug|x64".
+ * @return true when added; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_sln_build_lines(
@@ -1620,10 +1757,15 @@ d_internal_sln_build_lines(
                                    line);
 }
 
-/*
-d_internal_lines_add_project
-  A project's lines, its configurations', and its nesting.
-*/
+/**
+ * @brief A project's lines, its configurations', and its nesting.
+ *
+ * @param[in,out] _doc     the solution.
+ * @param[in]     _path    the project's path.
+ * @param[in]     _folder  its folder, or "" for the top.
+ * @param[in]     _id      its id.
+ * @return true when added; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_lines_add_project(
@@ -1690,10 +1832,13 @@ d_internal_lines_add_project(
                                   folder)) );
 }
 
-/*
-d_internal_compare_spans
-  Spans by where they start, the last first.
-*/
+/**
+ * @brief Spans by where they start, the last first.
+ *
+ * @param[in] _left   the one span.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_spans(
@@ -1709,11 +1854,15 @@ d_internal_compare_spans(
          :                                 0;
 }
 
-/*
-d_internal_sln_remove_spans
-  Removes spans of lines, the last first, so each offset is still good when
-its turn comes.
-*/
+/**
+ * @brief Removes spans of lines, the last first, so each offset is still good
+ *        when its turn comes.
+ *
+ * @param[in,out] _doc    the solution.
+ * @param[in,out] _spans  the spans; sorted.
+ * @param[in]     _count  how many there are.
+ * @return true when removed; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_sln_remove_spans(
@@ -1749,13 +1898,22 @@ d_internal_sln_remove_spans(
     return true;
 }
 
-/*
-d_internal_sln_pick
-  Adds to the spans each line from `_start` to `_close` - of a section, or
-of a project's dependencies - whose left side is `_left`, or, for a
-prefix, that begins with `_left` and a `.`: a project's configurations.
-Gives how many spans there are then.
-*/
+/**
+ * @brief Adds to the spans each line from `_start` to `_close` - of a section,
+ *        or of a project's dependencies - whose left side is `_left`, or, for a
+ *        prefix, that begins with `_left` and a `.`: a project's
+ *        configurations.
+ *
+ * @param[in]     _records   the solution's records.
+ * @param[in]     _start     the first line.
+ * @param[in]     _close     the line that closes them.
+ * @param[in]     _left      the left side.
+ * @param[in]     _prefix    whether `_left` is a prefix.
+ * @param[in,out] _spans     the spans, added to.
+ * @param[in]     _count     how many there are.
+ * @param[in]     _capacity  how many `_spans` holds.
+ * @return how many spans there are then.
+ */
 static
 size_t
 d_internal_sln_pick(
@@ -1813,11 +1971,14 @@ d_internal_sln_pick(
     return count;
 }
 
-/*
-d_internal_lines_tidy
-  Removes what removals left empty, as Visual Studio would not write it: a
-project's ProjectDependencies with no line, and NestedProjects with none.
-*/
+/**
+ * @brief Removes what removals left empty, as Visual Studio would not write it:
+ *        a project's ProjectDependencies with no line, and NestedProjects with
+ *        none.
+ *
+ * @param[in,out] _doc  the solution.
+ * @return true when tidied; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_lines_tidy(
@@ -1878,11 +2039,14 @@ d_internal_lines_tidy(
     }
 }
 
-/*
-d_internal_lines_remove_project
-  A project's lines, its configurations' lines, its nesting, and every
-dependency on it.
-*/
+/**
+ * @brief A project's lines, its configurations' lines, its nesting, and every
+ *        dependency on it.
+ *
+ * @param[in,out] _doc      the solution.
+ * @param[in]     _project  the project's index.
+ * @return true when removed; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_lines_remove_project(
@@ -1974,11 +2138,15 @@ d_internal_lines_remove_project(
     return ok;
 }
 
-/*
-d_internal_sln_add_dependency
-  A line in the project's ProjectDependencies, which is made before its
-EndProject when it has none.
-*/
+/**
+ * @brief A line in the project's ProjectDependencies, which is made before its
+ *        EndProject when it has none.
+ *
+ * @param[in,out] _doc      the solution.
+ * @param[in]     _project  the project's index.
+ * @param[in]     _on       the index of the one it builds after.
+ * @return true when added; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_sln_add_dependency(
@@ -2044,11 +2212,18 @@ d_internal_sln_add_dependency(
                                   text);
 }
 
-/*
-d_internal_sln_config_of
-  The configuration a ProjectConfigurationPlatforms line names, between
-"}." and the `.` after its `|`, into `_out`; false for a line naming none.
-*/
+/**
+ * @brief The configuration a ProjectConfigurationPlatforms line names, between
+ *        "}." and the `.` after its `|`, into `_out`; false for a line naming
+ *        none.
+ *
+ * @param[in]  _records   the solution's records.
+ * @param[in]  _line      the line's start.
+ * @param[in]  _end       its end.
+ * @param[out] _out       receives the configuration, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ * @return true for a line naming one; false otherwise.
+ */
 static
 bool
 d_internal_sln_config_of(
@@ -2105,11 +2280,16 @@ d_internal_sln_config_of(
     return true;
 }
 
-/*
-d_internal_sln_remove_config
-  The lines of each configuration a pattern matches: the solution's, and
-every project's.  How many of the solution's went to `_removed`.
-*/
+/**
+ * @brief The lines of each configuration a pattern matches: the solution's, and
+ *        every project's.
+ *
+ * @param[in,out] _doc      the solution.
+ * @param[in]     _pattern  the configuration: "Debug|x64", "Debug|*" or
+ *                          "*|x64".
+ * @param[out]    _removed  receives how many of the solution's went.
+ * @return true when removed; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_sln_remove_config(
@@ -2197,10 +2377,14 @@ d_internal_sln_remove_config(
 // 5.  FILES
 //==============================================================================
 
-/*
-d_internal_take
-  Makes a document a solution open, and gives its number.
-*/
+/**
+ * @brief Makes a document a solution open, and gives its number.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[in,out] _doc   the solution, taken: freed when it cannot be kept.
+ * @param[out]    _out   receives its number, or -1.
+ * @return true, always.
+ */
 static
 bool
 d_internal_take(
@@ -2250,10 +2434,22 @@ d_internal_take(
     return true;
 }
 
-/*
-sln_open(path)
-  The solution's number, or -1.
-*/
+/**
+ * @brief sln_open(path): the solution's number, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_open(
@@ -2288,10 +2484,23 @@ d_internal_sln_open(
                            _out);
 }
 
-/*
-sln_new(path)
-  A .slnx with no projects, or a .sln as Visual Studio 2022 begins one.
-*/
+/**
+ * @brief sln_new(path): a .slnx with no projects, or a .sln as Visual Studio
+ *        2022 begins one.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_new(
@@ -2396,10 +2605,22 @@ d_internal_sln_new(
                            _out);
 }
 
-/*
-sln_save(s[, path])
-  1 written, 2 the file held it already, or -1.
-*/
+/**
+ * @brief sln_save(s[, path]): 1 written, 2 the file held it already, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_save(
@@ -2443,10 +2664,22 @@ d_internal_sln_save(
     return true;
 }
 
-/*
-sln_close(s)
-  1, or 0 for a number naming nothing.
-*/
+/**
+ * @brief sln_close(s): 1, or 0 for a number naming nothing.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_close(
@@ -2479,10 +2712,23 @@ d_internal_sln_close(
     return true;
 }
 
-/*
-sln_error(), sln_path(s), sln_form(s), sln_changes(s)
-  The last failure, and what a solution is.
-*/
+/**
+ * @brief sln_error(), sln_path(s), sln_form(s), sln_changes(s): the last
+ *        failure, and what a solution is.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_error(
@@ -2506,6 +2752,22 @@ d_internal_sln_error(
                                   strlen(host->error));
 }
 
+/**
+ * @brief sln_path(s): the solution's path.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_path(
@@ -2530,6 +2792,22 @@ d_internal_sln_path(
                                   strlen(path));
 }
 
+/**
+ * @brief sln_form(s): slnx or sln.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_form(
@@ -2557,6 +2835,22 @@ d_internal_sln_form(
                                   strlen(form));
 }
 
+/**
+ * @brief sln_changes(s): changes made since it was opened or saved.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_changes(
@@ -2586,10 +2880,16 @@ d_internal_sln_changes(
 // 6.  READING
 //==============================================================================
 
-/*
-sln_projects(s), sln_folders(s), sln_configs(s)
-  How many of each the solution has.
-*/
+/**
+ * @brief sln_projects(s), sln_folders(s), sln_configs(s): how many projects,
+ *        folders or configurations a solution has.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _value  the solution's number.
+ * @param[out]    _out    receives the count.
+ * @param[in]     _which  which: projects, folders or configurations.
+ * @return true, always.
+ */
 static
 bool
 d_internal_sln_count(
@@ -2614,6 +2914,22 @@ d_internal_sln_count(
     return true;
 }
 
+/**
+ * @brief sln_projects(s): how many projects it lists.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_projects(
@@ -2635,6 +2951,22 @@ d_internal_sln_projects(
                                 0);
 }
 
+/**
+ * @brief sln_folders(s): how many folders it has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_folders(
@@ -2656,6 +2988,22 @@ d_internal_sln_folders(
                                 1);
 }
 
+/**
+ * @brief sln_configs(s): how many configurations it builds.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_configs(
@@ -2677,10 +3025,13 @@ d_internal_sln_configs(
                                 2);
 }
 
-/*
-d_internal_project_of
-  Project `_value`, from 1, of a solution, or NULL.
-*/
+/**
+ * @brief Project `_value`, from 1, of a solution, or NULL.
+ *
+ * @param[in] _doc    the solution.
+ * @param[in] _value  the project's number, from 1.
+ * @return the project; NULL when it names none.
+ */
 static
 const struct dj_msvs_project*
 d_internal_project_of(
@@ -2701,10 +3052,23 @@ d_internal_project_of(
     return &d_msvs_doc_records(_doc)->projects[number - 1u];
 }
 
-/*
-sln_project(s, i, field)
-  name, path, type, id, folder or line; "" for anything else.
-*/
+/**
+ * @brief sln_project(s, i, field): name, path, type, id, folder or line; "" for
+ *        anything else.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_project(
@@ -2767,10 +3131,22 @@ d_internal_sln_project(
                                   strlen(value));
 }
 
-/*
-sln_find(s, path)
-  The project's number, or 0.
-*/
+/**
+ * @brief sln_find(s, path): the project's number, or 0.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_find(
@@ -2800,10 +3176,23 @@ d_internal_sln_find(
     return true;
 }
 
-/*
-sln_dependencies(s, i), sln_dependency(s, i, k)
-  How many projects project i builds after, and the path of the k-th.
-*/
+/**
+ * @brief sln_dependencies(s, i), sln_dependency(s, i, k): how many projects
+ *        project i builds after, and the path of the k-th.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_dependencies(
@@ -2831,6 +3220,23 @@ d_internal_sln_dependencies(
     return true;
 }
 
+/**
+ * @brief sln_dependency(s, i, k): the path of the k-th project project i builds
+ *        after.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_dependency(
@@ -2872,10 +3278,23 @@ d_internal_sln_dependency(
                                   strlen(path));
 }
 
-/*
-sln_folder(s, i), sln_config(s, i)
-  A folder's path, and a configuration.
-*/
+/**
+ * @brief sln_folder(s, i), sln_config(s, i): a folder's path, and a
+ *        configuration.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_folder(
@@ -2913,6 +3332,22 @@ d_internal_sln_folder(
                                   strlen(path));
 }
 
+/**
+ * @brief sln_config(s, i): configuration i, "Debug|x64".
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_config(
@@ -2955,10 +3390,15 @@ d_internal_sln_config(
 // 7.  CHANGES
 //==============================================================================
 
-/*
-d_internal_changed
-  1 for a change kept, or -1 with the document's reason.
-*/
+/**
+ * @brief 1 for a change kept, or -1 with the document's reason.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives 1 or -1.
+ * @param[in]     _doc   the solution.
+ * @param[in]     _kept  whether the change was kept.
+ * @return true, always.
+ */
 static
 bool
 d_internal_changed(
@@ -2982,10 +3422,23 @@ d_internal_changed(
     return true;
 }
 
-/*
-sln_add_project(s, path[, folder[, id]])
-  The project's number, or -1; one listed already is its own number.
-*/
+/**
+ * @brief sln_add_project(s, path[, folder[, id]]): the project's number, or -1;
+ *        one listed already is its own number.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_add_project(
@@ -3072,10 +3525,22 @@ d_internal_sln_add_project(
     return true;
 }
 
-/*
-sln_remove_project(s, path)
-  1, 0 for none, or -1.
-*/
+/**
+ * @brief sln_remove_project(s, path): 1, 0 for none, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_remove_project(
@@ -3142,10 +3607,22 @@ d_internal_sln_remove_project(
                                                               at));
 }
 
-/*
-sln_add_folder(s, folder)
-  The folder, and each holding it.
-*/
+/**
+ * @brief sln_add_folder(s, folder): the folder, and each holding it.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_add_folder_fn(
@@ -3199,11 +3676,19 @@ d_internal_sln_add_folder_fn(
                                                           id));
 }
 
-/*
-d_internal_both
-  The two projects a dependency joins, each listed; false with the failure
-given when either is not.
-*/
+/**
+ * @brief The two projects a dependency joins, each listed; false with the
+ *        failure given when either is not.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[in]     _args     the call's arguments: the solution, and the two
+ *                          paths.
+ * @param[out]    _out      receives -1 when either is not listed.
+ * @param[out]    _doc      receives the solution.
+ * @param[out]    _project  receives the project's index.
+ * @param[out]    _on       receives the index of the one it builds after.
+ * @return true when both are listed; false otherwise.
+ */
 static
 bool
 d_internal_both(
@@ -3252,10 +3737,22 @@ d_internal_both(
     return true;
 }
 
-/*
-sln_add_dependency(s, path, on)
-  1, or -1.
-*/
+/**
+ * @brief sln_add_dependency(s, path, on): 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_add_dependency_fn(
@@ -3334,10 +3831,22 @@ d_internal_sln_add_dependency_fn(
                                                 &made) != D_MSVS_NONE);
 }
 
-/*
-sln_remove_dependency(s, path, on)
-  1, 0 for none, or -1.
-*/
+/**
+ * @brief sln_remove_dependency(s, path, on): 1, 0 for none, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_remove_dependency_fn(
@@ -3425,10 +3934,23 @@ d_internal_sln_remove_dependency_fn(
     return true;
 }
 
-/*
-sln_add_config(s, config)
-  A configuration, for the solution and every project.
-*/
+/**
+ * @brief sln_add_config(s, config): a configuration, for the solution and every
+ *        project.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_add_config_fn(
@@ -3545,10 +4067,22 @@ d_internal_sln_add_config_fn(
                               kept);
 }
 
-/*
-sln_remove_config(s, config)
-  1, 0 for none, or -1.
-*/
+/**
+ * @brief sln_remove_config(s, config): 1, 0 for none, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_sln_remove_config_fn(
@@ -3668,10 +4202,11 @@ d_internal_sln_remove_config_fn(
 //   constant: how many host functions the extension adds.
 #define D_INTERNAL_SLN_FUNCTIONS 24u
 
-/*
-d_internal_functions
-  The extension's host functions, as a program calls them.
-*/
+/**
+ * @brief The extension's host functions, as a program calls them.
+ *
+ * @return the table; static.
+ */
 static
 const struct dj_awk_host_function*
 d_internal_functions(void)

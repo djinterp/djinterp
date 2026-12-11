@@ -69,7 +69,7 @@ enum dj_internal_type
 };
 
 // 1.1.2
-// d_internal_node
+// dj_internal_node
 //   struct: one node of the block tree: its record among the blocks, and
 //   what its kind needs to go on matching lines.
 struct dj_internal_node
@@ -99,7 +99,7 @@ struct dj_internal_node
 };
 
 // 1.1.3
-// d_internal_reference
+// dj_internal_reference
 //   struct: a definition, by its label as labels compare.
 struct dj_internal_reference
 {
@@ -251,7 +251,7 @@ struct dj_internal_link_parts
 };
 
 // 1.2.7
-// d_internal_html_tag
+// dj_internal_html_tag
 //   struct: an <a> or an <img> being read, in a text: where it is, `at` to
 //   `close`; whether it is an image; the attribute just read, its name
 //   `name` to `name_end` and its value `from` to `to`, D_WIKI_NONE for
@@ -273,7 +273,7 @@ struct dj_internal_html_tag
 };
 
 // 1.2.8
-// d_internal_line
+// dj_internal_line
 //   struct: a leaf's inline content being read: the joined text and its
 //   pieces, the nodes and their decoded text, the brackets and delimiter
 //   runs open, and the links whose labels wait.
@@ -304,10 +304,15 @@ struct dj_internal_line
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_grow
-  Room in an array for one more item.
-*/
+/**
+ * @brief Room in an array for one more item.
+ *
+ * @param[in,out] _items     the array; replaced when it grows.
+ * @param[in,out] _capacity  how many it has room for.
+ * @param[in]     _count     how many it holds.
+ * @param[in]     _size      an item's size.
+ * @return true when there is room; false when memory runs out.
+ */
 static
 bool
 d_internal_grow(
@@ -339,11 +344,12 @@ d_internal_grow(
     return true;
 }
 
-/*
-d_internal_is_space_or_tab, d_internal_is_alpha, d_internal_is_digit,
-d_internal_is_alnum, d_internal_lower
-  ASCII's classes, without the locale's say.
-*/
+/**
+ * @brief Whether a byte is a space or a tab.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_space_or_tab(
@@ -354,6 +360,12 @@ d_internal_is_space_or_tab(
              (_c == '\t') );
 }
 
+/**
+ * @brief Whether a byte is an ASCII letter, without the locale's say.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_alpha(
@@ -366,6 +378,12 @@ d_internal_is_alpha(
                (_c <= 'Z') ) );
 }
 
+/**
+ * @brief Whether a byte is an ASCII digit.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_digit(
@@ -376,6 +394,12 @@ d_internal_is_digit(
              (_c <= '9') );
 }
 
+/**
+ * @brief Whether a byte is an ASCII letter or digit.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_alnum(
@@ -386,6 +410,12 @@ d_internal_is_alnum(
              (d_internal_is_digit(_c)) );
 }
 
+/**
+ * @brief An ASCII letter's lower case, without the locale's say.
+ *
+ * @param[in] _c  the byte.
+ * @return the lower case; any other byte itself.
+ */
 static
 char
 d_internal_lower(
@@ -396,10 +426,12 @@ d_internal_lower(
              (_c <= 'Z') ) ? (char)(_c + 32) : _c;
 }
 
-/*
-d_internal_is_ascii_punctuation
-  Whether a byte is one a backslash escapes.
-*/
+/**
+ * @brief Whether a byte is one a backslash escapes.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_ascii_punctuation(
@@ -411,10 +443,14 @@ d_internal_is_ascii_punctuation(
                      _c) != NULL) );
 }
 
-/*
-d_internal_starts_with
-  Whether text of a length begins with a word, in any case.
-*/
+/**
+ * @brief Whether text of a length begins with a word, in any case.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the text's length.
+ * @param[in] _word    the word.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_starts_with(
@@ -444,10 +480,15 @@ d_internal_starts_with(
     return true;
 }
 
-/*
-d_internal_unescape
-  Writes text with its backslash escapes and character references read.
-*/
+/**
+ * @brief Writes text with its backslash escapes and character references read.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the text's length.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_unescape(
@@ -501,10 +542,12 @@ d_internal_unescape(
     return !_out->failed;
 }
 
-/*
-d_internal_percent_decode
-  Writes a path with its %hh read as the bytes they stand for.
-*/
+/**
+ * @brief A hex digit's value.
+ *
+ * @param[in] _c  the byte.
+ * @return 0 to 15; -1 for a byte that is not one.
+ */
 static
 int
 d_internal_hex(
@@ -527,6 +570,15 @@ d_internal_hex(
     return -1;
 }
 
+/**
+ * @brief Writes a path with its %hh read as the bytes they stand for.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _text    the path.
+ * @param[in]     _length  its length.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_percent_decode(
@@ -574,10 +626,14 @@ d_internal_percent_decode(
 // 3.  WHERE LINKS LEAD
 //==============================================================================
 
-/*
-d_internal_set_text
-  Replaces a link's text field with a copy of text of a length.
-*/
+/**
+ * @brief Replaces a link's text field with a copy of text of a length.
+ *
+ * @param[in,out] _field   the field; its old text freed.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the text's length.
+ * @return true when copied; false when memory runs out.
+ */
 static
 bool
 d_internal_set_text(
@@ -601,12 +657,16 @@ d_internal_set_text(
     return true;
 }
 
-/*
-d_internal_classify
-  Where a link leads, from its destination: an anchor here, a URL, an
-address, an image, a file of the wiki, or a page of it - a relative path
-whose last part has no extension, or a page's - named by that part.
-*/
+/**
+ * @brief Where a link leads, from its destination: an anchor here, a URL, an
+ *        address, an image, a file of the wiki, or a page of it - a relative
+ *        path whose last part has no extension, or a page's - named by that
+ *        part.
+ *
+ * @param[in,out] _link   the link; its page and anchor written.
+ * @param[in]     _image  whether it is an image.
+ * @return true when classed; false when memory runs out.
+ */
 static
 bool
 d_internal_classify(
@@ -754,10 +814,13 @@ d_internal_classify(
 // 4.  LINES
 //==============================================================================
 
-/*
-d_internal_peek
-  The byte at an offset of the line, or '\0' past its end.
-*/
+/**
+ * @brief The byte at an offset of the line, or '\0' past its end.
+ *
+ * @param[in,out] _md  the reader.
+ * @param[in]     _at  where to read.
+ * @return the byte; '\0' past the line's end.
+ */
 static
 char
 d_internal_peek(
@@ -768,11 +831,12 @@ d_internal_peek(
     return (_at < _md->line_end) ? _md->text[_at] : '\0';
 }
 
-/*
-d_internal_find_next_nonspace
-  Where the line's next byte that is not a space or tab is, the column it
-is at, and the indent before it.
-*/
+/**
+ * @brief Where the line's next byte that is not a space or tab is, the column
+ *        it is at, and the indent before it.
+ *
+ * @param[in,out] _md  the reader.
+ */
 static
 void
 d_internal_find_next_nonspace(
@@ -811,11 +875,14 @@ d_internal_find_next_nonspace(
     return;
 }
 
-/*
-d_internal_advance
-  Moves past `_count` bytes of the line, or past `_count` columns, a tab
-perhaps taken in part.
-*/
+/**
+ * @brief Moves past `_count` bytes of the line, or past `_count` columns, a tab
+ *        perhaps taken in part.
+ *
+ * @param[in,out] _md       the reader.
+ * @param[in]     _count    how many.
+ * @param[in]     _columns  whether `_count` counts columns, not bytes.
+ */
 static
 void
 d_internal_advance(
@@ -864,6 +931,12 @@ d_internal_advance(
     return;
 }
 
+/**
+ * @brief Moves to the line's next byte that is not space, as
+ *        d_internal_find_next_nonspace found it.
+ *
+ * @param[in,out] _md  the reader.
+ */
 static
 void
 d_internal_advance_nonspace(
@@ -877,10 +950,13 @@ d_internal_advance_nonspace(
     return;
 }
 
-/*
-d_internal_line_after
-  Where the line after a line begins, from the line's index.
-*/
+/**
+ * @brief Where the line after a line begins, from the line's index.
+ *
+ * @param[in,out] _md    the reader.
+ * @param[in]     _line  the line's index.
+ * @return the place.
+ */
 static
 size_t
 d_internal_line_after(
@@ -898,10 +974,13 @@ d_internal_line_after(
 // 5.  THE BLOCK TREE
 //==============================================================================
 
-/*
-d_internal_can_contain
-  Whether a node of one type can hold one of another.
-*/
+/**
+ * @brief Whether a node of one type can hold one of another.
+ *
+ * @param[in] _parent  the holder's type.
+ * @param[in] _child   the type held.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_can_contain(
@@ -925,10 +1004,12 @@ d_internal_can_contain(
     }
 }
 
-/*
-d_internal_mark
-  Says that a node, and every node holding it, reached the line read.
-*/
+/**
+ * @brief Says that a node, and every node holding it, reached the line read.
+ *
+ * @param[in,out] _md    the reader.
+ * @param[in]     _node  the node's index.
+ */
 static
 void
 d_internal_mark(
@@ -945,10 +1026,15 @@ d_internal_mark(
     return;
 }
 
-/*
-d_internal_add_job
-  Keeps a leaf to read inline once the blocks are read.
-*/
+/**
+ * @brief Keeps a leaf to read inline once the blocks are read.
+ *
+ * @param[in,out] _md       the reader.
+ * @param[in]     _block    the leaf's block.
+ * @param[in]     _heading  its heading's index; D_WIKI_NONE for none.
+ * @param[in]     _columns  a table's cells, as many as its header has; 0 for
+ *                          another leaf.
+ */
 static
 void
 d_internal_add_job(
@@ -979,6 +1065,12 @@ d_internal_add_job(
 
 // the definitions of a paragraph, and the leaves that hold inline content,
 // are read by what follows, as it is declared
+/**
+ * @brief Takes the definitions from the start of a paragraph.
+ *
+ * @param[in,out] _md    the reader.
+ * @param[in]     _node  the paragraph's node.
+ */
 static
 void
 d_internal_take_definitions(
@@ -986,6 +1078,12 @@ d_internal_take_definitions(
     size_t                 _node
 );
 
+/**
+ * @brief Closes a node.
+ *
+ * @param[in,out] _md    the reader.
+ * @param[in]     _node  the node's index.
+ */
 static
 void
 d_internal_finalize(
@@ -993,11 +1091,16 @@ d_internal_finalize(
     size_t                 _node
 );
 
-/*
-d_internal_add_node
-  Adds a node beneath the tip, the tip finalized until it can hold it, and
-makes it the tip, with its record among the blocks when it has one.
-*/
+/**
+ * @brief Adds a node beneath the tip, the tip finalized until it can hold it,
+ *        and makes it the tip, with its record among the blocks when it has
+ *        one.
+ *
+ * @param[in,out] _md     the reader.
+ * @param[in]     _type   the node's type.
+ * @param[in]     _start  where it starts.
+ * @return the node's index; D_WIKI_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_add_node(
@@ -1087,11 +1190,12 @@ d_internal_add_node(
     return index;
 }
 
-/*
-d_internal_add_line
-  Adds the rest of the line to the tip's content, the columns a tab left
-as spaces before it.
-*/
+/**
+ * @brief Adds the rest of the line to the tip's content, the columns a tab left
+ *        as spaces before it.
+ *
+ * @param[in,out] _md  the reader.
+ */
 static
 void
 d_internal_add_line(
@@ -1124,10 +1228,12 @@ d_internal_add_line(
     return;
 }
 
-/*
-d_internal_trim_code
-  Drops an indented code block's blank lines at its end.
-*/
+/**
+ * @brief Drops an indented code block's blank lines at its end.
+ *
+ * @param[in,out] _md    the reader.
+ * @param[in,out] _node  the node's index.
+ */
 static
 void
 d_internal_trim_code(
@@ -1177,11 +1283,12 @@ d_internal_trim_code(
     return;
 }
 
-/*
-d_internal_finalize
-  Closes a node: a paragraph gives up its definitions, a leaf with inline
-content is kept to read, and the node's record ends with its last line.
-*/
+/**
+ * @brief Closes a node.
+ *
+ * @param[in,out] _md    the reader.
+ * @param[in]     _node  the node's index.
+ */
 static
 void
 d_internal_finalize(
@@ -1246,10 +1353,11 @@ d_internal_finalize(
     return;
 }
 
-/*
-d_internal_close_unmatched
-  Finalizes the nodes the line did not match, up to the last it did.
-*/
+/**
+ * @brief Finalizes the nodes the line did not match, up to the last it did.
+ *
+ * @param[in,out] _md  the reader.
+ */
 static
 void
 d_internal_close_unmatched(
@@ -1282,10 +1390,14 @@ d_internal_close_unmatched(
 // 6.  JOINED TEXT
 //==============================================================================
 
-/*
-d_internal_join_add
-  Adds a run of the page to the joined text.
-*/
+/**
+ * @brief Adds a run of the page to the joined text.
+ *
+ * @param[in,out] _line    the inline content being read.
+ * @param[in]     _source  where the run starts on the page.
+ * @param[in]     _length  its length.
+ * @return true when added; false when memory runs out.
+ */
 static
 bool
 d_internal_join_add(
@@ -1315,11 +1427,14 @@ d_internal_join_add(
                              _length);
 }
 
-/*
-d_internal_source
-  Where a place in the joined text stands on the page: a line feed joining
-two lines stands where the first line ends.
-*/
+/**
+ * @brief Where a place in the joined text stands on the page: a line feed
+ *        joining two lines stands where the first line ends.
+ *
+ * @param[in] _line  the inline content.
+ * @param[in] _at    the place.
+ * @return the place on the page; 0 when nothing is joined.
+ */
 static
 size_t
 d_internal_source(
@@ -1358,11 +1473,15 @@ d_internal_source(
     return piece->source + ((into > piece->length) ? piece->length : into);
 }
 
-/*
-d_internal_join_block
-  Joins a leaf's lines, a line feed between each, trimmed of space at
-either end.
-*/
+/**
+ * @brief Joins a leaf's lines, a line feed between each, trimmed of space at
+ *        either end.
+ *
+ * @param[in,out] _line   the inline content being read.
+ * @param[in]     _first  the leaf's first line.
+ * @param[in]     _count  how many lines.
+ * @return true when joined; false when memory runs out.
+ */
 static
 bool
 d_internal_join_block(
@@ -1433,10 +1552,15 @@ d_internal_join_block(
 // 7.  LINK SYNTAX
 //==============================================================================
 
-/*
-d_internal_skip_spaces
-  Past spaces and tabs, a line ending among them at most once.
-*/
+/**
+ * @brief Past spaces and tabs, a line ending among them at most once.
+ *
+ * @param[in]  _text         the text.
+ * @param[in]  _length       the text's length.
+ * @param[in]  _at           where to read.
+ * @param[out] _out_newline  receives whether a line ending was passed.
+ * @return where the spaces end.
+ */
 static
 size_t
 d_internal_skip_spaces(
@@ -1477,11 +1601,15 @@ d_internal_skip_spaces(
     return _at;
 }
 
-/*
-d_internal_label_length
-  The length of a link's label at `_at`, its brackets included: at most 999
-bytes inside, no bracket unescaped; 0 for none.
-*/
+/**
+ * @brief The length of a link's label at `_at`, its brackets included: at most
+ *        999 bytes inside, no bracket unescaped; 0 for none.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the text's length.
+ * @param[in] _at      where to read.
+ * @return the label's length; 0 for none.
+ */
 static
 size_t
 d_internal_label_length(
@@ -1531,11 +1659,18 @@ d_internal_label_length(
     return 0u;
 }
 
-/*
-d_internal_destination
-  Reads a link's destination at `_at`: in <...>, or bytes with no space
-and balanced parentheses.  Gives where it ends, and where its text is.
-*/
+/**
+ * @brief Reads a link's destination at `_at`: in <...>, or bytes with no space
+ *        and balanced parentheses.
+ *
+ * @param[in]  _text       the text.
+ * @param[in]  _length     the text's length.
+ * @param[in]  _at         where to read.
+ * @param[out] _out_end    receives where it ends.
+ * @param[out] _out_start  receives where its text starts.
+ * @param[out] _out_stop   receives where its text stops.
+ * @return true for a destination; false otherwise.
+ */
 static
 bool
 d_internal_destination(
@@ -1639,10 +1774,15 @@ d_internal_destination(
     return true;
 }
 
-/*
-d_internal_title
-  Reads a link's title at `_at`: "...", '...' or (...). Gives where it ends.
-*/
+/**
+ * @brief Reads a link's title at `_at`: "...", '...' or (...).
+ *
+ * @param[in]  _text     the text.
+ * @param[in]  _length   the text's length.
+ * @param[in]  _at       where to read.
+ * @param[out] _out_end  receives where it ends.
+ * @return true for a title; false otherwise.
+ */
 static
 bool
 d_internal_title(
@@ -1701,10 +1841,14 @@ d_internal_title(
     return false;
 }
 
-/*
-d_internal_find_reference
-  The definition a label names, D_WIKI_NONE for none.
-*/
+/**
+ * @brief The definition a label names, D_WIKI_NONE for none.
+ *
+ * @param[in] _md      the reader.
+ * @param[in] _label   the label.
+ * @param[in] _length  its length.
+ * @return the definition's index; D_WIKI_NONE for none.
+ */
 static
 size_t
 d_internal_find_reference(
@@ -1745,13 +1889,16 @@ d_internal_find_reference(
     return found;
 }
 
-/*
-d_internal_definition_parse
-  [label]: destination "title" at `_at`, to its line's end: where its label
-and destination are, and its title, a title with more after it on its line
-leaving the definition without it.  Gives where its line ends, or 0 for no
-definition.
-*/
+/**
+ * @brief [label]: destination "title" at `_at`, to its line's end: where its
+ *        label and destination are, and its title, a title with more after it
+ *        on its line leaving the definition without it.
+ *
+ * @param[in]  _line   the inline content.
+ * @param[in]  _at     where to read.
+ * @param[out] _parts  receives where its parts are.
+ * @return where its line ends; 0 for no definition.
+ */
 static
 size_t
 d_internal_definition_parse(
@@ -1860,11 +2007,17 @@ d_internal_definition_parse(
     return (end < length) ? (end + 1u) : end;
 }
 
-/*
-d_internal_definition_keep
-  A definition read kept: its link, and its label among the definitions
-when it is the label's first.  Gives whether memory held.
-*/
+/**
+ * @brief A definition read kept: its link, and its label among the definitions
+ *        when it is the label's first.
+ *
+ * @param[in,out] _line   the inline content being read.
+ * @param[in]     _at     where to read.
+ * @param[in]     _block  the paragraph's block.
+ * @param[in]     _parts  where its parts are.
+ * @param[in,out] _key    a buffer for the label as labels compare.
+ * @return true when kept; false when memory runs out.
+ */
 static
 bool
 d_internal_definition_keep(
@@ -1959,12 +2112,16 @@ d_internal_definition_keep(
     return true;
 }
 
-/*
-d_internal_definition
-  A definition, [label]: destination "title", at `_at` of a paragraph's
-joined text, kept for the block `_block`: gives how many bytes it takes,
-its line ending with it, or 0 for none.
-*/
+/**
+ * @brief A definition, [label]: destination "title", at `_at` of a paragraph's
+ *        joined text, kept for the block `_block`: gives how many bytes it
+ *        takes, its line ending with it, or 0 for none.
+ *
+ * @param[in,out] _line   the inline content being read.
+ * @param[in]     _at     where to read.
+ * @param[in]     _block  the paragraph's block.
+ * @return how many bytes it takes; 0 for none.
+ */
 static
 size_t
 d_internal_definition(
@@ -2009,12 +2166,14 @@ d_internal_definition(
     return end - _at;
 }
 
-/*
-d_internal_take_definitions
-  Takes the definitions from the start of a paragraph: each becomes a
-block of its own, and what is left of the paragraph a block after them.
-  Long as the paragraph's text is joined, read and cut up in one pass.
-*/
+/**
+ * @brief Takes the definitions from the start of a paragraph.
+ *
+ * @param[in,out] _md    the reader.
+ * @param[in]     _node  the paragraph's node.
+ *
+ * Long as the paragraph's text is joined, read and cut up in one pass.
+ */
 static
 void
 d_internal_take_definitions(
@@ -2176,11 +2335,15 @@ d_internal_take_definitions(
 // 8.  BLOCK STARTS
 //==============================================================================
 
-/*
-d_internal_is_tag_name_end
-  Whether a byte ends an HTML block's tag name: space, `>`, `/>`, the
-line's end.
-*/
+/**
+ * @brief Whether a byte ends an HTML block's tag name: space, `>`, `/>`, the
+ *        line's end.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the text's length.
+ * @param[in] _at      where to read.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_tag_name_end(
@@ -2197,11 +2360,16 @@ d_internal_is_tag_name_end(
                (_text[_at + 1u] == '>') ) );
 }
 
-/*
-d_internal_tag_space
-  Past the space at `_at` within a tag: spaces and tabs, and line feeds when
-`_lines` allows them.
-*/
+/**
+ * @brief Past the space at `_at` within a tag: spaces and tabs, and line feeds
+ *        when `_lines` allows them.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the text's length.
+ * @param[in] _at      where to read.
+ * @param[in] _lines   whether line feeds are allowed.
+ * @return where the space ends.
+ */
 static
 size_t
 d_internal_tag_space(
@@ -2223,12 +2391,15 @@ d_internal_tag_space(
     return _at;
 }
 
-/*
-d_internal_tag_value
-  An attribute's value at `_at`, after its `=`: quoted, to its close, or
-bare, to the space or the byte that ends it.  Gives where it ends, 0 for
-none.
-*/
+/**
+ * @brief An attribute's value at `_at`, after its `=`: quoted, to its close, or
+ *        bare, to the space or the byte that ends it.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the text's length.
+ * @param[in] _at      where to read.
+ * @return where it ends; 0 for none.
+ */
 static
 size_t
 d_internal_tag_value(
@@ -2264,12 +2435,16 @@ d_internal_tag_value(
     return (at > _at) ? at : 0u;
 }
 
-/*
-d_internal_tag
-  Reads an HTML open or closing tag at `_at`, all of it before `_length`;
-gives where it ends, 0 for none.  `_lines` allows line feeds in its
-space.
-*/
+/**
+ * @brief Reads an HTML open or closing tag at `_at`, all of it before
+ *        `_length`; gives where it ends, 0 for none.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the text's length.
+ * @param[in] _at      where to read.
+ * @param[in] _lines   whether line feeds are allowed in its space.
+ * @return where it ends; 0 for none.
+ */
 static
 size_t
 d_internal_tag(
@@ -2396,10 +2571,15 @@ d_internal_tag(
     return 0u;
 }
 
-/*
-d_internal_html_start
-  Which kind of HTML block, 1 to 7, the line begins at `_at`; 0 for none.
-*/
+/**
+ * @brief Which kind of HTML block, 1 to 7, the line begins at `_at`; 0 for
+ *        none.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the text's length.
+ * @param[in] _at      where to read.
+ * @return the kind, 1 to 7; 0 for none.
+ */
 static
 int
 d_internal_html_start(
@@ -2543,10 +2723,15 @@ d_internal_html_start(
     return 0;
 }
 
-/*
-d_internal_html_closes
-  Whether a line holds what ends an HTML block of a kind, 1 to 5.
-*/
+/**
+ * @brief Whether a line holds what ends an HTML block of a kind, 1 to 5.
+ *
+ * @param[in] _text   the text.
+ * @param[in] _start  the offset where it starts.
+ * @param[in] _end    the offset where it ends.
+ * @param[in] _kind   the kind.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_html_closes(
@@ -2607,12 +2792,18 @@ d_internal_html_closes(
     return false;
 }
 
-/*
-d_internal_run
-  How many of a byte follow from `_at`, spaces and tabs between them
-allowed or not; `_out_end` receives where the run, and any space after
-it, ends.
-*/
+/**
+ * @brief How many of a byte follow from `_at`, spaces and tabs between them
+ *        allowed or not; `_out_end` receives where the run, and any space after
+ *        it, ends.
+ *
+ * @param[in]  _md       the reader.
+ * @param[in]  _at       where to read.
+ * @param[in]  _c        the byte.
+ * @param[in]  _spaced   whether spaces and tabs may come between.
+ * @param[out] _out_end  receives where the run, and any space after it, ends.
+ * @return how many.
+ */
 static
 size_t
 d_internal_run(
@@ -2652,10 +2843,13 @@ d_internal_run(
     return count;
 }
 
-/*
-d_internal_rest_is_blank
-  Whether nothing but space is on the line from `_at`.
-*/
+/**
+ * @brief Whether nothing but space is on the line from `_at`.
+ *
+ * @param[in,out] _md  the reader.
+ * @param[in]     _at  where to read.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_rest_is_blank(
@@ -2676,10 +2870,12 @@ d_internal_rest_is_blank(
     return true;
 }
 
-/*
-d_internal_start_atx
-  # Heading: its level, its title trimmed of the closing #s.
-*/
+/**
+ * @brief # Heading: its level, its title trimmed of the closing #s.
+ *
+ * @param[in,out] _md  the reader.
+ * @return 2 when it begins a leaf; 0 otherwise.
+ */
 static
 int
 d_internal_start_atx(
@@ -2796,10 +2992,12 @@ d_internal_start_atx(
     return 2;
 }
 
-/*
-d_internal_start_fence
-  ``` or ~~~: three or more, a backtick fence's info with no backtick.
-*/
+/**
+ * @brief ``` or ~~~: three or more, a backtick fence's info with no backtick.
+ *
+ * @param[in,out] _md  the reader.
+ * @return 2 when it begins a leaf; 0 otherwise.
+ */
 static
 int
 d_internal_start_fence(
@@ -2891,11 +3089,14 @@ d_internal_start_fence(
     return 2;
 }
 
-/*
-d_internal_start_html
-  An HTML block, of the kind the line begins; the seventh may not
-interrupt a paragraph.
-*/
+/**
+ * @brief An HTML block, of the kind the line begins; the seventh may not
+ *        interrupt a paragraph.
+ *
+ * @param[in,out] _md         the reader.
+ * @param[in]     _container  the container the line is in.
+ * @return 2 when it begins a leaf; 0 otherwise.
+ */
 static
 int
 d_internal_start_html(
@@ -2941,11 +3142,14 @@ d_internal_start_html(
     return 2;
 }
 
-/*
-d_internal_start_setext
-  A paragraph underlined with = or -: its definitions taken, what is left
-a heading.
-*/
+/**
+ * @brief A paragraph underlined with = or -: its definitions taken, what is
+ *        left a heading.
+ *
+ * @param[in,out] _md         the reader.
+ * @param[in]     _container  the container the line is in.
+ * @return 2 when it begins a leaf; 0 otherwise.
+ */
 static
 int
 d_internal_start_setext(
@@ -3039,10 +3243,12 @@ d_internal_start_setext(
     return 2;
 }
 
-/*
-d_internal_start_rule
-  ***, ---, ___: three or more of one, with space between.
-*/
+/**
+ * @brief ***, ---, ___: three or more of one, with space between.
+ *
+ * @param[in,out] _md  the reader.
+ * @return 2 when it begins a leaf; 0 otherwise.
+ */
 static
 int
 d_internal_start_rule(
@@ -3078,12 +3284,16 @@ d_internal_start_rule(
     return 2;
 }
 
-/*
-d_internal_start_item
-  A list's item: its marker, and the columns its content begins after.
-  Long as commonmark.js's parseListMarker and its list item start are, which
-it follows.
-*/
+/**
+ * @brief A list's item: its marker, and the columns its content begins after.
+ *
+ * @param[in,out] _md         the reader.
+ * @param[in]     _container  the container the line is in.
+ * @return 1 when it begins an item; 0 otherwise.
+ *
+ * Long as commonmark.js's parseListMarker and its list item start are, which it
+ * follows.
+ */
 static
 int
 d_internal_start_item(
@@ -3254,12 +3464,18 @@ d_internal_start_item(
     return 1;
 }
 
-/*
-d_internal_cells
-  How many cells a table's row has, from `_start` to `_end`: apart by `|`
-not escaped, a `|` at either end not one between.  `_out_cells`, when
-given, receives each cell's span, trimmed, two to a cell.
-*/
+/**
+ * @brief How many cells a table's row has, from `_start` to `_end`: apart by
+ *        `|` not escaped, a `|` at either end not one between.
+ *
+ * @param[in]  _text       the text.
+ * @param[in]  _start      the row's start.
+ * @param[in]  _end        its end.
+ * @param[out] _out_cells  receives each cell's span, trimmed, two to a cell;
+ *                         may be NULL.
+ * @param[in]  _most       how many cells `_out_cells` has room for.
+ * @return how many cells.
+ */
 static
 size_t
 d_internal_cells(
@@ -3368,12 +3584,15 @@ d_internal_cells(
     return count;
 }
 
-/*
-d_internal_start_table
-  A line of dashes under a paragraph whose last line has as many cells:
-that line becomes a table's header, and the paragraph's lines before it
-stay a paragraph.
-*/
+/**
+ * @brief A line of dashes under a paragraph whose last line has as many cells:
+ *        that line becomes a table's header, and the paragraph's lines before
+ *        it stay a paragraph.
+ *
+ * @param[in,out] _md         the reader.
+ * @param[in]     _container  the container the line is in.
+ * @return 2 when it begins a leaf; 0 otherwise.
+ */
 static
 int
 d_internal_start_table(
@@ -3510,10 +3729,12 @@ d_internal_start_table(
     return 2;
 }
 
-/*
-d_internal_start_quote
-  >, and one space after it.
-*/
+/**
+ * @brief >, and one space after it.
+ *
+ * @param[in,out] _md  the reader.
+ * @return 1 when it begins a quote; 0 otherwise.
+ */
 static
 int
 d_internal_start_quote(
@@ -3552,10 +3773,12 @@ d_internal_start_quote(
     return 1;
 }
 
-/*
-d_internal_start_code
-  Four columns of indent, where a paragraph is not open.
-*/
+/**
+ * @brief Four columns of indent, where a paragraph is not open.
+ *
+ * @param[in,out] _md  the reader.
+ * @return 2 when it begins a leaf; 0 otherwise.
+ */
 static
 int
 d_internal_start_code(
@@ -3581,11 +3804,14 @@ d_internal_start_code(
     return 2;
 }
 
-/*
-d_internal_try_starts
-  Each kind of block, in CommonMark's order, then GitHub's tables: 1 for a
-container begun, 2 for a leaf, 0 for none.
-*/
+/**
+ * @brief Each kind of block, in CommonMark's order, then GitHub's tables: 1 for
+ *        a container begun, 2 for a leaf, 0 for none.
+ *
+ * @param[in,out] _md         the reader.
+ * @param[in]     _container  the container the line is in.
+ * @return 1 for a container begun, 2 for a leaf, 0 for none.
+ */
 static
 int
 d_internal_try_starts(
@@ -3655,12 +3881,14 @@ d_internal_try_starts(
 // 9.  CONTINUING
 //==============================================================================
 
-/*
-d_internal_continue
-  Whether a line goes on in a node open: 0 if it does, 1 if not, and 2 if
-it closes the node and is done.
-  Long as a dispatch on the node's type is.
-*/
+/**
+ * @brief Whether a line goes on in a node open: 0 if it does, 1 if not, and 2
+ *        if it closes the node and is done.
+ *
+ * @param[in,out] _md    the reader.
+ * @param[in]     _node  the node's index.
+ * @return 0 if it goes on; 1 if not; 2 if it closes the node and is done.
+ */
 static
 int
 d_internal_continue(
@@ -3805,10 +4033,12 @@ d_internal_continue(
     }
 }
 
-/*
-d_internal_maybe_special
-  Whether a byte may begin a block, which spares the rest a look.
-*/
+/**
+ * @brief Whether a byte may begin a block, which spares the rest a look.
+ *
+ * @param[in] _c  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_maybe_special(
@@ -3821,14 +4051,16 @@ d_internal_maybe_special(
                (d_internal_is_digit(_c)) ) );
 }
 
-/*
-d_internal_incorporate
-  Reads one line: the containers it goes on in, the blocks it begins, and
-the leaf its rest goes to.
-  Long as commonmark.js's incorporateLine, which it follows step by step: the
-containers matched, the starts tried, then the leaf; split, the state each
-step leaves for the next would be passed about by pointer.
-*/
+/**
+ * @brief Reads one line: the containers it goes on in, the blocks it begins,
+ *        and the leaf its rest goes to.
+ *
+ * @param[in,out] _md  the reader.
+ *
+ * Long as commonmark.js's incorporateLine, which it follows step by step: the
+ * containers matched, the starts tried, then the leaf; split, the state each
+ * step leaves for the next would be passed about by pointer.
+ */
 static
 void
 d_internal_incorporate(
@@ -4009,10 +4241,15 @@ d_internal_incorporate(
 // 10. INLINE CONTENT
 //==============================================================================
 
-/*
-d_internal_add_inline
-  Adds a node of inline content, its decoded text the bytes given.
-*/
+/**
+ * @brief Adds a node of inline content, its decoded text the bytes given.
+ *
+ * @param[in,out] _line    the inline content being read.
+ * @param[in]     _kind    the node's kind.
+ * @param[in]     _text    the decoded bytes.
+ * @param[in]     _length  how many.
+ * @return the node's index; D_WIKI_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_add_inline(
@@ -4059,10 +4296,13 @@ d_internal_add_inline(
     return _line->node_count++;
 }
 
-/*
-d_internal_flush
-  Adds the text read since `*_from`, up to `_to`, as a text node.
-*/
+/**
+ * @brief Adds the text read since `*_from`, up to `_to`, as a text node.
+ *
+ * @param[in,out] _line  the inline content being read.
+ * @param[in,out] _from  where the text starts; moved to `_to`.
+ * @param[in]     _to    where it ends.
+ */
 static
 void
 d_internal_flush(
@@ -4085,11 +4325,13 @@ d_internal_flush(
     return;
 }
 
-/*
-d_internal_previous_character, d_internal_next_character
-  The character before a place in the joined text, and at one; a line
-feed at either end.
-*/
+/**
+ * @brief The character before a place in the joined text.
+ *
+ * @param[in] _line  the inline content.
+ * @param[in] _at    the place.
+ * @return the character; a line feed at the text's start.
+ */
 static
 uint32_t
 d_internal_previous_character(
@@ -4122,6 +4364,13 @@ d_internal_previous_character(
                        &bytes);
 }
 
+/**
+ * @brief The character at a place in the joined text.
+ *
+ * @param[in] _line  the inline content.
+ * @param[in] _at    the place.
+ * @return the character; a line feed at the text's end.
+ */
 static
 uint32_t
 d_internal_next_character(
@@ -4142,10 +4391,12 @@ d_internal_next_character(
                        &bytes);
 }
 
-/*
-d_internal_push_delimiter
-  Puts a delimiter run on top of the stack.
-*/
+/**
+ * @brief Puts a delimiter run on top of the stack.
+ *
+ * @param[in,out] _line  the inline content being read.
+ * @param[in]     _node  the node's index.
+ */
 static
 void
 d_internal_push_delimiter(
@@ -4167,6 +4418,13 @@ d_internal_push_delimiter(
     return;
 }
 
+/**
+ * @brief Unlinks a delimiter run from those that may still match: the runs
+ *        either side meet.
+ *
+ * @param[in,out] _line  the inline content being read.
+ * @param[in]     _node  the run's node.
+ */
 static
 void
 d_internal_remove_delimiter(
@@ -4198,11 +4456,14 @@ d_internal_remove_delimiter(
     return;
 }
 
-/*
-d_internal_delimiter_run
-  A run of `*`, `_` or `~`: whether it can open, or close, by what is on
-either side of it.  Tildes of three or more are text.
-*/
+/**
+ * @brief A run of `*`, `_` or `~`: whether it can open, or close, by what is on
+ *        either side of it.
+ *
+ * @param[in,out] _line  the inline content being read.
+ * @param[in]     _at    where to read.
+ * @return where the run ends.
+ */
 static
 size_t
 d_internal_delimiter_run(
@@ -4295,12 +4556,15 @@ d_internal_delimiter_run(
     return end;
 }
 
-/*
-d_internal_emphasis
-  Matches the delimiter runs above `_bottom`, as CommonMark does, taking
-from each run what a match uses; what is left is text.
-  Long as CommonMark's process emphasis is, which it follows step by step.
-*/
+/**
+ * @brief Matches the delimiter runs above `_bottom`, as CommonMark does, taking
+ *        from each run what a match uses; what is left is text.
+ *
+ * @param[in,out] _line    the inline content being read.
+ * @param[in]     _bottom  the node above which runs are matched.
+ *
+ * Long as CommonMark's process emphasis is, which it follows step by step.
+ */
 static
 void
 d_internal_emphasis(
@@ -4445,11 +4709,16 @@ d_internal_emphasis(
     return;
 }
 
-/*
-d_internal_render
-  Writes inline content as the text it shows, from node `_from` to `_to`:
-an image shows its text only within another's, `_alt`.
-*/
+/**
+ * @brief Writes inline content as the text it shows, from node `_from` to
+ *        `_to`: an image shows its text only within another's, `_alt`.
+ *
+ * @param[in]     _line  the inline content.
+ * @param[in]     _from  the first node.
+ * @param[in]     _to    the node past the last.
+ * @param[in]     _alt   whether it is within an image's text.
+ * @param[in,out] _out   the buffer written to.
+ */
 static
 void
 d_internal_render(
@@ -4535,11 +4804,15 @@ d_internal_render(
     return;
 }
 
-/*
-d_internal_keep_link
-  Adds a link found inline, its destination decoded already and its place
-on the page from places in the joined text.
-*/
+/**
+ * @brief Adds a link found inline, its destination decoded already and its
+ *        place on the page from places in the joined text.
+ *
+ * @param[in,out] _line   the inline content being read.
+ * @param[in,out] _link   the link; its texts taken.
+ * @param[in]     _image  whether it is an image.
+ * @return the link's index; D_WIKI_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_keep_link(
@@ -4574,11 +4847,16 @@ d_internal_keep_link(
     return index;
 }
 
-/*
-d_internal_attribute_value
-  An attribute's value from `_at`: quoted, to its close, or to the space,
-the `>` or the `/>` after it.  Gives where the attribute ends.
-*/
+/**
+ * @brief An attribute's value from `_at`: quoted, to its close, or to the
+ *        space, the `>` or the `/>` after it.
+ *
+ * @param[in]     _text   the text.
+ * @param[in]     _close  where the tag's `>` is.
+ * @param[in]     _at     where to read.
+ * @param[in,out] _out    the tag; its value written.
+ * @return where the attribute ends.
+ */
 static
 size_t
 d_internal_attribute_value(
@@ -4632,13 +4910,19 @@ d_internal_attribute_value(
     return to;
 }
 
-/*
-d_internal_attribute
-  The attribute of a tag at `*_scan`, before `_close`: its name, `name` to
-`name_end`, and its value, `from` to `to`, unquoted, D_WIKI_NONE for an
-attribute with none.  Moves `*_scan` past it; gives false when the tag's
-attributes are done.
-*/
+/**
+ * @brief The attribute of a tag at `*_scan`, before `_close`: its name, `name`
+ *        to `name_end`, and its value, `from` to `to`, unquoted, D_WIKI_NONE
+ *        for an attribute with none.
+ *
+ * @param[in]     _text   the text.
+ * @param[in]     _close  where the tag's `>` is.
+ * @param[in,out] _scan   where to read; moved past the attribute.
+ * @param[in,out] _out    the tag; its attribute written.
+ * @return true for an attribute; false when the tag's attributes are done.
+ *
+ * Moves `*_scan` past it.
+ */
 static
 bool
 d_internal_attribute(
@@ -4712,11 +4996,15 @@ d_internal_attribute(
     return true;
 }
 
-/*
-d_internal_html_link
-  The link an <a href> or an <img src> makes, kept within a leaf: where it
-leads, and, for an image, its alt as its label.
-*/
+/**
+ * @brief The link an <a href> or an <img src> makes, kept within a leaf: where
+ *        it leads, and, for an image, its alt as its label.
+ *
+ * @param[in,out] _line  the inline content being read.
+ * @param[in]     _text  the text the tag is in.
+ * @param[in]     _base  where the text starts on the page.
+ * @param[in]     _tag   the tag.
+ */
 static
 void
 d_internal_html_link(
@@ -4784,12 +5072,16 @@ d_internal_html_link(
     return;
 }
 
-/*
-d_internal_html_links
-  The links of HTML in a text, `_start` to `_end`: each <a href> and each
-<img src>, an image's alt its label.  Within a leaf, `_line` places them on
-the page; else the text is the page's from `_base`.
-*/
+/**
+ * @brief The links of HTML in a text, `_start` to `_end`: each <a href> and
+ *        each <img src>, an image's alt its label.
+ *
+ * @param[in,out] _line   the inline content being read.
+ * @param[in]     _text   the text.
+ * @param[in]     _start  where to start.
+ * @param[in]     _end    where to stop.
+ * @param[in]     _base   where the text starts on the page, outside a leaf.
+ */
 static
 void
 d_internal_html_links(
@@ -4903,10 +5195,15 @@ d_internal_html_links(
     return;
 }
 
-/*
-d_internal_autolink
-  <scheme:...> or <address>: gives where it ends, 0 for neither.
-*/
+/**
+ * @brief <scheme:...> or <address>: gives where it ends, 0 for neither.
+ *
+ * @param[in]  _text      the text.
+ * @param[in]  _length    the text's length.
+ * @param[in]  _at        where to read.
+ * @param[out] _out_mail  receives whether it is an address.
+ * @return where it ends; 0 for neither.
+ */
 static
 size_t
 d_internal_autolink(
@@ -5031,11 +5328,15 @@ d_internal_autolink(
     return 0u;
 }
 
-/*
-d_internal_raw_html
-  Inline HTML at `_at`: a tag, a comment, an instruction, a declaration,
-CDATA.  Gives where it ends, 0 for none.
-*/
+/**
+ * @brief Inline HTML at `_at`: a tag, a comment, an instruction, a declaration,
+ *        CDATA.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the text's length.
+ * @param[in] _at      where to read.
+ * @return where it ends; 0 for none.
+ */
 static
 size_t
 d_internal_raw_html(
@@ -5141,11 +5442,15 @@ d_internal_raw_html(
                           true);
 }
 
-/*
-d_internal_check_domain
-  The length of a domain at `_text`: letters, digits, `-`, `_` and `.`, no
-`_` in its last two parts, and, unless short is allowed, a `.`.
-*/
+/**
+ * @brief The length of a domain at `_text`: letters, digits, `-`, `_` and `.`,
+ *        no `_` in its last two parts, and, unless short is allowed, a `.`.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the text's length.
+ * @param[in] _short   whether a domain with no `.` is allowed.
+ * @return the domain's length; 0 for none.
+ */
 static
 size_t
 d_internal_check_domain(
@@ -5205,11 +5510,14 @@ d_internal_check_domain(
              (dots > 0u) ) ? at : 0u;
 }
 
-/*
-d_internal_link_end
-  Where a bare link ends: before `<`, and before what trails it -
-punctuation, a `)` with no `(` to match, a reference's `;`.
-*/
+/**
+ * @brief Where a bare link ends: before `<`, and before what trails it -
+ *        punctuation, a `)` with no `(` to match, a reference's `;`.
+ *
+ * @param[in] _text  the link's text.
+ * @param[in] _end   where it may end at most.
+ * @return where it ends.
+ */
 static
 size_t
 d_internal_link_end(
@@ -5284,11 +5592,15 @@ d_internal_link_end(
     return _end;
 }
 
-/*
-d_internal_bare_link
-  Keeps a bare link from `_at` to `_end` of the joined text, its target
-the text with a scheme before it.
-*/
+/**
+ * @brief Keeps a bare link from `_at` to `_end` of the joined text, its target
+ *        the text with a scheme before it.
+ *
+ * @param[in,out] _line    the inline content being read.
+ * @param[in]     _at      where to read.
+ * @param[in]     _end     where it ends.
+ * @param[in]     _scheme  the scheme to write before it; "" for one it has.
+ */
 static
 void
 d_internal_bare_link(
@@ -5343,11 +5655,14 @@ d_internal_bare_link(
     return;
 }
 
-/*
-d_internal_www
-  www.domain, after a space, the start, or *, _, ~, (; gives where it
-ends, or 0.
-*/
+/**
+ * @brief www.domain, after a space, the start, or *, _, ~, (; gives where it
+ *        ends, or 0.
+ *
+ * @param[in] _line  the inline content.
+ * @param[in] _at    where to read.
+ * @return where it ends; 0 for none.
+ */
 static
 size_t
 d_internal_www(
@@ -5404,11 +5719,16 @@ d_internal_www(
     return (end > _at) ? end : 0u;
 }
 
-/*
-d_internal_url
-  http://, https:// or ftp://, its scheme the letters before `:` at
-`_at`, and a domain: gives where it ends, or 0, and where it begins.
-*/
+/**
+ * @brief http://, https:// or ftp://, its scheme the letters before `:` at
+ *        `_at`, and a domain: gives where it ends, or 0, and where it begins.
+ *
+ * @param[in]  _line       the inline content.
+ * @param[in]  _from       where the text read starts.
+ * @param[in]  _at         where to read.
+ * @param[out] _out_start  receives where it begins.
+ * @return where it ends; 0 for none.
+ */
 static
 size_t
 d_internal_url(
@@ -5499,11 +5819,16 @@ d_internal_url(
     return end;
 }
 
-/*
-d_internal_email
-  An address around the `@` at `_at`, from the text read: gives where it
-ends, or 0, and where it begins.
-*/
+/**
+ * @brief An address around the `@` at `_at`, from the text read: gives where it
+ *        ends, or 0, and where it begins.
+ *
+ * @param[in]  _line       the inline content.
+ * @param[in]  _from       where the text read starts.
+ * @param[in]  _at         the `@`'s place.
+ * @param[out] _out_start  receives where it begins.
+ * @return where it ends; 0 for none.
+ */
 static
 size_t
 d_internal_email(
@@ -5588,12 +5913,15 @@ d_internal_email(
     return end;
 }
 
-/*
-d_internal_gollum_close
-  Where Gollum's [[...]] at `_at` closes: its `]]`, on its line, with
-something between, not escaped by a `'` before it, and with no `][`
-within it.  Gives 0 for none.
-*/
+/**
+ * @brief Where Gollum's [[...]] at `_at` closes: its `]]`, on its line, with
+ *        something between, not escaped by a `'` before it, and with no `][`
+ *        within it.
+ *
+ * @param[in] _line  the inline content.
+ * @param[in] _at    where to read.
+ * @return where its `]]` is; 0 for none.
+ */
 static
 size_t
 d_internal_gollum_close(
@@ -5645,11 +5973,16 @@ d_internal_gollum_close(
     return close;
 }
 
-/*
-d_internal_gollum_parts
-  The parts of [[...]] between `_inner` and its `]]` at `_close`, apart by
-`|` and trimmed, four at most.  Gives how many.
-*/
+/**
+ * @brief The parts of [[...]] between `_inner` and its `]]` at `_close`, apart
+ *        by `|` and trimmed, four at most.
+ *
+ * @param[in]  _text       the joined text.
+ * @param[in]  _inner      where its inside starts.
+ * @param[in]  _close      where its `]]` is.
+ * @param[out] _out_parts  receives each part's span.
+ * @return how many.
+ */
 static
 size_t
 d_internal_gollum_parts(
@@ -5703,12 +6036,17 @@ d_internal_gollum_parts(
     return count;
 }
 
-/*
-d_internal_gollum_label
-  The text [[...]] shows: an image's alt=, among its options; the first
-part, before the page, of [[Label|Page]], written where it is; or the page
-of [[Page]].
-*/
+/**
+ * @brief The text [[...]] shows: an image's alt=, among its options; the first
+ *        part, before the page, of [[Label|Page]], written where it is; or the
+ *        page of [[Page]].
+ *
+ * @param[in]     _line   the inline content.
+ * @param[in]     _parts  each part's span.
+ * @param[in]     _count  how many there are.
+ * @param[in]     _image  whether it is an image.
+ * @param[in,out] _link   the link; its label written.
+ */
 static
 void
 d_internal_gollum_label(
@@ -5765,11 +6103,16 @@ d_internal_gollum_label(
     return;
 }
 
-/*
-d_internal_gollum_kept
-  What a Gollum link kept leads to: [[_TOC_]] is a tag, and a page's name
-keeps its spaces and `/`s, perhaps with an anchor; then the text it shows.
-*/
+/**
+ * @brief What a Gollum link kept leads to: [[_TOC_]] is a tag, and a page's
+ *        name keeps its spaces and `/`s, perhaps with an anchor; then the text
+ *        it shows.
+ *
+ * @param[in,out] _line     the inline content being read.
+ * @param[in]     _index    the link's index.
+ * @param[in]     _image    whether it is an image.
+ * @param[in]     _include  whether it is an [[include:Page]].
+ */
 static
 void
 d_internal_gollum_kept(
@@ -5823,12 +6166,17 @@ d_internal_gollum_kept(
     return;
 }
 
-/*
-d_internal_gollum
-  Gollum's [[...]] at `_at`, on one line, not escaped by a `'` before it:
-[[Page]], [[Label|Page]], an image's [[file.png|alt=Text]], [[_TOC_]] and
-[[include:Page]].  Gives where it ends, and keeps it, or 0.
-*/
+/**
+ * @brief Gollum's [[...]] at `_at`, on one line, not escaped by a `'` before
+ *        it: [[Page]], [[Label|Page]], an image's [[file.png|alt=Text]],
+ *        [[_TOC_]] and [[include:Page]].
+ *
+ * @param[in,out] _line  the inline content being read.
+ * @param[in]     _at    where to read.
+ * @return where it ends; 0 for none.
+ *
+ * Keeps it when there is one.
+ */
 static
 size_t
 d_internal_gollum(
@@ -5909,10 +6257,13 @@ d_internal_gollum(
     return close + 2u;
 }
 
-/*
-d_internal_push_bracket
-  Opens a bracket: `[`, or `![`.
-*/
+/**
+ * @brief Opens a bracket: `[`, or `![`.
+ *
+ * @param[in,out] _line   the inline content being read.
+ * @param[in]     _at     where to read.
+ * @param[in]     _image  whether it is an image.
+ */
 static
 void
 d_internal_push_bracket(
@@ -5959,11 +6310,15 @@ d_internal_push_bracket(
     return;
 }
 
-/*
-d_internal_inline_link
-  ](destination "title") after the bracket at `_close`: gives where it ends,
-or 0, and where its destination and title are.
-*/
+/**
+ * @brief ](destination "title") after the bracket at `_close`: gives where it
+ *        ends, or 0, and where its destination and title are.
+ *
+ * @param[in]  _line   the inline content.
+ * @param[in]  _close  the bracket's place.
+ * @param[out] _parts  receives where its destination and title are.
+ * @return where it ends; 0 for none.
+ */
 static
 size_t
 d_internal_inline_link(
@@ -6029,12 +6384,17 @@ d_internal_inline_link(
              (text[at] == ')') ) ? (at + 1u) : 0u;
 }
 
-/*
-d_internal_link_after
-  What follows the `]` at `_at` of a bracket: an inline link's destination,
-or a reference's label - full, collapsed, or the bracket's own text for a
-shortcut - that names a definition.  Gives whether either makes a link.
-*/
+/**
+ * @brief What follows the `]` at `_at` of a bracket: an inline link's
+ *        destination, or a reference's label - full, collapsed, or the
+ *        bracket's own text for a shortcut - that names a definition.
+ *
+ * @param[in,out] _line    the inline content being read.
+ * @param[in]     _at      the `]`'s place.
+ * @param[in]     _opener  the bracket.
+ * @param[out]    _parts   receives what follows.
+ * @return true when either makes a link; false otherwise.
+ */
 static
 bool
 d_internal_link_after(
@@ -6093,13 +6453,18 @@ d_internal_link_after(
     return (_parts->reference != D_WIKI_NONE);
 }
 
-/*
-d_internal_link_of
-  The link a bracket and what follows its `]` make: where it is on the
-page, where it leads - as written, or as its definition says - and an
-empty label, which its content gives once emphasis is read.  Gives whether
-memory held.
-*/
+/**
+ * @brief The link a bracket and what follows its `]` make: where it is on the
+ *        page, where it leads - as written, or as its definition says - and an
+ *        empty label, which its content gives once emphasis is read.
+ *
+ * @param[in,out] _line    the inline content being read.
+ * @param[in]     _at      the `]`'s place.
+ * @param[in]     _opener  the bracket.
+ * @param[in]     _parts   what follows its `]`.
+ * @param[out]    _out     receives the link.
+ * @return true when made; false when memory runs out.
+ */
 static
 bool
 d_internal_link_of(
@@ -6184,12 +6549,15 @@ d_internal_link_of(
     return true;
 }
 
-/*
-d_internal_link_made
-  The bracket a link closed made the link's node: its content read for
-emphasis, its label left to wait for the text it shows, and, for a link,
-every `[` before it unable to open another.
-*/
+/**
+ * @brief The bracket a link closed made the link's node: its content read for
+ *        emphasis, its label left to wait for the text it shows, and, for a
+ *        link, every `[` before it unable to open another.
+ *
+ * @param[in,out] _line    the inline content being read.
+ * @param[in]     _opener  the bracket.
+ * @param[in]     _index   the link's index.
+ */
 static
 void
 d_internal_link_made(
@@ -6234,11 +6602,14 @@ d_internal_link_made(
     return;
 }
 
-/*
-d_internal_close_bracket
-  A `]` at `_at`: closes the top bracket as a link or an image if what
-follows makes one, or as text.  Gives where reading goes on.
-*/
+/**
+ * @brief A `]` at `_at`: closes the top bracket as a link or an image if what
+ *        follows makes one, or as text.
+ *
+ * @param[in,out] _line  the inline content being read.
+ * @param[in]     _at    where to read.
+ * @return where reading goes on.
+ */
 static
 size_t
 d_internal_close_bracket(
@@ -6301,11 +6672,13 @@ d_internal_close_bracket(
     return parts.end;
 }
 
-/*
-d_internal_code_span
-  A run of backticks at `_at`: a code span to a run of as many, or text.
-Gives where reading goes on.
-*/
+/**
+ * @brief A run of backticks at `_at`: a code span to a run of as many, or text.
+ *
+ * @param[in,out] _line  the inline content being read.
+ * @param[in]     _at    where to read.
+ * @return where reading goes on.
+ */
 static
 size_t
 d_internal_code_span(
@@ -6402,10 +6775,13 @@ d_internal_code_span(
     return end;
 }
 
-/*
-d_internal_angle
-  A `<` at `_at`: an autolink, HTML, or text.  Gives where reading goes on.
-*/
+/**
+ * @brief A `<` at `_at`: an autolink, HTML, or text.
+ *
+ * @param[in,out] _line  the inline content being read.
+ * @param[in]     _at    where to read.
+ * @return where reading goes on.
+ */
 static
 size_t
 d_internal_angle(
@@ -6497,11 +6873,16 @@ d_internal_angle(
     return _at + 1u;
 }
 
-/*
-d_internal_line_feed
-  A line feed at `_at`: a hard break after two spaces, else soft; the
-spaces before it, and after it, go.
-*/
+/**
+ * @brief A line feed at `_at`: a hard break after two spaces, else soft; the
+ *        spaces before it, and after it, go.
+ *
+ * @param[in,out] _line  the inline content being read.
+ * @param[in,out] _from  where the text not yet added starts; moved past the
+ *                       break.
+ * @param[in]     _at    where to read.
+ * @return where reading goes on.
+ */
 static
 size_t
 d_internal_line_feed(
@@ -6542,11 +6923,17 @@ d_internal_line_feed(
     return at;
 }
 
-/*
-d_internal_emoji
-  :name: at `_at`, of a name GitHub has an emoji for: gives where it ends,
-or 0, and adds its text to `_add`, when given, in place of the name.
-*/
+/**
+ * @brief :name: at `_at`, of a name GitHub has an emoji for: gives where it
+ *        ends, or 0, and adds its text to `_add`, when given, in place of the
+ *        name.
+ *
+ * @param[in]     _line  the inline content.
+ * @param[in]     _at    where to read.
+ * @param[in,out] _add   the inline content to add the emoji's text to; may be
+ *                       NULL.
+ * @return where it ends; 0 for none.
+ */
 static
 size_t
 d_internal_emoji(
@@ -6597,12 +6984,14 @@ d_internal_emoji(
     return close + 1u;
 }
 
-/*
-d_internal_scan
-  Reads a leaf's joined text left to right, into nodes and links.
-  Long as a dispatch on the byte read is: each case is a few lines, and apart
-they would be read in no order.
-*/
+/**
+ * @brief Reads a leaf's joined text left to right, into nodes and links.
+ *
+ * @param[in,out] _line  the inline content being read.
+ *
+ * Long as a dispatch on the byte read is: each case is a few lines, and apart
+ * they would be read in no order.
+ */
 static
 void
 d_internal_scan(
@@ -6917,10 +7306,16 @@ d_internal_scan(
     return;
 }
 
-/*
-d_internal_read_inline
-  Reads one leaf's inline content: its links kept, and a heading's title.
-*/
+/**
+ * @brief Reads one leaf's inline content: its links kept, and a heading's
+ *        title.
+ *
+ * @param[in,out] _md     the reader.
+ * @param[in]     _job    the leaf.
+ * @param[in]     _first  the first line.
+ * @param[in]     _count  how many lines.
+ * @param[in]     _cell   whether it is a table's cell.
+ */
 static
 void
 d_internal_read_inline(
@@ -7045,12 +7440,14 @@ d_internal_read_inline(
     return;
 }
 
-/*
-d_internal_read_job
-  A leaf's inline content: a paragraph's or heading's lines joined; a
-table's rows, each cell on its own, the line of dashes not among them, and
-no more cells than the header has.
-*/
+/**
+ * @brief A leaf's inline content: a paragraph's or heading's lines joined; a
+ *        table's rows, each cell on its own, the line of dashes not among them,
+ *        and no more cells than the header has.
+ *
+ * @param[in,out] _md   the reader.
+ * @param[in]     _job  the leaf.
+ */
 static
 void
 d_internal_read_job(
@@ -7107,10 +7504,12 @@ d_internal_read_job(
     return;
 }
 
-/*
-d_internal_html_block_links
-  The links in an HTML block's tags, a line at a time.
-*/
+/**
+ * @brief The links in an HTML block's tags, a line at a time.
+ *
+ * @param[in,out] _md     the reader.
+ * @param[in]     _block  the HTML block's index.
+ */
 static
 void
 d_internal_html_block_links(
@@ -7160,10 +7559,13 @@ d_internal_html_block_links(
     return;
 }
 
-/*
-d_internal_is_comment
-  Whether an HTML block is a comment alone on its lines.
-*/
+/**
+ * @brief Whether an HTML block is a comment alone on its lines.
+ *
+ * @param[in] _md     the reader.
+ * @param[in] _block  the HTML block.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_comment(
@@ -7216,11 +7618,15 @@ d_internal_is_comment(
     return true;
 }
 
-/*
-d_internal_is_fence_line
-  Whether a line is a metadata block's fence: `---`, or `...` to close,
-with nothing after it but space.
-*/
+/**
+ * @brief Whether a line is a metadata block's fence: `---`, or `...` to close,
+ *        with nothing after it but space.
+ *
+ * @param[in] _md       the reader.
+ * @param[in] _line     the line's index.
+ * @param[in] _closing  whether `...` closes too.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_fence_line(
@@ -7266,12 +7672,14 @@ d_internal_is_fence_line(
     return true;
 }
 
-/*
-d_internal_metadata
-  A page's metadata, YAML between a first line `---` and the next `---` or
-`...`, as Gollum and pandoc read it: a block of its own, its lines between
-the fences.  Gives the line the page's blocks begin on.
-*/
+/**
+ * @brief A page's metadata, YAML between a first line `---` and the next `---`
+ *        or `...`, as Gollum and pandoc read it: a block of its own, its lines
+ *        between the fences.
+ *
+ * @param[in,out] _md  the reader.
+ * @return the line the blocks begin on.
+ */
 static
 size_t
 d_internal_metadata(
@@ -7349,13 +7757,16 @@ d_internal_metadata(
     return close + 1u;
 }
 
-/*
-d_internal_read
-  The driver's reader: the blocks, a line at a time; then each leaf's
-inline content, and the links of HTML blocks.
-  Long as the reader's passes are many, each a few lines, in the order they
-must run.
-*/
+/**
+ * @brief The driver's reader: the blocks, a line at a time; then each leaf's
+ *        inline content, and the links of HTML blocks.
+ *
+ * @param[in,out] _wiki  the records.
+ * @return true when read; false when memory runs out.
+ *
+ * Long as the reader's passes are many, each a few lines, in the order they
+ * must run.
+ */
 static
 bool
 d_internal_read(
@@ -7509,11 +7920,15 @@ d_internal_read(
 // 11. ANCHORS
 //==============================================================================
 
-/*
-d_internal_anchor
-  GitHub's anchor of a title: in lower case, every character not a word's,
-a dash or a space dropped, each space a dash.
-*/
+/**
+ * @brief GitHub's anchor of a title: in lower case, every character not a
+ *        word's, a dash or a space dropped, each space a dash.
+ *
+ * @param[in,out] _out    the buffer written to.
+ * @param[in]     _title  the title.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_anchor(
@@ -7560,11 +7975,14 @@ d_internal_anchor(
 // 12. WRITING
 //==============================================================================
 
-/*
-d_internal_add_lines
-  Writes text with every line ending a line feed and each line after the
-first indented.
-*/
+/**
+ * @brief Writes text with every line ending a line feed and each line after the
+ *        first indented.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _text    the text.
+ * @param[in]     _indent  how many spaces before each line after the first.
+ */
 static
 void
 d_internal_add_lines(
@@ -7601,6 +8019,15 @@ d_internal_add_lines(
     return;
 }
 
+/**
+ * @brief Writes an ATX heading's line: Markdown's heading writer.
+ *
+ * @param[in,out] _out    the buffer written to.
+ * @param[in]     _level  its level.
+ * @param[in]     _title  its title.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_heading(
@@ -7644,11 +8071,13 @@ d_internal_write_heading(
     return !_out->failed;
 }
 
-/*
-d_internal_write_destination
-  Writes a destination: bare when it can be, else in <...>, its brackets
-escaped.
-*/
+/**
+ * @brief Writes a destination: bare when it can be, else in <...>, its brackets
+ *        escaped.
+ *
+ * @param[in,out] _out  the buffer written to.
+ * @param[in]     _url  the URL.
+ */
 static
 void
 d_internal_write_destination(
@@ -7716,10 +8145,12 @@ d_internal_write_destination(
     return;
 }
 
-/*
-d_internal_write_label
-  Writes a link's label: its brackets escaped, unless balanced already.
-*/
+/**
+ * @brief Writes a link's label: its brackets escaped, unless balanced already.
+ *
+ * @param[in,out] _out    the buffer written to.
+ * @param[in]     _label  the label.
+ */
 static
 void
 d_internal_write_label(
@@ -7781,6 +8212,16 @@ d_internal_write_label(
     return;
 }
 
+/**
+ * @brief Writes a link to a page: Markdown's page link writer.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _page    the page; "" for this one.
+ * @param[in]     _anchor  the anchor; NULL for none.
+ * @param[in]     _label   the label; NULL for none.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_page_link(
@@ -7870,6 +8311,15 @@ d_internal_write_page_link(
     return !_out->failed;
 }
 
+/**
+ * @brief Writes a link to a URL: Markdown's URL link writer.
+ *
+ * @param[in,out] _out    the buffer written to.
+ * @param[in]     _url    the URL.
+ * @param[in]     _label  the label; NULL for none.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_url_link(
@@ -7917,6 +8367,15 @@ d_internal_write_url_link(
     return !_out->failed;
 }
 
+/**
+ * @brief Writes an image: Markdown's image writer.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _source  the image's path or URL.
+ * @param[in]     _text    its text.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_image(
@@ -7939,10 +8398,13 @@ d_internal_write_image(
     return !_out->failed;
 }
 
-/*
-d_internal_longest_run
-  The longest run of a byte in text.
-*/
+/**
+ * @brief The longest run of a byte in text.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _c     the byte.
+ * @return its length.
+ */
 static
 size_t
 d_internal_longest_run(
@@ -7963,6 +8425,15 @@ d_internal_longest_run(
     return longest;
 }
 
+/**
+ * @brief Writes a fenced block of code: Markdown's code writer.
+ *
+ * @param[in,out] _out       the buffer written to.
+ * @param[in]     _code      the code.
+ * @param[in]     _language  its language; NULL for none.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_code(
@@ -8023,6 +8494,14 @@ d_internal_write_code(
     return !_out->failed;
 }
 
+/**
+ * @brief Writes a code span: Markdown's inline code writer.
+ *
+ * @param[in,out] _out   the buffer written to.
+ * @param[in]     _code  the code; "" writes nothing.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_inline_code(
@@ -8085,6 +8564,16 @@ d_internal_write_inline_code(
     return !_out->failed;
 }
 
+/**
+ * @brief Writes a list's item: Markdown's item writer.
+ *
+ * @param[in,out] _out      the buffer written to.
+ * @param[in]     _text     the item's text.
+ * @param[in]     _depth    its depth, from 1.
+ * @param[in]     _ordered  whether the list is numbered.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_item(
@@ -8120,10 +8609,13 @@ d_internal_write_item(
     return !_out->failed;
 }
 
-/*
-d_internal_write_cell
-  Writes a cell, its `|`s escaped.
-*/
+/**
+ * @brief Writes a cell, its `|`s escaped.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _cell    the cell.
+ * @param[in]     _length  its length.
+ */
 static
 void
 d_internal_write_cell(
@@ -8175,6 +8667,14 @@ d_internal_write_cell(
     return;
 }
 
+/**
+ * @brief Writes a GitHub table: Markdown's table writer.
+ *
+ * @param[in,out] _out   the buffer written to.
+ * @param[in]     _rows  its rows, a line each, a row's cells apart by tabs.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_table(
@@ -8258,6 +8758,14 @@ d_internal_write_table(
     return !_out->failed;
 }
 
+/**
+ * @brief Writes text to be read as itself: Markdown's escape writer.
+ *
+ * @param[in,out] _out   the buffer written to.
+ * @param[in]     _text  the text.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_write_escape(
@@ -8354,11 +8862,16 @@ d_internal_write_escape(
     return !_out->failed;
 }
 
-/*
-d_internal_write_target
-  What stands in a link's destination, in its form: Gollum's page as it
-is, Markdown's as a destination, an autolink's bare.
-*/
+/**
+ * @brief What stands in a link's destination, in its form: Gollum's page as it
+ *        is, Markdown's as a destination, an autolink's bare.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _link    the link.
+ * @param[in]     _target  the destination.
+ * @return true when written; false for a destination its form cannot hold, or
+ *         once memory has run out.
+ */
 static
 bool
 d_internal_write_target(
@@ -8448,10 +8961,15 @@ d_internal_write_target(
     return !_out->failed;
 }
 
-/*
-d_internal_write_link_label
-  What stands in a link's label, in its form.
-*/
+/**
+ * @brief What stands in a link's label, in its form.
+ *
+ * @param[in,out] _out    the buffer written to.
+ * @param[in]     _link   the link.
+ * @param[in]     _label  the label.
+ * @return true when written; false for a label its form cannot hold, or once
+ *         memory has run out.
+ */
 static
 bool
 d_internal_write_link_label(

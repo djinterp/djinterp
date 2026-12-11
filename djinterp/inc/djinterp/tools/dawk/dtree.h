@@ -38,6 +38,14 @@ TABLE OF CONTENTS
 
 // 1.1    Construction
 //------------------------------------------------------------------------------
+/**
+ * @brief Makes a source of every file under a directory, walked depth first.
+ *
+ * @param[out] _source  the descriptor, caller-owned; only the walk's state
+ *                      behind it is allocated.
+ * @param[in]  _root    the directory's path.
+ * @return true when the walk is ready; false when it cannot be allocated.
+ */
 bool
 d_awk_source_tree_init(
     struct dj_awk_source* _source,

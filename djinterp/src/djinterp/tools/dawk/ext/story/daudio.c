@@ -73,11 +73,16 @@ static const unsigned long g_rates[4][3] =
     { 44100, 48000, 32000 }   // MPEG 1
 };
 
-/*
-d_internal_frame
-  Reads the frame header at _at; false where there is none: no sync, a
-reserved version, layer or rate, a free or bad bitrate.
-*/
+/**
+ * @brief Reads the frame header at _at; false where there is none: no sync, a
+ *        reserved version, layer or rate, a free or bad bitrate.
+ *
+ * @param[in]  _bytes   the file's bytes.
+ * @param[in]  _length  how many there are.
+ * @param[in]  _at      where to read.
+ * @param[out] _out     receives the frame's facts.
+ * @return true for a frame; false where there is none.
+ */
 static
 bool
 d_internal_frame(
@@ -151,10 +156,13 @@ d_internal_frame(
     return (_out->size >= 4u);
 }
 
-/*
-d_internal_alike
-  Whether two frames are of one stream: version, layer and rate.
-*/
+/**
+ * @brief Whether two frames are of one stream: version, layer and rate.
+ *
+ * @param[in] _a  the one frame.
+ * @param[in] _b  the other.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_alike(
@@ -167,11 +175,16 @@ d_internal_alike(
              (_a->rate == _b->rate) );
 }
 
-/*
-d_internal_settled
-  Whether a frame is at _at and is followed by another of its stream, or
-by the end of the bytes: a frame, not chance.
-*/
+/**
+ * @brief Whether a frame is at _at and is followed by another of its stream, or
+ *        by the end of the bytes: a frame, not chance.
+ *
+ * @param[in]  _bytes   the file's bytes.
+ * @param[in]  _length  how many there are.
+ * @param[in]  _at      the offset where it starts.
+ * @param[out] _out     receives the facts.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_settled(
@@ -203,10 +216,12 @@ d_internal_settled(
                                  &next)) ) );
 }
 
-/*
-d_internal_big
-  A big-endian 32-bit word.
-*/
+/**
+ * @brief Reads a big-endian 32-bit word.
+ *
+ * @param[in] _at  the word.
+ * @return its value.
+ */
 static
 unsigned long
 d_internal_big(
@@ -217,10 +232,13 @@ d_internal_big(
            ((unsigned long)_at[2] << 8) | (unsigned long)_at[3];
 }
 
-/*
-d_internal_after_id3
-  Where the audio begins: past every ID3v2 tag at the front.
-*/
+/**
+ * @brief Where the audio begins: past every ID3v2 tag at the front.
+ *
+ * @param[in] _bytes   the file's bytes.
+ * @param[in] _length  how many there are.
+ * @return the place.
+ */
 static
 size_t
 d_internal_after_id3(
@@ -247,11 +265,17 @@ d_internal_after_id3(
     return (at < _length) ? at : _length;
 }
 
-/*
-d_internal_lame
-  A LAME tag's encoder delay and padding, from the tag's start, where its
-encoder's name looks like one; false where it does not.
-*/
+/**
+ * @brief A LAME tag's encoder delay and padding, from the tag's start, where
+ *        its encoder's name looks like one; false where it does not.
+ *
+ * @param[in]  _bytes    the file's bytes.
+ * @param[in]  _length   how many there are.
+ * @param[in]  _at       where the tag starts.
+ * @param[out] _delay    receives the encoder's delay, in samples.
+ * @param[out] _padding  receives the padding, in samples.
+ * @return true where the tag looks like LAME's; false otherwise.
+ */
 static
 bool
 d_internal_lame(
@@ -293,11 +317,15 @@ d_internal_lame(
     return true;
 }
 
-/*
-d_internal_mp3
-  An MP3's facts: its first frame found, a Xing, Info or VBRI frame set
-aside, every frame after counted.
-*/
+/**
+ * @brief An MP3's facts: its first frame found, a Xing, Info or VBRI frame set
+ *        aside, every frame after counted.
+ *
+ * @param[in]  _bytes   the file's bytes.
+ * @param[in]  _length  how many there are.
+ * @param[out] _out     receives the facts.
+ * @return true when it is an MP3 with samples; false otherwise.
+ */
 static
 bool
 d_internal_mp3(
@@ -452,10 +480,13 @@ d_internal_mp3(
 // 2.  RIFF WAVE
 //==============================================================================
 
-/*
-d_internal_little
-  A little-endian word of _size bytes, up to 4.
-*/
+/**
+ * @brief Reads a little-endian word of up to 4 bytes.
+ *
+ * @param[in] _at    the word.
+ * @param[in] _size  how many bytes.
+ * @return its value.
+ */
 static
 unsigned long
 d_internal_little(
@@ -473,10 +504,14 @@ d_internal_little(
     return value;
 }
 
-/*
-d_internal_wav
-  A RIFF WAVE file's facts: its fmt chunk and its data chunk's size.
-*/
+/**
+ * @brief A RIFF WAVE file's facts: its fmt chunk and its data chunk's size.
+ *
+ * @param[in]  _bytes   the file's bytes.
+ * @param[in]  _length  how many there are.
+ * @param[out] _out     receives the facts.
+ * @return true when it is a WAVE file with samples; false otherwise.
+ */
 static
 bool
 d_internal_wav(

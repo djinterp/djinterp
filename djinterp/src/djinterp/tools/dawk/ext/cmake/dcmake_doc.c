@@ -98,10 +98,14 @@ struct dj_internal_buffer
 // 2.  BUFFERS
 //==============================================================================
 
-/*
-d_internal_add, d_internal_add_char
-  Appends to a buffer, which remembers a failure and takes nothing more.
-*/
+/**
+ * @brief Appends to a buffer, which remembers a failure and takes nothing more.
+ *
+ * @param[in,out] _buffer  the buffer.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @return true when appended; false when this or an earlier append failed.
+ */
 static
 bool
 d_internal_add(
@@ -156,6 +160,13 @@ d_internal_add(
     return true;
 }
 
+/**
+ * @brief Appends one character to a buffer, as d_internal_add does.
+ *
+ * @param[in,out] _buffer  the buffer.
+ * @param[in]     _c       the character.
+ * @return true when appended; false when this or an earlier append failed.
+ */
 static
 bool
 d_internal_add_char(
@@ -168,6 +179,11 @@ d_internal_add_char(
                           1u);
 }
 
+/**
+ * @brief Releases a buffer's bytes.
+ *
+ * @param[in,out] _buffer  the buffer.
+ */
 static
 void
 d_internal_buffer_free(
@@ -182,10 +198,13 @@ d_internal_buffer_free(
     return;
 }
 
-/*
-d_internal_copy
-  A string of its own.
-*/
+/**
+ * @brief Copies a run of bytes into a string of its own.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the copy, for the caller to free; NULL when it cannot be allocated.
+ */
 static
 char*
 d_internal_copy(
@@ -212,11 +231,17 @@ d_internal_copy(
 // 3.  DOCUMENTS
 //==============================================================================
 
-/*
-d_internal_new
-  A document of a text it takes, read; NULL, the text freed, when it does
-not read as CMake.
-*/
+/**
+ * @brief A document of a text it takes, read; NULL, the text freed, when it
+ *        does not read as CMake.
+ *
+ * @param[in]     _path      where it will be saved.
+ * @param[in,out] _text      the text, taken: freed on failure.
+ * @param[in]     _length    the length of `_text`, in bytes.
+ * @param[out]    _problem   receives why the text does not read.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return the document; NULL, the text freed, when it does not read as CMake.
+ */
 static
 struct dj_cmake_doc*
 d_internal_new(
@@ -271,6 +296,10 @@ d_internal_new(
     return doc;
 }
 
+/*
+d_cmake_doc_read
+  The file is read whole, and taken by d_internal_new.
+*/
 struct dj_cmake_doc*
 d_cmake_doc_read(
     const char* _path,
@@ -311,6 +340,10 @@ d_cmake_doc_read(
                           _capacity);
 }
 
+/*
+d_cmake_doc_make
+  The text is copied, and the copy taken by d_internal_new.
+*/
 struct dj_cmake_doc*
 d_cmake_doc_make(
     const char* _path,
@@ -342,6 +375,10 @@ d_cmake_doc_make(
                           _capacity);
 }
 
+/*
+d_cmake_doc_free
+  The text, the records and the path, then the document.
+*/
 void
 d_cmake_doc_free(
     struct dj_cmake_doc* _doc
@@ -361,6 +398,10 @@ d_cmake_doc_free(
     return;
 }
 
+/*
+d_cmake_doc_records
+  The records kept with the last change.
+*/
 const struct dj_cmake*
 d_cmake_doc_records(
     const struct dj_cmake_doc* _doc
@@ -369,6 +410,10 @@ d_cmake_doc_records(
     return (_doc) ? &_doc->records : NULL;
 }
 
+/*
+d_cmake_doc_path
+  Kept as it was given.
+*/
 const char*
 d_cmake_doc_path(
     const struct dj_cmake_doc* _doc
@@ -377,6 +422,10 @@ d_cmake_doc_path(
     return (_doc) ? _doc->path : "";
 }
 
+/*
+d_cmake_doc_changes
+  Counted as each change is kept.
+*/
 size_t
 d_cmake_doc_changes(
     const struct dj_cmake_doc* _doc
@@ -385,6 +434,10 @@ d_cmake_doc_changes(
     return (_doc) ? _doc->changes : 0u;
 }
 
+/*
+d_cmake_doc_changed
+  The span d_internal_commit recorded.
+*/
 bool
 d_cmake_doc_changed(
     const struct dj_cmake_doc* _doc,
@@ -421,6 +474,10 @@ d_cmake_doc_changed(
     return true;
 }
 
+/*
+d_cmake_doc_problem
+  Written by the last change that failed, and cleared by the next that is kept.
+*/
 const char*
 d_cmake_doc_problem(
     const struct dj_cmake_doc* _doc
@@ -429,6 +486,10 @@ d_cmake_doc_problem(
     return (_doc) ? _doc->problem : "";
 }
 
+/*
+d_cmake_doc_text
+  The text kept with the last change.
+*/
 const char*
 d_cmake_doc_text(
     const struct dj_cmake_doc* _doc,
@@ -444,10 +505,13 @@ d_cmake_doc_text(
     return (_doc) ? _doc->text : "";
 }
 
-/*
-d_internal_fail
-  Says why a change failed, and gives false.
-*/
+/**
+ * @brief Says why a change failed, and gives false.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _why  why.
+ * @return false, always.
+ */
 static
 bool
 d_internal_fail(
@@ -468,11 +532,14 @@ d_internal_fail(
 // 4.  COMPARING RECORDS
 //==============================================================================
 
-/*
-d_internal_moved, d_internal_moved_line
-  A place, or a line, of the old text as it is in the new: moved when it is
-after the splice.
-*/
+/**
+ * @brief A place, or a line, of the old text as it is in the new: moved when it
+ *        is after the splice.
+ *
+ * @param[in] _at     the place.
+ * @param[in] _shift  how far the splice moved what follows it.
+ * @return the place in the new text.
+ */
 static
 size_t
 d_internal_moved(
@@ -483,12 +550,16 @@ d_internal_moved(
     return (size_t)((ptrdiff_t)_at + _shift);
 }
 
-/*
-d_internal_mapped
-  A command's index in the old records as an index in the new: the same
-before the splice, moved after it, and among those it cut the same only
-when the new has as many of them; D_INTERNAL_BETWEEN otherwise.
-*/
+/**
+ * @brief A command's index in the old records as an index in the new: the same
+ *        before the splice, moved after it, and among those it cut the same
+ *        only when the new has as many of them; D_INTERNAL_BETWEEN otherwise.
+ *
+ * @param[in] _candidate  the candidate.
+ * @param[in] _index      the index.
+ * @return the index in the new; D_INTERNAL_BETWEEN among those cut that the new
+ *         has not as many of; D_CMAKE_NONE kept.
+ */
 static
 size_t
 d_internal_mapped(
@@ -515,11 +586,15 @@ d_internal_mapped(
                ? _index : D_INTERNAL_BETWEEN;
 }
 
-/*
-d_internal_same_index
-  Whether an index the old records hold - a partner, a comment's command
--- is the one the new hold.
-*/
+/**
+ * @brief Whether an index the old records hold - a partner, a comment's command
+ *        - is the one the new hold.
+ *
+ * @param[in] _candidate  the candidate.
+ * @param[in] _old        the index the old hold.
+ * @param[in] _new        the index the new hold.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_index(
@@ -542,10 +617,15 @@ d_internal_same_index(
     return (mapped == _new);
 }
 
-/*
-d_internal_same_argument
-  Whether an argument of the old records is one of the new, moved.
-*/
+/**
+ * @brief Whether an argument of the old records is one of the new, moved.
+ *
+ * @param[in] _a      the old records' argument.
+ * @param[in] _b      the new's.
+ * @param[in] _shift  how far the splice moved places.
+ * @param[in] _lines  how far it moved lines.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_argument(
@@ -570,11 +650,17 @@ d_internal_same_argument(
              (_a->equals == _b->equals) );
 }
 
-/*
-d_internal_same_command
-  Whether a command of the old records is one of the new, moved: where it
-is, its arguments, and the part it takes in its block.
-*/
+/**
+ * @brief Whether a command of the old records is one of the new, moved: where
+ *        it is, its arguments, and the part it takes in its block.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _candidate  the candidate.
+ * @param[in] _left       the command's index in the old.
+ * @param[in] _right      its index in the new.
+ * @param[in] _after      whether it lies after the splice.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_command(
@@ -632,10 +718,16 @@ d_internal_same_command(
     return true;
 }
 
-/*
-d_internal_same_comment
-  Whether a comment of the old records is one of the new, moved.
-*/
+/**
+ * @brief Whether a comment of the old records is one of the new, moved.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _candidate  the candidate.
+ * @param[in] _left       the comment's index in the old.
+ * @param[in] _right      its index in the new.
+ * @param[in] _after      whether it lies after the splice.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_comment(
@@ -667,11 +759,14 @@ d_internal_same_comment(
                                     b->within)) );
 }
 
-/*
-d_internal_place_commands
-  How the commands of both texts fall about the splice; false when as many
-do not lie whole before it, or after it, in both.
-*/
+/**
+ * @brief How the commands of both texts fall about the splice; false when as
+ *        many do not lie whole before it, or after it, in both.
+ *
+ * @param[in]     _doc        the document.
+ * @param[in,out] _candidate  the candidate; its counts set.
+ * @return true when they do lie whole; false otherwise.
+ */
 static
 bool
 d_internal_place_commands(
@@ -724,11 +819,15 @@ d_internal_place_commands(
                (fresh->command_count - right) ) );
 }
 
-/*
-d_internal_outside_commands
-  Whether every command outside the splice is the file's own; gives the
-line of the first that is not.
-*/
+/**
+ * @brief Whether every command outside the splice is the file's own; gives the
+ *        line of the first that is not.
+ *
+ * @param[in]  _doc        the document.
+ * @param[in]  _candidate  the candidate.
+ * @param[out] _out_line   receives the line's number.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_outside_commands(
@@ -776,11 +875,15 @@ d_internal_outside_commands(
     return true;
 }
 
-/*
-d_internal_comment_place
-  Where a comment lies: -1 wholly before the splice, 1 wholly after it, 0
-cut by it.
-*/
+/**
+ * @brief Where a comment lies: -1 wholly before the splice, 1 wholly after it,
+ *        0 cut by it.
+ *
+ * @param[in] _comment  the comment.
+ * @param[in] _start    the splice's start.
+ * @param[in] _end      its end.
+ * @return -1, 1 or 0.
+ */
 static
 int
 d_internal_comment_place(
@@ -802,14 +905,19 @@ d_internal_comment_place(
     return 0;
 }
 
-/*
-d_internal_outside_comments
-  Whether every comment outside the splice is the file's own; gives the
-line of the first that is not.  Those before are a prefix of each list and
-those after a suffix, as the comments are in the text's order.
-  Long as the two lists are walked side by side through the three places,
-each a loop.
-*/
+/**
+ * @brief Whether every comment outside the splice is the file's own; gives the
+ *        line of the first that is not.
+ *
+ * @param[in]  _doc        the document.
+ * @param[in]  _candidate  the candidate.
+ * @param[out] _out_line   receives the line's number.
+ * @return true if so; false otherwise.
+ *
+ * Those before are a prefix of each list and those after a suffix, as the
+ * comments are in the text's order. Long as the two lists are walked side by
+ * side through the three places, each a loop.
+ */
 static
 bool
 d_internal_outside_comments(
@@ -913,10 +1021,15 @@ d_internal_outside_comments(
 // 5.  CHANGES
 //==============================================================================
 
-/*
-d_internal_with_endings
-  Text with each lone line feed written as the file ends its lines.
-*/
+/**
+ * @brief Text with each lone line feed written as the file ends its lines.
+ *
+ * @param[in]     _doc     the document.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @param[in,out] _out     the buffer, appended to.
+ * @return true when appended; false when the buffer failed.
+ */
 static
 bool
 d_internal_with_endings(
@@ -950,10 +1063,13 @@ d_internal_with_endings(
     return !_out->failed;
 }
 
-/*
-d_internal_count_lines
-  How many line feeds a span holds.
-*/
+/**
+ * @brief How many line feeds a span holds.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the count.
+ */
 static
 ptrdiff_t
 d_internal_count_lines(
@@ -972,6 +1088,11 @@ d_internal_count_lines(
     return count;
 }
 
+/**
+ * @brief Releases what a candidate holds.
+ *
+ * @param[in,out] _candidate  the candidate; left empty.
+ */
 static
 void
 d_internal_discard(
@@ -987,11 +1108,18 @@ d_internal_discard(
     return;
 }
 
-/*
-d_internal_build
-  The candidate's text: the file before the splice, the text written with
-the file's endings, and the file after.
-*/
+/**
+ * @brief The candidate's text: the file before the splice, the text written
+ *        with the file's endings, and the file after.
+ *
+ * @param[in]  _doc     the document.
+ * @param[in]  _start   the splice's start.
+ * @param[in]  _end     its end.
+ * @param[in]  _text    the text written.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _out     receives the candidate.
+ * @return true when built; false when memory runs out.
+ */
 static
 bool
 d_internal_build(
@@ -1058,10 +1186,12 @@ d_internal_build(
     return true;
 }
 
-/*
-d_internal_unpaired
-  How many commands of a reading are unpaired.
-*/
+/**
+ * @brief How many commands of a reading are unpaired.
+ *
+ * @param[in] _cmake  the reading.
+ * @return the count.
+ */
 static
 size_t
 d_internal_unpaired(
@@ -1079,12 +1209,20 @@ d_internal_unpaired(
     return count;
 }
 
-/*
-d_internal_try
-  Makes a candidate of a splice, and keeps it only if the file outside it
-reads as it did, and it leaves no block unpaired that was not.
-  Long as each of the checks a candidate passes is a step.
-*/
+/**
+ * @brief Makes a candidate of a splice, and keeps it only if the file outside
+ *        it reads as it did, and it leaves no block unpaired that was not.
+ *
+ * @param[in,out] _doc     the document.
+ * @param[in]     _start   the splice's start.
+ * @param[in]     _end     its end.
+ * @param[in]     _text    the text written.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @param[out]    _out     receives the candidate, when kept.
+ * @return true when it was kept; false otherwise, the document saying why.
+ *
+ * Long as each of the checks a candidate passes is a step.
+ */
 static
 bool
 d_internal_try(
@@ -1184,10 +1322,13 @@ d_internal_try(
     return true;
 }
 
-/*
-d_internal_commit
-  Keeps a candidate: the file is its text and records now.
-*/
+/**
+ * @brief Keeps a candidate: the file is its text and records now.
+ *
+ * @param[in,out] _doc        the document.
+ * @param[in,out] _candidate  the candidate; its text and records taken.
+ * @return true, always.
+ */
 static
 bool
 d_internal_commit(
@@ -1212,6 +1353,10 @@ d_internal_commit(
     return true;
 }
 
+/*
+d_cmake_doc_splice
+  A candidate is tried, and kept when it passes.
+*/
 bool
 d_cmake_doc_splice(
     struct dj_cmake_doc* _doc,
@@ -1253,10 +1398,13 @@ d_cmake_doc_splice(
 
 // 6.1    Places
 //------------------------------------------------------------------------------
-/*
-d_internal_command, d_internal_argument
-  Command `_n`, and argument `_k` of it, both from 0; NULL for none.
-*/
+/**
+ * @brief Command `_n` of a reading, from 0.
+ *
+ * @param[in] _cmake  the reading.
+ * @param[in] _n      the command's index.
+ * @return the command; NULL for none.
+ */
 static
 const struct dj_cmake_command*
 d_internal_command(
@@ -1267,6 +1415,14 @@ d_internal_command(
     return (_n < _cmake->command_count) ? &_cmake->commands[_n] : NULL;
 }
 
+/**
+ * @brief Argument `_k` of command `_n` of a reading, both from 0.
+ *
+ * @param[in] _cmake  the reading.
+ * @param[in] _n      the command's index.
+ * @param[in] _k      the argument's index.
+ * @return the argument; NULL for none.
+ */
 static
 const struct dj_cmake_argument*
 d_internal_argument(
@@ -1289,10 +1445,13 @@ d_internal_argument(
     return &_cmake->arguments[command->first_argument + _k];
 }
 
-/*
-d_internal_line_start
-  The offset of the first byte of the line holding `_at`.
-*/
+/**
+ * @brief The offset of the first byte of the line holding `_at`.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _at   the place.
+ * @return the offset.
+ */
 static
 size_t
 d_internal_line_start(
@@ -1312,10 +1471,12 @@ d_internal_line_start(
     return at;
 }
 
-/*
-d_internal_is_blank
-  Whether a byte is a blank: a space or a tab.
-*/
+/**
+ * @brief Whether a byte is a blank: a space or a tab.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_blank(
@@ -1326,10 +1487,14 @@ d_internal_is_blank(
              (_c == '\t') );
 }
 
-/*
-d_internal_blank_between
-  Whether only blanks stand from `_from` to `_to`.
-*/
+/**
+ * @brief Whether only blanks stand from `_from` to `_to`.
+ *
+ * @param[in] _doc   the document.
+ * @param[in] _from  where it starts.
+ * @param[in] _to    where it ends.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_blank_between(
@@ -1351,10 +1516,13 @@ d_internal_blank_between(
     return true;
 }
 
-/*
-d_internal_starts_line
-  Whether nothing but blanks stands before a place on its line.
-*/
+/**
+ * @brief Whether nothing but blanks stands before a place on its line.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _at   the offset where it starts.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_starts_line(
@@ -1368,10 +1536,13 @@ d_internal_starts_line(
                                     _at);
 }
 
-/*
-d_internal_skip_blanks
-  The first place from `_at` that holds no blank.
-*/
+/**
+ * @brief The first place from `_at` that holds no blank.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _at   where to start.
+ * @return the place.
+ */
 static
 size_t
 d_internal_skip_blanks(
@@ -1391,10 +1562,14 @@ d_internal_skip_blanks(
     return at;
 }
 
-/*
-d_internal_at_line_end
-  Whether a place is the end of its line: a line ending, or the file's end.
-*/
+/**
+ * @brief Whether a place is the end of its line: a line ending, or the file's
+ *        end.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _at   the offset where it starts.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_at_line_end(
@@ -1409,10 +1584,13 @@ d_internal_at_line_end(
                (_doc->text[_at + 1u] == '\n') ) );
 }
 
-/*
-d_internal_past_line_end
-  Past the line ending at a place, when one is there.
-*/
+/**
+ * @brief Past the line ending at a place, when one is there.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _at   the place.
+ * @return the place past it.
+ */
 static
 size_t
 d_internal_past_line_end(
@@ -1439,12 +1617,17 @@ d_internal_past_line_end(
     return at;
 }
 
-/*
-d_internal_comment_after
-  The end of the last comment within command `_n` - D_CMAKE_NONE for none
--- that starts on line `_line` at or after `_from`; `_from` when there is
-none.
-*/
+/**
+ * @brief The end of the last comment within command `_n` - D_CMAKE_NONE for
+ *        none - that starts on line `_line` at or after `_from`; `_from` when
+ *        there is none.
+ *
+ * @param[in] _doc   the document.
+ * @param[in] _n     the command's index.
+ * @param[in] _line  the line's number.
+ * @param[in] _from  where to look from.
+ * @return the end; `_from` when there is none.
+ */
 static
 size_t
 d_internal_comment_after(
@@ -1474,11 +1657,13 @@ d_internal_comment_after(
     return end;
 }
 
-/*
-d_internal_separates
-  Whether a byte keeps an argument from running into its neighbour: space,
-a line ending, or a parenthesis.
-*/
+/**
+ * @brief Whether a byte keeps an argument from running into its neighbour:
+ *        space, a line ending, or a parenthesis.
+ *
+ * @param[in] _byte  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_separates(
@@ -1493,12 +1678,15 @@ d_internal_separates(
              (_byte == ')') );
 }
 
-/*
-d_internal_space_before, d_internal_space_after
-  Whether text spliced in at `_at` needs a space before it, the byte before
-running into it otherwise, or after it, running into the byte after; a
-comment's `#` after it ends an unquoted argument on its own.
-*/
+/**
+ * @brief Whether text spliced in at `_at` needs a space before it, the byte
+ *        before running into it otherwise, or after it, running into the byte
+ *        after; a comment's `#` after it ends an unquoted argument on its own.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _at   the offset where it starts.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_space_before(
@@ -1510,6 +1698,13 @@ d_internal_space_before(
              (!d_internal_separates(_doc->text[_at - 1u])) );
 }
 
+/**
+ * @brief Whether a blank or a line ending stands at a place.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _at   the place.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_space_after(
@@ -1522,11 +1717,14 @@ d_internal_space_after(
              (_doc->text[_at] != '#') );
 }
 
-/*
-d_internal_one_argument
-  Whether a text reads as exactly one argument, and nothing else: it is
-read as the sole argument of a command.
-*/
+/**
+ * @brief Whether a text reads as exactly one argument, and nothing else: it is
+ *        read as the sole argument of a command.
+ *
+ * @param[in] _doc   the document.
+ * @param[in] _text  the text.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_one_argument(
@@ -1583,12 +1781,15 @@ d_internal_one_argument(
     return one;
 }
 
-/*
-d_internal_changeable
-  The argument `_k` of command `_n`, when it may be changed alone: it is
-there and is no nested parenthesis, which pairs with another.  NULL, the
-document saying why, otherwise.
-*/
+/**
+ * @brief The argument `_k` of command `_n`, when it may be changed alone: it is
+ *        there and is no nested parenthesis, which pairs with another.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _n    the command's index.
+ * @param[in] _k    the argument's index.
+ * @return the argument; NULL, the document saying why, otherwise.
+ */
 static
 const struct dj_cmake_argument*
 d_internal_changeable(
@@ -1641,10 +1842,15 @@ enum dj_internal_reread
     D_INTERNAL_REMOVED
 };
 
-/*
-d_internal_same_text
-  Whether two spans of two texts hold the same bytes.
-*/
+/**
+ * @brief Whether two spans of two texts hold the same bytes.
+ *
+ * @param[in] _left          the one span.
+ * @param[in] _left_length   its length.
+ * @param[in] _right         the other span.
+ * @param[in] _right_length  its length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_text(
@@ -1661,14 +1867,22 @@ d_internal_same_text(
                        _left_length) == 0) ) );
 }
 
-/*
-d_internal_arguments_read_back
-  Whether command `_n` reads back as the change made it: the one command the
-splice cut, its name, its part in its block, every argument it kept as it
-was, and the one at `_slot` - set or inserted - the text asked for, with
-the file's endings.
-  Long as each argument is matched with the one it was, by what was done.
-*/
+/**
+ * @brief Whether command `_n` reads back as the change made it: the one command
+ *        the splice cut, its name, its part in its block, every argument it
+ *        kept as it was, and the one at `_slot` - set or inserted - the text
+ *        asked for, with the file's endings.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _candidate  the candidate.
+ * @param[in] _n          the command's index.
+ * @param[in] _slot       the argument's index.
+ * @param[in] _what       what was done: set, inserted or removed.
+ * @param[in] _text       the text written, as the buffer holds it.
+ * @return true if so; false otherwise.
+ *
+ * Long as each argument is matched with the one it was, by what was done.
+ */
 static
 bool
 d_internal_arguments_read_back(
@@ -1763,11 +1977,21 @@ d_internal_arguments_read_back(
     return true;
 }
 
-/*
-d_internal_argument_change
-  Tries a splice that changes command `_n`'s arguments, and keeps it if it
-reads back as it was to.
-*/
+/**
+ * @brief Tries a splice that changes command `_n`'s arguments, and keeps it if
+ *        it reads back as it was to.
+ *
+ * @param[in,out] _doc       the document.
+ * @param[in]     _n         the command's index.
+ * @param[in]     _slot      the argument's index.
+ * @param[in]     _what      what was done: set, inserted or removed.
+ * @param[in]     _argument  the text asked for.
+ * @param[in]     _start     the splice's start.
+ * @param[in]     _end       its end.
+ * @param[in]     _splice    the text spliced.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 static
 bool
 d_internal_argument_change(
@@ -1831,6 +2055,10 @@ d_internal_argument_change(
 
 // 6.3    Changes
 //------------------------------------------------------------------------------
+/*
+d_cmake_doc_set_argument
+  The argument is checked alone first, then spliced in its place and read back.
+*/
 bool
 d_cmake_doc_set_argument(
     struct dj_cmake_doc* _doc,
@@ -1904,12 +2132,16 @@ d_cmake_doc_set_argument(
     return kept;
 }
 
-/*
-d_internal_separator
-  What sets an argument written beside another apart from it: a line
-ending and the neighbour's indentation, when the neighbour stands on a line
-of its own, or a space.
-*/
+/**
+ * @brief What sets an argument written beside another apart from it: a line
+ *        ending and the neighbour's indentation, when the neighbour stands on a
+ *        line of its own, or a space.
+ *
+ * @param[in]     _doc       the document.
+ * @param[in]     _near      the neighbour.
+ * @param[in]     _own_line  whether the neighbour stands on a line of its own.
+ * @param[in,out] _out       the buffer, appended to.
+ */
 static
 void
 d_internal_separator(
@@ -1940,13 +2172,19 @@ d_internal_separator(
     return;
 }
 
-/*
-d_internal_insert_place
-  Where an argument inserted beside `_near` goes, and whether on a line of
-its own: before an argument that begins its line, or after one that does
-when nothing more of the command follows it there, past the comment ending
-that line.
-*/
+/**
+ * @brief Where an argument inserted beside `_near` goes, and whether on a line
+ *        of its own: before an argument that begins its line, or after one that
+ *        does when nothing more of the command follows it there, past the
+ *        comment ending that line.
+ *
+ * @param[in]  _doc           the document.
+ * @param[in]  _n             the command's index.
+ * @param[in]  _k             the argument's index.
+ * @param[in]  _after         whether it goes after the neighbour.
+ * @param[out] _out_own_line  receives whether it goes on a line of its own.
+ * @return the place.
+ */
 static
 size_t
 d_internal_insert_place(
@@ -2132,13 +2370,18 @@ d_cmake_doc_insert_argument(
     return kept;
 }
 
-/*
-d_internal_closes_up
-  Where the removal of an argument that begins its line and is followed
-there only by its command's `)` starts, so that the `)` closes up to what
-came before it: the end of the argument before, or the `(`; `_from` when a
-comment stands between, which the `)` must not follow.
-*/
+/**
+ * @brief Where the removal of an argument that begins its line and is followed
+ *        there only by its command's `)` starts, so that the `)` closes up to
+ *        what came before it: the end of the argument before, or the `(`;
+ *        `_from` when a comment stands between, which the `)` must not follow.
+ *
+ * @param[in] _doc       the document.
+ * @param[in] _n         the command's index.
+ * @param[in] _argument  the argument.
+ * @param[in] _after     where the removal would start otherwise.
+ * @return the place.
+ */
 static
 size_t
 d_internal_closes_up(
@@ -2178,14 +2421,20 @@ d_internal_closes_up(
     return from;
 }
 
-/*
-d_internal_removal
-  The span an argument takes with it: its whole line, the comment ending
-it included, when it stood alone there; up to the argument before, or the
-`(`, when only the `)` follows it on its line; otherwise the blanks that set
-it apart from the argument before it on its line, or after it when nothing
-comes before, but never the last blank between it and a `(`.
-*/
+/**
+ * @brief The span an argument takes with it: its whole line, the comment ending
+ *        it included, when it stood alone there; up to the argument before, or
+ *        the `(`, when only the `)` follows it on its line; otherwise the
+ *        blanks that set it apart from the argument before it on its line, or
+ *        after it when nothing comes before, but never the last blank between
+ *        it and a `(`.
+ *
+ * @param[in]  _doc        the document.
+ * @param[in]  _n          the command's index.
+ * @param[in]  _argument   the argument.
+ * @param[out] _out_start  receives the span's start.
+ * @param[out] _out_end    receives its end.
+ */
 static
 void
 d_internal_removal(
@@ -2258,6 +2507,11 @@ d_internal_removal(
     return;
 }
 
+/*
+d_cmake_doc_remove_argument
+  The argument's span, as d_internal_removal finds it, is spliced out, unless
+what stood either side of it would run together where it goes.
+*/
 bool
 d_cmake_doc_remove_argument(
     struct dj_cmake_doc* _doc,
@@ -2314,10 +2568,14 @@ d_cmake_doc_remove_argument(
 
 // 7.1    Layout
 //------------------------------------------------------------------------------
-/*
-d_internal_indentation
-  The blanks a command's line begins with: where it starts and how long.
-*/
+/**
+ * @brief The blanks a command's line begins with: where it starts and how long.
+ *
+ * @param[in]  _doc        the document.
+ * @param[in]  _command    the command.
+ * @param[out] _out_start  receives where the blanks start.
+ * @return how many there are.
+ */
 static
 size_t
 d_internal_indentation(
@@ -2335,11 +2593,13 @@ d_internal_indentation(
                                   line) - line;
 }
 
-/*
-d_internal_opens
-  Whether a command opens a block, or a branch of one, that holds the
-commands after it.
-*/
+/**
+ * @brief Whether a command opens a block, or a branch of one, that holds the
+ *        commands after it.
+ *
+ * @param[in] _command  the command.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_opens(
@@ -2351,11 +2611,14 @@ d_internal_opens(
                (!_command->unpaired) ) );
 }
 
-/*
-d_internal_unit
-  The file's own step of indentation: the first that a command inside a
-block stands past its opener by; four spaces when the file has none.
-*/
+/**
+ * @brief The file's own step of indentation: the first that a command inside a
+ *        block stands past its opener by; four spaces when the file has none.
+ *
+ * @param[in]  _doc         the document.
+ * @param[out] _out_text    receives the step.
+ * @param[out] _out_length  receives its length.
+ */
 static
 void
 d_internal_unit(
@@ -2501,12 +2764,15 @@ d_cmake_doc_indent(
     return length;
 }
 
-/*
-d_internal_lead
-  The first line of the comments that lead into a command: each comment on
-a line of its own directly above it, and above that, with no blank line
-between; the command's own line when there is none.
-*/
+/**
+ * @brief The first line of the comments that lead into a command: each comment
+ *        on a line of its own directly above it, and above that, with no blank
+ *        line between; the command's own line when there is none.
+ *
+ * @param[in] _doc      the document.
+ * @param[in] _command  the command.
+ * @return the offset of that line.
+ */
 static
 size_t
 d_internal_lead(
@@ -2553,11 +2819,16 @@ d_internal_lead(
 
 // 7.2    Reading back
 //------------------------------------------------------------------------------
-/*
-d_internal_same_values
-  Whether a command of one reading has the name and the arguments, by kind
-and value, of a command of another.
-*/
+/**
+ * @brief Whether a command of one reading has the name and the arguments, by
+ *        kind and value, of a command of another.
+ *
+ * @param[in] _left   the one reading.
+ * @param[in] _a      its command.
+ * @param[in] _right  the other reading.
+ * @param[in] _b      its command.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_values(
@@ -2619,11 +2890,16 @@ d_internal_same_values(
     return true;
 }
 
-/*
-d_internal_read_commands
-  Reads a text of commands alone: false, the document saying why, when it
-does not read, or holds no command.
-*/
+/**
+ * @brief Reads a text of commands alone: false, the document saying why, when
+ *        it does not read, or holds no command.
+ *
+ * @param[in]  _doc   the document.
+ * @param[in]  _text  the text.
+ * @param[out] _out   receives the reading.
+ * @return true when it reads and holds a command; false otherwise, the document
+ *         saying why.
+ */
 static
 bool
 d_internal_read_commands(
@@ -2662,12 +2938,18 @@ d_internal_read_commands(
     return true;
 }
 
-/*
-d_internal_misfit
-  Why the commands a change made at `_first` do not fit where they stand:
-one does not read as written, or one replaced takes another part in its
-block than it took; NULL when they fit.
-*/
+/**
+ * @brief Why the commands a change made at `_first` do not fit where they
+ *        stand: one does not read as written, or one replaced takes another
+ *        part in its block than it took; NULL when they fit.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _candidate  the candidate.
+ * @param[in] _first      the first command's index.
+ * @param[in] _written    the commands as written, read alone.
+ * @param[in] _same_role  whether a command replaced keeps its part.
+ * @return why; NULL when they fit.
+ */
 static
 const char*
 d_internal_misfit(
@@ -2714,12 +2996,23 @@ d_internal_misfit(
     return NULL;
 }
 
-/*
-d_internal_command_change
-  Tries a splice that replaces the commands `_first` to `_first + _cut`,
-and keeps it if the new commands there are `_written`'s and fit; a command
-replaced, `_same_role`, keeps the part it took in its block.
-*/
+/**
+ * @brief Tries a splice that replaces the commands `_first` to `_first + _cut`,
+ *        and keeps it if the new commands there are `_written`'s and fit; a
+ *        command replaced, `_same_role`, keeps the part it took in its block.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _first      the first command's index.
+ * @param[in] _cut        how many it replaces.
+ * @param[in] _written    the commands as written, read alone.
+ * @param[in] _same_role  whether a command replaced keeps its part.
+ * @param[in] _start      the splice's start.
+ * @param[in] _end        its end.
+ * @param[in] _splice     the text spliced.
+ * @param[in] _length     the length of `_splice`, in bytes.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
 static
 bool
 d_internal_command_change(
@@ -2781,6 +3074,11 @@ d_internal_command_change(
 
 // 7.3    Changes
 //------------------------------------------------------------------------------
+/*
+d_cmake_doc_set_name
+  The name's span is spliced, and the command read back with its arguments as
+they were.
+*/
 bool
 d_cmake_doc_set_name(
     struct dj_cmake_doc* _doc,
@@ -2865,6 +3163,11 @@ d_cmake_doc_set_name(
     return kept;
 }
 
+/*
+d_cmake_doc_set_command
+  The text is read alone first; the command's whole span is replaced, and the
+new one must take its part in its block.
+*/
 bool
 d_cmake_doc_set_command(
     struct dj_cmake_doc* _doc,
@@ -2943,11 +3246,15 @@ d_cmake_doc_set_command(
     return kept;
 }
 
-/*
-d_internal_inside
-  Whether a place of a text read is within one of its arguments or bracket
-comments that spans lines, where an indentation would change it.
-*/
+/**
+ * @brief Whether a place of a text read is within one of its arguments or
+ *        bracket comments that spans lines, where an indentation would change
+ *        it.
+ *
+ * @param[in] _cmake  the CMake text.
+ * @param[in] _at     the offset where it starts.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_inside(
@@ -2980,12 +3287,16 @@ d_internal_inside(
     return false;
 }
 
-/*
-d_internal_margin
-  The fewest blanks a line of the text begins with, of the lines that may
-be indented and hold something: the indentation the text has of its own,
-which the file's takes the place of.
-*/
+/**
+ * @brief The fewest blanks a line of the text begins with, of the lines that
+ *        may be indented and hold something: the indentation the text has of
+ *        its own, which the file's takes the place of.
+ *
+ * @param[in] _cmake   the text read.
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the margin.
+ */
 static
 size_t
 d_internal_margin(
@@ -3034,13 +3345,20 @@ d_internal_margin(
     return (margin == (size_t)-1) ? 0u : margin;
 }
 
-/*
-d_internal_lay_out
-  The text of commands as it is inserted: each line that may be indented
-taken off its own margin and given the file's indentation, a line ending
-after the last, and one before the first when the file's last line has
-none.
-*/
+/**
+ * @brief The text of commands as it is inserted: each line that may be indented
+ *        taken off its own margin and given the file's indentation, a line
+ *        ending after the last, and one before the first when the file's last
+ *        line has none.
+ *
+ * @param[in]     _cmake         the text read.
+ * @param[in]     _text          the text.
+ * @param[in]     _indent        the file's indentation at the place.
+ * @param[in]     _ending_first  whether a line ending goes before the first
+ *                               line.
+ * @param[in,out] _out           the buffer, appended to.
+ * @return true when written; false when the buffer failed.
+ */
 static
 bool
 d_internal_lay_out(
@@ -3212,6 +3530,11 @@ d_cmake_doc_insert_commands(
     return kept;
 }
 
+/*
+d_cmake_doc_remove_commands
+  Each command goes with its line when it stands alone there; the comments among
+them go too.
+*/
 bool
 d_cmake_doc_remove_commands(
     struct dj_cmake_doc* _doc,
@@ -3276,6 +3599,11 @@ d_cmake_doc_remove_commands(
 // 8.  SAVING
 //==============================================================================
 
+/*
+d_cmake_doc_save
+  A file that holds the text already is left as it is; otherwise the directories
+it goes in are made, and the text is written whole, as d_text_write writes it.
+*/
 enum dj_cmake_saved
 d_cmake_doc_save(
     struct dj_cmake_doc* _doc,

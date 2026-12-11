@@ -40,6 +40,16 @@ TABLE OF CONTENTS
 
 // 1.1    Construction
 //------------------------------------------------------------------------------
+/**
+ * @brief Reads a header's include guard and builds its three parts beneath the
+ *        file's node.
+ *
+ * @param[in,out] _tree  the node tree.
+ * @param[in]     _file  the file node's index.
+ * @param[in]     _path  the path.
+ * @return the guard's node; D_DSS_NO_INDEX when the file cannot be read or has
+ *         no guard.
+ */
 uint32_t
 d_guard_build(
     struct dj_node_tree* _tree,

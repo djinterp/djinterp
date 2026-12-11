@@ -60,10 +60,12 @@
 // 1.  READING THE INDEX
 //==============================================================================
 
-/*
-d_internal_be32, d_internal_be16
-  Four and two bytes read big-endian.
-*/
+/**
+ * @brief Four bytes read big-endian.
+ *
+ * @param[in] _bytes  the bytes.
+ * @return the word.
+ */
 static
 uint32_t
 d_internal_be32(
@@ -76,6 +78,12 @@ d_internal_be32(
            (uint32_t)_bytes[3];
 }
 
+/**
+ * @brief Two bytes read big-endian.
+ *
+ * @param[in] _bytes  the bytes.
+ * @return the word.
+ */
 static
 uint16_t
 d_internal_be16(
@@ -85,6 +93,10 @@ d_internal_be16(
     return (uint16_t)(((unsigned)_bytes[0] << 8) | (unsigned)_bytes[1]);
 }
 
+/*
+d_git_index_release
+  The entries and their paths freed; the index to be read again.
+*/
 void
 d_git_index_release(
     struct dj_git_repo* _repo
@@ -100,7 +112,7 @@ d_git_index_release(
     return;
 }
 
-// d_internal_index
+// dj_internal_index
 //   struct: an index being read: its bytes, its version, where the next
 //   entry begins, the path the last gave - version 4 cuts it for the
 //   next - and the paths kept, end to end.
@@ -116,11 +128,14 @@ struct dj_internal_index
     size_t*              name_at;
 };
 
-/*
-d_internal_v4_strip
-  Version 4's count of bytes to cut from the last path, in git's offset
-encoding: seven bits a byte, one more added before each shift.
-*/
+/**
+ * @brief Version 4's count of bytes to cut from the last path, in git's offset
+ *        encoding: seven bits a byte, one more added before each shift.
+ *
+ * @param[in,out] _index  the index being read.
+ * @param[out]    _out    receives the count.
+ * @return true when read; false past the index's end, or for one too large.
+ */
 static
 bool
 d_internal_v4_strip(
@@ -155,12 +170,17 @@ d_internal_v4_strip(
     return true;
 }
 
-/*
-d_internal_entry_path
-  An entry's path: version 4's, the last cut and continued; the others',
-to its NUL - a length below 0xFFF is the flags' - and padded with NULs
-to a multiple of eight past the entry's start.
-*/
+/**
+ * @brief An entry's path: version 4's, the last cut and continued; the others',
+ *        to its NUL - a length below 0xFFF is the flags' - and padded with NULs
+ *        to a multiple of eight past the entry's start.
+ *
+ * @param[in,out] _index  the index being read.
+ * @param[in]     _start  where the entry starts.
+ * @param[in]     _flags  the entry's flags.
+ * @return true when read; false for a path git would not read, or when memory
+ *         runs out.
+ */
 static
 bool
 d_internal_entry_path(
@@ -233,10 +253,16 @@ d_internal_entry_path(
              (_index->at <= _index->end) );
 }
 
-/*
-d_internal_read_entry
-  One entry: its stat data, name and flags, then its path, kept.
-*/
+/**
+ * @brief One entry: its stat data, name and flags, then its path, kept.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in,out] _index  the index being read.
+ * @param[out]    _out    receives the entry.
+ * @param[in]     _entry  the entry's number.
+ * @return true when read; false for one git would not read, the repository
+ *         saying why, or when memory runs out.
+ */
 static
 bool
 d_internal_read_entry(
@@ -315,13 +341,17 @@ d_internal_read_entry(
     return !_index->names.failed;
 }
 
-/*
-d_internal_index_extensions
-  The extensions after the entries, each a signature and a length: an
-optional one - its signature's first letter a capital - passed over; a
-sparse index's directories read as entries; and any other, the split
-index's among them, refused, as git refuses one it does not know.
-*/
+/**
+ * @brief The extensions after the entries, each a signature and a length: an
+ *        optional one - its signature's first letter a capital - passed over; a
+ *        sparse index's directories read as entries; and any other, the split
+ *        index's among them, refused, as git refuses one it does not know.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _index  the index.
+ * @return true when read; false for an extension git would not read, the
+ *         repository saying why.
+ */
 static
 bool
 d_internal_index_extensions(
@@ -372,11 +402,15 @@ d_internal_index_extensions(
     return true;
 }
 
-/*
-d_internal_index_checksum
-  Whether the index's checksum holds: the hash of all before it, or, as
-index.skipHash writes, none.
-*/
+/**
+ * @brief Whether the index's checksum holds: the hash of all before it, or, as
+ *        index.skipHash writes, none.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _bytes   the bytes.
+ * @param[in]     _length  the path's length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_index_checksum(
@@ -415,11 +449,16 @@ d_internal_index_checksum(
                    hash) == 0);
 }
 
-/*
-d_internal_index_header
-  The index's header - "DIRC", a version from 2 to 4, a count - and its
-checksum.
-*/
+/**
+ * @brief The index's header - "DIRC", a version from 2 to 4, a count - and its
+ *        checksum.
+ *
+ * @param[in,out] _repo       the repository.
+ * @param[in,out] _index      the index being read.
+ * @param[out]    _out_count  receives how many entries it holds.
+ * @return true when read; false for one git would not read, the repository
+ *         saying why.
+ */
 static
 bool
 d_internal_index_header(
@@ -464,11 +503,15 @@ d_internal_index_header(
                              NULL);
 }
 
-/*
-d_internal_index_entries
-  The index's entries, each with its path; then the paths pointed at,
-once they are all kept.
-*/
+/**
+ * @brief The index's entries, each with its path; then the paths pointed at,
+ *        once they are all kept.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in,out] _index  the index being read.
+ * @param[in]     _count  how many.
+ * @return true when read; false otherwise, the repository saying why.
+ */
 static
 bool
 d_internal_index_entries(
@@ -524,13 +567,17 @@ d_internal_index_entries(
                              NULL);
 }
 
-/*
-d_internal_index_read
-  The index, read the first time it is wanted: GIT_INDEX_FILE's, or the
-repository's; none at all is an index of nothing. Its file's time is kept
-for status, which an entry changed in the same second cannot be trusted
-by.
-*/
+/**
+ * @brief The index, read the first time it is wanted: GIT_INDEX_FILE's, or the
+ *        repository's; none at all is an index of nothing.
+ *
+ * @param[in,out] _repo  the repository.
+ * @return true when read, or there is none; false otherwise, the repository
+ *         saying why.
+ *
+ * Its file's time is kept for status, which an entry changed in the same second
+ * cannot be trusted by.
+ */
 static
 bool
 d_internal_index_read(
@@ -600,6 +647,10 @@ d_internal_index_read(
     return read;
 }
 
+/*
+d_git_repo_index_count
+  d_internal_index_read, the first time.
+*/
 size_t
 d_git_repo_index_count(
     struct dj_git_repo* _repo
@@ -611,6 +662,10 @@ d_git_repo_index_count(
            : D_GIT_REPO_NONE;
 }
 
+/*
+d_git_repo_index_entry
+  d_internal_index_read, the first time.
+*/
 const struct dj_git_index_entry*
 d_git_repo_index_entry(
     struct dj_git_repo* _repo,
@@ -624,11 +679,17 @@ d_git_repo_index_entry(
            : NULL;
 }
 
-/*
-d_internal_compare_path
-  Orders a path and stage against an entry's, as the index orders them:
-the paths' bytes, a shorter path first, then the stage.
-*/
+/**
+ * @brief Orders a path and stage against an entry's, as the index orders them:
+ *        the paths' bytes, a shorter path first, then the stage.
+ *
+ * @param[in] _path    the path.
+ * @param[in] _length  its length.
+ * @param[in] _stage   its stage.
+ * @param[in] _entry   the entry.
+ * @return less than 0 when the path goes first, 0 when they are one, more than
+ *         0 otherwise.
+ */
 static
 int
 d_internal_compare_path(
@@ -659,10 +720,16 @@ d_internal_compare_path(
          : ( (_stage > _entry->stage) ? 1 : 0 );
 }
 
-/*
-d_internal_index_position
-  Where a path and stage are, or would be, among the entries.
-*/
+/**
+ * @brief Where a path and stage are, or would be, among the entries.
+ *
+ * @param[in]  _repo       the repository.
+ * @param[in]  _path       the path.
+ * @param[in]  _length     its length.
+ * @param[in]  _stage      its stage.
+ * @param[out] _out_found  receives whether it is there.
+ * @return the place.
+ */
 static
 size_t
 d_internal_index_position(
@@ -707,6 +774,10 @@ d_internal_index_position(
     return low;
 }
 
+/*
+d_git_repo_index_find
+  A binary search, by d_internal_index_position.
+*/
 size_t
 d_git_repo_index_find(
     struct dj_git_repo* _repo,
@@ -737,6 +808,10 @@ d_git_repo_index_find(
 // 2.  THE WORK TREE'S RULES
 //==============================================================================
 
+/*
+d_git_rules_release
+  Each file's text and records freed.
+*/
 void
 d_git_rules_release(
     struct dj_git_repo* _repo
@@ -787,10 +862,14 @@ struct dj_internal_rule_source
     enum dj_internal_from from;
 };
 
-/*
-d_internal_rules_find
-  A file kept already, by the name git gives it and its kind.
-*/
+/**
+ * @brief A file kept already, by the name git gives it and its kind.
+ *
+ * @param[in] _repo  the repository.
+ * @param[in] _name  the name git gives it.
+ * @param[in] _kind  its kind.
+ * @return the file's index; D_GIT_REPO_NONE for none.
+ */
 static
 size_t
 d_internal_rules_find(
@@ -814,11 +893,16 @@ d_internal_rules_find(
     return D_GIT_REPO_NONE;
 }
 
-/*
-d_internal_blob_text
-  A blob's bytes, terminated, as an allocation of their own; NULL for an
-object that is not a blob.
-*/
+/**
+ * @brief A blob's bytes, terminated, as an allocation of their own; NULL for an
+ *        object that is not a blob.
+ *
+ * @param[in,out] _repo        the repository.
+ * @param[in]     _oid         the blob's name.
+ * @param[out]    _out_length  receives the bytes' length.
+ * @return the bytes, for the caller to free; NULL for an object that is not a
+ *         blob.
+ */
 static
 char*
 d_internal_blob_text(
@@ -854,12 +938,17 @@ d_internal_blob_text(
     return text;
 }
 
-/*
-d_internal_index_text
-  A rules file's text from the index, as git falls back to it: an ignore
-file's entry only when it is skip-worktree; an attribute file's at stage
-0, or else at stage 2, as a merge leaves "ours".
-*/
+/**
+ * @brief A rules file's text from the index, as git falls back to it: an ignore
+ *        file's entry only when it is skip-worktree; an attribute file's at
+ *        stage 0, or else at stage 2, as a merge leaves "ours".
+ *
+ * @param[in,out] _repo        the repository.
+ * @param[in]     _name        the file's path, from the top.
+ * @param[in]     _from        where its text may come from.
+ * @param[out]    _out_length  receives the text's length.
+ * @return the text, for the caller to free; NULL when the index has none.
+ */
 static
 char*
 d_internal_index_text(
@@ -899,12 +988,16 @@ d_internal_index_text(
                                 _out_length);
 }
 
-/*
-d_internal_rules_text
-  A rules file's text, NULL when there is none: the file's, a link in the
-work tree passed over, as git opens them without following; else the
-index's, or the attribute source tree's.
-*/
+/**
+ * @brief A rules file's text, NULL when there is none: the file's, a link in
+ *        the work tree passed over, as git opens them without following; else
+ *        the index's, or the attribute source tree's.
+ *
+ * @param[in,out] _repo        the repository.
+ * @param[in]     _source      the file to read.
+ * @param[out]    _out_length  receives the text's length.
+ * @return the text, for the caller to free; NULL when there is none.
+ */
 static
 char*
 d_internal_rules_text(
@@ -958,11 +1051,15 @@ d_internal_rules_text(
     return text;
 }
 
-/*
-d_internal_rules_keep
-  A file read and kept: its text, if it is there, and its records; one not
-there is kept too, as there being none.
-*/
+/**
+ * @brief A file read and kept: its text, if it is there, and its records; one
+ *        not there is kept too, as there being none.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _source  the file to read.
+ * @return the file's index among those kept; D_GIT_REPO_NONE when memory runs
+ *         out.
+ */
 static
 size_t
 d_internal_rules_keep(
@@ -1037,10 +1134,12 @@ d_internal_rules_keep(
     return _repo->rule_count++;
 }
 
-/*
-d_internal_home
-  The user's home directory: HOME, or USERPROFILE where there is no HOME.
-*/
+/**
+ * @brief The user's home directory: HOME, or USERPROFILE where there is no
+ *        HOME.
+ *
+ * @return the directory; NULL for neither.
+ */
 static
 const char*
 d_internal_home(void)
@@ -1051,11 +1150,15 @@ d_internal_home(void)
              (home[0] != '\0') ) ? home : getenv("USERPROFILE");
 }
 
-/*
-d_internal_user_file
-  A user's file of rules: what a setting names, `~/` expanded, or git's
-own under XDG_CONFIG_HOME, or ~/.config - git/ignore, git/attributes.
-*/
+/**
+ * @brief A user's file of rules: what a setting names, `~/` expanded, or git's
+ *        own under XDG_CONFIG_HOME, or ~/.config - git/ignore, git/attributes.
+ *
+ * @param[in] _repo  the repository.
+ * @param[in] _key   the setting that may name it.
+ * @param[in] _own   git's own name under the configuration directory.
+ * @return the path, for the caller to free; NULL for none.
+ */
 static
 char*
 d_internal_user_file(
@@ -1099,11 +1202,14 @@ d_internal_user_file(
     return path;
 }
 
-/*
-d_internal_under_work_tree
-  A path of the repository's directory as git names it from the top of the
-work tree - .git/info/exclude - or whole when it is elsewhere.
-*/
+/**
+ * @brief A path of the repository's directory as git names it from the top of
+ *        the work tree - .git/info/exclude - or whole when it is elsewhere.
+ *
+ * @param[in] _repo  the repository.
+ * @param[in] _path  the path.
+ * @return the path, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_under_work_tree(
@@ -1138,10 +1244,14 @@ struct dj_internal_scopes
     size_t                    capacity;
 };
 
-/*
-d_internal_scope_add
-  A file as a scope of a lookup, if it is there.
-*/
+/**
+ * @brief A file as a scope of a lookup, if it is there.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in,out] _scopes  the lookup's scopes; added to.
+ * @param[in]     _source  the file to read.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_scope_add(
@@ -1199,11 +1309,13 @@ d_internal_scope_add(
     return true;
 }
 
-/*
-d_internal_scopes_point
-  The scopes pointed at their files' records where they are now: keeping
-another file may have moved them all.
-*/
+/**
+ * @brief The scopes pointed at their files' records where they are now: keeping
+ *        another file may have moved them all.
+ *
+ * @param[in]     _repo    the repository.
+ * @param[in,out] _scopes  the lookup's scopes; added to.
+ */
 static
 void
 d_internal_scopes_point(
@@ -1221,11 +1333,16 @@ d_internal_scopes_point(
     return;
 }
 
-/*
-d_internal_scope_file
-  A file outside the work tree as a scope: its path, named as git names
-it.
-*/
+/**
+ * @brief A file outside the work tree as a scope: its path, named as git names
+ *        it.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in,out] _scopes  the lookup's scopes; added to.
+ * @param[in]     _path    the file's path.
+ * @param[in]     _kind    its kind.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_scope_file(
@@ -1256,13 +1373,20 @@ d_internal_scope_file(
     return added;
 }
 
-/*
-d_internal_scope_directories
-  Each directory's file down to a path's own directory, from the top, as
-scopes: .gitignore or .gitattributes, its base the directory; only the
-top's macros count. The files are the work tree's, or the attribute
-source tree's.
-*/
+/**
+ * @brief Each directory's file down to a path's own directory, from the top, as
+ *        scopes: .gitignore or .gitattributes, its base the directory; only the
+ *        top's macros count.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in,out] _scopes  the lookup's scopes; added to.
+ * @param[in]     _path    the path, from the top of the work tree.
+ * @param[in]     _length  the path's length.
+ * @param[in]     _kind    the files' kind.
+ * @return true when done; false when memory runs out.
+ *
+ * The files are the work tree's, or the attribute source tree's.
+ */
 static
 bool
 d_internal_scope_directories(
@@ -1441,13 +1565,16 @@ d_git_repo_ignored(
     return decided;
 }
 
-/*
-d_internal_attribute_source
-  The tree attributes are read from in place of the work tree, as git's
-compute_default_attr_source picks it: GIT_ATTR_SOURCE's, attr.tree's or -
-for a bare repository - HEAD's, the last two passed over when they name
-no tree; picked once. False, said, for a GIT_ATTR_SOURCE that names none.
-*/
+/**
+ * @brief The tree attributes are read from in place of the work tree, as git's
+ *        compute_default_attr_source picks it: GIT_ATTR_SOURCE's, attr.tree's
+ *        or - for a bare repository - HEAD's, the last two passed over when
+ *        they name no tree; picked once.
+ *
+ * @param[in,out] _repo  the repository.
+ * @return true when picked, or there is none; false, the repository saying why,
+ *         for a GIT_ATTR_SOURCE that names none.
+ */
 static
 bool
 d_internal_attribute_source(
@@ -1506,12 +1633,17 @@ d_internal_attribute_source(
            : true;
 }
 
-/*
-d_internal_attribute_scopes
-  The scopes of an attribute lookup, lowest first: the system's file -
-unless GIT_ATTR_NOSYSTEM - the user's, each directory's down to the
-path's, and info/attributes.
-*/
+/**
+ * @brief The scopes of an attribute lookup, lowest first: the system's file -
+ *        unless GIT_ATTR_NOSYSTEM - the user's, each directory's down to the
+ *        path's, and info/attributes.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in,out] _scopes  the lookup's scopes; added to.
+ * @param[in]     _path    the path, from the top of the work tree.
+ * @param[in]     _length  the path's length.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_attribute_scopes(
@@ -1568,6 +1700,11 @@ d_internal_attribute_scopes(
     return added;
 }
 
+/*
+d_git_repo_attributes
+  The scopes gathered by d_internal_attribute_scopes, then looked up by
+d_git_text_attributes.
+*/
 bool
 d_git_repo_attributes(
     struct dj_git_repo*        _repo,
@@ -1658,12 +1795,15 @@ struct dj_internal_stats
     size_t nonprintable;
 };
 
-/*
-d_internal_gather
-  The counts git's gather_stats makes: `\r\n` pairs, a `\r` or `\n` alone,
-NULs, and bytes printable or not - backspace, tab, escape and form feed
-printable - a last ^Z not counted.
-*/
+/**
+ * @brief The counts git's gather_stats makes: `\r\n` pairs, a `\r` or `\n`
+ *        alone, NULs, and bytes printable or not - backspace, tab, escape and
+ *        form feed printable - a last ^Z not counted.
+ *
+ * @param[in]  _data  the content.
+ * @param[in]  _size  its size.
+ * @param[out] _out   receives the counts.
+ */
 static
 void
 d_internal_gather(
@@ -1721,11 +1861,13 @@ d_internal_gather(
     return;
 }
 
-/*
-d_internal_is_binary
-  Whether content is binary, as convert_is_binary decides: a lone `\r`, a
-NUL, or more than one byte in 128 not printable.
-*/
+/**
+ * @brief Whether content is binary, as convert_is_binary decides: a lone `\r`,
+ *        a NUL, or more than one byte in 128 not printable.
+ *
+ * @param[in] _stats  the content's counts.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_binary(
@@ -1737,11 +1879,16 @@ d_internal_is_binary(
              ((_stats->printable >> 7) < _stats->nonprintable) );
 }
 
-/*
-d_internal_state_of
-  An attribute's state among a path's, and its value: unspecified, and
-NULL, when none is said.
-*/
+/**
+ * @brief An attribute's state among a path's, and its value: unspecified, and
+ *        NULL, when none is said.
+ *
+ * @param[in]  _values    the path's attributes.
+ * @param[in]  _name      the attribute's name.
+ * @param[out] _value     receives its value, terminated; "" for none.
+ * @param[in]  _capacity  the size of `_value`.
+ * @return the state.
+ */
 static
 enum dj_git_text_state
 d_internal_state_of(
@@ -1778,11 +1925,14 @@ d_internal_state_of(
     return value->state;
 }
 
-/*
-d_internal_crlf_of
-  An attribute as convert.c's git_path_check_crlf reads it: set text,
-unset binary, "input", "auto", and anything else undefined.
-*/
+/**
+ * @brief An attribute as convert.c's git_path_check_crlf reads it: set text,
+ *        unset binary, "input", "auto", and anything else undefined.
+ *
+ * @param[in] _state  the attribute's state.
+ * @param[in] _value  its value.
+ * @return the action.
+ */
 static
 enum dj_internal_crlf
 d_internal_crlf_of(
@@ -1815,10 +1965,12 @@ d_internal_crlf_of(
     return D_INTERNAL_CRLF_UNDEFINED;
 }
 
-/*
-d_internal_autocrlf
-  core.autocrlf: 1 true, -1 input, 0 false.
-*/
+/**
+ * @brief core.autocrlf: 1 true, -1 input, 0 false.
+ *
+ * @param[in] _repo  the repository.
+ * @return 1, -1 or 0.
+ */
 static
 int
 d_internal_autocrlf(
@@ -1846,13 +1998,16 @@ d_internal_autocrlf(
              (flag) ) ? 1 : 0;
 }
 
-/*
-d_internal_crlf_action
-  How a path's line endings are made clean, as convert_attrs decides: the
-text attribute, or the old crlf; eol's choice of input or CRLF; then
-text's by core.autocrlf or core.eol, and an undefined one by
-core.autocrlf alone.
-*/
+/**
+ * @brief How a path's line endings are made clean, as convert_attrs decides:
+ *        the text attribute, or the old crlf; eol's choice of input or CRLF;
+ *        then text's by core.autocrlf or core.eol, and an undefined one by
+ *        core.autocrlf alone.
+ *
+ * @param[in] _repo    the repository.
+ * @param[in] _values  the path's attributes.
+ * @return the action.
+ */
 static
 enum dj_internal_crlf
 d_internal_crlf_action(
@@ -1931,11 +2086,15 @@ d_internal_crlf_action(
     return action;
 }
 
-/*
-d_internal_crlf_in_index
-  Whether the index's version of a path is text with a `\r\n` in it, which
-an automatic conversion leaves alone, as git's has_crlf_in_index finds it.
-*/
+/**
+ * @brief Whether the index's version of a path is text with a `\r\n` in it,
+ *        which an automatic conversion leaves alone, as git's has_crlf_in_index
+ *        finds it.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _path  the path, from the top of the work tree.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_crlf_in_index(
@@ -1979,13 +2138,19 @@ d_internal_crlf_in_index(
     return has;
 }
 
-/*
-d_internal_crlf_to_git
-  Line endings made clean, as convert.c's crlf_to_git makes them: none for
-binary content, or content with no `\r\n`; for an automatic conversion,
-none for content that looks binary or whose index version has `\r\n`,
-else every `\r` gone; otherwise each `\r` before a `\n` gone.
-*/
+/**
+ * @brief Line endings made clean, as convert.c's crlf_to_git makes them: none
+ *        for binary content, or content with no `\r\n`; for an automatic
+ *        conversion, none for content that looks binary or whose index version
+ *        has `\r\n`, else every `\r` gone; otherwise each `\r` before a `\n`
+ *        gone.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _path    the path.
+ * @param[in]     _action  the action.
+ * @param[in,out] _data    the content; made clean in place.
+ * @param[in,out] _size    its size; made smaller as it is.
+ */
 static
 void
 d_internal_crlf_to_git(
@@ -2045,12 +2210,14 @@ d_internal_crlf_to_git(
     return;
 }
 
-/*
-d_internal_ident_to_git
-  $Id: ...$ made $Id$ again, as convert.c's ident_to_git makes it, for a
-path with the ident attribute: each from its `$Id:` to the next `$` on the
-same line.
-*/
+/**
+ * @brief $Id: ...$ made $Id$ again, as convert.c's ident_to_git makes it, for a
+ *        path with the ident attribute: each from its `$Id:` to the next `$` on
+ *        the same line.
+ *
+ * @param[in,out] _data  the content; made clean in place.
+ * @param[in,out] _size  its size; made smaller as it is.
+ */
 static
 void
 d_internal_ident_to_git(
@@ -2104,13 +2271,16 @@ d_internal_ident_to_git(
     return;
 }
 
-/*
-d_internal_filtered
-  Whether a path's filter attribute names a driver with a command git
-would clean it with - filter.<name>.clean or .process - or a
-working-tree-encoding is set: content git would change by a program, or
-re-encode, which is not done here.
-*/
+/**
+ * @brief Whether a path's filter attribute names a driver with a command git
+ *        would clean it with - filter.<name>.clean or .process - or a
+ *        working-tree-encoding is set: content git would change by a program,
+ *        or re-encode, which is not done here.
+ *
+ * @param[in] _repo    the repository.
+ * @param[in] _values  the path's attributes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_filtered(
@@ -2169,12 +2339,18 @@ d_internal_filtered(
     return found;
 }
 
-/*
-d_internal_clean
-  Content made clean as git add would make it: its line endings, then its
-$Id$; false when a filter or an encoding would clean it, which this does
-not run.
-*/
+/**
+ * @brief Content made clean as git add would make it: its line endings, then
+ *        its $Id$; false when a filter or an encoding would clean it, which
+ *        this does not run.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _path  the path, from the top of the work tree.
+ * @param[in,out] _data  the content; made clean in place.
+ * @param[in,out] _size  its size; made smaller as it is.
+ * @return true when made clean; false when a filter or an encoding would clean
+ *         it.
+ */
 static
 bool
 d_internal_clean(
@@ -2267,10 +2443,11 @@ struct dj_internal_tree_files
     size_t                        capacity;
 };
 
-/*
-d_internal_tree_files_free
-  Lets go of a flattened tree.
-*/
+/**
+ * @brief Lets go of a flattened tree.
+ *
+ * @param[in,out] _files  the files; left empty.
+ */
 static
 void
 d_internal_tree_files_free(
@@ -2291,10 +2468,14 @@ d_internal_tree_files_free(
     return;
 }
 
-/*
-d_internal_tree_add
-  One file more of a flattened tree.
-*/
+/**
+ * @brief One file more of a flattened tree.
+ *
+ * @param[in,out] _files   the files.
+ * @param[in]     _prefix  the path of the tree it is in.
+ * @param[in]     _entry   the tree's entry.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_tree_add(
@@ -2340,10 +2521,16 @@ d_internal_tree_add(
     return (_files->items[_files->count++].path != NULL);
 }
 
-/*
-d_internal_flatten
-  A tree's files, every subtree walked, each path from the top.
-*/
+/**
+ * @brief A tree's files, every subtree walked, each path from the top.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _tree    the tree's name.
+ * @param[in]     _prefix  its path from the top; "" for the top.
+ * @param[in,out] _out     the files; added to.
+ * @return true when walked; false when a tree cannot be read, or memory runs
+ *         out.
+ */
 static
 bool
 d_internal_flatten(
@@ -2411,10 +2598,13 @@ d_internal_flatten(
     return went;
 }
 
-/*
-d_internal_compare_files
-  Orders a flattened tree's files by path, as the index orders them.
-*/
+/**
+ * @brief Orders a flattened tree's files by path, as the index orders them.
+ *
+ * @param[in] _left   the one file.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_files(
@@ -2429,11 +2619,14 @@ d_internal_compare_files(
                   right->path);
 }
 
-/*
-d_internal_head_files
-  HEAD's tree, flattened and ordered; none for a branch with no commit
-yet.
-*/
+/**
+ * @brief HEAD's tree, flattened and ordered; none for a branch with no commit
+ *        yet.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[out]    _out   receives the files.
+ * @return true when flattened, or there is no commit yet; false otherwise.
+ */
 static
 bool
 d_internal_head_files(
@@ -2503,10 +2696,16 @@ d_internal_head_files(
     return true;
 }
 
-/*
-d_internal_status_add
-  One line more of status, its path copied.
-*/
+/**
+ * @brief One line more of status, its path copied.
+ *
+ * @param[in,out] _status  the status.
+ * @param[in]     _index   the index's letter.
+ * @param[in]     _work    the work tree's letter.
+ * @param[in]     _path    the path.
+ * @param[in]     _length  its length.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_status_add(
@@ -2557,6 +2756,10 @@ d_internal_status_add(
     return true;
 }
 
+/*
+d_git_status_release
+  Each line's path freed, then the lines.
+*/
 void
 d_git_status_release(
     struct dj_git_status* _status
@@ -2582,11 +2785,13 @@ d_git_status_release(
     return;
 }
 
-/*
-d_internal_unmerged_code
-  A conflicted path's two letters, by the stages it has, as git's short
-status gives them.
-*/
+/**
+ * @brief A conflicted path's two letters, by the stages it has, as git's short
+ *        status gives them.
+ *
+ * @param[in] _mask  the stages it has: 1, 2 and 4 for stages 1, 2 and 3.
+ * @return the two letters.
+ */
 static
 const char*
 d_internal_unmerged_code(
@@ -2599,11 +2804,15 @@ d_internal_unmerged_code(
     return codes[_mask & 7u];
 }
 
-/*
-d_internal_against_head
-  The index's letter for an entry against HEAD's file of its path: added,
-deleted, a type changed, modified, or the same.
-*/
+/**
+ * @brief The index's letter for an entry against HEAD's file of its path:
+ *        added, deleted, a type changed, modified, or the same.
+ *
+ * @param[in] _repo   the repository.
+ * @param[in] _entry  the index's entry.
+ * @param[in] _head   HEAD's file of its path; NULL for none.
+ * @return 'A' - ' ' for an intent to add - 'T', 'M', or ' ' for the same.
+ */
 static
 char
 d_internal_against_head(
@@ -2633,11 +2842,15 @@ d_internal_against_head(
            : ' ';
 }
 
-/*
-d_internal_leading_link
-  Whether a directory a path is in is a link, or is not a directory at all:
-a file under it is not there, as git's has_symlink_leading_path finds.
-*/
+/**
+ * @brief Whether a directory a path is in is a link, or is not a directory at
+ *        all: a file under it is not there, as git's has_symlink_leading_path
+ *        finds.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _path  the path, from the top of the work tree.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_leading_link(
@@ -2693,15 +2906,21 @@ enum dj_internal_stat
     D_INTERNAL_STAT_CHECK
 };
 
-/*
-d_internal_stat_compare
-  A file's stat data against the index's, as git's match_stat_data compares
-them - the times in seconds, the size, and, unless core.checkStat is
-minimal, the inode and owner; the change time unless core.trustctime is
-false. An entry that matches still needs its content asked when it is
-racily clean - changed in the second the index was written, or after -
-or smudged: of no size, but not of the empty blob.
-*/
+/**
+ * @brief A file's stat data against the index's, as git's match_stat_data
+ *        compares them - the times in seconds, the size, and, unless
+ *        core.checkStat is minimal, the inode and owner; the change time unless
+ *        core.trustctime is false.
+ *
+ * @param[in] _repo   the repository.
+ * @param[in] _entry  the index's entry.
+ * @param[in] _info   the file's stat data.
+ * @return what the comparison found.
+ *
+ * An entry that matches still needs its content asked when it is racily clean -
+ * changed in the second the index was written, or after - or smudged: of no
+ * size, but not of the empty blob.
+ */
 static
 enum dj_internal_stat
 d_internal_stat_compare(
@@ -2756,12 +2975,17 @@ d_internal_stat_compare(
                                                : D_INTERNAL_STAT_CHECK;
 }
 
-/*
-d_internal_content_same
-  Whether a file's content, made clean, is the entry's object: a link's
-target, or a file's bytes; a file a filter would clean is not read, and is
-taken to have changed.
-*/
+/**
+ * @brief Whether a file's content, made clean, is the entry's object: a link's
+ *        target, or a file's bytes; a file a filter would clean is not read,
+ *        and is taken to have changed.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _entry  the index's entry.
+ * @param[in]     _where  the file's path on disk.
+ * @param[in]     _link   whether the entry is a link.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_content_same(
@@ -2823,10 +3047,12 @@ enum dj_internal_ignoring
     D_INTERNAL_IGNORE_UNKNOWN     // a value that is none of these
 };
 
-/*
-d_internal_ignoring_of
-  What a value of submodule.<name>.ignore or diff.ignoreSubmodules says.
-*/
+/**
+ * @brief What a value of submodule.<name>.ignore or diff.ignoreSubmodules says.
+ *
+ * @param[in] _value  the value.
+ * @return what it ignores; D_INTERNAL_IGNORE_UNKNOWN for another value.
+ */
 static
 enum dj_internal_ignoring
 d_internal_ignoring_of(
@@ -2851,12 +3077,17 @@ d_internal_ignoring_of(
     return D_INTERNAL_IGNORE_UNKNOWN;
 }
 
-/*
-d_internal_module_ignore
-  What a submodule at a path ignores by its name in .gitmodules' records:
-the configuration's submodule.<name>.ignore, else .gitmodules' own;
-D_INTERNAL_IGNORE_UNKNOWN for no submodule there, or no value git takes.
-*/
+/**
+ * @brief What a submodule at a path ignores by its name in .gitmodules'
+ *        records: the configuration's submodule.<name>.ignore, else
+ *        .gitmodules' own; D_INTERNAL_IGNORE_UNKNOWN for no submodule there, or
+ *        no value git takes.
+ *
+ * @param[in] _repo     the repository.
+ * @param[in] _records  the records of .gitmodules.
+ * @param[in] _path     the path, from the top of the work tree.
+ * @return what it ignores; D_INTERNAL_IGNORE_UNKNOWN for no submodule there.
+ */
 static
 enum dj_internal_ignoring
 d_internal_module_ignore(
@@ -2938,13 +3169,16 @@ d_internal_module_ignore(
     return D_INTERNAL_IGNORE_UNKNOWN;
 }
 
-/*
-d_internal_gitmodules_ignore
-  What .gitmodules says a submodule at a path ignores - the work tree's
-.gitmodules, or the index's - and the configuration's
-submodule.<name>.ignore before it; D_INTERNAL_IGNORE_UNKNOWN for neither,
-or a value git passes over.
-*/
+/**
+ * @brief What .gitmodules says a submodule at a path ignores - the work tree's
+ *        .gitmodules, or the index's - and the configuration's
+ *        submodule.<name>.ignore before it; D_INTERNAL_IGNORE_UNKNOWN for
+ *        neither, or a value git passes over.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _path  the path, from the top of the work tree.
+ * @return what it ignores; D_INTERNAL_IGNORE_UNKNOWN for no submodule there.
+ */
 static
 enum dj_internal_ignoring
 d_internal_gitmodules_ignore(
@@ -3013,18 +3247,24 @@ d_internal_gitmodules_ignore(
     return found;
 }
 
-/*
-d_internal_submodule_changed
-  Whether a submodule's work tree has another commit checked out than the
-entry records, or changes of its own - its tracked files modified, or
-files it does not track - as git status reports a submodule; one not
-checked out has none. What counts is as git's match_stat_with_submodule
-has it: diff.ignoreSubmodules, untracked files passed over when status
-shows none, and then submodule.<name>.ignore, of the configuration or
-.gitmodules, in place of both.
-  Long as git's match_stat_with_submodule and the settings it reads are,
-which it follows.
-*/
+/**
+ * @brief Whether a submodule's work tree has another commit checked out than
+ *        the entry records, or changes of its own - its tracked files modified,
+ *        or files it does not track - as git status reports a submodule; one
+ *        not checked out has none.
+ *
+ * @param[in,out] _repo       the repository.
+ * @param[in]     _entry      the index's entry.
+ * @param[in]     _where      the submodule's path on disk.
+ * @param[in]     _untracked  whether status shows untracked files.
+ * @return true if so; false otherwise.
+ *
+ * What counts is as git's match_stat_with_submodule has it:
+ * diff.ignoreSubmodules, untracked files passed over when status shows none,
+ * and then submodule.<name>.ignore, of the configuration or .gitmodules, in
+ * place of both. Long as git's match_stat_with_submodule and the settings it
+ * reads are, which it follows.
+ */
 static
 bool
 d_internal_submodule_changed(
@@ -3113,13 +3353,18 @@ d_internal_submodule_changed(
     return changed;
 }
 
-/*
-d_internal_against_work
-  The work tree's letter for an entry: deleted, a type changed, modified,
-or the same, as git's run_diff_files decides it.
-  Long as run_diff_files' order of tests is, which it follows: gone, a
-submodule, a type changed, the mode, the content.
-*/
+/**
+ * @brief The work tree's letter for an entry: deleted, a type changed,
+ *        modified, or the same, as git's run_diff_files decides it.
+ *
+ * @param[in,out] _repo       the repository.
+ * @param[in]     _entry      the index's entry.
+ * @param[in]     _untracked  whether status shows untracked files.
+ * @return 'D', 'T', 'M', or ' ' for the same.
+ *
+ * Long as run_diff_files' order of tests is, which it follows: gone, a
+ * submodule, a type changed, the mode, the content.
+ */
 static
 char
 d_internal_against_work(
@@ -3204,11 +3449,15 @@ d_internal_against_work(
              (work != 'D') ) ? 'A' : work;
 }
 
-/*
-d_internal_tracked_under
-  Whether the index holds a path below a directory: whether its first path
-not before "directory/" begins with it.
-*/
+/**
+ * @brief Whether the index holds a path below a directory: whether its first
+ *        path not before "directory/" begins with it.
+ *
+ * @param[in,out] _repo       the repository.
+ * @param[in]     _directory  the directory's path.
+ * @param[in]     _length     the path's length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_tracked_under(
@@ -3250,10 +3499,14 @@ d_internal_tracked_under(
     return found;
 }
 
-/*
-d_internal_tracked_at
-  Whether the index holds a path itself, at any stage.
-*/
+/**
+ * @brief Whether the index holds a path itself, at any stage.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _path    the path, from the top of the work tree.
+ * @param[in]     _length  the path's length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_tracked_at(
@@ -3277,10 +3530,13 @@ d_internal_tracked_at(
                        _length) == 0) ) );
 }
 
-/*
-d_internal_is_ignored
-  Whether git ignores a path of the work tree.
-*/
+/**
+ * @brief Whether git ignores a path of the work tree.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _path  the path, from the top of the work tree.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_ignored(
@@ -3296,11 +3552,14 @@ d_internal_is_ignored(
              (match.ignored) );
 }
 
-/*
-d_internal_nested_repository
-  Whether a directory of the work tree is a repository of its own: a .git
-in it, which git shows untracked as a whole.
-*/
+/**
+ * @brief Whether a directory of the work tree is a repository of its own: a
+ *        .git in it, which git shows untracked as a whole.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _path  the path, from the top of the work tree.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_nested_repository(
@@ -3324,10 +3583,13 @@ d_internal_nested_repository(
     return is;
 }
 
-/*
-d_internal_compare_status
-  Orders status's lines by path.
-*/
+/**
+ * @brief Orders status's lines by path.
+ *
+ * @param[in] _left   the one line.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_status(
@@ -3342,10 +3604,13 @@ d_internal_compare_status(
                   right->path);
 }
 
-/*
-d_internal_status_append
-  The lines of one list after another's, ordered by path.
-*/
+/**
+ * @brief The lines of one list after another's, ordered by path.
+ *
+ * @param[in,out] _out   the status; added to and ordered.
+ * @param[in,out] _more  the lines added; left empty.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_status_append(
@@ -3391,7 +3656,7 @@ struct dj_internal_untracked
     struct dj_git_status*               ignored;
 };
 
-// d_internal_name
+// dj_internal_name
 //   struct: one name of a directory being walked: its path from the top,
 //   as status shows it - a directory's with its `/` - and what it is.
 struct dj_internal_name
@@ -3405,10 +3670,16 @@ struct dj_internal_name
     bool                 nested;
 };
 
-/*
-d_internal_names_of
-  A directory's names, ordered, .git not among them.
-*/
+/**
+ * @brief A directory's names, ordered, .git not among them.
+ *
+ * @param[in]  _repo       the repository.
+ * @param[in]  _directory  the directory.
+ * @param[out] _names      receives the names, for the caller to free.
+ * @param[out] _count      receives how many.
+ * @return true when read; false when the directory cannot be, or memory runs
+ *         out.
+ */
 static
 bool
 d_internal_names_of(
@@ -3440,11 +3711,16 @@ d_internal_names_of(
     return read;
 }
 
-/*
-d_internal_name_of
-  What a name of a directory is: there or not, a directory, tracked or with
-tracked paths below it, ignored, a repository of its own.
-*/
+/**
+ * @brief What a name of a directory is: there or not, a directory, tracked or
+ *        with tracked paths below it, ignored, a repository of its own.
+ *
+ * @param[in,out] _repo       the repository.
+ * @param[in]     _directory  the directory's path from the top.
+ * @param[in]     _name       the name.
+ * @param[out]    _out        receives what it is.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_name_of(
@@ -3511,6 +3787,14 @@ d_internal_name_of(
     return !_out->shown.failed;
 }
 
+/**
+ * @brief Shows an untracked directory file by file.
+ *
+ * @param[in,out] _walk       the walk; its lines added to.
+ * @param[in]     _directory  the directory's path from the top.
+ * @param[in]     _ignored    whether it is ignored.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_scan_all(
@@ -3519,13 +3803,17 @@ d_internal_scan_all(
     bool                          _ignored
 );
 
-/*
-d_internal_scan_all_name
-  One name of a directory shown file by file, as -uall shows one: a
-repository of its own shown whole; a directory walked - an ignored one's
-files all ignored, walked only when the ignored are shown; a file shown
-untracked or ignored.
-*/
+/**
+ * @brief One name of a directory shown file by file, as -uall shows one: a
+ *        repository of its own shown whole; a directory walked - an ignored
+ *        one's files all ignored, walked only when the ignored are shown; a
+ *        file shown untracked or ignored.
+ *
+ * @param[in,out] _walk     the walk; its lines added to.
+ * @param[in]     _name     the name.
+ * @param[in]     _ignored  whether it is ignored.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_scan_all_name(
@@ -3572,10 +3860,14 @@ d_internal_scan_all_name(
                                  _name->shown.length);
 }
 
-/*
-d_internal_scan_all
-  An untracked directory shown file by file.
-*/
+/**
+ * @brief Shows an untracked directory file by file.
+ *
+ * @param[in,out] _walk       the walk; its lines added to.
+ * @param[in]     _directory  the directory's path from the top.
+ * @param[in]     _ignored    whether it is ignored.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_scan_all(
@@ -3650,6 +3942,16 @@ d_internal_scan_all(
     return went;
 }
 
+/**
+ * @brief Finds whether an untracked directory status shows whole holds anything
+ *        untracked, its ignored - collapsed as git collapses them - noted.
+ *
+ * @param[in,out] _walk       the walk; its lines added to.
+ * @param[in]     _directory  the directory's path from the top.
+ * @param[in,out] _ignored    the ignored found; added to.
+ * @param[out]    _out_found  receives whether anything untracked is there.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_scan_collapsed(
@@ -3659,13 +3961,18 @@ d_internal_scan_collapsed(
     bool*                         _out_found
 );
 
-/*
-d_internal_scan_collapsed_name
-  One name of an untracked directory status shows whole: an ignored one
-noted, an untracked file or repository found, a directory scanned the
-same way - what it holds untracked found with its ignored noted, what it
-holds only ignored noted as the directory.
-*/
+/**
+ * @brief One name of an untracked directory status shows whole: an ignored one
+ *        noted, an untracked file or repository found, a directory scanned the
+ *        same way - what it holds untracked found with its ignored noted, what
+ *        it holds only ignored noted as the directory.
+ *
+ * @param[in,out] _walk       the walk; its lines added to.
+ * @param[in]     _name       the name.
+ * @param[in,out] _ignored    the ignored found; added to.
+ * @param[out]    _out_found  receives whether anything untracked is there.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_scan_collapsed_name(
@@ -3727,12 +4034,16 @@ d_internal_scan_collapsed_name(
     return went;
 }
 
-/*
-d_internal_scan_collapsed
-  An untracked directory status shows whole: whether it holds anything
-untracked, and its ignored - collapsed as git collapses them - noted;
-with no ignored to show, the first untracked found is enough.
-*/
+/**
+ * @brief Finds whether an untracked directory status shows whole holds anything
+ *        untracked, its ignored - collapsed as git collapses them - noted.
+ *
+ * @param[in,out] _walk       the walk; its lines added to.
+ * @param[in]     _directory  the directory's path from the top.
+ * @param[in,out] _ignored    the ignored found; added to.
+ * @param[out]    _out_found  receives whether anything untracked is there.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_scan_collapsed(
@@ -3813,13 +4124,17 @@ d_internal_scan_collapsed(
     return went;
 }
 
-/*
-d_internal_untracked_dir
-  An untracked directory below a tracked one: ignored, shown as ignored
--- whole, or file by file for -uall; a repository of its own shown whole;
-else file by file for -uall, or whole: untracked when it holds anything
-untracked, its ignored with it, or ignored when it holds only ignored.
-*/
+/**
+ * @brief An untracked directory below a tracked one: ignored, shown as ignored
+ *        - whole, or file by file for -uall; a repository of its own shown
+ *        whole; else file by file for -uall, or whole: untracked when it holds
+ *        anything untracked, its ignored with it, or ignored when it holds only
+ *        ignored.
+ *
+ * @param[in,out] _walk  the walk; its lines added to.
+ * @param[in]     _name  the directory.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_untracked_dir(
@@ -3899,13 +4214,16 @@ d_internal_untracked_dir(
     return went;
 }
 
-/*
-d_internal_walk_tracked
-  A directory that holds tracked paths - the top among them - name by
-name: tracked files passed, directories with tracked paths walked the same
-way, untracked directories as d_internal_untracked_dir shows them, and
-untracked files shown, as untracked or ignored.
-*/
+/**
+ * @brief A directory that holds tracked paths - the top among them - name by
+ *        name: tracked files passed, directories with tracked paths walked the
+ *        same way, untracked directories as d_internal_untracked_dir shows
+ *        them, and untracked files shown, as untracked or ignored.
+ *
+ * @param[in,out] _walk       the walk; its lines added to.
+ * @param[in]     _directory  the directory's path from the top; "" for the top.
+ * @return true when done; false when memory runs out.
+ */
 static
 bool
 d_internal_walk_tracked(
@@ -3989,14 +4307,21 @@ d_internal_walk_tracked(
     return went;
 }
 
-/*
-d_internal_status_tracked
-  The tracked lines: each path of the index, or of HEAD alone, with its
-letters - a conflict's from its stages; else the index's against HEAD
-and the work tree's against the index - if either is not a space.
-  Long as the index and HEAD are merged by path here, every stage of a path
-gathered.
-*/
+/**
+ * @brief The tracked lines: each path of the index, or of HEAD alone, with its
+ *        letters - a conflict's from its stages; else the index's against HEAD
+ *        and the work tree's against the index - if either is not a space.
+ *
+ * @param[in,out] _repo       the repository.
+ * @param[in]     _head       HEAD's files.
+ * @param[in]     _untracked  whether status shows untracked files.
+ * @param[in,out] _out        the status; added to.
+ * @return true when done; false when an object cannot be read, or memory runs
+ *         out.
+ *
+ * Long as the index and HEAD are merged by path here, every stage of a path
+ * gathered.
+ */
 static
 bool
 d_internal_status_tracked(
@@ -4080,6 +4405,11 @@ d_internal_status_tracked(
     return went;
 }
 
+/*
+d_git_repo_status
+  HEAD's files flattened, the tracked lines, then the untracked and ignored
+walked for, as the options ask.
+*/
 bool
 d_git_repo_status(
     struct dj_git_repo*                 _repo,

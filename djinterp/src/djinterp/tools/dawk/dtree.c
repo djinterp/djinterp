@@ -26,7 +26,7 @@
 #include "../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names, d_fs_kind_of
 
 
-// d_internal_tree
+// dj_internal_tree
 //   struct: the walk state.  `pending` is an explicit stack of directories
 // still to expand, so depth costs heap rather than C stack and a deep tree
 // cannot overflow.  `path` is the buffer handed back as the record.
@@ -40,10 +40,14 @@ struct dj_internal_tree
     size_t  path_capacity;
 };
 
-/*
-d_internal_tree_compare
-  Orders two directory entries by name so document order is deterministic.
-*/
+/**
+ * @brief Orders two directory entries by name so document order is
+ *        deterministic.
+ *
+ * @param[in] _left   the one entry's name.
+ * @param[in] _right  the other's.
+ * @return less than, equal to or greater than 0, as strcmp has them.
+ */
 static
 int
 d_internal_tree_compare(
@@ -58,10 +62,13 @@ d_internal_tree_compare(
                   *right);
 }
 
-/*
-d_internal_tree_push
-  Pushes one path onto the pending stack, taking ownership of it.
-*/
+/**
+ * @brief Pushes one path onto the pending stack, taking ownership of it.
+ *
+ * @param[in,out] _tree  the tree.
+ * @param[in]     _path  the path, allocated.
+ * @return true when pushed; false when the stack cannot grow, the path freed.
+ */
 static
 bool
 d_internal_tree_push(
@@ -94,11 +101,15 @@ d_internal_tree_push(
     return true;
 }
 
-/*
-d_internal_tree_join
-  Builds "<dir>/<name>" into a fresh allocation, collapsing the case where the
-directory already ends in a separator so a root of "/" does not produce "//".
-*/
+/**
+ * @brief Builds "<dir>/<name>" into a fresh allocation, collapsing the case
+ *        where the directory already ends in a separator so a root of "/" does
+ *        not produce "//".
+ *
+ * @param[in] _dir   the directory's path.
+ * @param[in] _name  the entry's name.
+ * @return the path, for the caller to free; NULL when it cannot be allocated.
+ */
 static
 char*
 d_internal_tree_join(
@@ -140,13 +151,16 @@ d_internal_tree_join(
     return joined;
 }
 
-/*
-d_internal_tree_expand
-  Reads one directory, sorts its entries, pushes them so that the first entry
-by name is popped first, and reports whether the read succeeded.  A directory
-that cannot be opened is skipped rather than fatal: an unreadable corner of a
-tree should not end a run over the rest of it.
-*/
+/**
+ * @brief Reads one directory, sorts its entries, and pushes them so that the
+ *        first by name is popped first.
+ *
+ * @param[in,out] _tree  the tree.
+ * @param[in]     _dir   the directory's path.
+ *
+ * A directory that cannot be opened is skipped rather than fatal: an unreadable
+ * corner of a tree should not end a run over the rest of it.
+ */
 static
 void
 d_internal_tree_expand(
@@ -214,12 +228,17 @@ d_internal_tree_expand(
     return;
 }
 
-/*
-d_internal_tree_next
-  Pops the next path, expanding it first when it is a directory.  A directory
-yields no record of its own in this source; only files do.  The loop therefore
-continues past directories rather than returning for them.
-*/
+/**
+ * @brief Pops the next path, expanding it first when it is a directory.
+ *
+ * @param[in,out] _user        the walk.
+ * @param[out]    _out_text    receives the file's path.
+ * @param[out]    _out_length  receives its length.
+ * @return true for a file; false when the walk is done.
+ *
+ * A directory yields no record of its own in this source; only files do.  The
+ * loop therefore continues past directories rather than returning for them.
+ */
 static
 bool
 d_internal_tree_next(
@@ -287,10 +306,11 @@ d_internal_tree_next(
     return false;
 }
 
-/*
-d_internal_tree_release
-  Frees the walk state and every path still pending.
-*/
+/**
+ * @brief Frees the walk state and every path still pending.
+ *
+ * @param[in,out] _user  the caller's data, as it was given.
+ */
 static
 void
 d_internal_tree_release(

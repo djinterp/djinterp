@@ -90,6 +90,11 @@ d_cascade_new(
     enum dj_cascade_policy     _policy
 );
 
+/**
+ * @brief Releases a cascade.
+ *
+ * @param[in,out] _cascade  the cascade; NULL is accepted, as free accepts it.
+ */
 void
 d_cascade_free(
     struct dj_cascade* _cascade
@@ -142,6 +147,15 @@ d_cascade_rank(
 // 2.3    Queries
 //------------------------------------------------------------------------------
 // a node's matching rules, best first; the count, with *_out_rules set
+/**
+ * @brief A node's matching rules, best first.
+ *
+ * @param[in]  _cascade    the cascade.
+ * @param[in]  _node       the node's index.
+ * @param[out] _out_rules  receives the rules, as indices into the sheet;
+ *                         unchanged when none match.
+ * @return how many rules match the node.
+ */
 size_t
 d_cascade_matched(
     const struct dj_cascade* _cascade,
@@ -150,6 +164,14 @@ d_cascade_matched(
 );
 
 // the best-ranked matching rule declaring the property, or D_DSS_NO_INDEX
+/**
+ * @brief The best-ranked matching rule that declares a property.
+ *
+ * @param[in] _cascade   the cascade.
+ * @param[in] _node      the node's index.
+ * @param[in] _property  the property.
+ * @return the rule; D_DSS_NO_INDEX when no matching rule declares the property.
+ */
 uint32_t
 d_cascade_winning_rule(
     const struct dj_cascade* _cascade,
@@ -158,6 +180,16 @@ d_cascade_winning_rule(
 );
 
 // whether a rule's declarations of the property count; always under ALL
+/**
+ * @brief Whether a rule's declarations of a property count for a node; under
+ *        D_CASCADE_ALL every matching rule's do.
+ *
+ * @param[in] _cascade   the cascade.
+ * @param[in] _node      the node's index.
+ * @param[in] _rule      the rule.
+ * @param[in] _property  the property.
+ * @return true if so; false otherwise.
+ */
 bool
 d_cascade_wins(
     const struct dj_cascade* _cascade,

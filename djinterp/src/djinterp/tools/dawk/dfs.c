@@ -33,7 +33,7 @@
 #endif
 
 
-// d_internal_names
+// dj_internal_names
 //   struct: the names read so far, in an array that grows by doubling.
 struct dj_internal_names
 {
@@ -42,11 +42,15 @@ struct dj_internal_names
     size_t capacity;
 };
 
-/*
-d_internal_names_add
-  Copies one name onto the list, unless it is one of the two every directory
-holds for itself and its parent: a walk that took those would never end.
-*/
+/**
+ * @brief Copies one name onto the list, unless it is one of the two every
+ *        directory holds for itself and its parent: a walk that took those
+ *        would never end.
+ *
+ * @param[in,out] _names  the list.
+ * @param[in]     _name   the name.
+ * @return true when copied or skipped; false when it cannot be stored.
+ */
 static
 bool
 d_internal_names_add(
@@ -155,12 +159,17 @@ d_fs_kind_of(
            : D_FS_KIND_FILE;
 }
 
-/*
-d_internal_search_pattern
-  Windows: the pattern that finds every entry of a directory: its path, a
-separator, and `*`. The separator is added only where the directory's own
-spelling does not end in one. The caller has seen that the path is not empty.
-*/
+/**
+ * @brief Windows: the pattern that finds every entry of a directory: its path,
+ *        a separator, and `*`.
+ *
+ * @param[in] _directory  the directory's path.
+ * @return the pattern, for the caller to free; NULL when it cannot be
+ *         allocated.
+ *
+ * The separator is added only where the directory's own spelling does not end
+ * in one. The caller has seen that the path is not empty.
+ */
 static
 char*
 d_internal_search_pattern(
@@ -343,10 +352,15 @@ d_fs_path_normalize(
 //   constant: Windows: `\` separates the parts of a path, as `/` does.
 static const bool d_internal_backslash = true;
 
-/*
-d_internal_make_one
-  Windows: CreateDirectoryA. A directory there already is as good as one made.
-*/
+/**
+ * @brief Windows: CreateDirectoryA.
+ *
+ * @param[in] _path  the path.
+ * @return true when the directory exists, made or already there; false
+ *         otherwise.
+ *
+ * A directory there already is as good as one made.
+ */
 static
 bool
 d_internal_make_one(
@@ -486,11 +500,15 @@ d_fs_path_normalize(
 //   constant: POSIX: `\` is a character of a name, and separates nothing.
 static const bool d_internal_backslash = false;
 
-/*
-d_internal_make_one
-  POSIX: mkdir, open to all as the umask allows. A directory there already is
-as good as one made.
-*/
+/**
+ * @brief POSIX: mkdir, open to all as the umask allows.
+ *
+ * @param[in] _path  the path.
+ * @return true when the directory exists, made or already there; false
+ *         otherwise.
+ *
+ * A directory there already is as good as one made.
+ */
 static
 bool
 d_internal_make_one(

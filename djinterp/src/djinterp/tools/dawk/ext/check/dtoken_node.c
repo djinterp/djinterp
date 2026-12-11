@@ -116,7 +116,7 @@ static const struct dj_syntax_options D_INTERNAL_SCOPE_MACROS =
 // 1.2    Types
 //------------------------------------------------------------------------------
 // 1.2.1
-// d_internal_build
+// dj_internal_build
 //   struct: the state of one build.  `node_of` and `depth` are parallel to
 //   the token array, as `parent` and `match` are in the grouping.
 struct dj_internal_build
@@ -152,7 +152,7 @@ struct dj_internal_build
 };
 
 // 1.2.2
-// d_internal_fn_facts
+// dj_internal_fn_facts
 //   struct: what a function definition's body shows, gathered in one scan of
 //   it for the guide's size tripwires and its conditional-compilation rule.
 struct dj_internal_fn_facts
@@ -3051,17 +3051,17 @@ d_internal_first_param_flags(
  * @note A contract is a block comment opening with a slash and two stars,
  *       beginning its own line and ending on the line just above the
  *       function.  The banner, which opens with a longer run of stars, is
- *       not one.  A tag opens its line: `@param` met inside a sentence is
- *       prose about tags.
+ *       not one.  A tag opens its line: a tag's name met inside a sentence
+ *       is prose about tags.
  *
  * @param[in,out] _build  the build.
  * @param[in]     _k      the function's item index.
  * @param[in]     _node   the function's node, which takes `contract`; as
- *                        numbers `undocumented` (named parameters no @param
- *                        names), `undirected` (@param tags with no
- *                        direction) and `strangers` (@param tags naming no
+ *                        numbers `undocumented` (named parameters no param
+ *                        tag names), `undirected` (param tags with no
+ *                        direction) and `strangers` (param tags naming no
  *                        parameter); and `return-tag` when the block holds
- *                        `@return` or `@retval`.
+ *                        a return or a retval tag.
  */
 static
 void

@@ -18,9 +18,12 @@
 #include <string.h>  // strlen, strncmp, memcmp
 
 
-/*
-d_internal_blank
-*/
+/**
+ * @brief Whether a character is a blank: a space or a tab.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_blank(
@@ -31,13 +34,17 @@ d_internal_blank(
              (_c == '\t') );
 }
 
-/*
-d_internal_same_runs
-  Reports whether two lines hold the same sequence of non-blank runs.  This is
-the whole of what a geometric repair may preserve: it may move text, and it
-may not change, join, split or reorder it.  Gluing a value to its label joins
-two runs into one, and fails here.
-*/
+/**
+ * @brief Reports whether two lines hold the same sequence of non-blank runs.
+ *
+ * @param[in] _a  the one line.
+ * @param[in] _b  the other.
+ * @return true when they do; false otherwise.
+ *
+ * This is the whole of what a geometric repair may preserve: it may move text,
+ * and it may not change, join, split or reorder it.  Gluing a value to its
+ * label joins two runs into one, and fails here.
+ */
 static
 bool
 d_internal_same_runs(
@@ -97,10 +104,12 @@ d_internal_same_runs(
     }
 }
 
-/*
-d_internal_fill_char
-  The fill of a rule is its most frequent character.
-*/
+/**
+ * @brief The fill of a rule is its most frequent character.
+ *
+ * @param[in] _line  the rule's line.
+ * @return the character; the earliest of the most frequent, on a tie.
+ */
 static
 char
 d_internal_fill_char(
@@ -125,12 +134,16 @@ d_internal_fill_char(
     return best;
 }
 
-/*
-d_internal_same_fill
-  A fill repair may change how long the fill run is and nothing else.  With
-every fill character removed, the two lines must be identical, and the fill
-in the result must be a single run.
-*/
+/**
+ * @brief Whether a fill repair changed only how long the fill run is.
+ *
+ * @param[in] _before  the line before the repair.
+ * @param[in] _after   the line after it.
+ * @return true when it did; false otherwise.
+ *
+ * With every fill character removed the two lines must be identical, and the
+ * fill in the result must be a single run.
+ */
 static
 bool
 d_internal_same_fill(
@@ -191,10 +204,15 @@ d_internal_same_fill(
                      fill) == NULL) );
 }
 
-/*
-d_internal_at
-  Reports whether `_text` occurs in `_line` at `_head`.
-*/
+/**
+ * @brief Reports whether `_text` occurs in `_line` at `_head`.
+ *
+ * @param[in] _line  the line's text.
+ * @param[in] _head  the column it starts at, counted from 0.
+ * @param[in] _run   its length, in bytes.
+ * @param[in] _text  the text.
+ * @return true when it does; false otherwise, or past the line's end.
+ */
 static
 bool
 d_internal_at(
@@ -216,10 +234,15 @@ d_internal_at(
                       _run) == 0) );
 }
 
-/*
-d_internal_matches
-  Reports whether `_after` is exactly the concatenation of up to five pieces.
-*/
+/**
+ * @brief Reports whether `_after` is exactly the concatenation of up to five
+ *        pieces.
+ *
+ * @param[in] _after  the line.
+ * @param[in] _p      the pieces; a NULL piece ends them.
+ * @param[in] _n      each piece's length, in bytes.
+ * @return true when it is; false otherwise.
+ */
 static
 bool
 d_internal_matches(
@@ -255,11 +278,13 @@ d_internal_matches(
     return (_after[at] == '\0');
 }
 
-/*
-d_internal_single_word_comment
-  Reports whether `_text` is blank, then one block comment holding a single
-identifier and nothing else, then blank.
-*/
+/**
+ * @brief Reports whether `_text` is blank, then one block comment holding a
+ *        single identifier and nothing else, then blank.
+ *
+ * @param[in] _text  the text.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_single_word_comment(
@@ -325,6 +350,13 @@ d_internal_single_word_comment(
     return (*_text == '\0');
 }
 
+/*
+d_audit_verify
+  The claim is checked first against the line before the repair: the run it
+names must be where it says.  Then each kind restates in the simplest form it
+can what that kind may change, deliberately unlike the code that repairs, so a
+bug the two shared would have to be made twice.
+*/
 bool
 d_audit_verify(
     const char*                  _before,

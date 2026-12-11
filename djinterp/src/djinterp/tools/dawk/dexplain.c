@@ -138,17 +138,13 @@ struct dj_internal_word
 // 2.  TEXT
 //==============================================================================
 
-/*
-d_internal_put_n
-  Appends bytes to a text.
-
-Parameter(s):
-  _t:      the text.
-  _bytes:  what to append; need not be terminated.
-  _length: how many bytes.
-Return:
-  none; a failure latches in `_t->failed`.
-*/
+/**
+ * @brief Appends bytes to a text.
+ *
+ * @param[in,out] _t       the text.
+ * @param[in]     _bytes   what to append; need not be terminated.
+ * @param[in]     _length  how many bytes.
+ */
 static
 void
 d_internal_put_n(
@@ -210,10 +206,12 @@ d_internal_put_n(
     return;
 }
 
-/*
-d_internal_put
-  Appends a terminated string to a text.
-*/
+/**
+ * @brief Appends a terminated string to a text.
+ *
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _text  the text.
+ */
 static
 void
 d_internal_put(
@@ -232,10 +230,12 @@ d_internal_put(
     return;
 }
 
-/*
-d_internal_putf
-  Appends formatted text to a text.
-*/
+/**
+ * @brief Appends formatted text to a text.
+ *
+ * @param[in,out] _t       the text being built.
+ * @param[in]     _format  the format, as printf takes it, and its values.
+ */
 static
 void
 d_internal_putf(
@@ -297,10 +297,11 @@ d_internal_putf(
     return;
 }
 
-/*
-d_internal_text_free
-  Releases a text's bytes.
-*/
+/**
+ * @brief Releases a text's bytes.
+ *
+ * @param[in,out] _t  the text being built.
+ */
 static
 void
 d_internal_text_free(
@@ -315,10 +316,12 @@ d_internal_text_free(
     return;
 }
 
-/*
-d_internal_upper_first
-  Capitalises a text's first letter, for a phrase that begins a sentence.
-*/
+/**
+ * @brief Capitalises a text's first letter, for a phrase that begins a
+ *        sentence.
+ *
+ * @param[in,out] _t  the text being built.
+ */
 static
 void
 d_internal_upper_first(
@@ -337,16 +340,15 @@ d_internal_upper_first(
     return;
 }
 
-/*
-d_internal_keep
-  Takes a text's bytes into the explanation, which owns them from now on.
-
-Parameter(s):
-  _ex: the explanation.
-  _t:  the text; emptied.
-Return:
-  The kept string, or "" when memory ran out (and the explanation is marked).
-*/
+/**
+ * @brief Takes a text's bytes into the explanation, which owns them from now
+ *        on.
+ *
+ * @param[in,out] _ex  the explanation.
+ * @param[in,out] _t   the text; emptied.
+ * @return The kept string, or "" when memory ran out (and the explanation is
+ *         marked).
+ */
 static
 const char*
 d_internal_keep(
@@ -601,10 +603,14 @@ static const struct dj_internal_word g_specials[] =
       "name=value assignments, from ARGV[1]; ARGV[0] is the program's name." }
 };
 
-/*
-d_internal_word_of
-  The word a table holds for a name, or NULL.
-*/
+/**
+ * @brief The word a table holds for a name, or NULL.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _count  how many there are.
+ * @param[in] _name   the name.
+ * @return the word; NULL when the table has none for the name.
+ */
 static
 const struct dj_internal_word*
 d_internal_word_of(
@@ -630,10 +636,12 @@ d_internal_word_of(
 //   macro: how many elements the array `_array` holds.
 #define D_INTERNAL_COUNT_OF(_array) (sizeof(_array) / sizeof((_array)[0]))
 
-/*
-d_internal_special
-  What is said of a special variable, or NULL for any other name.
-*/
+/**
+ * @brief What is said of a special variable, or NULL for any other name.
+ *
+ * @param[in] _name  the name.
+ * @return the word; NULL for any other name.
+ */
 static
 const struct dj_internal_word*
 d_internal_special(
@@ -645,10 +653,12 @@ d_internal_special(
                               _name);
 }
 
-/*
-d_internal_host_doc_of
-  An extension's host function of that name, or NULL.
-*/
+/**
+ * @brief An extension's host function of that name, or NULL.
+ *
+ * @param[in] _name  the name.
+ * @return the function; NULL when no extension has one of that name.
+ */
 static
 const struct dj_internal_host_doc*
 d_internal_host_doc_of(
@@ -737,11 +747,15 @@ d_awk_explain_stage_name(
 // 4.  PLACES
 //==============================================================================
 
-/*
-d_internal_offset
-  The byte a line and column name, as the parser computes it: the scanner
-counts both from 1, columns in bytes.
-*/
+/**
+ * @brief The byte a line and column name, as the parser computes it: the
+ *        scanner counts both from 1, columns in bytes.
+ *
+ * @param[in] _ex      the explanation being built.
+ * @param[in] _line    the line's number.
+ * @param[in] _column  the column, counted from 1.
+ * @return the offset; the source's length for a place past its end.
+ */
 static
 size_t
 d_internal_offset(
@@ -763,10 +777,14 @@ d_internal_offset(
     return (at < _ex->length) ? at : _ex->length;
 }
 
-/*
-d_internal_place_of
-  The line and column of a byte.
-*/
+/**
+ * @brief The line and column of a byte.
+ *
+ * @param[in]     _ex      the explanation being built.
+ * @param[in]     _offset  the offset.
+ * @param[in,out] _line    the line.
+ * @param[in,out] _column  the column.
+ */
 static
 void
 d_internal_place_of(
@@ -805,10 +823,16 @@ d_internal_place_of(
 // 5.  TOKENS
 //==============================================================================
 
-/*
-d_internal_add_token
-  Appends a token, its role and words to come.
-*/
+/**
+ * @brief Appends a token, its role and words to come.
+ *
+ * @param[in,out] _ex     the explanation being built.
+ * @param[in]     _kind   the kind.
+ * @param[in]     _role   what the token does in the program.
+ * @param[in]     _start  the offset where it starts.
+ * @param[in]     _end    the offset where it ends.
+ * @return true when added; false when the token list cannot grow.
+ */
 static
 bool
 d_internal_add_token(
@@ -859,11 +883,14 @@ d_internal_add_token(
     return true;
 }
 
-/*
-d_internal_comments_between
-  Adds the comments in a stretch of the source the scanner skipped: each #
-there that is not inside a token runs to the end of its line.
-*/
+/**
+ * @brief Adds the comments in a stretch of the source the scanner skipped: each
+ *        # there that is not inside a token runs to the end of its line.
+ *
+ * @param[in,out] _ex    the explanation being built.
+ * @param[in]     _from  the offset to start from.
+ * @param[in]     _to    the offset the stretch ends at.
+ */
 static
 void
 d_internal_comments_between(
@@ -904,12 +931,14 @@ d_internal_comments_between(
     return;
 }
 
-/*
-d_internal_scan
-  Reads every token the scanner gives, placed by where it began and where
-the scanner stopped, and every comment between them.  A scanning error
-stops the reading where it is; the parser reports it.
-*/
+/**
+ * @brief Reads every token the scanner gives, placed by where it began and
+ *        where the scanner stopped, and every comment between them.
+ *
+ * @param[in,out] _ex  the explanation being built.
+ *
+ * A scanning error stops the reading where it is; the parser reports it.
+ */
 static
 void
 d_internal_scan(
@@ -977,17 +1006,15 @@ d_internal_scan(
 // 6.  NAMES
 //==============================================================================
 
-/*
-d_internal_symbol
-  The symbol of a name, in a function or global, made on first asking.
-
-Parameter(s):
-  _ex:       the explanation.
-  _name:     the name.
-  _function: the function whose parameter it may be, or D_AWK_EXPLAIN_NONE.
-Return:
-  The symbol, or NULL when memory runs out.
-*/
+/**
+ * @brief The symbol of a name, in a function or global, made on first asking.
+ *
+ * @param[in,out] _ex        the explanation.
+ * @param[in]     _name      the name.
+ * @param[in]     _function  the function whose parameter it may be, or
+ *                           D_AWK_EXPLAIN_NONE.
+ * @return The symbol, or NULL when memory runs out.
+ */
 static
 struct dj_internal_symbol*
 d_internal_symbol(
@@ -1073,10 +1100,15 @@ d_internal_symbol(
     return symbol;
 }
 
-/*
-d_internal_function_index
-  The index of the program's function of that name, or D_AWK_EXPLAIN_NONE.
-*/
+/**
+ * @brief The index of the program's function of that name, or
+ *        D_AWK_EXPLAIN_NONE.
+ *
+ * @param[in] _ex    the explanation being built.
+ * @param[in] _name  the name.
+ * @return the function's index; D_AWK_EXPLAIN_NONE when the program has none of
+ *         that name.
+ */
 static
 size_t
 d_internal_function_index(
@@ -1103,10 +1135,13 @@ d_internal_function_index(
     return D_AWK_EXPLAIN_NONE;
 }
 
-/*
-d_internal_name_of
-  The symbol a VAR node names, in the function being walked.
-*/
+/**
+ * @brief The symbol a VAR node names, in the function being walked.
+ *
+ * @param[in] _ex    the explanation being built.
+ * @param[in] _node  the node.
+ * @return the symbol; NULL when the node names none.
+ */
 static
 struct dj_internal_symbol*
 d_internal_name_of(
@@ -1127,11 +1162,13 @@ d_internal_name_of(
                              _ex->function_now);
 }
 
-/*
-d_internal_mark_array
-  Settles a name as an array: subscripted, looped over by key, split into,
-deleted from, or tested with `in`.
-*/
+/**
+ * @brief Settles a name as an array: subscripted, looped over by key, split
+ *        into, deleted from, or tested with `in`.
+ *
+ * @param[in] _ex    the explanation being built.
+ * @param[in] _node  the node.
+ */
 static
 void
 d_internal_mark_array(
@@ -1152,10 +1189,12 @@ d_internal_mark_array(
     return;
 }
 
-/*
-d_internal_mark_set
-  Counts a name as set, at a line.
-*/
+/**
+ * @brief Counts a name as set, at a line.
+ *
+ * @param[in,out] _ex      the explanation being built.
+ * @param[in]     _target  the node that is set: a name, or an array element.
+ */
 static
 void
 d_internal_mark_set(
@@ -1193,10 +1232,12 @@ d_internal_mark_set(
     return;
 }
 
-/*
-d_internal_note
-  Adds a remark about the whole program, once.
-*/
+/**
+ * @brief Adds a remark about the whole program, once.
+ *
+ * @param[in,out] _ex    the explanation being built.
+ * @param[in]     _note  the remark.
+ */
 static
 void
 d_internal_note(
@@ -1223,10 +1264,12 @@ d_internal_note(
     return;
 }
 
-/*
-d_internal_need
-  Adds an extension the program needs, once, in the order first called.
-*/
+/**
+ * @brief Adds an extension the program needs, once, in the order first called.
+ *
+ * @param[in,out] _ex         the explanation being built.
+ * @param[in]     _extension  the extension's name.
+ */
 static
 void
 d_internal_need(
@@ -1253,13 +1296,15 @@ d_internal_need(
     return;
 }
 
-/*
-d_internal_settle
-  Walks a tree settling every name it uses: arrays, what is set and used,
-the extensions called, and the remarks the program earns.
-NOTE:
-  Recursive, as the parser is.
-*/
+/**
+ * @brief Walks a tree settling every name it uses: arrays, what is set and
+ *        used, the extensions called, and the remarks the program earns.
+ *
+ * @note Recursive, as the parser is.
+ *
+ * @param[in,out] _ex    the explanation being built.
+ * @param[in]     _node  the node.
+ */
 static
 void
 d_internal_settle(
@@ -1424,11 +1469,12 @@ d_internal_settle(
     return;
 }
 
-/*
-d_internal_settle_program
-  Settles every name of the program: each function's parameters first, as
-its own, then every rule's and every body's uses.
-*/
+/**
+ * @brief Settles every name of the program: each function's parameters first,
+ *        as its own, then every rule's and every body's uses.
+ *
+ * @param[in,out] _ex  the explanation being built.
+ */
 static
 void
 d_internal_settle_program(
@@ -1493,6 +1539,13 @@ d_internal_settle_program(
 // an instruction ("Add field 2 to total").  Each builds on the others, so the
 // three are declared together.
 
+/**
+ * @brief A value as a noun phrase.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text, appended to.
+ * @param[in]     _node  the value.
+ */
 static
 void
 d_internal_value(
@@ -1501,6 +1554,14 @@ d_internal_value(
     const struct dj_awk_node*  _node
 );
 
+/**
+ * @brief A value as a clause, true or false: "field 3 is greater than 100",
+ *        "the line contains "error"".
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text, appended to.
+ * @param[in]     _node  the value.
+ */
 static
 void
 d_internal_condition(
@@ -1509,10 +1570,12 @@ d_internal_condition(
     const struct dj_awk_node*  _node
 );
 
-/*
-d_internal_line_word
-  "line", or "record" in a program that sets RS.
-*/
+/**
+ * @brief "line", or "record" in a program that sets RS.
+ *
+ * @param[in] _ex  the explanation being built.
+ * @return "line" or "record".
+ */
 static
 const char*
 d_internal_line_word(
@@ -1522,11 +1585,13 @@ d_internal_line_word(
     return (_ex->records) ? "record" : "line";
 }
 
-/*
-d_internal_put_number
-  A number as awk would print a whole one, else with up to six significant
-digits.
-*/
+/**
+ * @brief A number as awk would print a whole one, else with up to six
+ *        significant digits.
+ *
+ * @param[in] _t       the text being built.
+ * @param[in] _number  the number.
+ */
 static
 void
 d_internal_put_number(
@@ -1552,10 +1617,13 @@ d_internal_put_number(
     return;
 }
 
-/*
-d_internal_is_number
-  Whether a node is the number literal given.
-*/
+/**
+ * @brief Whether a node is the number literal given.
+ *
+ * @param[in] _node    the node.
+ * @param[in] _number  the number.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_number(
@@ -1568,10 +1636,13 @@ d_internal_is_number(
              (_node->number == _number) );
 }
 
-/*
-d_internal_is_name
-  Whether a node is the name given.
-*/
+/**
+ * @brief Whether a node is the name given.
+ *
+ * @param[in] _node  the node.
+ * @param[in] _name  the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_name(
@@ -1586,11 +1657,14 @@ d_internal_is_name(
                      _name) == 0) );
 }
 
-/*
-d_internal_is_plain
-  Whether a regular expression's text is plain characters, matched as they
-are, so it can be said as text in quotes.
-*/
+/**
+ * @brief Whether a regular expression's text is plain characters, matched as
+ *        they are, so it can be said as text in quotes.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_plain(
@@ -1617,11 +1691,14 @@ d_internal_is_plain(
     return true;
 }
 
-/*
-d_internal_put_quoted
-  Text as the program wrote it, in double quotes: its escapes kept as
-written, so "\t" reads as it was typed.
-*/
+/**
+ * @brief Text as the program wrote it, in double quotes: its escapes kept as
+ *        written, so "\t" reads as it was typed.
+ *
+ * @param[in,out] _t       the text being built.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ */
 static
 void
 d_internal_put_quoted(
@@ -1662,11 +1739,14 @@ d_internal_put_quoted(
     return;
 }
 
-/*
-d_internal_put_string
-  A string literal as a phrase: the few that are one character a reader
-might not see are named, the rest quoted.
-*/
+/**
+ * @brief A string literal as a phrase: the few that are one character a reader
+ *        might not see are named, the rest quoted.
+ *
+ * @param[in,out] _t       the text being built.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ */
 static
 void
 d_internal_put_string(
@@ -1719,11 +1799,13 @@ d_internal_put_string(
     return;
 }
 
-/*
-d_internal_put_regex
-  A regular expression as a phrase: plain text in quotes, else the pattern
-between slashes.
-*/
+/**
+ * @brief A regular expression as a phrase: plain text in quotes, else the
+ *        pattern between slashes.
+ *
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the node.
+ */
 static
 void
 d_internal_put_regex(
@@ -1753,12 +1835,16 @@ d_internal_put_regex(
     return;
 }
 
-/*
-d_internal_regex_literal
-  Whether a stretch of a pattern is literal characters, a backslash before
-punctuation making it literal too; the characters, unescaped, into `_out`,
-which holds `_length` bytes and a terminator.
-*/
+/**
+ * @brief Whether a stretch of a pattern is literal characters, a backslash
+ *        before punctuation making it literal too; the characters, unescaped,
+ *        into `_out`, which holds `_length` bytes and a terminator.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _out     receives the text, terminated.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_regex_literal(
@@ -1797,12 +1883,15 @@ d_internal_regex_literal(
     return (used > 0u);
 }
 
-/*
-d_internal_regex_test
-  What testing a text against a pattern says, as a verb phrase: contains
-"x", starts with "x", ends with "x", is exactly "x", is empty, or matches
-the pattern /x/; or, negated, the opposite of each.
-*/
+/**
+ * @brief What testing a text against a pattern says, as a verb phrase: contains
+ *        "x", starts with "x", ends with "x", is exactly "x", is empty, or
+ *        matches the pattern /x/; or, negated, the opposite of each.
+ *
+ * @param[in,out] _t        the text being built.
+ * @param[in]     _node     the node.
+ * @param[in]     _negated  whether it is said negated.
+ */
 static
 void
 d_internal_regex_test(
@@ -1883,11 +1972,13 @@ d_internal_regex_test(
     return;
 }
 
-/*
-d_internal_is_simple
-  Whether a value's phrase needs no parentheses inside another's: a name, a
-literal, a field, an element or a call.
-*/
+/**
+ * @brief Whether a value's phrase needs no parentheses inside another's: a
+ *        name, a literal, a field, an element or a call.
+ *
+ * @param[in] _node  the node.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_simple(
@@ -1917,11 +2008,14 @@ d_internal_is_simple(
     }
 }
 
-/*
-d_internal_operand
-  A value inside another's phrase, in parentheses where it is itself an
-operation, so "(x plus 1) times 2" cannot be read two ways.
-*/
+/**
+ * @brief A value inside another's phrase, in parentheses where it is itself an
+ *        operation, so "(x plus 1) times 2" cannot be read two ways.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the node.
+ */
 static
 void
 d_internal_operand(
@@ -1943,10 +2037,15 @@ d_internal_operand(
     return;
 }
 
-/*
-d_internal_list
-  Values as a list: "a", "a and b", "a, b and c".
-*/
+/**
+ * @brief Values as a list: "a", "a and b", "a, b and c".
+ *
+ * @param[in]     _ex     the explanation being built.
+ * @param[in,out] _t      the text being built.
+ * @param[in]     _nodes  the values.
+ * @param[in]     _count  how many there are.
+ * @param[in]     _and    the word before the last: "and" or "or".
+ */
 static
 void
 d_internal_list(
@@ -1989,11 +2088,14 @@ d_internal_list(
     return;
 }
 
-/*
-d_internal_field_number
-  The phrase of the field a FIELD node reads: "the whole line", "the last
-field", "field 3", "field number i".
-*/
+/**
+ * @brief The phrase of the field a FIELD node reads: "the whole line", "the
+ *        last field", "field 3", "field number i".
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the FIELD node.
+ */
 static
 void
 d_internal_field(
@@ -2070,10 +2172,13 @@ d_internal_field(
     return;
 }
 
-/*
-d_internal_element
-  An array's element: "count's entry for field 1".
-*/
+/**
+ * @brief An array's element: "count's entry for field 1".
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the node.
+ */
 static
 void
 d_internal_element(
@@ -2109,10 +2214,15 @@ d_internal_element(
     return;
 }
 
-/*
-d_internal_special_value
-  A special variable said as what it holds, or false for any other name.
-*/
+/**
+ * @brief A special variable said as what it holds, or false for any other name.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _name  the name.
+ * @return true when the name is a special variable and was said; false for any
+ *         other name.
+ */
 static
 bool
 d_internal_special_value(
@@ -2173,11 +2283,14 @@ d_internal_special_value(
     return false;
 }
 
-/*
-d_internal_separator
-  A separator after "at each": a named character without its article, "at
-each colon", anything else as a value.
-*/
+/**
+ * @brief A separator after "at each": a named character without its article,
+ *        "at each colon", anything else as a value.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the node.
+ */
 static
 void
 d_internal_separator(
@@ -2217,10 +2330,14 @@ d_internal_separator(
     return;
 }
 
-/*
-d_internal_call
-  A call's phrase: a builtin's by what it does, a function's by its name.
-*/
+/**
+ * @brief A call's phrase: a builtin's by what it does, a function's by its
+ *        name.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the node.
+ */
 static
 void
 d_internal_call(
@@ -2552,10 +2669,14 @@ d_internal_call(
     return;
 }
 
-/*
-d_internal_getline_value
-  What a getline reads, as a phrase.
-*/
+/**
+ * @brief The phrase of what a getline reads and where it puts it: from a
+ *        command, a file or the input, into its target or into the line.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the getline node.
+ */
 static
 void
 d_internal_getline(
@@ -2608,10 +2729,13 @@ d_internal_getline(
     return;
 }
 
-/*
-d_internal_operator_words
-  The words of an arithmetic operator between its operands.
-*/
+/**
+ * @brief The words of an arithmetic operator between its operands.
+ *
+ * @param[in] _op  the operator.
+ * @return the words, spaced on both sides; "" for an operator that is not
+ *         arithmetic.
+ */
 static
 const char*
 d_internal_operator_words(
@@ -2630,10 +2754,14 @@ d_internal_operator_words(
     }
 }
 
-/*
-d_internal_concat_parts
-  The parts a run of concatenations joins, leftmost first.
-*/
+/**
+ * @brief The parts a run of concatenations joins, leftmost first.
+ *
+ * @param[in]  _node      the node.
+ * @param[out] _out       receives the parts.
+ * @param[in]  _capacity  how many `_out` holds.
+ * @return how many parts there are; 0 when they do not fit.
+ */
 static
 size_t
 d_internal_concat_parts(
@@ -2669,10 +2797,13 @@ d_internal_concat_parts(
     return 0u;
 }
 
-/*
-d_internal_value
-  A value as a noun phrase.
-*/
+/**
+ * @brief A value as a noun phrase.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text, appended to.
+ * @param[in]     _node  the value.
+ */
 static
 void
 d_internal_value(
@@ -2923,10 +3054,13 @@ d_internal_value(
     return;
 }
 
-/*
-d_internal_comparison_words
-  The words of a comparison between its operands.
-*/
+/**
+ * @brief The words of a comparison between its operands.
+ *
+ * @param[in] _op  the operator.
+ * @return the words, spaced on both sides; "" for an operator that is no
+ *         comparison.
+ */
 static
 const char*
 d_internal_comparison_words(
@@ -2945,11 +3079,14 @@ d_internal_comparison_words(
     }
 }
 
-/*
-d_internal_comparison
-  A comparison as a clause, the common ones on line numbers, field counts
-and lengths said as a reader would say them.
-*/
+/**
+ * @brief A comparison as a clause, the common ones on line numbers, field
+ *        counts and lengths said as a reader would say them.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the node.
+ */
 static
 void
 d_internal_comparison(
@@ -3117,11 +3254,16 @@ d_internal_comparison(
     return;
 }
 
-/*
-d_internal_replacement
-  sub or gsub as a clause: whether it replaced anything, or, negated, that
-it found nothing to replace.  False for any other builtin.
-*/
+/**
+ * @brief sub or gsub as a clause: whether it replaced anything, or, negated,
+ *        that it found nothing to replace.
+ *
+ * @param[in]     _ex       the explanation being built.
+ * @param[in,out] _t        the text being built.
+ * @param[in]     _node     the node.
+ * @param[in]     _negated  whether it is said negated.
+ * @return true for sub and gsub, said; false for any other builtin.
+ */
 static
 bool
 d_internal_replacement(
@@ -3190,10 +3332,12 @@ d_internal_replacement(
     return true;
 }
 
-/*
-d_internal_is_seen_idiom
-  Whether a node is !a[k]++, the first time a key is seen.
-*/
+/**
+ * @brief Whether a node is !a[k]++, the first time a key is seen.
+ *
+ * @param[in] _node  the node.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_seen_idiom(
@@ -3210,10 +3354,13 @@ d_internal_is_seen_idiom(
              (_node->a->a->kind == D_AWK_N_INDEX) );
 }
 
-/*
-d_internal_is_getline_test
-  Whether a node is (getline ...) > 0, or its like: a line could be read.
-*/
+/**
+ * @brief Whether a node is (getline ...) > 0, or its like: a line could be
+ *        read.
+ *
+ * @param[in] _node  the node.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_getline_test(
@@ -3232,11 +3379,14 @@ d_internal_is_getline_test(
                                        1.0)) ) ) );
 }
 
-/*
-d_internal_condition
-  A value as a clause, true or false: "field 3 is greater than 100", "the
-line contains "error"".
-*/
+/**
+ * @brief A value as a clause, true or false: "field 3 is greater than 100",
+ *        "the line contains "error"".
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text, appended to.
+ * @param[in]     _node  the value.
+ */
 static
 void
 d_internal_condition(
@@ -3556,12 +3706,14 @@ d_internal_condition(
 // "Add field 2 to total".  Compound statements say their head - "If field 1
 // is "x":" - and their bodies become items beneath them.
 
-/*
-d_internal_is_counting_loop
-  Whether a for loop counts a name from a value to a limit by one: for (i =
-a; i <= b; i++), or < b, or down with >= and --.  Gives the name and its
-direction.
-*/
+/**
+ * @brief Whether a for loop counts a name from a value to a limit by one: for
+ *        (i = a; i <= b; i++), or < b, or down with >= and --.
+ *
+ * @param[in]  _node  the for node.
+ * @param[out] _up    receives whether it counts up.
+ * @return true when it does; false otherwise.
+ */
 static
 bool
 d_internal_is_counting_loop(
@@ -3614,6 +3766,15 @@ d_internal_is_counting_loop(
                  (test->op == D_AWK_TOK_GT) ) ) );
 }
 
+/**
+ * @brief A statement as an instruction.
+ *
+ * @param[in]     _ex     the explanation being built.
+ * @param[in,out] _t      the text, appended to.
+ * @param[in]     _node   the statement.
+ * @param[in]     _stage  the stage it stands in: before, each, after or a
+ *                        helper.
+ */
 static
 void
 d_internal_instruction(
@@ -3623,11 +3784,14 @@ d_internal_instruction(
     enum dj_awk_explain_stage  _stage
 );
 
-/*
-d_internal_assignment
-  An assignment as an instruction: "Set x to 1", "Add field 2 to total", and
-the special ones said by what they change.
-*/
+/**
+ * @brief An assignment as an instruction: "Set x to 1", "Add field 2 to total",
+ *        and the special ones said by what they change.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the node.
+ */
 static
 void
 d_internal_assignment(
@@ -3792,10 +3956,13 @@ d_internal_assignment(
     return;
 }
 
-/*
-d_internal_expression_statement
-  An expression run for what it does: an assignment, a count, a call.
-*/
+/**
+ * @brief An expression run for what it does: an assignment, a count, a call.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the node.
+ */
 static
 void
 d_internal_expression_statement(
@@ -4040,10 +4207,14 @@ d_internal_expression_statement(
     return;
 }
 
-/*
-d_internal_embedded
-  An expression statement said inside another sentence: in small letters.
-*/
+/**
+ * @brief An expression statement said inside another sentence: in small
+ *        letters.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the node.
+ */
 static
 void
 d_internal_embedded(
@@ -4079,10 +4250,13 @@ d_internal_embedded(
     return;
 }
 
-/*
-d_internal_print_statement
-  A print or printf as an instruction, its destination said.
-*/
+/**
+ * @brief A print or printf as an instruction, its destination said.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the node.
+ */
 static
 void
 d_internal_print_statement(
@@ -4196,10 +4370,15 @@ d_internal_print_statement(
     return;
 }
 
-/*
-d_internal_instruction
-  A statement as an instruction.
-*/
+/**
+ * @brief A statement as an instruction.
+ *
+ * @param[in]     _ex     the explanation being built.
+ * @param[in,out] _t      the text, appended to.
+ * @param[in]     _node   the statement.
+ * @param[in]     _stage  the stage it stands in: before, each, after or a
+ *                        helper.
+ */
 static
 void
 d_internal_instruction(
@@ -4454,10 +4633,12 @@ d_internal_instruction(
 // 9.  ITEMS
 //==============================================================================
 
-/*
-d_internal_keyword_detail
-  The detail the keywords' table gives a keyword.
-*/
+/**
+ * @brief The detail the keywords' table gives a keyword.
+ *
+ * @param[in] _name  the name.
+ * @return the detail; "" for a word that is no keyword.
+ */
 static
 const char*
 d_internal_keyword_detail(
@@ -4472,13 +4653,16 @@ d_internal_keyword_detail(
     return (word) ? word->detail : "";
 }
 
-/*
-d_internal_most_given
-  One more than the most values any call of a function gives it, in a tree,
-or 0 where nothing calls it.
-NOTE:
-  Recursive, as the parser is.
-*/
+/**
+ * @brief One more than the most values any call of a function gives it, in a
+ *        tree, or 0 where nothing calls it.
+ *
+ * @note Recursive, as the parser is.
+ *
+ * @param[in] _node  the tree.
+ * @param[in] _name  the function's name.
+ * @return one more than the most values given; 0 where nothing calls it.
+ */
 static
 size_t
 d_internal_most_given(
@@ -4514,10 +4698,12 @@ d_internal_most_given(
     return most;
 }
 
-/*
-d_internal_kind_name
-  The stable name of a node's kind, as an item gives it.
-*/
+/**
+ * @brief The stable name of a node's kind, as an item gives it.
+ *
+ * @param[in] _node  the node.
+ * @return the name; "unknown" for a kind past the table.
+ */
 static
 const char*
 d_internal_kind_name(
@@ -4544,17 +4730,14 @@ d_internal_kind_name(
     return names[_node->kind];
 }
 
-/*
-d_internal_add_item
-  Appends an item.
-
-Parameter(s):
-  _ex:     the explanation.
-  _item:   the item, its strings kept already.
-  _node:   the node it was made from, or NULL.
-Return:
-  Its index, or D_AWK_EXPLAIN_NONE when memory runs out.
-*/
+/**
+ * @brief Appends an item.
+ *
+ * @param[in,out] _ex    the explanation.
+ * @param[in]     _item  the item, its strings kept already.
+ * @param[in]     _node  the node it was made from, or NULL.
+ * @return Its index, or D_AWK_EXPLAIN_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_add_item(
@@ -4604,11 +4787,20 @@ d_internal_add_item(
     return _ex->item_count++;
 }
 
-/*
-d_internal_item_of
-  An item made from a node, below a parent: placed where the node was read,
-its strings kept.
-*/
+/**
+ * @brief An item made from a node, below a parent: placed where the node was
+ *        read, its strings kept.
+ *
+ * @param[in,out] _ex       the explanation being built.
+ * @param[in]     _level    the level.
+ * @param[in]     _parent   the parent item's index.
+ * @param[in]     _node     the node.
+ * @param[in]     _kind     the kind.
+ * @param[in]     _title    the title, kept.
+ * @param[in]     _summary  the summary, kept.
+ * @param[in]     _detail   the detail, kept.
+ * @return the item's index; D_AWK_EXPLAIN_NONE when it cannot be stored.
+ */
 static
 size_t
 d_internal_item_of(
@@ -4649,11 +4841,14 @@ d_internal_item_of(
                                _node);
 }
 
-/*
-d_internal_is_condition_child
-  Whether a node's child at a slot is read as true or false: the operands of
-and, or and not, a choice's test.
-*/
+/**
+ * @brief Whether a node's child at a slot is read as true or false: the
+ *        operands of and, or and not, a choice's test.
+ *
+ * @param[in] _node   the node.
+ * @param[in] _child  the child.
+ * @return true when the child is read as true or false; false otherwise.
+ */
 static
 bool
 d_internal_is_condition_child(
@@ -4678,6 +4873,15 @@ d_internal_is_condition_child(
     }
 }
 
+/**
+ * @brief An item for an expression, its phrase its title, and items for its
+ *        parts beneath it.
+ *
+ * @param[in] _ex            the explanation being built.
+ * @param[in] _parent        the parent item's index.
+ * @param[in] _node          the expression.
+ * @param[in] _as_condition  whether it is read as true or false.
+ */
 static
 void
 d_internal_expression_items(
@@ -4687,10 +4891,14 @@ d_internal_expression_items(
     bool                       _as_condition
 );
 
-/*
-d_internal_expression_summary
-  An expression's sentence: what kind of value it is, and its phrase.
-*/
+/**
+ * @brief An expression's sentence: what kind of value it is, and its phrase.
+ *
+ * @param[in]     _ex      the explanation being built.
+ * @param[in,out] _t       the text being built.
+ * @param[in]     _node    the node.
+ * @param[in]     _phrase  the expression's phrase.
+ */
 static
 void
 d_internal_expression_summary(
@@ -4815,10 +5023,13 @@ d_internal_expression_summary(
     return;
 }
 
-/*
-d_internal_expression_children
-  An item for each operand of a node.
-*/
+/**
+ * @brief An item for each operand of a node.
+ *
+ * @param[in] _ex      the explanation being built.
+ * @param[in] _parent  the parent item's index.
+ * @param[in] _node    the node.
+ */
 static
 void
 d_internal_expression_children(
@@ -4847,11 +5058,15 @@ d_internal_expression_children(
     return;
 }
 
-/*
-d_internal_expression_items
-  An item for an expression, its phrase its title, and items for its parts
-beneath it.
-*/
+/**
+ * @brief An item for an expression, its phrase its title, and items for its
+ *        parts beneath it.
+ *
+ * @param[in] _ex            the explanation being built.
+ * @param[in] _parent        the parent item's index.
+ * @param[in] _node          the expression.
+ * @param[in] _as_condition  whether it is read as true or false.
+ */
 static
 void
 d_internal_expression_items(
@@ -4923,6 +5138,16 @@ d_internal_expression_items(
     return;
 }
 
+/**
+ * @brief The items of a statement or of a block's statements, a nested block's
+ *        statements counted as its own and the empty statement as none.
+ *
+ * @note Recursive, as the parser is.
+ *
+ * @param[in] _ex      the explanation being built.
+ * @param[in] _parent  the parent item's index.
+ * @param[in] _node    the statement or block.
+ */
 static
 void
 d_internal_statement_items(
@@ -4931,11 +5156,14 @@ d_internal_statement_items(
     const struct dj_awk_node*  _node
 );
 
-/*
-d_internal_else_item
-  The item of an if's else arm, "Otherwise:", placed from `else` to the end
-of the arm, with the arm's statements beneath it.
-*/
+/**
+ * @brief The item of an if's else arm, "Otherwise:", placed from `else` to the
+ *        end of the arm, with the arm's statements beneath it.
+ *
+ * @param[in,out] _ex      the explanation being built.
+ * @param[in]     _parent  the parent item's index.
+ * @param[in]     _if      the if node.
+ */
 static
 void
 d_internal_else_item(
@@ -4997,10 +5225,12 @@ d_internal_else_item(
     return;
 }
 
-/*
-d_internal_statement_detail
-  What more a statement's item says: what its kind of statement does.
-*/
+/**
+ * @brief What more a statement's item says: what its kind of statement does.
+ *
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _node  the node.
+ */
 static
 void
 d_internal_statement_detail(
@@ -5074,11 +5304,14 @@ d_internal_statement_detail(
     return;
 }
 
-/*
-d_internal_statement_item
-  The item of one statement, and below it its values and any statements it
-holds.
-*/
+/**
+ * @brief The item of one statement, and below it its values and any statements
+ *        it holds.
+ *
+ * @param[in] _ex      the explanation being built.
+ * @param[in] _parent  the parent item's index.
+ * @param[in] _node    the statement.
+ */
 static
 void
 d_internal_statement_item(
@@ -5221,13 +5454,16 @@ d_internal_statement_item(
     return;
 }
 
-/*
-d_internal_statement_items
-  The items of a statement or of a block's statements, a nested block's
-statements counted as its own and the empty statement as none.
-NOTE:
-  Recursive, as the parser is.
-*/
+/**
+ * @brief The items of a statement or of a block's statements, a nested block's
+ *        statements counted as its own and the empty statement as none.
+ *
+ * @note Recursive, as the parser is.
+ *
+ * @param[in] _ex      the explanation being built.
+ * @param[in] _parent  the parent item's index.
+ * @param[in] _node    the statement or block.
+ */
 static
 void
 d_internal_statement_items(
@@ -5264,10 +5500,13 @@ d_internal_statement_items(
     return;
 }
 
-/*
-d_internal_rule_title
-  A rule's panel caption, from when it runs.
-*/
+/**
+ * @brief A rule's panel caption, from when it runs.
+ *
+ * @param[in]     _ex    the explanation being built.
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _rule  the rule.
+ */
 static
 void
 d_internal_rule_title(
@@ -5441,11 +5680,13 @@ d_internal_rule_title(
     return;
 }
 
-/*
-d_internal_rule_item
-  A rule's group: its caption, what it says of itself, its pattern's items
-and its statements'.
-*/
+/**
+ * @brief A rule's group: its caption, what it says of itself, its pattern's
+ *        items and its statements'.
+ *
+ * @param[in,out] _ex    the explanation being built.
+ * @param[in]     _rule  the rule.
+ */
 static
 void
 d_internal_rule_item(
@@ -5619,13 +5860,16 @@ d_internal_rule_item(
     return;
 }
 
-/*
-d_internal_written_parameters
-  How many of a function's parameters its header writes as parameters: by
-awk's convention its own working variables follow a wider gap, more than
-one blank or a line break after the comma, so those before the first such
-gap are the parameters.
-*/
+/**
+ * @brief How many of a function's parameters its header writes as parameters:
+ *        by awk's convention its own working variables follow a wider gap, more
+ *        than one blank or a line break after the comma, so those before the
+ *        first such gap are the parameters.
+ *
+ * @param[in] _ex        the explanation being built.
+ * @param[in] _function  the function.
+ * @return how many of its names are parameters.
+ */
 static
 size_t
 d_internal_written_parameters(
@@ -5674,12 +5918,15 @@ d_internal_written_parameters(
     return _function->param_count;
 }
 
-/*
-d_internal_function_item
-  A function's group: "Helper: name(a, b)", titled by the values a call
-gives it, its parameters said - those no call fills in as its own working
-variables - and its statements.
-*/
+/**
+ * @brief A function's group: "Helper: name(a, b)", titled by the values a call
+ *        gives it, its parameters said - those no call fills in as its own
+ *        working variables - and its statements.
+ *
+ * @param[in,out] _ex        the explanation being built.
+ * @param[in]     _index     the function's index.
+ * @param[in]     _function  the function.
+ */
 static
 void
 d_internal_function_item(
@@ -5848,11 +6095,12 @@ d_internal_function_item(
     return;
 }
 
-/*
-d_internal_build_items
-  Every group in the order the storyboard runs: BEGIN rules, the rules for
-each line, END rules, then the functions.
-*/
+/**
+ * @brief Every group in the order the storyboard runs: BEGIN rules, the rules
+ *        for each line, END rules, then the functions.
+ *
+ * @param[in] _ex  the explanation being built.
+ */
 static
 void
 d_internal_build_items(
@@ -5892,11 +6140,15 @@ d_internal_build_items(
 // 10. TOKENS SAID
 //==============================================================================
 
-/*
-d_internal_innermost
-  The innermost item whose bytes hold a stretch: the narrowest, and of two
-as narrow the later made, which is the deeper.
-*/
+/**
+ * @brief The innermost item whose bytes hold a stretch: the narrowest, and of
+ *        two as narrow the later made, which is the deeper.
+ *
+ * @param[in] _ex     the explanation being built.
+ * @param[in] _start  the offset where it starts.
+ * @param[in] _end    the offset where it ends.
+ * @return the item's index; D_AWK_EXPLAIN_NONE when no item holds the stretch.
+ */
 static
 size_t
 d_internal_innermost(
@@ -5925,11 +6177,15 @@ d_internal_innermost(
     return best;
 }
 
-/*
-d_internal_node_at
-  The node an item was made from, or NULL; and the node of the nearest
-item above it made from one.
-*/
+/**
+ * @brief The node an item was made from, or NULL; and the node of the nearest
+ *        item above it made from one.
+ *
+ * @param[in]  _ex     the explanation being built.
+ * @param[in]  _item   the item's index.
+ * @param[out] _outer  receives the nearest node above, or NULL.
+ * @return the node; NULL when the item was made from none.
+ */
 static
 const struct dj_awk_node*
 d_internal_node_at(
@@ -5960,10 +6216,13 @@ d_internal_node_at(
     return _ex->item_nodes[_item];
 }
 
-/*
-d_internal_function_of_group
-  The index of the function a group defines, or D_AWK_EXPLAIN_NONE.
-*/
+/**
+ * @brief The index of the function a group defines, or D_AWK_EXPLAIN_NONE.
+ *
+ * @param[in] _ex    the explanation being built.
+ * @param[in] _item  the item's index.
+ * @return the function's index; D_AWK_EXPLAIN_NONE when the item defines none.
+ */
 static
 size_t
 d_internal_function_of_group(
@@ -5994,11 +6253,14 @@ d_internal_function_of_group(
     return D_AWK_EXPLAIN_NONE;
 }
 
-/*
-d_internal_escapes
-  Says what the escapes in a quoted text or a pattern stand for, as a
-sentence after the rest.
-*/
+/**
+ * @brief Says what the escapes in a quoted text or a pattern stand for, as a
+ *        sentence after the rest.
+ *
+ * @param[in,out] _t       the text being built.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ */
 static
 void
 d_internal_escapes(
@@ -6060,10 +6322,13 @@ d_internal_escapes(
     return;
 }
 
-/*
-d_internal_regex_class
-  Says a bracket expression, [...], from after its `[` to its `]`.
-*/
+/**
+ * @brief Says a bracket expression, [...], from after its `[` to its `]`.
+ *
+ * @param[in,out] _t       the text being built.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ */
 static
 void
 d_internal_regex_class(
@@ -6164,11 +6429,14 @@ d_internal_regex_class(
     return;
 }
 
-/*
-d_internal_regex_parts
-  Says a pattern's parts in order: "the start of the text, then one of 0 to
-9, one or more times, then the end of the text".
-*/
+/**
+ * @brief Says a pattern's parts in order: "the start of the text, then one of 0
+ *        to 9, one or more times, then the end of the text".
+ *
+ * @param[in,out] _t       the text being built.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ */
 static
 void
 d_internal_regex_parts(
@@ -6378,10 +6646,13 @@ d_internal_regex_parts(
     return;
 }
 
-/*
-d_internal_regex_detail
-  What a pattern matches, said part by part.
-*/
+/**
+ * @brief What a pattern matches, said part by part.
+ *
+ * @param[in,out] _t       the text being built.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ */
 static
 void
 d_internal_regex_detail(
@@ -6418,11 +6689,14 @@ d_internal_regex_detail(
     return;
 }
 
-/*
-d_internal_format_detail
-  What a printf format lays out: each % conversion said, with its width,
-precision and flags.
-*/
+/**
+ * @brief What a printf format lays out: each % conversion said, with its width,
+ *        precision and flags.
+ *
+ * @param[in,out] _t       the text being built.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ */
 static
 void
 d_internal_format_detail(
@@ -6586,11 +6860,14 @@ d_internal_format_detail(
     return;
 }
 
-/*
-d_internal_is_pattern_argument
-  Whether a node, an argument of a builtin, is read as a pattern there: the
-first of sub, gsub and the second of match, and split's separator.
-*/
+/**
+ * @brief Whether a node, an argument of a builtin, is read as a pattern there:
+ *        the first of sub, gsub and the second of match, and split's separator.
+ *
+ * @param[out] _outer  the builtin call.
+ * @param[in]  _node   the node.
+ * @return true when it is; false otherwise.
+ */
 static
 bool
 d_internal_is_pattern_argument(
@@ -6624,11 +6901,19 @@ d_internal_is_pattern_argument(
                (_outer->list[2] == _node) ) );
 }
 
-/*
-d_internal_name_words
-  What is said of a name where it stands: a special variable's words, or a
-variable's, an array's, a parameter's, with where it is set and used.
-*/
+/**
+ * @brief What is said of a name where it stands: a special variable's words, or
+ *        a variable's, an array's, a parameter's, with where it is set and
+ *        used.
+ *
+ * @param[in]     _ex        the explanation being built.
+ * @param[in]     _function  the index of the function the name is in, or
+ *                           D_AWK_EXPLAIN_NONE at the top level.
+ * @param[in]     _name      the name.
+ * @param[in,out] _summary   the summary, appended to.
+ * @param[in,out] _detail    the detail, appended to.
+ * @return the name's role.
+ */
 static
 enum dj_awk_role
 d_internal_name_words(
@@ -6754,11 +7039,17 @@ d_internal_name_words(
     return role;
 }
 
-/*
-d_internal_function_words
-  What is said of a function's name, called or defined: the program's own,
-an extension's, or one dawk does not know.
-*/
+/**
+ * @brief What is said of a function's name, called or defined: the program's
+ *        own, an extension's, or one dawk does not know.
+ *
+ * @param[in]     _ex       the explanation being built.
+ * @param[in]     _name     the name.
+ * @param[in,out] _summary  the summary, appended to.
+ * @param[in,out] _detail   the detail, appended to.
+ * @return the name's role: the program's own function, an extension's, or one
+ *         dawk does not know.
+ */
 static
 enum dj_awk_role
 d_internal_function_words(
@@ -6830,10 +7121,15 @@ d_internal_function_words(
     return D_AWK_ROLE_UNKNOWN_FUNCTION;
 }
 
-/*
-d_internal_operator_token
-  What an operator token says, given the node it belongs to.
-*/
+/**
+ * @brief What an operator token says, given the node it belongs to.
+ *
+ * @param[in]     _token    the token.
+ * @param[in]     _node     the node.
+ * @param[in,out] _summary  the summary, appended to.
+ * @param[in,out] _detail   the detail, appended to.
+ * @return the token's role.
+ */
 static
 enum dj_awk_role
 d_internal_operator_token(
@@ -7156,10 +7452,17 @@ d_internal_operator_token(
     }
 }
 
-/*
-d_internal_punctuation_token
-  What a bracket, a comma or a terminator says, given where it stands.
-*/
+/**
+ * @brief What a bracket, a comma or a terminator says, given where it stands.
+ *
+ * @param[in]     _ex       the explanation being built.
+ * @param[in]     _token    the token.
+ * @param[in]     _item     the item's index.
+ * @param[in]     _node     the node.
+ * @param[in,out] _summary  the summary, appended to.
+ * @param[in,out] _detail   the detail, appended to.
+ * @return the token's role.
+ */
 static
 enum dj_awk_role
 d_internal_punctuation_token(
@@ -7366,10 +7669,15 @@ d_internal_punctuation_token(
     }
 }
 
-/*
-d_internal_keyword_token
-  What a keyword says; `in` and getline by where they stand.
-*/
+/**
+ * @brief What a keyword says; `in` and getline by where they stand.
+ *
+ * @param[in]     _ex       the explanation being built.
+ * @param[in]     _token    the token.
+ * @param[in,out] _summary  the summary, appended to.
+ * @param[in,out] _detail   the detail, appended to.
+ * @return D_AWK_ROLE_KEYWORD.
+ */
 static
 enum dj_awk_role
 d_internal_keyword_token(
@@ -7413,10 +7721,13 @@ d_internal_keyword_token(
                : D_AWK_ROLE_KEYWORD;
 }
 
-/*
-d_internal_say_token
-  A token's role and words, from its kind and the innermost item holding it.
-*/
+/**
+ * @brief A token's role and words, from its kind and the innermost item holding
+ *        it.
+ *
+ * @param[in] _ex     the explanation being built.
+ * @param[in] _index  the index.
+ */
 static
 void
 d_internal_say_token(
@@ -7683,10 +7994,13 @@ d_internal_say_token(
 // 11. ERRORS
 //==============================================================================
 
-/*
-d_internal_token_said
-  A token kind's name, as the parser gives it, said for a reader.
-*/
+/**
+ * @brief A token kind's name, as the parser gives it, said for a reader.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _length  the length of `_name`, in bytes.
+ * @return the words; NULL for a kind the table does not know.
+ */
 static
 const char*
 d_internal_token_said(
@@ -7732,10 +8046,12 @@ d_internal_token_said(
     return NULL;
 }
 
-/*
-d_internal_plain_error
-  The parser's diagnostic said for someone who does not write programs.
-*/
+/**
+ * @brief The parser's diagnostic said for someone who does not write programs.
+ *
+ * @param[in,out] _ex       the explanation being built.
+ * @param[in]     _message  the message.
+ */
 static
 void
 d_internal_plain_error(
@@ -7874,10 +8190,11 @@ d_internal_plain_error(
     return;
 }
 
-/*
-d_internal_take_error
-  Records the parser's diagnostic, and where it points.
-*/
+/**
+ * @brief Records the parser's diagnostic, and where it points.
+ *
+ * @param[in,out] _ex  the explanation being built.
+ */
 static
 void
 d_internal_take_error(
@@ -7930,11 +8247,13 @@ d_internal_take_error(
 // 12. RENDERINGS
 //==============================================================================
 
-/*
-d_internal_json_string
-  A string as JSON: quoted, its quotes, backslashes and control characters
-escaped.
-*/
+/**
+ * @brief A string as JSON: quoted, its quotes, backslashes and control
+ *        characters escaped.
+ *
+ * @param[in,out] _t     the text being built.
+ * @param[in]     _text  the text.
+ */
 static
 void
 d_internal_json_string(
@@ -7990,10 +8309,12 @@ d_internal_json_string(
     return;
 }
 
-/*
-d_internal_json_index
-  An index as JSON: a number, or -1 for none.
-*/
+/**
+ * @brief An index as JSON: a number, or -1 for none.
+ *
+ * @param[in,out] _t      the text being built.
+ * @param[in]     _index  the index.
+ */
 static
 void
 d_internal_json_index(
@@ -8506,6 +8827,10 @@ d_awk_explain_free(
     return;
 }
 
+/*
+d_awk_explain_ok
+  An explanation is ok when it exists and its parse succeeded.
+*/
 bool
 d_awk_explain_ok(
     const struct dj_awk_explanation* _explanation
@@ -8515,6 +8840,10 @@ d_awk_explain_ok(
              (_explanation->program) );
 }
 
+/*
+d_awk_explain_error
+  The parser's message, kept as it was given.
+*/
 const char*
 d_awk_explain_error(
     const struct dj_awk_explanation* _explanation
@@ -8523,6 +8852,10 @@ d_awk_explain_error(
     return (_explanation) ? _explanation->error : NULL;
 }
 
+/*
+d_awk_explain_error_plain
+  The message said for a reader, made when the parse failed.
+*/
 const char*
 d_awk_explain_error_plain(
     const struct dj_awk_explanation* _explanation
@@ -8531,6 +8864,10 @@ d_awk_explain_error_plain(
     return (_explanation) ? _explanation->error_plain : NULL;
 }
 
+/*
+d_awk_explain_error_line
+  The line the parser stopped on, as it counted it, from 1.
+*/
 size_t
 d_awk_explain_error_line(
     const struct dj_awk_explanation* _explanation
@@ -8539,6 +8876,10 @@ d_awk_explain_error_line(
     return (_explanation) ? _explanation->error_line : 0u;
 }
 
+/*
+d_awk_explain_error_column
+  The column the parser stopped on, in bytes, from 1.
+*/
 size_t
 d_awk_explain_error_column(
     const struct dj_awk_explanation* _explanation
@@ -8547,6 +8888,10 @@ d_awk_explain_error_column(
     return (_explanation) ? _explanation->error_column : 0u;
 }
 
+/*
+d_awk_explain_need_count
+  The extensions are gathered once each, in the order first called.
+*/
 size_t
 d_awk_explain_need_count(
     const struct dj_awk_explanation* _explanation
@@ -8555,6 +8900,10 @@ d_awk_explain_need_count(
     return (_explanation) ? _explanation->need_count : 0u;
 }
 
+/*
+d_awk_explain_need
+  An index past them names nothing.
+*/
 const char*
 d_awk_explain_need(
     const struct dj_awk_explanation* _explanation,
@@ -8567,6 +8916,10 @@ d_awk_explain_need(
                : NULL;
 }
 
+/*
+d_awk_explain_note_count
+  Each remark is kept once.
+*/
 size_t
 d_awk_explain_note_count(
     const struct dj_awk_explanation* _explanation
@@ -8575,6 +8928,10 @@ d_awk_explain_note_count(
     return (_explanation) ? _explanation->note_count : 0u;
 }
 
+/*
+d_awk_explain_note
+  An index past them names nothing.
+*/
 const char*
 d_awk_explain_note(
     const struct dj_awk_explanation* _explanation,
@@ -8587,6 +8944,10 @@ d_awk_explain_note(
                : NULL;
 }
 
+/*
+d_awk_explain_reads_input
+  Set while the program was walked: a main rule, or a getline from the input.
+*/
 bool
 d_awk_explain_reads_input(
     const struct dj_awk_explanation* _explanation
@@ -8596,6 +8957,10 @@ d_awk_explain_reads_input(
              (_explanation->reads_input) );
 }
 
+/*
+d_awk_explain_token_count
+  Every token the scanner gave, and every comment it skipped.
+*/
 size_t
 d_awk_explain_token_count(
     const struct dj_awk_explanation* _explanation
@@ -8604,6 +8969,10 @@ d_awk_explain_token_count(
     return (_explanation) ? _explanation->token_count : 0u;
 }
 
+/*
+d_awk_explain_token
+  An index past them names nothing.
+*/
 const struct dj_awk_explained_token*
 d_awk_explain_token(
     const struct dj_awk_explanation* _explanation,
@@ -8654,6 +9023,10 @@ d_awk_explain_token_at(
     return D_AWK_EXPLAIN_NONE;
 }
 
+/*
+d_awk_explain_item_count
+  Every item, in the order made.
+*/
 size_t
 d_awk_explain_item_count(
     const struct dj_awk_explanation* _explanation
@@ -8662,6 +9035,10 @@ d_awk_explain_item_count(
     return (_explanation) ? _explanation->item_count : 0u;
 }
 
+/*
+d_awk_explain_item
+  An index past them names nothing.
+*/
 const struct dj_awk_explained_item*
 d_awk_explain_item(
     const struct dj_awk_explanation* _explanation,
@@ -8674,6 +9051,10 @@ d_awk_explain_item(
                : NULL;
 }
 
+/*
+d_awk_explain_item_at
+  The innermost item holding the byte, as d_internal_innermost finds it.
+*/
 size_t
 d_awk_explain_item_at(
     const struct dj_awk_explanation* _explanation,

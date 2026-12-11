@@ -18,10 +18,13 @@
 #include <string.h>  // memcmp, memset, strlen
 
 
-/*
-d_internal_is_space
-  XML's white space: space, tab, carriage return and line feed.
-*/
+/**
+ * @brief Whether a byte is XML's white space: space, tab, carriage return or
+ *        line feed.
+ *
+ * @param[in] _byte  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_space(
@@ -34,10 +37,14 @@ d_internal_is_space(
              (_byte == '\n') );
 }
 
-/*
-d_internal_find
-  Finds the first occurrence of `_needle` at or after `_from`.
-*/
+/**
+ * @brief Finds the first occurrence of `_needle` at or after `_from`.
+ *
+ * @param[in] _xml     the XML reader.
+ * @param[in] _from    the offset to start from.
+ * @param[in] _needle  what to find.
+ * @return its offset; the buffer's length when it is not found.
+ */
 static
 size_t
 d_internal_find(
@@ -62,10 +69,13 @@ d_internal_find(
     return _xml->length;
 }
 
-/*
-d_internal_fail
-  Marks the scan as failed at the cursor, for good.
-*/
+/**
+ * @brief Marks the scan as failed at the cursor, for good.
+ *
+ * @param[in,out] _xml  the XML reader.
+ * @param[out]    _out  receives the result.
+ * @return false, always, for the caller to return.
+ */
 static
 bool
 d_internal_fail(
@@ -81,11 +91,14 @@ d_internal_fail(
     return false;
 }
 
-/*
-d_internal_markup
-  Reads a comment, a processing instruction, a declaration or a CDATA
-section: the markup that begins `<!` or `<?`.
-*/
+/**
+ * @brief Reads a comment, a processing instruction, a declaration or a CDATA
+ *        section: the markup that begins `<!` or `<?`.
+ *
+ * @param[in,out] _xml  the XML reader.
+ * @param[out]    _out  receives the result.
+ * @return true when read; false when it is malformed, the scan failed.
+ */
 static
 bool
 d_internal_markup(
@@ -152,10 +165,13 @@ d_internal_markup(
     return true;
 }
 
-/*
-d_internal_tag
-  Reads a start, end or empty-element tag.
-*/
+/**
+ * @brief Reads a start, end or empty-element tag.
+ *
+ * @param[in,out] _xml  the XML reader.
+ * @param[out]    _out  receives the result.
+ * @return true when read; false when it is malformed, the scan failed.
+ */
 static
 bool
 d_internal_tag(
@@ -468,11 +484,14 @@ d_xml_attribute(
     return false;
 }
 
-/*
-d_internal_utf8
-  Writes a code point as UTF-8, returning the bytes written; a value no
-character has is written as nothing.
-*/
+/**
+ * @brief Writes a code point as UTF-8; a value no character has is written as
+ *        nothing.
+ *
+ * @param[in]  _code  the code point.
+ * @param[out] _out   receives the bytes; room for four.
+ * @return how many bytes were written.
+ */
 static
 size_t
 d_internal_utf8(
@@ -528,11 +547,16 @@ d_internal_utf8(
     return 0u;
 }
 
-/*
-d_internal_reference
-  Decodes the reference at `_raw[0]`, a `&`, into `_out`.  Returns how many
-raw bytes it took, or 0 when it is no reference this decoder knows.
-*/
+/**
+ * @brief Decodes the reference at `_raw[0]`, a `&`, into `_out`.
+ *
+ * @param[in]  _raw          the text, at the `&`.
+ * @param[in]  _length       the length of `_raw`, in bytes.
+ * @param[out] _out          receives the character.
+ * @param[out] _out_written  receives how many bytes were written.
+ * @return how many raw bytes it took; 0 when it is no reference this decoder
+ *         knows.
+ */
 static
 size_t
 d_internal_reference(

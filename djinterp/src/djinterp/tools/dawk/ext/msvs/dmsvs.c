@@ -57,10 +57,16 @@ struct dj_internal_reader
 // 1.  HELPERS
 //==============================================================================
 
-/*
-d_internal_fail
-  Records where reading stopped and why; the first failure is the one kept.
-*/
+/**
+ * @brief Records where reading stopped and why; the first failure is the one
+ *        kept.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _line    the line, counted from 1.
+ * @param[in]     _column  the column, counted from 1.
+ * @param[in]     _why     why.
+ * @return false, always.
+ */
 static
 bool
 d_internal_fail(
@@ -93,11 +99,15 @@ d_internal_fail(
     return false;
 }
 
-/*
-d_internal_line_at
-  Counts lines up to `_at`, which never goes back, and gives the line it is
-on; `_column`, when given, receives its column.
-*/
+/**
+ * @brief Counts lines up to `_at`, which never goes back, and gives the line it
+ *        is on; `_column`, when given, receives its column.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _at      the place.
+ * @param[out]    _column  receives the place's column; may be NULL.
+ * @return the line, counted from 1.
+ */
 static
 size_t
 d_internal_line_at(
@@ -138,10 +148,15 @@ d_internal_line_at(
     return _reader->line;
 }
 
-/*
-d_internal_grow
-  Makes room for one more record in an array of `_size`-byte records.
-*/
+/**
+ * @brief Makes room for one more record in an array of `_size`-byte records.
+ *
+ * @param[in,out] _array     the array; replaced when it grows.
+ * @param[in,out] _capacity  the array's capacity, in records.
+ * @param[in]     _count     how many records it holds.
+ * @param[in]     _size      a record's size.
+ * @return true when there is room; false when it cannot grow.
+ */
 static
 bool
 d_internal_grow(
@@ -173,10 +188,13 @@ d_internal_grow(
     return true;
 }
 
-/*
-d_internal_copy
-  A string of its own, of `_length` bytes from `_text`.
-*/
+/**
+ * @brief A string of its own, of `_length` bytes from `_text`.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the copy, for the caller to free; NULL when it cannot be allocated.
+ */
 static
 char*
 d_internal_copy(
@@ -202,10 +220,13 @@ d_internal_copy(
     return copy;
 }
 
-/*
-d_internal_lower_guid
-  A GUID as the records keep one: lower case, without braces.
-*/
+/**
+ * @brief A GUID as the records keep one: lower case, without braces.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the GUID, for the caller to free; NULL when it cannot be allocated.
+ */
 static
 char*
 d_internal_lower_guid(
@@ -240,10 +261,16 @@ d_internal_lower_guid(
     return guid;
 }
 
-/*
-d_internal_same_text
-  ASCII case folding, which is all a GUID or a configuration needs.
-*/
+/**
+ * @brief Whether two texts are the same in any case: ASCII case folding, which
+ *        is all a GUID or a configuration needs.
+ *
+ * @param[in] _left          the one text.
+ * @param[in] _left_length   its length.
+ * @param[in] _right         the other.
+ * @param[in] _right_length  its length.
+ * @return true when they are; false otherwise.
+ */
 static
 bool
 d_internal_same_text(
@@ -282,10 +309,13 @@ d_internal_same_text(
     return true;
 }
 
-/*
-d_internal_ends_with
-  Whether a name ends in a suffix, in any case.
-*/
+/**
+ * @brief Whether a name ends in a suffix, in any case.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _suffix  the suffix.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_ends_with(
@@ -365,12 +395,13 @@ d_msvs_kind_of(
 // 3.  XML
 //==============================================================================
 
-/*
-d_internal_is_name_start, d_internal_is_name_char
-  The bytes an XML name may begin with, and hold: ASCII's letters, `_` and
-`:`, digits, `.` and `-` after the first, and any byte of a character past
-ASCII.
-*/
+/**
+ * @brief Whether a byte may begin an XML name: ASCII's letters, `_` and `:`,
+ *        and any byte of a character past ASCII.
+ *
+ * @param[in] _byte  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_name_start(
@@ -386,6 +417,13 @@ d_internal_is_name_start(
              (_byte >= 0x80u) );
 }
 
+/**
+ * @brief Whether a byte may stand in an XML name past its first: one that may
+ *        begin it, a digit, `.` or `-`.
+ *
+ * @param[in] _byte  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_name_char(
@@ -399,10 +437,13 @@ d_internal_is_name_char(
              (_byte == '-') );
 }
 
-/*
-d_internal_name_sound
-  Whether a span is an XML name.
-*/
+/**
+ * @brief Whether a span is an XML name.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _length  the length of `_name`, in bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_name_sound(
@@ -430,12 +471,15 @@ d_internal_name_sound(
     return true;
 }
 
-/*
-d_internal_reference_length
-  The length of the reference at `_text`, its `&` and `;` included: a
-predefined entity, or a character reference to a character XML allows; 0
-when no such reference begins there.
-*/
+/**
+ * @brief The length of the reference at `_text`, its `&` and `;` included: a
+ *        predefined entity, or a character reference to a character XML allows;
+ *        0 when no such reference begins there.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the reference's length; 0 when no such reference begins there.
+ */
 static
 size_t
 d_internal_reference_length(
@@ -533,12 +577,15 @@ d_internal_reference_length(
     return at + 1u;
 }
 
-/*
-d_internal_text_problem
-  What is wrong with character data, if anything: an `&` that begins no
-reference, or `]]>`, which only a CDATA section may end with.  `_at`
-receives where.
-*/
+/**
+ * @brief What is wrong with character data, if anything: an `&` that begins no
+ *        reference, or `]]>`, which only a CDATA section may end with.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _at      receives where, when something is wrong.
+ * @return what is wrong; NULL when nothing is.
+ */
 static
 const char*
 d_internal_text_problem(
@@ -575,12 +622,16 @@ d_internal_text_problem(
     return NULL;
 }
 
-/*
-d_internal_attributes_problem
-  What is wrong with an element's attributes, if anything: each must be a
-name, `=` and a quoted value, once each, the value holding no `<` and no
-`&` that begins no reference.  `_at` receives where.
-*/
+/**
+ * @brief What is wrong with an element's attributes, if anything: each must be
+ *        a name, `=` and a quoted value, once each, the value holding no `<`
+ *        and no `&` that begins no reference.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _at      receives where, when something is wrong.
+ * @return what is wrong; NULL when nothing is.
+ */
 static
 const char*
 d_internal_attributes_problem(
@@ -737,12 +788,19 @@ d_internal_attributes_problem(
     return NULL;
 }
 
-/*
-d_internal_pseudo
-  Reads one of a declaration's pseudo-attributes at `*_at`: space, the name
-given, `=`, and a quoted value, setting the value's span.  Gives false,
-leaving `*_at` as it was, when that name does not come next.
-*/
+/**
+ * @brief Reads one of a declaration's pseudo-attributes at `*_at`: space, the
+ *        name given, `=`, and a quoted value, setting the value's span.
+ *
+ * @param[in]     _text          the text.
+ * @param[in]     _length        the length of `_text`, in bytes.
+ * @param[in,out] _at            the place; moved past it when read.
+ * @param[in]     _name          the pseudo-attribute's name.
+ * @param[out]    _value         receives where the value starts.
+ * @param[out]    _value_length  receives its length.
+ * @return true when read; false, `*_at` as it was, when that name does not come
+ *         next.
+ */
 static
 bool
 d_internal_pseudo(
@@ -848,13 +906,22 @@ d_internal_pseudo(
     return true;
 }
 
-/*
-d_internal_declaration_problem
-  What is wrong with the XML declaration, if anything.  It stands first in
-the file, is named in lower case, and gives, in this order, its version,
-1.0 or another 1.x, an encoding if any - which must be UTF-8, the one
-encoding this reader reads - and standalone, yes or no, if any.
-*/
+/**
+ * @brief What is wrong with the XML declaration, if anything.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[in]  _offset  the declaration's place.
+ * @param[in]  _first   the place of the file's first byte past a byte-order
+ *                      mark.
+ * @param[out] _at      receives where, when something is wrong.
+ * @return what is wrong; NULL when nothing is.
+ *
+ * It stands first in the file, is named in lower case, and gives, in this
+ * order, its version, 1.0 or another 1.x, an encoding if any - which must be
+ * UTF-8, the one encoding this reader reads - and standalone, yes or no, if
+ * any.
+ */
 static
 const char*
 d_internal_declaration_problem(
@@ -992,12 +1059,19 @@ d_internal_declaration_problem(
     return NULL;
 }
 
-/*
-d_internal_markup_problem
-  What is wrong with a comment, an instruction or a declaration, if
-anything: a comment holds no `--`, an instruction is named by a name, and
-the XML declaration is sound.  `_at` receives where.
-*/
+/**
+ * @brief What is wrong with a comment, an instruction or a declaration, if
+ *        anything: a comment holds no `--`, an instruction is named by a name,
+ *        and the XML declaration is sound.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[in]  _offset  the markup's place.
+ * @param[in]  _first   the place of the file's first byte past a byte-order
+ *                      mark.
+ * @param[out] _at      receives where, when something is wrong.
+ * @return what is wrong; NULL when nothing is.
+ */
 static
 const char*
 d_internal_markup_problem(
@@ -1080,11 +1154,16 @@ d_internal_markup_problem(
     return NULL;
 }
 
-/*
-d_internal_document_problem
-  What is wrong with the text as a whole, if anything: a control character
-XML allows nowhere, or bytes that are not UTF-8.  `_at` receives where.
-*/
+/**
+ * @brief What is wrong with the text as a whole, if anything: a control
+ *        character XML allows nowhere, or bytes that are not UTF-8.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[in]  _from    where to look from.
+ * @param[out] _at      receives where, when something is wrong.
+ * @return what is wrong; NULL when nothing is.
+ */
 static
 const char*
 d_internal_document_problem(
@@ -1150,11 +1229,17 @@ d_internal_document_problem(
     return NULL;
 }
 
-/*
-d_internal_new_element
-  Adds an element for a start or empty-element tag, linked beneath the
-element open, if any.
-*/
+/**
+ * @brief Adds an element for a start or empty-element tag, linked beneath the
+ *        element open, if any.
+ *
+ * @param[in,out] _reader      the reader.
+ * @param[in]     _token       the tag.
+ * @param[in]     _parent      the open element's index, or D_MSVS_NONE.
+ * @param[in,out] _last_child  the open element's last child; the new one.
+ * @param[in]     _depth       the element's depth.
+ * @return the element's index; D_MSVS_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_new_element(
@@ -1219,10 +1304,13 @@ d_internal_new_element(
     return which;
 }
 
-/*
-d_internal_blank
-  Whether a span holds only space.
-*/
+/**
+ * @brief Whether a span holds only space.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_blank(
@@ -1246,12 +1334,15 @@ d_internal_blank(
     return true;
 }
 
-/*
-d_internal_read_xml
-  The element tree: start tags open elements and end tags close them, each
-end tag the one its open element needs; one root, and nothing but space,
-comments and declarations outside it.
-*/
+/**
+ * @brief The element tree: start tags open elements and end tags close them,
+ *        each end tag the one its open element needs; one root, and nothing but
+ *        space, comments and declarations outside it.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _from    where the text starts, past a byte-order mark.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
 bool
 d_internal_read_xml(
@@ -1644,10 +1735,16 @@ d_internal_read_xml(
 // 4.  SOLUTIONS
 //==============================================================================
 
-/*
-d_internal_add_text
-  Adds a string to one of the solution's lists.
-*/
+/**
+ * @brief Adds a string to one of the solution's lists.
+ *
+ * @param[in,out] _list      the list; replaced when it grows.
+ * @param[in,out] _count     how many it holds.
+ * @param[in,out] _capacity  its capacity.
+ * @param[in]     _text      the string.
+ * @param[in]     _length    the length of `_text`, in bytes.
+ * @return true when added; false when memory runs out.
+ */
 static
 bool
 d_internal_add_text(
@@ -1680,10 +1777,18 @@ d_internal_add_text(
     return true;
 }
 
-/*
-d_internal_add_project
-  Adds a project, owning the strings it is given; NULL ones become "".
-*/
+/**
+ * @brief Adds a project, owning the strings it is given; NULL ones become "".
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in,out] _name    the project's name, taken.
+ * @param[in,out] _path    its path, taken.
+ * @param[in,out] _type    its type, taken.
+ * @param[in,out] _id      its id, taken.
+ * @param[in,out] _folder  the folders holding it, taken.
+ * @param[in]     _line    its line.
+ * @return the project; NULL when memory runs out.
+ */
 static
 struct dj_msvs_project*
 d_internal_add_project(
@@ -1738,10 +1843,15 @@ d_internal_add_project(
     return project;
 }
 
-/*
-d_internal_add_folder
-  Adds a folder, owning the strings it is given; NULL ones fail.
-*/
+/**
+ * @brief Adds a folder, owning the strings it is given; NULL ones fail.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in,out] _path    the folder's path, taken.
+ * @param[in,out] _id      its id, taken.
+ * @param[in]     _line    its line.
+ * @return the folder; NULL when a string is NULL or memory runs out.
+ */
 static
 struct dj_msvs_folder*
 d_internal_add_folder(
@@ -1779,10 +1889,12 @@ d_internal_add_folder(
     return folder;
 }
 
-/*
-d_internal_stem
-  A path's file name without its extension.
-*/
+/**
+ * @brief A path's file name without its extension.
+ *
+ * @param[in] _path  the path.
+ * @return the stem, for the caller to free; NULL when it cannot be allocated.
+ */
 static
 char*
 d_internal_stem(
@@ -1811,10 +1923,14 @@ d_internal_stem(
                            ? (size_t)(dot - name) : strlen(name));
 }
 
-/*
-d_internal_decoded_attribute
-  An attribute's value, decoded, as a string of its own; "" when absent.
-*/
+/**
+ * @brief An attribute's value, decoded, as a string of its own; "" when absent.
+ *
+ * @param[in] _msvs     the records.
+ * @param[in] _element  the element.
+ * @param[in] _name     the attribute's name.
+ * @return the value, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_decoded_attribute(
@@ -1850,13 +1966,15 @@ d_internal_decoded_attribute(
     return value;
 }
 
-/*
-d_internal_read_slnx
-  The projects of a .slnx: every <Project> under the <Solution> or one of
-its <Folder>s, its <BuildDependency>s, and the configurations: every
-<BuildType> of <Configurations> with every <Platform>, Debug and Release
-when only platforms are named.
-*/
+/**
+ * @brief The projects of a .slnx: every <Project> under the <Solution> or one
+ *        of its <Folder>s, its <BuildDependency>s, and the configurations:
+ *        every <BuildType> of <Configurations> with every <Platform>, Debug and
+ *        Release when only platforms are named.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
 bool
 d_internal_read_slnx(
@@ -2118,7 +2236,7 @@ d_internal_read_slnx(
     return true;
 }
 
-// d_internal_sln_folder
+// dj_internal_sln_folder
 //   struct: a .sln solution folder, or a nesting of one thing in another;
 //   a folder's `record` is its record among the folders.
 struct dj_internal_sln_folder
@@ -2129,10 +2247,16 @@ struct dj_internal_sln_folder
     size_t record;
 };
 
-/*
-d_internal_quoted
-  The next "..." on a line at or after `*_at`, moving past it.
-*/
+/**
+ * @brief The next "..." on a line at or after `*_at`, moving past it.
+ *
+ * @param[in]     _line    the line.
+ * @param[in]     _length  the length of `_line`, in bytes.
+ * @param[in,out] _at      where to look from; moved past the quotes.
+ * @param[out]    _start   receives where the text inside starts.
+ * @param[out]    _span    receives its length.
+ * @return true when there is one; false otherwise.
+ */
 static
 bool
 d_internal_quoted(
@@ -2180,10 +2304,14 @@ d_internal_quoted(
     return true;
 }
 
-/*
-d_internal_trimmed
-  A line without its leading and trailing space.
-*/
+/**
+ * @brief A line without its leading and trailing space.
+ *
+ * @param[in]  _line        the line's text.
+ * @param[in]  _length      the length of `_line`, in bytes.
+ * @param[out] _out         receives the result.
+ * @param[out] _out_length  receives the length, in bytes.
+ */
 static
 void
 d_internal_trimmed(
@@ -2219,10 +2347,14 @@ d_internal_trimmed(
     return;
 }
 
-/*
-d_internal_starts
-  Whether a trimmed line begins with a word.
-*/
+/**
+ * @brief Whether a trimmed line begins with a word.
+ *
+ * @param[in] _line    the line's text.
+ * @param[in] _length  the length of `_line`, in bytes.
+ * @param[in] _word    the word.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_starts(
@@ -2239,10 +2371,14 @@ d_internal_starts(
                      span) == 0) );
 }
 
-/*
-d_internal_is
-  Whether a trimmed line is a word and nothing more.
-*/
+/**
+ * @brief Whether a trimmed line is a word and nothing more.
+ *
+ * @param[in] _line    the line's text.
+ * @param[in] _length  the length of `_line`, in bytes.
+ * @param[in] _word    the word.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is(
@@ -2257,11 +2393,18 @@ d_internal_is(
                                 _word)) );
 }
 
-/*
-d_internal_nesting
-  The folders holding a thing, outward from it, as "/outer/inner/": "/" for
-a thing nested in none.
-*/
+/**
+ * @brief The folders holding a thing, outward from it, as "/outer/inner/": "/"
+ *        for a thing nested in none.
+ *
+ * @param[in]  _folders       the solution's folders.
+ * @param[in]  _folder_count  how many there are.
+ * @param[in]  _nests         the nesting records.
+ * @param[in]  _nest_count    how many there are.
+ * @param[in]  _id            the thing's id.
+ * @param[out] _out           receives the folders, terminated.
+ * @param[in]  _capacity      the size of `_out`.
+ */
 static
 void
 d_internal_nesting(
@@ -2344,11 +2487,18 @@ d_internal_nesting(
     return;
 }
 
-/*
-d_internal_add_section
-  Records a global section opening on a line, by the name in its
-parentheses.
-*/
+/**
+ * @brief Records a global section opening on a line, by the name in its
+ *        parentheses.
+ *
+ * @param[in,out] _reader   the reader.
+ * @param[in]     _text     the line.
+ * @param[in]     _length   the length of `_text`, in bytes.
+ * @param[in]     _start    the line's start.
+ * @param[in]     _content  where the section's content starts.
+ * @param[in]     _line     the line's number.
+ * @return true when recorded; false when memory runs out, the reader failed.
+ */
 static
 bool
 d_internal_add_section(
@@ -2427,15 +2577,20 @@ enum dj_internal_sln_opened
     D_INTERNAL_SLN_A_FOLDER
 };
 
-/*
-d_internal_read_sln
-  The projects of a .sln, a line at a time: Project("{type}") = "name",
-"path", "{id}" up to EndProject, with the dependencies its
-ProjectSection(ProjectDependencies) lists; then Global, and its sections:
-SolutionConfigurationPlatforms for the configurations, NestedProjects for
-the folders.  A solution folder is a project of a type of its own, and is
-read as a folder.  Each record keeps the bytes its lines span.
-*/
+/**
+ * @brief The projects of a .sln, a line at a time: Project("{type}") = "name",
+ *        "path", "{id}" up to EndProject, with the dependencies its
+ *        ProjectSection(ProjectDependencies) lists; then Global, and its
+ *        sections: SolutionConfigurationPlatforms for the configurations,
+ *        NestedProjects for the folders.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _from    where the text starts, past a byte-order mark.
+ * @return true when read; false otherwise, the reader failed.
+ *
+ * A solution folder is a project of a type of its own, and is read as a folder.
+ * Each record keeps the bytes its lines span.
+ */
 static
 bool
 d_internal_read_sln(
@@ -3268,13 +3423,21 @@ d_msvs_attribute(
     return true;
 }
 
-/*
-d_internal_decode
-  Decodes raw XML text as an XML processor must: every line ending, CR LF or
-a lone CR, is LF; in an attribute's value, each tab and line ending is then
-a space; and a reference is the character it names, which no normalizing
-touches.  CDATA has its line endings normalized and nothing else.
-*/
+/**
+ * @brief Decodes raw XML text as an XML processor must: every line ending, CR
+ *        LF or a lone CR, is LF; in an attribute's value, each tab and line
+ *        ending is then a space; and a reference is the character it names,
+ *        which no normalizing touches.
+ *
+ * @param[in]  _raw        the raw text.
+ * @param[in]  _length     the length of `_raw`, in bytes.
+ * @param[in]  _attribute  whether it is an attribute's value.
+ * @param[in]  _cdata      whether it is a CDATA section.
+ * @param[out] _out        receives the decoded text; it holds the raw length.
+ * @return the length decoded.
+ *
+ * CDATA has its line endings normalized and nothing else.
+ */
 static
 size_t
 d_internal_decode(
@@ -3478,10 +3641,16 @@ d_msvs_is_name(
 // 7.  CONDITIONS
 //==============================================================================
 
-/*
-d_internal_quote_at
-  Reads a single-quoted string at `*_at`, past any space, moving past it.
-*/
+/**
+ * @brief Reads a single-quoted string at `*_at`, past any space, moving past
+ *        it.
+ *
+ * @param[in]     _text    the text.
+ * @param[in,out] _at      where to read from; moved past the string.
+ * @param[out]    _start   receives where the text inside starts.
+ * @param[out]    _length  receives its length.
+ * @return true when one was read; false otherwise.
+ */
 static
 bool
 d_internal_quote_at(
@@ -3778,10 +3947,13 @@ struct dj_internal_sha1
     uint64_t total;
 };
 
-/*
-d_internal_rotate
-  A 32-bit word rotated left.
-*/
+/**
+ * @brief A 32-bit word rotated left.
+ *
+ * @param[in] _word  the word.
+ * @param[in] _by    how many bits.
+ * @return the word rotated.
+ */
 static
 uint32_t
 d_internal_rotate(
@@ -3792,10 +3964,11 @@ d_internal_rotate(
     return (uint32_t)((_word << _by) | (_word >> (32u - _by)));
 }
 
-/*
-d_internal_sha1_block
-  Takes one 64-byte block into the state: FIPS 180-4, 6.1.2.
-*/
+/**
+ * @brief Takes one 64-byte block into the state: FIPS 180-4, 6.1.2.
+ *
+ * @param[in,out] _sha1  the hash.
+ */
 static
 void
 d_internal_sha1_block(
@@ -3874,10 +4047,13 @@ d_internal_sha1_block(
     return;
 }
 
-/*
-d_internal_sha1_take
-  Takes bytes into the hash.
-*/
+/**
+ * @brief Takes bytes into the hash.
+ *
+ * @param[in,out] _sha1    the hash.
+ * @param[in]     _bytes   the bytes.
+ * @param[in]     _length  the length of `_bytes`, in bytes.
+ */
 static
 void
 d_internal_sha1_take(
@@ -3902,10 +4078,12 @@ d_internal_sha1_take(
     return;
 }
 
-/*
-d_internal_sha1_finish
-  Pads the message with its length and gives the 20-byte digest.
-*/
+/**
+ * @brief Pads the message with its length and gives the 20-byte digest.
+ *
+ * @param[in,out] _sha1    the hash.
+ * @param[out]    _digest  receives the 20 bytes.
+ */
 static
 void
 d_internal_sha1_finish(
@@ -4027,10 +4205,13 @@ struct dj_internal_parts
     size_t      count;
 };
 
-/*
-d_internal_split
-  Splits a path at `/` and `\`.
-*/
+/**
+ * @brief Splits a path at `/` and `\`.
+ *
+ * @param[in]  _path  the path.
+ * @param[out] _out   receives the path's parts.
+ * @return true when split; false when it has too many parts.
+ */
 static
 bool
 d_internal_split(

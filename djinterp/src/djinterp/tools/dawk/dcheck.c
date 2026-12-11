@@ -86,13 +86,19 @@ whose content exists nowhere else is refused, because deleting the only copy
 of something is not a repair.
 */
 
-/*
-d_internal_swap_holder
-  Finds a later sibling of the same type, on the same line, whose text is
-already `_derived`.  When one exists, a content repair is a swap, not a
-replacement: replacing would write the value a second time and destroy the
-one it overwrote, where exchanging the two keeps both.
-*/
+/**
+ * @brief Finds a later sibling of the same type, on the same line, whose text
+ *        is already `_derived`.
+ *
+ * @param[in] _tree     the node tree.
+ * @param[in] _node     the node's index.
+ * @param[in] _derived  the value the repair would write.
+ * @return the sibling's index; D_DSS_NO_INDEX when none holds the value.
+ *
+ * When one exists, a content repair is a swap, not a replacement: replacing
+ * would write the value a second time and destroy the one it overwrote, where
+ * exchanging the two keeps both.
+ */
 static
 uint32_t
 d_internal_swap_holder(
@@ -132,12 +138,21 @@ d_internal_swap_holder(
     return D_DSS_NO_INDEX;
 }
 
-/*
-d_internal_swap_runs
-  Rebuilds a line with two runs exchanged.  Both runs are checked against the
-line first, so a node whose recorded geometry has drifted from the file is
-refused rather than spliced.
-*/
+/**
+ * @brief Rebuilds a line with two runs exchanged.
+ *
+ * @param[in]  _tree      the node tree.
+ * @param[in]  _left      the first run's node.
+ * @param[in]  _right     the second's.
+ * @param[in]  _line      the line's text.
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _out_size  the size of `_out`.
+ * @return true when the line was rebuilt; false when a run is not where its
+ *         node says, or the line does not fit.
+ *
+ * Both runs are checked against the line first, so a node whose recorded
+ * geometry has drifted from the file is refused rather than spliced.
+ */
 static
 bool
 d_internal_swap_runs(
@@ -203,6 +218,16 @@ d_internal_swap_runs(
     return true;
 }
 
+/**
+ * @brief Whether an earlier present sibling of the same type, with the same
+ *        name, already holds the same value: a node a repair would only
+ *        duplicate.
+ *
+ * @param[in] _tree  the node tree.
+ * @param[in] _node  the node's index.
+ * @return true when one does; false otherwise, or for a root or a node with no
+ *         value.
+ */
 static
 bool
 d_internal_redundant(
@@ -288,6 +313,15 @@ d_internal_redundant(
     return false;
 }
 
+/**
+ * @brief Whether every `content:` and `format:` declaration of the rules a node
+ *        matches holds on it.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _tree   the node tree.
+ * @param[in] _node   the node's index.
+ * @return true when each that could be evaluated held; false when one failed.
+ */
 static
 bool
 d_internal_meaning_holds_at(
@@ -345,12 +379,18 @@ d_internal_meaning_holds_at(
     return true;
 }
 
-/*
-d_internal_meaning_holds
-  A node's meaning holds when its own content and format declarations hold
-and so do those of every node beneath it.  Anchoring a unit moves its parts,
-so the unit is only as sound as the least sound of them.
-*/
+/**
+ * @brief A node's meaning holds when its own content and format declarations
+ *        hold and so do those of every node beneath it.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _tree   the node tree.
+ * @param[in] _node   the node's index.
+ * @return true when they hold, there and beneath; false otherwise.
+ *
+ * Anchoring a unit moves its parts, so the unit is only as sound as the least
+ * sound of them.
+ */
 static
 bool
 d_internal_meaning_holds(
@@ -395,11 +435,13 @@ enum dj_check_severity
     D_CHECK_SEVERITY_ERROR
 };
 
-/*
-d_internal_level
-  Maps a severity keyword to its level, or returns false for a word that is
-not one.
-*/
+/**
+ * @brief The level a severity keyword names.
+ *
+ * @param[in]  _word  the keyword.
+ * @param[out] _out   receives the level.
+ * @return true for a severity keyword; false for a word that is not one.
+ */
 static
 bool
 d_internal_level(
@@ -434,12 +476,17 @@ d_internal_level(
     return false;
 }
 
-/*
-d_internal_claims
-  Reports whether a rule declares anything but a severity.  A rule that does
-is making claims, and a severity beside them is theirs; a rule that does not
-is an exemption, whose severity covers whatever it matches.
-*/
+/**
+ * @brief Reports whether a rule declares anything but a severity.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _rule   the rule.
+ * @return true if so; false otherwise.
+ *
+ * A rule that does is making claims, and a severity beside them is theirs; a
+ * rule that does not is an exemption, whose severity covers whatever it
+ * matches.
+ */
 static
 bool
 d_internal_claims(
@@ -464,21 +511,31 @@ d_internal_claims(
     return false;
 }
 
-/*
-d_internal_severity
-  Resolves the severity of one rule's claim on one node: the first matching
-rule whose `severity` declaration covers the property wins, among the rule
-making the claim and the rules that only set a severity.  `severity: advise;`
-covers every property; `severity: advise required;` covers only `required`.
-Scoping matters because severity belongs to a claim, not to a node - a
-missing `revised:` line is a backfill question, while the geometry of a
-`revised:` line that exists is not.
-  A severity declared beside another rule's claims is passed over: it says
-how that rule's findings are reported, and two rules matching one node would
-otherwise report the later one's finding at the earlier one's level.  An
-exemption - a rule holding nothing but a severity - still outranks every
-rule below it, which is how a sheet turns a subtree off.
-*/
+/**
+ * @brief Resolves the severity of one rule's claim on one node: the first
+ *        matching rule whose `severity` declaration covers the property wins,
+ *        among the rule making the claim and the rules that only set a
+ *        severity.
+ *
+ * @param[in] _sheet     the sheet.
+ * @param[in] _cascade   the cascade.
+ * @param[in] _node      the node's index.
+ * @param[in] _rule      the rule.
+ * @param[in] _property  the property.
+ * @param[in] _honour    whether `severity` declarations count at all.
+ * @param[in] _fallback  the level when none covers the property.
+ * @return the level.
+ *
+ * `severity: advise;` covers every property; `severity: advise required;`
+ * covers only `required`. Scoping matters because severity belongs to a claim,
+ * not to a node - a missing `revised:` line is a backfill question, while the
+ * geometry of a `revised:` line that exists is not. A severity declared beside
+ * another rule's claims is passed over: it says how that rule's findings are
+ * reported, and two rules matching one node would otherwise report the later
+ * one's finding at the earlier one's level.  An exemption - a rule holding
+ * nothing but a severity - still outranks every rule below it, which is how a
+ * sheet turns a subtree off.
+ */
 static
 enum dj_check_severity
 d_internal_severity(
@@ -591,13 +648,27 @@ d_internal_severity(
     return best_level;
 }
 
-/*
-d_internal_insertion
-  Builds the line that creates an absent node, when the node says where it
-goes and the sheet can derive what it holds.  `required` is a human's job
-only when the missing thing's content cannot be derived; an #endif comment
-is `// <guard name>`, and nothing about that needs asking.
-*/
+/**
+ * @brief Builds the line that creates an absent node, when the node says where
+ *        it goes and the sheet can derive what it holds.
+ *
+ * @param[in]  _sheet           the sheet.
+ * @param[in]  _tree            the node tree.
+ * @param[in]  _hit             for each node, whether a rule matched it.
+ * @param[in]  _node_count      how many nodes `_hit` covers.
+ * @param[in]  _node            the node's index.
+ * @param[in]  _line            the line's text.
+ * @param[out] _out             receives the text, terminated.
+ * @param[in]  _out_size        the size of `_out`.
+ * @param[out] _out_whole_line  receives whether the text is a whole line to
+ *                              insert, rather than one to splice into `_line`.
+ * @return true when the text was built; false when the node says nothing of
+ *         where it goes, or its content cannot be derived.
+ *
+ * `required` is a human's job only when the missing thing's content cannot be
+ * derived; an #endif comment is `// <guard name>`, and nothing about that needs
+ * asking.
+ */
 static
 bool
 d_internal_insertion(
@@ -796,10 +867,18 @@ d_internal_insertion(
     return true;
 }
 
-/*
-d_internal_refuse
-  Records a repair the audit would not let through, naming the first few.
-*/
+/**
+ * @brief Records a repair the audit would not let through, naming the first
+ *        few.
+ *
+ * @param[in,out] _refused   the count of refusals; one more.
+ * @param[in]     _shown     how many are named before the rest are only
+ *                           counted.
+ * @param[in]     _path      the path.
+ * @param[in]     _line      the line's number.
+ * @param[in]     _property  the property.
+ * @param[in]     _reason    why the audit refused it.
+ */
 static
 void
 d_internal_refuse(
@@ -826,13 +905,20 @@ d_internal_refuse(
     return;
 }
 
-/*
-d_internal_claim_for
-  States what an ordinary repair claims to have changed, from the node it
-targeted and the property it served.  The claim is built from the node's
-recorded geometry, which is exactly what goes stale - so checking it against
-the line on disk is what exposes a stale repair.
-*/
+/**
+ * @brief States what an ordinary repair claims to have changed, from the node
+ *        it targeted and the property it served.
+ *
+ * @param[in]  _tree      the node tree.
+ * @param[in]  _node      the node's index.
+ * @param[in]  _property  the property.
+ * @param[in]  _derived   the value a `content:` repair writes, or NULL.
+ * @param[out] _out       receives the claim.
+ *
+ * The claim is built from the node's recorded geometry, which is exactly what
+ * goes stale - so checking it against the line on disk is what exposes a stale
+ * repair.
+ */
 static
 void
 d_internal_claim_for(
@@ -973,6 +1059,15 @@ struct dj_internal_expansion
     char                        error[512];
 };
 
+/**
+ * @brief Copies a text into memory the expansion owns and frees.
+ *
+ * @param[in,out] _x       the expansion.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @return the copy, terminated; NULL when the expansion owns as many as it can,
+ *         or the copy cannot be allocated.
+ */
 static
 const char*
 d_internal_own(
@@ -1004,11 +1099,18 @@ d_internal_own(
     return copy;
 }
 
-/*
-d_internal_append_line
-  Appends one line to the combined sheet and records where it came from,
-extending the last segment when the line continues it.
-*/
+/**
+ * @brief Appends one line to the combined sheet and records where it came from,
+ *        extending the last segment when the line continues it.
+ *
+ * @param[in,out] _x            the expansion.
+ * @param[in]     _line         the line's text.
+ * @param[in]     _length       the length of `_line`, in bytes.
+ * @param[in]     _file         the file.
+ * @param[in]     _source_line  the line's number in its own file.
+ * @param[in]     _layer        the layer.
+ * @return true when appended; false when the combined text cannot grow.
+ */
 static
 bool
 d_internal_append_line(
@@ -1095,10 +1197,17 @@ d_internal_append_line(
     return true;
 }
 
-/*
-d_internal_origin
-  Maps a line of the combined sheet back to the file and line it came from.
-*/
+/**
+ * @brief Maps a line of the combined sheet back to the file and line it came
+ *        from.
+ *
+ * @param[in]  _x          the expansion.
+ * @param[in]  _line       the combined sheet's line, counted from 1.
+ * @param[out] _out_file   receives the file's path.
+ * @param[out] _out_line   receives the line's number there.
+ * @param[out] _out_layer  receives the layer the line is in, or NULL when
+ *                         unlayered.
+ */
 static
 void
 d_internal_origin(
@@ -1132,15 +1241,22 @@ d_internal_origin(
     return;
 }
 
-/*
-d_internal_expand
-  Appends a sheet to the combined text, replacing each `@import "path"
-[layer(name)];` line with the imported sheet's own expansion.  A path is
-relative to the sheet that imports it.  An import without layer() stays in
-the importing sheet's layer; the root sheet is unlayered, and so outranks
-every layer, as in CSS.  Cycles are refused by real path, so two spellings of
-one file are still one file.
-*/
+/**
+ * @brief Appends a sheet to the combined text, replacing each `@import "path"
+ *        [layer(name)];` line with the imported sheet's own expansion.
+ *
+ * @param[in,out] _x      the expansion.
+ * @param[in]     _path   the sheet's path.
+ * @param[in]     _layer  the layer its rules go in, or NULL.
+ * @return true when the sheet and its imports were appended; false on a cycle,
+ *         an import too deep, or a sheet that cannot be read, with the
+ *         expansion's error saying which.
+ *
+ * A path is relative to the sheet that imports it.  An import without layer()
+ * stays in the importing sheet's layer; the root sheet is unlayered, and so
+ * outranks every layer, as in CSS.  Cycles are refused by real path, so two
+ * spellings of one file are still one file.
+ */
 static
 bool
 d_internal_expand(
@@ -1421,9 +1537,11 @@ d_internal_expand(
     return ok;
 }
 
-/*
-d_internal_expansion_free
-*/
+/**
+ * @brief Releases what an expansion owns.
+ *
+ * @param[in,out] _x  the expansion.
+ */
 static
 void
 d_internal_expansion_free(
@@ -1441,14 +1559,17 @@ d_internal_expansion_free(
     return;
 }
 
-/*
-d_internal_assign_layers
-  Gives every rule its layer rank.  Layer order is the order names first
-appear - in an `@layer a, b;` statement or an import's layer() - and later
-layers outrank earlier ones.  Unlayered rules outrank every layer, as in CSS.
-Only called when layers are in force: otherwise every rank stays zero and
-ranking reduces to first match.
-*/
+/**
+ * @brief Gives every rule its layer rank.
+ *
+ * @param[in,out] _sheet  the combined sheet.
+ * @param[in]     _x      the expansion it was parsed from.
+ *
+ * Layer order is the order names first appear - in an `@layer a, b;` statement
+ * or an import's layer() - and later layers outrank earlier ones.  Unlayered
+ * rules outrank every layer, as in CSS. Only called when layers are in force:
+ * otherwise every rank stays zero and ranking reduces to first match.
+ */
 static
 void
 d_internal_assign_layers(
@@ -1572,11 +1693,14 @@ d_internal_assign_layers(
     return;
 }
 
-/*
-d_internal_tokens_command
-  The commands over tokens and headings, which take paths and no sheet: the
-result to exit with, or -1 when the command line is the checker's.
-*/
+/**
+ * @brief The commands over tokens and headings, which take paths and no sheet:
+ *        the result to exit with, or -1 when the command line is the checker's.
+ *
+ * @param[in] _argc  how many arguments there are.
+ * @param[in] _argv  the arguments.
+ * @return the result to exit with; -1 when the command line is the checker's.
+ */
 static
 int
 d_internal_tokens_command(

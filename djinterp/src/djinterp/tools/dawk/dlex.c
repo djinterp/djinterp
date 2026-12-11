@@ -55,7 +55,7 @@ struct dj_awk_lexer
 };
 
 // 1.1.2
-// d_internal_keyword
+// dj_internal_keyword
 //   struct: one reserved word and the kind it produces.
 struct dj_internal_keyword
 {
@@ -102,18 +102,14 @@ static const char* const g_builtins[] =
 // 2.  SCRATCH AND CURSOR
 //==============================================================================
 
-/*
-d_internal_reserve
-  Ensures the scratch buffer can hold a token of a given length.
-
-Parameter(s):
-  _lexer:  the scanner.
-  _needed: the number of bytes required, excluding the terminator.
-Return:
-  A boolean value corresponding to either:
-  - true, if the buffer is large enough, or
-  - false, otherwise.
-*/
+/**
+ * @brief Ensures the scratch buffer can hold a token of a given length.
+ *
+ * @param[in,out] _lexer   the scanner.
+ * @param[in]     _needed  the number of bytes required, excluding the
+ *                         terminator.
+ * @return true if the buffer is large enough; false otherwise.
+ */
 static
 bool
 d_internal_reserve(
@@ -149,19 +145,15 @@ d_internal_reserve(
     return true;
 }
 
-/*
-d_internal_fail
-  Records a diagnostic and stops the scan.
-
-Parameter(s):
-  _lexer:      the scanner.
-  _kind:       what stopped it, an enum dj_awk_lex_error.
-  _incomplete: whether the text ran out first, so that more text could
-               have let the scan go on.
-  _message:    the text of the diagnostic.
-Return:
-  none.
-*/
+/**
+ * @brief Records a diagnostic and stops the scan.
+ *
+ * @param[in,out] _lexer       the scanner.
+ * @param[in]     _kind        what stopped it, an enum dj_awk_lex_error.
+ * @param[in]     _incomplete  whether the text ran out first, so that more text
+ *                             could have let the scan go on.
+ * @param[in]     _message     the text of the diagnostic.
+ */
 static
 void
 d_internal_fail(
@@ -190,16 +182,13 @@ d_internal_fail(
     return;
 }
 
-/*
-d_internal_peek
-  Returns the byte at an offset from the cursor without consuming it.
-
-Parameter(s):
-  _lexer:  the scanner.
-  _ahead:  how far past the cursor to look.
-Return:
-  The byte, or -1 past the end of the source.
-*/
+/**
+ * @brief Returns the byte at an offset from the cursor without consuming it.
+ *
+ * @param[in] _lexer  the scanner.
+ * @param[in] _ahead  how far past the cursor to look.
+ * @return The byte, or -1 past the end of the source.
+ */
 static
 int
 d_internal_peek(
@@ -214,15 +203,12 @@ d_internal_peek(
          : -1;
 }
 
-/*
-d_internal_advance
-  Consumes one byte, maintaining the line and column counters.
-
-Parameter(s):
-  _lexer: the scanner.
-Return:
-  The byte consumed, or -1 past the end of the source.
-*/
+/**
+ * @brief Consumes one byte, maintaining the line and column counters.
+ *
+ * @param[in,out] _lexer  the scanner.
+ * @return The byte consumed, or -1 past the end of the source.
+ */
 static
 int
 d_internal_advance(
@@ -254,19 +240,17 @@ d_internal_advance(
     return byte;
 }
 
-/*
-d_internal_line_break
-  Measures the line break that starts at an offset from the cursor.  A carriage
-return before a newline belongs to the break, so a script saved with CRLF
-endings, as a Windows checkout saves every script, reads exactly as the same
-script saved with LF.
-
-Parameter(s):
-  _lexer:  the scanner.
-  _ahead:  how far past the cursor the break would start.
-Return:
-  2 for a CR LF, 1 for a LF, and 0 when no line break starts there.
-*/
+/**
+ * @brief Measures the line break that starts at an offset from the cursor.
+ *
+ * @param[in] _lexer  the scanner.
+ * @param[in] _ahead  how far past the cursor the break would start.
+ * @return 2 for a CR LF, 1 for a LF, and 0 when no line break starts there.
+ *
+ * A carriage return before a newline belongs to the break, so a script saved
+ * with CRLF endings, as a Windows checkout saves every script, reads exactly as
+ * the same script saved with LF.
+ */
 static
 size_t
 d_internal_line_break(
@@ -296,18 +280,13 @@ d_internal_line_break(
 // 3.  TOKEN SCANNERS
 //==============================================================================
 
-/*
-d_internal_scan_string
-  Consumes a string literal and unescapes it into the scratch buffer.
-
-Parameter(s):
-  _lexer:      the scanner, positioned at the opening quote.
-  _out_token:  receives the token.
-Return:
-  A boolean value corresponding to either:
-  - true, if a literal was consumed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Consumes a string literal and unescapes it into the scratch buffer.
+ *
+ * @param[in,out] _lexer      the scanner, positioned at the opening quote.
+ * @param[out]    _out_token  receives the token.
+ * @return true if a literal was consumed; false otherwise.
+ */
 static
 bool
 d_internal_scan_string(
@@ -399,21 +378,16 @@ d_internal_scan_string(
     return true;
 }
 
-/*
-d_internal_scan_ere
-  Consumes a regular-expression literal into the scratch buffer.
-NOTE:
-  A backslash and the byte after it are both kept, since the pattern text is
-  handed to the regex compiler rather than interpreted here.
-
-Parameter(s):
-  _lexer:     the scanner, positioned at the opening slash.
-  _out_token: receives the token.
-Return:
-  A boolean value corresponding to either:
-  - true, if a literal was consumed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Consumes a regular-expression literal into the scratch buffer.
+ *
+ * @note A backslash and the byte after it are both kept, since the pattern text
+ *       is handed to the regex compiler rather than interpreted here.
+ *
+ * @param[in,out] _lexer      the scanner, positioned at the opening slash.
+ * @param[out]    _out_token  receives the token.
+ * @return true if a literal was consumed; false otherwise.
+ */
 static
 bool
 d_internal_scan_ere(
@@ -505,18 +479,13 @@ d_internal_scan_ere(
     return true;
 }
 
-/*
-d_internal_scan_word
-  Consumes a name, resolving it to a keyword, builtin or plain name.
-
-Parameter(s):
-  _lexer:     the scanner, positioned at the first name byte.
-  _out_token: receives the token.
-Return:
-  A boolean value corresponding to either:
-  - true, if a word was consumed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Consumes a name, resolving it to a keyword, builtin or plain name.
+ *
+ * @param[in,out] _lexer      the scanner, positioned at the first name byte.
+ * @param[out]    _out_token  receives the token.
+ * @return true if a word was consumed; false otherwise.
+ */
 static
 bool
 d_internal_scan_word(
@@ -606,18 +575,14 @@ d_internal_scan_word(
     return true;
 }
 
-/*
-d_internal_scan_number
-  Consumes a numeric literal.
-
-Parameter(s):
-  _lexer:     the scanner, positioned at the first digit or point.
-  _out_token: receives the token.
-Return:
-  A boolean value corresponding to either:
-  - true, if a literal was consumed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Consumes a numeric literal.
+ *
+ * @param[in,out] _lexer      the scanner, positioned at the first digit or
+ *                            point.
+ * @param[out]    _out_token  receives the token.
+ * @return true if a literal was consumed; false otherwise.
+ */
 static
 bool
 d_internal_scan_number(
@@ -725,13 +690,6 @@ d_internal_scan_number(
 /*
 d_awk_lexer_new
   Creates a scanner over a program's source text.
-
-Parameter(s):
-  _source: the program text.
-  _length: its length in bytes.
-  _origin: the name used in diagnostics; may be NULL.
-Return:
-  The scanner, or NULL on failure.
 */
 struct dj_awk_lexer*
 d_awk_lexer_new(
@@ -768,11 +726,6 @@ d_awk_lexer_new(
 /*
 d_awk_lexer_free
   Releases a scanner.
-
-Parameter(s):
-  _lexer: the scanner to release; may be NULL.
-Return:
-  none.
 */
 void
 d_awk_lexer_free(
@@ -796,14 +749,6 @@ NOTE:
   opening brace, a comma, `&&`, `||`, `do`, `else`, a semicolon and the
   statement-introducing keywords - so the parser never sees a terminator
   where the grammar does not allow one.
-
-Parameter(s):
-  _lexer:     the scanner.
-  _out_token: receives the token.
-Return:
-  A boolean value corresponding to either:
-  - true, if a token was produced, or
-  - false, at end of input or on error.
 */
 bool
 d_awk_lexer_next(
@@ -1137,11 +1082,6 @@ d_awk_lexer_next(
 /*
 d_awk_lexer_error
   Returns the first diagnostic recorded, if any.
-
-Parameter(s):
-  _lexer: the scanner.
-Return:
-  The diagnostic, or NULL when none was recorded.
 */
 const char*
 d_awk_lexer_error(
@@ -1184,11 +1124,6 @@ d_awk_lexer_fault(
 /*
 d_awk_lexer_line
   Returns the current line number.
-
-Parameter(s):
-  _lexer: the scanner.
-Return:
-  The line number, counting from one.
 */
 size_t
 d_awk_lexer_line(
@@ -1208,11 +1143,6 @@ d_awk_lexer_line(
 /*
 d_awk_lexer_column
   Returns the current column number.
-
-Parameter(s):
-  _lexer: the scanner.
-Return:
-  The column number, counting from one.
 */
 size_t
 d_awk_lexer_column(
@@ -1232,11 +1162,6 @@ d_awk_lexer_column(
 /*
 d_awk_token_name
   Returns a stable name for a token kind, for diagnostics.
-
-Parameter(s):
-  _kind: the kind to name.
-Return:
-  The name, owned by the library.
 */
 const char*
 d_awk_token_name(
@@ -1261,12 +1186,15 @@ d_awk_token_name(
          : "unknown";
 }
 
-/*
-d_internal_escape_of
-  Maps the byte after a backslash to the byte its escape stands for.  A byte
-that names no escape stands for itself, which is what awk has always done with
-"\q": POSIX leaves it undefined.
-*/
+/**
+ * @brief Maps the byte after a backslash to the byte its escape stands for.
+ *
+ * @param[in] _letter  the byte after the backslash.
+ * @return the byte the escape stands for.
+ *
+ * A byte that names no escape stands for itself, which is what awk has always
+ * done with "\q": POSIX leaves it undefined.
+ */
 static
 char
 d_internal_escape_of(

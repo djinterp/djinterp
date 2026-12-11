@@ -59,6 +59,10 @@
 // 1.  STRINGS AND PATHS
 //==============================================================================
 
+/*
+d_git_repo_fail
+  `_what`, then a colon and `_detail`, into the problem.
+*/
 bool
 d_git_repo_fail(
     struct dj_git_repo* _repo,
@@ -80,10 +84,13 @@ d_git_repo_fail(
     return false;
 }
 
-/*
-d_internal_dup
-  `_length` bytes, allocated and terminated.
-*/
+/**
+ * @brief Copies bytes into a string of their own.
+ *
+ * @param[in] _text    the bytes.
+ * @param[in] _length  how many.
+ * @return the copy, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_dup(
@@ -112,10 +119,13 @@ d_internal_dup(
     return copy;
 }
 
-/*
-d_internal_dup_text
-  A string, allocated; NULL for NULL.
-*/
+/**
+ * @brief A string, allocated; NULL for NULL.
+ *
+ * @param[in] _text  the string, or NULL.
+ * @return the copy, for the caller to free; NULL for NULL, or when memory runs
+ *         out.
+ */
 static
 char*
 d_internal_dup_text(
@@ -126,6 +136,10 @@ d_internal_dup_text(
                                     strlen(_text)) : NULL;
 }
 
+/*
+d_git_repo_keep
+  Copied, and the copy kept among the repository's strings.
+*/
 const char*
 d_git_repo_keep(
     struct dj_git_repo* _repo,
@@ -165,6 +179,10 @@ d_git_repo_keep(
     return copy;
 }
 
+/*
+d_git_path_join
+  The directory, a `/` where neither has one, then the name.
+*/
 char*
 d_git_path_join(
     const char* _directory,
@@ -203,12 +221,14 @@ d_git_path_join(
 
 #if defined(_WIN32)
 
-/*
-d_internal_separator, d_internal_root_length
-  Whether a byte separates a path's names - `/` or `\` - and how long a
-path's root is: a separator, a drive's `C:` and a separator, a drive's
-`C:` alone, or none.
-*/
+/**
+ * @brief Whether a byte separates a path's names - `/` or `\` - and how long a
+ *        path's root is: a separator, a drive's `C:` and a separator, a drive's
+ *        `C:` alone, or none.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_separator(
@@ -219,6 +239,13 @@ d_internal_separator(
              (_c == '\\') );
 }
 
+/**
+ * @brief The length of a path's root on Windows: a drive's C: or C:\, or a
+ *        leading separator; 0 for a relative path.
+ *
+ * @param[in] _path  the path.
+ * @return the root's length.
+ */
 static
 size_t
 d_internal_root_length(
@@ -241,11 +268,13 @@ d_internal_root_length(
 
 #else
 
-/*
-d_internal_separator, d_internal_root_length
-  Whether a byte separates a path's names - `/` alone, as a backslash is
-a name's own on POSIX - and how long a path's root is: `/`, or none.
-*/
+/**
+ * @brief Whether a byte separates a path's names - `/` alone, as a backslash is
+ *        a name's own on POSIX - and how long a path's root is: `/`, or none.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_separator(
@@ -255,6 +284,12 @@ d_internal_separator(
     return (_c == '/');
 }
 
+/**
+ * @brief The length of a path's root on POSIX: 1 for a leading `/`, else 0.
+ *
+ * @param[in] _path  the path.
+ * @return the root's length.
+ */
 static
 size_t
 d_internal_root_length(
@@ -266,10 +301,12 @@ d_internal_root_length(
 
 #endif  // _WIN32
 
-/*
-d_internal_is_absolute
-  Whether a path has a root.
-*/
+/**
+ * @brief Whether a path has a root.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_absolute(
@@ -279,12 +316,16 @@ d_internal_is_absolute(
     return (d_internal_root_length(_path) > 0u);
 }
 
-/*
-d_internal_absolute
-  A path made absolute against a directory, `.` and `..` taken out of it as
-written, links not followed, its separators `/`; allocated.
-  Long as a path's root and its parts are worked out on both systems' terms.
-*/
+/**
+ * @brief A path made absolute against a directory, `.` and `..` taken out of it
+ *        as written, links not followed, its separators `/`; allocated.
+ *
+ * @param[in] _base  the directory a relative path is read against.
+ * @param[in] _path  the path.
+ * @return the path, for the caller to free; NULL when memory runs out.
+ *
+ * Long as a path's root and its parts are worked out on both systems' terms.
+ */
 static
 char*
 d_internal_absolute(
@@ -374,10 +415,13 @@ d_internal_absolute(
     return out;
 }
 
-/*
-d_internal_parent
-  The directory a path is in, allocated; NULL at the root.
-*/
+/**
+ * @brief The directory a path is in, allocated; NULL at the root.
+ *
+ * @param[in] _path  the path.
+ * @return the directory, for the caller to free; NULL at the root, or when
+ *         memory runs out.
+ */
 static
 char*
 d_internal_parent(
@@ -399,10 +443,12 @@ d_internal_parent(
                           (slash == _path) ? 1u : (size_t)(slash - _path));
 }
 
-/*
-d_internal_kind
-  What a path names, a link not followed.
-*/
+/**
+ * @brief What a path names, a link not followed.
+ *
+ * @param[in] _path  the path.
+ * @return what it names.
+ */
 static
 enum dj_git_file_kind
 d_internal_kind(
@@ -415,10 +461,12 @@ d_internal_kind(
                             &info)) ? info.kind : D_GIT_FILE_NONE;
 }
 
-/*
-d_internal_is_dir
-  Whether a path is a directory, or a link to one.
-*/
+/**
+ * @brief Whether a path is a directory, or a link to one.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_dir(
@@ -442,11 +490,15 @@ d_internal_is_dir(
     return (kind == D_GIT_FILE_DIRECTORY);
 }
 
-/*
-d_internal_read_in
-  A file in a directory, read whole and terminated; NULL when it is not
-there.
-*/
+/**
+ * @brief A file in a directory, read whole and terminated; NULL when it is not
+ *        there.
+ *
+ * @param[in]  _directory   the directory.
+ * @param[in]  _name        the file's name.
+ * @param[out] _out_length  receives the file's length; may be NULL.
+ * @return the bytes, for the caller to free; NULL when it is not there.
+ */
 static
 char*
 d_internal_read_in(
@@ -465,10 +517,11 @@ d_internal_read_in(
     return text;
 }
 
-/*
-d_internal_trim_end
-  Takes white space off a text's end.
-*/
+/**
+ * @brief Takes white space off a text's end.
+ *
+ * @param[in,out] _text  the text.
+ */
 static
 void
 d_internal_trim_end(
@@ -495,10 +548,12 @@ d_internal_trim_end(
 // 2.  NAMES
 //==============================================================================
 
-/*
-d_internal_hex_digit
-  A hex digit's worth, in either case, or -1.
-*/
+/**
+ * @brief A hex digit's worth, in either case, or -1.
+ *
+ * @param[in] _c  the byte.
+ * @return its worth; -1 for another.
+ */
 static
 int
 d_internal_hex_digit(
@@ -514,10 +569,14 @@ d_internal_hex_digit(
          : -1;
 }
 
-/*
-d_internal_parse_hex_of
-  A name in hex, `_size` bytes of it.
-*/
+/**
+ * @brief A name in hex, `_size` bytes of it.
+ *
+ * @param[in]  _hex   the hex.
+ * @param[in]  _size  the name's size in bytes.
+ * @param[out] _out   receives the name.
+ * @return true when read; false for a byte that is not hex.
+ */
 static
 bool
 d_internal_parse_hex_of(
@@ -550,6 +609,10 @@ d_internal_parse_hex_of(
     return true;
 }
 
+/*
+d_git_repo_hash_size
+  The repository's hash's size.
+*/
 size_t
 d_git_repo_hash_size(
     const struct dj_git_repo* _repo
@@ -558,6 +621,10 @@ d_git_repo_hash_size(
     return (_repo) ? d_git_hash_size(_repo->hash) : 20u;
 }
 
+/*
+d_git_repo_hex
+  Each byte as two lower-case digits.
+*/
 void
 d_git_repo_hex(
     const struct dj_git_repo* _repo,
@@ -580,6 +647,10 @@ d_git_repo_hex(
     return;
 }
 
+/*
+d_git_repo_parse_hex
+  d_internal_parse_hex_of, at the repository's size.
+*/
 bool
 d_git_repo_parse_hex(
     const struct dj_git_repo* _repo,
@@ -596,6 +667,10 @@ d_git_repo_parse_hex(
                                       _out)) );
 }
 
+/*
+d_git_repo_same_oid
+  The bytes compared, to the repository's size.
+*/
 bool
 d_git_repo_same_oid(
     const struct dj_git_repo* _repo,
@@ -608,6 +683,10 @@ d_git_repo_same_oid(
                    d_git_repo_hash_size(_repo)) == 0);
 }
 
+/*
+d_git_oids_release
+  The names freed, the list zeroed.
+*/
 void
 d_git_oids_release(
     struct dj_git_oids* _oids
@@ -627,10 +706,13 @@ d_git_oids_release(
     return;
 }
 
-/*
-d_internal_oids_add
-  One more name at the end.
-*/
+/**
+ * @brief One more name at the end.
+ *
+ * @param[in,out] _oids  the list.
+ * @param[in]     _oid   the name.
+ * @return true when kept; false when memory runs out.
+ */
 static
 bool
 d_internal_oids_add(
@@ -668,12 +750,14 @@ d_internal_oids_add(
 // 3.  OPENING
 //==============================================================================
 
-/*
-d_internal_headref
-  Whether a HEAD reads as git's validate_headref wants one: a link into
-refs/, "ref:" and a ref in refs/, or a name in hex - forty digits, as git
-reads a HEAD before it knows the repository's hash.
-*/
+/**
+ * @brief Whether a HEAD reads as git's validate_headref wants one: a link into
+ *        refs/, "ref:" and a ref in refs/, or a name in hex - forty digits, as
+ *        git reads a HEAD before it knows the repository's hash.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_headref(
@@ -737,11 +821,13 @@ d_internal_headref(
     return head;
 }
 
-/*
-d_internal_common_of
-  The common directory of a repository's directory: what its commondir
-file names, relative to it, or itself.
-*/
+/**
+ * @brief The common directory of a repository's directory: what its commondir
+ *        file names, relative to it, or itself.
+ *
+ * @param[in] _git_dir  the repository's directory.
+ * @return the directory, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_common_of(
@@ -769,12 +855,14 @@ d_internal_common_of(
     return common;
 }
 
-/*
-d_internal_is_git_dir
-  Whether a directory is a repository's, as git's is_git_directory proves
-one: a HEAD that reads as one, and objects - or GIT_OBJECT_DIRECTORY -
-and refs in its common directory.
-*/
+/**
+ * @brief Whether a directory is a repository's, as git's is_git_directory
+ *        proves one: a HEAD that reads as one, and objects - or
+ *        GIT_OBJECT_DIRECTORY - and refs in its common directory.
+ *
+ * @param[in] _directory  the directory's path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_git_dir(
@@ -812,11 +900,16 @@ d_internal_is_git_dir(
     return is;
 }
 
-/*
-d_internal_gitfile
-  The repository a .git file names, `gitdir: path`, the path relative to
-the file's directory; NULL, said, for a file that names none.
-*/
+/**
+ * @brief The repository a .git file names, `gitdir: path`, the path relative to
+ *        the file's directory; NULL, said, for a file that names none.
+ *
+ * @param[in,out] _repo       the repository.
+ * @param[in]     _directory  the file's directory.
+ * @param[in]     _file       the file's path.
+ * @return the directory, for the caller to free; NULL, the repository saying
+ *         why, for a file that names none.
+ */
 static
 char*
 d_internal_gitfile(
@@ -865,11 +958,13 @@ d_internal_gitfile(
     return git_dir;
 }
 
-/*
-d_internal_is_ceiling
-  Whether a directory is one of GIT_CEILING_DIRECTORIES, which the walk up
-does not go into.
-*/
+/**
+ * @brief Whether a directory is one of GIT_CEILING_DIRECTORIES, which the walk
+ *        up does not go into.
+ *
+ * @param[in] _directory  the directory's path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_ceiling(
@@ -918,12 +1013,16 @@ struct dj_internal_found
     char* work_tree;
 };
 
-/*
-d_internal_discover_at
-  One directory of the walk up: a .git file, a .git directory that is a
-repository's, or the directory itself a repository's. False with nothing
-found to go on; false, said, for a .git file that names none.
-*/
+/**
+ * @brief One directory of the walk up: a .git file, a .git directory that is a
+ *        repository's, or the directory itself a repository's.
+ *
+ * @param[in,out] _repo        the repository.
+ * @param[in]     _directory   the directory.
+ * @param[out]    _out         receives what was found.
+ * @param[out]    _out_broken  receives whether a .git file named nothing.
+ * @return true when a repository was found; false otherwise.
+ */
 static
 bool
 d_internal_discover_at(
@@ -981,11 +1080,16 @@ d_internal_discover_at(
     return false;
 }
 
-/*
-d_internal_discover
-  The walk up from a directory, as git's setup does it, to the root or a
-ceiling.
-*/
+/**
+ * @brief The walk up from a directory, as git's setup does it, to the root or a
+ *        ceiling.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _start  the directory to start from.
+ * @param[out]    _out    receives what was found.
+ * @return true when the walk ends without a broken .git file; false, the
+ *         repository saying why, otherwise.
+ */
 static
 bool
 d_internal_discover(
@@ -1035,7 +1139,7 @@ d_internal_discover(
                            _start);
 }
 
-// d_internal_format
+// dj_internal_format
 //   struct: what a repository's own configuration says of its format.
 struct dj_internal_format
 {
@@ -1047,11 +1151,13 @@ struct dj_internal_format
     char*   worktree;
 };
 
-/*
-d_internal_known_extension
-  Whether a repository of format 1 may name an extension: those git 2.43
-knows, which change nothing this reads.
-*/
+/**
+ * @brief Whether a repository of format 1 may name an extension: those git 2.43
+ *        knows, which change nothing this reads.
+ *
+ * @param[in] _name  the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_known_extension(
@@ -1077,12 +1183,19 @@ d_internal_known_extension(
     return false;
 }
 
-/*
-d_internal_format_entry
-  One setting of the repository's own configuration, as git's
-read_repository_format reads it: the format's version, its extensions -
-objectformat sha256, refstorage refused - core.bare and core.worktree.
-*/
+/**
+ * @brief One setting of the repository's own configuration, as git's
+ *        read_repository_format reads it: the format's version, its extensions
+ *        - objectformat sha256, refstorage refused - core.bare and
+ *        core.worktree.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _key    the key.
+ * @param[in]     _value  its value.
+ * @param[in,out] _out    the format; what the setting says kept.
+ * @return true when git takes it; false, the repository saying why, for one it
+ *         refuses.
+ */
 static
 bool
 d_internal_format_entry(
@@ -1155,12 +1268,17 @@ d_internal_format_entry(
     return true;
 }
 
-/*
-d_internal_read_format
-  Reads the repository's own configuration for its format: version 0 or
-1, and of 1 only extensions git knows.
-  Long as each extension git knows is checked in turn.
-*/
+/**
+ * @brief Reads the repository's own configuration for its format: version 0 or
+ *        1, and of 1 only extensions git knows.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[out]    _out   receives the format.
+ * @return true when read, or there is none; false, the repository saying why,
+ *         for a format git refuses.
+ *
+ * Long as each extension git knows is checked in turn.
+ */
 static
 bool
 d_internal_read_format(
@@ -1271,7 +1389,7 @@ struct dj_internal_loader
     size_t                 url_count;
 };
 
-// d_internal_source
+// dj_internal_source
 //   struct: a file being read: its path, kept, its scope, and whether it
 //   was included.
 struct dj_internal_source
@@ -1281,6 +1399,19 @@ struct dj_internal_source
     bool              included;
 };
 
+/**
+ * @brief Reads a file's text as git reads it, each setting kept and its
+ *        includes followed in its place.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @param[in]     _source  the file being read.
+ * @param[in]     _text    the file's text.
+ * @param[in]     _length  its length.
+ * @return true when read; false, the repository saying why, for a file git
+ *         refuses, or when memory runs out.
+ *
+ * A file git cannot read to its end git refuses, and so does this.
+ */
 static
 bool
 d_internal_load_text(
@@ -1290,10 +1421,16 @@ d_internal_load_text(
     size_t                           _length
 );
 
-/*
-d_internal_add_setting
-  One setting more, its strings kept by the repository.
-*/
+/**
+ * @brief One setting more, its strings kept by the repository.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @param[in]     _source  the file being read.
+ * @param[in]     _key     the key, canonical.
+ * @param[in]     _value   its value; NULL for a name alone.
+ * @param[in]     _line    its line in the file.
+ * @return true when kept; false when memory runs out.
+ */
 static
 bool
 d_internal_add_setting(
@@ -1354,10 +1491,12 @@ d_internal_add_setting(
     return true;
 }
 
-/*
-d_internal_home
-  The user's home directory: HOME, or USERPROFILE where there is no HOME.
-*/
+/**
+ * @brief The user's home directory: HOME, or USERPROFILE where there is no
+ *        HOME.
+ *
+ * @return the directory; NULL for neither.
+ */
 static
 const char*
 d_internal_home(void)
@@ -1368,12 +1507,15 @@ d_internal_home(void)
              (home[0] != '\0') ) ? home : getenv("USERPROFILE");
 }
 
-/*
-d_internal_interpolate
-  A path as git's interpolate_path expands one: `~/` and a lone `~` the
-home directory; NULL for `~user`, which this does not expand, or when
-there is no home.
-*/
+/**
+ * @brief A path as git's interpolate_path expands one: `~/` and a lone `~` the
+ *        home directory; NULL for `~user`, which this does not expand, or when
+ *        there is no home.
+ *
+ * @param[in] _path  the path.
+ * @return the path, for the caller to free; NULL for `~user`, no home, or when
+ *         memory runs out.
+ */
 static
 char*
 d_internal_interpolate(
@@ -1400,10 +1542,13 @@ d_internal_interpolate(
                            (_path[1] == '/') ? &_path[2] : "");
 }
 
-/*
-d_internal_load_file
-  A file's settings, if it is there: git reads past a file that is not.
-*/
+/**
+ * @brief A file's settings, if it is there: git reads past a file that is not.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @param[in]     _source  the file being read.
+ * @return true when read, or not there; false otherwise.
+ */
 static
 bool
 d_internal_load_file(
@@ -1431,12 +1576,16 @@ d_internal_load_file(
     return loaded;
 }
 
-/*
-d_internal_include
-  An include: its path expanded, made relative to the including file's
-directory when it is not absolute, and read in the including file's scope
--- not past the depth git allows.
-*/
+/**
+ * @brief An include: its path expanded, made relative to the including file's
+ *        directory when it is not absolute, and read in the including file's
+ *        scope - not past the depth git allows.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @param[in]     _source  the file being read.
+ * @param[in]     _path    the include's path, as written.
+ * @return true when read, or not there; false otherwise.
+ */
 static
 bool
 d_internal_include(
@@ -1505,11 +1654,16 @@ d_internal_include(
     return loaded;
 }
 
-/*
-d_internal_gitdir_try
-  One try of a gitdir: pattern against a repository's path: the literal
-part a `./` pattern begins with compared first, the rest by wildmatch.
-*/
+/**
+ * @brief One try of a gitdir: pattern against a repository's path: the literal
+ *        part a `./` pattern begins with compared first, the rest by wildmatch.
+ *
+ * @param[in] _pattern  the pattern.
+ * @param[in] _prefix   the length of its literal part.
+ * @param[in] _text     the repository's path.
+ * @param[in] _icase    whether case is ignored: gitdir/i:.
+ * @return true when it matches; false otherwise.
+ */
 static
 bool
 d_internal_gitdir_try(
@@ -1560,13 +1714,19 @@ d_internal_gitdir_try(
                                     | ((_icase) ? D_GIT_TEXT_CASEFOLD : 0u));
 }
 
-/*
-d_internal_gitdir_pattern
-  A gitdir: condition's pattern, as git's prepare_include_condition_pattern
-makes it: expanded; `./` made the including file's directory, its real
-name, which `_out_prefix` counts; another that is not absolute put below
-`**` and a slash; one that ends in `/` given `**` after it.
-*/
+/**
+ * @brief A gitdir: condition's pattern, as git's
+ *        prepare_include_condition_pattern makes it: expanded; `./` made the
+ *        including file's directory, its real name, which `_out_prefix` counts;
+ *        another that is not absolute put below `**` and a slash; one that ends
+ *        in `/` given `**` after it.
+ *
+ * @param[in]  _condition   the condition's pattern.
+ * @param[in]  _length      its length.
+ * @param[in]  _file        the including file's path.
+ * @param[out] _out_prefix  receives the length of its literal part.
+ * @return the pattern, for the caller to free; NULL when it cannot be expanded.
+ */
 static
 char*
 d_internal_gitdir_pattern(
@@ -1629,11 +1789,17 @@ d_internal_gitdir_pattern(
     return d_git_buffer_take(&pattern);
 }
 
-/*
-d_internal_by_gitdir
-  Whether a gitdir: condition holds: its pattern against the repository's
-directory's real name, then against its name as written.
-*/
+/**
+ * @brief Whether a gitdir: condition holds: its pattern against the
+ *        repository's directory's real name, then against its name as written.
+ *
+ * @param[in] _loader     the settings being read.
+ * @param[in] _condition  the condition's pattern.
+ * @param[in] _length     its length.
+ * @param[in] _file       the including file's path.
+ * @param[in] _icase      whether case is ignored: gitdir/i:.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_by_gitdir(
@@ -1667,11 +1833,13 @@ d_internal_by_gitdir(
     return holds;
 }
 
-/*
-d_internal_branch
-  The branch HEAD names, past refs/heads/, allocated; NULL for a HEAD that
-names none.
-*/
+/**
+ * @brief The branch HEAD names, past refs/heads/, allocated; NULL for a HEAD
+ *        that names none.
+ *
+ * @param[in] _repo  the repository.
+ * @return the branch, for the caller to free; NULL for a HEAD that names none.
+ */
 static
 char*
 d_internal_branch(
@@ -1712,11 +1880,15 @@ d_internal_branch(
     return branch;
 }
 
-/*
-d_internal_by_branch
-  Whether an onbranch: condition holds: its pattern, `**` after a trailing
-`/`, against the branch HEAD names.
-*/
+/**
+ * @brief Whether an onbranch: condition holds: its pattern, `**` after a
+ *        trailing `/`, against the branch HEAD names.
+ *
+ * @param[in,out] _loader     the settings being read.
+ * @param[in]     _condition  the condition.
+ * @param[in]     _length     the name's length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_by_branch(
@@ -1757,17 +1929,28 @@ d_internal_by_branch(
     return holds;
 }
 
+/**
+ * @brief Reads every scope's settings, in git's order.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @return true when read; false otherwise, the repository saying why.
+ *
+ * The system's - unless GIT_CONFIG_NOSYSTEM - the user's, the repository's, the
+ * work tree's when extensions.worktreeConfig is set, and the command's.
+ */
 static
 bool
 d_internal_load_all(
     struct dj_internal_loader* _loader
 );
 
-/*
-d_internal_read_urls
-  Every remote's URL, read by a pass of its own that follows every
-hasconfig include, as git's populate_remote_urls reads them.
-*/
+/**
+ * @brief Every remote's URL, read by a pass of its own that follows every
+ *        hasconfig include, as git's populate_remote_urls reads them.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @return true when read; false otherwise.
+ */
 static
 bool
 d_internal_read_urls(
@@ -1824,11 +2007,16 @@ d_internal_read_urls(
                                                   NULL);
 }
 
-/*
-d_internal_by_url
-  Whether a hasconfig:remote.*.url: condition holds: always, in the pass
-that reads the URLs; otherwise when a URL matches its glob.
-*/
+/**
+ * @brief Whether a hasconfig:remote.*.url: condition holds: always, in the pass
+ *        that reads the URLs; otherwise when a URL matches its glob.
+ *
+ * @param[in,out] _loader     the settings being read.
+ * @param[in]     _glob       the condition's glob.
+ * @param[in]     _length     its length.
+ * @param[out]    _out_holds  receives whether it holds.
+ * @return true when decided; false when the URLs cannot be read.
+ */
 static
 bool
 d_internal_by_url(
@@ -1864,11 +2052,17 @@ d_internal_by_url(
     return true;
 }
 
-/*
-d_internal_condition
-  Whether an includeIf's condition holds, as git's include_condition_is_true
-decides it; one it does not know never does.
-*/
+/**
+ * @brief Whether an includeIf's condition holds, as git's
+ *        include_condition_is_true decides it; one it does not know never does.
+ *
+ * @param[in,out] _loader     the settings being read.
+ * @param[in]     _source     the file being read.
+ * @param[in]     _condition  the condition.
+ * @param[in]     _length     its length.
+ * @param[out]    _out_holds  receives whether it holds.
+ * @return true when decided; false when it cannot be.
+ */
 static
 bool
 d_internal_condition(
@@ -1929,12 +2123,17 @@ d_internal_condition(
     return true;
 }
 
-/*
-d_internal_setting_includes
-  What a setting just read includes: include.path its path; an
-includeIf.<condition>.path its path when the condition holds - read, in
-the pass that reads URLs, with a URL in it refused.
-*/
+/**
+ * @brief What a setting just read includes: include.path its path; an
+ *        includeIf.<condition>.path its path when the condition holds - read,
+ *        in the pass that reads URLs, with a URL in it refused.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @param[in]     _source  the file being read.
+ * @param[in]     _key     the key.
+ * @param[in]     _value   its value.
+ * @return true when read, or nothing is included; false otherwise.
+ */
 static
 bool
 d_internal_setting_includes(
@@ -2017,12 +2216,19 @@ d_internal_setting_includes(
     return loaded;
 }
 
-/*
-d_internal_load_text
-  A file's text read as git reads it, each setting kept and its includes
-followed in its place. A file git cannot read to its end git refuses, and
-so does this.
-*/
+/**
+ * @brief Reads a file's text as git reads it, each setting kept and its
+ *        includes followed in its place.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @param[in]     _source  the file being read.
+ * @param[in]     _text    the file's text.
+ * @param[in]     _length  its length.
+ * @return true when read; false, the repository saying why, for a file git
+ *         refuses, or when memory runs out.
+ *
+ * A file git cannot read to its end git refuses, and so does this.
+ */
 static
 bool
 d_internal_load_text(
@@ -2094,10 +2300,14 @@ d_internal_load_text(
     return loaded;
 }
 
-/*
-d_internal_load_scope
-  A scope's file, if it names one: a path kept, read.
-*/
+/**
+ * @brief A scope's file, if it names one: a path kept, read.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @param[in]     _path    the file's path; NULL for none.
+ * @param[in]     _scope   its scope.
+ * @return true when read, or none; false otherwise.
+ */
 static
 bool
 d_internal_load_scope(
@@ -2126,11 +2336,14 @@ d_internal_load_scope(
                                            NULL);
 }
 
-/*
-d_internal_load_global
-  The user's files: GIT_CONFIG_GLOBAL alone when it is set; otherwise git's
-own directory under XDG_CONFIG_HOME, or ~/.config, then ~/.gitconfig.
-*/
+/**
+ * @brief The user's files: GIT_CONFIG_GLOBAL alone when it is set; otherwise
+ *        git's own directory under XDG_CONFIG_HOME, or ~/.config, then
+ *        ~/.gitconfig.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @return true when read; false otherwise.
+ */
 static
 bool
 d_internal_load_global(
@@ -2175,11 +2388,16 @@ d_internal_load_global(
     return read;
 }
 
-/*
-d_internal_command_pair
-  One setting of the command's: its key made canonical, as git's
-config_parse_pair makes it.
-*/
+/**
+ * @brief One setting of the command's: its key made canonical, as git's
+ *        config_parse_pair makes it.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @param[in]     _key     the key.
+ * @param[in]     _value   its value; NULL for a name alone.
+ * @return true when added; false, the repository saying why, for a key git
+ *         refuses.
+ */
 static
 bool
 d_internal_command_pair(
@@ -2225,11 +2443,14 @@ d_internal_command_pair(
     return added;
 }
 
-/*
-d_internal_load_count
-  GIT_CONFIG_COUNT's settings: GIT_CONFIG_KEY_n and GIT_CONFIG_VALUE_n for
-each n below the count.
-*/
+/**
+ * @brief GIT_CONFIG_COUNT's settings: GIT_CONFIG_KEY_n and GIT_CONFIG_VALUE_n
+ *        for each n below the count.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @return true when read; false, the repository saying why, for a count or a
+ *         pair git refuses.
+ */
 static
 bool
 d_internal_load_count(
@@ -2295,12 +2516,16 @@ d_internal_load_count(
     return true;
 }
 
-/*
-d_internal_sq_step
-  One single-quoted word of GIT_CONFIG_PARAMETERS, as git's
-sq_dequote_step reads it: within quotes as it is, and between quotes `\'`
-or `\!` as themselves. `*_at` is left past it.
-*/
+/**
+ * @brief One single-quoted word of GIT_CONFIG_PARAMETERS, as git's
+ *        sq_dequote_step reads it: within quotes as it is, and between quotes
+ *        `\'` or `\!` as themselves.
+ *
+ * @param[in,out] _at   where the word starts; left past it.
+ * @param[in,out] _out  the buffer the word is written to.
+ * @return true when read; false for a word badly quoted, or once memory has run
+ *         out.
+ */
 static
 bool
 d_internal_sq_step(
@@ -2353,12 +2578,15 @@ d_internal_sq_step(
     }
 }
 
-/*
-d_internal_parameter
-  One word of GIT_CONFIG_PARAMETERS: 'key=value' of old, split at its first
-`=` - a key with none is a name alone - or 'key'='value' and 'key'= of
-new.
-*/
+/**
+ * @brief One word of GIT_CONFIG_PARAMETERS: 'key=value' of old, split at its
+ *        first `=` - a key with none is a name alone - or 'key'='value' and
+ *        'key'= of new.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @param[in,out] _at      where the word starts; left past it.
+ * @return true when read; false for a word git refuses.
+ */
 static
 bool
 d_internal_parameter(
@@ -2424,10 +2652,13 @@ d_internal_parameter(
     return done;
 }
 
-/*
-d_internal_load_parameters
-  GIT_CONFIG_PARAMETERS's settings, its words apart by spaces.
-*/
+/**
+ * @brief GIT_CONFIG_PARAMETERS's settings, its words apart by spaces.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @return true when read; false, the repository saying why, for words git
+ *         refuses.
+ */
 static
 bool
 d_internal_load_parameters(
@@ -2464,12 +2695,15 @@ d_internal_load_parameters(
     return true;
 }
 
-/*
-d_internal_load_all
-  Every scope's settings, in git's order: the system's - unless
-GIT_CONFIG_NOSYSTEM - the user's, the repository's, the work tree's when
-extensions.worktreeConfig is set, and the command's.
-*/
+/**
+ * @brief Reads every scope's settings, in git's order.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @return true when read; false otherwise, the repository saying why.
+ *
+ * The system's - unless GIT_CONFIG_NOSYSTEM - the user's, the repository's, the
+ * work tree's when extensions.worktreeConfig is set, and the command's.
+ */
 static
 bool
 d_internal_load_all(
@@ -2516,12 +2750,18 @@ d_internal_load_all(
     return loaded;
 }
 
-/*
-d_internal_repo_dirs
-  Where the repository is: GIT_DIR's, proved one, or the one the walk up
-from `_start` finds; and its common directory, GIT_COMMON_DIR's when that
-is set. `_out_explicit` says GIT_DIR named it.
-*/
+/**
+ * @brief Where the repository is: GIT_DIR's, proved one, or the one the walk up
+ *        from `_start` finds; and its common directory, GIT_COMMON_DIR's when
+ *        that is set.
+ *
+ * @param[in,out] _repo          the repository.
+ * @param[in]     _cwd           the working directory.
+ * @param[in]     _start         the directory to start from.
+ * @param[out]    _out           receives where it is.
+ * @param[out]    _out_explicit  receives whether GIT_DIR named it.
+ * @return true when found; false, the repository saying why, otherwise.
+ */
 static
 bool
 d_internal_repo_dirs(
@@ -2581,14 +2821,22 @@ d_internal_repo_dirs(
                                                  NULL);
 }
 
-/*
-d_internal_work_tree
-  The repository's work tree, as git's setup decides it: GIT_WORK_TREE;
-core.worktree, relative to the repository's directory; none for core.bare;
-the working directory when GIT_DIR named the repository; else where the
-walk found its .git. A linked work tree's common configuration decides
-neither core.bare nor core.worktree.
-*/
+/**
+ * @brief The repository's work tree, as git's setup decides it: GIT_WORK_TREE;
+ *        core.worktree, relative to the repository's directory; none for
+ *        core.bare; the working directory when GIT_DIR named the repository;
+ *        else where the walk found its .git.
+ *
+ * @param[in]     _repo      the repository.
+ * @param[in]     _cwd       the working directory.
+ * @param[in,out] _found     where the repository was found.
+ * @param[in]     _format    its format.
+ * @param[in]     _explicit  whether GIT_DIR named it.
+ * @return the work tree, for the caller to free; NULL for a bare repository.
+ *
+ * A linked work tree's common configuration decides neither core.bare nor
+ * core.worktree.
+ */
 static
 char*
 d_internal_work_tree(
@@ -2641,11 +2889,15 @@ d_internal_work_tree(
     return found;
 }
 
-/*
-d_internal_open
-  The steps of opening, once the repository has somewhere to say why one
-failed: where it is, its format, its work tree, its configuration.
-*/
+/**
+ * @brief The steps of opening, once the repository has somewhere to say why one
+ *        failed: where it is, its format, its work tree, its configuration.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _cwd    the working directory.
+ * @param[in]     _start  the directory to start from.
+ * @return true when opened; false, the repository saying why, otherwise.
+ */
 static
 bool
 d_internal_open(
@@ -2703,6 +2955,11 @@ d_internal_open(
     return loaded;
 }
 
+/*
+d_git_repo_open
+  The repository allocated, a file's directory begun from, then d_internal_open;
+its problem copied out and the repository freed when that fails.
+*/
 struct dj_git_repo*
 d_git_repo_open(
     const char* _path,
@@ -2766,6 +3023,11 @@ d_git_repo_open(
     return repo;
 }
 
+/*
+d_git_repo_free
+  Everything read - strings, settings, refs, stores, rules, index - then the
+repository.
+*/
 void
 d_git_repo_free(
     struct dj_git_repo* _repo
@@ -2803,6 +3065,10 @@ d_git_repo_free(
     return;
 }
 
+/*
+d_git_repo_git_dir
+  Kept as it was found.
+*/
 const char*
 d_git_repo_git_dir(
     const struct dj_git_repo* _repo
@@ -2811,6 +3077,10 @@ d_git_repo_git_dir(
     return (_repo) ? _repo->git_dir : NULL;
 }
 
+/*
+d_git_repo_common_dir
+  Kept as it was found.
+*/
 const char*
 d_git_repo_common_dir(
     const struct dj_git_repo* _repo
@@ -2819,6 +3089,10 @@ d_git_repo_common_dir(
     return (_repo) ? _repo->common_dir : NULL;
 }
 
+/*
+d_git_repo_work_tree
+  Kept as it was found.
+*/
 const char*
 d_git_repo_work_tree(
     const struct dj_git_repo* _repo
@@ -2827,6 +3101,10 @@ d_git_repo_work_tree(
     return (_repo) ? _repo->work_tree : NULL;
 }
 
+/*
+d_git_repo_problem
+  Written by d_git_repo_fail.
+*/
 const char*
 d_git_repo_problem(
     const struct dj_git_repo* _repo
@@ -2840,6 +3118,10 @@ d_git_repo_problem(
 // 5.  SETTINGS
 //==============================================================================
 
+/*
+d_git_repo_settings
+  Counted as they are read.
+*/
 size_t
 d_git_repo_settings(
     const struct dj_git_repo* _repo
@@ -2848,6 +3130,10 @@ d_git_repo_settings(
     return (_repo) ? _repo->setting_count : 0u;
 }
 
+/*
+d_git_repo_setting
+  An index, checked.
+*/
 const struct dj_git_setting*
 d_git_repo_setting(
     const struct dj_git_repo* _repo,
@@ -2860,6 +3146,10 @@ d_git_repo_setting(
            : NULL;
 }
 
+/*
+d_git_repo_find_setting
+  The key made canonical, then each setting after `_after` compared.
+*/
 size_t
 d_git_repo_find_setting(
     const struct dj_git_repo* _repo,
@@ -2905,6 +3195,10 @@ d_git_repo_find_setting(
     return found;
 }
 
+/*
+d_git_repo_config
+  Each setting of the key, the last kept.
+*/
 const char*
 d_git_repo_config(
     const struct dj_git_repo* _repo,
@@ -2935,6 +3229,10 @@ d_git_repo_config(
     return (last != D_GIT_REPO_NONE) ? _repo->settings[last].value : NULL;
 }
 
+/*
+d_git_repo_flag
+  d_git_repo_config, read by d_git_text_bool.
+*/
 bool
 d_git_repo_flag(
     const struct dj_git_repo* _repo,
@@ -2974,13 +3272,15 @@ enum dj_internal_raw
     D_INTERNAL_RAW_SYMBOLIC
 };
 
-/*
-d_internal_refname_ok
-  Whether a ref's name is one git's check_refname_format allows, one level
-allowed: no name of it begins with `.` or ends with ".lock", none is
-empty, and none holds "..", "@{", a control byte or any of ` ~^:?*[\`;
-nor is the whole "@", or ends with `.`.
-*/
+/**
+ * @brief Whether a ref's name is one git's check_refname_format allows, one
+ *        level allowed: no name of it begins with `.` or ends with ".lock",
+ *        none is empty, and none holds "..", "@{", a control byte or any of `
+ *        ~^:?*[\`; nor is the whole "@", or ends with `.`.
+ *
+ * @param[in] _name  the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_refname_ok(
@@ -3044,12 +3344,14 @@ d_internal_refname_ok(
     return true;
 }
 
-/*
-d_internal_worktree_ref
-  Whether a ref is a work tree's own, kept in its own directory: HEAD and
-the other pseudorefs - names of capitals and `_` - and those under
-refs/worktree/, refs/bisect/ and refs/rewritten/.
-*/
+/**
+ * @brief Whether a ref is a work tree's own, kept in its own directory: HEAD
+ *        and the other pseudorefs - names of capitals and `_` - and those under
+ *        refs/worktree/, refs/bisect/ and refs/rewritten/.
+ *
+ * @param[in] _name  the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_worktree_ref(
@@ -3087,15 +3389,22 @@ d_internal_worktree_ref(
     return true;
 }
 
-/*
-d_internal_read_loose
-  One loose ref, as the files backend reads one: missing for no file or a
-directory; a link into refs/ a symbolic ref; content "ref:" and a name a
-symbolic ref; a name in hex, with nothing but white space after it, a
-name; anything else broken.
-  Long as a loose ref is read as git's files backend reads one: a symbolic
-ref, a name, or neither.
-*/
+/**
+ * @brief One loose ref, as the files backend reads one: missing for no file or
+ *        a directory; a link into refs/ a symbolic ref; content "ref:" and a
+ *        name a symbolic ref; a name in hex, with nothing but white space after
+ *        it, a name; anything else broken.
+ *
+ * @param[in]  _repo        the repository.
+ * @param[in]  _name        the ref's full name.
+ * @param[out] _out         receives the name it holds.
+ * @param[out] _out_target  receives a symbolic ref's target, for the caller to
+ *                          free.
+ * @return what was found.
+ *
+ * Long as a loose ref is read as git's files backend reads one: a symbolic ref,
+ * a name, or neither.
+ */
 static
 enum dj_internal_raw
 d_internal_read_loose(
@@ -3190,10 +3499,13 @@ d_internal_read_loose(
     return raw;
 }
 
-/*
-d_internal_compare_packed
-  Orders packed refs by name.
-*/
+/**
+ * @brief Orders packed refs by name.
+ *
+ * @param[in] _left   the one ref.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_packed(
@@ -3208,13 +3520,20 @@ d_internal_compare_packed(
                   right->name);
 }
 
-/*
-d_internal_packed_line
-  One line of packed-refs: a name in hex, a space and a ref; or `^` and the
-name the ref before it peels to. A comment is passed over.
-  Long as packed-refs' lines - its header, a ref, a peeled line - are told
-apart and read here.
-*/
+/**
+ * @brief One line of packed-refs: a name in hex, a space and a ref; or `^` and
+ *        the name the ref before it peels to.
+ *
+ * @param[in,out] _repo      the repository.
+ * @param[in]     _line      the line.
+ * @param[in]     _length    its length.
+ * @param[in,out] _capacity  how many refs the repository has room for.
+ * @return true when read; false for a line git refuses, or when memory runs
+ *         out.
+ *
+ * A comment is passed over. Long as packed-refs' lines - its header, a ref, a
+ * peeled line - are told apart and read here.
+ */
 static
 bool
 d_internal_packed_line(
@@ -3301,10 +3620,14 @@ d_internal_packed_line(
     return true;
 }
 
-/*
-d_internal_packed_read
-  packed-refs, read the first time it is wanted, its refs ordered by name.
-*/
+/**
+ * @brief packed-refs, read the first time it is wanted, its refs ordered by
+ *        name.
+ *
+ * @param[in,out] _repo  the repository.
+ * @return true when read, or there is none; false, the repository saying why,
+ *         otherwise.
+ */
 static
 bool
 d_internal_packed_read(
@@ -3367,10 +3690,13 @@ d_internal_packed_read(
                                            NULL);
 }
 
-/*
-d_internal_packed_find
-  The packed ref of a name, by binary search; D_GIT_REPO_NONE for none.
-*/
+/**
+ * @brief The packed ref of a name, by binary search; D_GIT_REPO_NONE for none.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _name  the ref's full name.
+ * @return the ref's index; D_GIT_REPO_NONE for none.
+ */
 static
 size_t
 d_internal_packed_find(
@@ -3412,11 +3738,19 @@ d_internal_packed_find(
     return D_GIT_REPO_NONE;
 }
 
-/*
-d_internal_read_raw
-  One ref, not followed: loose, or else packed. A loose ref that is broken
-does not fall back to a packed one, as git's does not.
-*/
+/**
+ * @brief One ref, not followed: loose, or else packed.
+ *
+ * @param[in,out] _repo        the repository.
+ * @param[in]     _name        the ref's full name.
+ * @param[out]    _out         receives the name it holds.
+ * @param[out]    _out_target  receives a symbolic ref's target, for the caller
+ *                             to free.
+ * @return what was found.
+ *
+ * A loose ref that is broken does not fall back to a packed one, as git's does
+ * not.
+ */
 static
 enum dj_internal_raw
 d_internal_read_raw(
@@ -3451,6 +3785,10 @@ d_internal_read_raw(
     return D_INTERNAL_RAW_OID;
 }
 
+/*
+d_git_repo_resolve
+  A ref at a time, five deep: a name ends the walk, a symbolic ref goes on.
+*/
 bool
 d_git_repo_resolve(
     struct dj_git_repo* _repo,
@@ -3523,6 +3861,10 @@ d_git_repo_resolve(
                            _name);
 }
 
+/*
+d_git_repo_symbolic
+  d_internal_read_raw, its target kept.
+*/
 char*
 d_git_repo_symbolic(
     struct dj_git_repo* _repo,
@@ -3550,11 +3892,14 @@ d_git_repo_symbolic(
     return target;
 }
 
-/*
-d_internal_refs_add
-  One ref more for a listing, its name copied; not one already there,
-which a loose ref was read before.
-*/
+/**
+ * @brief One ref more for a listing, its name copied; not one already there,
+ *        which a loose ref was read before.
+ *
+ * @param[in,out] _refs  the listing.
+ * @param[in]     _name  the ref's full name.
+ * @return true when added, or there already; false when memory runs out.
+ */
 static
 bool
 d_internal_refs_add(
@@ -3599,7 +3944,7 @@ d_internal_refs_add(
     return true;
 }
 
-// d_internal_walk
+// dj_internal_walk
 //   struct: a walk of loose refs: where they are kept, the names to list,
 //   and the subtrees of a work tree's own refs, which a linked work
 //   tree's common directory does not hold for it.
@@ -3610,11 +3955,14 @@ struct dj_internal_walk
     bool                skip_own;
 };
 
-/*
-d_internal_walk_refs
-  Every loose ref below a directory of refs, by name: a directory walked,
-a file listed if its name is one git allows.
-*/
+/**
+ * @brief Every loose ref below a directory of refs, by name: a directory
+ *        walked, a file listed if its name is one git allows.
+ *
+ * @param[in] _walk  the walk.
+ * @param[in] _name  the directory's name under the refs.
+ * @return true when walked; false when memory runs out.
+ */
 static
 bool
 d_internal_walk_refs(
@@ -3685,10 +4033,13 @@ d_internal_walk_refs(
     return walked;
 }
 
-/*
-d_internal_compare_refs
-  Orders refs by name.
-*/
+/**
+ * @brief Orders refs by name.
+ *
+ * @param[in] _left   the one ref.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_refs(
@@ -3703,11 +4054,12 @@ d_internal_compare_refs(
                   right->name);
 }
 
-/*
-d_internal_refs_unique
-  Orders refs by name and leaves one of each: a loose ref and a packed
-one of a name are one ref.
-*/
+/**
+ * @brief Orders refs by name and leaves one of each: a loose ref and a packed
+ *        one of a name are one ref.
+ *
+ * @param[in,out] _refs  the listing.
+ */
 static
 void
 d_internal_refs_unique(
@@ -3747,11 +4099,14 @@ d_internal_refs_unique(
     return;
 }
 
-/*
-d_internal_ref_peel
-  What a listed ref names: followed, and, when it names a tag, peeled -
-packed-refs's peeled line for a packed ref, else the tag read.
-*/
+/**
+ * @brief What a listed ref names: followed, and, when it names a tag, peeled -
+ *        packed-refs's peeled line for a packed ref, else the tag read.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in,out] _ref   the ref; what it names written.
+ * @return true when it leads somewhere; false otherwise.
+ */
 static
 bool
 d_internal_ref_peel(
@@ -3823,6 +4178,10 @@ d_internal_ref_peel(
     return true;
 }
 
+/*
+d_git_repo_refs
+  The loose refs walked, the packed added, each one of the prefix peeled.
+*/
 bool
 d_git_repo_refs(
     struct dj_git_repo* _repo,
@@ -3905,6 +4264,10 @@ d_git_repo_refs(
                                              NULL);
 }
 
+/*
+d_git_refs_release
+  Each ref's name freed, then the list.
+*/
 void
 d_git_refs_release(
     struct dj_git_refs* _refs
@@ -3949,11 +4312,16 @@ static const char* const d_internal_rules[6][2] =
     { "refs/remotes/", "/HEAD" }
 };
 
-/*
-d_internal_dwim
-  A ref's name completed by the first of rev-parse's rules that names a
-ref that leads somewhere.
-*/
+/**
+ * @brief A ref's name completed by the first of rev-parse's rules that names a
+ *        ref that leads somewhere.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _name    the name.
+ * @param[in]     _length  the name's length.
+ * @param[out]    _out     receives the object's name.
+ * @return true when one does; false otherwise.
+ */
 static
 bool
 d_internal_dwim(
@@ -4002,11 +4370,14 @@ d_internal_dwim(
     return false;
 }
 
-/*
-d_internal_ambiguous_path
-  Whether a name is one git's ambiguous_path refuses as a ref: a name whose
-last part, or any part but the last, is empty or only dots.
-*/
+/**
+ * @brief Whether a name is one git's ambiguous_path refuses as a ref: a name
+ *        whose last part, or any part but the last, is empty or only dots.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _length  the name's length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_ambiguous_path(
@@ -4035,10 +4406,13 @@ d_internal_ambiguous_path(
     return slash;
 }
 
-/*
-d_internal_all_hex
-  Whether bytes are all hex digits.
-*/
+/**
+ * @brief Whether bytes are all hex digits.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the name's length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_all_hex(
@@ -4059,10 +4433,15 @@ d_internal_all_hex(
     return true;
 }
 
-/*
-d_internal_short
-  A prefix in hex of four digits or more, naming one object alone.
-*/
+/**
+ * @brief A prefix in hex of four digits or more, naming one object alone.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _name    the name.
+ * @param[in]     _length  the name's length.
+ * @param[out]    _out     receives the object's name.
+ * @return true when it names one object; false otherwise.
+ */
 static
 bool
 d_internal_short(
@@ -4087,6 +4466,19 @@ d_internal_short(
                                   _out);
 }
 
+/**
+ * @brief Reads a revision without a path, as git's get_oid_1 reads one.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _name    the revision.
+ * @param[in]     _length  its length.
+ * @param[out]    _out     receives the object's name.
+ * @return true when it names an object; false otherwise, the repository saying
+ *         why.
+ *
+ * ~n and ^n off its end, then ^{...}, then a name, a describe's, a prefix in
+ * hex.
+ */
 static
 bool
 d_internal_rev_part(
@@ -4096,6 +4488,13 @@ d_internal_rev_part(
     struct dj_git_oid*  _out
 );
 
+/**
+ * @brief The branch the nth checkout before this one left, @{-n}.
+ *
+ * @param[in] _repo  the repository.
+ * @param[in] _nth   n, from 1.
+ * @return the branch, for the caller to free; NULL for none.
+ */
 static
 char*
 d_internal_prior_checkout(
@@ -4103,6 +4502,14 @@ d_internal_prior_checkout(
     unsigned long             _nth
 );
 
+/**
+ * @brief Reads text that is all decimal digits.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  its length.
+ * @param[out] _out     receives the number.
+ * @return true when it is; false otherwise.
+ */
 static
 bool
 d_internal_digits(
@@ -4131,15 +4538,18 @@ struct dj_internal_reflog
     size_t                           count;
 };
 
-/*
-d_internal_reflog_line
-  One line of a reflog, its newline taken off, as git's show_one_reflog_ent
-reads one: the old name and the new in hex, a space after each; an
-identity to its first `>`, and a space; a time as strtoumax reads one -
-spaces, a sign, digits - and not 0; a space, a sign and four digits; the
-message, past a tab if one follows. False for any other line, which git
-skips.
-*/
+/**
+ * @brief One line of a reflog, its newline taken off, as git's
+ *        show_one_reflog_ent reads one: the old name and the new in hex, a
+ *        space after each; an identity to its first `>`, and a space; a time as
+ *        strtoumax reads one - spaces, a sign, digits - and not 0; a space, a
+ *        sign and four digits; the message, past a tab if one follows.
+ *
+ * @param[in]  _repo  the repository.
+ * @param[in]  _line  the line.
+ * @param[out] _out   receives the entry, borrowing from the line.
+ * @return true when read; false for any other line, which git skips.
+ */
 static
 bool
 d_internal_reflog_line(
@@ -4227,12 +4637,16 @@ d_internal_reflog_line(
     return true;
 }
 
-/*
-d_internal_reflog_read
-  A ref's reflog, logs/<ref> - a work tree's own refs' in its directory -
-each line ended by a newline and read as git reads one; any other git
-skips, and so is it skipped here. False when there is no log.
-*/
+/**
+ * @brief A ref's reflog, logs/<ref> - a work tree's own refs' in its directory
+ *        - each line ended by a newline and read as git reads one; any other
+ *        git skips, and so is it skipped here.
+ *
+ * @param[in]  _repo  the repository.
+ * @param[in]  _ref   the ref's full name.
+ * @param[out] _out   receives the log.
+ * @return true when read; false when there is no log.
+ */
 static
 bool
 d_internal_reflog_read(
@@ -4305,10 +4719,11 @@ d_internal_reflog_read(
     return (_out->entries != NULL);
 }
 
-/*
-d_internal_reflog_free
-  Lets go of a reflog read.
-*/
+/**
+ * @brief Lets go of a reflog read.
+ *
+ * @param[in,out] _log  the log; left empty.
+ */
 static
 void
 d_internal_reflog_free(
@@ -4324,10 +4739,14 @@ d_internal_reflog_free(
     return;
 }
 
-/*
-d_internal_is_null
-  Whether a name is all zeros, as a reflog writes for a ref that was not.
-*/
+/**
+ * @brief Whether a name is all zeros, as a reflog writes for a ref that was
+ *        not.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _oid   the object's name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_null(
@@ -4350,17 +4769,24 @@ d_internal_is_null(
     return true;
 }
 
-/*
-d_internal_reflog_nth
-  A ref's value n changes ago, as git's read_ref_at counts them from git
-2.45, the log's lines counted from the newest, 0: @{0} is the ref's value
-now; @{n} is the nth line's new name, but the value now where the next
-newer line made the ref (git warns that the log ended there); and @{n} for
-a log of n lines is the oldest line's old name, if it has one. An empty
-log's @{0} is the value now. Before 2.45, git read the old name of the line
-just newer than the nth, which a gap - lines expired from within the log -
-makes another name.
-*/
+/**
+ * @brief A ref's value n changes ago, as git's read_ref_at counts them from git
+ *        2.45, the log's lines counted from the newest, 0: @{0} is the ref's
+ *        value now; @{n} is the nth line's new name, but the value now where
+ *        the next newer line made the ref (git warns that the log ended there);
+ *        and @{n} for a log of n lines is the oldest line's old name, if it has
+ *        one.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _ref   the ref's full name.
+ * @param[in]     _nth   n.
+ * @param[out]    _out   receives the object's name.
+ * @return true when found; false, the repository saying why, otherwise.
+ *
+ * An empty log's @{0} is the value now. Before 2.45, git read the old name of
+ * the line just newer than the nth, which a gap - lines expired from within the
+ * log - makes another name.
+ */
 static
 bool
 d_internal_reflog_nth(
@@ -4441,10 +4867,13 @@ d_internal_reflog_nth(
     return true;
 }
 
-/*
-d_internal_has_log
-  Whether a ref has a reflog to read.
-*/
+/**
+ * @brief Whether a ref has a reflog to read.
+ *
+ * @param[in] _repo  the repository.
+ * @param[in] _ref   the ref's full name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_has_log(
@@ -4462,13 +4891,17 @@ d_internal_has_log(
     return found;
 }
 
-/*
-d_internal_log_of
-  The ref whose reflog a name names, as git's dwim_log finds it: the first
-of rev-parse's rules naming a ref that leads somewhere and has a log, or
-whose symbolic target has one; for no name, the branch HEAD is on, or HEAD
-itself.
-*/
+/**
+ * @brief The ref whose reflog a name names, as git's dwim_log finds it: the
+ *        first of rev-parse's rules naming a ref that leads somewhere and has a
+ *        log, or whose symbolic target has one; for no name, the branch HEAD is
+ *        on, or HEAD itself.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _name    the name.
+ * @param[in]     _length  the name's length.
+ * @return the ref, for the caller to free; NULL for none.
+ */
 static
 char*
 d_internal_log_of(
@@ -4534,11 +4967,15 @@ d_internal_log_of(
     return found;
 }
 
-/*
-d_internal_branch_named
-  A branch's name as a mark's base gives it: @{-n} the nth prior checkout's,
-anything else itself; allocated.
-*/
+/**
+ * @brief A branch's name as a mark's base gives it: @{-n} the nth prior
+ *        checkout's, anything else itself; allocated.
+ *
+ * @param[in] _repo    the repository.
+ * @param[in] _name    the name.
+ * @param[in] _length  the name's length.
+ * @return the name, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_branch_named(
@@ -4567,12 +5004,13 @@ d_internal_branch_named(
                           _length);
 }
 
-/*
-d_internal_prior_checkout
-  The branch the nth checkout before this one left, @{-n}, as git's
-interpret_nth_prior_checkout reads HEAD's reflog for it: each "checkout:
-moving from A to B", newest first, the nth A.
-*/
+/**
+ * @brief The branch the nth checkout before this one left, @{-n}.
+ *
+ * @param[in] _repo  the repository.
+ * @param[in] _nth   n, from 1.
+ * @return the branch, for the caller to free; NULL for none.
+ */
 static
 char*
 d_internal_prior_checkout(
@@ -4620,11 +5058,15 @@ d_internal_prior_checkout(
     return branch;
 }
 
-/*
-d_internal_map_refspec
-  A ref mapped by a fetch refspec, +src:dst, a `*` in each taking the same
-text; NULL when the refspec does not take it.
-*/
+/**
+ * @brief A ref mapped by a fetch refspec, +src:dst, a `*` in each taking the
+ *        same text; NULL when the refspec does not take it.
+ *
+ * @param[in] _refspec  the refspec.
+ * @param[in] _ref      the ref's full name.
+ * @return the ref mapped, for the caller to free; NULL when the refspec does
+ *         not take it.
+ */
 static
 char*
 d_internal_map_refspec(
@@ -4700,14 +5142,20 @@ d_internal_map_refspec(
     return d_git_buffer_take(&out);
 }
 
-/*
-d_internal_upstream
-  A branch's upstream, @{u}, as git's branch_get finds it: its
-branch.<name>.merge, through the first of its remote's fetch refspecs
-that maps it, or itself for a remote of ".".
-  Long as git's branch_get is, which it follows: the branch, its merge, its
-remote, and the remote's refspecs.
-*/
+/**
+ * @brief A branch's upstream, @{u}, as git's branch_get finds it: its
+ *        branch.<name>.merge, through the first of its remote's fetch refspecs
+ *        that maps it, or itself for a remote of ".".
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _branch  the branch's name.
+ * @param[in]     _length  its length.
+ * @param[out]    _out     receives the object's name.
+ * @return true when found; false, the repository saying why, otherwise.
+ *
+ * Long as git's branch_get is, which it follows: the branch, its merge, its
+ * remote, and the remote's refspecs.
+ */
 static
 bool
 d_internal_upstream(
@@ -4810,10 +5258,14 @@ d_internal_upstream(
     return found;
 }
 
-/*
-d_internal_digits
-  Whether text is all decimal digits, and their number.
-*/
+/**
+ * @brief Reads text that is all decimal digits.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  its length.
+ * @param[out] _out     receives the number.
+ * @return true when it is; false otherwise.
+ */
 static
 bool
 d_internal_digits(
@@ -4841,14 +5293,21 @@ d_internal_digits(
     return (_length > 0u);
 }
 
-/*
-d_internal_at_mark
-  A name's @{...}, the last there: @{-n} a prior checkout, when it begins
-the name; @{u} and @{upstream} the upstream, in any case; @{n} the reflog's
-nth; @{push} and dates are not read. `_out_marked` says there was one.
-  Long as get_oid_basic's reading of a mark is, which it follows: the mark
-found, then each of its kinds.
-*/
+/**
+ * @brief A name's @{...}, the last there: @{-n} a prior checkout, when it
+ *        begins the name; @{u} and @{upstream} the upstream, in any case; @{n}
+ *        the reflog's nth; @{push} and dates are not read.
+ *
+ * @param[in,out] _repo        the repository.
+ * @param[in]     _name        the name.
+ * @param[in]     _length      the name's length.
+ * @param[out]    _out         receives the object's name.
+ * @param[out]    _out_marked  receives whether there was one.
+ * @return true when the mark names an object; false otherwise.
+ *
+ * Long as get_oid_basic's reading of a mark is, which it follows: the mark
+ * found, then each of its kinds.
+ */
 static
 bool
 d_internal_at_mark(
@@ -4995,12 +5454,18 @@ d_internal_at_mark(
     return found;
 }
 
-/*
-d_internal_basic
-  A name as git's get_oid_basic reads it: whole in hex; `@` for HEAD; a ref
-rev-parse's rules complete - not one ambiguous_path refuses. The reflog's
-@{...} is not read.
-*/
+/**
+ * @brief A name as git's get_oid_basic reads it: whole in hex; `@` for HEAD; a
+ *        ref rev-parse's rules complete - not one ambiguous_path refuses.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _name    the name.
+ * @param[in]     _length  the name's length.
+ * @param[out]    _out     receives the object's name.
+ * @return true when it names an object; false otherwise.
+ *
+ * The reflog's @{...} is not read.
+ */
 static
 bool
 d_internal_basic(
@@ -5054,11 +5519,16 @@ d_internal_basic(
                            _out);
 }
 
-/*
-d_internal_describe
-  A describe's name, SOMETHING-gHEX, by the hex after its last -g, as git's
-get_describe_name reads it.
-*/
+/**
+ * @brief A describe's name, SOMETHING-gHEX, by the hex after its last -g, as
+ *        git's get_describe_name reads it.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _name    the name.
+ * @param[in]     _length  the name's length.
+ * @param[out]    _out     receives the object's name.
+ * @return true when it names an object; false otherwise.
+ */
 static
 bool
 d_internal_describe(
@@ -5086,12 +5556,16 @@ d_internal_describe(
     return false;
 }
 
-/*
-d_internal_peel_to
-  An object peeled to a type, as git's peel_to_type peels: a tag to what
-it names, a commit to its tree, until the type is reached; D_GIT_OBJECT_NONE
-for anything at all, which must be there.
-*/
+/**
+ * @brief An object peeled to a type, as git's peel_to_type peels: a tag to what
+ *        it names, a commit to its tree, until the type is reached;
+ *        D_GIT_OBJECT_NONE for anything at all, which must be there.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in,out] _oid   the name; peeled in place.
+ * @param[in]     _type  the type.
+ * @return true when peeled; false, the repository saying why, otherwise.
+ */
 static
 bool
 d_internal_peel_to(
@@ -5163,10 +5637,13 @@ d_internal_peel_to(
                            NULL);
 }
 
-/*
-d_internal_peel_tags
-  An object peeled of its tags, to the first that is not one: ^{}.
-*/
+/**
+ * @brief An object peeled of its tags, to the first that is not one: ^{}.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in,out] _oid   the name; peeled in place.
+ * @return true when peeled; false, the repository saying why, otherwise.
+ */
 static
 bool
 d_internal_peel_tags(
@@ -5211,6 +5688,19 @@ d_internal_peel_tags(
                            NULL);
 }
 
+/**
+ * @brief Reads a revision without a path, as git's get_oid_1 reads one.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _name    the revision.
+ * @param[in]     _length  its length.
+ * @param[out]    _out     receives the object's name.
+ * @return true when it names an object; false otherwise, the repository saying
+ *         why.
+ *
+ * ~n and ^n off its end, then ^{...}, then a name, a describe's, a prefix in
+ * hex.
+ */
 static
 bool
 d_internal_rev_part(
@@ -5220,10 +5710,14 @@ d_internal_rev_part(
     struct dj_git_oid*  _out
 );
 
-/*
-d_internal_parent_of
-  A commit's parent: ^0 the commit itself, ^n its nth parent.
-*/
+/**
+ * @brief A commit's parent: ^0 the commit itself, ^n its nth parent.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in,out] _oid   the commit's name; its parent's in its place.
+ * @param[in]     _nth   n.
+ * @return true when there is one; false otherwise.
+ */
 static
 bool
 d_internal_parent_of(
@@ -5275,11 +5769,16 @@ d_internal_parent_of(
                                           NULL);
 }
 
-/*
-d_internal_suffix
-  A trailing ~n or ^n: its kind, the length before it, and n - 1 when no
-digits follow, as git counts it.
-*/
+/**
+ * @brief A trailing ~n or ^n: its kind, the length before it, and n - 1 when no
+ *        digits follow, as git counts it.
+ *
+ * @param[in]  _name       the name.
+ * @param[in]  _length     the name's length.
+ * @param[out] _out_base   receives the length before it.
+ * @param[out] _out_count  receives n.
+ * @return '~' or '^'; '\0' for none.
+ */
 static
 char
 d_internal_suffix(
@@ -5321,11 +5820,17 @@ d_internal_suffix(
     return _name[at - 1u];
 }
 
-/*
-d_internal_onion
-  A trailing ^{type}: what is before it, peeled - ^{} of its tags, ^{object}
-not at all, ^{commit}, ^{tree}, ^{blob}, ^{tag} to the type.
-*/
+/**
+ * @brief A trailing ^{type}: what is before it, peeled - ^{} of its tags,
+ *        ^{object} not at all, ^{commit}, ^{tree}, ^{blob}, ^{tag} to the type.
+ *
+ * @param[in,out] _repo     the repository.
+ * @param[in]     _name     the name.
+ * @param[in]     _length   the name's length.
+ * @param[out]    _out      receives the object's name.
+ * @param[out]    _out_was  receives whether there was one.
+ * @return true when peeled; false otherwise.
+ */
 static
 bool
 d_internal_onion(
@@ -5492,11 +5997,13 @@ d_internal_rev_part(
                                _out)) );
 }
 
-/*
-d_internal_colon
-  Where a revision's `:` before its path is: the first not within braces,
-as git finds it; D_GIT_REPO_NONE for none.
-*/
+/**
+ * @brief Where a revision's `:` before its path is: the first not within
+ *        braces, as git finds it; D_GIT_REPO_NONE for none.
+ *
+ * @param[in] _name  the revision.
+ * @return the `:`'s place; D_GIT_REPO_NONE for none.
+ */
 static
 size_t
 d_internal_colon(
@@ -5528,10 +6035,15 @@ d_internal_colon(
     return D_GIT_REPO_NONE;
 }
 
-/*
-d_internal_index_rev
-  :path and :n:path: the index's entry of the path at stage 0, or n.
-*/
+/**
+ * @brief :path and :n:path: the index's entry of the path at stage 0, or n.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _name  the revision.
+ * @param[out]    _out   receives the object's name.
+ * @return true when the index has it; false, the repository saying why,
+ *         otherwise.
+ */
 static
 bool
 d_internal_index_rev(
@@ -5576,6 +6088,11 @@ d_internal_index_rev(
     return true;
 }
 
+/*
+d_git_repo_rev
+  The index's entry for :path; else the revision by d_internal_rev_part, and,
+with a path, what its tree holds there.
+*/
 bool
 d_git_repo_rev(
     struct dj_git_repo* _repo,
@@ -5705,7 +6222,7 @@ d_git_repo_rev(
 //   walk goes on, as git's does, for dates that are out of order.
 #define D_INTERNAL_SLOP 5
 
-// d_internal_node
+// dj_internal_node
 //   struct: a commit of a walk: its name, its date and tree once parsed,
 //   its parents - which simplifying may cut - its marks, what its tree
 //   holds at the walk's path, once asked, and the last walk of ancestors
@@ -5726,7 +6243,7 @@ struct dj_internal_node
     unsigned          visit;
 };
 
-// d_internal_slot
+// dj_internal_slot
 //   struct: a commit waiting in the walk's queue, and when it came.
 struct dj_internal_slot
 {
@@ -5758,10 +6275,13 @@ struct dj_internal_walker
     unsigned                 generation;
 };
 
-/*
-d_internal_hash_of
-  Where a name begins its search in the walk's table.
-*/
+/**
+ * @brief Where a name begins its search in the walk's table.
+ *
+ * @param[in] _oid   the name.
+ * @param[in] _size  the table's size, a power of 2.
+ * @return the slot.
+ */
 static
 size_t
 d_internal_hash_of(
@@ -5777,10 +6297,12 @@ d_internal_hash_of(
     return hash & (_size - 1u);
 }
 
-/*
-d_internal_rehash
-  The table, doubled, every commit put in it again.
-*/
+/**
+ * @brief The table, doubled, every commit put in it again.
+ *
+ * @param[in,out] _walker  the walk.
+ * @return true when rebuilt; false when memory runs out.
+ */
 static
 bool
 d_internal_rehash(
@@ -5821,11 +6343,14 @@ d_internal_rehash(
     return true;
 }
 
-/*
-d_internal_node_of
-  The commit of a name, made when the walk has not met it;
-D_GIT_REPO_NONE when memory runs out.
-*/
+/**
+ * @brief The commit of a name, made when the walk has not met it;
+ *        D_GIT_REPO_NONE when memory runs out.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _oid     the commit's name.
+ * @return the commit's index; D_GIT_REPO_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_node_of(
@@ -5898,11 +6423,14 @@ d_internal_node_of(
     return _walker->count++;
 }
 
-/*
-d_internal_is_shallow
-  Whether a commit is one the repository's shallow file names, whose
-parents git does not see.
-*/
+/**
+ * @brief Whether a commit is one the repository's shallow file names, whose
+ *        parents git does not see.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _oid     the object's name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_shallow(
@@ -5925,11 +6453,14 @@ d_internal_is_shallow(
     return false;
 }
 
-/*
-d_internal_parse_node
-  A commit read and parsed, once: its date the committer's, its parents
-met - none for a shallow commit.
-*/
+/**
+ * @brief A commit read and parsed, once: its date the committer's, its parents
+ *        met - none for a shallow commit.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _node    the commit's index in the walk.
+ * @return true when parsed; false, the repository saying why, otherwise.
+ */
 static
 bool
 d_internal_parse_node(
@@ -5995,11 +6526,15 @@ d_internal_parse_node(
                                           NULL);
 }
 
-/*
-d_internal_before_slot
-  Whether a queued commit comes off before another: a later date first, of
-the same date the one that came first.
-*/
+/**
+ * @brief Whether a queued commit comes off before another: a later date first,
+ *        of the same date the one that came first.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _left    the left side.
+ * @param[in]     _right   the right side.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_before_slot(
@@ -6016,10 +6551,13 @@ d_internal_before_slot(
                (_left->order < _right->order) ) );
 }
 
-/*
-d_internal_push
-  A commit onto the queue, in its place.
-*/
+/**
+ * @brief A commit onto the queue, in its place.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _node    the commit's index in the walk.
+ * @return true when queued; false when memory runs out.
+ */
 static
 bool
 d_internal_push(
@@ -6077,10 +6615,12 @@ d_internal_push(
     return true;
 }
 
-/*
-d_internal_pop
-  The commit that comes off the queue next.
-*/
+/**
+ * @brief The commit that comes off the queue next.
+ *
+ * @param[in,out] _walker  the walk.
+ * @return the commit's index.
+ */
 static
 size_t
 d_internal_pop(
@@ -6143,10 +6683,13 @@ struct dj_internal_stack
     size_t  capacity;
 };
 
-/*
-d_internal_stack_add
-  One commit onto the stack.
-*/
+/**
+ * @brief One commit onto the stack.
+ *
+ * @param[in,out] _stack  the stack.
+ * @param[in]     _node   the commit's index.
+ * @return true when kept; false when memory runs out.
+ */
 static
 bool
 d_internal_stack_add(
@@ -6178,10 +6721,13 @@ d_internal_stack_add(
     return true;
 }
 
-/*
-d_internal_stack_push
-  A commit's parents onto the stack.
-*/
+/**
+ * @brief A commit's parents onto the stack.
+ *
+ * @param[in,out] _stack  the stack.
+ * @param[in]     _node   the commit.
+ * @return true when kept; false when memory runs out.
+ */
 static
 bool
 d_internal_stack_push(
@@ -6203,11 +6749,14 @@ d_internal_stack_push(
     return true;
 }
 
-/*
-d_internal_mark_parents
-  Marks the parents of a commit uninteresting, and theirs, as far as
-commits have been parsed, as git's mark_parents_uninteresting does.
-*/
+/**
+ * @brief Marks the parents of a commit uninteresting, and theirs, as far as
+ *        commits have been parsed, as git's mark_parents_uninteresting does.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _node    the commit's index in the walk.
+ * @return true when done; false otherwise.
+ */
 static
 bool
 d_internal_mark_parents(
@@ -6249,10 +6798,12 @@ d_internal_mark_parents(
                                              NULL);
 }
 
-/*
-d_internal_path_of
-  What a commit's tree holds at the walk's path, asked once.
-*/
+/**
+ * @brief What a commit's tree holds at the walk's path, asked once.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _node    the commit's index in the walk.
+ */
 static
 void
 d_internal_path_of(
@@ -6284,11 +6835,15 @@ d_internal_path_of(
     return;
 }
 
-/*
-d_internal_same_path
-  Whether two commits' trees hold the same at the walk's path: nothing in
-both, or the same object of the same mode.
-*/
+/**
+ * @brief Whether two commits' trees hold the same at the walk's path: nothing
+ *        in both, or the same object of the same mode.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _left    the left side.
+ * @param[in]     _right   the right side.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_path(
@@ -6318,15 +6873,20 @@ d_internal_same_path(
                                   &right->path_oid)) );
 }
 
-/*
-d_internal_simplify
-  A commit simplified as git's try_to_simplify_commit simplifies one for a
-path: a root is TREESAME when its tree has nothing there; a commit with a
-parent of the same there, that parent interesting, has that parent alone
-and is TREESAME; otherwise it is TREESAME only when no parent that counts
-differs - the interesting ones, if any are, else all.
-  Long as try_to_simplify_commit is, which it follows step by step.
-*/
+/**
+ * @brief A commit simplified as git's try_to_simplify_commit simplifies one for
+ *        a path: a root is TREESAME when its tree has nothing there; a commit
+ *        with a parent of the same there, that parent interesting, has that
+ *        parent alone and is TREESAME; otherwise it is TREESAME only when no
+ *        parent that counts differs - the interesting ones, if any are, else
+ *        all.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _node    the commit's index in the walk.
+ * @return true when done; false otherwise.
+ *
+ * Long as try_to_simplify_commit is, which it follows step by step.
+ */
 static
 bool
 d_internal_simplify(
@@ -6410,10 +6970,13 @@ d_internal_simplify(
     return true;
 }
 
-/*
-d_internal_put_parent
-  A parent onto the queue, once: marked seen when it goes on.
-*/
+/**
+ * @brief A parent onto the queue, once: marked seen when it goes on.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _parent  the parent's index.
+ * @return true when queued, or seen already; false when memory runs out.
+ */
 static
 bool
 d_internal_put_parent(
@@ -6433,14 +6996,18 @@ d_internal_put_parent(
                            _parent);
 }
 
-/*
-d_internal_process_parents
-  A commit's parents, as git's process_parents puts them on the queue,
-once a commit: an uninteresting commit's every parent, marked, theirs
-marked as far as they are parsed; an interesting one's, simplified for a
-path, the first alone for first parents.
-  Long as process_parents is, which it follows.
-*/
+/**
+ * @brief A commit's parents, as git's process_parents puts them on the queue,
+ *        once a commit: an uninteresting commit's every parent, marked, theirs
+ *        marked as far as they are parsed; an interesting one's, simplified for
+ *        a path, the first alone for first parents.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _node    the commit's index in the walk.
+ * @return true when done; false otherwise.
+ *
+ * Long as process_parents is, which it follows.
+ */
 static
 bool
 d_internal_process_parents(
@@ -6522,10 +7089,12 @@ d_internal_process_parents(
     return true;
 }
 
-/*
-d_internal_read_shallow
-  The shallow file's commits, a name in hex to a line.
-*/
+/**
+ * @brief The shallow file's commits, a name in hex to a line.
+ *
+ * @param[in,out] _walker  the walk.
+ * @return true when read, or there is none; false otherwise.
+ */
 static
 bool
 d_internal_read_shallow(
@@ -6573,10 +7142,11 @@ d_internal_read_shallow(
     return read;
 }
 
-/*
-d_internal_walker_free
-  Lets go of what a walk made.
-*/
+/**
+ * @brief Lets go of what a walk made.
+ *
+ * @param[in,out] _walker  the walk.
+ */
 static
 void
 d_internal_walker_free(
@@ -6597,11 +7167,14 @@ d_internal_walker_free(
     return;
 }
 
-/*
-d_internal_compare_starts
-  Orders a walk's first commits by date, the latest first; qsort is not
-stable, so the order they were given breaks ties.
-*/
+/**
+ * @brief Orders a walk's first commits by date, the latest first; qsort is not
+ *        stable, so the order they were given breaks ties.
+ *
+ * @param[in] _left   the one commit, a date and an order.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_starts(
@@ -6621,12 +7194,17 @@ d_internal_compare_starts(
     return (left[1] < right[1]) ? -1 : ( (left[1] > right[1]) ? 1 : 0 );
 }
 
-/*
-d_internal_start
-  One revision a walk starts from: named, peeled to its commit, marked -
-uninteresting, its parents too, when it is excluded - and kept to be
-queued, once.
-*/
+/**
+ * @brief One revision a walk starts from: named, peeled to its commit, marked -
+ *        uninteresting, its parents too, when it is excluded - and kept to be
+ *        queued, once.
+ *
+ * @param[in,out] _walker       the walk.
+ * @param[in]     _revision     the revision; a leading `^` excludes it.
+ * @param[in,out] _starts       the commits to queue.
+ * @param[out]    _out_limited  receives whether the walk is now limited.
+ * @return true when done; false otherwise.
+ */
 static
 bool
 d_internal_start(
@@ -6687,11 +7265,14 @@ d_internal_start(
                                 node);
 }
 
-/*
-d_internal_queue_starts
-  The first commits onto the queue, by date, ties in the order given, as
-prepare_revision_walk sorts them.
-*/
+/**
+ * @brief The first commits onto the queue, by date, ties in the order given, as
+ *        prepare_revision_walk sorts them.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _starts  the commits to queue.
+ * @return true when done; false otherwise.
+ */
 static
 bool
 d_internal_queue_starts(
@@ -6734,12 +7315,16 @@ d_internal_queue_starts(
     return queued;
 }
 
-/*
-d_internal_still_interesting
-  Whether a limited walk goes on past an uninteresting commit, as git's
-still_interesting decides: while the queue holds a commit as late as the
-last kept, or any interesting one, and for a few commits more.
-*/
+/**
+ * @brief Whether a limited walk goes on past an uninteresting commit, as git's
+ *        still_interesting decides: while the queue holds a commit as late as
+ *        the last kept, or any interesting one, and for a few commits more.
+ *
+ * @param[in] _walker  the walk.
+ * @param[in] _date    the last commit's date.
+ * @param[in] _slop    how many more it may go on for.
+ * @return how many more it may still go on for; 0 to stop.
+ */
 static
 int
 d_internal_still_interesting(
@@ -6774,11 +7359,14 @@ d_internal_still_interesting(
     return _slop - 1;
 }
 
-/*
-d_internal_wanted
-  Whether a commit comes out of a walk: not uninteresting, nor TREESAME to
-the path the walk is limited to.
-*/
+/**
+ * @brief Whether a commit comes out of a walk: not uninteresting, nor TREESAME
+ *        to the path the walk is limited to.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _node    the commit's index in the walk.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_wanted(
@@ -6793,12 +7381,16 @@ d_internal_wanted(
                ((flags & D_INTERNAL_TREESAME) == 0u) ) );
 }
 
-/*
-d_internal_limit
-  A limited walk, as git's limit_list makes one: the whole queue walked
-first, interesting commits kept in the order they came off, until only
-uninteresting ones remain; then the kept that are still interesting.
-*/
+/**
+ * @brief A limited walk, as git's limit_list makes one: the whole queue walked
+ *        first, interesting commits kept in the order they came off, until only
+ *        uninteresting ones remain; then the kept that are still interesting.
+ *
+ * @param[in,out] _walker   the walk.
+ * @param[in]     _options  the log's options.
+ * @param[out]    _out      receives the commits.
+ * @return true when done; false otherwise.
+ */
 static
 bool
 d_internal_limit(
@@ -6873,11 +7465,15 @@ d_internal_limit(
     return went;
 }
 
-/*
-d_internal_stream
-  A walk with nothing excluded, as git's get_revision_1 makes one: each
-commit off the queue, its parents on, given unless simplified away.
-*/
+/**
+ * @brief A walk with nothing excluded, as git's get_revision_1 makes one: each
+ *        commit off the queue, its parents on, given unless simplified away.
+ *
+ * @param[in,out] _walker   the walk.
+ * @param[in]     _options  the log's options.
+ * @param[out]    _out      receives the commits.
+ * @return true when done; false otherwise.
+ */
 static
 bool
 d_internal_stream(
@@ -6908,11 +7504,13 @@ d_internal_stream(
     return true;
 }
 
-/*
-d_internal_walk_path
-  The walk's path as a pathspec names one: no trailing slash; NULL for
-none, or for the top.
-*/
+/**
+ * @brief The walk's path as a pathspec names one: no trailing slash; NULL for
+ *        none, or for the top.
+ *
+ * @param[in] _path  the path; NULL for none.
+ * @return the path, for the caller to free; NULL for none, or the top.
+ */
 static
 char*
 d_internal_walk_path(
@@ -6945,6 +7543,10 @@ d_internal_walk_path(
     return path;
 }
 
+/*
+d_git_repo_log
+  A walk from the revisions: limited when one is excluded, else streamed.
+*/
 bool
 d_git_repo_log(
     struct dj_git_repo*              _repo,
@@ -7011,10 +7613,12 @@ d_git_repo_log(
     return walked;
 }
 
-/*
-d_internal_has_fresh
-  Whether the queue holds a commit not yet marked stale.
-*/
+/**
+ * @brief Whether the queue holds a commit not yet marked stale.
+ *
+ * @param[in,out] _walker  the walk.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_has_fresh(
@@ -7035,13 +7639,18 @@ d_internal_has_fresh(
     return false;
 }
 
-/*
-d_internal_paint
-  Paints down from two commits to what they share, as git's
-paint_down_to_common does: each commit off the queue takes the marks of
-the commits it was reached from to its parents; one reached from both is
-a result, and its parents are stale.
-*/
+/**
+ * @brief Paints down from two commits to what they share, as git's
+ *        paint_down_to_common does: each commit off the queue takes the marks
+ *        of the commits it was reached from to its parents; one reached from
+ *        both is a result, and its parents are stale.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in]     _one     the one commit.
+ * @param[in]     _two     the other.
+ * @param[out]    _out     receives what they share.
+ * @return true when done; false otherwise.
+ */
 static
 bool
 d_internal_paint(
@@ -7112,11 +7721,16 @@ d_internal_paint(
     return painted;
 }
 
-/*
-d_internal_reaches
-  Whether one commit reaches another by its parents: a walk of every
-ancestor, each visited once by this walk's generation.
-*/
+/**
+ * @brief Whether one commit reaches another by its parents: a walk of every
+ *        ancestor, each visited once by this walk's generation.
+ *
+ * @param[in,out] _walker       the walk.
+ * @param[in]     _from         the commit to walk from.
+ * @param[in]     _to           the commit looked for.
+ * @param[out]    _out_reaches  receives whether it is reached.
+ * @return true when done; false otherwise.
+ */
 static
 bool
 d_internal_reaches(
@@ -7167,11 +7781,14 @@ d_internal_reaches(
     return went;
 }
 
-/*
-d_internal_remove_redundant
-  Leaves among merge bases only those no other reaches, as git's
-remove_redundant does.
-*/
+/**
+ * @brief Leaves among merge bases only those no other reaches, as git's
+ *        remove_redundant does.
+ *
+ * @param[in,out] _walker  the walk.
+ * @param[in,out] _bases   the bases; those reached taken out.
+ * @return true when done; false otherwise.
+ */
 static
 bool
 d_internal_remove_redundant(

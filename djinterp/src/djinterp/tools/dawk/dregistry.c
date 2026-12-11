@@ -21,12 +21,19 @@
 #include "../../../../inc/djinterp/tools/dawk/dbanner.h"  // D_BANNER_LINE_MAX
 
 
-/*
-d_internal_ancestor_attribute
-  Returns the value of an attribute on this node or the nearest ancestor that
-carries it.  A derivation names a fact, not a place: top-level-dir() should
-not have to know that `top` lives on the file node three levels up.
-*/
+/**
+ * @brief Returns the value of an attribute on this node or the nearest ancestor
+ *        that carries it.
+ *
+ * @param[in] _tree        the node tree.
+ * @param[in] _node_index  the node's index.
+ * @param[in] _name        the name.
+ * @return the value; NULL when neither the node nor any ancestor carries the
+ *         attribute.
+ *
+ * A derivation names a fact, not a place: top-level-dir() should not have to
+ * know that `top` lives on the file node three levels up.
+ */
 static
 const char*
 d_internal_ancestor_attribute(

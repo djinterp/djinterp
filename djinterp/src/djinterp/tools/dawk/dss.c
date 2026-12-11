@@ -92,11 +92,13 @@ struct dj_dss_sheet
 // simples are.
 #define D_INTERNAL_LIST_MAX     32
 
-/*
-d_internal_vector_push
-  Appends one record, doubling the allocation when it is full.  Returns the
-index of the record, or D_DSS_NO_INDEX when the growth failed.
-*/
+/**
+ * @brief Appends one record, doubling the allocation when it is full.
+ *
+ * @param[in,out] _vector  the vector.
+ * @param[in]     _record  the record.
+ * @return the record's index; D_DSS_NO_INDEX when the growth failed.
+ */
 static
 uint32_t
 d_internal_vector_push(
@@ -134,11 +136,16 @@ d_internal_vector_push(
     return at;
 }
 
-/*
-d_internal_hash
-  FNV-1a over a counted string.  The table is small and the keys are short
-identifiers, so a stronger hash would buy nothing measurable.
-*/
+/**
+ * @brief FNV-1a over a counted string.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the hash.
+ *
+ * The table is small and the keys are short identifiers, so a stronger hash
+ * would buy nothing measurable.
+ */
 static
 uint32_t
 d_internal_hash(
@@ -157,11 +164,16 @@ d_internal_hash(
     return hash;
 }
 
-/*
-d_internal_intern_text
-  Returns the stored text for an identifier.  Every stored string carries a
-terminator, so the result is usable as a C string.
-*/
+/**
+ * @brief The stored text for an identifier.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _id     the identifier.
+ * @return the text, terminated; "" for an identifier the table does not hold.
+ *
+ * Every stored string carries a terminator, so the result is usable as a C
+ * string.
+ */
 static
 const char*
 d_internal_intern_text(
@@ -178,10 +190,14 @@ d_internal_intern_text(
     return _table->text + _table->offsets[_id];
 }
 
-/*
-d_internal_intern_grow
-  Rebuilds the bucket array at twice its size and refiles every identifier.
-*/
+/**
+ * @brief Rebuilds the bucket array at twice its size and refiles every
+ *        identifier.
+ *
+ * @param[in,out] _table  the table.
+ * @return true when refiled; false when the larger array cannot be allocated,
+ *         the table left as it was.
+ */
 static
 bool
 d_internal_intern_grow(
@@ -227,12 +243,17 @@ d_internal_intern_grow(
     return true;
 }
 
-/*
-d_internal_intern_add
-  Returns the identifier for a counted string, adding it when it is new.
-Equal text always yields the same identifier, which is what lets the matcher
-compare names as integers.
-*/
+/**
+ * @brief The identifier for a counted string, added when new.
+ *
+ * @param[in,out] _table   the table.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @return the identifier; D_DSS_NO_INDEX when it cannot be stored.
+ *
+ * Equal text always yields the same identifier, which is what lets the matcher
+ * compare names as integers.
+ */
 static
 uint32_t
 d_internal_intern_add(
@@ -355,12 +376,16 @@ struct dj_internal_parser
     uint8_t              dialect;  // dj_dss_dialect
 };
 
-/*
-d_internal_fail
-  Records the first failure and its position.  Later failures are ignored so
-that the report names the place the parse actually went wrong rather than the
-place it finally gave up.
-*/
+/**
+ * @brief Records the first failure and its position.
+ *
+ * @param[in,out] _parser   the parser.
+ * @param[in]     _message  the message.
+ * @return false, always, for the caller to return.
+ *
+ * Later failures are ignored so that the report names the place the parse
+ * actually went wrong rather than the place it finally gave up.
+ */
 static
 bool
 d_internal_fail(
@@ -384,12 +409,16 @@ d_internal_fail(
     return false;
 }
 
-/*
-d_internal_is_name_start
-  A CSSNAME may not begin with a digit.  That is the rule that keeps a
-subsystem such as /3d from being spelled as a type selector, and it is
-enforced here rather than discovered later.
-*/
+/**
+ * @brief Whether a character may begin a CSSNAME: a letter or an underscore,
+ *        and no digit.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ *
+ * That is the rule that keeps a subsystem such as /3d from being spelled as a
+ * type selector, and it is enforced here rather than discovered later.
+ */
 static
 bool
 d_internal_is_name_start(
@@ -403,9 +432,13 @@ d_internal_is_name_start(
              (_c == '_') );
 }
 
-/*
-d_internal_is_name_char
-*/
+/**
+ * @brief Whether a character may continue a CSSNAME: one that may begin it, or
+ *        a digit.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_name_char(
@@ -417,11 +450,13 @@ d_internal_is_name_char(
                (_c <= '9') ) );
 }
 
-/*
-d_internal_skip
-  Consumes blanks, newlines and `#` comments.  Newlines are counted so that a
-declaration can name its own line in a report.
-*/
+/**
+ * @brief Consumes blanks, newlines and `#` comments.
+ *
+ * @param[in,out] _parser  the parser.
+ *
+ * Newlines are counted so that a declaration can name its own line in a report.
+ */
 static
 void
 d_internal_skip(
@@ -487,10 +522,12 @@ d_internal_skip(
     return;
 }
 
-/*
-d_internal_peek
-  The character at the cursor, or NUL at the end of input.
-*/
+/**
+ * @brief The character at the cursor, or NUL at the end of input.
+ *
+ * @param[in,out] _parser  the parser.
+ * @return the character; NUL at the end of input.
+ */
 static
 char
 d_internal_peek(
@@ -505,10 +542,13 @@ d_internal_peek(
     return _parser->text[_parser->at];
 }
 
-/*
-d_internal_eat
-  Consumes a literal when it is present and reports whether it was.
-*/
+/**
+ * @brief Consumes a literal when it is present and reports whether it was.
+ *
+ * @param[in,out] _parser   the parser.
+ * @param[in]     _literal  the literal.
+ * @return true when it was present and consumed; false otherwise.
+ */
 static
 bool
 d_internal_eat(
@@ -535,12 +575,13 @@ d_internal_eat(
     return true;
 }
 
-/*
-d_internal_name
-  Reads a CSSNAME: a name start followed by name characters, with internal
-hyphens permitted only when a name character follows.  Returns the interned
-identifier, or D_DSS_NO_INDEX when no name is present.
-*/
+/**
+ * @brief Reads a CSSNAME: a name start followed by name characters, with
+ *        internal hyphens permitted only when a name character follows.
+ *
+ * @param[in,out] _parser  the parser.
+ * @return the interned identifier; D_DSS_NO_INDEX when no name is present.
+ */
 static
 uint32_t
 d_internal_name(
@@ -581,11 +622,15 @@ d_internal_name(
                                  _parser->at - start);
 }
 
-/*
-d_internal_string
-  Reads a double-quoted STRING and interns its body with escapes resolved to
-the escaped character, which is what the grammar's `Escape <- "\\" .` means.
-*/
+/**
+ * @brief Reads a double-quoted STRING and interns its body with escapes
+ *        resolved to the escaped character, which is what the grammar's `Escape
+ *        <- "\\" .` means.
+ *
+ * @param[in,out] _parser  the parser.
+ * @return the interned identifier; D_DSS_NO_INDEX when no string is present or
+ *         it is not closed.
+ */
 static
 uint32_t
 d_internal_string(
@@ -673,6 +718,15 @@ d_internal_string(
 // 3.  PARSING
 //==============================================================================
 
+/**
+ * @brief Reads one or more terms, appended contiguously, so a run is a first
+ *        index and a count.
+ *
+ * @param[in,out] _parser     the parser.
+ * @param[out]    _out_first  receives the first term's index.
+ * @param[out]    _out_count  receives how many terms there are.
+ * @return true when read; false otherwise, the parser failed.
+ */
 static
 bool
 d_internal_value_list(
@@ -681,11 +735,16 @@ d_internal_value_list(
     uint32_t*                  _out_count
 );
 
-/*
-d_internal_number
-  Reads a DECIMAL with an optional magnitude suffix.  The suffix multiplies
-rather than annotating, so [size>=4k] compares against 4096.
-*/
+/**
+ * @brief Reads a DECIMAL with an optional magnitude suffix.
+ *
+ * @param[in,out] _parser      the parser.
+ * @param[out]    _out_number  receives the number, its suffix applied.
+ * @return true when one was read; false otherwise.
+ *
+ * The suffix multiplies rather than annotating, so [size>=4k] compares against
+ * 4096.
+ */
 static
 bool
 d_internal_number(
@@ -738,11 +797,16 @@ d_internal_number(
     return true;
 }
 
-/*
-d_internal_attribute
-  Reads `[name]` or `[name OP value]`.  Operators are tried longest first, so
-`>=` is never read as `>` followed by a value beginning with `=`.
-*/
+/**
+ * @brief Reads `[name]` or `[name OP value]`.
+ *
+ * @param[in,out] _parser      the parser.
+ * @param[out]    _out_simple  receives the attribute selector.
+ * @return true when read; false on a malformed one, the parser failed.
+ *
+ * Operators are tried longest first, so `>=` is never read as `>` followed by a
+ * value beginning with `=`.
+ */
 static
 bool
 d_internal_attribute(
@@ -878,12 +942,15 @@ d_internal_attribute(
     return true;
 }
 
-/*
-d_internal_warn
-  Records a warning at the parse position.  A warning that cannot be stored is
-dropped: it is advice, and running out of memory for it must not fail the
-sheet.
-*/
+/**
+ * @brief Records a warning at the parse position.
+ *
+ * @param[in,out] _parser   the parser.
+ * @param[in]     _message  the message.
+ *
+ * A warning that cannot be stored is dropped: it is advice, and running out of
+ * memory for it must not fail the sheet.
+ */
 static
 void
 d_internal_warn(
@@ -903,6 +970,17 @@ d_internal_warn(
     return;
 }
 
+/**
+ * @brief Reads comma-separated selectors - relative ones, each with an optional
+ *        leading combinator, inside :has() - and stores them as one contiguous
+ *        run.
+ *
+ * @param[in,out] _parser     the parser.
+ * @param[in]     _relative   whether the selectors are relative.
+ * @param[out]    _out_first  receives the first selector's index.
+ * @param[out]    _out_count  receives how many selectors there are.
+ * @return true when read; false otherwise, the parser failed.
+ */
 static
 bool
 d_internal_selector_list(
@@ -912,12 +990,18 @@ d_internal_selector_list(
     uint32_t*                  _out_count
 );
 
-/*
-d_internal_nth
-  Reads the argument of :nth-child: `odd`, `even`, an integer, or An+B with
-either part optional and spaces around the sign, as Selectors Level 4 writes
-it.  `n` alone is 1n+0.
-*/
+/**
+ * @brief Reads the argument of :nth-child: `odd`, `even`, an integer, or An+B
+ *        with either part optional and spaces around the sign, as Selectors
+ *        Level 4 writes it.
+ *
+ * @param[in,out] _parser  the parser.
+ * @param[out]    _out_a   receives A.
+ * @param[out]    _out_b   receives B.
+ * @return true when read; false on a malformed one, the parser failed.
+ *
+ * `n` alone is 1n+0.
+ */
 static
 bool
 d_internal_nth(
@@ -1033,13 +1117,18 @@ d_internal_nth(
     return true;
 }
 
-/*
-d_internal_pseudo_arguments
-  Reads the parenthesized argument of a functional pseudo-class: a selector
-list for :not and :is, a relative one for :has, An+B for :nth-child and
-:nth-last-child.  Any other name taking an argument is refused here, where
-the sheet's author can see it, rather than matching nothing later.
-*/
+/**
+ * @brief Reads the parenthesized argument of a functional pseudo-class: a
+ *        selector list for :not and :is, a relative one for :has, An+B for
+ *        :nth-child and :nth-last-child.
+ *
+ * @param[in,out] _parser  the parser.
+ * @param[in,out] _simple  the pseudo-class; its arguments stored.
+ * @return true when read; false otherwise, the parser failed.
+ *
+ * Any other name taking an argument is refused here, where the sheet's author
+ * can see it, rather than matching nothing later.
+ */
 static
 bool
 d_internal_pseudo_arguments(
@@ -1098,14 +1187,18 @@ d_internal_pseudo_arguments(
     return true;
 }
 
-/*
-d_internal_compound
-  Reads one or more simple selectors with no whitespace between them.  The
-universal selector is only legal first, which the grammar implies by making
-every other simple a suffix.  The simples are gathered and stored together at
-the end, because a pseudo-class argument stores simples of its own and a
-compound's must be one contiguous run.
-*/
+/**
+ * @brief Reads one or more simple selectors with no whitespace between them.
+ *
+ * @param[in,out] _parser        the parser.
+ * @param[out]    _out_compound  receives the compound's index.
+ * @return true when one was read; false otherwise.
+ *
+ * The universal selector is only legal first, which the grammar implies by
+ * making every other simple a suffix.  The simples are gathered and stored
+ * together at the end, because a pseudo-class argument stores simples of its
+ * own and a compound's must be one contiguous run.
+ */
 static
 bool
 d_internal_compound(
@@ -1233,17 +1326,21 @@ d_internal_compound(
     return (*_out_compound != D_DSS_NO_INDEX);
 }
 
-/*
-d_internal_selector
-  Reads a chain of compounds joined by combinators.  A run of whitespace is a
-descendant combinator only when a compound follows it, which is what keeps
-`banner > rule {` from reading the brace as a compound.  Steps are gathered
-and stored together, for the same reason as a compound's simples.
-  Whitespace followed by an attribute selector - `a[x] [y]` - parses as a
-descendant combinator and asks for a `[y]` inside the `a[x]`, which is almost
-never meant: a compound was broken across a line.  The parser warns; writing
-`*[y]` says the descendant is intended and silences it.
-*/
+/**
+ * @brief Reads a chain of compounds joined by combinators.
+ *
+ * @param[in,out] _parser        the parser.
+ * @param[out]    _out_selector  receives the selector's index.
+ * @return true when one was read; false otherwise.
+ *
+ * A run of whitespace is a descendant combinator only when a compound follows
+ * it, which is what keeps `banner > rule {` from reading the brace as a
+ * compound.  Steps are gathered and stored together, for the same reason as a
+ * compound's simples. Whitespace followed by an attribute selector - `a[x] [y]`
+ * - parses as a descendant combinator and asks for a `[y]` inside the `a[x]`,
+ * which is almost never meant: a compound was broken across a line.  The parser
+ * warns; writing `*[y]` says the descendant is intended and silences it.
+ */
 static
 bool
 d_internal_selector(
@@ -1358,13 +1455,20 @@ d_internal_selector(
     return (*_out_selector != D_DSS_NO_INDEX);
 }
 
-/*
-d_internal_selector_list
-  Reads comma-separated selectors - relative ones, each with an optional
-leading combinator, inside :has() - and stores them as one contiguous run.
-Each selector is stored as it is read, and nested lists store theirs in
-between, so the list's records are copied to the end once all are read.
-*/
+/**
+ * @brief Reads comma-separated selectors - relative ones, each with an optional
+ *        leading combinator, inside :has() - and stores them as one contiguous
+ *        run.
+ *
+ * @param[in,out] _parser     the parser.
+ * @param[in]     _relative   whether the selectors are relative.
+ * @param[out]    _out_first  receives the first selector's index.
+ * @param[out]    _out_count  receives how many selectors there are.
+ * @return true when read; false otherwise, the parser failed.
+ *
+ * Each selector is stored as it is read, and nested lists store theirs in
+ * between, so the list's records are copied to the end once all are read.
+ */
 static
 bool
 d_internal_selector_list(
@@ -1446,12 +1550,19 @@ d_internal_selector_list(
     return !_parser->failed;
 }
 
-/*
-d_internal_value
-  Reads one declaration term.  A CSSNAME followed by `(` is a function and its
-arguments are a further value list, which is the only recursion here and is
-bounded by the source's own nesting.
-*/
+/**
+ * @brief Reads one declaration term.
+ *
+ * @param[in,out] _parser       the parser.
+ * @param[out]    _out_value    receives the term.
+ * @param[out]    _out_present  receives whether there was one.
+ * @return true when read, or none is there; false on a malformed one, the
+ *         parser failed.
+ *
+ * A CSSNAME followed by `(` is a function and its arguments are a further value
+ * list, which is the only recursion here and is bounded by the source's own
+ * nesting.
+ */
 static
 bool
 d_internal_value(
@@ -1588,12 +1699,19 @@ d_internal_value(
     return true;
 }
 
-/*
-d_internal_value_list
-  Reads one or more terms.  Values are appended contiguously, so a run is a
-first index and a count; a nested call therefore has to complete before the
-caller records its own range, which the recursion already guarantees.
-*/
+/**
+ * @brief Reads one or more terms, appended contiguously, so a run is a first
+ *        index and a count.
+ *
+ * @param[in,out] _parser     the parser.
+ * @param[out]    _out_first  receives the first term's index.
+ * @param[out]    _out_count  receives how many terms there are.
+ * @return true when read; false otherwise, the parser failed.
+ *
+ * Values are appended contiguously, so a run is a first index and a count; a
+ * nested call therefore has to complete before the caller records its own
+ * range, which the recursion already guarantees.
+ */
 static
 bool
 d_internal_value_list(
@@ -1696,12 +1814,17 @@ d_internal_value_list(
     return true;
 }
 
-/*
-d_internal_declaration
-  Reads `property : value...` with the grammar's own lookahead: a CSSNAME,
-optional blanks, a colon that is not a second colon.  Anything else is left
-for the caller to try as a rule.
-*/
+/**
+ * @brief Reads `property : value...` with the grammar's own lookahead: a
+ *        CSSNAME, optional blanks, a colon that is not a second colon.
+ *
+ * @param[in,out] _parser       the parser.
+ * @param[out]    _out_present  receives whether there was one.
+ * @return true when read, or none is there; false on a malformed one, the
+ *         parser failed.
+ *
+ * Anything else is left for the caller to try as a rule.
+ */
 static
 bool
 d_internal_declaration(
@@ -1782,12 +1905,18 @@ d_internal_declaration(
     return true;
 }
 
-/*
-d_internal_block
-  Reads a declaration block.  Statements are part of the grammar but not of
-this subset, so a block that holds one is rejected with its own message
-rather than a generic parse failure.
-*/
+/**
+ * @brief Reads a declaration block.
+ *
+ * @param[in,out] _parser     the parser.
+ * @param[out]    _out_first  receives the first declaration's index.
+ * @param[out]    _out_count  receives how many declarations there are.
+ * @return true when read; false otherwise, the parser failed.
+ *
+ * Statements are part of the grammar but not of this subset, so a block that
+ * holds one is rejected with its own message rather than a generic parse
+ * failure.
+ */
 static
 bool
 d_internal_block(
@@ -1850,12 +1979,15 @@ d_internal_block(
     return false;
 }
 
-/*
-d_internal_at_rule
-  Reads `@name prelude? ( block | ';' )`.  The prelude is kept verbatim as
-interned text because its meaning belongs to whoever registered the at-rule,
-not to the parser.
-*/
+/**
+ * @brief Reads `@name prelude? ( block | ';' )`.
+ *
+ * @param[in,out] _parser  the parser.
+ * @return true when read; false otherwise, the parser failed.
+ *
+ * The prelude is kept verbatim as interned text because its meaning belongs to
+ * whoever registered the at-rule, not to the parser.
+ */
 static
 bool
 d_internal_at_rule(
@@ -1936,10 +2068,12 @@ d_internal_at_rule(
             != D_DSS_NO_INDEX);
 }
 
-/*
-d_internal_style_rule
-  Reads a comma-separated selector list followed by a declaration block.
-*/
+/**
+ * @brief Reads a comma-separated selector list followed by a declaration block.
+ *
+ * @param[in,out] _parser  the parser.
+ * @return true when read; false otherwise, the parser failed.
+ */
 static
 bool
 d_internal_style_rule(
@@ -1979,11 +2113,13 @@ d_internal_style_rule(
 // 4.  ENTRY POINTS
 //==============================================================================
 
-/*
-d_internal_pseudo_kind
-  Resolves a pseudo-class name once, at parse, so the matcher switches on an
-integer instead of comparing text for every node.
-*/
+/**
+ * @brief Resolves a pseudo-class name once, at parse, so the matcher switches
+ *        on an integer instead of comparing text for every node.
+ *
+ * @param[in] _name  the name.
+ * @return the kind; D_DSS_PSEUDO_UNKNOWN for a name the matcher lacks.
+ */
 static
 uint8_t
 d_internal_pseudo_kind(
@@ -2021,13 +2157,21 @@ d_internal_pseudo_kind(
     return D_DSS_PSEUDO_UNKNOWN;
 }
 
-/*
-d_internal_specificity
-  CSS specificity of one selector: attributes, classes and pseudo-classes
-count in the middle place, types and pseudo-elements in the last; :is, :not
-and :has count as their most specific argument (Selectors 4).  DSS has no id
-selector, so the first place is always zero.  Each place saturates at 1023.
-*/
+/**
+ * @brief CSS specificity of one selector: attributes, classes and
+ *        pseudo-classes count in the middle place, types and pseudo-elements in
+ *        the last; :is, :not and :has count as their most specific argument
+ *        (Selectors 4).
+ *
+ * @param[in] _sheet     the sheet.
+ * @param[in] _selector  the selector's index.
+ * @param[in] _depth     how deep in pseudo-class arguments it stands, which
+ *                       bounds the recursion.
+ * @return the specificity, its places packed ten bits apart.
+ *
+ * DSS has no id selector, so the first place is always zero.  Each place
+ * saturates at 1023.
+ */
 static
 uint32_t
 d_internal_specificity(
@@ -2103,11 +2247,14 @@ d_internal_specificity(
     return (b << 10) | c;
 }
 
-/*
-d_internal_finish
-  The facts a parsed sheet can know without a symbol table: each
-pseudo-class's kind and each selector's specificity.  Symbols start unbound.
-*/
+/**
+ * @brief The facts a parsed sheet can know without a symbol table: each
+ *        pseudo-class's kind and each selector's specificity.
+ *
+ * @param[in] _sheet  the sheet.
+ *
+ * Symbols start unbound.
+ */
 static
 void
 d_internal_finish(
@@ -2208,6 +2355,10 @@ d_dss_bind(
     return true;
 }
 
+/*
+d_dss_symbols
+  The table the sheet interns its names in.
+*/
 struct dj_text_intern*
 d_dss_symbols(
     const struct dj_dss_sheet* _sheet
@@ -2234,9 +2385,10 @@ d_dss_parse(
 }
 
 /*
-d_dss_parse
-  Parses a sheet.  Returns NULL on failure with `_out_error` filled; the
-partially built sheet is released, so a caller never sees half a parse.
+d_dss_parse_ex
+  A recursive-descent parse of the grammar, one rule or at-rule at a time; on
+failure the partly built sheet is released, so a caller never sees half a parse,
+and `_out_error` says where and why.
 */
 struct dj_dss_sheet*
 d_dss_parse_ex(
@@ -2380,10 +2532,13 @@ d_dss_free(
     return;
 }
 
-/*
-d_internal_at
-  Returns the record at an index, or NULL when the index is out of range.
-*/
+/**
+ * @brief The record at an index.
+ *
+ * @param[in] _vector  the vector.
+ * @param[in] _at      the index.
+ * @return the record; NULL when the index is out of range.
+ */
 static
 const void*
 d_internal_at(
@@ -2399,6 +2554,10 @@ d_internal_at(
     return _vector->data + ((size_t)_at * _vector->stride);
 }
 
+/*
+d_dss_rule_count
+  A missing sheet holds none.
+*/
 size_t
 d_dss_rule_count(
     const struct dj_dss_sheet* _sheet
@@ -2407,6 +2566,10 @@ d_dss_rule_count(
     return _sheet ? _sheet->rules.count : 0u;
 }
 
+/*
+d_dss_rule_at
+  Bounds-checked, as d_internal_at checks it.
+*/
 const struct dj_dss_rule*
 d_dss_rule_at(
     const struct dj_dss_sheet* _sheet,
@@ -2417,6 +2580,10 @@ d_dss_rule_at(
                                   (uint32_t)_at) : NULL;
 }
 
+/*
+d_dss_at_rule_count
+  A missing sheet holds none.
+*/
 size_t
 d_dss_at_rule_count(
     const struct dj_dss_sheet* _sheet
@@ -2425,6 +2592,10 @@ d_dss_at_rule_count(
     return _sheet ? _sheet->at_rules.count : 0u;
 }
 
+/*
+d_dss_at_rule_at
+  Bounds-checked, as d_internal_at checks it.
+*/
 const struct dj_dss_at_rule*
 d_dss_at_rule_at(
     const struct dj_dss_sheet* _sheet,
@@ -2435,6 +2606,10 @@ d_dss_at_rule_at(
                                   (uint32_t)_at) : NULL;
 }
 
+/*
+d_dss_selector_at
+  Bounds-checked, as d_internal_at checks it.
+*/
 const struct dj_dss_selector*
 d_dss_selector_at(
     const struct dj_dss_sheet* _sheet,
@@ -2445,6 +2620,10 @@ d_dss_selector_at(
                                   _at) : NULL;
 }
 
+/*
+d_dss_compound_at
+  Bounds-checked, as d_internal_at checks it.
+*/
 const struct dj_dss_compound*
 d_dss_compound_at(
     const struct dj_dss_sheet* _sheet,
@@ -2455,6 +2634,10 @@ d_dss_compound_at(
                                   _at) : NULL;
 }
 
+/*
+d_dss_step_at
+  Bounds-checked, as d_internal_at checks it.
+*/
 const struct dj_dss_step*
 d_dss_step_at(
     const struct dj_dss_sheet* _sheet,
@@ -2465,6 +2648,10 @@ d_dss_step_at(
                                   _at) : NULL;
 }
 
+/*
+d_dss_simple_at
+  Bounds-checked, as d_internal_at checks it.
+*/
 const struct dj_dss_simple*
 d_dss_simple_at(
     const struct dj_dss_sheet* _sheet,
@@ -2475,6 +2662,10 @@ d_dss_simple_at(
                                   _at) : NULL;
 }
 
+/*
+d_dss_declaration_at
+  Bounds-checked, as d_internal_at checks it.
+*/
 const struct dj_dss_declaration*
 d_dss_declaration_at(
     const struct dj_dss_sheet* _sheet,
@@ -2485,6 +2676,10 @@ d_dss_declaration_at(
                                   _at) : NULL;
 }
 
+/*
+d_dss_value_at
+  Bounds-checked, as d_internal_at checks it.
+*/
 const struct dj_dss_value*
 d_dss_value_at(
     const struct dj_dss_sheet* _sheet,
@@ -2551,6 +2746,10 @@ d_dss_outranks(
     return (_a < _b);
 }
 
+/*
+d_dss_text
+  The interned text, as d_internal_intern_text gives it.
+*/
 const char*
 d_dss_text(
     const struct dj_dss_sheet* _sheet,

@@ -288,12 +288,24 @@ d_ninja_read(
     size_t           _capacity
 );
 
+/**
+ * @brief Releases a file's records; the text was never the reader's.
+ *
+ * @param[in,out] _ninja  the records; left empty.
+ */
 void
 d_ninja_release(
     struct dj_ninja* _ninja
 );
 
 // d_ninja_line_of gives the line, from 1, that holds a place in the text.
+/**
+ * @brief The line that holds a place in the text.
+ *
+ * @param[in] _ninja  the records.
+ * @param[in] _at     the place.
+ * @return the line, counted from 1.
+ */
 size_t
 d_ninja_line_of(
     const struct dj_ninja* _ninja,
@@ -306,16 +318,36 @@ d_ninja_line_of(
 // variable; d_ninja_section_name names a section: output, implicit_output,
 // input, implicit, order_only, validation, target, file; d_ninja_is_name
 // reports whether a text is a name ninja reads, `[A-Za-z0-9_.-]+`.
+/**
+ * @brief A kind's name, as its keyword spells it, "variable" for a variable.
+ *
+ * @param[in] _kind  the kind.
+ * @return the name; "" for a value past the kinds.
+ */
 const char*
 d_ninja_kind_name(
     enum dj_ninja_kind _kind
 );
 
+/**
+ * @brief A section's name: output, implicit_output, input, implicit,
+ *        order_only, validation, target or file.
+ *
+ * @param[in] _section  the section.
+ * @return the name; "" for a value past the sections.
+ */
 const char*
 d_ninja_section_name(
     enum dj_ninja_section _section
 );
 
+/**
+ * @brief Whether a text is a name ninja reads, `[A-Za-z0-9_.-]+`.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return true when it is; false otherwise.
+ */
 bool
 d_ninja_is_name(
     const char* _text,
@@ -325,6 +357,15 @@ d_ninja_is_name(
 // d_ninja_is_reserved reports whether a binding's name is one a rule may
 // have: command, depfile, dyndep, description, deps, generator, pool,
 // restat, rspfile, rspfile_content, msvc_deps_prefix.
+/**
+ * @brief Whether a binding's name is one a rule may have: command, depfile,
+ *        dyndep, description, deps, generator, pool, restat, rspfile,
+ *        rspfile_content, msvc_deps_prefix.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _length  the length of `_name`, in bytes.
+ * @return true when it is; false otherwise.
+ */
 bool
 d_ninja_is_reserved(
     const char* _name,
@@ -353,6 +394,16 @@ d_ninja_text_of(
 // d_ninja_unparse writes a value as ninja's Unparse does: its text decoded
 // and each reference as `${name}`; `_out` holds the value's length in
 // bytes, twice, and one more; the length written is returned.
+/**
+ * @brief Writes a value as ninja's Unparse does: its text decoded and each
+ *        reference as `${name}`.
+ *
+ * @param[in]  _ninja  the records.
+ * @param[in]  _value  the value.
+ * @param[out] _out    receives the text; it holds the value's length in bytes,
+ *                     twice, and one more.
+ * @return the length written.
+ */
 size_t
 d_ninja_unparse(
     const struct dj_ninja*       _ninja,
@@ -400,6 +451,19 @@ d_ninja_escape(
 // command: as it stands when every byte is one a shell takes as itself,
 // and quoted otherwise - in `'`, each `'` written `'\''`, or, `_win32`,
 // in `"` with backslashes before a quote doubled; the caller frees it.
+/**
+ * @brief Writes a path in ninja's canonical form, as CanonicalizePath makes it:
+ *        `.` and empty components dropped, `..` taken back over the component
+ *        before it where there is one, and "." for a path that comes to
+ *        nothing.
+ *
+ * @param[in]  _path    the path.
+ * @param[in]  _length  the length of `_path`, in bytes.
+ * @param[in]  _win32   whether `\` separates too, as on Windows.
+ * @param[out] _out     receives the path; it holds the path's length and two
+ *                      more.
+ * @return the length written.
+ */
 size_t
 d_ninja_canonical(
     const char* _path,
@@ -408,6 +472,18 @@ d_ninja_canonical(
     char*       _out
 );
 
+/**
+ * @brief Writes a path as ninja writes $in and $out into a command: as it
+ *        stands when every byte is one a shell takes as itself, and quoted
+ *        otherwise.
+ *
+ * @param[in]  _path        the path.
+ * @param[in]  _length      the length of `_path`, in bytes.
+ * @param[in]  _win32       whether to quote in `"`, backslashes before a quote
+ *                          doubled; in `'`, each `'` written `'\''`, otherwise.
+ * @param[out] _out_length  receives the result's length.
+ * @return the path, for the caller to free; NULL when memory runs out.
+ */
 char*
 d_ninja_shell_escape(
     const char* _path,

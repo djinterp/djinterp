@@ -72,7 +72,7 @@ struct dj_internal_env
 };
 
 // 1.2.3
-// d_internal_rule
+// dj_internal_rule
 //   struct: a rule, by its name, and the statement that defines it in its
 //   file; phony has none.
 struct dj_internal_rule
@@ -84,7 +84,7 @@ struct dj_internal_rule
 };
 
 // 1.2.4
-// d_internal_pool
+// dj_internal_pool
 //   struct: a pool, by its name, and its depth.
 struct dj_internal_pool
 {
@@ -124,7 +124,7 @@ struct dj_internal_edge
 };
 
 // 1.2.7
-// d_internal_node
+// dj_internal_node
 //   struct: a path of the build, and the edges about it.
 struct dj_internal_node
 {
@@ -135,7 +135,7 @@ struct dj_internal_node
 };
 
 // 1.2.8
-// d_internal_file
+// dj_internal_file
 //   struct: a file read, its text and its records.
 struct dj_internal_file
 {
@@ -208,11 +208,15 @@ struct dj_internal_edge_env
 // 2.  TEXT AND LISTS
 //==============================================================================
 
-/*
-d_internal_reserve
-  Room for `_more` bytes and a terminator; false, the buffer failed, when
-memory runs out.
-*/
+/**
+ * @brief Room for `_more` bytes and a terminator; false, the buffer failed,
+ *        when memory runs out.
+ *
+ * @param[in,out] _buffer  the buffer.
+ * @param[in]     _more    how many bytes more.
+ * @return true when there is room; false, the buffer failed, when memory runs
+ *         out.
+ */
 static
 bool
 d_internal_reserve(
@@ -257,10 +261,14 @@ d_internal_reserve(
     return true;
 }
 
-/*
-d_internal_add, d_internal_add_char
-  Appends to a buffer.
-*/
+/**
+ * @brief Appends to a buffer.
+ *
+ * @param[in,out] _buffer  the buffer.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @return true when appended; false when the buffer failed.
+ */
 static
 bool
 d_internal_add(
@@ -290,6 +298,13 @@ d_internal_add(
     return true;
 }
 
+/**
+ * @brief Appends one character to a buffer.
+ *
+ * @param[in,out] _buffer  the buffer.
+ * @param[in]     _c       the character.
+ * @return true when appended; false when the buffer failed.
+ */
 static
 bool
 d_internal_add_char(
@@ -302,11 +317,13 @@ d_internal_add_char(
                           1u);
 }
 
-/*
-d_internal_take
-  The buffer's text, for the caller to free, "" for an empty one; NULL,
-the text freed, for one that failed.
-*/
+/**
+ * @brief Takes a buffer's text.
+ *
+ * @param[in,out] _buffer  the buffer.
+ * @return the text, for the caller to free, "" for an empty buffer; NULL, the
+ *         text freed, for one that failed.
+ */
 static
 char*
 d_internal_take(
@@ -334,10 +351,13 @@ d_internal_take(
     return _buffer->text;
 }
 
-/*
-d_internal_copy
-  A string of its own.
-*/
+/**
+ * @brief Copies a run of bytes into a string of its own.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the copy, for the caller to free; NULL when it cannot be allocated.
+ */
 static
 char*
 d_internal_copy(
@@ -359,10 +379,13 @@ d_internal_copy(
     return copy;
 }
 
-/*
-d_internal_push
-  Adds an index to a list.
-*/
+/**
+ * @brief Adds an index to a list.
+ *
+ * @param[in,out] _list  the list.
+ * @param[in]     _item  the index.
+ * @return true when added; false when the list cannot grow.
+ */
 static
 bool
 d_internal_push(
@@ -393,10 +416,15 @@ d_internal_push(
     return true;
 }
 
-/*
-d_internal_grow
-  Room for one more record in an array that doubles as it fills.
-*/
+/**
+ * @brief Room for one more record in an array that doubles as it fills.
+ *
+ * @param[in,out] _array     the array; replaced when it grows.
+ * @param[in,out] _capacity  the array's capacity, in records.
+ * @param[in]     _count     how many records it holds.
+ * @param[in]     _size      a record's size.
+ * @return true when there is room; false when it cannot grow.
+ */
 static
 bool
 d_internal_grow(
@@ -428,10 +456,15 @@ d_internal_grow(
     return true;
 }
 
-/*
-d_internal_same
-  Whether two spans hold the same bytes.
-*/
+/**
+ * @brief Whether two spans hold the same bytes.
+ *
+ * @param[in] _left          the one span.
+ * @param[in] _left_length   its length.
+ * @param[in] _right         the other span.
+ * @param[in] _right_length  its length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same(
@@ -453,10 +486,13 @@ d_internal_same(
 // 3.  THE GRAPH'S RECORDS
 //==============================================================================
 
-/*
-d_internal_fail
-  Says why loading failed, and gives false; the first failure stands.
-*/
+/**
+ * @brief Says why loading failed, and gives false; the first failure stands.
+ *
+ * @param[in,out] _graph    the build being loaded.
+ * @param[in]     _message  the message.
+ * @return false, always.
+ */
 static
 bool
 d_internal_fail(
@@ -477,11 +513,16 @@ d_internal_fail(
     return false;
 }
 
-/*
-d_internal_fail_at
-  Fails with ninja's own form of a parser's error: the file, the line, and
-the message.
-*/
+/**
+ * @brief Fails with ninja's own form of a parser's error: the file, the line,
+ *        and the message.
+ *
+ * @param[in,out] _graph    the build being loaded.
+ * @param[in]     _file     the file's index.
+ * @param[in]     _line     the statement's line.
+ * @param[in]     _message  the parser's message.
+ * @return false, always.
+ */
 static
 bool
 d_internal_fail_at(
@@ -504,10 +545,13 @@ d_internal_fail_at(
                            text);
 }
 
-/*
-d_internal_warn
-  Keeps a warning, as ninja would print it.
-*/
+/**
+ * @brief Keeps a warning, as ninja would print it.
+ *
+ * @param[in,out] _graph    the build being loaded.
+ * @param[in]     _message  the warning.
+ * @return true when kept; false when memory runs out, the build failed.
+ */
 static
 bool
 d_internal_warn(
@@ -541,10 +585,15 @@ d_internal_warn(
     return true;
 }
 
-/*
-d_internal_new_env
-  A scope within another, or at the top; D_NINJA_NONE when memory runs out.
-*/
+/**
+ * @brief A scope within another, or at the top; D_NINJA_NONE when memory runs
+ *        out.
+ *
+ * @param[in,out] _graph   the build being loaded.
+ * @param[in]     _parent  the enclosing scope's index, or D_NINJA_NONE for the
+ *                         top.
+ * @return the scope's index; D_NINJA_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_new_env(
@@ -574,10 +623,15 @@ d_internal_new_env(
     return _graph->env_count++;
 }
 
-/*
-d_internal_find_binding
-  A scope's own binding of a name, or NULL.
-*/
+/**
+ * @brief A scope's own binding of a name, or NULL.
+ *
+ * @param[in] _graph   the build.
+ * @param[in] _env     the scope's index.
+ * @param[in] _name    the name.
+ * @param[in] _length  the length of `_name`, in bytes.
+ * @return the binding; NULL when the scope has none of the name.
+ */
 static
 const struct dj_internal_binding*
 d_internal_find_binding(
@@ -605,11 +659,17 @@ d_internal_find_binding(
     return NULL;
 }
 
-/*
-d_internal_bind
-  Binds a name in a scope, over a binding it has already; the value is
-taken.
-*/
+/**
+ * @brief Binds a name in a scope, over a binding it has already; the value is
+ *        taken.
+ *
+ * @param[in,out] _graph   the build being loaded.
+ * @param[in]     _env     the scope's index.
+ * @param[in]     _name    the name.
+ * @param[in]     _length  the length of `_name`, in bytes.
+ * @param[in,out] _value   the value, taken.
+ * @return true when bound; false when memory runs out, the build failed.
+ */
 static
 bool
 d_internal_bind(
@@ -669,11 +729,16 @@ d_internal_bind(
     return true;
 }
 
-/*
-d_internal_lookup
-  A variable through a scope and those about it, as BindingEnv's
-LookupVariable finds it; "" for none.
-*/
+/**
+ * @brief A variable through a scope and those about it, as BindingEnv's
+ *        LookupVariable finds it; "" for none.
+ *
+ * @param[in] _graph   the build.
+ * @param[in] _env     the scope's index.
+ * @param[in] _name    the name.
+ * @param[in] _length  the length of `_name`, in bytes.
+ * @return the value; "" for none.
+ */
 static
 const char*
 d_internal_lookup(
@@ -706,10 +771,16 @@ d_internal_lookup(
     return "";
 }
 
-/*
-d_internal_rule_in
-  A rule a scope defines itself, by its name, or D_NINJA_NONE.
-*/
+/**
+ * @brief A rule a scope defines itself, by its name, or D_NINJA_NONE.
+ *
+ * @param[in] _graph   the build.
+ * @param[in] _env     the scope's index.
+ * @param[in] _name    the rule's name.
+ * @param[in] _length  the length of `_name`, in bytes.
+ * @return the rule's index; D_NINJA_NONE when the scope defines none of the
+ *         name.
+ */
 static
 size_t
 d_internal_rule_in(
@@ -739,10 +810,15 @@ d_internal_rule_in(
     return D_NINJA_NONE;
 }
 
-/*
-d_internal_find_rule
-  A rule through a scope and those about it, as LookupRule finds it.
-*/
+/**
+ * @brief A rule through a scope and those about it, as LookupRule finds it.
+ *
+ * @param[in] _graph   the build.
+ * @param[in] _env     the scope's index.
+ * @param[in] _name    the rule's name.
+ * @param[in] _length  the length of `_name`, in bytes.
+ * @return the rule's index; D_NINJA_NONE for none.
+ */
 static
 size_t
 d_internal_find_rule(
@@ -774,10 +850,18 @@ d_internal_find_rule(
     return D_NINJA_NONE;
 }
 
-/*
-d_internal_add_rule
-  A rule defined in a scope.
-*/
+/**
+ * @brief A rule defined in a scope.
+ *
+ * @param[in,out] _graph      the build being loaded.
+ * @param[in]     _env        the scope's index.
+ * @param[in]     _name       the rule's name.
+ * @param[in]     _length     the length of `_name`, in bytes.
+ * @param[in]     _file       the file's index.
+ * @param[in]     _statement  its statement's index.
+ * @return true when taken; false when it is refused or memory runs out, the
+ *         build failed.
+ */
 static
 bool
 d_internal_add_rule(
@@ -821,10 +905,14 @@ d_internal_add_rule(
     return true;
 }
 
-/*
-d_internal_find_pool
-  A pool by its name, or D_NINJA_NONE.
-*/
+/**
+ * @brief A pool by its name, or D_NINJA_NONE.
+ *
+ * @param[in] _graph   the build.
+ * @param[in] _name    the pool's name.
+ * @param[in] _length  the length of `_name`, in bytes.
+ * @return the pool's index; D_NINJA_NONE for none.
+ */
 static
 size_t
 d_internal_find_pool(
@@ -849,10 +937,16 @@ d_internal_find_pool(
     return D_NINJA_NONE;
 }
 
-/*
-d_internal_add_pool
-  A pool of a depth.
-*/
+/**
+ * @brief A pool of a depth.
+ *
+ * @param[in,out] _graph   the build being loaded.
+ * @param[in]     _name    the pool's name.
+ * @param[in]     _length  the length of `_name`, in bytes.
+ * @param[in]     _depth   its depth.
+ * @return true when taken; false when it is refused or memory runs out, the
+ *         build failed.
+ */
 static
 bool
 d_internal_add_pool(
@@ -890,10 +984,13 @@ d_internal_add_pool(
 // 4.  NODES
 //==============================================================================
 
-/*
-d_internal_hash
-  FNV-1a over a path's bytes.
-*/
+/**
+ * @brief FNV-1a over a path's bytes.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the hash.
+ */
 static
 size_t
 d_internal_hash(
@@ -913,10 +1010,14 @@ d_internal_hash(
     return (size_t)hash;
 }
 
-/*
-d_internal_slot
-  Where a path stands in the table, or the empty slot it would take.
-*/
+/**
+ * @brief Where a path stands in the table, or the empty slot it would take.
+ *
+ * @param[in] _graph   the build.
+ * @param[in] _path    the canonical path.
+ * @param[in] _length  the length of `_path`, in bytes.
+ * @return the slot's index.
+ */
 static
 size_t
 d_internal_slot(
@@ -949,10 +1050,12 @@ d_internal_slot(
     return slot;
 }
 
-/*
-d_internal_rehash
-  A table twice the size, every node in it again.
-*/
+/**
+ * @brief A table twice the size, every node in it again.
+ *
+ * @param[in,out] _graph  the build being loaded.
+ * @return true when rebuilt; false when memory runs out, the build failed.
+ */
 static
 bool
 d_internal_rehash(
@@ -993,10 +1096,14 @@ d_internal_rehash(
     return true;
 }
 
-/*
-d_internal_lookup_node
-  The node of a canonical path, or D_NINJA_NONE.
-*/
+/**
+ * @brief The node of a canonical path, or D_NINJA_NONE.
+ *
+ * @param[in] _graph   the build.
+ * @param[in] _path    the canonical path.
+ * @param[in] _length  the length of `_path`, in bytes.
+ * @return the node's index; D_NINJA_NONE for none.
+ */
 static
 size_t
 d_internal_lookup_node(
@@ -1016,11 +1123,15 @@ d_internal_lookup_node(
                                          _length)];
 }
 
-/*
-d_internal_get_node
-  The node of a canonical path, made when there is none, as GetNode makes
-it; D_NINJA_NONE when memory runs out.
-*/
+/**
+ * @brief The node of a canonical path, made when there is none, as GetNode
+ *        makes it; D_NINJA_NONE when memory runs out.
+ *
+ * @param[in,out] _graph   the build being loaded.
+ * @param[in]     _path    the canonical path.
+ * @param[in]     _length  the length of `_path`, in bytes.
+ * @return the node's index; D_NINJA_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_get_node(
@@ -1084,10 +1195,14 @@ d_internal_get_node(
 // 5.  EVALUATION
 //==============================================================================
 
-/*
-d_internal_add_text_piece
-  A text piece's text, decoded, appended.
-*/
+/**
+ * @brief A text piece's text, decoded, appended.
+ *
+ * @param[in]     _ninja  the file's records.
+ * @param[in]     _piece  the piece.
+ * @param[in,out] _out    the buffer, appended to.
+ * @return true when appended; false when the buffer failed.
+ */
 static
 bool
 d_internal_add_text_piece(
@@ -1110,11 +1225,16 @@ d_internal_add_text_piece(
     return true;
 }
 
-/*
-d_internal_evaluate
-  A value evaluated in a scope, as EvalString's Evaluate does with a
-BindingEnv; the caller frees it.
-*/
+/**
+ * @brief A value evaluated in a scope, as EvalString's Evaluate does with a
+ *        BindingEnv; the caller frees it.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _file   the file's index.
+ * @param[in] _value  the value's index in the file's records.
+ * @param[in] _env    the scope's index.
+ * @return the value, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_evaluate(
@@ -1158,11 +1278,18 @@ d_internal_evaluate(
     return d_internal_take(&out);
 }
 
-/*
-d_internal_rule_value
-  The value a rule binds a name to, as the last binding of the name in its
-statement: its file and value, or false for none.
-*/
+/**
+ * @brief The value a rule binds a name to, as the last binding of the name in
+ *        its statement: its file and value, or false for none.
+ *
+ * @param[in]  _graph      the build.
+ * @param[in]  _rule       the rule's index.
+ * @param[in]  _name       the binding's name.
+ * @param[in]  _length     the length of `_name`, in bytes.
+ * @param[out] _out_value  receives the value's index in its rule's file's
+ *                         records.
+ * @return true when the rule binds the name; false otherwise.
+ */
 static
 bool
 d_internal_rule_value(
@@ -1207,11 +1334,18 @@ d_internal_rule_value(
     return found;
 }
 
-/*
-d_internal_path_list
-  An edge's nodes from one index to another, a separator between, each
-shell-escaped when asked, as MakePathList writes them.
-*/
+/**
+ * @brief An edge's nodes from one index to another, a separator between, each
+ *        shell-escaped when asked, as MakePathList writes them.
+ *
+ * @param[in]     _env        the edge's scope.
+ * @param[in]     _list       the edge's nodes.
+ * @param[in]     _from       the first index.
+ * @param[in]     _to         the index past the last.
+ * @param[in]     _separator  what goes between them: a space or a newline.
+ * @param[in,out] _out        the buffer, appended to.
+ * @return true when written; false when the buffer failed.
+ */
 static
 bool
 d_internal_path_list(
@@ -1265,6 +1399,20 @@ d_internal_path_list(
     return !_out->failed;
 }
 
+/**
+ * @brief EdgeEnv's LookupVariable: $in, $in_newline and $out from the edge's
+ *        paths; any other name its rule's binding, evaluated in the edge's
+ *        sense, else the scopes about the edge.
+ *
+ * @note A name already being evaluated within itself is a cycle, refused as
+ *       ninja refuses it.
+ *
+ * @param[in,out] _env     the edge's scope, and the names being evaluated.
+ * @param[in]     _name    the name.
+ * @param[in]     _length  the length of `_name`, in bytes.
+ * @param[in,out] _out     the buffer, appended to.
+ * @return true when looked up; false for a cycle or memory that ran out.
+ */
 static
 bool
 d_internal_edge_lookup(
@@ -1274,11 +1422,16 @@ d_internal_edge_lookup(
     struct dj_internal_buffer*   _out
 );
 
-/*
-d_internal_edge_evaluate
-  A value of a rule's evaluated in an edge's sense: each reference looked
-up as EdgeEnv looks one up.
-*/
+/**
+ * @brief A value of a rule's evaluated in an edge's sense: each reference
+ *        looked up as EdgeEnv looks one up.
+ *
+ * @param[in,out] _env    the edge's scope.
+ * @param[in]     _file   the file's index.
+ * @param[in]     _value  the value's index in the file's records.
+ * @param[in,out] _out    the buffer, appended to.
+ * @return true when evaluated; false for a cycle or memory that ran out.
+ */
 static
 bool
 d_internal_edge_evaluate(
@@ -1319,11 +1472,15 @@ d_internal_edge_evaluate(
              (!_out->failed) );
 }
 
-/*
-d_internal_cycle
-  Whether a name is among those being evaluated: the cycle, from it, is
-written as ninja writes one, and the evaluation fails.
-*/
+/**
+ * @brief Whether a name is among those being evaluated: the cycle, from it, is
+ *        written as ninja writes one, and the evaluation fails.
+ *
+ * @param[in,out] _env     the scope's index.
+ * @param[in]     _name    the name.
+ * @param[in]     _length  the length of `_name`, in bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_cycle(
@@ -1385,12 +1542,19 @@ d_internal_cycle(
     return true;
 }
 
-/*
-d_internal_fallback
-  BindingEnv's LookupWithFallback from the edge's scope: the scope's own
-binding, else the rule's value evaluated in the edge's sense, else the
-scopes about it.
-*/
+/**
+ * @brief BindingEnv's LookupWithFallback from the edge's scope: the scope's own
+ *        binding, else the rule's value evaluated in the edge's sense, else the
+ *        scopes about it.
+ *
+ * @param[in,out] _env        the edge's scope.
+ * @param[in]     _name       the name.
+ * @param[in]     _length     the length of `_name`, in bytes.
+ * @param[in]     _has_value  whether the rule binds the name.
+ * @param[in]     _value      the rule's value's index, when it does.
+ * @param[in,out] _out        the buffer, appended to.
+ * @return true when looked up; false for a cycle or memory that ran out.
+ */
 static
 bool
 d_internal_fallback(
@@ -1441,14 +1605,22 @@ d_internal_fallback(
     return true;
 }
 
-/*
-d_internal_edge_lookup
-  EdgeEnv's LookupVariable: $in, $in_newline and $out from the edge's
-paths; else the name, checked for a cycle once the evaluation is within
-another, kept on the stack while its rule's value is evaluated, looked up
-with the fallback.
-  Long as it is ninja's own order of lookups, each a step.
-*/
+/**
+ * @brief EdgeEnv's LookupVariable: $in, $in_newline and $out from the edge's
+ *        paths; any other name its rule's binding, evaluated in the edge's
+ *        sense, else the scopes about the edge.
+ *
+ * @note A name already being evaluated within itself is a cycle, refused as
+ *       ninja refuses it.
+ *
+ * @param[in,out] _env     the edge's scope, and the names being evaluated.
+ * @param[in]     _name    the name.
+ * @param[in]     _length  the length of `_name`, in bytes.
+ * @param[in,out] _out     the buffer, appended to.
+ * @return true when looked up; false for a cycle or memory that ran out.
+ *
+ * Long as it is ninja's own order of lookups, each a step.
+ */
 static
 bool
 d_internal_edge_lookup(
@@ -1553,11 +1725,19 @@ d_internal_edge_lookup(
     return ok;
 }
 
-/*
-d_internal_edge_binding
-  An edge's binding evaluated: the text, for the caller to free, or NULL
-with the reason in `_problem`.
-*/
+/**
+ * @brief An edge's binding evaluated: the text, for the caller to free, or NULL
+ *        with the reason in `_problem`.
+ *
+ * @param[in]  _graph     the build.
+ * @param[in]  _edge      the edge's index.
+ * @param[in]  _name      the binding's name.
+ * @param[in]  _escape    whether $in and $out are shell-escaped.
+ * @param[out] _problem   receives why it could not be evaluated.
+ * @param[in]  _capacity  the size of `_problem`.
+ * @return the text, for the caller to free; NULL, `_problem` saying why,
+ *         otherwise.
+ */
 static
 char*
 d_internal_edge_binding(
@@ -1602,11 +1782,14 @@ d_internal_edge_binding(
 // 6.  VERSIONS
 //==============================================================================
 
-/*
-d_internal_parse_version
-  Ninja's ParseVersion: the major number to the first `.`, and the minor to
-the next.
-*/
+/**
+ * @brief Ninja's ParseVersion: the major number to the first `.`, and the minor
+ *        to the next.
+ *
+ * @param[in]  _version    the version.
+ * @param[out] _out_major  receives the major number.
+ * @param[out] _out_minor  receives the minor.
+ */
 static
 void
 d_internal_parse_version(
@@ -1624,10 +1807,14 @@ d_internal_parse_version(
     return;
 }
 
-/*
-d_internal_at_least
-  Whether the ninja acted as is a version or later.
-*/
+/**
+ * @brief Whether the ninja acted as is a version or later.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _major  the major number.
+ * @param[in] _minor  the minor.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_at_least(
@@ -1641,11 +1828,15 @@ d_internal_at_least(
                (_graph->minor >= _minor) ) );
 }
 
-/*
-d_internal_check_version
-  Ninja's CheckNinjaVersion: a build that requires a later ninja is
-refused; one written for an older major version is warned of.
-*/
+/**
+ * @brief Ninja's CheckNinjaVersion: a build that requires a later ninja is
+ *        refused; one written for an older major version is warned of.
+ *
+ * @param[in,out] _graph     the build being loaded.
+ * @param[in]     _required  the version required.
+ * @return true when it may be loaded; false when it requires a later ninja, the
+ *         build failed.
+ */
 static
 bool
 d_internal_check_version(
@@ -1693,11 +1884,15 @@ d_internal_check_version(
     return true;
 }
 
-/*
-d_internal_depth
-  A pool's depth as the version reads it: atol's reading before 1.14, and
-from_chars's, the whole text a number, from 1.14; -1 for one refused.
-*/
+/**
+ * @brief A pool's depth as the version reads it: atol's reading before 1.14,
+ *        and from_chars's, the whole text a number, from 1.14; -1 for one
+ *        refused.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _text   the depth's text.
+ * @return the depth; -1 for one refused.
+ */
 static
 int
 d_internal_depth(
@@ -1756,6 +1951,20 @@ d_internal_depth(
 // 7.  STATEMENTS
 //==============================================================================
 
+/**
+ * @brief Takes a file, statement by statement, in a scope; the file is kept,
+ *        its text taken.
+ *
+ * @note A refusal the reader made is reported once what came before it has been
+ *       taken.
+ *
+ * @param[in,out] _graph   the build being loaded.
+ * @param[in]     _path    the file's path.
+ * @param[in,out] _text    its text, taken.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @param[in]     _env     the scope's index.
+ * @return true when taken; false otherwise, the build failed.
+ */
 static
 bool
 d_internal_load_file(
@@ -1766,11 +1975,18 @@ d_internal_load_file(
     size_t                 _env
 );
 
-/*
-d_internal_canonical
-  A path evaluated and made canonical; NULL, the build failed, for one
-that comes to nothing or memory that ran out.
-*/
+/**
+ * @brief A path evaluated and made canonical; NULL, the build failed, for one
+ *        that comes to nothing or memory that ran out.
+ *
+ * @param[in,out] _graph  the build being loaded.
+ * @param[in]     _file   the file's index.
+ * @param[in]     _value  the value's index in the file's records.
+ * @param[in]     _env    the scope's index.
+ * @param[in]     _line   the statement's line.
+ * @return the path, for the caller to free; NULL, the build failed, for one
+ *         that comes to nothing or memory that ran out.
+ */
 static
 char*
 d_internal_canonical(
@@ -1829,10 +2045,16 @@ d_internal_canonical(
     return out;
 }
 
-/*
-d_internal_variable
-  A variable bound where it stands, a required version checked first.
-*/
+/**
+ * @brief A variable bound where it stands, a required version checked first.
+ *
+ * @param[in,out] _graph      the build being loaded.
+ * @param[in]     _file       the file's index.
+ * @param[in]     _statement  the statement.
+ * @param[in]     _env        the scope's index.
+ * @return true when taken; false when it is refused or memory runs out, the
+ *         build failed.
+ */
 static
 bool
 d_internal_variable(
@@ -1872,10 +2094,16 @@ d_internal_variable(
                            value);
 }
 
-/*
-d_internal_rule
-  A rule, defined once in its scope.
-*/
+/**
+ * @brief A rule, defined once in its scope.
+ *
+ * @param[in,out] _graph  the build being loaded.
+ * @param[in]     _file   the file's index.
+ * @param[in]     _index  the statement's index in its file.
+ * @param[in]     _env    the scope's index.
+ * @return true when taken; false when it is refused or memory runs out, the
+ *         build failed.
+ */
 static
 bool
 d_internal_rule(
@@ -1922,10 +2150,16 @@ d_internal_rule(
                                _index);
 }
 
-/*
-d_internal_pool
-  A pool, defined once, its depth read from each binding as it comes.
-*/
+/**
+ * @brief A pool, defined once, its depth read from each binding as it comes.
+ *
+ * @param[in,out] _graph      the build being loaded.
+ * @param[in]     _file       the file's index.
+ * @param[in]     _statement  the statement.
+ * @param[in]     _env        the scope's index.
+ * @return true when taken; false when it is refused or memory runs out, the
+ *         build failed.
+ */
 static
 bool
 d_internal_pool(
@@ -1997,10 +2231,16 @@ d_internal_pool(
                                depth);
 }
 
-/*
-d_internal_default
-  Each target of a default, a node the build names already.
-*/
+/**
+ * @brief Each target of a default, a node the build names already.
+ *
+ * @param[in,out] _graph      the build being loaded.
+ * @param[in]     _file       the file's index.
+ * @param[in]     _statement  the statement.
+ * @param[in]     _env        the scope's index.
+ * @return true when taken; false when it is refused or memory runs out, the
+ *         build failed.
+ */
 static
 bool
 d_internal_default(
@@ -2064,11 +2304,16 @@ d_internal_default(
     return true;
 }
 
-/*
-d_internal_read_file
-  A file's bytes, from the directory ninja runs in, terminated; NULL, the
-reason given as strerror gives it, when it cannot be read.
-*/
+/**
+ * @brief A file's bytes, from the directory ninja runs in, terminated; NULL,
+ *        the reason given as strerror gives it, when it cannot be read.
+ *
+ * @param[in]  _graph       the build.
+ * @param[in]  _path        the path.
+ * @param[out] _out_length  receives the file's length.
+ * @param[out] _out_why     receives the reason, when it cannot be read.
+ * @return the bytes, for the caller to free; NULL when they cannot be read.
+ */
 static
 char*
 d_internal_read_file(
@@ -2146,11 +2391,18 @@ d_internal_read_file(
     return d_internal_take(&text);
 }
 
-/*
-d_internal_include
-  An include, in the scope it stands in, or a subninja, in a scope of its
-own within it; a file that cannot be read is reported at the statement.
-*/
+/**
+ * @brief An include, in the scope it stands in, or a subninja, in a scope of
+ *        its own within it; a file that cannot be read is reported at the
+ *        statement.
+ *
+ * @param[in,out] _graph      the build being loaded.
+ * @param[in]     _file       the file's index.
+ * @param[in]     _statement  the statement.
+ * @param[in]     _env        the scope's index.
+ * @return true when taken; false when it is refused or memory runs out, the
+ *         build failed.
+ */
 static
 bool
 d_internal_include(
@@ -2219,11 +2471,17 @@ d_internal_include(
 
 // 7.1    Builds
 //------------------------------------------------------------------------------
-/*
-d_internal_new_edge
-  An edge of a rule, in a scope: the build's own, when it has bindings,
-each evaluated in the file's scope as ninja evaluates them.
-*/
+/**
+ * @brief An edge of a rule, in a scope: the build's own, when it has bindings,
+ *        each evaluated in the file's scope as ninja evaluates them.
+ *
+ * @param[in,out] _graph  the build being loaded.
+ * @param[in]     _file   the file's index.
+ * @param[in]     _index  the statement's index in its file.
+ * @param[in]     _rule   the rule's index.
+ * @param[in]     _env    the scope's index.
+ * @return the edge's index; D_NINJA_NONE when memory runs out.
+ */
 static
 size_t
 d_internal_new_edge(
@@ -2297,11 +2555,15 @@ d_internal_new_edge(
     return _graph->edge_count++;
 }
 
-/*
-d_internal_edge_pool
-  An edge's pool, by the binding its rule or its scope gives, evaluated as
-ninja evaluates it, before the edge has a path.
-*/
+/**
+ * @brief An edge's pool, by the binding its rule or its scope gives, evaluated
+ *        as ninja evaluates it, before the edge has a path.
+ *
+ * @param[in,out] _graph  the build being loaded.
+ * @param[in]     _edge   the edge's index.
+ * @param[in]     _line   the statement's line.
+ * @return true when the pool is found; false otherwise, the build failed.
+ */
 static
 bool
 d_internal_edge_pool(
@@ -2356,13 +2618,23 @@ d_internal_edge_pool(
     return true;
 }
 
-/*
-d_internal_edge_paths
-  An edge's paths of the sections `_first` to `_last`, each evaluated in
-the edge's scope, made canonical and made a node: as an output, the edge
-its in-edge; as an input, a validation, the edge one of its out-edges.
-  Long as it is a table of what a path is to the edge.
-*/
+/**
+ * @brief An edge's paths of the sections `_first` to `_last`, each evaluated in
+ *        the edge's scope, made canonical and made a node: as an output, the
+ *        edge its in-edge; as an input, a validation, the edge one of its
+ *        out-edges.
+ *
+ * @param[in,out] _graph      the build being loaded.
+ * @param[in]     _edge       the edge's index.
+ * @param[in]     _statement  the statement.
+ * @param[in]     _first      the first section.
+ * @param[in]     _last       the last.
+ * @param[in]     _line       the statement's line.
+ * @return true when taken; false when it is refused or memory runs out, the
+ *         build failed.
+ *
+ * Long as it is a table of what a path is to the edge.
+ */
 static
 bool
 d_internal_edge_paths(
@@ -2474,13 +2746,17 @@ d_internal_edge_paths(
     return true;
 }
 
-/*
-d_internal_phony_cycle
-  A phony edge of one output that names itself among its inputs, as old
-CMakes wrote them: the self-reference dropped, with ninja's warning; from
-1.14 the node's out-edge goes too.  The sections' counts are left as they
-were, as ninja leaves them.
-*/
+/**
+ * @brief A phony edge of one output that names itself among its inputs, as old
+ *        CMakes wrote them: the self-reference dropped, with ninja's warning;
+ *        from 1.14 the node's out-edge goes too.
+ *
+ * @param[in,out] _graph  the build being loaded.
+ * @param[in]     _edge   the edge's index.
+ * @return true when taken; false when memory runs out.
+ *
+ * The sections' counts are left as they were, as ninja leaves them.
+ */
 static
 bool
 d_internal_phony_cycle(
@@ -2556,11 +2832,16 @@ d_internal_phony_cycle(
                            message);
 }
 
-/*
-d_internal_dyndep
-  An edge's dyndep, evaluated unescaped, made canonical and made a node,
-which must be among its inputs.
-*/
+/**
+ * @brief An edge's dyndep, evaluated unescaped, made canonical and made a node,
+ *        which must be among its inputs.
+ *
+ * @param[in,out] _graph  the build being loaded.
+ * @param[in]     _edge   the edge's index.
+ * @param[in]     _line   the statement's line.
+ * @return true when taken, or there is none; false when it is refused, the
+ *         build failed.
+ */
 static
 bool
 d_internal_dyndep(
@@ -2646,11 +2927,18 @@ d_internal_dyndep(
     return (node != D_NINJA_NONE);
 }
 
-/*
-d_internal_build
-  A build, taken as ninja's ParseEdge takes one: its rule, its scope, its
-pool, its outputs, its inputs and validations, a phony cycle, its dyndep.
-*/
+/**
+ * @brief A build, taken as ninja's ParseEdge takes one: its rule, its scope,
+ *        its pool, its outputs, its inputs and validations, a phony cycle, its
+ *        dyndep.
+ *
+ * @param[in,out] _graph  the build being loaded.
+ * @param[in]     _file   the file's index.
+ * @param[in]     _index  the statement's index in its file.
+ * @param[in]     _env    the scope's index.
+ * @return true when taken; false when it is refused or memory runs out, the
+ *         build failed.
+ */
 static
 bool
 d_internal_build(
@@ -2721,10 +3009,16 @@ d_internal_build(
                                 line)) );
 }
 
-/*
-d_internal_statement
-  One statement, by its kind.
-*/
+/**
+ * @brief One statement, by its kind.
+ *
+ * @param[in,out] _graph  the build being loaded.
+ * @param[in]     _file   the file's index.
+ * @param[in]     _index  the statement's index in its file.
+ * @param[in]     _env    the scope's index.
+ * @return true when taken; false when it is refused or memory runs out, the
+ *         build failed.
+ */
 static
 bool
 d_internal_statement(
@@ -2782,13 +3076,17 @@ d_internal_statement(
                               _env);
 }
 
-/*
-d_internal_partial
-  A statement cut short, taken as far as ninja would have taken it before
-it failed: a build's rule, once named; a default's targets, each as read; an
-include's file, once read; a rule's or a pool's name, once its line ended,
-and a pool's depths as read.  True when nothing it holds is refused.
-*/
+/**
+ * @brief A statement cut short, taken as far as ninja would have taken it
+ *        before it failed: a build's rule, once named; a default's targets,
+ *        each as read; an include's file, once read; a rule's or a pool's name,
+ *        once its line ended, and a pool's depths as read.
+ *
+ * @param[in,out] _graph  the build being loaded.
+ * @param[in]     _file   the file's index.
+ * @param[in]     _env    the scope's index.
+ * @return true when nothing it holds is refused; false otherwise.
+ */
 static
 bool
 d_internal_partial(
@@ -2859,12 +3157,22 @@ d_internal_partial(
     return true;
 }
 
-/*
-d_internal_load_file
-  A file read and taken, statement by statement, in a scope; the file is
-kept, its text and path taken.  A refusal dninja made is reported once
-what came before it has been taken.
-*/
+/**
+ * @brief Takes a file, statement by statement, in a scope; the file is kept,
+ *        its text taken.
+ *
+ * @note A refusal the reader made is reported once what came before it has been
+ *       taken.
+ *
+ * @param[in,out] _graph   the build being loaded.
+ * @param[in]     _path    the file's path.
+ * @param[in,out] _text    its text, taken.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @param[in]     _env     the scope's index.
+ * @return true when taken; false otherwise, the build failed.
+ *
+ * A refusal dninja made is reported once what came before it has been taken.
+ */
 static
 bool
 d_internal_load_file(
@@ -2957,11 +3265,13 @@ d_internal_load_file(
 // 8.  THE BUILD
 //==============================================================================
 
-/*
-d_internal_finish
-  What a loaded build gives besides its records: its roots, and the top
-scope's rules in order.
-*/
+/**
+ * @brief What a loaded build gives besides its records: its roots, and the top
+ *        scope's rules in order.
+ *
+ * @param[in,out] _graph  the build being loaded.
+ * @return true when finished; false when memory runs out.
+ */
 static
 bool
 d_internal_finish(
@@ -3022,11 +3332,13 @@ d_internal_finish(
     return true;
 }
 
-/*
-d_internal_begin
-  A build with nothing loaded: the top scope, phony, and the two pools
-ninja defines.
-*/
+/**
+ * @brief A build with nothing loaded: the top scope, phony, and the two pools
+ *        ninja defines.
+ *
+ * @param[in] _options  how to load; NULL for the defaults.
+ * @return the build; NULL when memory runs out.
+ */
 static
 struct dj_ninja_graph*
 d_internal_begin(
@@ -3090,10 +3402,15 @@ d_internal_begin(
     return graph;
 }
 
-/*
-d_internal_loaded
-  The build, once loaded whole, or NULL with ninja's reason.
-*/
+/**
+ * @brief The build, once loaded whole, or NULL with ninja's reason.
+ *
+ * @param[in,out] _graph     the build; freed when it failed.
+ * @param[in]     _ok        whether it loaded.
+ * @param[out]    _problem   receives ninja's reason.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return the build; NULL when it failed.
+ */
 static
 struct dj_ninja_graph*
 d_internal_loaded(
@@ -3119,6 +3436,11 @@ d_internal_loaded(
     return _graph;
 }
 
+/*
+d_ninja_load_text
+  A build begun, the text copied and taken as the manifest, then finished:
+d_internal_loaded gives it or its reason.
+*/
 struct dj_ninja_graph*
 d_ninja_load_text(
     const char*                    _path,
@@ -3157,6 +3479,10 @@ d_ninja_load_text(
                              _capacity);
 }
 
+/*
+d_ninja_load
+  The manifest is read from disk, then taken as d_ninja_load_text takes a text.
+*/
 struct dj_ninja_graph*
 d_ninja_load(
     const char*                    _path,
@@ -3304,6 +3630,10 @@ d_ninja_graph_free(
 // 9.  QUERIES
 //==============================================================================
 
+/*
+d_ninja_edge_count
+  A missing build holds none.
+*/
 size_t
 d_ninja_edge_count(
     const struct dj_ninja_graph* _graph
@@ -3312,6 +3642,10 @@ d_ninja_edge_count(
     return (_graph) ? _graph->edge_count : 0u;
 }
 
+/*
+d_ninja_edge_rule
+  Bounds-checked against the build.
+*/
 const char*
 d_ninja_edge_rule(
     const struct dj_ninja_graph* _graph,
@@ -3323,6 +3657,10 @@ d_ninja_edge_rule(
                ? _graph->rules[_graph->edges[_edge].rule].name : "";
 }
 
+/*
+d_ninja_edge_phony
+  Bounds-checked against the build.
+*/
 bool
 d_ninja_edge_phony(
     const struct dj_ninja_graph* _graph,
@@ -3416,6 +3754,10 @@ d_ninja_edge_nodes(
     return 0u;
 }
 
+/*
+d_ninja_edge_pool
+  Bounds-checked against the build.
+*/
 const char*
 d_ninja_edge_pool(
     const struct dj_ninja_graph* _graph,
@@ -3427,6 +3769,10 @@ d_ninja_edge_pool(
                ? _graph->pools[_graph->edges[_edge].pool].name : "";
 }
 
+/*
+d_ninja_edge_file
+  Bounds-checked against the build.
+*/
 const char*
 d_ninja_edge_file(
     const struct dj_ninja_graph* _graph,
@@ -3438,6 +3784,10 @@ d_ninja_edge_file(
                ? _graph->files[_graph->edges[_edge].file].path : "";
 }
 
+/*
+d_ninja_edge_line
+  Bounds-checked against the build.
+*/
 size_t
 d_ninja_edge_line(
     const struct dj_ninja_graph* _graph,
@@ -3456,6 +3806,10 @@ d_ninja_edge_line(
     return _graph->files[edge->file].records.statements[edge->statement].line;
 }
 
+/*
+d_ninja_edge_binding
+  An edge's binding, evaluated as d_internal_edge_binding evaluates it.
+*/
 char*
 d_ninja_edge_binding(
     const struct dj_ninja_graph* _graph,
@@ -3486,6 +3840,10 @@ d_ninja_edge_binding(
                                    _capacity);
 }
 
+/*
+d_ninja_node_count
+  A missing build holds none.
+*/
 size_t
 d_ninja_node_count(
     const struct dj_ninja_graph* _graph
@@ -3494,6 +3852,10 @@ d_ninja_node_count(
     return (_graph) ? _graph->node_count : 0u;
 }
 
+/*
+d_ninja_node_path
+  Bounds-checked against the build.
+*/
 const char*
 d_ninja_node_path(
     const struct dj_ninja_graph* _graph,
@@ -3505,6 +3867,10 @@ d_ninja_node_path(
                ? _graph->nodes[_node].path : "";
 }
 
+/*
+d_ninja_node_in_edge
+  Bounds-checked against the build.
+*/
 size_t
 d_ninja_node_in_edge(
     const struct dj_ninja_graph* _graph,
@@ -3516,6 +3882,10 @@ d_ninja_node_in_edge(
                ? _graph->nodes[_node].in_edge : D_NINJA_NONE;
 }
 
+/*
+d_ninja_node_out_edges
+  Bounds-checked against the build.
+*/
 size_t
 d_ninja_node_out_edges(
     const struct dj_ninja_graph* _graph,
@@ -3537,6 +3907,10 @@ d_ninja_node_out_edges(
     return _graph->nodes[_node].out_edges.count;
 }
 
+/*
+d_ninja_node_validation_edges
+  Bounds-checked against the build.
+*/
 size_t
 d_ninja_node_validation_edges(
     const struct dj_ninja_graph* _graph,
@@ -3558,6 +3932,10 @@ d_ninja_node_validation_edges(
     return _graph->nodes[_node].validation_edges.count;
 }
 
+/*
+d_ninja_node_find
+  The path made canonical, then looked up in the table of nodes.
+*/
 size_t
 d_ninja_node_find(
     const struct dj_ninja_graph* _graph,
@@ -3594,6 +3972,10 @@ d_ninja_node_find(
     return found;
 }
 
+/*
+d_ninja_defaults
+  Bounds-checked against the build.
+*/
 size_t
 d_ninja_defaults(
     const struct dj_ninja_graph* _graph,
@@ -3605,6 +3987,10 @@ d_ninja_defaults(
     return (_graph) ? _graph->defaults.count : 0u;
 }
 
+/*
+d_ninja_roots
+  Bounds-checked against the build.
+*/
 size_t
 d_ninja_roots(
     const struct dj_ninja_graph* _graph,
@@ -3616,6 +4002,10 @@ d_ninja_roots(
     return (_graph) ? _graph->roots.count : 0u;
 }
 
+/*
+d_ninja_rule_count
+  A missing build holds none.
+*/
 size_t
 d_ninja_rule_count(
     const struct dj_ninja_graph* _graph
@@ -3624,6 +4014,10 @@ d_ninja_rule_count(
     return (_graph) ? _graph->top_rules.count : 0u;
 }
 
+/*
+d_ninja_rule_name
+  Bounds-checked against the build.
+*/
 const char*
 d_ninja_rule_name(
     const struct dj_ninja_graph* _graph,
@@ -3635,6 +4029,11 @@ d_ninja_rule_name(
                ? _graph->rules[_graph->top_rules.items[_rule]].name : "";
 }
 
+/*
+d_ninja_rule_binding
+  The last binding of the name in the rule's statement, unparsed as ninja's
+Unparse does.
+*/
 char*
 d_ninja_rule_binding(
     const struct dj_ninja_graph* _graph,
@@ -3676,6 +4075,10 @@ d_ninja_rule_binding(
     return out;
 }
 
+/*
+d_ninja_pool_count
+  A missing build holds none.
+*/
 size_t
 d_ninja_pool_count(
     const struct dj_ninja_graph* _graph
@@ -3684,6 +4087,10 @@ d_ninja_pool_count(
     return (_graph) ? _graph->pool_count : 0u;
 }
 
+/*
+d_ninja_pool_name
+  Bounds-checked against the build.
+*/
 const char*
 d_ninja_pool_name(
     const struct dj_ninja_graph* _graph,
@@ -3695,6 +4102,10 @@ d_ninja_pool_name(
                ? _graph->pools[_pool].name : "";
 }
 
+/*
+d_ninja_pool_depth
+  Bounds-checked against the build.
+*/
 int
 d_ninja_pool_depth(
     const struct dj_ninja_graph* _graph,
@@ -3706,6 +4117,10 @@ d_ninja_pool_depth(
                ? _graph->pools[_pool].depth : 0;
 }
 
+/*
+d_ninja_variable
+  Looked up in the top scope, then copied.
+*/
 char*
 d_ninja_variable(
     const struct dj_ninja_graph* _graph,
@@ -3724,6 +4139,10 @@ d_ninja_variable(
                            strlen(value));
 }
 
+/*
+d_ninja_file_count
+  A missing build holds none.
+*/
 size_t
 d_ninja_file_count(
     const struct dj_ninja_graph* _graph
@@ -3732,6 +4151,10 @@ d_ninja_file_count(
     return (_graph) ? _graph->file_count : 0u;
 }
 
+/*
+d_ninja_file_path
+  Bounds-checked against the build.
+*/
 const char*
 d_ninja_file_path(
     const struct dj_ninja_graph* _graph,
@@ -3743,6 +4166,10 @@ d_ninja_file_path(
                ? _graph->files[_file].path : "";
 }
 
+/*
+d_ninja_warning_count
+  A missing build holds none.
+*/
 size_t
 d_ninja_warning_count(
     const struct dj_ninja_graph* _graph
@@ -3751,6 +4178,10 @@ d_ninja_warning_count(
     return (_graph) ? _graph->warning_count : 0u;
 }
 
+/*
+d_ninja_warning
+  Bounds-checked against the build.
+*/
 const char*
 d_ninja_warning(
     const struct dj_ninja_graph* _graph,

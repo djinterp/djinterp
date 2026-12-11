@@ -32,10 +32,13 @@ D_OPTION_ENV_DECLARE(dj_tests_dawk_child_storage, 16u, 0u, 64u);
 //   struct: a root frame's storage, with one declaration.
 D_OPTION_ENV_DECLARE(dj_tests_dawk_other_storage, 8u, 1u, 32u);
 
-/*
-d_tests_dawk_frame_open
-  Opens a run of _source with the frame's values given to it.
-*/
+/**
+ * @brief Opens a run of _source with the frame's values given to it.
+ *
+ * @param[out] _run     receives the run.
+ * @param[in]  _source  the program's source.
+ * @return true when the run is ready; false otherwise.
+ */
 static
 bool
 d_tests_dawk_frame_open(
@@ -61,10 +64,12 @@ d_tests_dawk_frame_open(
     return true;
 }
 
-/*
-d_tests_dawk_frame_text
-  The awk frame's row's value in force, globally.
-*/
+/**
+ * @brief The awk frame's row's value in force, globally.
+ *
+ * @param[in] _row  the row.
+ * @return the value; NULL when the row holds none.
+ */
 static
 const char*
 d_tests_dawk_frame_text(

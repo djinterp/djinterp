@@ -38,10 +38,12 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       what is checked, as a failure names it.
+ */
 static
 void
 d_tests_check(
@@ -62,10 +64,13 @@ d_tests_check(
     return;
 }
 
-/*
-d_tests_text_is
-  Whether a document's text is a text, showing it when it is not.
-*/
+/**
+ * @brief Whether a document's text is a text, showing it when it is not.
+ *
+ * @param[in,out] _doc       the document.
+ * @param[in]     _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_text_is(
@@ -91,10 +96,13 @@ d_tests_text_is(
     return same;
 }
 
-/*
-d_tests_make
-  A document that must be made.
-*/
+/**
+ * @brief A document that must be made.
+ *
+ * @param[in] _path  the path.
+ * @param[in] _text  the text.
+ * @return the document; NULL, reported, when it cannot be made.
+ */
 static
 struct dj_msvs_doc*
 d_tests_make(
@@ -122,10 +130,16 @@ d_tests_make(
     return doc;
 }
 
-/*
-d_tests_value
-  An element's attribute, decoded, into a buffer; "" when absent.
-*/
+/**
+ * @brief An element's attribute, decoded, into a buffer; "" when absent.
+ *
+ * @param[in]  _doc      the document.
+ * @param[in]  _element  the element's index.
+ * @param[in]  _name     the attribute's name.
+ * @param[out] _out      receives the value; it holds the raw value and one
+ *                       more.
+ * @return `_out`.
+ */
 static
 const char*
 d_tests_value(
@@ -701,10 +715,14 @@ struct dj_tests_shape
     char*  text;
 };
 
-/*
-d_tests_shape_of
-  An element's name, its attributes raw, and its text decoded, as strings.
-*/
+/**
+ * @brief An element's name, its attributes raw, and its text decoded, as
+ *        strings.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _element  the element's index.
+ * @param[out]    _out      receives the result.
+ */
 static
 void
 d_tests_shape_of(
@@ -741,10 +759,12 @@ d_tests_shape_of(
     return;
 }
 
-/*
-d_tests_shapes_free
-  Frees the shapes of a reading.
-*/
+/**
+ * @brief Frees the shapes of a reading.
+ *
+ * @param[in,out] _shapes  the shapes.
+ * @param[in]     _count   how many there are.
+ */
 static
 void
 d_tests_shapes_free(
@@ -765,11 +785,14 @@ d_tests_shapes_free(
     return;
 }
 
-/*
-d_tests_random
-  A 64-bit linear congruential step: random enough to choose changes, and
-the same every run for a seed.
-*/
+/**
+ * @brief A 64-bit linear congruential step: random enough to choose changes,
+ *        and the same every run for a seed.
+ *
+ * @param[in,out] _state  the generator's state; stepped.
+ * @param[in]     _below  the bound.
+ * @return the number; 0 for a bound of 0.
+ */
 static
 size_t
 d_tests_random(
@@ -794,12 +817,18 @@ struct dj_tests_fuzzed
     const char* into;
 };
 
-/*
-d_tests_fuzz_change
-  One change, chosen at random, to a document; the element it touches goes
-to `_touched`, and the element it adds a child to, to `_parent`, each
-D_MSVS_NONE when there is none.  Returns whether the change was kept.
-*/
+/**
+ * @brief One change, chosen at random, to a document; the element it touches
+ *        goes to `_touched`, and the element it adds a child to, to `_parent`,
+ *        each D_MSVS_NONE when there is none.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in,out] _state    the generator's state; stepped.
+ * @param[out]    _touched  receives the element it touches, or D_MSVS_NONE.
+ * @param[out]    _parent   receives the element it adds a child to, or
+ *                          D_MSVS_NONE.
+ * @return true when the change was kept; false otherwise.
+ */
 static
 bool
 d_tests_fuzz_change(
@@ -895,11 +924,14 @@ d_tests_fuzz_change(
                              element);
 }
 
-/*
-d_tests_fuzz_file
-  Random changes to one file, each proved to have touched only what it
-said.
-*/
+/**
+ * @brief Random changes to one file, each proved to have touched only what it
+ *        said.
+ *
+ * @param[in]     _path    the file's path.
+ * @param[in,out] _state   the generator's state; stepped.
+ * @param[in,out] _counts  the counts, added to.
+ */
 static
 void
 d_tests_fuzz_file(
@@ -1043,10 +1075,13 @@ d_tests_fuzz_file(
     return;
 }
 
-/*
-d_tests_fuzz_walk
-  Every Visual Studio file under a directory, in the order it is read.
-*/
+/**
+ * @brief Every Visual Studio file under a directory, in the order it is read.
+ *
+ * @param[in]     _path    the directory's path.
+ * @param[in,out] _state   the generator's state; stepped.
+ * @param[in,out] _counts  the counts, added to.
+ */
 static
 void
 d_tests_fuzz_walk(
@@ -1102,6 +1137,12 @@ d_tests_fuzz_walk(
     return;
 }
 
+/*
+main
+  Runs the unit tests, then the saving test in the directory named, or here;
+`--fuzz seed path...` makes random changes to real files instead, and
+`--fuzz-into dir seed path...` keeps them in a directory.
+*/
 int
 main(
     int    _argc,

@@ -40,11 +40,16 @@
 // a formatting table and is refused rather than truncated.
 #define D_LAYOUT_COLUMN_MAX 16
 
-/*
-d_internal_first_value
-  Returns the first value term of the first declaration of `_property` in the
-first rule that matches `_node`, or NULL.
-*/
+/**
+ * @brief The first value of the first declaration of a property in the first
+ *        rule that matches a node.
+ *
+ * @param[in] _sheet     the sheet.
+ * @param[in] _tree      the node tree.
+ * @param[in] _node      the node's index.
+ * @param[in] _property  the property.
+ * @return the value; NULL when no matching rule declares the property.
+ */
 static
 const struct dj_dss_value*
 d_internal_first_value(
@@ -104,6 +109,11 @@ d_internal_first_value(
     return found;
 }
 
+/*
+d_layout_computed
+  The first value of the winning declaration, as d_internal_first_value finds
+it, said as its text.
+*/
 const char*
 d_layout_computed(
     const struct dj_dss_sheet* _sheet,
@@ -128,6 +138,11 @@ d_layout_computed(
                       value->text);
 }
 
+/*
+d_layout_computed_number
+  The first value of the winning declaration, as d_internal_first_value finds
+it, when it is a number.
+*/
 double
 d_layout_computed_number(
     const struct dj_dss_sheet* _sheet,
@@ -152,10 +167,15 @@ d_layout_computed_number(
     return value->number;
 }
 
-/*
-d_internal_is
-  Reports whether a node's computed `display` is `_want`.
-*/
+/**
+ * @brief Reports whether a node's computed `display` is `_want`.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _tree   the node tree.
+ * @param[in] _node   the node's index.
+ * @param[in] _want   what is wanted.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is(
@@ -175,7 +195,7 @@ d_internal_is(
                      _want) == 0) );
 }
 
-// d_internal_row
+// dj_internal_row
 //   struct: one row's cells, in order, as node indices.
 struct dj_internal_row
 {
@@ -184,12 +204,18 @@ struct dj_internal_row
     uint32_t  cell_count;
 };
 
-/*
-d_internal_collect
-  Gathers the rows of a table and the present cells of each row.  Returns the
-row count, or zero when the table is empty or too wide to lay out.  The
-caller frees `*_out_rows`.
-*/
+/**
+ * @brief Gathers the rows of a table and the present cells of each row.
+ *
+ * @param[in]  _sheet     the sheet.
+ * @param[in]  _tree      the node tree.
+ * @param[in]  _table     the table node's index.
+ * @param[out] _out_rows  receives the rows.
+ * @return how many rows there are; 0 when the table is empty or too wide to lay
+ *         out.
+ *
+ * The caller frees `*_out_rows`.
+ */
 static
 size_t
 d_internal_collect(
@@ -333,13 +359,20 @@ d_internal_collect(
     return count;
 }
 
-/*
-d_internal_columns
-  Computes each column's start.  Column zero starts where the rightmost first
-cell does; column k starts at the largest (start of k-1 plus width of the
-cell in k-1 plus gap of k), over the rows that have a cell in column k.
-Returns the column count.
-*/
+/**
+ * @brief Computes each column's start.
+ *
+ * @param[in]  _sheet      the sheet.
+ * @param[in]  _tree       the node tree.
+ * @param[in]  _rows       the rows.
+ * @param[in]  _row_count  how many `_rows` holds.
+ * @param[out] _out_start  receives each column's start.
+ * @return how many columns there are.
+ *
+ * Column zero starts where the rightmost first cell does; column k starts at
+ * the largest (start of k-1 plus width of the cell in k-1 plus gap of k), over
+ * the rows that have a cell in column k. Returns the column count.
+ */
 static
 uint32_t
 d_internal_columns(
@@ -488,6 +521,11 @@ d_internal_columns(
     return columns;
 }
 
+/*
+d_layout_table_holds
+  The table's rows are collected and its columns computed; the first cell not at
+its column's start ends the check.
+*/
 bool
 d_layout_table_holds(
     const struct dj_dss_sheet* _sheet,
@@ -539,12 +577,19 @@ d_layout_table_holds(
     return holds;
 }
 
-/*
-d_internal_rebuild
-  Builds a row's line with each cell at its column, after proving that the
-original line is exactly its cells separated by whitespace.  Returns false
-when the proof fails or the result would not fit.
-*/
+/**
+ * @brief Builds a row's line with each cell at its column, after proving that
+ *        the original line is exactly its cells separated by whitespace.
+ *
+ * @param[in]  _tree      the node tree.
+ * @param[in]  _row       the row.
+ * @param[in]  _start     each column's start.
+ * @param[in]  _line      the line's text.
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _out_size  the size of `_out`.
+ * @return true when the line was built; false when the line is not exactly its
+ *         cells separated by whitespace, or the result does not fit.
+ */
 static
 bool
 d_internal_rebuild(
@@ -627,6 +672,12 @@ d_internal_rebuild(
     return true;
 }
 
+/*
+d_layout_table_repair
+  Each row is proved to be exactly its cells separated by whitespace before its
+line is rebuilt; a row that fails the proof refuses the repair, and nothing is
+written.
+*/
 bool
 d_layout_table_repair(
     const struct dj_dss_sheet* _sheet,

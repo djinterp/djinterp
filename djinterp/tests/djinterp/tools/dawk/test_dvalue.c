@@ -22,16 +22,12 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-/*
-d_tests_report
-  Records one boolean assertion.
-
-Parameter(s):
-  _passed:  the outcome.
-  _label:   what was being asserted.
-Return:
-  none.
-*/
+/**
+ * @brief Records one boolean assertion.
+ *
+ * @param[in] _passed  the outcome.
+ * @param[in] _label   what was being asserted.
+ */
 static
 void
 d_tests_report(
@@ -395,6 +391,15 @@ d_tests_truth(void)
     return;
 }
 
+/**
+ * @brief The text callback a node value reads through: the object is the text
+ *        itself.
+ *
+ * @param[in]  _object      the text.
+ * @param[in]  _user        unused.
+ * @param[out] _out_length  receives the text's length.
+ * @return the text.
+ */
 static
 const char*
 d_tests_node_text(

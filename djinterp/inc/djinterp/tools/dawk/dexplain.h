@@ -234,6 +234,11 @@ d_awk_explain(
     const char* _origin
 );
 
+/**
+ * @brief Releases an explanation and every string it holds.
+ *
+ * @param[in,out] _explanation  the explanation; NULL is accepted.
+ */
 void
 d_awk_explain_free(
     struct dj_awk_explanation* _explanation
@@ -243,26 +248,57 @@ d_awk_explain_free(
 //------------------------------------------------------------------------------
 // whether dawk could read it, and where and why not; the error as dawk gives
 // it, and said plainly for someone who does not write programs.
+/**
+ * @brief Whether an explanation's program parsed.
+ *
+ * @param[in] _explanation  the explanation; NULL is not ok.
+ * @return true when it did; false otherwise.
+ */
 bool
 d_awk_explain_ok(
     const struct dj_awk_explanation* _explanation
 );
 
+/**
+ * @brief The parser's message, when the program did not parse.
+ *
+ * @param[in] _explanation  the explanation.
+ * @return the message; NULL when it parsed, or for a missing explanation.
+ */
 const char*
 d_awk_explain_error(
     const struct dj_awk_explanation* _explanation
 );
 
+/**
+ * @brief The parser's message said for a reader.
+ *
+ * @param[in] _explanation  the explanation.
+ * @return the message; NULL when the program parsed, or for a missing
+ *         explanation.
+ */
 const char*
 d_awk_explain_error_plain(
     const struct dj_awk_explanation* _explanation
 );
 
+/**
+ * @brief The line the parser stopped on.
+ *
+ * @param[in] _explanation  the explanation.
+ * @return the line, counted from 1; 0 when the program parsed.
+ */
 size_t
 d_awk_explain_error_line(
     const struct dj_awk_explanation* _explanation
 );
 
+/**
+ * @brief The column the parser stopped on, in bytes.
+ *
+ * @param[in] _explanation  the explanation.
+ * @return the column, counted from 1; 0 when the program parsed.
+ */
 size_t
 d_awk_explain_error_column(
     const struct dj_awk_explanation* _explanation
@@ -271,22 +307,48 @@ d_awk_explain_error_column(
 // the extensions the program calls functions of, each -x a run needs
 // ("story", "git", ...), in the order first called; and remarks about the
 // whole program - that it runs commands, that it never reads its input.
+/**
+ * @brief How many extensions the program needs.
+ *
+ * @param[in] _explanation  the explanation.
+ * @return the count; 0 for a missing explanation.
+ */
 size_t
 d_awk_explain_need_count(
     const struct dj_awk_explanation* _explanation
 );
 
+/**
+ * @brief An extension the program needs, in the order first called.
+ *
+ * @param[in] _explanation  the explanation.
+ * @param[in] _index        the extension's index.
+ * @return the extension's name; NULL past the end.
+ */
 const char*
 d_awk_explain_need(
     const struct dj_awk_explanation* _explanation,
     size_t                           _index
 );
 
+/**
+ * @brief How many remarks there are about the whole program.
+ *
+ * @param[in] _explanation  the explanation.
+ * @return the count; 0 for a missing explanation.
+ */
 size_t
 d_awk_explain_note_count(
     const struct dj_awk_explanation* _explanation
 );
 
+/**
+ * @brief A remark about the whole program.
+ *
+ * @param[in] _explanation  the explanation.
+ * @param[in] _index        the remark's index.
+ * @return the remark; NULL past the end.
+ */
 const char*
 d_awk_explain_note(
     const struct dj_awk_explanation* _explanation,
@@ -295,6 +357,13 @@ d_awk_explain_note(
 
 // whether a run reads its input: false for a program of BEGIN rules alone,
 // which runs without any.
+/**
+ * @brief Whether the program reads its input: a main rule, or a getline from
+ *        the input.
+ *
+ * @param[in] _explanation  the explanation.
+ * @return true when it does; false otherwise, or for a missing explanation.
+ */
 bool
 d_awk_explain_reads_input(
     const struct dj_awk_explanation* _explanation
@@ -302,11 +371,24 @@ d_awk_explain_reads_input(
 
 // 2.3    Tokens and items
 //------------------------------------------------------------------------------
+/**
+ * @brief How many tokens the source holds, comments included.
+ *
+ * @param[in] _explanation  the explanation.
+ * @return the count; 0 for a missing explanation.
+ */
 size_t
 d_awk_explain_token_count(
     const struct dj_awk_explanation* _explanation
 );
 
+/**
+ * @brief A token, by index, in the order of the source.
+ *
+ * @param[in] _explanation  the explanation.
+ * @param[in] _index        the token's index.
+ * @return the token; NULL past the end.
+ */
 const struct dj_awk_explained_token*
 d_awk_explain_token(
     const struct dj_awk_explanation* _explanation,
@@ -314,17 +396,37 @@ d_awk_explain_token(
 );
 
 // the token whose bytes hold `_offset`, or D_AWK_EXPLAIN_NONE between tokens
+/**
+ * @brief The token holding a byte of the source.
+ *
+ * @param[in] _explanation  the explanation.
+ * @param[in] _offset       the byte's offset.
+ * @return the token's index; D_AWK_EXPLAIN_NONE when no token holds the byte.
+ */
 size_t
 d_awk_explain_token_at(
     const struct dj_awk_explanation* _explanation,
     size_t                           _offset
 );
 
+/**
+ * @brief How many items the explanation holds.
+ *
+ * @param[in] _explanation  the explanation.
+ * @return the count; 0 for a missing explanation.
+ */
 size_t
 d_awk_explain_item_count(
     const struct dj_awk_explanation* _explanation
 );
 
+/**
+ * @brief An item, by index, in the order made.
+ *
+ * @param[in] _explanation  the explanation.
+ * @param[in] _index        the item's index.
+ * @return the item; NULL past the end.
+ */
 const struct dj_awk_explained_item*
 d_awk_explain_item(
     const struct dj_awk_explanation* _explanation,
@@ -332,6 +434,13 @@ d_awk_explain_item(
 );
 
 // the innermost item whose bytes hold `_offset`, or D_AWK_EXPLAIN_NONE
+/**
+ * @brief The innermost item holding a byte of the source.
+ *
+ * @param[in] _explanation  the explanation.
+ * @param[in] _offset       the byte's offset.
+ * @return the item's index; D_AWK_EXPLAIN_NONE when no item holds the byte.
+ */
 size_t
 d_awk_explain_item_at(
     const struct dj_awk_explanation* _explanation,
@@ -374,16 +483,34 @@ d_awk_explain_text(
 //------------------------------------------------------------------------------
 // the stable names JSON gives levels, stages and roles: "group", "before",
 // "special-variable", ...
+/**
+ * @brief A level's stable name.
+ *
+ * @param[in] _level  the level.
+ * @return "group", "statement" or "expression"; "unknown" for any other value.
+ */
 const char*
 d_awk_explain_level_name(
     enum dj_awk_explain_level _level
 );
 
+/**
+ * @brief A stage's stable name.
+ *
+ * @param[in] _stage  the stage.
+ * @return "before", "each", "after" or "helper"; "unknown" for any other value.
+ */
 const char*
 d_awk_explain_stage_name(
     enum dj_awk_explain_stage _stage
 );
 
+/**
+ * @brief A role's stable name, as JSON gives it.
+ *
+ * @param[in] _role  the role.
+ * @return the name; "unknown" for a value past the roles.
+ */
 const char*
 d_awk_role_name(
     enum dj_awk_role _role

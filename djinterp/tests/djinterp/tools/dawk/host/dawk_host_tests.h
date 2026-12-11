@@ -80,6 +80,15 @@ struct d_tests_dawk_sink
 };
 
 // the sink's write and flush, its user a struct d_tests_dawk_sink
+/**
+ * @brief The sink's write: keeps the bytes, unless this write is one to refuse
+ *        or they do not fit.
+ *
+ * @param[in,out] _user    the sink.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @return true when kept; false when refused, or they do not fit.
+ */
 bool
 d_tests_dawk_sink_write(
     void*       _user,
@@ -87,6 +96,12 @@ d_tests_dawk_sink_write(
     size_t      _length
 );
 
+/**
+ * @brief The sink's flush: counted, and failing when a test asks.
+ *
+ * @param[in,out] _user  the sink.
+ * @return true; false when the test asks the flush to fail.
+ */
 bool
 d_tests_dawk_sink_flush(
     void* _user
@@ -103,6 +118,14 @@ struct d_tests_dawk_run
 };
 
 // parses _source and makes its run, writing to the run's own sink
+/**
+ * @brief Parses a source and makes its run, writing to the run's own sink.
+ *
+ * @param[out] _run     receives the run.
+ * @param[in]  _source  the program's source.
+ * @return true when the run is ready; false when the source does not parse or
+ *         the run cannot be made.
+ */
 bool
 d_tests_dawk_open(
     struct d_tests_dawk_run* _run,
@@ -110,12 +133,24 @@ d_tests_dawk_open(
 );
 
 // frees what d_tests_dawk_open made
+/**
+ * @brief Releases what d_tests_dawk_open made.
+ *
+ * @param[in,out] _run  the run.
+ */
 void
 d_tests_dawk_close(
     struct d_tests_dawk_run* _run
 );
 
 // whether the sink holds exactly _expected
+/**
+ * @brief Whether a run's sink holds exactly what is expected.
+ *
+ * @param[in] _run       the run.
+ * @param[in] _expected  what is expected.
+ * @return true when it does; false otherwise.
+ */
 bool
 d_tests_dawk_wrote(
     const struct d_tests_dawk_run* _run,
@@ -123,6 +158,13 @@ d_tests_dawk_wrote(
 );
 
 // whether the run's error names _part
+/**
+ * @brief Whether a run's error names a part.
+ *
+ * @param[in] _run   the run.
+ * @param[in] _part  the part.
+ * @return true when it does; false otherwise.
+ */
 bool
 d_tests_dawk_error_has(
     const struct d_tests_dawk_run* _run,

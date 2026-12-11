@@ -242,6 +242,11 @@ d_cmake_read(
     size_t           _capacity
 );
 
+/**
+ * @brief Releases a file's records; the text was never the reader's.
+ *
+ * @param[in,out] _cmake  the records; left empty.
+ */
 void
 d_cmake_release(
     struct dj_cmake* _cmake
@@ -251,6 +256,15 @@ d_cmake_release(
 // script, a CTest file, a cache - by the marker its first line carries, or
 // whether its first 4 KiB carry the tree's own `Auto-generated. Do not edit
 // by hand.`
+/**
+ * @brief Whether CMake wrote a text - an install script, a CTest file, a cache
+ *        - by the marker its first line carries, or whether its first 4 KiB
+ *        carry the tree's own `Auto-generated. Do not edit by hand.`
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return true when it did; false otherwise.
+ */
 bool
 d_cmake_generated(
     const char* _text,
@@ -262,6 +276,14 @@ d_cmake_generated(
 // d_cmake_is compares a command's name without regard to case, as CMake
 // does.  d_cmake_block_name names a block as its opener is spelled, "if" to
 // "block", and "" for D_CMAKE_BLOCK_NONE.
+/**
+ * @brief Compares a command's name without regard to case, as CMake does.
+ *
+ * @param[in] _cmake    the records.
+ * @param[in] _command  the command.
+ * @param[in] _name     the name.
+ * @return true when the command has that name; false otherwise.
+ */
 bool
 d_cmake_is(
     const struct dj_cmake*         _cmake,
@@ -269,6 +291,12 @@ d_cmake_is(
     const char*                    _name
 );
 
+/**
+ * @brief A block's name, as its opener is spelled: "if" to "block".
+ *
+ * @param[in] _block  the block.
+ * @return the name; "" for D_CMAKE_BLOCK_NONE.
+ */
 const char*
 d_cmake_block_name(
     enum dj_cmake_block _block
@@ -307,6 +335,18 @@ d_cmake_value(
 // d_cmake_list_items to divide, empty items dropped; a quoted or a bracket
 // one's value, which CMake passes whole.  `_out` holds the argument's
 // length and one more; the length written is returned.
+/**
+ * @brief Writes what CMake makes the arguments it passes of an argument: an
+ *        unquoted one's text, its escapes decoded but `\;`, for
+ *        d_cmake_list_items to divide; a quoted or a bracket one's value, which
+ *        CMake passes whole.
+ *
+ * @param[in]  _cmake     the records.
+ * @param[in]  _argument  the argument.
+ * @param[out] _out       receives the text; it holds the argument's length and
+ *                        one more.
+ * @return the length written.
+ */
 size_t
 d_cmake_passed(
     const struct dj_cmake*          _cmake,
@@ -347,6 +387,14 @@ d_cmake_list_items(
 //------------------------------------------------------------------------------
 // d_cmake_is_name reports whether a text is a command's name, a letter or
 // `_` and then letters, digits and `_`.
+/**
+ * @brief Whether a text is a command's name: a letter or `_`, then letters,
+ *        digits and `_`.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return true when it is; false otherwise.
+ */
 bool
 d_cmake_is_name(
     const char* _text,
@@ -381,6 +429,15 @@ d_cmake_write(
 // d_cmake_write_any writes a value unquoted when it can be, and quoted
 // otherwise; the caller frees it, and it is `NULL` only when memory runs
 // out.
+/**
+ * @brief Writes a value as an argument: unquoted when it can be, quoted
+ *        otherwise.
+ *
+ * @param[in]  _value       the value.
+ * @param[in]  _length      the length of `_value`, in bytes.
+ * @param[out] _out_length  receives the argument's length.
+ * @return the argument, for the caller to free; NULL only when memory runs out.
+ */
 char*
 d_cmake_write_any(
     const char* _value,

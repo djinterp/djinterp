@@ -95,6 +95,13 @@ struct dj_ext_cmake_stats
 //------------------------------------------------------------------------------
 // d_ext_cmake_accepts reports whether a path is CMake's by its name:
 // CMakeLists.txt, or a name ending in .cmake or .cmake.in.
+/**
+ * @brief Whether a path is CMake's, by its name: CMakeLists.txt, or a name
+ *        ending in .cmake or .cmake.in.
+ *
+ * @param[in] _path  the path.
+ * @return true when it is; false otherwise.
+ */
 bool
 d_ext_cmake_accepts(
     const char* _path
@@ -128,6 +135,16 @@ d_ext_cmake_build(
 // node a driver already holds, as d_ext_source_build does for C; a file
 // that cannot be read gets [lang] alone.  It returns the file node, or
 // `D_DSS_NO_INDEX` for a path that is not CMake's.
+/**
+ * @brief Reads a file and builds its tree beneath a file node a driver already
+ *        holds; a file that cannot be read gets [lang] alone.
+ *
+ * @param[in,out] _tree       the node tree.
+ * @param[in]     _file       the file node's index.
+ * @param[in]     _path       the path.
+ * @param[out]    _out_stats  receives what the build found; may be NULL.
+ * @return the file node; D_DSS_NO_INDEX for a path that is not CMake's.
+ */
 uint32_t
 d_ext_cmake_build_path(
     struct dj_node_tree*       _tree,

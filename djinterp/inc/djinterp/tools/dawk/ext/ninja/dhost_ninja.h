@@ -150,14 +150,32 @@ struct dj_host_ninja;
 //                                   the names it binds, one to a line
 //   ninja_pool(g, name)             its depth; -1 for none
 //   ninja_variable(g, name)         the top scope's
+/**
+ * @brief Makes the ninja extension's state: no file or build open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
 struct dj_host_ninja*
 d_host_ninja_new(void);
 
+/**
+ * @brief Releases the ninja extension's state and every file or build it holds
+ *        open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
 void
 d_host_ninja_free(
     struct dj_host_ninja* _host
 );
 
+/**
+ * @brief Installs the ninja extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 bool
 d_host_ninja_install(
     struct dj_host_ninja* _host,

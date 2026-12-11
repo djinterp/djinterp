@@ -36,10 +36,12 @@ static const char* const D_INTERNAL_SCAN_MESSAGES[] =
     "out of memory"
 };
 
-/*
-d_internal_scan_code
-  The scanner's code for what stopped the lexer.
-*/
+/**
+ * @brief The scanner's code for what stopped the lexer.
+ *
+ * @param[in] _fault  the lexer's error.
+ * @return the scanner's code.
+ */
 static
 enum dj_awk_scan_diag
 d_internal_scan_code(
@@ -57,12 +59,18 @@ d_internal_scan_code(
     }
 }
 
-/*
-d_internal_scan_offset
-  The byte offset of a line and column in the text: the line's first byte,
-plus the column less one, columns being bytes. A position past the text's
-end is its end.
-*/
+/**
+ * @brief The byte offset of a line and column in the text: the line's first
+ *        byte, plus the column less one, columns being bytes.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @param[in] _line    the line's number.
+ * @param[in] _column  the column, counted from 1.
+ * @return the offset; the text's length for a position past its end.
+ *
+ * A position past the text's end is its end.
+ */
 static
 size_t
 d_internal_scan_offset(
@@ -91,10 +99,12 @@ d_internal_scan_offset(
     return (at < _length) ? at : _length;
 }
 
-/*
-d_internal_scan_u32
-  A size as a span's 32-bit field, the most it holds where it is larger.
-*/
+/**
+ * @brief A size as a span's 32-bit field, the most it holds where it is larger.
+ *
+ * @param[in] _value  the value.
+ * @return the size; UINT32_MAX where it is larger.
+ */
 static
 uint32_t
 d_internal_scan_u32(
@@ -104,11 +114,15 @@ d_internal_scan_u32(
     return (_value < (size_t)UINT32_MAX) ? (uint32_t)_value : UINT32_MAX;
 }
 
-/*
-d_internal_scan_report
-  Reports a scan that failed to the sink: its span is the end's position
-plus _at's place.
-*/
+/**
+ * @brief Reports a scan that failed to the sink: its span is the end's position
+ *        plus _at's place.
+ *
+ * @param[in,out] _diag   the sink; NULL reports nothing.
+ * @param[in]     _at     the block's place in its file.
+ * @param[in]     _end    the scan's end.
+ * @param[in]     _words  the lexer's own words, or NULL.
+ */
 static
 void
 d_internal_scan_report(
@@ -169,13 +183,18 @@ d_internal_scan_report(
     return;
 }
 
-/*
-d_internal_scan_stopped
-  Fills a scan's end from a lexer that stopped short of the closing brace:
-at the text's end, the block UNCLOSED; at an error, UNCLOSED where the text
-ran out first and LEXICAL where it did not, or NO_MEMORY. Returns the
-lexer's own words, NULL at the text's end.
-*/
+/**
+ * @brief Fills a scan's end from a lexer that stopped short of the closing
+ *        brace: at the text's end, the block UNCLOSED; at an error, UNCLOSED
+ *        where the text ran out first and LEXICAL where it did not, or
+ *        NO_MEMORY.
+ *
+ * @param[in]  _lexer   the lexer.
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _end     receives the scan's end.
+ * @return the lexer's own words; NULL at the text's end.
+ */
 static
 const char*
 d_internal_scan_stopped(

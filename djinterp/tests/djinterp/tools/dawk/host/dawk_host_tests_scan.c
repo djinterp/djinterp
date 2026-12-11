@@ -27,10 +27,11 @@ struct d_tests_dawk_scan_sink
     char                       text[256];
 };
 
-/*
-d_tests_dawk_scan_sink_init
-  An empty sink over its own storage.
-*/
+/**
+ * @brief An empty sink over its own storage.
+ *
+ * @param[out] _sink  the sink.
+ */
 static
 void
 d_tests_dawk_scan_sink_init(
@@ -46,10 +47,14 @@ d_tests_dawk_scan_sink_init(
     return;
 }
 
-/*
-d_tests_dawk_scan
-  Scans a NUL-terminated text with no base, into a new sink.
-*/
+/**
+ * @brief Scans a NUL-terminated text with no base, into a new sink.
+ *
+ * @param[in]  _text  the text.
+ * @param[out] _sink  the sink, made new.
+ * @param[out] _end   receives the scan's end.
+ * @return true when the scan found the closing brace; false otherwise.
+ */
 static
 bool
 d_tests_dawk_scan(
@@ -67,11 +72,16 @@ d_tests_dawk_scan(
                             _end);
 }
 
-/*
-d_tests_dawk_scan_closes
-  Whether _text's block closes at _offset, on _line at _column, with nothing
-reported.
-*/
+/**
+ * @brief Whether _text's block closes at _offset, on _line at _column, with
+ *        nothing reported.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _offset  the offset.
+ * @param[in] _line    the line's number.
+ * @param[in] _column  the column, counted from 1.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_dawk_scan_closes(
@@ -95,11 +105,16 @@ d_tests_dawk_scan_closes(
              (sink.sink.count == 0u) );
 }
 
-/*
-d_tests_dawk_scan_fails
-  Whether _text's scan ends with _status and _code at _offset, reporting one
-diagnostic there, flagged incomplete exactly when it is UNCLOSED.
-*/
+/**
+ * @brief Whether _text's scan ends with _status and _code at _offset, reporting
+ *        one diagnostic there, flagged incomplete exactly when it is UNCLOSED.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _status  the status it must end with.
+ * @param[in] _code    the code.
+ * @param[in] _offset  the offset.
+ * @return true when it does; false otherwise.
+ */
 static
 bool
 d_tests_dawk_scan_fails(

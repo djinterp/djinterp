@@ -51,16 +51,17 @@
 #include "../../../../inc/djinterp/tools/dawk/ext/wiki/dhost_wiki.h"         // dj_host_wiki
 
 
-// the environment, which ENVIRON is built from; POSIX declares it, and no
-// header of ISO C does. On Windows it is <stdlib.h>'s _environ, which a
+// D_INTERNAL_ENVIRON
+//   constant: the environment, which ENVIRON is built from; POSIX declares
+// it, and no header of ISO C does. On Windows it is <stdlib.h>'s _environ, which a
 // declaration of environ would take for another (MinGW-w64 makes environ
 // _environ, a call of the C runtime's).
 #if defined(_WIN32)
     #define D_INTERNAL_ENVIRON _environ
 #else
-    extern char** environ;
     #define D_INTERNAL_ENVIRON environ
-#endif
+    extern char** environ;
+#endif  // _WIN32
 
 // dj_internal_options
 //   struct: what the command line asked for.  Program files and -v
@@ -84,7 +85,7 @@ struct dj_internal_options
     const char*  explain;
 };
 
-// d_internal_extension
+// dj_internal_extension
 //   struct: an extension -x can name: how its state is made, how it is
 // installed into an interpreter, and how it is released after the run; and
 // the extension it is a part of, which installs it too, or NULL.
@@ -97,7 +98,7 @@ struct dj_internal_extension
     const char* part_of;
 };
 
-// d_internal_source
+// dj_internal_source
 //   struct: the program text and, for each -f file, the line of the text its
 // first line became, so a diagnostic can be traced back to its file.
 struct dj_internal_source
@@ -108,17 +109,14 @@ struct dj_internal_source
     size_t  file_count;
 };
 
-/*
-d_internal_slurp
-  Reads a whole file into memory; "-" is standard input, as POSIX has it for
--f.
-
-Parameter(s):
-  _path:       the file to read.
-  _out_length: receives the length in bytes.
-Return:
-  The contents, owned by the caller, or NULL on failure.
-*/
+/**
+ * @brief Reads a whole file into memory; "-" is standard input, as POSIX has it
+ *        for -f.
+ *
+ * @param[in]  _path        the file to read.
+ * @param[out] _out_length  receives the length in bytes.
+ * @return The contents, owned by the caller, or NULL on failure.
+ */
 static
 char*
 d_internal_slurp(
@@ -188,20 +186,17 @@ d_internal_slurp(
     return buffer;
 }
 
-/*
-d_internal_push_text
-  Appends a borrowed string to a growing list.  The lists here hold a handful
-of command-line words, so each push grows by one.
-
-Parameter(s):
-  _list:  the list; NULL while it is empty.
-  _count: its length, advanced by one.
-  _text:  the string to append.
-Return:
-  A boolean value corresponding to either:
-  - true, if the string was appended, or
-  - false, if the list could not grow.
-*/
+/**
+ * @brief Appends a borrowed string to a growing list.
+ *
+ * @param[in,out] _list   the list; NULL while it is empty.
+ * @param[in]     _count  its length, advanced by one.
+ * @param[in]     _text   the string to append.
+ * @return true if the string was appended; false if the list could not grow.
+ *
+ * The lists here hold a handful of command-line words, so each push grows by
+ * one.
+ */
 static
 bool
 d_internal_push_text(
@@ -225,10 +220,13 @@ d_internal_push_text(
     return true;
 }
 
-/*
-d_internal_story_make, d_internal_story_install, d_internal_story_release
-  The storyline extension, with every driver this build has.
-*/
+/**
+ * @brief Makes the story extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The storyline extension, with every driver this build has.
+ */
 static
 void*
 d_internal_story_make(void)
@@ -248,6 +246,14 @@ d_internal_story_make(void)
     return host;
 }
 
+/**
+ * @brief Installs the story extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
 bool
 d_internal_story_install(
@@ -259,6 +265,11 @@ d_internal_story_install(
                                 _interp);
 }
 
+/**
+ * @brief Releases the story extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
 void
 d_internal_story_release(
@@ -270,10 +281,13 @@ d_internal_story_release(
     return;
 }
 
-/*
-d_internal_cmake_make, d_internal_cmake_install, d_internal_cmake_release
-  The CMake extension.
-*/
+/**
+ * @brief Makes the cmake extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The CMake extension.
+ */
 static
 void*
 d_internal_cmake_make(void)
@@ -281,6 +295,14 @@ d_internal_cmake_make(void)
     return d_host_cmake_new();
 }
 
+/**
+ * @brief Installs the cmake extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
 bool
 d_internal_cmake_install(
@@ -292,6 +314,11 @@ d_internal_cmake_install(
                                 _interp);
 }
 
+/**
+ * @brief Releases the cmake extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
 void
 d_internal_cmake_release(
@@ -303,10 +330,13 @@ d_internal_cmake_release(
     return;
 }
 
-/*
-d_internal_ninja_make, d_internal_ninja_install, d_internal_ninja_release
-  The Ninja extension: Ninja's files, and builds loaded as ninja loads them.
-*/
+/**
+ * @brief Makes the ninja extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The Ninja extension: Ninja's files, and builds loaded as ninja loads them.
+ */
 static
 void*
 d_internal_ninja_make(void)
@@ -314,6 +344,14 @@ d_internal_ninja_make(void)
     return d_host_ninja_new();
 }
 
+/**
+ * @brief Installs the ninja extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
 bool
 d_internal_ninja_install(
@@ -325,6 +363,11 @@ d_internal_ninja_install(
                                 _interp);
 }
 
+/**
+ * @brief Releases the ninja extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
 void
 d_internal_ninja_release(
@@ -336,10 +379,13 @@ d_internal_ninja_release(
     return;
 }
 
-/*
-d_internal_msvs_make, d_internal_msvs_install, d_internal_msvs_release
-  The Visual Studio extension, both its parts.
-*/
+/**
+ * @brief Makes the msvs extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The Visual Studio extension, both its parts.
+ */
 static
 void*
 d_internal_msvs_make(void)
@@ -347,6 +393,14 @@ d_internal_msvs_make(void)
     return d_host_msvs_new();
 }
 
+/**
+ * @brief Installs the msvs extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
 bool
 d_internal_msvs_install(
@@ -358,6 +412,11 @@ d_internal_msvs_install(
                                _interp);
 }
 
+/**
+ * @brief Releases the msvs extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
 void
 d_internal_msvs_release(
@@ -369,10 +428,13 @@ d_internal_msvs_release(
     return;
 }
 
-/*
-d_internal_sln_make, d_internal_sln_install, d_internal_sln_release
-  The solutions part alone.
-*/
+/**
+ * @brief Makes the sln extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The solutions part alone.
+ */
 static
 void*
 d_internal_sln_make(void)
@@ -380,6 +442,14 @@ d_internal_sln_make(void)
     return d_host_sln_new();
 }
 
+/**
+ * @brief Installs the sln extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
 bool
 d_internal_sln_install(
@@ -391,6 +461,11 @@ d_internal_sln_install(
                               _interp);
 }
 
+/**
+ * @brief Releases the sln extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
 void
 d_internal_sln_release(
@@ -402,11 +477,13 @@ d_internal_sln_release(
     return;
 }
 
-/*
-d_internal_vcxproj_make, d_internal_vcxproj_install,
-d_internal_vcxproj_release
-  The MSBuild part alone.
-*/
+/**
+ * @brief Makes the vcxproj extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The MSBuild part alone.
+ */
 static
 void*
 d_internal_vcxproj_make(void)
@@ -414,6 +491,14 @@ d_internal_vcxproj_make(void)
     return d_host_vcxproj_new();
 }
 
+/**
+ * @brief Installs the vcxproj extension's host functions into an interpreter:
+ *        its table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
 bool
 d_internal_vcxproj_install(
@@ -425,6 +510,11 @@ d_internal_vcxproj_install(
                                   _interp);
 }
 
+/**
+ * @brief Releases the vcxproj extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
 void
 d_internal_vcxproj_release(
@@ -436,10 +526,13 @@ d_internal_vcxproj_release(
     return;
 }
 
-/*
-d_internal_wiki_make, d_internal_wiki_install, d_internal_wiki_release
-  The wiki extension: a wiki's pages.
-*/
+/**
+ * @brief Makes the wiki extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The wiki extension: a wiki's pages.
+ */
 static
 void*
 d_internal_wiki_make(void)
@@ -447,6 +540,14 @@ d_internal_wiki_make(void)
     return d_host_wiki_new();
 }
 
+/**
+ * @brief Installs the wiki extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
 bool
 d_internal_wiki_install(
@@ -458,6 +559,11 @@ d_internal_wiki_install(
                                _interp);
 }
 
+/**
+ * @brief Releases the wiki extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
 void
 d_internal_wiki_release(
@@ -469,10 +575,13 @@ d_internal_wiki_release(
     return;
 }
 
-/*
-d_internal_git_make, d_internal_git_install, d_internal_git_release
-  The git extension: git's own files, and a repository.
-*/
+/**
+ * @brief Makes the git extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The git extension: git's own files, and a repository.
+ */
 static
 void*
 d_internal_git_make(void)
@@ -480,6 +589,14 @@ d_internal_git_make(void)
     return d_host_git_new();
 }
 
+/**
+ * @brief Installs the git extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
 bool
 d_internal_git_install(
@@ -491,6 +608,11 @@ d_internal_git_install(
                               _interp);
 }
 
+/**
+ * @brief Releases the git extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
 void
 d_internal_git_release(
@@ -502,10 +624,12 @@ d_internal_git_release(
     return;
 }
 
-/*
-d_internal_extension_named
-  The extension -x names, or NULL.
-*/
+/**
+ * @brief The extension -x names, or NULL.
+ *
+ * @param[in] _name  the name.
+ * @return the extension; NULL when -x names none.
+ */
 static
 const struct dj_internal_extension*
 d_internal_extension_named(
@@ -547,23 +671,21 @@ d_internal_extension_named(
     return NULL;
 }
 
-/*
-d_internal_take_options
-  Reads the options that precede the program, into `_options`.
-NOTE:
-  The interpreter's settings registry lives only while options are read: the
-  values are taken out and it is freed before this returns, so no exit leaves
-  it allocated.
-
-Parameter(s):
-  _argc:    argument count.
-  _argv:    argument vector.
-  _at:      the first argument to read; left at the first operand.
-  _options: receives the options.
-Return:
-  -1 to go on and run, or the status to exit with at once: 0 after
-  --settings, 2 on a usage error.
-*/
+/**
+ * @brief Reads the options that precede the program, into `_options`.
+ *
+ * @note The interpreter's settings registry lives only while options are read:
+ *       the values are taken out and it is freed before this returns, so no
+ *       exit leaves it allocated.
+ *
+ * @param[in]     _argc     argument count.
+ * @param[in,out] _argv     argument vector.
+ * @param[in,out] _at       the first argument to read; left at the first
+ *                          operand.
+ * @param[in,out] _options  receives the options.
+ * @return -1 to go on and run, or the status to exit with at once: 0 after
+ *         --settings, 2 on a usage error.
+ */
 static
 int
 d_internal_take_options(
@@ -775,20 +897,16 @@ d_internal_take_options(
     return status;
 }
 
-/*
-d_internal_read_files
-  Concatenates the -f files into one program, a newline between each pair so
-that no file's last line runs into the next file's first, and records where
-each file begins.
-
-Parameter(s):
-  _options: the options, naming the files.
-  _source:  receives the program.
-Return:
-  A boolean value corresponding to either:
-  - true, if every file was read, or
-  - false, otherwise, with the reason reported.
-*/
+/**
+ * @brief Concatenates the -f files into one program, a newline between each
+ *        pair so that no file's last line runs into the next file's first, and
+ *        records where each file begins.
+ *
+ * @param[in]     _options  the options, naming the files.
+ * @param[in,out] _source   receives the program.
+ * @return true if every file was read; false otherwise, with the reason
+ *         reported.
+ */
 static
 bool
 d_internal_read_files(
@@ -870,18 +988,18 @@ d_internal_read_files(
     return true;
 }
 
-/*
-d_internal_report_parse_error
-  Prints a parse diagnostic.  With several -f files, its line is a line of
-their concatenation; it is mapped back to the file it came from and the line
-within it, so that `file:line:column` is a place an editor can open.
-
-Parameter(s):
-  _options: the options, naming the files.
-  _source:  the program, recording where each file began.
-  _origin:  the origin the program was parsed under.
-  _message: the diagnostic, as d_awk_parse_error gives it.
-*/
+/**
+ * @brief Prints a parse diagnostic.
+ *
+ * @param[in] _options  the options, naming the files.
+ * @param[in] _source   the program, recording where each file began.
+ * @param[in] _origin   the origin the program was parsed under.
+ * @param[in] _message  the diagnostic, as d_awk_parse_error gives it.
+ *
+ * With several -f files, its line is a line of their concatenation; it is
+ * mapped back to the file it came from and the line within it, so that
+ * `file:line:column` is a place an editor can open.
+ */
 static
 void
 d_internal_report_parse_error(
@@ -929,20 +1047,17 @@ d_internal_report_parse_error(
     return;
 }
 
-/*
-d_internal_apply_assignments
-  Applies -F and every -v, in order, before BEGIN runs.  -F sets FS as an
-ordinary assignment would.  A -v whose argument is not `name=value` is a usage
-error.
-
-Parameter(s):
-  _options: the options.
-  _interp:  the interpreter.
-Return:
-  A boolean value corresponding to either:
-  - true, if every assignment was applied, or
-  - false, otherwise, with the reason reported.
-*/
+/**
+ * @brief Applies -F and every -v, in order, before BEGIN runs.  -F sets FS as
+ *        an ordinary assignment would.
+ *
+ * @param[in] _options  the options.
+ * @param[in] _interp   the interpreter.
+ * @return true if every assignment was applied; false otherwise, with the
+ *         reason reported.
+ *
+ * A -v whose argument is not `name=value` is a usage error.
+ */
 static
 bool
 d_internal_apply_assignments(
@@ -1004,22 +1119,19 @@ d_internal_apply_assignments(
     return true;
 }
 
-/*
-d_internal_install
-  Makes and installs every extension -x named, in order, recording each state
-for release after the run; an extension named twice is installed once, and a
-part of one also named is installed by it.
-
-Parameter(s):
-  _options: the options, naming the extensions.
-  _interp:  the interpreter.
-  _states:  receives each extension's state, in the order named; eight at
-            most, more than there are extensions to name.
-Return:
-  A boolean value corresponding to either:
-  - true, if every extension was installed, or
-  - false, otherwise, with the reason reported.
-*/
+/**
+ * @brief Makes and installs every extension -x named, in order, recording each
+ *        state for release after the run; an extension named twice is installed
+ *        once, and a part of one also named is installed by it.
+ *
+ * @param[in]     _options  the options, naming the extensions.
+ * @param[in]     _interp   the interpreter.
+ * @param[in,out] _states   receives each extension's state, in the order named;
+ *                          eight at most, more than there are extensions to
+ *                          name.
+ * @return true if every extension was installed; false otherwise, with the
+ *         reason reported.
+ */
 static
 bool
 d_internal_install(
@@ -1085,19 +1197,16 @@ d_internal_install(
     return true;
 }
 
-/*
-d_internal_explain
-  Says what the program does, and runs nothing: its storyboard as text, or
-its whole explanation as JSON.
-
-Parameter(s):
-  _options: the options, saying which.
-  _source:  the program.
-  _origin:  the name diagnostics give the program.
-Return:
-  0 when the program was explained, 2 when dawk cannot read it - its error
-  said plainly - or memory ran out.
-*/
+/**
+ * @brief Says what the program does, and runs nothing: its storyboard as text,
+ *        or its whole explanation as JSON.
+ *
+ * @param[in] _options  the options, saying which.
+ * @param[in] _source   the program.
+ * @param[in] _origin   the name diagnostics give the program.
+ * @return 0 when the program was explained, 2 when dawk cannot read it - its
+ *         error said plainly - or memory ran out.
+ */
 static
 int
 d_internal_explain(
@@ -1142,17 +1251,15 @@ d_internal_explain(
     return status;
 }
 
-/*
-d_internal_run
-  Parses the program, builds the interpreter and runs it over the operands.
-
-Parameter(s):
-  _options: the options, the operands among them.
-  _source:  the program.
-  _origin:  the name diagnostics give the program.
-Return:
-  The program's exit status, or 2 on a usage or runtime error.
-*/
+/**
+ * @brief Parses the program, builds the interpreter and runs it over the
+ *        operands.
+ *
+ * @param[in] _options  the options, the operands among them.
+ * @param[in] _source   the program.
+ * @param[in] _origin   the name diagnostics give the program.
+ * @return The program's exit status, or 2 on a usage or runtime error.
+ */
 static
 int
 d_internal_run(

@@ -41,10 +41,16 @@ struct dj_internal_reader
     bool             failed;
 };
 
-/*
-d_internal_fail
-  Records where reading stopped and why; the first failure is the one kept.
-*/
+/**
+ * @brief Records where reading stopped and why; the first failure is the one
+ *        kept.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _line    the line, counted from 1.
+ * @param[in]     _column  the column, counted from 1.
+ * @param[in]     _why     why.
+ * @return false, always.
+ */
 static
 bool
 d_internal_fail(
@@ -77,10 +83,13 @@ d_internal_fail(
     return false;
 }
 
-/*
-d_internal_fail_here
-  A failure at the reader's place.
-*/
+/**
+ * @brief Records a failure at the reader's place.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _why     why.
+ * @return false, always.
+ */
 static
 bool
 d_internal_fail_here(
@@ -94,10 +103,15 @@ d_internal_fail_here(
                            _why);
 }
 
-/*
-d_internal_grow
-  Makes room for one more record in an array of `_size`-byte records.
-*/
+/**
+ * @brief Makes room for one more record in an array of `_size`-byte records.
+ *
+ * @param[in,out] _array     the array; replaced when it grows.
+ * @param[in,out] _capacity  the array's capacity, in records.
+ * @param[in]     _count     how many records it holds.
+ * @param[in]     _size      a record's size.
+ * @return true when there is room; false when it cannot grow.
+ */
 static
 bool
 d_internal_grow(
@@ -129,10 +143,14 @@ d_internal_grow(
     return true;
 }
 
-/*
-d_internal_newline_length
-  The length of the line ending at `_at`: 1 for LF, 2 for CR LF, 0 for none.
-*/
+/**
+ * @brief The length of the line ending at `_at`: 1 for LF, 2 for CR LF, 0 for
+ *        none.
+ *
+ * @param[in] _reader  the reader.
+ * @param[in] _at      the place.
+ * @return the length.
+ */
 static
 size_t
 d_internal_newline_length(
@@ -158,10 +176,12 @@ d_internal_newline_length(
     return 0u;
 }
 
-/*
-d_internal_take_newline
-  Moves past the line ending at the reader's place, if there is one.
-*/
+/**
+ * @brief Moves past the line ending at the reader's place, if there is one.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when there was one; false otherwise.
+ */
 static
 bool
 d_internal_take_newline(
@@ -190,10 +210,14 @@ d_internal_take_newline(
     return true;
 }
 
-/*
-d_internal_is_space
-  Space between elements: a blank, a tab, or a CR that ends no line.
-*/
+/**
+ * @brief Whether a byte is space between elements: a blank, a tab, or a CR that
+ *        ends no line.
+ *
+ * @param[in] _reader  the reader.
+ * @param[in] _at      the place.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_space(
@@ -210,10 +234,11 @@ d_internal_is_space(
                                           _at) == 0u) ) );
 }
 
-/*
-d_internal_skip_space
-  Moves past blanks and tabs, never past a line ending.
-*/
+/**
+ * @brief Moves past blanks and tabs, never past a line ending.
+ *
+ * @param[in,out] _reader  the reader.
+ */
 static
 void
 d_internal_skip_space(
@@ -231,11 +256,14 @@ d_internal_skip_space(
     return;
 }
 
-/*
-d_internal_bracket_open
-  The number of `=` in a bracket's opening at `_at`, `[` `=`* `[`; -1 when
-no bracket opens there.
-*/
+/**
+ * @brief The number of `=` in a bracket's opening at `_at`, `[` `=`* `[`; -1
+ *        when no bracket opens there.
+ *
+ * @param[in] _reader  the reader.
+ * @param[in] _at      the place.
+ * @return the number of `=`; -1 when no bracket opens there.
+ */
 static
 long
 d_internal_bracket_open(
@@ -269,13 +297,20 @@ d_internal_bracket_open(
     return (long)(at - _at - 1u);
 }
 
-/*
-d_internal_bracket_body
-  Moves from a bracket's opening to one past its closing, `]` and the same
-number of `=` and `]`, counting the lines it spans.  The opening's length is
-`_equals` + 2; a bracket never closed is reported at `_line`, `_column`, where
-the element holding it begins.
-*/
+/**
+ * @brief Moves from a bracket's opening to one past its closing, `]` and the
+ *        same number of `=` and `]`, counting the lines it spans.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _equals  how many `=` the opening has.
+ * @param[in]     _line    the line, counted from 1.
+ * @param[in]     _column  the column, counted from 1.
+ * @param[in]     _what    what the bracket is, as a failure names it.
+ * @return true when it closed; false when it never did, the reader failed.
+ *
+ * The opening's length is `_equals` + 2; a bracket never closed is reported at
+ * `_line`, `_column`, where the element holding it begins.
+ */
 static
 bool
 d_internal_bracket_body(
@@ -330,11 +365,17 @@ d_internal_bracket_body(
                            _what);
 }
 
-/*
-d_internal_comment
-  Reads a comment at the reader's `#`: a bracket comment when a bracket opens
-directly after it, a line comment to the end of the line otherwise.
-*/
+/**
+ * @brief Reads a comment at the reader's `#`: a bracket comment when a bracket
+ *        opens directly after it, a line comment to the end of the line
+ *        otherwise.
+ *
+ * @param[in,out] _reader    the reader.
+ * @param[in]     _within    the command it stands in, or D_CMAKE_NONE.
+ * @param[in]     _trailing  whether it follows something on its line.
+ * @return true when read; false when it cannot be stored or a bracket never
+ *         closes, the reader failed.
+ */
 static
 bool
 d_internal_comment(
@@ -403,10 +444,19 @@ d_internal_comment(
     return true;
 }
 
-/*
-d_internal_add_argument
-  Records the argument from `_start` to the reader's place.
-*/
+/**
+ * @brief Records the argument from `_start` to the reader's place.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _kind    the argument's kind.
+ * @param[in]     _start   where it starts.
+ * @param[in]     _line    the line, counted from 1.
+ * @param[in]     _column  the column, counted from 1.
+ * @param[in]     _paren   the parenthesis it is, for a nested one; 0 otherwise.
+ * @param[in]     _legacy  whether it is in a legacy form.
+ * @param[in]     _equals  how many `=` a bracket argument's opening has.
+ * @return true when stored; false when it cannot be, the reader failed.
+ */
 static
 bool
 d_internal_add_argument(
@@ -450,11 +500,13 @@ d_internal_add_argument(
     return true;
 }
 
-/*
-d_internal_quoted
-  Reads a quoted argument at the reader's `"`: any text, newlines included,
-to the next `"` no backslash escapes.
-*/
+/**
+ * @brief Reads a quoted argument at the reader's `"`: any text, newlines
+ *        included, to the next `"` no backslash escapes.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when read; false when it never closes, the reader failed.
+ */
 static
 bool
 d_internal_quoted(
@@ -515,11 +567,14 @@ d_internal_quoted(
                            "the quoted argument is never closed");
 }
 
-/*
-d_internal_ends_unquoted
-  Whether the byte at `_at` ends an unquoted argument: space, a line ending,
-a parenthesis, or a comment's `#`.
-*/
+/**
+ * @brief Whether the byte at `_at` ends an unquoted argument: space, a line
+ *        ending, a parenthesis, or a comment's `#`.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _at      the offset where it starts.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_ends_unquoted(
@@ -538,13 +593,16 @@ d_internal_ends_unquoted(
              (byte == '#') );
 }
 
-/*
-d_internal_unquoted
-  Reads an unquoted argument, the legacy forms included: a quoted run inside
-one, `-Da="b c"`, keeps its quotes and may hold space, and a make variable,
-`$(X)`, may hold parentheses.
-  Long as the scanner is one loop, each byte that matters handled in turn.
-*/
+/**
+ * @brief Reads an unquoted argument, the legacy forms included: a quoted run
+ *        inside one, `-Da="b c"`, keeps its quotes and may hold space, and a
+ *        make variable, `$(X)`, may hold parentheses.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when read; false when it cannot be stored, the reader failed.
+ *
+ * Long as the scanner is one loop, each byte that matters handled in turn.
+ */
 static
 bool
 d_internal_unquoted(
@@ -664,10 +722,12 @@ d_internal_unquoted(
                                    0u);
 }
 
-/*
-d_internal_is_name_start
-  Whether a byte begins a command's name.
-*/
+/**
+ * @brief Whether a byte begins a command's name.
+ *
+ * @param[in] _byte  the byte.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_name_start(
@@ -681,13 +741,16 @@ d_internal_is_name_start(
              (_byte == '_') );
 }
 
-/*
-d_internal_command
-  Reads a command invocation at the reader's name, its arguments and the
-comments among them.
-  Long as the argument list is read in one loop, by what each element
-opens with, and a command refused is taken back whole.
-*/
+/**
+ * @brief Reads a command invocation at the reader's name, its arguments and the
+ *        comments among them.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when read; false when it is refused, the reader failed.
+ *
+ * Long as the argument list is read in one loop, by what each element opens
+ * with, and a command refused is taken back whole.
+ */
 static
 bool
 d_internal_command(
@@ -886,10 +949,12 @@ d_internal_command(
     return true;
 }
 
-/*
-d_internal_classify
-  The block a command's name opens, branches or closes, if any.
-*/
+/**
+ * @brief The block a command's name opens, branches or closes, if any.
+ *
+ * @param[in]     _cmake    the records.
+ * @param[in,out] _command  the command; its block set.
+ */
 static
 void
 d_internal_classify(
@@ -942,14 +1007,17 @@ d_internal_classify(
     return;
 }
 
-/*
-d_internal_pair
-  Pairs every block's opener with its closer.  A closer pairs with the
-nearest open block of its kind: a block it passes over was never closed, and
-a closer with no such block is unpaired, as is a branch outside an if.
-  Long as the stack of open blocks is kept here, by each part a command
-takes.
-*/
+/**
+ * @brief Pairs every block's opener with its closer.
+ *
+ * @param[in,out] _cmake  the records.
+ * @return true when paired; false when the stack cannot grow.
+ *
+ * A closer pairs with the nearest open block of its kind: a block it passes
+ * over was never closed, and a closer with no such block is unpaired, as is a
+ * branch outside an if. Long as the stack of open blocks is kept here, by each
+ * part a command takes.
+ */
 static
 bool
 d_internal_pair(
@@ -1330,14 +1398,22 @@ d_cmake_block_name(
     return "";
 }
 
-/*
-d_internal_unescape
-  Decodes the escapes of a quoted or unquoted argument's text; a quoted one
-also drops each backslash before a line ending, and the line ending.  `\;`
-is kept as it is in a quoted argument, and in an unquoted one when `_keep`
-says so, for the list division that reads it later.
-  Long as it is a table of the escapes, each a line or two.
-*/
+/**
+ * @brief Decodes the escapes of a quoted or unquoted argument's text; a quoted
+ *        one also drops each backslash before a line ending, and the line
+ *        ending.
+ *
+ * @param[in]  _raw     the argument's text.
+ * @param[in]  _length  the length of `_raw`, in bytes.
+ * @param[in]  _quoted  whether the argument is quoted.
+ * @param[in]  _keep    whether an unquoted one keeps `\;`.
+ * @param[out] _out     receives the decoded text; it holds `_length` bytes.
+ * @return the length decoded.
+ *
+ * `\;` is kept as it is in a quoted argument, and in an unquoted one when
+ * `_keep` says so, for the list division that reads it later. Long as it is a
+ * table of the escapes, each a line or two.
+ */
 static
 size_t
 d_internal_unescape(
@@ -1698,12 +1774,14 @@ d_cmake_is_name(
     return true;
 }
 
-/*
-d_internal_plain
-  Whether a byte stands in an unquoted argument as itself: not space, not
-one that ends, escapes or quotes, not `;`, which would divide it, and not a
-control character.
-*/
+/**
+ * @brief Whether a byte stands in an unquoted argument as itself: not space,
+ *        not one that ends, escapes or quotes, not `;`, which would divide it,
+ *        and not a control character.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_plain(
@@ -1722,11 +1800,14 @@ d_internal_plain(
              (c != ';') );
 }
 
-/*
-d_internal_fence
-  The fewest `=` a bracket argument needs so that no `]`, that many `=`
-and `]` stands in its value.
-*/
+/**
+ * @brief The fewest `=` a bracket argument needs so that no `]`, that many `=`
+ *        and `]` stands in its value.
+ *
+ * @param[in] _value   the value.
+ * @param[in] _length  the length of `_value`, in bytes.
+ * @return the count.
+ */
 static
 size_t
 d_internal_fence(

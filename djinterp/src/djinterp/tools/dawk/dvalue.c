@@ -89,25 +89,23 @@ struct dj_awk_array
 // 2.  NUMERIC SCANNING
 //==============================================================================
 
-/*
-d_internal_scan
-  Consumes the longest prefix of a byte string having awk's numeric shape.
-NOTE:
-  The accepted shape is optional blanks, an optional sign, then either digits
-  with an optional fraction or a fraction alone, then an optional exponent.
-  Hexadecimal, `inf` and `nan` are rejected on purpose: strtod accepts all
-  three and POSIX awk treats none of them as numeric.
-
-Parameter(s):
-  _text:         the bytes to scan.
-  _length:       the number of bytes available.
-  _out_number:   receives the value; zero when nothing was consumed.
-  _out_consumed: receives the number of bytes consumed, blanks included.
-Return:
-  A boolean value corresponding to either:
-  - true, if a number was consumed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Consumes the longest prefix of a byte string having awk's numeric
+ *        shape.
+ *
+ * @note The accepted shape is optional blanks, an optional sign, then either
+ *       digits with an optional fraction or a fraction alone, then an optional
+ *       exponent. Hexadecimal, `inf` and `nan` are rejected on purpose: strtod
+ *       accepts all three and POSIX awk treats none of them as numeric.
+ *
+ * @param[in]  _text          the bytes to scan.
+ * @param[in]  _length        the number of bytes available.
+ * @param[out] _out_number    receives the value; zero when nothing was
+ *                            consumed.
+ * @param[out] _out_consumed  receives the number of bytes consumed, blanks
+ *                            included.
+ * @return true if a number was consumed; false otherwise.
+ */
 static
 bool
 d_internal_scan(
@@ -241,15 +239,6 @@ d_internal_scan(
 /*
 d_awk_looks_numeric
   Reports whether a whole byte string has awk's numeric shape.
-
-Parameter(s):
-  _text:       the bytes to test.
-  _length:     the number of bytes.
-  _out_number: receives the value when the test passes; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if the whole string is a numeric string, or
-  - false, otherwise.
 */
 bool
 d_awk_looks_numeric(
@@ -296,12 +285,6 @@ d_awk_looks_numeric(
 /*
 d_awk_text_to_number
   Converts a byte string to a number using its longest numeric prefix.
-
-Parameter(s):
-  _text:   the bytes to convert.
-  _length: the number of bytes.
-Return:
-  The value of the prefix, or zero when there is none.
 */
 double
 d_awk_text_to_number(
@@ -326,14 +309,6 @@ d_awk_number_to_text
 NOTE:
   POSIX requires an integral value to convert as an integer whatever CONVFMT
   says, so the format applies only to values with a fractional part.
-
-Parameter(s):
-  _number:   the value to render.
-  _format:   the format to use for non-integral values; NULL selects CONVFMT.
-  _buffer:   the destination.
-  _capacity: the size of the destination.
-Return:
-  The number of bytes written, excluding the terminator.
 */
 size_t
 d_awk_number_to_text(
@@ -403,19 +378,14 @@ d_awk_number_to_text(
 // 3.  SCALARS
 //==============================================================================
 
-/*
-d_internal_store_text
-  Replaces a value's cached text, growing the buffer when needed.
-
-Parameter(s):
-  _value:  the value to modify.
-  _text:   the bytes to store.
-  _length: the number of bytes.
-Return:
-  A boolean value corresponding to either:
-  - true, if the text was stored, or
-  - false, if the buffer could not be grown.
-*/
+/**
+ * @brief Replaces a value's cached text, growing the buffer when needed.
+ *
+ * @param[in,out] _value   the value to modify.
+ * @param[in]     _text    the bytes to store.
+ * @param[in]     _length  the number of bytes.
+ * @return true if the text was stored; false if the buffer could not be grown.
+ */
 static
 bool
 d_internal_store_text(
@@ -458,11 +428,6 @@ d_internal_store_text(
 /*
 d_awk_value_new
   Allocates an uninitialised value.
-
-Parameter(s):
-  none.
-Return:
-  The new value, or NULL on failure.
 */
 struct dj_awk_value*
 d_awk_value_new(void)
@@ -477,11 +442,6 @@ d_awk_value_free
 NOTE:
   An array reached through a value is not released here, since assigning an
   array to a value does not transfer ownership of it.
-
-Parameter(s):
-  _value: the value to release; may be NULL.
-Return:
-  none.
 */
 void
 d_awk_value_free(
@@ -500,11 +460,6 @@ d_awk_value_free(
 /*
 d_awk_value_set_uninit
   Resets a value to the uninitialised state.
-
-Parameter(s):
-  _value: the value to reset.
-Return:
-  none.
 */
 void
 d_awk_value_set_uninit(
@@ -529,12 +484,6 @@ d_awk_value_set_uninit(
 /*
 d_awk_value_set_number
   Assigns a numeric value.
-
-Parameter(s):
-  _value:  the value to assign to.
-  _number: the number to assign.
-Return:
-  none.
 */
 void
 d_awk_value_set_number(
@@ -556,15 +505,6 @@ d_awk_value_set_number(
 /*
 d_awk_value_set_string
   Assigns text that is never treated as numeric.
-
-Parameter(s):
-  _value:  the value to assign to.
-  _text:   the bytes to assign.
-  _length: the number of bytes.
-Return:
-  A boolean value corresponding to either:
-  - true, if the assignment succeeded, or
-  - false, otherwise.
 */
 bool
 d_awk_value_set_string(
@@ -604,15 +544,6 @@ CAUTION:
   getline result, an ARGV or ENVIRON element, a split() result, FILENAME.  A
   string constant assigned through here would compare numerically, which is
   precisely the bug this pair of entry points exists to prevent.
-
-Parameter(s):
-  _value:  the value to assign to.
-  _text:   the bytes to assign.
-  _length: the number of bytes.
-Return:
-  A boolean value corresponding to either:
-  - true, if the assignment succeeded, or
-  - false, otherwise.
 */
 bool
 d_awk_value_set_input(
@@ -647,14 +578,6 @@ d_awk_value_set_input(
 /*
 d_awk_value_set_extern
   Assigns an opaque host object together with the callback yielding its text.
-
-Parameter(s):
-  _value:  the value to assign to.
-  _object: the host object.
-  _text:   the callback yielding the object's text.
-  _user:   opaque pointer passed back to the callback.
-Return:
-  none.
 */
 void
 d_awk_value_set_extern(
@@ -679,14 +602,6 @@ d_awk_value_set_extern(
 /*
 d_awk_value_set_array
   Makes a value refer to an array.
-
-Parameter(s):
-  _value: the value to assign to.
-  _array: the array to refer to; not owned by the value.
-Return:
-  A boolean value corresponding to either:
-  - true, if the assignment succeeded, or
-  - false, otherwise.
 */
 bool
 d_awk_value_set_array(
@@ -713,14 +628,6 @@ d_awk_value_copy
   Copies one value onto another.
 NOTE:
   An extern value is copied by reference, since the host owns the object.
-
-Parameter(s):
-  _target: the value to overwrite.
-  _source: the value to copy.
-Return:
-  A boolean value corresponding to either:
-  - true, if the copy succeeded, or
-  - false, otherwise.
 */
 bool
 d_awk_value_copy(
@@ -771,11 +678,6 @@ d_awk_value_copy(
 /*
 d_awk_value_tag_of
   Returns the tag of a value.
-
-Parameter(s):
-  _value: the value to inspect.
-Return:
-  The tag, or D_AWK_VAL_UNINIT when the value is NULL.
 */
 enum dj_awk_value_tag
 d_awk_value_tag_of(
@@ -788,11 +690,6 @@ d_awk_value_tag_of(
 /*
 d_awk_value_array_of
   Returns the array a value refers to.
-
-Parameter(s):
-  _value: the value to inspect.
-Return:
-  The array, or NULL when the value does not refer to one.
 */
 struct dj_awk_array*
 d_awk_value_array_of(
@@ -809,19 +706,16 @@ d_awk_value_array_of(
     return _value->array;
 }
 
-/*
-d_internal_effective_tag
-  Resolves an extern value to the tag it behaves as.
-NOTE:
-  An extern value is treated as though it came from input, so a node whose
-  text is "10" compares numerically against 10.  That is what makes a tree
-  walk behave like a flat record walk for the same expression.
-
-Parameter(s):
-  _value: the value to resolve.
-Return:
-  The tag governing conversion and comparison.
-*/
+/**
+ * @brief Resolves an extern value to the tag it behaves as.
+ *
+ * @note An extern value is treated as though it came from input, so a node
+ *       whose text is "10" compares numerically against 10.  That is what makes
+ *       a tree walk behave like a flat record walk for the same expression.
+ *
+ * @param[in] _value  the value to resolve.
+ * @return The tag governing conversion and comparison.
+ */
 static
 enum dj_awk_value_tag
 d_internal_effective_tag(
@@ -854,22 +748,18 @@ d_internal_effective_tag(
          : D_AWK_VAL_STRING;
 }
 
-/*
-d_internal_render_number
-  Renders a number value's text and stores it on the value.
-NOTE:
-  The rendering is tried in a buffer on the stack and, whenever it fills the
-  buffer and so may have been cut short, again in one twice the size: a fixed
-  64 bytes cut OFMT = "%.1000f" off at 63 characters.
-
-Parameter(s):
-  _value:  the number value.
-  _format: the format for a non-integral number; NULL selects CONVFMT.
-Return:
-  A boolean value corresponding to either:
-  - true, if the text was stored, or
-  - false, if memory ran out.
-*/
+/**
+ * @brief Renders a number value's text and stores it on the value.
+ *
+ * @note The rendering is tried in a buffer on the stack and, whenever it fills
+ *       the buffer and so may have been cut short, again in one twice the size:
+ *       a fixed 64 bytes cut OFMT = "%.1000f" off at 63 characters.
+ *
+ * @param[in,out] _value   the number value.
+ * @param[in]     _format  the format for a non-integral number; NULL selects
+ *                         CONVFMT.
+ * @return true if the text was stored; false if memory ran out.
+ */
 static
 bool
 d_internal_render_number(
@@ -931,13 +821,6 @@ d_awk_value_text
 CAUTION:
   The returned buffer belongs to the value and is invalidated by the next
   assignment to it.
-
-Parameter(s):
-  _value:      the value to render.
-  _format:     the format for a non-integral number; NULL selects CONVFMT.
-  _out_length: receives the length; may be NULL.
-Return:
-  The text, never NULL.
 */
 const char*
 d_awk_value_text(
@@ -1021,11 +904,6 @@ d_awk_value_text(
 /*
 d_awk_value_number
   Returns the numeric value of a value.
-
-Parameter(s):
-  _value: the value to convert.
-Return:
-  The number, which is zero for text carrying no numeric prefix.
 */
 double
 d_awk_value_number(
@@ -1068,13 +946,6 @@ NOTE:
   A numeric value is true when non-zero and a textual one when non-empty, so
   the field "0" read from input is false while the string constant "0" is
   true.  The tag decides, exactly as it does for comparison.
-
-Parameter(s):
-  _value: the value to test.
-Return:
-  A boolean value corresponding to either:
-  - true, if the value is true in awk's sense, or
-  - false, otherwise.
 */
 bool
 d_awk_value_is_true(
@@ -1125,14 +996,6 @@ NOTE:
   or uninitialised, and textual otherwise.  So a field holding "10" equals the
   number 10, while the string constant "10" does not equal 10.5 - 0.5 by text
   even though it does by value.
-
-Parameter(s):
-  _left:   the left operand.
-  _right:  the right operand.
-  _format: the format used to render a number for a textual comparison.
-Return:
-  A negative value, zero, or a positive value as the left operand orders
-  before, equal to, or after the right.
 */
 int
 d_awk_value_compare(
@@ -1213,16 +1076,13 @@ d_awk_value_compare(
 // 4.  ASSOCIATIVE ARRAYS
 //==============================================================================
 
-/*
-d_internal_hash
-  Computes the FNV-1a hash of a key.
-
-Parameter(s):
-  _key:    the key bytes.
-  _length: the number of bytes.
-Return:
-  The hash.
-*/
+/**
+ * @brief Computes the FNV-1a hash of a key.
+ *
+ * @param[in] _key     the key bytes.
+ * @param[in] _length  the number of bytes.
+ * @return The hash.
+ */
 static
 size_t
 d_internal_hash(
@@ -1241,18 +1101,13 @@ d_internal_hash(
     return hash;
 }
 
-/*
-d_internal_rehash
-  Rebuilds the bucket index at a new size.
-
-Parameter(s):
-  _array: the array to rebuild.
-  _count: the new bucket count; must be a power of two.
-Return:
-  A boolean value corresponding to either:
-  - true, if the index was rebuilt, or
-  - false, otherwise.
-*/
+/**
+ * @brief Rebuilds the bucket index at a new size.
+ *
+ * @param[in,out] _array  the array to rebuild.
+ * @param[in]     _count  the new bucket count; must be a power of two.
+ * @return true if the index was rebuilt; false otherwise.
+ */
 static
 bool
 d_internal_rehash(
@@ -1301,11 +1156,6 @@ d_internal_rehash(
 /*
 d_awk_array_new
   Allocates an empty array.
-
-Parameter(s):
-  none.
-Return:
-  The new array, or NULL on failure.
 */
 struct dj_awk_array*
 d_awk_array_new(void)
@@ -1334,11 +1184,6 @@ d_awk_array_new(void)
 /*
 d_awk_array_clear
   Removes every element, keeping the array itself.
-
-Parameter(s):
-  _array: the array to empty.
-Return:
-  none.
 */
 void
 d_awk_array_clear(
@@ -1370,11 +1215,6 @@ d_awk_array_clear(
 /*
 d_awk_array_free
   Releases an array and everything in it.
-
-Parameter(s):
-  _array: the array to release; may be NULL.
-Return:
-  none.
 */
 void
 d_awk_array_free(
@@ -1395,11 +1235,6 @@ d_awk_array_free(
 /*
 d_awk_array_count
   Returns the number of live elements.
-
-Parameter(s):
-  _array: the array to measure.
-Return:
-  The element count, or zero when the array is NULL.
 */
 size_t
 d_awk_array_count(
@@ -1416,13 +1251,6 @@ CAUTION:
   This is the `in` operator.  Referencing a subscript in any other context
   creates the element, which is what d_awk_array_lookup does; using the wrong
   one silently changes what a program observes.
-
-Parameter(s):
-  _array:  the array to search.
-  _key:    the key bytes.
-  _length: the number of bytes.
-Return:
-  The element, or NULL when it is absent.
 */
 struct dj_awk_value*
 d_awk_array_find(
@@ -1468,13 +1296,6 @@ d_awk_array_find(
 /*
 d_awk_array_lookup
   Locates an element, creating it uninitialised when absent.
-
-Parameter(s):
-  _array:  the array to search.
-  _key:    the key bytes.
-  _length: the number of bytes.
-Return:
-  The element, or NULL when it could not be created.
 */
 struct dj_awk_value*
 d_awk_array_lookup(
@@ -1576,15 +1397,6 @@ d_awk_array_lookup(
 /*
 d_awk_array_delete
   Removes one element.
-
-Parameter(s):
-  _array:  the array to modify.
-  _key:    the key bytes.
-  _length: the number of bytes.
-Return:
-  A boolean value corresponding to either:
-  - true, if an element was removed, or
-  - false, if none was present.
 */
 bool
 d_awk_array_delete(
@@ -1651,17 +1463,6 @@ d_awk_array_delete(
 /*
 d_awk_array_next
   Advances an iteration over the live elements.
-
-Parameter(s):
-  _array:      the array to walk.
-  _cursor:     the walk position; start at zero.
-  _out_key:    receives the key; may be NULL.
-  _out_length: receives the key length; may be NULL.
-  _out_value:  receives the element; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if an element was produced, or
-  - false, at the end of the walk.
 */
 bool
 d_awk_array_next(
@@ -1717,18 +1518,6 @@ d_awk_array_next(
 /*
 d_awk_subscript_join
   Joins the parts of a multi-dimensional subscript with SUBSEP.
-
-Parameter(s):
-  _buffer:   the destination.
-  _capacity: the size of the destination.
-  _parts:    the part strings.
-  _lengths:  the length of each part.
-  _count:    the number of parts.
-  _subsep:   the separator; NULL selects the POSIX default.
-Return:
-  The number of bytes the joined key needs, excluding the terminator.  A
-  result at or above `_capacity` means the buffer was too small and the
-  contents are truncated.
 */
 size_t
 d_awk_subscript_join(

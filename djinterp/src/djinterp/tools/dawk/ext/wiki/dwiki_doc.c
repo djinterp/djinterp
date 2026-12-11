@@ -124,10 +124,13 @@ struct dj_internal_link_change
 // 2.  FILES
 //==============================================================================
 
-/*
-d_internal_read_file
-  A file's bytes, terminated; NULL when it cannot be read.
-*/
+/**
+ * @brief A file's bytes, terminated; NULL when it cannot be read.
+ *
+ * @param[in]  _path        the path.
+ * @param[out] _out_length  receives the file's length.
+ * @return the bytes, for the caller to free; NULL when it cannot be read.
+ */
 static
 char*
 d_internal_read_file(
@@ -204,11 +207,13 @@ d_internal_read_file(
 
 #if defined(_WIN32)
 
-/*
-d_internal_is_separator, d_internal_make_directory, d_internal_is_directory
-  Whether a byte separates a path's parts - `/` and `\` - a directory
-made, 0 when it is, and whether a path is a directory.
-*/
+/**
+ * @brief Whether a byte separates a path's parts - `/` and `\` - a directory
+ *        made, 0 when it is, and whether a path is a directory.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_separator(
@@ -219,6 +224,12 @@ d_internal_is_separator(
              (_c == '\\') );
 }
 
+/**
+ * @brief Makes a directory, as the platform does.
+ *
+ * @param[in] _path  the path.
+ * @return 0 when made; -1 otherwise, errno saying why.
+ */
 static
 int
 d_internal_make_directory(
@@ -228,6 +239,12 @@ d_internal_make_directory(
     return _mkdir(_path);
 }
 
+/**
+ * @brief Whether a path names a directory.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_directory(
@@ -243,11 +260,13 @@ d_internal_is_directory(
 
 #else
 
-/*
-d_internal_is_separator, d_internal_make_directory, d_internal_is_directory
-  Whether a byte separates a path's parts - `/` - a directory made, 0
-when it is, and whether a path is a directory.
-*/
+/**
+ * @brief Whether a byte separates a path's parts - `/` - a directory made, 0
+ *        when it is, and whether a path is a directory.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_separator(
@@ -257,6 +276,12 @@ d_internal_is_separator(
     return (_c == '/');
 }
 
+/**
+ * @brief Makes a directory, as the platform does.
+ *
+ * @param[in] _path  the path.
+ * @return 0 when made; -1 otherwise, errno saying why.
+ */
 static
 int
 d_internal_make_directory(
@@ -267,6 +292,12 @@ d_internal_make_directory(
                  0777);
 }
 
+/**
+ * @brief Whether a path names a directory.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_directory(
@@ -282,10 +313,12 @@ d_internal_is_directory(
 
 #endif  // _WIN32
 
-/*
-d_internal_make_parents
-  Every directory a file's path names that is missing.
-*/
+/**
+ * @brief Makes every directory a file's path names that is missing.
+ *
+ * @param[in] _path  the file's path.
+ * @return true when they are all there; false when one cannot be made.
+ */
 static
 bool
 d_internal_make_parents(
@@ -339,10 +372,17 @@ d_internal_make_parents(
     return true;
 }
 
-/*
-d_internal_write_file
-  Writes a file beside its target, then renames it over the target.
-*/
+/**
+ * @brief Writes a file beside its target, then renames it over the target.
+ *
+ * @param[in]  _path      the target.
+ * @param[in]  _text      the text.
+ * @param[in]  _length    its length.
+ * @param[out] _problem   receives why it failed.
+ * @param[in]  _capacity  the size of `_problem`.
+ * @return true when the file is in place; false otherwise, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_write_file(
@@ -442,6 +482,11 @@ d_internal_write_file(
 // 3.  DOCUMENTS
 //==============================================================================
 
+/*
+d_wiki_doc_make
+  The path and text copied, the dialect taken from the path when not given, then
+the text read by the dialect's driver.
+*/
 struct dj_wiki_doc*
 d_wiki_doc_make(
     const char*          _path,
@@ -514,6 +559,10 @@ d_wiki_doc_make(
     return doc;
 }
 
+/*
+d_wiki_doc_read
+  The file read whole, then made as d_wiki_doc_make makes one.
+*/
 struct dj_wiki_doc*
 d_wiki_doc_read(
     const char*          _path,
@@ -550,6 +599,10 @@ d_wiki_doc_read(
     return doc;
 }
 
+/*
+d_wiki_doc_free
+  The records, the text and the path, then the document.
+*/
 void
 d_wiki_doc_free(
     struct dj_wiki_doc* _doc
@@ -569,6 +622,10 @@ d_wiki_doc_free(
     return;
 }
 
+/*
+d_wiki_doc_records
+  The records kept with the last change.
+*/
 const struct dj_wiki*
 d_wiki_doc_records(
     const struct dj_wiki_doc* _doc
@@ -577,6 +634,10 @@ d_wiki_doc_records(
     return &_doc->records;
 }
 
+/*
+d_wiki_doc_path
+  Kept as it was given.
+*/
 const char*
 d_wiki_doc_path(
     const struct dj_wiki_doc* _doc
@@ -585,6 +646,10 @@ d_wiki_doc_path(
     return _doc->path;
 }
 
+/*
+d_wiki_doc_dialect
+  Kept as it was read.
+*/
 enum dj_wiki_dialect
 d_wiki_doc_dialect(
     const struct dj_wiki_doc* _doc
@@ -593,6 +658,10 @@ d_wiki_doc_dialect(
     return _doc->dialect;
 }
 
+/*
+d_wiki_doc_changes
+  Counted as each change is kept.
+*/
 size_t
 d_wiki_doc_changes(
     const struct dj_wiki_doc* _doc
@@ -601,6 +670,10 @@ d_wiki_doc_changes(
     return _doc->changes;
 }
 
+/*
+d_wiki_doc_changed
+  The span d_internal_commit recorded.
+*/
 bool
 d_wiki_doc_changed(
     const struct dj_wiki_doc* _doc,
@@ -623,6 +696,10 @@ d_wiki_doc_changed(
     return true;
 }
 
+/*
+d_wiki_doc_problem
+  Written by the last change that failed.
+*/
 const char*
 d_wiki_doc_problem(
     const struct dj_wiki_doc* _doc
@@ -631,6 +708,10 @@ d_wiki_doc_problem(
     return _doc->problem;
 }
 
+/*
+d_wiki_doc_text
+  The text kept with the last change.
+*/
 const char*
 d_wiki_doc_text(
     const struct dj_wiki_doc* _doc,
@@ -646,10 +727,13 @@ d_wiki_doc_text(
     return _doc->text;
 }
 
-/*
-d_internal_fail
-  Says why a change failed, and gives false.
-*/
+/**
+ * @brief Says why a change failed, and gives false.
+ *
+ * @param[in,out] _doc  the document.
+ * @param[in]     _why  why.
+ * @return false, always.
+ */
 static
 bool
 d_internal_fail(
@@ -670,11 +754,14 @@ d_internal_fail(
 // 4.  COMPARING RECORDS
 //==============================================================================
 
-/*
-d_internal_moved
-  A place in the old text as it is in the new: moved by `_shift` when it is
-after the splice; D_WIKI_NONE stays itself.
-*/
+/**
+ * @brief A place of the old text as it is in the new: moved by `_shift` when it
+ *        is after the splice; D_WIKI_NONE stays itself.
+ *
+ * @param[in] _at     the place.
+ * @param[in] _shift  how far the splice moved what follows it.
+ * @return the place in the new text.
+ */
 static
 size_t
 d_internal_moved(
@@ -686,6 +773,13 @@ d_internal_moved(
                                 : (size_t)((ptrdiff_t)_at + _shift);
 }
 
+/**
+ * @brief Whether two strings are one, NULL read as "".
+ *
+ * @param[in] _left   the one string.
+ * @param[in] _right  the other.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_text(
@@ -697,11 +791,16 @@ d_internal_same_text(
                    (_right) ? _right : "") == 0);
 }
 
-/*
-d_internal_same_block, d_internal_same_heading, d_internal_same_link,
-d_internal_same_template, d_internal_same_region
-  Whether a record of the old text is one of the new, moved by `_shift`.
-*/
+/**
+ * @brief Whether a block of the old text is one of the new, moved by `_shift`.
+ *
+ * @param[in] _old    the records before the splice.
+ * @param[in] _left   the old record's index.
+ * @param[in] _new    the records after it.
+ * @param[in] _right  the new record's index.
+ * @param[in] _shift  how far the splice moved what follows it.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_block(
@@ -730,6 +829,17 @@ d_internal_same_block(
                                _shift) == b->info_end) );
 }
 
+/**
+ * @brief Whether a heading of the old text is one of the new, moved by
+ *        `_shift`.
+ *
+ * @param[in] _old    the records before the splice.
+ * @param[in] _left   the old record's index.
+ * @param[in] _new    the records after it.
+ * @param[in] _right  the new record's index.
+ * @param[in] _shift  how far the splice moved what follows it.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_heading(
@@ -758,6 +868,16 @@ d_internal_same_heading(
                                    b->title)) );
 }
 
+/**
+ * @brief Whether a link of the old text is one of the new, moved by `_shift`.
+ *
+ * @param[in] _old    the records before the splice.
+ * @param[in] _left   the old record's index.
+ * @param[in] _new    the records after it.
+ * @param[in] _right  the new record's index.
+ * @param[in] _shift  how far the splice moved what follows it.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_link(
@@ -804,6 +924,17 @@ d_internal_same_link(
                                        b->anchor)) ) ) );
 }
 
+/**
+ * @brief Whether a template of the old text is one of the new, moved by
+ *        `_shift`.
+ *
+ * @param[in] _old    the records before the splice.
+ * @param[in] _left   the old record's index.
+ * @param[in] _new    the records after it.
+ * @param[in] _right  the new record's index.
+ * @param[in] _shift  how far the splice moved what follows it.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_template(
@@ -861,6 +992,16 @@ d_internal_same_template(
     return true;
 }
 
+/**
+ * @brief Whether a region of the old text is one of the new, moved by `_shift`.
+ *
+ * @param[in] _old    the records before the splice.
+ * @param[in] _left   the old record's index.
+ * @param[in] _new    the records after it.
+ * @param[in] _right  the new record's index.
+ * @param[in] _shift  how far the splice moved what follows it.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_same_region(
@@ -906,7 +1047,7 @@ typedef void (*dj_internal_fn_span)(const struct dj_wiki* _wiki,
                                    size_t*              _out_end);
 
 // 4.1.3
-// d_internal_kind
+// dj_internal_kind
 //   struct: a kind of record: its name, how many a page has, its span,
 //   and its comparison.
 struct dj_internal_kind
@@ -917,6 +1058,12 @@ struct dj_internal_kind
     dj_internal_fn_same same;
 };
 
+/**
+ * @brief How many blocks the records hold.
+ *
+ * @param[in] _wiki  the records.
+ * @return the count.
+ */
 static
 size_t
 d_internal_block_count(
@@ -926,6 +1073,14 @@ d_internal_block_count(
     return _wiki->block_count;
 }
 
+/**
+ * @brief Where a block starts and ends.
+ *
+ * @param[in]  _wiki       the records.
+ * @param[in]  _index      the block's index.
+ * @param[out] _out_start  receives where it starts.
+ * @param[out] _out_end    receives where it ends.
+ */
 static
 void
 d_internal_block_span(
@@ -941,6 +1096,12 @@ d_internal_block_span(
     return;
 }
 
+/**
+ * @brief How many headings the records hold.
+ *
+ * @param[in] _wiki  the records.
+ * @return the count.
+ */
 static
 size_t
 d_internal_heading_count(
@@ -950,6 +1111,14 @@ d_internal_heading_count(
     return _wiki->heading_count;
 }
 
+/**
+ * @brief Where a heading starts and ends.
+ *
+ * @param[in]  _wiki       the records.
+ * @param[in]  _index      the heading's index.
+ * @param[out] _out_start  receives where it starts.
+ * @param[out] _out_end    receives where it ends.
+ */
 static
 void
 d_internal_heading_span(
@@ -965,6 +1134,12 @@ d_internal_heading_span(
     return;
 }
 
+/**
+ * @brief How many links the records hold.
+ *
+ * @param[in] _wiki  the records.
+ * @return the count.
+ */
 static
 size_t
 d_internal_link_count(
@@ -974,6 +1149,14 @@ d_internal_link_count(
     return _wiki->link_count;
 }
 
+/**
+ * @brief Where a link starts and ends.
+ *
+ * @param[in]  _wiki       the records.
+ * @param[in]  _index      the link's index.
+ * @param[out] _out_start  receives where it starts.
+ * @param[out] _out_end    receives where it ends.
+ */
 static
 void
 d_internal_link_span(
@@ -989,6 +1172,12 @@ d_internal_link_span(
     return;
 }
 
+/**
+ * @brief How many templates the records hold.
+ *
+ * @param[in] _wiki  the records.
+ * @return the count.
+ */
 static
 size_t
 d_internal_template_count(
@@ -998,6 +1187,14 @@ d_internal_template_count(
     return _wiki->template_count;
 }
 
+/**
+ * @brief Where a template starts and ends.
+ *
+ * @param[in]  _wiki       the records.
+ * @param[in]  _index      the template's index.
+ * @param[out] _out_start  receives where it starts.
+ * @param[out] _out_end    receives where it ends.
+ */
 static
 void
 d_internal_template_span(
@@ -1013,6 +1210,12 @@ d_internal_template_span(
     return;
 }
 
+/**
+ * @brief How many regions the records hold.
+ *
+ * @param[in] _wiki  the records.
+ * @return the count.
+ */
 static
 size_t
 d_internal_region_count(
@@ -1022,6 +1225,14 @@ d_internal_region_count(
     return _wiki->region_count;
 }
 
+/**
+ * @brief Where a region starts and ends.
+ *
+ * @param[in]  _wiki       the records.
+ * @param[in]  _index      the region's index.
+ * @param[out] _out_start  receives where it starts.
+ * @param[out] _out_end    receives where it ends.
+ */
 static
 void
 d_internal_region_span(
@@ -1037,11 +1248,19 @@ d_internal_region_span(
     return;
 }
 
-/*
-d_internal_next_outside
-  The next record of a kind, from `*_at`, that lies wholly before `_start`
-or, `_after`, wholly from `_end` on: D_WIKI_NONE when there is no more.
-*/
+/**
+ * @brief The next record of a kind, from `*_at`, that lies wholly before
+ *        `_start` or, `_after`, wholly from `_end` on: D_WIKI_NONE when there
+ *        is no more.
+ *
+ * @param[in]     _kind   the kind.
+ * @param[in]     _wiki   the records.
+ * @param[in,out] _at     where to look from; moved past the record given.
+ * @param[in]     _after  whether to look after the splice.
+ * @param[in]     _start  the splice's start.
+ * @param[in]     _end    its end.
+ * @return the record's index; D_WIKI_NONE when there is no more.
+ */
 static
 size_t
 d_internal_next_outside(
@@ -1081,12 +1300,16 @@ d_internal_next_outside(
     return D_WIKI_NONE;
 }
 
-/*
-d_internal_outside_same
-  Whether every record of a kind outside the splice is the page's own: the
-same before it, and the same moved after it.  Gives the line of the first
-that is not.
-*/
+/**
+ * @brief Whether every record of a kind outside the splice is the page's own:
+ *        the same before it, and the same moved after it.
+ *
+ * @param[in]  _kind       the kind.
+ * @param[in]  _old        the records before the splice.
+ * @param[in]  _candidate  the candidate.
+ * @param[out] _out_line   receives the line of the first that is not.
+ * @return true when every one is; false otherwise.
+ */
 static
 bool
 d_internal_outside_same(
@@ -1178,10 +1401,15 @@ d_internal_outside_same(
 // 5.  CHANGES
 //==============================================================================
 
-/*
-d_internal_with_endings
-  Text with each line feed written as the page ends its lines.
-*/
+/**
+ * @brief Text with each line feed written as the page ends its lines.
+ *
+ * @param[in]     _doc     the document.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  its length.
+ * @param[in,out] _out     the buffer, written to.
+ * @return true when written; false when memory runs out.
+ */
 static
 bool
 d_internal_with_endings(
@@ -1215,6 +1443,11 @@ d_internal_with_endings(
     return !_out->failed;
 }
 
+/**
+ * @brief Releases what a candidate holds.
+ *
+ * @param[in,out] _candidate  the candidate; left empty.
+ */
 static
 void
 d_internal_discard(
@@ -1230,11 +1463,18 @@ d_internal_discard(
     return;
 }
 
-/*
-d_internal_try
-  Makes a candidate of a splice, and keeps it only if the page outside it
-reads as it did.
-*/
+/**
+ * @brief Makes a candidate of a splice, and keeps it only if the page outside
+ *        it reads as it did.
+ *
+ * @param[in,out] _doc     the document.
+ * @param[in]     _start   the splice's start.
+ * @param[in]     _end     its end.
+ * @param[in]     _text    the text written.
+ * @param[in]     _length  its length.
+ * @param[out]    _out     receives the candidate, when kept.
+ * @return true when it was kept; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_try(
@@ -1361,11 +1601,14 @@ d_internal_try(
     return true;
 }
 
-/*
-d_internal_compose
-  Where a change was, made one with the splice after it: the first byte
-either replaced, and, in the text after both, past the last either wrote.
-*/
+/**
+ * @brief Where a change was, made one with the splice after it: the first byte
+ *        either replaced, and, in the text after both, past the last either
+ *        wrote.
+ *
+ * @param[in,out] _doc        the document.
+ * @param[in]     _candidate  the candidate.
+ */
 static
 void
 d_internal_compose(
@@ -1397,13 +1640,17 @@ d_internal_compose(
     return;
 }
 
-/*
-d_internal_commit
-  Keeps a candidate: the page is its text and records now, and what the
-page was goes to `_kept`, or is freed.  A change kept to `_kept` is the
-first splice of two, counted with the second, and where it was made one
-with where the second is.
-*/
+/**
+ * @brief Keeps a candidate: the page is its text and records now, and what the
+ *        page was goes to `_kept`, or is freed.
+ *
+ * @param[in,out] _doc        the document.
+ * @param[in,out] _candidate  the candidate; its text and records taken.
+ * @param[out]    _kept       receives what the page was; NULL frees it.
+ *
+ * A change kept to `_kept` is the first splice of two, counted with the second,
+ * and where it was made one with where the second is.
+ */
 static
 void
 d_internal_commit(
@@ -1455,10 +1702,12 @@ d_internal_commit(
     return;
 }
 
-/*
-d_internal_restore, d_internal_release_kept
-  Goes back to what the page was, or lets it go.
-*/
+/**
+ * @brief Goes back to what the page was.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in,out] _kept  the page as it was; taken.
+ */
 static
 void
 d_internal_restore(
@@ -1483,6 +1732,11 @@ d_internal_restore(
     return;
 }
 
+/**
+ * @brief Lets go of what the page was.
+ *
+ * @param[in,out] _kept  the page as it was; left empty.
+ */
 static
 void
 d_internal_release_kept(
@@ -1504,6 +1758,10 @@ d_internal_release_kept(
     return;
 }
 
+/*
+d_wiki_doc_splice
+  A candidate is tried, and kept when the page outside it reads as it did.
+*/
 bool
 d_wiki_doc_splice(
     struct dj_wiki_doc* _doc,
@@ -1541,10 +1799,16 @@ d_wiki_doc_splice(
     return true;
 }
 
-/*
-d_internal_raw_is
-  Whether a span of a text is the bytes given, line endings aside.
-*/
+/**
+ * @brief Whether a span of a text is the bytes given, line endings aside.
+ *
+ * @param[in] _doc     the document.
+ * @param[in] _text    the text.
+ * @param[in] _start   the span's start; D_WIKI_NONE for one not written.
+ * @param[in] _end     its end.
+ * @param[in] _wanted  the bytes asked for.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_raw_is(
@@ -1588,10 +1852,14 @@ d_internal_raw_is(
 // 6.  LINKS
 //==============================================================================
 
-/*
-d_internal_find_link_at
-  The link of a form that starts at an offset; D_WIKI_NONE for none.
-*/
+/**
+ * @brief The link of a form that starts at an offset; D_WIKI_NONE for none.
+ *
+ * @param[in] _wiki   the records.
+ * @param[in] _start  the offset.
+ * @param[in] _form   the link's form.
+ * @return the link's index; D_WIKI_NONE for none.
+ */
 static
 size_t
 d_internal_find_link_at(
@@ -1614,12 +1882,17 @@ d_internal_find_link_at(
     return D_WIKI_NONE;
 }
 
-/*
-d_internal_two_spans
-  One splice that replaces two spans of the text, the first before the
-second, keeping what is between them; a span with no text written is not
-replaced.
-*/
+/**
+ * @brief One splice that replaces two spans of the text, the first before the
+ *        second, keeping what is between them; a span with no text written is
+ *        not replaced.
+ *
+ * @param[in,out] _doc  the document.
+ * @param[in]     _a    the first span.
+ * @param[in]     _b    the second.
+ * @param[out]    _out  receives the candidate, when kept.
+ * @return true when kept; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_two_spans(
@@ -1691,12 +1964,20 @@ d_internal_two_spans(
     return ok;
 }
 
-/*
-d_internal_label_change
-  Where a label goes, and what is written there: a label written replaced;
-a label added to [[...]] before its page in Gollum's order, or after it
-in MediaWiki's; a label "" taking the label and its `|` away.
-*/
+/**
+ * @brief Where a label goes, and what is written there: a label written
+ *        replaced; a label added to [[...]] before its page in Gollum's order,
+ *        or after it in MediaWiki's; a label "" taking the label and its `|`
+ *        away.
+ *
+ * @param[in,out] _doc       the document.
+ * @param[in]     _link      the link.
+ * @param[in]     _label     the label asked for.
+ * @param[out]    _out_span  receives where the label goes.
+ * @param[in,out] _out       the buffer the label is written to.
+ * @return true when the label can be written; false otherwise, the document
+ *         saying why.
+ */
 static
 bool
 d_internal_label_change(
@@ -1792,12 +2073,15 @@ d_internal_label_change(
     return true;
 }
 
-/*
-d_internal_link_texts
-  What a change to a link writes: its destination, in its place or in its
-definition's, and its label, with where the label goes.  Gives whether
-both can be written in the link's form, the document saying why not.
-*/
+/**
+ * @brief What a change to a link writes: its destination, in its place or in
+ *        its definition's, and its label, with where the label goes.
+ *
+ * @param[in,out] _doc     the document.
+ * @param[in,out] _change  the change; its texts and label span written.
+ * @return true when both can be written in the link's form; false otherwise,
+ *         the document saying why.
+ */
 static
 bool
 d_internal_link_texts(
@@ -1860,12 +2144,17 @@ d_internal_link_texts(
              (!_change->target_text.failed) );
 }
 
-/*
-d_internal_link_splices
-  The splices a change to a link makes: one over its destination and its
-label; or, for a reference given both, its label here first, kept to
-`_kept` to go back to, then its destination in its definition.
-*/
+/**
+ * @brief The splices a change to a link makes: one over its destination and its
+ *        label; or, for a reference given both, its label here first, kept to
+ *        `_kept` to go back to, then its destination in its definition.
+ *
+ * @param[in,out] _doc     the document.
+ * @param[in]     _change  the change.
+ * @param[out]    _kept    receives the page before the first of two splices.
+ * @param[out]    _out     receives the candidate, when kept.
+ * @return true when kept; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_link_splices(
@@ -1923,12 +2212,16 @@ d_internal_link_splices(
                                 _out);
 }
 
-/*
-d_internal_link_reads_back
-  Whether the changed link reads back as asked: found where it was, moved
-by the splice, with as many links on the page, leading where it was told
-and showing the label it was given.
-*/
+/**
+ * @brief Whether the changed link reads back as asked: found where it was,
+ *        moved by the splice, with as many links on the page, leading where it
+ *        was told and showing the label it was given.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _change     the change.
+ * @param[in] _candidate  the candidate.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_link_reads_back(
@@ -1985,6 +2278,11 @@ d_internal_link_reads_back(
                                     : _change->label_text.text)) );
 }
 
+/*
+d_wiki_doc_set_link
+  The link's texts written, the splices made, and the link read back as asked; a
+first splice kept is gone back to when the second fails.
+*/
 bool
 d_wiki_doc_set_link(
     struct dj_wiki_doc* _doc,
@@ -2069,6 +2367,11 @@ d_wiki_doc_set_link(
     return ok;
 }
 
+/*
+d_wiki_doc_unlink
+  The link replaced with the text it shows, or, for an image or a category,
+removed; kept when the page reads with one link fewer.
+*/
 bool
 d_wiki_doc_unlink(
     struct dj_wiki_doc* _doc,
@@ -2198,10 +2501,12 @@ d_wiki_doc_unlink(
 // 7.  SECTIONS
 //==============================================================================
 
-/*
-d_internal_trimmed_length
-  The length of text without the line endings at its end.
-*/
+/**
+ * @brief The length of text without the line endings at its end.
+ *
+ * @param[in] _text  the text.
+ * @return the length.
+ */
 static
 size_t
 d_internal_trimmed_length(
@@ -2221,10 +2526,13 @@ d_internal_trimmed_length(
     return length;
 }
 
-/*
-d_internal_ends_line
-  Whether the text before an offset ends a line, or there is none.
-*/
+/**
+ * @brief Whether the text before an offset ends a line, or there is none.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _at   the offset where it starts.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_ends_line(
@@ -2239,10 +2547,13 @@ d_internal_ends_line(
              (_doc->text[_at - 1u] == '\r') );
 }
 
-/*
-d_internal_blank_before
-  Whether the line before an offset is blank, or there is none.
-*/
+/**
+ * @brief Whether the line before an offset is blank, or there is none.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _at   the offset where it starts.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_blank_before(
@@ -2285,12 +2596,17 @@ d_internal_blank_before(
     return true;
 }
 
-/*
-d_internal_body_text
-  A section's body as it is written: a blank line after its heading when
-it had one, the text, a line ending, and a blank line before what heading
-follows.
-*/
+/**
+ * @brief A section's body as it is written: a blank line after its heading when
+ *        it had one, the text, a line ending, and a blank line before what
+ *        heading follows.
+ *
+ * @param[in]     _doc      the document.
+ * @param[in]     _section  the section's index.
+ * @param[in]     _text     the body.
+ * @param[in,out] _out      the buffer, written to.
+ * @return true when written; false when memory runs out.
+ */
 static
 bool
 d_internal_body_text(
@@ -2362,6 +2678,10 @@ d_internal_body_text(
     return !_out->failed;
 }
 
+/*
+d_wiki_doc_set_body
+  The section's own text replaced, as d_internal_body_text writes it.
+*/
 bool
 d_wiki_doc_set_body(
     struct dj_wiki_doc* _doc,
@@ -2426,12 +2746,14 @@ d_wiki_doc_set_body(
     return ok;
 }
 
-/*
-d_internal_headings_spaced
-  Whether the page leaves a blank line after a heading: as its first
-heading at the top that has a line after it does, or, on a page with none,
-as Markdown is written and MediaWiki's is not.
-*/
+/**
+ * @brief Whether the page leaves a blank line after a heading: as its first
+ *        heading at the top that has a line after it does, or, on a page with
+ *        none, as Markdown is written and MediaWiki's is not.
+ *
+ * @param[in] _doc  the document.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_headings_spaced(
@@ -2477,13 +2799,21 @@ d_internal_headings_spaced(
     return (_doc->dialect != D_WIKI_MEDIAWIKI);
 }
 
-/*
-d_internal_section_change
-  Replaces a span with text that is a run of sections, a line ending after
-it and a blank line before what heading follows; `_heading` says the text
-must begin with a heading at the span's start, and `_added` how many
-sections more the page must have after.
-*/
+/**
+ * @brief Replaces a span with text that is a run of sections, a line ending
+ *        after it and a blank line before what heading follows; `_heading` says
+ *        the text must begin with a heading at the span's start, and `_added`
+ *        how many sections more the page must have after.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _start    the span's start.
+ * @param[in]     _end      its end.
+ * @param[in]     _text     the text.
+ * @param[in]     _heading  whether the text must begin with a heading at the
+ *                          start.
+ * @param[in]     _added    how many sections more the page must have after.
+ * @return true when kept; false otherwise, the document saying why.
+ */
 static
 bool
 d_internal_section_change(
@@ -2587,10 +2917,13 @@ d_internal_section_change(
     return ok;
 }
 
-/*
-d_internal_subsections
-  How many sections a section holds, below it.
-*/
+/**
+ * @brief How many sections a section holds, below it.
+ *
+ * @param[in] _wiki     the records.
+ * @param[in] _section  the section's index.
+ * @return the count.
+ */
 static
 size_t
 d_internal_subsections(
@@ -2615,6 +2948,11 @@ d_internal_subsections(
     return count;
 }
 
+/*
+d_wiki_doc_set_section
+  The section and its subsections replaced by d_internal_section_change, a
+heading asked for at the start.
+*/
 bool
 d_wiki_doc_set_section(
     struct dj_wiki_doc* _doc,
@@ -2688,6 +3026,10 @@ d_wiki_doc_set_section(
                                      made - (long)held - 1);
 }
 
+/*
+d_wiki_doc_rename_section
+  The heading's title replaced, its level kept, and read back.
+*/
 bool
 d_wiki_doc_rename_section(
     struct dj_wiki_doc* _doc,
@@ -2775,6 +3117,11 @@ d_wiki_doc_rename_section(
     return ok;
 }
 
+/*
+d_wiki_doc_insert_section
+  A heading and its body written, then inserted by d_internal_section_change,
+one section more asked for.
+*/
 bool
 d_wiki_doc_insert_section(
     struct dj_wiki_doc* _doc,
@@ -2846,6 +3193,10 @@ d_wiki_doc_insert_section(
     return ok;
 }
 
+/*
+d_wiki_doc_remove_section
+  The section and its subsections taken away; the lead's body only.
+*/
 bool
 d_wiki_doc_remove_section(
     struct dj_wiki_doc* _doc,
@@ -2909,10 +3260,15 @@ d_wiki_doc_remove_section(
 // 8.  REGIONS
 //==============================================================================
 
-/*
-d_internal_region_holds
-  Whether a region of the candidate holds the text asked.
-*/
+/**
+ * @brief Whether a region of the candidate holds the text asked.
+ *
+ * @param[in] _doc        the document.
+ * @param[in] _candidate  the candidate.
+ * @param[in] _name       the name.
+ * @param[in] _text       the text.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_region_holds(
@@ -2934,10 +3290,13 @@ d_internal_region_holds(
                                 _text)) );
 }
 
-/*
-d_internal_region_text
-  A region's text as it is written: a line ending after it.
-*/
+/**
+ * @brief A region's text as it is written: a line ending after it.
+ *
+ * @param[in]     _text  the region's text.
+ * @param[in,out] _out   the buffer, written to.
+ * @return true when written; false when memory runs out.
+ */
 static
 bool
 d_internal_region_text(
@@ -2966,6 +3325,11 @@ d_internal_region_text(
     return !_out->failed;
 }
 
+/*
+d_wiki_doc_set_region
+  The text between the region's markers replaced, as d_internal_region_text
+writes it.
+*/
 bool
 d_wiki_doc_set_region(
     struct dj_wiki_doc* _doc,
@@ -3032,6 +3396,11 @@ d_wiki_doc_set_region(
     return ok;
 }
 
+/*
+d_wiki_doc_add_region
+  The region written by d_wiki_write_region and inserted where it goes, one
+region more asked for.
+*/
 bool
 d_wiki_doc_add_region(
     struct dj_wiki_doc* _doc,
@@ -3187,6 +3556,10 @@ d_wiki_doc_add_region(
     return ok;
 }
 
+/*
+d_wiki_doc_remove_region
+  The markers, and the text when not kept, taken away.
+*/
 bool
 d_wiki_doc_remove_region(
     struct dj_wiki_doc* _doc,
@@ -3264,10 +3637,16 @@ d_wiki_doc_remove_region(
 // 9.  TEMPLATES
 //==============================================================================
 
-/*
-d_internal_find_argument
-  The last argument of a template of a key; D_WIKI_NONE for none.
-*/
+/**
+ * @brief The last argument of a template of a key; D_WIKI_NONE for none.
+ *
+ * @param[in] _wiki      the records.
+ * @param[in] _template  the template's index.
+ * @param[in] _key       the key.
+ * @return the argument's index; D_WIKI_NONE for none.
+ *
+ * The last of the key wins, as MediaWiki reads it.
+ */
 static
 size_t
 d_internal_find_argument(
@@ -3293,11 +3672,18 @@ d_internal_find_argument(
     return found;
 }
 
-/*
-d_internal_argument_reads
-  Whether a candidate's template at a start has an argument of a key whose
-value, trimmed, is the value asked, trimmed.
-*/
+/**
+ * @brief Whether a candidate's template at a start has an argument of a key
+ *        whose value, trimmed, is the value asked, trimmed.
+ *
+ * @param[in] _candidate  the candidate.
+ * @param[in] _start      where the template starts.
+ * @param[in] _key        the key.
+ * @param[in] _value      the value asked.
+ * @param[in] _present    whether the argument should be there: false for one
+ *                        removed.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_argument_reads(
@@ -3383,6 +3769,11 @@ d_internal_argument_reads(
     return false;
 }
 
+/*
+d_wiki_doc_set_argument
+  The last argument of the key has its value replaced, or one is inserted before
+the template's close; kept when it reads back.
+*/
 bool
 d_wiki_doc_set_argument(
     struct dj_wiki_doc* _doc,
@@ -3534,6 +3925,11 @@ d_wiki_doc_set_argument(
     return ok;
 }
 
+/*
+d_wiki_doc_remove_argument
+  The last argument of the key and its `|` taken away; kept when it reads back
+gone.
+*/
 bool
 d_wiki_doc_remove_argument(
     struct dj_wiki_doc* _doc,
@@ -3620,6 +4016,11 @@ d_wiki_doc_remove_argument(
 // 10. SAVING
 //==============================================================================
 
+/*
+d_wiki_doc_save
+  A file that holds the text already is left as it is; otherwise
+d_internal_write_file writes the text beside it and renames it into place.
+*/
 enum dj_wiki_saved
 d_wiki_doc_save(
     struct dj_wiki_doc* _doc,

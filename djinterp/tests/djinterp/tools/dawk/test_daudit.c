@@ -209,7 +209,7 @@ d_tests_audit_caught(void)
 /*
 d_tests_audit_unseen
   Corruptions the gate cannot see: a wrong node, faithfully repaired.  The
-gate accepts each; the cases record what it cannot promise.
+  gate accepts each; the cases record what it cannot promise.
   Tests the following:
   - 'date:' inside 'update:' relabelled
   - a comment appended beside a block comment

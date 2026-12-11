@@ -42,6 +42,16 @@ TABLE OF CONTENTS
 
 // 1.1    Construction
 //------------------------------------------------------------------------------
+/**
+ * @brief Reads a C file's section delimiters, which open with `//`, and builds
+ *        them beneath the file's node.
+ *
+ * @param[in,out] _tree  the node tree.
+ * @param[in]     _file  the file node's index.
+ * @param[in]     _path  the path.
+ * @return the node of the sections; D_DSS_NO_INDEX when the file cannot be
+ *         read.
+ */
 uint32_t
 d_section_build(
     struct dj_node_tree* _tree,
@@ -51,6 +61,17 @@ d_section_build(
 
 // d_section_build_marked reads delimiters whose comment opens with
 // `_comment` - "//" as d_section_build reads them, "#" in a CMake file
+/**
+ * @brief Reads a file's section delimiters whose comment opens with a given
+ *        marker, and builds them beneath the file's node.
+ *
+ * @param[in,out] _tree     the node tree.
+ * @param[in]     _file     the file node's index.
+ * @param[in]     _path     the path.
+ * @param[in]     _comment  the marker: "//" for C, "#" for CMake.
+ * @return the node of the sections; D_DSS_NO_INDEX when the file cannot be
+ *         read.
+ */
 uint32_t
 d_section_build_marked(
     struct dj_node_tree* _tree,

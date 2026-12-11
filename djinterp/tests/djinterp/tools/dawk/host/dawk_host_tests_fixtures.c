@@ -72,6 +72,11 @@ d_tests_dawk_sink_flush(
     return !sink->flush_fails;
 }
 
+/*
+d_tests_dawk_open
+  The program is parsed, then run against the sink inside the run; a parse that
+fails leaves nothing to close.
+*/
 bool
 d_tests_dawk_open(
     struct d_tests_dawk_run* _run,
@@ -117,6 +122,10 @@ d_tests_dawk_open(
     return true;
 }
 
+/*
+d_tests_dawk_close
+  The interpreter, then the program; the sink owns nothing.
+*/
 void
 d_tests_dawk_close(
     struct d_tests_dawk_run* _run
@@ -134,6 +143,10 @@ d_tests_dawk_close(
     return;
 }
 
+/*
+d_tests_dawk_wrote
+  The sink's bytes, compared whole.
+*/
 bool
 d_tests_dawk_wrote(
     const struct d_tests_dawk_run* _run,
@@ -149,6 +162,10 @@ d_tests_dawk_wrote(
                      length) == 0) );
 }
 
+/*
+d_tests_dawk_error_has
+  The interpreter's error text, searched.
+*/
 bool
 d_tests_dawk_error_has(
     const struct d_tests_dawk_run* _run,

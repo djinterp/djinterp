@@ -44,12 +44,29 @@ TABLE OF CONTENTS
 
 // 1.1    Reading
 //------------------------------------------------------------------------------
+/**
+ * @brief Drops a trailing newline and carriage return from a line.
+ *
+ * @param[in,out] _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @return the length without them.
+ */
 size_t
 d_edit_trim_end(
     char*  _text,
     size_t _length
 );
 
+/**
+ * @brief Reads one line of a file, by number, without its terminator.
+ *
+ * @param[in]  _path      the path.
+ * @param[in]  _line      the line's number, counted from 1.
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _out_size  the size of `_out`.
+ * @return true when the line was read; false when the file cannot be read, has
+ *         no such line, or the line does not fit in `_out`.
+ */
 bool
 d_edit_read_line(
     const char* _path,
@@ -60,6 +77,15 @@ d_edit_read_line(
 
 // 1.2    Writing
 //------------------------------------------------------------------------------
+/**
+ * @brief Replaces one line of a file in place.
+ *
+ * @param[in] _path         the path.
+ * @param[in] _line         the line's number, counted from 1.
+ * @param[in] _replacement  the line that takes its place, without a terminator.
+ * @return true when the file was rewritten; false when it could not be read or
+ *         written, or has no such line.
+ */
 bool
 d_edit_rewrite_line(
     const char* _path,
@@ -67,12 +93,31 @@ d_edit_rewrite_line(
     const char* _replacement
 );
 
+/**
+ * @brief Removes one line of a file, terminator and all.
+ *
+ * @param[in] _path  the path.
+ * @param[in] _line  the line's number, counted from 1.
+ * @return true when the file was rewritten; false when it could not be read or
+ *         written, or has no such line.
+ */
 bool
 d_edit_delete_line(
     const char* _path,
     uint32_t    _line
 );
 
+/**
+ * @brief Inserts a line before another, spelling its terminator as the file
+ *        spells its own.
+ *
+ * @param[in] _path  the path.
+ * @param[in] _line  the line it goes before, counted from 1; one past the last
+ *                   appends.
+ * @param[in] _text  the line, without a terminator.
+ * @return true when the file was rewritten; false when it could not be read or
+ *         written, or `_line` is past the end.
+ */
 bool
 d_edit_insert_line(
     const char* _path,

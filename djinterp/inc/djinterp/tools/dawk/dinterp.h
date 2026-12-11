@@ -174,11 +174,22 @@ struct dj_awk_sink
 
 // 2.1    Lifecycle
 //------------------------------------------------------------------------------
+/**
+ * @brief Creates an interpreter over a parsed program.
+ *
+ * @param[in] _program  the program to run; borrowed, not owned.
+ * @return The interpreter, or NULL on failure.
+ */
 struct dj_awk_interp*
 d_awk_interp_new(
     struct dj_awk_program* _program
 );
 
+/**
+ * @brief Releases an interpreter and everything it owns.
+ *
+ * @param[in,out] _interp  the interpreter to release; may be NULL.
+ */
 void
 d_awk_interp_free(
     struct dj_awk_interp* _interp
@@ -229,6 +240,13 @@ d_awk_interp_set_variable(
     size_t                _length
 );
 
+/**
+ * @brief Appends a file operand to the input list.
+ *
+ * @param[in] _interp  the interpreter.
+ * @param[in] _path    the path to append.
+ * @return true if the path was appended; false otherwise.
+ */
 bool
 d_awk_interp_add_input(
     struct dj_awk_interp* _interp,
@@ -309,18 +327,48 @@ d_awk_interp_set_error_output(
     const struct dj_awk_sink* _sink
 );
 
+/**
+ * @brief Fills ENVIRON from a `name=value` vector.
+ *
+ * @param[in] _interp  the interpreter.
+ * @param[in] _vars    the vector, terminated by a NULL entry; not named
+ *                     _environ, which MinGW-w64's <stdlib.h> defines as a
+ *                     macro.
+ * @return true if ENVIRON was filled; false otherwise.
+ */
 bool
 d_awk_interp_set_environ(
     struct dj_awk_interp* _interp,
     char* const*          _vars
 );
 
+/**
+ * @brief Installs a record source in place of RS splitting.
+ *
+ * @note The descriptor is borrowed, not copied, so it must outlive the
+ *       interpreter; its `release` is called at teardown.
+ *
+ * @param[in,out] _interp  the interpreter.
+ * @param[in]     _source  the source.
+ * @return true when installed; false for a missing interpreter or a source
+ *         without a `next_record`.
+ */
 bool
 d_awk_interp_set_source(
     struct dj_awk_interp* _interp,
     struct dj_awk_source* _source
 );
 
+/**
+ * @brief Sets the call limits; zero for either keeps its current value.
+ *
+ * @param[in,out] _interp        the interpreter.
+ * @param[in]     _call_depth    how deep calls may nest; 0 keeps the current
+ *                               depth.
+ * @param[in]     _stack_budget  how many bytes of stack a run may use; 0 keeps
+ *                               the current budget.
+ * @return true when set; false for a missing interpreter.
+ */
 bool
 d_awk_interp_set_limits(
     struct dj_awk_interp* _interp,
@@ -374,6 +422,16 @@ d_awk_interp_add_functions(
 
 // 2.3    Execution
 //------------------------------------------------------------------------------
+/**
+ * @brief Runs BEGIN, then the main rules over every record, then END.
+ *
+ * @note The record loop is skipped entirely when the program has no main or END
+ *       rule, which is what lets `dawk 'BEGIN { ... }'` finish without reading
+ *       standard input.
+ *
+ * @param[in,out] _interp  the interpreter.
+ * @return The exit status the program requested, or 2 on a runtime error.
+ */
 int
 d_awk_interp_run(
     struct dj_awk_interp* _interp
@@ -381,6 +439,12 @@ d_awk_interp_run(
 
 // 2.4    Diagnostics
 //------------------------------------------------------------------------------
+/**
+ * @brief The runtime diagnostic, if any.
+ *
+ * @param[in] _interp  the interpreter.
+ * @return The diagnostic, or NULL when none was recorded.
+ */
 const char*
 d_awk_interp_error(
     const struct dj_awk_interp* _interp

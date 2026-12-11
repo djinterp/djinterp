@@ -403,6 +403,11 @@ d_git_repo_open(
     size_t      _capacity
 );
 
+/**
+ * @brief Releases a repository and all it has read.
+ *
+ * @param[in,out] _repo  the repository; NULL is accepted.
+ */
 void
 d_git_repo_free(
     struct dj_git_repo* _repo
@@ -412,26 +417,57 @@ d_git_repo_free(
 // tree's main repository's, else the same - its work tree, NULL for a
 // bare one, the length of its names in bytes, and why the last thing
 // asked of it failed, "" when nothing has.
+/**
+ * @brief The repository's directory.
+ *
+ * @param[in] _repo  the repository, or NULL.
+ * @return the directory; NULL for no repository.
+ */
 const char*
 d_git_repo_git_dir(
     const struct dj_git_repo* _repo
 );
 
+/**
+ * @brief The repository's common directory: a linked work tree's main
+ *        repository's, else its own.
+ *
+ * @param[in] _repo  the repository, or NULL.
+ * @return the directory; NULL for no repository.
+ */
 const char*
 d_git_repo_common_dir(
     const struct dj_git_repo* _repo
 );
 
+/**
+ * @brief The repository's work tree.
+ *
+ * @param[in] _repo  the repository, or NULL.
+ * @return the work tree; NULL for a bare repository, or none.
+ */
 const char*
 d_git_repo_work_tree(
     const struct dj_git_repo* _repo
 );
 
+/**
+ * @brief The length of the repository's names, in bytes.
+ *
+ * @param[in] _repo  the repository, or NULL.
+ * @return the length; 20 for no repository.
+ */
 size_t
 d_git_repo_hash_size(
     const struct dj_git_repo* _repo
 );
 
+/**
+ * @brief Why the last thing asked of the repository failed.
+ *
+ * @param[in] _repo  the repository, or NULL.
+ * @return the reason; "" when nothing has, or for no repository.
+ */
 const char*
 d_git_repo_problem(
     const struct dj_git_repo* _repo
@@ -447,17 +483,41 @@ d_git_repo_problem(
 // first for D_GIT_REPO_NONE - of a key, in any case git takes;
 // d_git_repo_config the value git config key gives, the last setting's,
 // and whether there is one: a name alone has the value NULL, and is set.
+/**
+ * @brief How many settings the repository's configuration holds.
+ *
+ * @param[in] _repo  the repository, or NULL.
+ * @return the count; 0 for no repository.
+ */
 size_t
 d_git_repo_settings(
     const struct dj_git_repo* _repo
 );
 
+/**
+ * @brief One of the repository's settings, in git's order: the lowest scope
+ *        first, each file's in its order, an included file's in place of its
+ *        include.
+ *
+ * @param[in] _repo   the repository, or NULL.
+ * @param[in] _index  the setting's index, from 0.
+ * @return the setting; NULL past the last.
+ */
 const struct dj_git_setting*
 d_git_repo_setting(
     const struct dj_git_repo* _repo,
     size_t                    _index
 );
 
+/**
+ * @brief The first setting after another of a key, in any case git takes.
+ *
+ * @param[in] _repo   the repository, or NULL.
+ * @param[in] _key    the key.
+ * @param[in] _after  the setting to look after; D_GIT_REPO_NONE for from the
+ *                    first.
+ * @return the setting's index; D_GIT_REPO_NONE for none.
+ */
 size_t
 d_git_repo_find_setting(
     const struct dj_git_repo* _repo,
@@ -465,6 +525,14 @@ d_git_repo_find_setting(
     size_t                    _after
 );
 
+/**
+ * @brief The value git config key gives: the last setting's.
+ *
+ * @param[in]  _repo     the repository, or NULL.
+ * @param[in]  _key      the key.
+ * @param[out] _out_set  receives whether there is one; may be NULL.
+ * @return the value; NULL for none, and for a name alone, which is set.
+ */
 const char*
 d_git_repo_config(
     const struct dj_git_repo* _repo,
@@ -477,6 +545,13 @@ d_git_repo_config(
 // d_git_repo_hex writes a name in hex, terminated, into at least
 // 2 * D_GIT_OID_MOST + 1 bytes; d_git_repo_parse_hex reads a name of the
 // repository's length in hex, in either case, false for anything else.
+/**
+ * @brief Writes a name in hex, terminated.
+ *
+ * @param[in]  _repo  the repository, or NULL.
+ * @param[in]  _oid   the object's name.
+ * @param[out] _out   receives the hex; at least 2 * D_GIT_OID_MOST + 1 bytes.
+ */
 void
 d_git_repo_hex(
     const struct dj_git_repo* _repo,
@@ -484,6 +559,14 @@ d_git_repo_hex(
     char*                     _out
 );
 
+/**
+ * @brief Reads a name of the repository's length in hex, in either case.
+ *
+ * @param[in]  _repo  the repository, or NULL.
+ * @param[in]  _hex   the hex.
+ * @param[out] _out   receives the name.
+ * @return true when read; false for anything else.
+ */
 bool
 d_git_repo_parse_hex(
     const struct dj_git_repo* _repo,
@@ -491,6 +574,14 @@ d_git_repo_parse_hex(
     struct dj_git_oid*        _out
 );
 
+/**
+ * @brief Whether two names are one, to the repository's length.
+ *
+ * @param[in] _repo   the repository, or NULL.
+ * @param[in] _left   the one name.
+ * @param[in] _right  the other.
+ * @return true if so; false otherwise.
+ */
 bool
 d_git_repo_same_oid(
     const struct dj_git_repo* _repo,
@@ -501,6 +592,16 @@ d_git_repo_same_oid(
 // d_git_repo_abbreviate writes the shortest prefix of a name, of at least
 // `_least` hex digits - core.abbrev's, 7, for 0 - that names no other
 // object, as git rev-parse --short does.
+/**
+ * @brief Writes the shortest prefix of a name that names no other object, as
+ *        git rev-parse --short does.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _oid    the object's name.
+ * @param[in]     _least  the fewest hex digits; 0 for core.abbrev's, 7.
+ * @param[out]    _out    receives the prefix, terminated.
+ * @return true when written; false when the objects cannot be searched.
+ */
 bool
 d_git_repo_abbreviate(
     struct dj_git_repo*      _repo,
@@ -509,6 +610,11 @@ d_git_repo_abbreviate(
     char*                    _out
 );
 
+/**
+ * @brief Releases a list of names.
+ *
+ * @param[in,out] _oids  the list; left empty.
+ */
 void
 d_git_oids_release(
     struct dj_git_oids* _oids
@@ -535,6 +641,11 @@ d_git_repo_read(
     struct dj_git_object*    _out
 );
 
+/**
+ * @brief Releases an object's content.
+ *
+ * @param[in,out] _object  the object; left empty.
+ */
 void
 d_git_object_release(
     struct dj_git_object* _object
@@ -543,12 +654,29 @@ d_git_object_release(
 // d_git_repo_has is whether the repository holds an object;
 // d_git_repo_hash_object the name git would give content of a type, as
 // git hash-object does, writing nothing.
+/**
+ * @brief Whether the repository holds an object.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _oid   the object's name.
+ * @return true when it does; false otherwise.
+ */
 bool
 d_git_repo_has(
     struct dj_git_repo*      _repo,
     const struct dj_git_oid* _oid
 );
 
+/**
+ * @brief The name git would give content of a type, as git hash-object does,
+ *        writing nothing.
+ *
+ * @param[in]  _repo  the repository, or NULL.
+ * @param[in]  _type  the content's type.
+ * @param[in]  _data  the content.
+ * @param[in]  _size  its size.
+ * @param[out] _out   receives the name.
+ */
 void
 d_git_repo_hash_object(
     const struct dj_git_repo* _repo,
@@ -560,11 +688,23 @@ d_git_repo_hash_object(
 
 // d_git_object_type_name is a type's name, "commit", "tree", "blob" or
 // "tag", and d_git_object_type_named the type of a name.
+/**
+ * @brief A type's name.
+ *
+ * @param[in] _type  the type.
+ * @return "commit", "tree", "blob" or "tag"; "" for another.
+ */
 const char*
 d_git_object_type_name(
     enum dj_git_object_type _type
 );
 
+/**
+ * @brief The type of a name.
+ *
+ * @param[in] _name  the name.
+ * @return the type; D_GIT_OBJECT_NONE for another.
+ */
 enum dj_git_object_type
 d_git_object_type_named(
     const char* _name
@@ -586,6 +726,11 @@ d_git_repo_parse_commit(
     struct dj_git_commit*       _out
 );
 
+/**
+ * @brief Releases a commit's parents.
+ *
+ * @param[in,out] _commit  the commit; left empty.
+ */
 void
 d_git_commit_release(
     struct dj_git_commit* _commit
@@ -593,6 +738,14 @@ d_git_commit_release(
 
 // d_git_repo_parse_tag parses an annotated tag's content, borrowing from
 // it; false for one git would not read.
+/**
+ * @brief Parses an annotated tag's content, borrowing from it.
+ *
+ * @param[in]  _repo    the repository, or NULL.
+ * @param[in]  _object  the tag object.
+ * @param[out] _out     receives the tag.
+ * @return true when parsed; false for one git would not read.
+ */
 bool
 d_git_repo_parse_tag(
     const struct dj_git_repo*   _repo,
@@ -603,6 +756,15 @@ d_git_repo_parse_tag(
 // d_git_repo_tree_next reads a tree's entry at `*_at`, from 0, and moves
 // `*_at` past it, borrowing from the tree; false at its end, or for an
 // entry git would not read.
+/**
+ * @brief Reads a tree's entry, borrowing from the tree.
+ *
+ * @param[in]     _repo  the repository, or NULL.
+ * @param[in]     _tree  the tree object.
+ * @param[in,out] _at    where the entry is, from 0; moved past it.
+ * @param[out]    _out   receives the entry.
+ * @return true when read; false at its end, or for an entry git would not read.
+ */
 bool
 d_git_repo_tree_next(
     const struct dj_git_repo*   _repo,
@@ -620,6 +782,19 @@ d_git_repo_tree_next(
 // d_git_repo_refs gives every ref whose name begins with a prefix - ""
 // for all under refs/ - loose and packed, ordered by name; release it
 // with d_git_refs_release, whatever is returned.
+/**
+ * @brief What a ref of a full name names, symbolic refs followed - HEAD,
+ *        refs/heads/main.
+ *
+ * @param[in,out] _repo        the repository.
+ * @param[in]     _name        the ref's name.
+ * @param[out]    _out         receives the name it leads to.
+ * @param[out]    _out_target  receives the ref a symbolic one named first, for
+ *                             the caller to free, NULL for another; may be
+ *                             NULL.
+ * @return true when it leads somewhere; false for a ref that is not there or
+ *         leads nowhere.
+ */
 bool
 d_git_repo_resolve(
     struct dj_git_repo* _repo,
@@ -628,6 +803,16 @@ d_git_repo_resolve(
     char**              _out_target
 );
 
+/**
+ * @brief Every ref whose name begins with a prefix, loose and packed, ordered
+ *        by name.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _prefix  the prefix; "" for all under refs/.
+ * @param[out]    _out     receives the refs; released with d_git_refs_release,
+ *                         whatever is returned.
+ * @return true when listed; false when the refs cannot be read.
+ */
 bool
 d_git_repo_refs(
     struct dj_git_repo* _repo,
@@ -635,6 +820,11 @@ d_git_repo_refs(
     struct dj_git_refs* _out
 );
 
+/**
+ * @brief Releases a list of refs.
+ *
+ * @param[in,out] _refs  the list; left empty.
+ */
 void
 d_git_refs_release(
     struct dj_git_refs* _refs
@@ -643,6 +833,14 @@ d_git_refs_release(
 // d_git_repo_symbolic gives the ref a symbolic ref names, not followed -
 // HEAD's branch, even one with no commit yet - allocated; NULL for a ref
 // that is not symbolic.
+/**
+ * @brief The ref a symbolic ref names, not followed: HEAD's branch, even one
+ *        with no commit yet.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _name  the ref's name.
+ * @return the ref, for the caller to free; NULL for a ref that is not symbolic.
+ */
 char*
 d_git_repo_symbolic(
     struct dj_git_repo* _repo,
@@ -706,6 +904,16 @@ d_git_repo_log(
 
 // d_git_repo_merge_base gives the best common ancestors of two commits,
 // as git merge-base --all does; false when either is not a commit.
+/**
+ * @brief The best common ancestors of two commits, as git merge-base --all
+ *        does.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _left   the one commit.
+ * @param[in]     _right  the other.
+ * @param[out]    _out    receives the ancestors.
+ * @return true when found; false when either is not a commit.
+ */
 bool
 d_git_repo_merge_base(
     struct dj_git_repo*      _repo,
@@ -720,17 +928,38 @@ d_git_repo_merge_base(
 // first time it is asked, D_GIT_REPO_NONE when it cannot be - and
 // d_git_repo_index_entry one of them, from 0, ordered by path then stage.
 // d_git_repo_index_find is the entry of a path at a stage.
+/**
+ * @brief How many entries the index holds, read the first time it is asked.
+ *
+ * @param[in,out] _repo  the repository.
+ * @return the count; D_GIT_REPO_NONE when the index cannot be read.
+ */
 size_t
 d_git_repo_index_count(
     struct dj_git_repo* _repo
 );
 
+/**
+ * @brief One of the index's entries, ordered by path then stage.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _index  the entry's index, from 0.
+ * @return the entry; NULL past the last, or when the index cannot be read.
+ */
 const struct dj_git_index_entry*
 d_git_repo_index_entry(
     struct dj_git_repo* _repo,
     size_t              _index
 );
 
+/**
+ * @brief The entry of a path at a stage.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _path   the path.
+ * @param[in]     _stage  the stage, 0 to 3.
+ * @return the entry's index; D_GIT_REPO_NONE for none.
+ */
 size_t
 d_git_repo_index_find(
     struct dj_git_repo* _repo,
@@ -752,6 +981,22 @@ d_git_repo_index_find(
 // .gitattributes is the work tree's - the index's when it is missing
 // there, or is a link - or, for GIT_ATTR_SOURCE, attr.tree or a bare
 // repository's HEAD, that tree's, as git 2.43 reads them.
+/**
+ * @brief Whether git ignores a path of the work tree, as git check-ignore
+ *        decides it for a path it does not track, and what decided.
+ *
+ * @note A path is a directory's when it ends with `/`, or names one.
+ *
+ * @note A .gitignore missing from the work tree is read from the index when its
+ *       entry is skip-worktree, and one that is a link is not read, as git
+ *       reads them.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _path  the path, from the top of the work tree.
+ * @param[out]    _out   receives what decided, and whether it ignores the path.
+ * @return true when a pattern decides; false for a path no pattern decides, or
+ *         a bare repository.
+ */
 bool
 d_git_repo_ignored(
     struct dj_git_repo*         _repo,
@@ -759,6 +1004,20 @@ d_git_repo_ignored(
     struct dj_git_ignore_match* _out
 );
 
+/**
+ * @brief A path's attributes, as git check-attr -a gives them, ordered by name,
+ *        borrowed from the repository.
+ *
+ * @note Each directory's .gitattributes is the work tree's - the index's when
+ *       it is missing there, or is a link - or, for GIT_ATTR_SOURCE, attr.tree
+ *       or a bare repository's HEAD, that tree's, as git 2.43 reads them.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _path  the path, from the top of the work tree.
+ * @param[out]    _out   receives the attributes; released with
+ *                       d_git_text_values_release, whatever is returned.
+ * @return true when read; false when they cannot be.
+ */
 bool
 d_git_repo_attributes(
     struct dj_git_repo*        _repo,
@@ -784,6 +1043,11 @@ d_git_repo_status(
     struct dj_git_status*               _out
 );
 
+/**
+ * @brief Releases a status's entries.
+ *
+ * @param[in,out] _status  the status; left empty.
+ */
 void
 d_git_status_release(
     struct dj_git_status* _status

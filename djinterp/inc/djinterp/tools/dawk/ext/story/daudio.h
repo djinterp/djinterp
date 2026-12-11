@@ -128,7 +128,10 @@ d_audio_facts(
 );
 
 /**
- * @brief Names a format, for a reader: "mp3", "wav", or "".
+ * @brief Names a format, for a reader.
+ *
+ * @param[in] _format  the format.
+ * @return "mp3", "wav", or "" for any other.
  */
 const char*
 d_audio_format_name(

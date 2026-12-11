@@ -4,6 +4,10 @@
 #include <stddef.h>  // NULL
 
 
+/*
+d_git_read
+  A stub: no history is read, so every file is one git knows nothing of.
+*/
 struct dj_git_history*
 d_git_read(
     const char* _root
@@ -14,6 +18,10 @@ d_git_read(
     return NULL;
 }
 
+/*
+d_git_build
+  A stub: there is no history to build.
+*/
 bool
 d_git_build(
     const struct dj_git_history* _history,
@@ -30,6 +38,10 @@ d_git_build(
     return false;
 }
 
+/*
+d_git_free
+  A stub: d_git_read gives nothing to release.
+*/
 void
 d_git_free(
     struct dj_git_history* _history

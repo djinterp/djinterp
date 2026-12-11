@@ -36,10 +36,12 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       what is checked, as a failure names it.
+ */
 static
 void
 d_tests_check(
@@ -60,10 +62,14 @@ d_tests_check(
     return;
 }
 
-/*
-d_tests_read
-  Reads a text that must read; a failure is reported as the check named.
-*/
+/**
+ * @brief Reads a text that must read; a failure is reported as the check named.
+ *
+ * @param[out] _cmake  receives the reading.
+ * @param[in]  _text   the text.
+ * @param[in]  _what   the check, as a failure names it.
+ * @return true when it read; false otherwise, reported.
+ */
 static
 bool
 d_tests_read(
@@ -93,10 +99,14 @@ d_tests_read(
     return read;
 }
 
-/*
-d_tests_value_is
-  Whether an argument's value is the text expected.
-*/
+/**
+ * @brief Whether an argument's value is the text expected.
+ *
+ * @param[in] _cmake     the reading.
+ * @param[in] _argument  the argument's index, from 0.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_value_is(
@@ -133,10 +143,14 @@ d_tests_value_is(
     return same;
 }
 
-/*
-d_tests_raw_is
-  Whether an argument is written as the text expected.
-*/
+/**
+ * @brief Whether an argument is written as the text expected.
+ *
+ * @param[in] _cmake     the reading.
+ * @param[in] _argument  the argument's index, from 0.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_raw_is(
@@ -685,10 +699,14 @@ d_tests_generated(void)
     return;
 }
 
-/*
-d_tests_reads_back
-  Whether a text written for a value reads as one argument of that value.
-*/
+/**
+ * @brief Whether a text written for a value reads as one argument of that
+ *        value.
+ *
+ * @param[in] _text   the text.
+ * @param[in] _value  the value, as written.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_reads_back(
@@ -887,7 +905,7 @@ d_tests_writing(void)
     return;
 }
 
-// d_tests_corpus
+// dj_tests_corpus
 //   struct: what a corpus run counted.
 struct dj_tests_corpus
 {
@@ -901,10 +919,13 @@ struct dj_tests_corpus
     size_t failed;
 };
 
-/*
-d_tests_slurp
-  Reads a whole file; the caller frees it.
-*/
+/**
+ * @brief Reads a whole file; the caller frees it.
+ *
+ * @param[in]  _path    the path.
+ * @param[out] _length  receives the file's length.
+ * @return the text; NULL when it cannot be read.
+ */
 static
 char*
 d_tests_slurp(
@@ -962,10 +983,16 @@ d_tests_slurp(
     return text;
 }
 
-/*
-d_tests_place_holds
-  Whether a record's line and column are the ones its offset gives.
-*/
+/**
+ * @brief Whether a record's line and column are the ones its offset gives.
+ *
+ * @param[in] _line_starts  each line's first offset.
+ * @param[in] _line_count   how many lines there are.
+ * @param[in] _start        the record's offset.
+ * @param[in] _line         its line.
+ * @param[in] _column       its column.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_place_holds(
@@ -989,13 +1016,17 @@ d_tests_place_holds(
              ((_start - _line_starts[_line - 1u] + 1u) == _column) );
 }
 
-/*
-d_tests_whole
-  Proves a reading whole: everything outside the records is space or a line
-ending, the records come in order, and each sits where its place says.
-Returns the first offset that breaks it, or the text's length.
-  Long as each kind of record is proved in turn, and then the bytes between.
-*/
+/**
+ * @brief Proves a reading whole: everything outside the records is space or a
+ *        line ending, the records come in order, and each sits where its place
+ *        says.
+ *
+ * @param[in]  _cmake  the reading.
+ * @param[out] _why    receives what breaks it, or NULL.
+ * @return the first offset that breaks it; the text's length when nothing does.
+ *
+ * Long as each kind of record is proved in turn, and then the bytes between.
+ */
 static
 size_t
 d_tests_whole(
@@ -1188,11 +1219,14 @@ d_tests_whole(
     return broken;
 }
 
-/*
-d_tests_corpus_file
-  Reads one file and proves the reading whole.
-  Long as the counts and the notes of an unpaired block are each a step.
-*/
+/**
+ * @brief Reads one file and proves the reading whole.
+ *
+ * @param[in]     _path    the path.
+ * @param[in,out] _counts  the counts.
+ *
+ * Long as the counts and the notes of an unpaired block are each a step.
+ */
 static
 void
 d_tests_corpus_file(
@@ -1281,10 +1315,12 @@ d_tests_corpus_file(
     return;
 }
 
-/*
-d_tests_is_cmake
-  Whether a file name is CMake's: CMakeLists.txt, *.cmake or *.cmake.in.
-*/
+/**
+ * @brief Whether a file name is CMake's: CMakeLists.txt, *.cmake or *.cmake.in.
+ *
+ * @param[in] _name  the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_is_cmake(
@@ -1303,10 +1339,12 @@ d_tests_is_cmake(
                        ".cmake.in") == 0) ) );
 }
 
-/*
-d_tests_corpus_walk
-  Every CMake file under a directory, in name order.
-*/
+/**
+ * @brief Every CMake file under a directory, in name order.
+ *
+ * @param[in]     _directory  the directory's path.
+ * @param[in,out] _counts     the counts.
+ */
 static
 void
 d_tests_corpus_walk(
@@ -1368,12 +1406,16 @@ d_tests_corpus_walk(
     return;
 }
 
-/*
-d_tests_print_passed
-  Prints the arguments CMake passes for one argument, as `show` prints
-them, and counts them: a quoted or a bracket argument's value; an unquoted
-one's text divided as a list, its empty items dropped.
-*/
+/**
+ * @brief Prints the arguments CMake passes for one argument, as `show` prints
+ *        them, and counts them: a quoted or a bracket argument's value; an
+ *        unquoted one's text divided as a list, its empty items dropped.
+ *
+ * @param[in] _cmake     the reading.
+ * @param[in] _argument  the argument.
+ * @param[in] _print     whether to print them, or only count.
+ * @return how many there are.
+ */
 static
 size_t
 d_tests_print_passed(

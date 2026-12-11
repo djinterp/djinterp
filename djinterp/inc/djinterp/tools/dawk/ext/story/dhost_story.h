@@ -172,6 +172,17 @@ struct dj_host_story;
 // it holds in the slide's own order; a media file named twice is one file
 // used twice.  Both return D_STORY_NONE when memory runs out, and `open`
 // then fails.
+/**
+ * @brief Adds a slide, in story order: a driver's `open` adds the slides so,
+ *        and after each the media it holds.
+ *
+ * @param[in,out] _story   the story.
+ * @param[in]     _name    the slide's name.
+ * @param[in]     _scene   its scene's number.
+ * @param[in]     _number  its number in its scene.
+ * @return the index, from 0, in the order added; D_STORY_NONE when memory runs
+ *         out, and `open` then fails.
+ */
 size_t
 d_story_add_slide(
     struct dj_story* _story,
@@ -180,6 +191,16 @@ d_story_add_slide(
     size_t           _number
 );
 
+/**
+ * @brief Adds a media file a slide holds, in the slide's own order; a file
+ *        named twice is one file used twice.
+ *
+ * @param[in,out] _story  the story.
+ * @param[in]     _slide  the slide's index, from 0.
+ * @param[in]     _media  the media file's name.
+ * @return the index, from 0, in the order added; D_STORY_NONE when memory runs
+ *         out, and `open` then fails.
+ */
 size_t
 d_story_add_media(
     struct dj_story* _story,
@@ -190,6 +211,15 @@ d_story_add_media(
 // d_story_note records something a reader of the result should know that is
 // not a failure - an order inferred, a checksum not found - for
 // story_notes() to give the program; notes accumulate, one per line.
+/**
+ * @brief Records something a reader of the result should know that is not a
+ *        failure - an order inferred, a checksum not found - for story_notes()
+ *        to give the program.
+ *
+ * @param[in,out] _story  the story.
+ * @param[in]     _note   the note; notes accumulate, one per line.
+ * @return true when recorded; false when memory runs out.
+ */
 bool
 d_story_note(
     struct dj_story* _story,
@@ -204,6 +234,17 @@ d_story_note(
 // and sounds are given here from 0, in the order they were added.  The
 // setters are for a driver that changed a length, or replaced a sound's
 // audio with a file of another name.
+/**
+ * @brief Adds a layer to a slide, after its media, its base layer first.
+ *
+ * @param[in,out] _story   the story.
+ * @param[in]     _slide   the slide's index, from 0.
+ * @param[in]     _name    the layer's name.
+ * @param[in]     _length  its timeline's length, in milliseconds; -1 when the
+ *                         format does not say.
+ * @return the index, from 0, in the order added; D_STORY_NONE when memory runs
+ *         out, and `open` then fails.
+ */
 size_t
 d_story_add_layer(
     struct dj_story* _story,
@@ -212,6 +253,20 @@ d_story_add_layer(
     long             _length
 );
 
+/**
+ * @brief Adds a sound to a layer, after the layer.
+ *
+ * @param[in,out] _story     the story.
+ * @param[in]     _slide     the slide's index, from 0.
+ * @param[in]     _layer     the layer's index, from 0.
+ * @param[in]     _media     the media it plays, one the slide holds.
+ * @param[in]     _label     the name a reader knows it by.
+ * @param[in]     _captions  its captions' name, or "" for none.
+ * @param[in]     _start     where it starts, in milliseconds.
+ * @param[in]     _length    how long it plays, in milliseconds.
+ * @return the index, from 0, in the order added; D_STORY_NONE when memory runs
+ *         out, and `open` then fails.
+ */
 size_t
 d_story_add_sound(
     struct dj_story* _story,
@@ -224,6 +279,16 @@ d_story_add_sound(
     long             _length
 );
 
+/**
+ * @brief Sets a layer's length, for a driver that changed it.
+ *
+ * @param[in,out] _story   the story.
+ * @param[in]     _slide   the slide's index, from 0.
+ * @param[in]     _layer   the layer's index, from 0.
+ * @param[in]     _length  the length, in milliseconds.
+ * @return true when set; false for a slide, a layer or a sound that is not
+ *         there.
+ */
 bool
 d_story_set_layer_length(
     struct dj_story* _story,
@@ -232,6 +297,17 @@ d_story_set_layer_length(
     long             _length
 );
 
+/**
+ * @brief Sets a sound's length, for a driver that changed it.
+ *
+ * @param[in,out] _story   the story.
+ * @param[in]     _slide   the slide's index, from 0.
+ * @param[in]     _layer   the layer's index, from 0.
+ * @param[in]     _sound   the sound's index, from 0.
+ * @param[in]     _length  the length, in milliseconds.
+ * @return true when set; false for a slide, a layer or a sound that is not
+ *         there.
+ */
 bool
 d_story_set_sound_length(
     struct dj_story* _story,
@@ -241,6 +317,18 @@ d_story_set_sound_length(
     long             _length
 );
 
+/**
+ * @brief Sets a sound's label, for a driver that replaced its audio with a file
+ *        of another name.
+ *
+ * @param[in,out] _story  the story.
+ * @param[in]     _slide  the slide's index, from 0.
+ * @param[in]     _layer  the layer's index, from 0.
+ * @param[in]     _sound  the sound's index, from 0.
+ * @param[in]     _label  the label.
+ * @return true when set; false for a slide, a layer or a sound that is not
+ *         there.  Also false when memory runs out.
+ */
 bool
 d_story_set_sound_label(
     struct dj_story* _story,
@@ -300,16 +388,34 @@ d_story_save(
     size_t           _capacity
 );
 
+/**
+ * @brief How many changes a story has taken.
+ *
+ * @param[in] _story  the story.
+ * @return the count; 0 for a missing story.
+ */
 size_t
 d_story_changes(
     const struct dj_story* _story
 );
 
+/**
+ * @brief The name of the driver that opened a story.
+ *
+ * @param[in] _story  the story.
+ * @return the name; "" for a missing story.
+ */
 const char*
 d_story_driver_name(
     const struct dj_story* _story
 );
 
+/**
+ * @brief A story's notes, one per line.
+ *
+ * @param[in] _story  the story.
+ * @return the notes; "" when there are none.
+ */
 const char*
 d_story_notes(
     const struct dj_story* _story
@@ -322,29 +428,65 @@ d_story_notes(
 // eighth; "S.N" is slide N of scene S, as Storyline shows it; anything else is
 // the first slide of that name.  It gives 0 for a key that names no slide, and
 // each accessor gives "" or 0 for a slide that is not there.
+/**
+ * @brief How many slides a story has.
+ *
+ * @param[in] _story  the story.
+ * @return the count; 0 for a missing story.
+ */
 size_t
 d_story_slide_count(
     const struct dj_story* _story
 );
 
+/**
+ * @brief Reads a key as a slide: digits are the slide that many into the story,
+ *        so "08" is the eighth; "S.N" is slide N of scene S, as Storyline shows
+ *        it; anything else is the first slide of that name.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _key    the key.
+ * @return the slide's number, from 1; 0 for a key that names no slide.
+ */
 size_t
 d_story_resolve(
     const struct dj_story* _story,
     const char*            _key
 );
 
+/**
+ * @brief A slide's name.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @return the name; "" for a slide that is not there.
+ */
 const char*
 d_story_slide_name(
     const struct dj_story* _story,
     size_t                 _slide
 );
 
+/**
+ * @brief A slide's scene's number.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @return the number; 0 for a slide that is not there.
+ */
 size_t
 d_story_slide_scene(
     const struct dj_story* _story,
     size_t                 _slide
 );
 
+/**
+ * @brief A slide's number in its scene.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @return the number; 0 for a slide that is not there.
+ */
 size_t
 d_story_slide_number(
     const struct dj_story* _story,
@@ -354,12 +496,28 @@ d_story_slide_number(
 // 2.4    Media
 //------------------------------------------------------------------------------
 // A slide's audio is numbered from 1 in the slide's order.
+/**
+ * @brief How many audio files a slide holds, numbered from 1 in the slide's
+ *        order.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @return the count; 0 for a slide that is not there.
+ */
 size_t
 d_story_audio_count(
     const struct dj_story* _story,
     size_t                 _slide
 );
 
+/**
+ * @brief An audio file of a slide.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _audio  the audio's number, from 1.
+ * @return its name; "" for one that is not there.
+ */
 const char*
 d_story_audio_name(
     const struct dj_story* _story,
@@ -405,12 +563,27 @@ d_story_replace_audio(
 // name "Bonnes pratiques" bonnes-pratiques.  It gives D_STORY_NONE for a key
 // that names no layer, and each accessor gives "" or -1 for a layer or a
 // sound that is not there.
+/**
+ * @brief How many layers a slide has over its base.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @return the count; 0 for a slide that is not there.
+ */
 size_t
 d_story_layer_count(
     const struct dj_story* _story,
     size_t                 _slide
 );
 
+/**
+ * @brief A layer's name.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _layer  the layer's number: 0 the base, the layers over it from 1.
+ * @return the name; "" for a layer that is not there.
+ */
 const char*
 d_story_layer_name(
     const struct dj_story* _story,
@@ -418,6 +591,15 @@ d_story_layer_name(
     size_t                 _layer
 );
 
+/**
+ * @brief A layer's timeline's length, in milliseconds.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _layer  the layer's number: 0 the base, the layers over it from 1.
+ * @return the length; -1 for a layer that is not there, or whose format does
+ *         not say.
+ */
 long
 d_story_layer_length(
     const struct dj_story* _story,
@@ -425,6 +607,22 @@ d_story_layer_length(
     size_t                 _layer
 );
 
+/**
+ * @brief Reads a key as a layer: "" and "base", in any case, are the base
+ *        layer; a layer's name, in any case, is that layer; digits that name no
+ *        layer are the layer that many over the base; anything else is the
+ *        first layer whose name is the key's, compared loosely.
+ *
+ * @note Loosely sets aside case, the accents of Latin-1 and oe, and blanks,
+ *       '-', '_', '.' and apostrophes, which all count as one blank, so a file
+ *       can name "Bonnes pratiques" bonnes-pratiques.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _key    the key.
+ * @return the layer's number, 0 the base; D_STORY_NONE for a key that names no
+ *         layer.
+ */
 size_t
 d_story_resolve_layer(
     const struct dj_story* _story,
@@ -432,6 +630,14 @@ d_story_resolve_layer(
     const char*            _key
 );
 
+/**
+ * @brief How many sounds a layer has.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _layer  the layer's number: 0 the base, the layers over it from 1.
+ * @return the count; 0 for a layer that is not there.
+ */
 size_t
 d_story_sound_count(
     const struct dj_story* _story,
@@ -439,6 +645,15 @@ d_story_sound_count(
     size_t                 _layer
 );
 
+/**
+ * @brief A sound's label.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _layer  the layer's number: 0 the base, the layers over it from 1.
+ * @param[in] _sound  the sound's number, from 1.
+ * @return the label; "" for a sound that is not there.
+ */
 const char*
 d_story_sound_label(
     const struct dj_story* _story,
@@ -447,6 +662,15 @@ d_story_sound_label(
     size_t                 _sound
 );
 
+/**
+ * @brief The media a sound plays.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _layer  the layer's number: 0 the base, the layers over it from 1.
+ * @param[in] _sound  the sound's number, from 1.
+ * @return its name; "" for a sound that is not there.
+ */
 const char*
 d_story_sound_media(
     const struct dj_story* _story,
@@ -455,6 +679,15 @@ d_story_sound_media(
     size_t                 _sound
 );
 
+/**
+ * @brief A sound's captions' name.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _layer  the layer's number: 0 the base, the layers over it from 1.
+ * @param[in] _sound  the sound's number, from 1.
+ * @return the name; "" for none, or a sound that is not there.
+ */
 const char*
 d_story_sound_captions(
     const struct dj_story* _story,
@@ -463,6 +696,15 @@ d_story_sound_captions(
     size_t                 _sound
 );
 
+/**
+ * @brief Where a sound starts, in milliseconds.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _layer  the layer's number: 0 the base, the layers over it from 1.
+ * @param[in] _sound  the sound's number, from 1.
+ * @return the start; -1 for a sound that is not there.
+ */
 long
 d_story_sound_start(
     const struct dj_story* _story,
@@ -471,6 +713,15 @@ d_story_sound_start(
     size_t                 _sound
 );
 
+/**
+ * @brief How long a sound plays, in milliseconds.
+ *
+ * @param[in] _story  the story.
+ * @param[in] _slide  the slide's number, from 1.
+ * @param[in] _layer  the layer's number: 0 the base, the layers over it from 1.
+ * @param[in] _sound  the sound's number, from 1.
+ * @return the length; -1 for a sound that is not there.
+ */
 long
 d_story_sound_length(
     const struct dj_story* _story,
@@ -483,6 +734,14 @@ d_story_sound_length(
  * @brief Gives a sound another file's audio: the media it plays replaced,
  *        as d_story_replace_audio replaces it.
  *
+ * @param[in,out] _story     the story.
+ * @param[in]     _slide     the slide's number, from 1.
+ * @param[in]     _layer     the layer's number: 0 the base, the layers over it
+ *                           from 1.
+ * @param[in]     _sound     the sound's number, from 1.
+ * @param[in]     _source    the file whose bytes replace the audio.
+ * @param[out]    _problem   receives why it was refused or failed.
+ * @param[in]     _capacity  the size of `_problem`.
  * @return D_STORY_REPLACED; D_STORY_ABSENT when the slide, the layer or the
  *         sound is not there; D_STORY_FAILED otherwise.
  */
@@ -566,20 +825,45 @@ d_story_match(
 // d_host_story_install adds the story_* functions to an interpreter, which
 // then calls into the extension until it is freed; the extension outlives the
 // interpreter.  Drivers are borrowed, and asked in the order they were added.
+/**
+ * @brief Makes the story extension's state: no story open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
 struct dj_host_story*
 d_host_story_new(void);
 
+/**
+ * @brief Releases the story extension's state and every story it holds open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
 void
 d_host_story_free(
     struct dj_host_story* _host
 );
 
+/**
+ * @brief Adds a driver; drivers are borrowed, and asked in the order they were
+ *        added.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _driver  the driver.
+ * @return true when added; false when memory runs out.
+ */
 bool
 d_host_story_add_driver(
     struct dj_host_story*         _host,
     const struct dj_story_driver* _driver
 );
 
+/**
+ * @brief Installs the story extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 bool
 d_host_story_install(
     struct dj_host_story* _host,

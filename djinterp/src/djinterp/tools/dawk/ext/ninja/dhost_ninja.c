@@ -50,7 +50,7 @@ struct dj_host_ninja
 };
 
 // 1.1.2
-// d_internal_lines
+// dj_internal_lines
 //   struct: lines being joined, in an array that grows.
 struct dj_internal_lines
 {
@@ -66,11 +66,12 @@ struct dj_internal_lines
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_text, d_internal_index
-  An argument's text, and an argument as an index from 1: a value below 1,
-or not a number, is 0.
-*/
+/**
+ * @brief An argument's text.
+ *
+ * @param[in] _value  the argument.
+ * @return the text; "" for none.
+ */
 static
 const char*
 d_internal_text(
@@ -82,6 +83,13 @@ d_internal_text(
                             NULL);
 }
 
+/**
+ * @brief An argument as an index from 1: a value below 1, or not a number, is
+ *        0.
+ *
+ * @param[in] _value  the argument.
+ * @return the index; 0 for one that names nothing.
+ */
 static
 size_t
 d_internal_index(
@@ -99,10 +107,13 @@ d_internal_index(
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
 
-/*
-d_internal_copy_arg
-  An argument's text, copied, as the next argument's may be read over it.
-*/
+/**
+ * @brief An argument's text, copied, as the next argument's may be read over
+ *        it.
+ *
+ * @param[in] _value  the argument.
+ * @return the copy, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_copy_arg(
@@ -127,11 +138,16 @@ d_internal_copy_arg(
     return copy;
 }
 
-/*
-d_internal_fail
-  Gives -1 for a failure a program can recover from, ninja_error() saying
-why.
-*/
+/**
+ * @brief Gives -1 for a failure a program can recover from, ninja_error()
+ *        saying why.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives -1.
+ * @param[in]     _why   why, as ninja_error() gives it.
+ * @return true, always: the failure is the program's to see, not a runtime
+ *         error.
+ */
 static
 bool
 d_internal_fail(
@@ -162,11 +178,12 @@ d_internal_fail(
     return true;
 }
 
-/*
-d_internal_clear
-  Clears the last failure, as each call but ninja_error() does first, so
-that ninja_error() is "" after a call that did not fail.
-*/
+/**
+ * @brief Clears the last failure, as each call but ninja_error() does first, so
+ *        that ninja_error() is "" after a call that did not fail.
+ *
+ * @param[in,out] _user  the caller's data, as it was given.
+ */
 static
 void
 d_internal_clear(
@@ -180,11 +197,13 @@ d_internal_clear(
     return;
 }
 
-/*
-d_internal_set_text, d_internal_set_input, d_internal_set_number
-  Gives a string; text of a file, which compares as a number when it looks
-like one, as a field does; or a number.
-*/
+/**
+ * @brief Gives a string.
+ *
+ * @param[out] _out   receives the string.
+ * @param[in]  _text  the text.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_set_text(
@@ -197,6 +216,15 @@ d_internal_set_text(
                                   (_text) ? strlen(_text) : 0u);
 }
 
+/**
+ * @brief Gives text of the file, which compares as a number when it looks like
+ *        one, as a field does.
+ *
+ * @param[out] _out     receives the text.
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_set_input(
@@ -210,6 +238,13 @@ d_internal_set_input(
                                  _length);
 }
 
+/**
+ * @brief Gives a number.
+ *
+ * @param[out] _out     receives the number.
+ * @param[in]  _number  the number.
+ * @return true, always.
+ */
 static
 bool
 d_internal_set_number(
@@ -223,10 +258,15 @@ d_internal_set_number(
     return true;
 }
 
-/*
-d_internal_set_owned
-  Gives a text made for the caller, and frees it; -1 for one not made.
-*/
+/**
+ * @brief Gives a text made for the caller, and frees it; -1 for one not made.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the text, or -1.
+ * @param[in,out] _text  the text, taken: freed.
+ * @param[in]     _why   why, when there is no text.
+ * @return true, always.
+ */
 static
 bool
 d_internal_set_owned(
@@ -253,10 +293,14 @@ d_internal_set_owned(
     return set;
 }
 
-/*
-d_internal_field
-  A field's place among a table of names; `_count` for none.
-*/
+/**
+ * @brief A field's place among a table of names; `_count` for none.
+ *
+ * @param[in] _field  the field's name.
+ * @param[in] _names  the table's names.
+ * @param[in] _count  how many there are.
+ * @return the field's place; `_count` for none.
+ */
 static
 size_t
 d_internal_field(
@@ -279,10 +323,14 @@ d_internal_field(
     return _count;
 }
 
-/*
-d_internal_unknown_field
-  Gives "" for a field not known, ninja_error() saying so.
-*/
+/**
+ * @brief Gives "" for a field not known, ninja_error() saying so.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[out]    _out    receives "".
+ * @param[in]     _field  the field's name.
+ * @return true, always.
+ */
 static
 bool
 d_internal_unknown_field(
@@ -301,11 +349,14 @@ d_internal_unknown_field(
                                   0u);
 }
 
-/*
-d_internal_add_line
-  Adds an item to lines being joined, a line ending before all but the
-first.
-*/
+/**
+ * @brief Adds an item to lines being joined, a line ending before all but the
+ *        first.
+ *
+ * @param[in,out] _lines   the lines being joined; failed when memory runs out.
+ * @param[in]     _text    the item.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ */
 static
 void
 d_internal_add_line(
@@ -364,10 +415,14 @@ d_internal_add_line(
     return;
 }
 
-/*
-d_internal_give_lines
-  Gives the lines joined, and frees them.
-*/
+/**
+ * @brief Gives the lines joined, and frees them.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[out]    _out    receives the lines, or -1.
+ * @param[in,out] _lines  the lines; freed.
+ * @return true, always.
+ */
 static
 bool
 d_internal_give_lines(
@@ -396,10 +451,12 @@ d_internal_give_lines(
     return set;
 }
 
-/*
-d_internal_section
-  A section by its name, or -1 for a name none has.
-*/
+/**
+ * @brief A section by its name, or -1 for a name none has.
+ *
+ * @param[in] _name  the section's name.
+ * @return the section; -1 for a name none has.
+ */
 static
 int
 d_internal_section(
@@ -424,10 +481,14 @@ d_internal_section(
 // 3.  FILES
 //==============================================================================
 
-/*
-d_internal_file
-  The file a handle names, or NULL, ninja_error() saying why.
-*/
+/**
+ * @brief The file a handle names, or NULL, ninja_error() saying why.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the file's handle.
+ * @return the file; NULL, ninja_error() saying why, for a handle that names
+ *         none.
+ */
 static
 struct dj_ninja_doc*
 d_internal_file(
@@ -453,10 +514,15 @@ d_internal_file(
     return _host->files[handle - 1u];
 }
 
-/*
-d_internal_add_file
-  Keeps a file, and gives its handle.
-*/
+/**
+ * @brief Keeps a file, and gives its handle.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the file's handle, or -1 when it cannot be
+ *                       kept, ninja_error() saying why.
+ * @param[in,out] _doc   the document, taken: freed when it cannot be kept.
+ * @return true, always.
+ */
 static
 bool
 d_internal_add_file(
@@ -493,9 +559,22 @@ d_internal_add_file(
                                  (double)_host->file_count);
 }
 
-/*
-ninja_open(path), ninja_new(path[, text])
-*/
+/**
+ * @brief ninja_open(path): a file from disk: its handle, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_open(
@@ -533,6 +612,23 @@ d_internal_ninja_open(
                                doc);
 }
 
+/**
+ * @brief ninja_new(path[, text]): a file not yet on disk, of the text: its
+ *        handle, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_new(
@@ -588,9 +684,23 @@ d_internal_ninja_new(
                                doc);
 }
 
-/*
-ninja_save(f[, path]), ninja_close(f), ninja_error()
-*/
+/**
+ * @brief ninja_save(f[, path]): saves a file: 1 written, 0 unchanged, -1
+ *        failed.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_save(
@@ -640,6 +750,22 @@ d_internal_ninja_save(
                                  (saved == D_NINJA_SAVE_WRITTEN) ? 1.0 : 0.0);
 }
 
+/**
+ * @brief ninja_close(f): closes a file: 1, or 0 for no file.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_close(
@@ -676,6 +802,22 @@ d_internal_ninja_close(
                                  1.0);
 }
 
+/**
+ * @brief ninja_error(): why the last call failed; "" when it did not.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_error(
@@ -698,11 +840,16 @@ d_internal_ninja_error(
                                host->error);
 }
 
-/*
-d_internal_file_fact
-  A fact of a file: 0 its path, 1 its text, 2 its changes, 3 its
-statements, 4 its comments.
-*/
+/**
+ * @brief A fact of a file: 0 its path, 1 its text, 2 its changes, 3 its
+ *        statements, 4 its comments.
+ *
+ * @param[in,out] _user    the extension's state.
+ * @param[in]     _handle  the file's handle.
+ * @param[out]    _out     receives the fact.
+ * @param[in]     _fact    which: 0 to 4.
+ * @return true, always.
+ */
 static
 bool
 d_internal_file_fact(
@@ -757,10 +904,25 @@ d_internal_file_fact(
                                  (double)records->comment_count);
 }
 
-/*
-ninja_path(f), ninja_text(f), ninja_changes(f), ninja_statements(f),
-ninja_comments(f)
-*/
+/**
+ * @brief ninja_path(f), ninja_text(f), ninja_changes(f), ninja_statements(f),
+ *        ninja_comments(f): what a file is, by the field each names: its path,
+ *        its text, how many changes it has kept, and how many statements and
+ *        comments it holds.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_path(
@@ -784,6 +946,22 @@ d_internal_ninja_path(
                                 0);
 }
 
+/**
+ * @brief ninja_text(f): the file's text.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_text(
@@ -807,6 +985,22 @@ d_internal_ninja_text(
                                 1);
 }
 
+/**
+ * @brief ninja_changes(f): how many changes the file has taken.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_changes(
@@ -830,6 +1024,22 @@ d_internal_ninja_changes(
                                 2);
 }
 
+/**
+ * @brief ninja_statements(f): how many statements the file has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_statements(
@@ -853,6 +1063,22 @@ d_internal_ninja_statements(
                                 3);
 }
 
+/**
+ * @brief ninja_comments(f): how many comments the file has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_comments(
@@ -881,11 +1107,16 @@ d_internal_ninja_comments(
 // 4.  STATEMENTS
 //==============================================================================
 
-/*
-d_internal_statement_at
-  The statement a handle and an index name, and its records, or NULL,
-ninja_error() saying why.
-*/
+/**
+ * @brief The statement a handle and an index name, and its records, or NULL,
+ *        ninja_error() saying why.
+ *
+ * @param[in,out] _host         the extension's state.
+ * @param[in]     _handle       the file's handle.
+ * @param[in]     _index        the statement's index, from 1.
+ * @param[out]    _out_records  receives the records it is in.
+ * @return the statement; NULL, ninja_error() saying why, when there is none.
+ */
 static
 const struct dj_ninja_statement*
 d_internal_statement_at(
@@ -924,10 +1155,14 @@ d_internal_statement_at(
     return &records->statements[n - 1u];
 }
 
-/*
-d_internal_unparsed
-  A value unparsed, for the caller to free; "" for none.
-*/
+/**
+ * @brief A value unparsed, for the caller to free; "" for none.
+ *
+ * @param[in] _ninja  the records.
+ * @param[in] _value  the value's index.
+ * @return the value, for the caller to free; "" for none; NULL when memory runs
+ *         out.
+ */
 static
 char*
 d_internal_unparsed(
@@ -956,10 +1191,14 @@ d_internal_unparsed(
     return out;
 }
 
-/*
-d_internal_set_written
-  Gives a value as written.
-*/
+/**
+ * @brief Gives a value as written.
+ *
+ * @param[out] _out    receives the value as written.
+ * @param[in]  _ninja  the records.
+ * @param[in]  _value  the value's index.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_set_written(
@@ -983,11 +1222,18 @@ d_internal_set_written(
                                 value->end - value->start);
 }
 
-/*
-d_internal_statement_field
-  One field of a statement.
-  Long as it is a table of the fields, each a line or two.
-*/
+/**
+ * @brief One field of a statement.
+ *
+ * @param[in,out] _host       the extension's state.
+ * @param[in]     _ninja      the records.
+ * @param[in]     _statement  the statement.
+ * @param[in]     _field      the field's name.
+ * @param[out]    _out        receives the field's value.
+ * @return true, always.
+ *
+ * Long as it is a table of the fields, each a line or two.
+ */
 static
 bool
 d_internal_statement_field(
@@ -1063,9 +1309,22 @@ d_internal_statement_field(
                                     _field);
 }
 
-/*
-ninja_statement(f, n, field)
-*/
+/**
+ * @brief ninja_statement(f, n, field): one field of a statement.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_statement(
@@ -1115,11 +1374,16 @@ d_internal_ninja_statement(
     return ok;
 }
 
-/*
-d_internal_names
-  Whether a statement is of a name: a variable's, a rule's or a pool's, a
-build's outputs, an include's or a subninja's file, a default's targets.
-*/
+/**
+ * @brief Whether a statement is of a name: a variable's, a rule's or a pool's,
+ *        a build's outputs, an include's or a subninja's file, a default's
+ *        targets.
+ *
+ * @param[in] _ninja      the records.
+ * @param[in] _statement  the statement.
+ * @param[in] _name       the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_names(
@@ -1169,9 +1433,23 @@ d_internal_names(
     return found;
 }
 
-/*
-ninja_find(f, kind[, name[, after]])
-*/
+/**
+ * @brief ninja_find(f, kind[, name[, after]]): the first statement after
+ *        `after` of the kind, and of the name; 0 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_find(
@@ -1251,9 +1529,23 @@ d_internal_ninja_find(
 // 5.  PATHS AND BINDINGS
 //==============================================================================
 
-/*
-ninja_paths(f, n[, section])
-*/
+/**
+ * @brief ninja_paths(f, n[, section]): how many paths a statement has, of a
+ *        section.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_paths(
@@ -1317,10 +1609,26 @@ d_internal_ninja_paths(
                                  (double)count);
 }
 
-/*
-ninja_path_at(f, n, k[, field])
-  Long as it is a table of the fields, each a line or two.
-*/
+/**
+ * @brief ninja_path_at(f, n, k[, field]): a statement's k-th path's field: its
+ *        text as written, by default, its value unparsed, its section, or its
+ *        line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ *
+ * Long as it is a table of the fields, each a line or two.
+ */
 static
 bool
 d_internal_ninja_path_at(
@@ -1414,9 +1722,22 @@ d_internal_ninja_path_at(
     return ok;
 }
 
-/*
-ninja_bindings(f, n)
-*/
+/**
+ * @brief ninja_bindings(f, n): how many bindings a statement has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_bindings(
@@ -1455,10 +1776,26 @@ d_internal_ninja_bindings(
                                  (double)statement->binding_count);
 }
 
-/*
-ninja_binding(f, n, k[, field])
-  Long as it is a table of the fields, each a line or two.
-*/
+/**
+ * @brief ninja_binding(f, n, k[, field]): a statement's k-th binding's field:
+ *        its name, by default, its text as written, its value unparsed, or its
+ *        line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ *
+ * Long as it is a table of the fields, each a line or two.
+ */
 static
 bool
 d_internal_ninja_binding(
@@ -1551,9 +1888,23 @@ d_internal_ninja_binding(
     return ok;
 }
 
-/*
-ninja_find_binding(f, n, name)
-*/
+/**
+ * @brief ninja_find_binding(f, n, name): the last binding of the name; 0 for
+ *        none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_find_binding(
@@ -1623,9 +1974,23 @@ d_internal_ninja_find_binding(
 // 6.  COMMENTS
 //==============================================================================
 
-/*
-ninja_comment(f, i, field)
-*/
+/**
+ * @brief ninja_comment(f, i, field): one field of a comment: text, body, line
+ *        or statement.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_comment(
@@ -1707,7 +2072,7 @@ d_internal_ninja_comment(
 // 7.  CHANGES
 //==============================================================================
 
-// d_internal_edit
+// dj_internal_edit
 //   enum: the changes ninja_set_value ... ninja_remove make.
 enum dj_internal_edit
 {
@@ -1723,11 +2088,13 @@ enum dj_internal_edit
     D_INTERNAL_REMOVE
 };
 
-/*
-d_internal_less_one
-  An index from 1 as an index from 0; one that names nothing, 0 here, is
-past any the file has.
-*/
+/**
+ * @brief An index from 1 as an index from 0; one that names nothing, 0 here, is
+ *        past any the file has.
+ *
+ * @param[in] _value  the index, as an awk value.
+ * @return the index from 0; D_NINJA_NONE for one that names nothing.
+ */
 static
 size_t
 d_internal_less_one(
@@ -1739,10 +2106,16 @@ d_internal_less_one(
     return (index > 0u) ? (index - 1u) : D_NINJA_NONE;
 }
 
-/*
-d_internal_insert_path
-  A path inserted as the kth of its named section.
-*/
+/**
+ * @brief A path inserted as the kth of its named section.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in]     _args  the call's arguments: the handle, the statement, the
+ *                       section's name and the place.
+ * @param[in]     _text  the path.
+ * @return true when the change was kept; false otherwise, the document saying
+ *         why.
+ */
 static
 bool
 d_internal_insert_path(
@@ -1766,12 +2139,21 @@ d_internal_insert_path(
                                    _text);
 }
 
-/*
-d_internal_edit_doc
-  Makes a change to a document, its indices from 0; `_name` and `_text`
-are the copies of the arguments the change takes.
-  Long as it is a table of the changes, each a call.
-*/
+/**
+ * @brief Makes a change to a document, its indices from 0; `_name` and `_text`
+ *        are the copies of the arguments the change takes.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[in]     _edit   the change.
+ * @param[in,out] _args   the call's arguments.
+ * @param[in]     _count  how many there are.
+ * @param[in]     _name   the change's name, copied.
+ * @param[in]     _text   the change's text, copied.
+ * @return true when the change was kept; false otherwise, the document saying
+ *         why.
+ *
+ * Long as it is a table of the changes, each a call.
+ */
 static
 bool
 d_internal_edit_doc(
@@ -1847,10 +2229,13 @@ d_internal_edit_doc(
                                              : n);
 }
 
-/*
-d_internal_edit_arguments
-  Which arguments hold a change's name and its text: 0 for none.
-*/
+/**
+ * @brief Which arguments hold a change's name and its text: 0 for none.
+ *
+ * @param[in]  _edit      the change.
+ * @param[out] _out_name  receives the name's argument.
+ * @param[out] _out_text  receives the text's argument.
+ */
 static
 void
 d_internal_edit_arguments(
@@ -1868,10 +2253,16 @@ d_internal_edit_arguments(
     return;
 }
 
-/*
-d_internal_edit
-  A change, by what it is, to the file the first argument names.
-*/
+/**
+ * @brief A change, by what it is, to the file the first argument names.
+ *
+ * @param[in,out] _user   the extension's state.
+ * @param[in]     _args   the call's arguments.
+ * @param[in]     _count  how many there are.
+ * @param[out]    _out    receives 1 for a change kept, or -1.
+ * @param[in]     _edit   the change.
+ * @return true, always.
+ */
 static
 bool
 d_internal_edit(
@@ -1956,11 +2347,28 @@ d_internal_edit(
                                  1.0);
 }
 
-/*
-ninja_set_value, ninja_set_name, ninja_set_binding, ninja_remove_binding,
-ninja_set_path, ninja_insert_path, ninja_remove_path, ninja_insert,
-ninja_replace, ninja_remove
-*/
+/**
+ * @brief ninja_set_value(f, n, text), ninja_set_name(f, n, name),
+ *        ninja_set_binding(f, n, name, text), ninja_remove_binding(f, n, name),
+ *        ninja_set_path(f, n, k, text), ninja_insert_path(f, n, section, k,
+ *        text), ninja_remove_path(f, n, k), ninja_insert(f, n, text),
+ *        ninja_replace(f, n, text), ninja_remove(f, n[, last]): a change to a
+ *        statement's value, name, bindings or paths, or to the statements
+ *        themselves: 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_set_value(
@@ -1984,6 +2392,23 @@ d_internal_ninja_set_value(
                            D_INTERNAL_SET_VALUE);
 }
 
+/**
+ * @brief ninja_set_name(f, n, name): a variable's, rule's or pool's name, or
+ *        the rule a build uses; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_set_name(
@@ -2007,6 +2432,22 @@ d_internal_ninja_set_name(
                            D_INTERNAL_SET_NAME);
 }
 
+/**
+ * @brief ninja_set_binding(f, n, name, text): a binding's value; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_set_binding(
@@ -2030,6 +2471,23 @@ d_internal_ninja_set_binding(
                            D_INTERNAL_SET_BINDING);
 }
 
+/**
+ * @brief ninja_remove_binding(f, n, name): every binding of the name; 1 kept,
+ *        or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_remove_binding(
@@ -2053,6 +2511,22 @@ d_internal_ninja_remove_binding(
                            D_INTERNAL_REMOVE_BINDING);
 }
 
+/**
+ * @brief ninja_set_path(f, n, k, text): a path; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_set_path(
@@ -2076,6 +2550,23 @@ d_internal_ninja_set_path(
                            D_INTERNAL_SET_PATH);
 }
 
+/**
+ * @brief ninja_insert_path(f, n, section, k, text): a path, the kth of its
+ *        section; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_insert_path(
@@ -2099,6 +2590,22 @@ d_internal_ninja_insert_path(
                            D_INTERNAL_INSERT_PATH);
 }
 
+/**
+ * @brief ninja_remove_path(f, n, k): a path; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_remove_path(
@@ -2122,6 +2629,23 @@ d_internal_ninja_remove_path(
                            D_INTERNAL_REMOVE_PATH);
 }
 
+/**
+ * @brief ninja_insert(f, n, text): statements before statement n; 1 kept, or
+ *        -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_insert(
@@ -2145,6 +2669,23 @@ d_internal_ninja_insert(
                            D_INTERNAL_INSERT);
 }
 
+/**
+ * @brief ninja_replace(f, n, text): one statement for another of its kind; 1
+ *        kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_replace(
@@ -2168,6 +2709,22 @@ d_internal_ninja_replace(
                            D_INTERNAL_REPLACE);
 }
 
+/**
+ * @brief ninja_remove(f, n[, last]): statements n to `last`; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_remove(
@@ -2196,9 +2753,23 @@ d_internal_ninja_remove(
 // 8.  WRITING
 //==============================================================================
 
-/*
-ninja_escape(text[, how])
-*/
+/**
+ * @brief ninja_escape(text[, how]): a text escaped as a path, or as a value; -1
+ *        for what cannot be written so.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_escape(
@@ -2262,9 +2833,22 @@ d_internal_ninja_escape(
     return set;
 }
 
-/*
-ninja_canonical(path[, win32]), ninja_shell_escape(path[, win32])
-*/
+/**
+ * @brief ninja_canonical(path[, win32]): a path in ninja's canonical form.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_canonical(
@@ -2310,6 +2894,23 @@ d_internal_ninja_canonical(
     return set;
 }
 
+/**
+ * @brief ninja_shell_escape(path[, win32]): a path as ninja writes it into a
+ *        command.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_shell_escape(
@@ -2360,10 +2961,14 @@ d_internal_ninja_shell_escape(
 // 9.  BUILDS
 //==============================================================================
 
-/*
-d_internal_graph
-  The build a handle names, or NULL, ninja_error() saying why.
-*/
+/**
+ * @brief The build a handle names, or NULL, ninja_error() saying why.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the build's handle.
+ * @return the build; NULL, ninja_error() saying why, for a handle that names
+ *         none.
+ */
 static
 struct dj_ninja_graph*
 d_internal_graph(
@@ -2389,9 +2994,23 @@ d_internal_graph(
     return _host->graphs[handle - 1u];
 }
 
-/*
-ninja_load(path[, directory[, version]])
-*/
+/**
+ * @brief ninja_load(path[, directory[, version]]): a build from its manifest:
+ *        its handle, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_load(
@@ -2475,9 +3094,22 @@ d_internal_ninja_load(
                                  (double)host->graph_count);
 }
 
-/*
-ninja_unload(g)
-*/
+/**
+ * @brief ninja_unload(g): unloads a build: 1, or 0 for no build.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_unload(
@@ -2514,10 +3146,16 @@ d_internal_ninja_unload(
                                  1.0);
 }
 
-/*
-d_internal_node_lines
-  Nodes' paths, a line each.
-*/
+/**
+ * @brief Nodes' paths, a line each.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _graph  the build.
+ * @param[in]     _nodes  the nodes.
+ * @param[in]     _count  how many there are.
+ * @param[out]    _out    receives the lines.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_node_lines(
@@ -2546,10 +3184,15 @@ d_internal_node_lines(
                                  &lines);
 }
 
-/*
-d_internal_number_lines
-  Indices, each one more, a line each.
-*/
+/**
+ * @brief Indices, each one more, a line each.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _items  the indices.
+ * @param[in]     _count  how many there are.
+ * @param[out]    _out    receives the lines.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_number_lines(
@@ -2580,9 +3223,22 @@ d_internal_number_lines(
                                  &lines);
 }
 
-/*
-ninja_edges(g), ninja_nodes(g)
-*/
+/**
+ * @brief ninja_edges(g): how many edges a build has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_edges(
@@ -2616,6 +3272,22 @@ d_internal_ninja_edges(
                                  (double)d_ninja_edge_count(graph));
 }
 
+/**
+ * @brief ninja_nodes(g): how many nodes a build has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_nodes(
@@ -2649,11 +3321,17 @@ d_internal_ninja_nodes(
                                  (double)d_ninja_node_count(graph));
 }
 
-/*
-d_internal_edge_at
-  The edge a handle and an index name, from 0, or D_NINJA_NONE,
-ninja_error() saying why.
-*/
+/**
+ * @brief The edge a handle and an index name, from 0, or D_NINJA_NONE,
+ *        ninja_error() saying why.
+ *
+ * @param[in,out] _host       the extension's state.
+ * @param[in]     _handle     the build's handle.
+ * @param[in]     _index      the edge's index, from 1.
+ * @param[out]    _out_graph  receives the build.
+ * @return the edge's index; D_NINJA_NONE, ninja_error() saying why, when there
+ *         is none.
+ */
 static
 size_t
 d_internal_edge_at(
@@ -2689,10 +3367,26 @@ d_internal_edge_at(
     return e - 1u;
 }
 
-/*
-ninja_edge(g, e, field)
-  Long as it is a table of the fields, each a line or two.
-*/
+/**
+ * @brief ninja_edge(g, e, field): a loaded graph's edge's field: its rule,
+ *        whether it is phony, its pool, file and line, or its outputs and
+ *        inputs of each kind, a path to a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ *
+ * Long as it is a table of the fields, each a line or two.
+ */
 static
 bool
 d_internal_ninja_edge(
@@ -2799,9 +3493,23 @@ d_internal_ninja_edge(
     return ok;
 }
 
-/*
-ninja_edge_var(g, e, name[, raw])
-*/
+/**
+ * @brief ninja_edge_var(g, e, name[, raw]): a binding evaluated as ninja does,
+ *        $in and $out shell-escaped unless raw; -1 for a cycle.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_edge_var(
@@ -2857,9 +3565,23 @@ d_internal_ninja_edge_var(
                                 why);
 }
 
-/*
-ninja_node(g, n, field)
-*/
+/**
+ * @brief ninja_node(g, n, field): one field of a node: path, in_edge, out_edges
+ *        or validation_edges.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_node(
@@ -2950,9 +3672,23 @@ d_internal_ninja_node(
                                     field);
 }
 
-/*
-ninja_find_node(g, path)
-*/
+/**
+ * @brief ninja_find_node(g, path): a node by its path, made canonical first; 0
+ *        for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_find_node(
@@ -2995,12 +3731,18 @@ d_internal_ninja_find_node(
                                                         : (double)(node + 1u));
 }
 
-/*
-d_internal_build_list
-  One of a build's lists, a line each: 0 its defaults, 1 its roots, 2 its
-rules, 3 its pools, 4 its files, 5 its warnings.
-  Long as it is a table of the lists.
-*/
+/**
+ * @brief One of a build's lists, a line each: 0 its defaults, 1 its roots, 2
+ *        its rules, 3 its pools, 4 its files, 5 its warnings.
+ *
+ * @param[in,out] _user    the extension's state.
+ * @param[in]     _handle  the build's handle.
+ * @param[out]    _out     receives the lines.
+ * @param[in]     _list    which: 0 to 5.
+ * @return true, always.
+ *
+ * Long as it is a table of the lists.
+ */
 static
 bool
 d_internal_build_list(
@@ -3070,10 +3812,25 @@ d_internal_build_list(
                                  &lines);
 }
 
-/*
-ninja_defaults(g), ninja_roots(g), ninja_rules(g), ninja_pools(g),
-ninja_files(g), ninja_warnings(g)
-*/
+/**
+ * @brief ninja_defaults(g), ninja_roots(g), ninja_rules(g), ninja_pools(g),
+ *        ninja_files(g), ninja_warnings(g): a loaded graph's defaults, roots,
+ *        rules, pools, files or warnings, each one to a line; the default pool,
+ *        which has no name, not among the pools.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_defaults(
@@ -3097,6 +3854,22 @@ d_internal_ninja_defaults(
                                  0);
 }
 
+/**
+ * @brief ninja_roots(g): a build's roots, one to a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_roots(
@@ -3120,6 +3893,22 @@ d_internal_ninja_roots(
                                  1);
 }
 
+/**
+ * @brief ninja_rules(g): a build's rules, one to a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_rules(
@@ -3143,6 +3932,23 @@ d_internal_ninja_rules(
                                  2);
 }
 
+/**
+ * @brief ninja_pools(g): a build's pools, one to a line, the default not among
+ *        them.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_pools(
@@ -3166,6 +3972,22 @@ d_internal_ninja_pools(
                                  3);
 }
 
+/**
+ * @brief ninja_files(g): the files a build read, one to a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_files(
@@ -3189,6 +4011,22 @@ d_internal_ninja_files(
                                  4);
 }
 
+/**
+ * @brief ninja_warnings(g): a build's warnings, one to a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_warnings(
@@ -3212,10 +4050,13 @@ d_internal_ninja_warnings(
                                  5);
 }
 
-/*
-d_internal_rule_named
-  The rule of a name among a build's, or D_NINJA_NONE.
-*/
+/**
+ * @brief The rule of a name among a build's, or D_NINJA_NONE.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _name   the rule's name.
+ * @return the rule's index; D_NINJA_NONE for none.
+ */
 static
 size_t
 d_internal_rule_named(
@@ -3238,11 +4079,16 @@ d_internal_rule_named(
     return D_NINJA_NONE;
 }
 
-/*
-d_internal_rule_names
-  The names a rule binds, a line each, in the order ninja lists the names a
-rule may bind.
-*/
+/**
+ * @brief The names a rule binds, a line each, in the order ninja lists the
+ *        names a rule may bind.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _graph  the build.
+ * @param[in]     _rule   the rule's index.
+ * @param[out]    _out    receives the lines.
+ * @return true when set; false when memory runs out.
+ */
 static
 bool
 d_internal_rule_names(
@@ -3282,9 +4128,23 @@ d_internal_rule_names(
                                  &lines);
 }
 
-/*
-ninja_rule(g, name[, binding])
-*/
+/**
+ * @brief ninja_rule(g, name[, binding]): a rule's binding as written, -1 for
+ *        one it has not; with none named, the names it binds.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_rule(
@@ -3362,9 +4222,22 @@ d_internal_ninja_rule(
                                 "out of memory");
 }
 
-/*
-ninja_pool(g, name), ninja_variable(g, name)
-*/
+/**
+ * @brief ninja_pool(g, name): a pool's depth; -1 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_pool(
@@ -3411,6 +4284,22 @@ d_internal_ninja_pool(
                                  (double)depth);
 }
 
+/**
+ * @brief ninja_variable(g, name): a variable of the top scope.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_ninja_variable(
@@ -3452,10 +4341,12 @@ d_internal_ninja_variable(
 // 10. THE EXTENSION
 //==============================================================================
 
-/*
-d_internal_functions
-  The extension's host functions, as a program calls them.
-*/
+/**
+ * @brief The extension's host functions, as a program calls them.
+ *
+ * @param[out] _out_count  receives how many there are.
+ * @return the table; static.
+ */
 static
 const struct dj_awk_host_function*
 d_internal_functions(
@@ -3519,6 +4410,10 @@ d_internal_functions(
     return functions;
 }
 
+/*
+d_host_ninja_new
+  Zeroed: no file or build yet, the tables allocated as the first is kept.
+*/
 struct dj_host_ninja*
 d_host_ninja_new(void)
 {
@@ -3526,6 +4421,10 @@ d_host_ninja_new(void)
                   sizeof(struct dj_host_ninja));
 }
 
+/*
+d_host_ninja_free
+  Every file and build it holds open, then the tables, then the state.
+*/
 void
 d_host_ninja_free(
     struct dj_host_ninja* _host
@@ -3556,6 +4455,11 @@ d_host_ninja_free(
     return;
 }
 
+/*
+d_host_ninja_install
+  d_internal_functions' table, added to the interpreter whole, with the state as
+each function's user data.
+*/
 bool
 d_host_ninja_install(
     struct dj_host_ninja* _host,

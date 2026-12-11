@@ -116,14 +116,31 @@ struct dj_host_sln;
 // and `\` alike; a folder may be written "tools/dawk" or "/tools/dawk/".
 // A number that names nothing reads as "" or 0, and changes nothing,
 // giving -1.
+/**
+ * @brief Makes the sln extension's state: no solution open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
 struct dj_host_sln*
 d_host_sln_new(void);
 
+/**
+ * @brief Releases the sln extension's state and every solution it holds open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
 void
 d_host_sln_free(
     struct dj_host_sln* _host
 );
 
+/**
+ * @brief Installs the sln extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 bool
 d_host_sln_install(
     struct dj_host_sln*   _host,

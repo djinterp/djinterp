@@ -205,6 +205,14 @@ enum dj_awk_lex_error
 
 // 2.1    Scanning
 //------------------------------------------------------------------------------
+/**
+ * @brief Creates a scanner over a program's source text.
+ *
+ * @param[in] _source  the program text.
+ * @param[in] _length  its length in bytes.
+ * @param[in] _origin  the name used in diagnostics; may be NULL.
+ * @return The scanner, or NULL on failure.
+ */
 struct dj_awk_lexer*
 d_awk_lexer_new(
     const char* _source,
@@ -212,11 +220,28 @@ d_awk_lexer_new(
     const char* _origin
 );
 
+/**
+ * @brief Releases a scanner.
+ *
+ * @param[in,out] _lexer  the scanner to release; may be NULL.
+ */
 void
 d_awk_lexer_free(
     struct dj_awk_lexer* _lexer
 );
 
+/**
+ * @brief Produces the next token.
+ *
+ * @note A newline is suppressed after any token that cannot end a statement -
+ *       an opening brace, a comma, `&&`, `||`, `do`, `else`, a semicolon and
+ *       the statement-introducing keywords - so the parser never sees a
+ *       terminator where the grammar does not allow one.
+ *
+ * @param[in,out] _lexer      the scanner.
+ * @param[out]    _out_token  receives the token.
+ * @return true if a token was produced; false at end of input or on error.
+ */
 bool
 d_awk_lexer_next(
     struct dj_awk_lexer* _lexer,
@@ -225,6 +250,12 @@ d_awk_lexer_next(
 
 // 2.2    Diagnostics
 //------------------------------------------------------------------------------
+/**
+ * @brief The first diagnostic recorded, if any.
+ *
+ * @param[in] _lexer  the scanner.
+ * @return The diagnostic, or NULL when none was recorded.
+ */
 const char*
 d_awk_lexer_error(
     const struct dj_awk_lexer* _lexer
@@ -251,16 +282,34 @@ d_awk_lexer_fault(
     bool*                      _out_incomplete
 );
 
+/**
+ * @brief The current line number.
+ *
+ * @param[in] _lexer  the scanner.
+ * @return The line number, counting from one.
+ */
 size_t
 d_awk_lexer_line(
     const struct dj_awk_lexer* _lexer
 );
 
+/**
+ * @brief The current column number.
+ *
+ * @param[in] _lexer  the scanner.
+ * @return The column number, counting from one.
+ */
 size_t
 d_awk_lexer_column(
     const struct dj_awk_lexer* _lexer
 );
 
+/**
+ * @brief A stable name for a token kind, for diagnostics.
+ *
+ * @param[in] _kind  the kind to name.
+ * @return The name, owned by the library.
+ */
 const char*
 d_awk_token_name(
     enum dj_awk_token_kind _kind

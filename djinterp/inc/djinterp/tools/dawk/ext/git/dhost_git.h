@@ -190,14 +190,32 @@ struct dj_host_git;
 //   git_status(r[, options])       as git status --porcelain --no-renames,
 //                                  "XY path" a line; options -uno, -uall,
 //                                  --ignored
+/**
+ * @brief Makes the git extension's state: no repository or file open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
 struct dj_host_git*
 d_host_git_new(void);
 
+/**
+ * @brief Releases the git extension's state and every repository or file it
+ *        holds open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
 void
 d_host_git_free(
     struct dj_host_git* _host
 );
 
+/**
+ * @brief Installs the git extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 bool
 d_host_git_install(
     struct dj_host_git*   _host,

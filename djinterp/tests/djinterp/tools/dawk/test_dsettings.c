@@ -148,7 +148,7 @@ d_tests_settings_aliases(
 /*
 d_tests_settings_precedence
   A value yields only to a source of equal or higher standing: applied high
-first, then low, the low must not win.
+  first, then low, the low must not win.
   Tests the following:
   - a set from a lower source is accepted, but does not override
   - the source stays with the winner

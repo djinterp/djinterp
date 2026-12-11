@@ -110,6 +110,14 @@ struct dj_xml
 // d_xml_next yields the token at the cursor and moves past it; it returns
 // false at the end of the buffer and on malformed markup, which the token's
 // kind tells apart, and keeps returning it.
+/**
+ * @brief Starts a scan of a buffer of XML.
+ *
+ * @param[out] _xml     the scan.
+ * @param[in]  _text    the buffer, borrowed: it must stay as it is while it is
+ *                      scanned.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ */
 void
 d_xml_begin(
     struct dj_xml* _xml,
@@ -117,6 +125,15 @@ d_xml_begin(
     size_t         _length
 );
 
+/**
+ * @brief Yields the token at the cursor and moves past it.
+ *
+ * @param[in,out] _xml  the XML reader.
+ * @param[out]    _out  receives the token; its kind tells the end from
+ *                      malformed markup.
+ * @return true for a token; false at the end of the buffer and on malformed
+ *         markup, and from then on.
+ */
 bool
 d_xml_next(
     struct dj_xml*       _xml,
@@ -128,12 +145,30 @@ d_xml_next(
 // d_xml_is compares an element's local name: `sld` matches <sld> and <p:sld>.
 // d_xml_attribute finds an attribute by its name as written, `r:id`
 // included, and gives its value raw, between the quotes, entities encoded.
+/**
+ * @brief Compares an element's local name: `sld` matches <sld> and <p:sld>.
+ *
+ * @param[in] _token       the token.
+ * @param[in] _local_name  the local name.
+ * @return true when the token is an element of that local name; false
+ *         otherwise.
+ */
 bool
 d_xml_is(
     const struct dj_xml_token* _token,
     const char*                _local_name
 );
 
+/**
+ * @brief Finds an attribute by its name as written, `r:id` included.
+ *
+ * @param[in]  _token       the token.
+ * @param[in]  _name        the attribute's name.
+ * @param[out] _out_value   receives its value raw, between the quotes, entities
+ *                          encoded.
+ * @param[out] _out_length  receives the value's length, in bytes.
+ * @return true when found; false otherwise.
+ */
 bool
 d_xml_attribute(
     const struct dj_xml_token* _token,

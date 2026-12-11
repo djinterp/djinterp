@@ -40,10 +40,14 @@
 // 1.  TEXT
 //==============================================================================
 
-/*
-d_internal_room
-  Room in a buffer for `_more` bytes and a terminator.
-*/
+/**
+ * @brief Room in a buffer for `_more` bytes and a terminator.
+ *
+ * @param[in,out] _buffer  the buffer.
+ * @param[in]     _more    how many bytes more.
+ * @return true when there is room; false once memory has run out, the buffer
+ *         failed.
+ */
 static
 bool
 d_internal_room(
@@ -86,6 +90,10 @@ d_internal_room(
     return true;
 }
 
+/*
+d_wiki_buffer_add
+  Room is made for the text and a terminator, then the bytes copied.
+*/
 bool
 d_wiki_buffer_add(
     struct dj_wiki_buffer* _buffer,
@@ -114,6 +122,10 @@ d_wiki_buffer_add(
     return true;
 }
 
+/*
+d_wiki_buffer_add_text
+  d_wiki_buffer_add, with the string's length.
+*/
 bool
 d_wiki_buffer_add_text(
     struct dj_wiki_buffer* _buffer,
@@ -125,6 +137,10 @@ d_wiki_buffer_add_text(
                              (_text) ? strlen(_text) : 0u);
 }
 
+/*
+d_wiki_buffer_add_char
+  d_wiki_buffer_add, with one byte.
+*/
 bool
 d_wiki_buffer_add_char(
     struct dj_wiki_buffer* _buffer,
@@ -136,6 +152,11 @@ d_wiki_buffer_add_char(
                              1u);
 }
 
+/*
+d_wiki_buffer_take
+  The text handed over and the buffer zeroed; a failed buffer is freed and gives
+nothing, an empty one a copy of "".
+*/
 char*
 d_wiki_buffer_take(
     struct dj_wiki_buffer* _buffer
@@ -165,6 +186,10 @@ d_wiki_buffer_take(
     return text;
 }
 
+/*
+d_wiki_buffer_free
+  The text freed and the buffer zeroed.
+*/
 void
 d_wiki_buffer_free(
     struct dj_wiki_buffer* _buffer
@@ -178,6 +203,10 @@ d_wiki_buffer_free(
     return;
 }
 
+/*
+d_wiki_copy
+  Allocated a byte longer than the text, for its terminator.
+*/
 char*
 d_wiki_copy(
     const char* _text,
@@ -210,6 +239,11 @@ d_wiki_copy(
 // 2.  CHARACTERS
 //==============================================================================
 
+/*
+d_wiki_utf8
+  ASCII is itself; a lead byte gives the length and its bits, and a character
+cut short, overlong or past U+10FFFF is U+FFFD.
+*/
 uint32_t
 d_wiki_utf8(
     const char* _text,
@@ -287,6 +321,10 @@ d_wiki_utf8(
     return value;
 }
 
+/*
+d_wiki_add_utf8
+  One byte to four, as the value needs.
+*/
 bool
 d_wiki_add_utf8(
     struct dj_wiki_buffer* _out,
@@ -333,10 +371,14 @@ d_wiki_add_utf8(
                              length);
 }
 
-/*
-d_internal_in_ranges
-  Whether a character is in a sorted table of ranges.
-*/
+/**
+ * @brief Whether a character is in a sorted table of ranges.
+ *
+ * @param[in] _ranges     the ranges, first and last, sorted.
+ * @param[in] _count      how many there are.
+ * @param[in] _character  the character.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_in_ranges(
@@ -371,10 +413,12 @@ d_internal_in_ranges(
     return false;
 }
 
-/*
-d_internal_is_ascii_punctuation
-  Whether a byte is ASCII's punctuation, as CommonMark names it.
-*/
+/**
+ * @brief Whether a byte is ASCII's punctuation, as CommonMark names it.
+ *
+ * @param[in] _character  the code point.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_is_ascii_punctuation(
@@ -391,6 +435,10 @@ d_internal_is_ascii_punctuation(
                (_character <= 0x7Eu) ) );
 }
 
+/*
+d_wiki_is_punctuation
+  ASCII's, then a search of Unicode's punctuation and symbols.
+*/
 bool
 d_wiki_is_punctuation(
     uint32_t _character
@@ -407,6 +455,10 @@ d_wiki_is_punctuation(
                                 _character);
 }
 
+/*
+d_wiki_is_space
+  ASCII's, then the space separators.
+*/
 bool
 d_wiki_is_space(
     uint32_t _character
@@ -427,6 +479,10 @@ d_wiki_is_space(
                                 _character);
 }
 
+/*
+d_wiki_is_word
+  ASCII's letters, digits and underscore, then a search of Unicode's.
+*/
 bool
 d_wiki_is_word(
     uint32_t _character
@@ -449,6 +505,11 @@ d_wiki_is_word(
                                 _character);
 }
 
+/*
+d_wiki_lower
+  ASCII's capitals 32 below their small letters; Unicode's by sorted runs, each
+a distance from its small letters.
+*/
 uint32_t
 d_wiki_lower(
     uint32_t _character
@@ -485,10 +546,15 @@ d_wiki_lower(
     return _character;
 }
 
-/*
-d_internal_compare_entity
-  Orders an entity's name against a looked-for name of a length.
-*/
+/**
+ * @brief Orders an entity's name against a looked-for name of a length.
+ *
+ * @param[in] _name    the entity's name.
+ * @param[in] _wanted  the name looked for.
+ * @param[in] _length  its length.
+ * @return less than 0 when the entity orders first, 0 when they are one, more
+ *         than 0 otherwise.
+ */
 static
 int
 d_internal_compare_entity(
@@ -510,6 +576,11 @@ d_internal_compare_entity(
     return (_name[_length] == '\0') ? 0 : 1;
 }
 
+/*
+d_wiki_entity
+  A number - up to seven decimal digits, or six hexadecimal - is written as its
+character; a name is found in the sorted table of HTML's.
+*/
 size_t
 d_wiki_entity(
     const char*            _text,
@@ -642,6 +713,10 @@ d_wiki_entity(
     return 0u;
 }
 
+/*
+d_wiki_emoji
+  A binary search among the names, sorted by their bytes.
+*/
 bool
 d_wiki_emoji(
     const char*            _name,
@@ -681,6 +756,11 @@ d_wiki_emoji(
     return false;
 }
 
+/*
+d_wiki_has_scheme
+  A letter, then up to 32 letters, digits, `+`, `.` or `-`, then `:`; one letter
+before `:` is a drive, C:\, not a scheme.
+*/
 bool
 d_wiki_has_scheme(
     const char* _target
@@ -718,6 +798,11 @@ d_wiki_has_scheme(
              (_target[at] == ':') );
 }
 
+/*
+d_wiki_is_image
+  The extension after the last `.` of the last part, against a table, in any
+case.
+*/
 bool
 d_wiki_is_image(
     const char* _path,
@@ -778,6 +863,11 @@ d_wiki_is_image(
     return false;
 }
 
+/*
+d_wiki_normalize_label
+  Each character, in lower case; a run of space written once, before what
+follows it.
+*/
 bool
 d_wiki_normalize_label(
     struct dj_wiki_buffer* _out,
@@ -827,10 +917,14 @@ d_wiki_normalize_label(
 // 3.  DIALECTS
 //==============================================================================
 
-/*
-d_internal_ends_with
-  Whether a name ends with an extension, in any case.
-*/
+/**
+ * @brief Whether a name ends with an extension, in any case.
+ *
+ * @param[in] _name       the name.
+ * @param[in] _length     its length.
+ * @param[in] _extension  the extension, with its `.`.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_ends_with(
@@ -861,10 +955,14 @@ d_internal_ends_with(
     return true;
 }
 
-/*
-d_internal_extension_of
-  The dialect an extension names, and its length with the `.`, 0 for none.
-*/
+/**
+ * @brief The dialect an extension names.
+ *
+ * @param[in]  _name         the file's name.
+ * @param[in]  _length       its length.
+ * @param[out] _out_dialect  receives the dialect; D_WIKI_OTHER for none.
+ * @return the extension's length, with its `.`; 0 for none.
+ */
 static
 size_t
 d_internal_extension_of(
@@ -909,6 +1007,10 @@ d_internal_extension_of(
     return 0u;
 }
 
+/*
+d_wiki_dialect_of
+  The extension of the path's last part.
+*/
 enum dj_wiki_dialect
 d_wiki_dialect_of(
     const char* _path
@@ -929,6 +1031,10 @@ d_wiki_dialect_of(
     return dialect;
 }
 
+/*
+d_wiki_dialect_named
+  A table of the names, compared in any case.
+*/
 enum dj_wiki_dialect
 d_wiki_dialect_named(
     const char* _name
@@ -981,6 +1087,10 @@ d_wiki_dialect_named(
     return D_WIKI_OTHER;
 }
 
+/*
+d_wiki_dialect_name
+  A table of the names, by dialect.
+*/
 const char*
 d_wiki_dialect_name(
     enum dj_wiki_dialect _dialect
@@ -996,6 +1106,10 @@ d_wiki_dialect_name(
                ? names[_dialect] : "other";
 }
 
+/*
+d_wiki_driver_of
+  A table of the drivers, by dialect.
+*/
 const struct dj_wiki_driver*
 d_wiki_driver_of(
     enum dj_wiki_dialect _dialect
@@ -1020,10 +1134,15 @@ d_wiki_driver_of(
 // 4.  RECORDS
 //==============================================================================
 
-/*
-d_internal_grow
-  Room in an array for one more item.
-*/
+/**
+ * @brief Room in an array for one more item.
+ *
+ * @param[in,out] _items     the array; replaced when it grows.
+ * @param[in,out] _capacity  how many it has room for.
+ * @param[in]     _count     how many it holds.
+ * @param[in]     _size      an item's size.
+ * @return true when there is room; false when memory runs out.
+ */
 static
 bool
 d_internal_grow(
@@ -1055,6 +1174,10 @@ d_internal_grow(
     return true;
 }
 
+/*
+d_wiki_add_block
+  Room for one more, then the block, its fields D_WIKI_NONE or 0.
+*/
 size_t
 d_wiki_add_block(
     struct dj_wiki*         _wiki,
@@ -1087,6 +1210,10 @@ d_wiki_add_block(
     return _wiki->block_count++;
 }
 
+/*
+d_wiki_add_segment
+  Room for one more in the last block.
+*/
 bool
 d_wiki_add_segment(
     struct dj_wiki* _wiki,
@@ -1114,6 +1241,10 @@ d_wiki_add_segment(
     return true;
 }
 
+/*
+d_wiki_add_heading
+  Room for one more, then the copy.
+*/
 size_t
 d_wiki_add_heading(
     struct dj_wiki*               _wiki,
@@ -1134,6 +1265,10 @@ d_wiki_add_heading(
     return _wiki->heading_count++;
 }
 
+/*
+d_wiki_add_link
+  Room for one more, then the copy.
+*/
 size_t
 d_wiki_add_link(
     struct dj_wiki*            _wiki,
@@ -1154,6 +1289,10 @@ d_wiki_add_link(
     return _wiki->link_count++;
 }
 
+/*
+d_wiki_add_template
+  Room for one more, then the copy.
+*/
 size_t
 d_wiki_add_template(
     struct dj_wiki*                _wiki,
@@ -1174,6 +1313,10 @@ d_wiki_add_template(
     return _wiki->template_count++;
 }
 
+/*
+d_wiki_add_argument
+  Room for one more, then the copy.
+*/
 size_t
 d_wiki_add_argument(
     struct dj_wiki*                _wiki,
@@ -1194,6 +1337,10 @@ d_wiki_add_argument(
     return _wiki->argument_count++;
 }
 
+/*
+d_wiki_add_problem
+  Room for one more, then a copy of the text.
+*/
 bool
 d_wiki_add_problem(
     struct dj_wiki* _wiki,
@@ -1226,6 +1373,10 @@ d_wiki_add_problem(
     return true;
 }
 
+/*
+d_wiki_new_link
+  Zeroed, then every index D_WIKI_NONE.
+*/
 void
 d_wiki_new_link(
     struct dj_wiki_link* _link,
@@ -1260,11 +1411,13 @@ d_wiki_new_link(
 // 5.  READING
 //==============================================================================
 
-/*
-d_internal_find_lines
-  The start of every line, a line ending `\n`, `\r\n` or `\r`; the line
-after a last line ending is a line too, empty.
-*/
+/**
+ * @brief The start of every line, a line ending `\n`, `\r\n` or `\r`; the line
+ *        after a last line ending is a line too, empty.
+ *
+ * @param[in,out] _wiki  the records.
+ * @return true when found; false when memory runs out.
+ */
 static
 bool
 d_internal_find_lines(
@@ -1321,6 +1474,10 @@ d_internal_find_lines(
     return true;
 }
 
+/*
+d_wiki_line_of
+  A binary search of the lines' starts for the last at or before the offset.
+*/
 size_t
 d_wiki_line_of(
     const struct dj_wiki* _wiki,
@@ -1368,11 +1525,8 @@ d_wiki_line_of(
     return low + 1u;
 }
 
-/*
-d_internal_compare_links, d_internal_compare_templates
-  Order records by where they start, and those that start together by the
-order they were found in, which a record's place among the found keeps.
-*/
+// dj_internal_order
+//   struct: a record's span, and its place among those found.
 struct dj_internal_order
 {
     size_t start;
@@ -1380,6 +1534,15 @@ struct dj_internal_order
     size_t index;
 };
 
+/**
+ * @brief Orders records by where they start, and those that start together by
+ *        the order they were found in, which a record's place among the found
+ *        keeps.
+ *
+ * @param[in] _left   the one record.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_order(
@@ -1406,10 +1569,13 @@ d_internal_compare_order(
          : (left->index > right->index) ?  1 : 0;
 }
 
-/*
-d_internal_order_links
-  Puts the links in the text's order, keeping each reference's definition.
-*/
+/**
+ * @brief Puts the links in the text's order, keeping each reference's
+ *        definition.
+ *
+ * @param[in,out] _wiki  the records.
+ * @return true when ordered; false when memory runs out.
+ */
 static
 bool
 d_internal_order_links(
@@ -1481,11 +1647,13 @@ d_internal_order_links(
     return true;
 }
 
-/*
-d_internal_order_templates
-  Puts the templates in the text's order, and gives each the template
-whose arguments hold it.
-*/
+/**
+ * @brief Puts the templates in the text's order, and gives each the template
+ *        whose arguments hold it.
+ *
+ * @param[in,out] _wiki  the records.
+ * @return true when ordered; false when memory runs out.
+ */
 static
 bool
 d_internal_order_templates(
@@ -1558,11 +1726,12 @@ d_internal_order_templates(
     return true;
 }
 
-/*
-d_internal_place_links
-  Gives each link its line and column, the template whose arguments hold
-it, and, when its driver did not, the leaf that holds it.
-*/
+/**
+ * @brief Gives each link its line and column, the template whose arguments hold
+ *        it, and, when its driver did not, the leaf that holds it.
+ *
+ * @param[in,out] _wiki  the records.
+ */
 static
 void
 d_internal_place_links(
@@ -1624,11 +1793,12 @@ d_internal_place_links(
     return;
 }
 
-/*
-d_internal_order_headings
-  Puts the headings in the text's order, as a driver may find them out of
-it: an insertion sort, as most are in order already.
-*/
+/**
+ * @brief Puts the headings in the text's order, as a driver may find them out
+ *        of it: an insertion sort, as most are in order already.
+ *
+ * @param[in,out] _wiki  the records.
+ */
 static
 void
 d_internal_order_headings(
@@ -1655,10 +1825,11 @@ d_internal_order_headings(
     return;
 }
 
-/*
-d_internal_place
-  Gives every other record its line and column.
-*/
+/**
+ * @brief Gives every other record its line and column.
+ *
+ * @param[in,out] _wiki  the records.
+ */
 static
 void
 d_internal_place(
@@ -1709,12 +1880,15 @@ d_internal_place(
     return;
 }
 
-/*
-d_internal_name_anchors
-  Gives every heading its anchor: its title's, and, for one that another
-heading before it has, that anchor told apart by a number - or as its
-dialect tells them apart, for one that has its own way.
-*/
+/**
+ * @brief Gives every heading its anchor: its title's, and, for one that another
+ *        heading before it has, that anchor told apart by a number - or as its
+ *        dialect tells them apart, for one that has its own way.
+ *
+ * @param[in,out] _wiki    the records.
+ * @param[in]     _driver  the dialect's driver.
+ * @return true when named; false when memory runs out.
+ */
 static
 bool
 d_internal_name_anchors(
@@ -1791,10 +1965,12 @@ d_internal_name_anchors(
     return ok;
 }
 
-/*
-d_internal_make_sections
-  The lead, and a section for each heading at the top level.
-*/
+/**
+ * @brief The lead, and a section for each heading at the top level.
+ *
+ * @param[in,out] _wiki  the records.
+ * @return true when made; false when memory runs out.
+ */
 static
 bool
 d_internal_make_sections(
@@ -1898,14 +2074,19 @@ d_internal_make_sections(
     return true;
 }
 
-/*
-d_internal_marker
-  Reads a comment that is a region's marker: "dawk:begin NAME" or
-"dawk:end NAME", alone in the comment.  Gives 1 for a begin, 2 for an end,
-and 0 for a comment that is neither, with the name's place.  The name is
-one c/text's writer could have written, d_text_region_name_ok's rule; a
-comment naming anything else is a comment.
-*/
+/**
+ * @brief Reads a comment that is a region's marker: "dawk:begin NAME" or
+ *        "dawk:end NAME", alone in the comment.
+ *
+ * @param[in]  _wiki        the records.
+ * @param[in]  _block       the comment's block.
+ * @param[out] _out_name    receives where the name starts.
+ * @param[out] _out_length  receives the name's length.
+ * @return 1 for a begin, 2 for an end, 0 for a comment that is neither.
+ *
+ * The name is one c/text's writer could have written, d_text_region_name_ok's
+ * rule; a comment naming anything else is a comment.
+ */
 static
 int
 d_internal_marker(
@@ -2024,10 +2205,16 @@ d_internal_marker(
                                     *_out_length)) ) ? kind : 0;
 }
 
-/*
-d_internal_add_region
-  Keeps a region, from its begin marker's block to its end marker's.
-*/
+/**
+ * @brief Keeps a region, from its begin marker's block to its end marker's.
+ *
+ * @param[in,out] _wiki    the records.
+ * @param[in]     _begin   the begin marker's block.
+ * @param[in]     _end     the end marker's block.
+ * @param[in]     _name    where the name starts.
+ * @param[in]     _length  the name's length.
+ * @return true when kept; false when memory runs out.
+ */
 static
 bool
 d_internal_add_region(
@@ -2066,11 +2253,16 @@ d_internal_add_region(
     return true;
 }
 
-/*
-d_internal_find_regions
-  The regions, from the markers that stand at the top level: each begin
-closed by the end of its name, with nothing begun between.
-*/
+/**
+ * @brief The regions, from the markers that stand at the top level: each begin
+ *        closed by the end of its name, with nothing begun between.
+ *
+ * @param[in,out] _wiki  the records.
+ * @return true when found; false when memory runs out.
+ *
+ * A marker that pairs with none, a region begun within another, and a name
+ * another region has are kept as problems.
+ */
 static
 bool
 d_internal_find_regions(
@@ -2222,11 +2414,12 @@ d_internal_find_regions(
     return true;
 }
 
-/*
-d_internal_order_problems
-  Orders problems by line, keeping the order of those on one line: an
-insertion sort, as a page has few.
-*/
+/**
+ * @brief Orders problems by line, keeping the order of those on one line: an
+ *        insertion sort, as a page has few.
+ *
+ * @param[in,out] _wiki  the records.
+ */
 static
 void
 d_internal_order_problems(
@@ -2253,6 +2446,11 @@ d_internal_order_problems(
     return;
 }
 
+/*
+d_wiki_read
+  The lines, the driver's records, then the reader's: the links and templates in
+order, the anchors, the sections and the regions.
+*/
 bool
 d_wiki_read(
     struct dj_wiki*      _out,
@@ -2330,6 +2528,10 @@ d_wiki_read(
     return true;
 }
 
+/*
+d_wiki_release
+  Each record's own texts, then the arrays; the records zeroed.
+*/
 void
 d_wiki_release(
     struct dj_wiki* _wiki
@@ -2404,6 +2606,10 @@ d_wiki_release(
 // 6.  FINDING
 //==============================================================================
 
+/*
+d_wiki_content
+  Each segment, its pad written as spaces first, a line feed between.
+*/
 bool
 d_wiki_content(
     const struct dj_wiki*  _wiki,
@@ -2452,6 +2658,10 @@ d_wiki_content(
     return !_out->failed;
 }
 
+/*
+d_wiki_find_region
+  The first region of the name.
+*/
 size_t
 d_wiki_find_region(
     const struct dj_wiki* _wiki,
@@ -2472,6 +2682,10 @@ d_wiki_find_region(
     return D_WIKI_NONE;
 }
 
+/*
+d_wiki_find_definition
+  The label normalized, then compared with each definition's, the first kept.
+*/
 size_t
 d_wiki_find_definition(
     const struct dj_wiki* _wiki,
@@ -2532,10 +2746,12 @@ d_wiki_find_definition(
 // 7.  NAMES
 //==============================================================================
 
-/*
-d_internal_base_name
-  Where a path's last part begins, after its last `/` or `\`.
-*/
+/**
+ * @brief Where a path's last part begins, after its last `/` or `\`.
+ *
+ * @param[in] _path  the path.
+ * @return the last part.
+ */
 static
 const char*
 d_internal_base_name(
@@ -2558,6 +2774,10 @@ d_internal_base_name(
     return base;
 }
 
+/*
+d_wiki_page_name
+  The path's last part, its extension dropped where it names a dialect.
+*/
 char*
 d_wiki_page_name(
     const char*          _path,
@@ -2600,6 +2820,10 @@ d_wiki_page_name(
     return name;
 }
 
+/*
+d_wiki_page_file
+  Each byte, or `-` for one a file's name cannot hold.
+*/
 char*
 d_wiki_page_file(
     const char*          _name,
@@ -2694,6 +2918,10 @@ d_wiki_page_key(
     return !_out->failed;
 }
 
+/*
+d_wiki_same_page
+  Both written as names compare, then compared.
+*/
 bool
 d_wiki_same_page(
     const char*          _left,
@@ -2723,6 +2951,10 @@ d_wiki_same_page(
     return same;
 }
 
+/*
+d_wiki_anchor
+  The dialect's driver.
+*/
 bool
 d_wiki_anchor(
     struct dj_wiki_buffer* _out,
@@ -2827,6 +3059,10 @@ d_wiki_anchors(
 // 8.  WRITING
 //==============================================================================
 
+/*
+d_wiki_write_heading
+  The dialect's driver.
+*/
 bool
 d_wiki_write_heading(
     struct dj_wiki_buffer* _out,
@@ -2850,6 +3086,10 @@ d_wiki_write_heading(
                            (_title) ? _title : "");
 }
 
+/*
+d_wiki_write_page_link
+  The dialect's driver, an anchor or label "" given as none.
+*/
 bool
 d_wiki_write_page_link(
     struct dj_wiki_buffer* _out,
@@ -2872,6 +3112,10 @@ d_wiki_write_page_link(
                                     ? _label : NULL)) );
 }
 
+/*
+d_wiki_write_url_link
+  The dialect's driver.
+*/
 bool
 d_wiki_write_url_link(
     struct dj_wiki_buffer* _out,
@@ -2890,6 +3134,10 @@ d_wiki_write_url_link(
                                    ? _label : NULL)) );
 }
 
+/*
+d_wiki_write_image
+  The dialect's driver.
+*/
 bool
 d_wiki_write_image(
     struct dj_wiki_buffer* _out,
@@ -2906,6 +3154,10 @@ d_wiki_write_image(
                             (_text) ? _text : "")) );
 }
 
+/*
+d_wiki_write_code
+  The dialect's driver.
+*/
 bool
 d_wiki_write_code(
     struct dj_wiki_buffer* _out,
@@ -2924,6 +3176,10 @@ d_wiki_write_code(
                                ? _language : NULL)) );
 }
 
+/*
+d_wiki_write_inline_code
+  The dialect's driver.
+*/
 bool
 d_wiki_write_inline_code(
     struct dj_wiki_buffer* _out,
@@ -2938,6 +3194,10 @@ d_wiki_write_inline_code(
                                   (_code) ? _code : "")) );
 }
 
+/*
+d_wiki_write_item
+  The dialect's driver.
+*/
 bool
 d_wiki_write_item(
     struct dj_wiki_buffer* _out,
@@ -2957,6 +3217,10 @@ d_wiki_write_item(
                            _ordered)) );
 }
 
+/*
+d_wiki_write_table
+  The dialect's driver.
+*/
 bool
 d_wiki_write_table(
     struct dj_wiki_buffer* _out,
@@ -2971,6 +3235,10 @@ d_wiki_write_table(
                             (_rows) ? _rows : "")) );
 }
 
+/*
+d_wiki_write_escape
+  The dialect's driver.
+*/
 bool
 d_wiki_write_escape(
     struct dj_wiki_buffer* _out,
@@ -2985,6 +3253,11 @@ d_wiki_write_escape(
                              (_text) ? _text : "")) );
 }
 
+/*
+d_wiki_write_comment
+  HTML's comment, in either dialect: each byte, a `-` after another kept apart,
+and `>` after `-`.
+*/
 bool
 d_wiki_write_comment(
     struct dj_wiki_buffer* _out,
@@ -3026,6 +3299,10 @@ d_wiki_write_comment(
     return !_out->failed;
 }
 
+/*
+d_wiki_write_region
+  d_text_region_write, its end marker on a line of its own.
+*/
 bool
 d_wiki_write_region(
     struct dj_wiki_buffer* _out,
@@ -3070,6 +3347,11 @@ d_wiki_write_region(
     return !_out->failed;
 }
 
+/*
+d_wiki_write_toc
+  Each heading at the top within the levels, as an item at its depth linking to
+its anchor.
+*/
 bool
 d_wiki_write_toc(
     struct dj_wiki_buffer* _out,

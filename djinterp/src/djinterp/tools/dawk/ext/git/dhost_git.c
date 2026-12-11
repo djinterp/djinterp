@@ -38,7 +38,7 @@
 // 1.1    Extension
 //------------------------------------------------------------------------------
 // 1.1.1
-// d_internal_slot
+// dj_internal_slot
 //   struct: what a handle names: a file, a repository, or - closed -
 //   neither.
 struct dj_internal_slot
@@ -81,11 +81,12 @@ struct dj_internal_values
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_text, d_internal_index
-  An argument's text, and an argument as an index from 1: a value below 1,
-or not a number, is 0.
-*/
+/**
+ * @brief An argument's text.
+ *
+ * @param[in] _value  the argument.
+ * @return the text; "" for none.
+ */
 static
 const char*
 d_internal_text(
@@ -97,6 +98,13 @@ d_internal_text(
                             NULL);
 }
 
+/**
+ * @brief An argument as an index from 1: a value below 1, or not a number, is
+ *        0.
+ *
+ * @param[in] _value  the argument.
+ * @return the index.
+ */
 static
 size_t
 d_internal_index(
@@ -114,11 +122,14 @@ d_internal_index(
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
 
-/*
-d_internal_copy
-  An argument's text, copied and terminated, as another argument read may
-be converted over it; its length, when asked.
-*/
+/**
+ * @brief An argument's text, copied and terminated, as another argument read
+ *        may be converted over it; its length, when asked.
+ *
+ * @param[in]  _value       the argument.
+ * @param[out] _out_length  receives its length; may be NULL.
+ * @return the copy, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_copy(
@@ -150,11 +161,15 @@ d_internal_copy(
     return copy;
 }
 
-/*
-d_internal_fail
-  Gives -1 for a failure a program can recover from, git_error() saying
-why.
-*/
+/**
+ * @brief Gives -1 for a failure a program can recover from, git_error() saying
+ *        why.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the value.
+ * @param[in]     _why   why.
+ * @return true, always.
+ */
 static
 bool
 d_internal_fail(
@@ -185,12 +200,13 @@ d_internal_fail(
     return true;
 }
 
-/*
-d_internal_set_text, d_internal_set_bytes, d_internal_set_number,
-d_internal_set_flag, d_internal_set_index
-  Gives text, bytes of a length, a number, 1 or 0, or an index from 0 as
-one from 1 - 0 for none.
-*/
+/**
+ * @brief Gives text.
+ *
+ * @param[out] _out   receives the value.
+ * @param[in]  _text  the text.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_set_text(
@@ -203,6 +219,14 @@ d_internal_set_text(
                                   (_text) ? strlen(_text) : 0u);
 }
 
+/**
+ * @brief Gives bytes of a length.
+ *
+ * @param[out] _out     receives the value.
+ * @param[in]  _bytes   the bytes.
+ * @param[in]  _length  how many.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_set_bytes(
@@ -216,6 +240,13 @@ d_internal_set_bytes(
                                   (_bytes) ? _length : 0u);
 }
 
+/**
+ * @brief Gives a number.
+ *
+ * @param[out] _out     receives the value.
+ * @param[in]  _number  the number.
+ * @return true, always.
+ */
 static
 bool
 d_internal_set_number(
@@ -229,6 +260,13 @@ d_internal_set_number(
     return true;
 }
 
+/**
+ * @brief Gives 1 or 0.
+ *
+ * @param[out] _out   receives the value.
+ * @param[in]  _flag  the flag.
+ * @return true, always.
+ */
 static
 bool
 d_internal_set_flag(
@@ -240,6 +278,13 @@ d_internal_set_flag(
                                  (_flag) ? 1.0 : 0.0);
 }
 
+/**
+ * @brief Gives an index from 0 as one from 1; 0 for none.
+ *
+ * @param[out] _out    receives the value.
+ * @param[in]  _index  the index; D_GIT_TEXT_NONE for none.
+ * @return true, always.
+ */
 static
 bool
 d_internal_set_index(
@@ -253,10 +298,15 @@ d_internal_set_index(
                                  : (double)(_index + 1u));
 }
 
-/*
-d_internal_set_span
-  Gives a span of a file's text, "" for one not there.
-*/
+/**
+ * @brief Gives a span of a file's text, "" for one not there.
+ *
+ * @param[out] _out    receives the value.
+ * @param[in]  _doc    the file.
+ * @param[in]  _start  the span's start; D_GIT_TEXT_NONE for none.
+ * @param[in]  _end    its end.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_set_span(
@@ -285,10 +335,14 @@ d_internal_set_span(
                                   _end - _start);
 }
 
-/*
-d_internal_set_buffer
-  Gives a buffer's text, which is freed; -1 for one memory ran out of.
-*/
+/**
+ * @brief Gives a buffer's text, which is freed; -1 for one memory ran out of.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[out]    _out     receives the value.
+ * @param[in,out] _buffer  the buffer; freed.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_set_buffer(
@@ -317,10 +371,14 @@ d_internal_set_buffer(
     return set;
 }
 
-/*
-d_internal_set_hex
-  Gives an object's name in hex.
-*/
+/**
+ * @brief Gives an object's name in hex.
+ *
+ * @param[out] _out   receives the value.
+ * @param[in]  _repo  the repository.
+ * @param[in]  _oid   the object's name.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_set_hex(
@@ -339,10 +397,14 @@ d_internal_set_hex(
                                hex);
 }
 
-/*
-d_internal_field
-  A field's place among a table of names; `_count` for none.
-*/
+/**
+ * @brief A field's place among a table of names; `_count` for none.
+ *
+ * @param[in] _field  the field's name.
+ * @param[in] _names  the names.
+ * @param[in] _count  how many there are.
+ * @return its place; `_count` for none.
+ */
 static
 size_t
 d_internal_field(
@@ -365,10 +427,14 @@ d_internal_field(
     return _count;
 }
 
-/*
-d_internal_unknown_field
-  Gives "" for a field not known, git_error() saying so.
-*/
+/**
+ * @brief Gives "" for a field not known, git_error() saying so.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[out]    _out    receives the value.
+ * @param[in]     _field  the field's name.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_unknown_field(
@@ -387,11 +453,14 @@ d_internal_unknown_field(
                                   0u);
 }
 
-/*
-d_internal_add_path
-  A path added to a list, as it is, or in git's quotes when it holds a
-control byte, a quote or a backslash.
-*/
+/**
+ * @brief A path added to a list, as it is, or in git's quotes when it holds a
+ *        control byte, a quote or a backslash.
+ *
+ * @param[in,out] _list    the list.
+ * @param[in]     _path    the path.
+ * @param[in]     _length  its length.
+ */
 static
 void
 d_internal_add_path(
@@ -431,10 +500,12 @@ d_internal_add_path(
     return;
 }
 
-/*
-d_internal_dup
-  A string, allocated.
-*/
+/**
+ * @brief A string, allocated.
+ *
+ * @param[in] _text  the string.
+ * @return the copy, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_dup(
@@ -455,10 +526,13 @@ d_internal_dup(
     return copy;
 }
 
-/*
-d_internal_join
-  Two paths with a `/` between, allocated.
-*/
+/**
+ * @brief Two paths with a `/` between, allocated.
+ *
+ * @param[in] _left   the directory.
+ * @param[in] _right  the name.
+ * @return the path, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_join(
@@ -486,10 +560,13 @@ d_internal_join(
 // 3.  HANDLES
 //==============================================================================
 
-/*
-d_internal_slot_of
-  What a handle names, or NULL, git_error() saying why.
-*/
+/**
+ * @brief What a handle names, or NULL, git_error() saying why.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the handle.
+ * @return the slot; NULL for a handle to nothing.
+ */
 static
 struct dj_internal_slot*
 d_internal_slot_of(
@@ -516,11 +593,13 @@ d_internal_slot_of(
     return &_host->slots[handle - 1u];
 }
 
-/*
-d_internal_doc, d_internal_repo
-  The file, or the repository, a handle names, or NULL, git_error() saying
-why.
-*/
+/**
+ * @brief The file a handle names, git_error() saying why when it names none.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the handle.
+ * @return the file; NULL for a handle to no file.
+ */
 static
 struct dj_git_doc*
 d_internal_doc(
@@ -544,6 +623,14 @@ d_internal_doc(
     return (slot) ? slot->doc : NULL;
 }
 
+/**
+ * @brief The repository a handle names, git_error() saying why when it names
+ *        none.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the handle.
+ * @return the repository; NULL for a handle to no repository.
+ */
 static
 struct dj_git_repo*
 d_internal_repo(
@@ -567,10 +654,15 @@ d_internal_repo(
     return (slot) ? slot->repo : NULL;
 }
 
-/*
-d_internal_add_slot
-  Keeps a file or a repository, and gives its handle.
-*/
+/**
+ * @brief Keeps a file or a repository, and gives its handle.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the value.
+ * @param[in,out] _doc   the file, taken; NULL for none.
+ * @param[in,out] _repo  the repository, taken; NULL for none.
+ * @return true, always.
+ */
 static
 bool
 d_internal_add_slot(
@@ -613,10 +705,15 @@ d_internal_add_slot(
                                  (double)_host->slot_count);
 }
 
-/*
-d_internal_changed
-  Gives 1 for a change kept, or -1 for one refused, the file saying why.
-*/
+/**
+ * @brief Gives 1 for a change kept, or -1 for one refused, the file saying why.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the value.
+ * @param[in]     _doc   the file.
+ * @param[in]     _ok    whether the change was kept.
+ * @return true, always.
+ */
 static
 bool
 d_internal_changed(
@@ -638,12 +735,19 @@ d_internal_changed(
                                  1.0);
 }
 
-/*
-d_internal_record
-  The file a handle names and the index, from 0, of one of its records -
-`_count` of them - an argument names from 1; NULL, git_error() saying
-why, for no file or no such record.
-*/
+/**
+ * @brief The file a handle names and the index, from 0, of one of its records -
+ *        `_count` of them - an argument names from 1; NULL, git_error() saying
+ *        why, for no file or no such record.
+ *
+ * @param[in,out] _host       the extension's state.
+ * @param[in]     _handle     the handle.
+ * @param[in]     _index      the record's index, as the program gave it.
+ * @param[in]     _count      what counts the records.
+ * @param[out]    _out_index  receives the record's index, from 0.
+ * @return the file; NULL, git_error() saying why, for no file or no such
+ *         record.
+ */
 static
 struct dj_git_doc*
 d_internal_record(
@@ -680,11 +784,12 @@ d_internal_record(
     return doc;
 }
 
-/*
-d_internal_lines_of, d_internal_patterns_of, d_internal_sections_of,
-d_internal_entries_of, d_internal_problems_of
-  How many records of a kind a file has.
-*/
+/**
+ * @brief How many lines a file has.
+ *
+ * @param[in] _text  the file's records.
+ * @return the count.
+ */
 static
 size_t
 d_internal_lines_of(
@@ -694,6 +799,12 @@ d_internal_lines_of(
     return _text->line_count;
 }
 
+/**
+ * @brief How many patterns a file has.
+ *
+ * @param[in] _text  the file's records.
+ * @return the count.
+ */
 static
 size_t
 d_internal_patterns_of(
@@ -703,6 +814,12 @@ d_internal_patterns_of(
     return _text->pattern_count;
 }
 
+/**
+ * @brief How many sections a file has.
+ *
+ * @param[in] _text  the file's records.
+ * @return the count.
+ */
 static
 size_t
 d_internal_sections_of(
@@ -712,6 +829,12 @@ d_internal_sections_of(
     return _text->section_count;
 }
 
+/**
+ * @brief How many entries a file has.
+ *
+ * @param[in] _text  the file's records.
+ * @return the count.
+ */
 static
 size_t
 d_internal_entries_of(
@@ -721,6 +844,12 @@ d_internal_entries_of(
     return _text->entry_count;
 }
 
+/**
+ * @brief How many problems reading a file found.
+ *
+ * @param[in] _text  the file's records.
+ * @return the count.
+ */
 static
 size_t
 d_internal_problems_of(
@@ -730,10 +859,15 @@ d_internal_problems_of(
     return _text->problem_count;
 }
 
-/*
-d_internal_count
-  Gives how many records of a kind a file has.
-*/
+/**
+ * @brief Gives how many records of a kind a file has.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the handle.
+ * @param[out]    _out     receives the value.
+ * @param[in]     _count   what counts the records.
+ * @return true, always.
+ */
 static
 bool
 d_internal_count(
@@ -758,10 +892,14 @@ d_internal_count(
                                  (double)_count(d_git_doc_records(doc)));
 }
 
-/*
-d_internal_repo_fail
-  Gives -1, git_error() saying why the repository refused.
-*/
+/**
+ * @brief Gives -1, git_error() saying why the repository refused.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the value.
+ * @param[in]     _repo  the repository.
+ * @return true, always.
+ */
 static
 bool
 d_internal_repo_fail(
@@ -780,10 +918,14 @@ d_internal_repo_fail(
 // 4.  FILES
 //==============================================================================
 
-/*
-d_internal_kind_arg
-  The kind an argument names, or D_GIT_TEXT_OTHER, git_error() saying so.
-*/
+/**
+ * @brief The kind an argument names, or D_GIT_TEXT_OTHER, git_error() saying
+ *        so.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _value  the argument.
+ * @return the kind.
+ */
 static
 enum dj_git_text_kind
 d_internal_kind_arg(
@@ -806,10 +948,23 @@ d_internal_kind_arg(
     return kind;
 }
 
-/*
-git_open(path[, kind]), git_new(path[, kind[, text]])
-  A file from disk, or of a text.
-*/
+/**
+ * @brief git_open(path[, kind]), git_new(path[, kind[, text]]): a file from
+ *        disk, or of a text.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_open(
@@ -867,6 +1022,23 @@ d_internal_git_open(
                                    why);
 }
 
+/**
+ * @brief git_new(path[, kind[, text]]): a file not yet on disk, of the text:
+ *        its handle, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_new(
@@ -939,11 +1111,23 @@ d_internal_git_new(
                                    why);
 }
 
-/*
-git_save(f[, path])
-  1 written, 0 unchanged - the file there holds the text already - or
--1.
-*/
+/**
+ * @brief git_save(f[, path]): 1 written, 0 unchanged - the file there holds the
+ *        text already - or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_save(
@@ -1003,10 +1187,22 @@ d_internal_git_save(
                                (saved == D_GIT_SAVE_WRITTEN));
 }
 
-/*
-git_close(h)
-  1, the file or repository let go of; 0 for nothing open.
-*/
+/**
+ * @brief git_close(h): 1, the file or repository let go of; 0 for nothing open.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_close(
@@ -1039,10 +1235,22 @@ d_internal_git_close(
                                (slot != NULL));
 }
 
-/*
-git_error()
-  Why the last failure failed.
-*/
+/**
+ * @brief git_error(): why the last failure failed.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_error(
@@ -1075,10 +1283,15 @@ enum dj_internal_about
     D_INTERNAL_ABOUT_CHANGES
 };
 
-/*
-d_internal_about_doc
-  Gives a file's path, kind, text, or how many changes it has kept.
-*/
+/**
+ * @brief Gives a file's path, kind, text, or how many changes it has kept.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the handle.
+ * @param[out]    _out     receives the value.
+ * @param[in]     _about   what to give.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_about_doc(
@@ -1125,9 +1338,22 @@ d_internal_about_doc(
     }
 }
 
-/*
-git_path(f), git_kind(f), git_text(f), git_changes(f)
-*/
+/**
+ * @brief git_path(f): a file's path.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_path(
@@ -1149,6 +1375,22 @@ d_internal_git_path(
                                 D_INTERNAL_ABOUT_PATH);
 }
 
+/**
+ * @brief git_kind(f): a file's kind.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_kind(
@@ -1170,6 +1412,22 @@ d_internal_git_kind(
                                 D_INTERNAL_ABOUT_KIND);
 }
 
+/**
+ * @brief git_text(f): a file's text, as it is now.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_text(
@@ -1191,6 +1449,22 @@ d_internal_git_text(
                                 D_INTERNAL_ABOUT_TEXT);
 }
 
+/**
+ * @brief git_changes(f): how many changes a file has kept.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_changes(
@@ -1212,10 +1486,23 @@ d_internal_git_changes(
                                 D_INTERNAL_ABOUT_CHANGES);
 }
 
-/*
-git_kind_of(path)
-  The kind a file's name says: ignore, attributes, config, or other.
-*/
+/**
+ * @brief git_kind_of(path): the kind a file's name says: ignore, attributes,
+ *        config, or other.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_kind_of(
@@ -1238,10 +1525,23 @@ d_internal_git_kind_of(
                                        d_internal_text(_args[0]))));
 }
 
-/*
-git_problems(f), git_problem(f, i, field)
-  What git refuses in a file: line, what.
-*/
+/**
+ * @brief git_problems(f), git_problem(f, i, field): what git refuses in a file:
+ *        line, what.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_problems(
@@ -1263,6 +1563,22 @@ d_internal_git_problems(
                             d_internal_problems_of);
 }
 
+/**
+ * @brief git_problem(f, i, field): a problem's line or what it is.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_problem(
@@ -1322,10 +1638,12 @@ d_internal_git_problem(
 // 5.  LINES
 //==============================================================================
 
-/*
-d_internal_line_kind_name
-  A line's kind as a program names it.
-*/
+/**
+ * @brief A line's kind as a program names it.
+ *
+ * @param[in] _kind  the line's kind.
+ * @return the name.
+ */
 static
 const char*
 d_internal_line_kind_name(
@@ -1345,11 +1663,24 @@ d_internal_line_kind_name(
     }
 }
 
-/*
-git_lines(f), git_line(f, i, field)
-  A file's lines: kind, text - the first's past a byte-order mark, as a
-line is set - pattern, section, entry.
-*/
+/**
+ * @brief git_lines(f), git_line(f, i, field): a file's lines: kind, text - the
+ *        first's past a byte-order mark, as a line is set - pattern, section,
+ *        entry.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_lines(
@@ -1371,6 +1702,22 @@ d_internal_git_lines(
                             d_internal_lines_of);
 }
 
+/**
+ * @brief git_line(f, i, field): a line's field.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_line(
@@ -1445,11 +1792,16 @@ enum dj_internal_line_change
     D_INTERNAL_LINE_REMOVE
 };
 
-/*
-d_internal_change_line
-  Inserts, adds, sets or removes a line: the index, from 1, of the line
-made - 1 for one removed - or -1, the file saying why.
-*/
+/**
+ * @brief Inserts, adds, sets or removes a line: the index, from 1, of the line
+ *        made - 1 for one removed - or -1, the file saying why.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _args    the call's arguments.
+ * @param[out]    _out     receives the value.
+ * @param[in]     _change  what to do.
+ * @return true, always.
+ */
 static
 bool
 d_internal_change_line(
@@ -1524,10 +1876,25 @@ d_internal_change_line(
                                 made);
 }
 
-/*
-git_insert_line(f, before, text), git_add_line(f, text),
-git_set_line(f, i, text), git_remove_line(f, i)
-*/
+/**
+ * @brief git_insert_line(f, before, text), git_add_line(f, text),
+ *        git_set_line(f, i, text), git_remove_line(f, i): a line inserted,
+ *        added after the last, set or taken away: the index of the line made -
+ *        1 for one taken away - or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_insert_line(
@@ -1549,6 +1916,22 @@ d_internal_git_insert_line(
                                   D_INTERNAL_LINE_INSERT);
 }
 
+/**
+ * @brief git_add_line(f, text): a line added after the last: its index, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_add_line(
@@ -1570,6 +1953,22 @@ d_internal_git_add_line(
                                   D_INTERNAL_LINE_ADD);
 }
 
+/**
+ * @brief git_set_line(f, i, text): a line's text set: its index, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_set_line(
@@ -1591,6 +1990,22 @@ d_internal_git_set_line(
                                   D_INTERNAL_LINE_SET);
 }
 
+/**
+ * @brief git_remove_line(f, i): a line taken away: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_remove_line(
@@ -1617,11 +2032,24 @@ d_internal_git_remove_line(
 // 6.  PATTERNS
 //==============================================================================
 
-/*
-git_patterns(f), git_pattern(f, i, field)
-  An ignore or attribute file's patterns: line, text, pattern, negated,
-directory, anywhere, quoted, macro, states.
-*/
+/**
+ * @brief git_patterns(f), git_pattern(f, i, field): an ignore or attribute
+ *        file's patterns: line, text, pattern, negated, directory, anywhere,
+ *        quoted, macro, states.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_patterns(
@@ -1643,6 +2071,22 @@ d_internal_git_patterns(
                             d_internal_patterns_of);
 }
 
+/**
+ * @brief git_pattern(f, i, field): a pattern's field.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_pattern(
@@ -1716,10 +2160,12 @@ d_internal_git_pattern(
     }
 }
 
-/*
-d_internal_state_name
-  A state as a program names it.
-*/
+/**
+ * @brief A state as a program names it.
+ *
+ * @param[in] _state  the state.
+ * @return the name.
+ */
 static
 const char*
 d_internal_state_name(
@@ -1736,10 +2182,23 @@ d_internal_state_name(
     }
 }
 
-/*
-git_state(f, i, n, field)
-  The nth state of a pattern's line: name, state, value, text.
-*/
+/**
+ * @brief git_state(f, i, n, field): the nth state of a pattern's line: name,
+ *        state, value, text.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_state(
@@ -1810,11 +2269,24 @@ d_internal_git_state(
     }
 }
 
-/*
-git_set_state(f, i, state), git_remove_state(f, i, name)
-  A state, as written - text, -text, !text, eol=lf - put on a pattern's
-line, or every state of a name taken off it.
-*/
+/**
+ * @brief git_set_state(f, i, state), git_remove_state(f, i, name): a state, as
+ *        written - text, -text, !text, eol=lf - put on a pattern's line, or
+ *        every state of a name taken off it.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_set_state(
@@ -1882,6 +2354,23 @@ d_internal_git_set_state(
                               ok);
 }
 
+/**
+ * @brief git_remove_state(f, i, name): every state of a name taken off a
+ *        pattern's line: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_remove_state(
@@ -1929,11 +2418,13 @@ d_internal_git_remove_state(
                               ok);
 }
 
-/*
-d_internal_query_of
-  A path as a lookup asks of it: a directory's when it ends with `/`, the
-slashes off.
-*/
+/**
+ * @brief A path as a lookup asks of it: a directory's when it ends with `/`,
+ *        the slashes off.
+ *
+ * @param[in] _path  the path.
+ * @return the query.
+ */
 static
 struct dj_git_text_query
 d_internal_query_of(
@@ -1962,11 +2453,13 @@ d_internal_query_of(
     return query;
 }
 
-/*
-d_internal_file_scope
-  A file as the one scope of a lookup, from the top of the work tree, its
-macros counting.
-*/
+/**
+ * @brief A file as the one scope of a lookup, from the top of the work tree,
+ *        its macros counting.
+ *
+ * @param[in] _doc  the file.
+ * @return the scope.
+ */
 static
 struct dj_git_text_scope
 d_internal_file_scope(
@@ -1982,12 +2475,16 @@ d_internal_file_scope(
     return scope;
 }
 
-/*
-d_internal_file_match
-  The pattern of a file that decides a path, from 0: an ignore file's as
-git decides, a directory above the path first; an attribute file's the
-last that matches it; D_GIT_TEXT_NONE for none.
-*/
+/**
+ * @brief The pattern of a file that decides a path, from 0: an ignore file's as
+ *        git decides, a directory above the path first; an attribute file's the
+ *        last that matches it; D_GIT_TEXT_NONE for none.
+ *
+ * @param[in]  _doc          the file.
+ * @param[in]  _path         the path.
+ * @param[out] _out_ignored  receives whether an ignore file ignores it.
+ * @return the pattern's index; D_GIT_TEXT_NONE for none.
+ */
 static
 size_t
 d_internal_file_match(
@@ -2031,10 +2528,23 @@ d_internal_file_match(
     return D_GIT_TEXT_NONE;
 }
 
-/*
-git_match(f, path)
-  The pattern that decides a path, from 1; 0 for none.
-*/
+/**
+ * @brief git_match(f, path): the pattern that decides a path, from 1; 0 for
+ *        none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_match(
@@ -2075,11 +2585,23 @@ d_internal_git_match(
 // 7.  CONFIGURATION FILES
 //==============================================================================
 
-/*
-git_sections(f), git_section(f, i, field)
-  A configuration's sections: name, subsection, prefix, line, legacy,
-entries, first.
-*/
+/**
+ * @brief git_sections(f), git_section(f, i, field): a configuration's sections:
+ *        name, subsection, prefix, line, legacy, entries, first.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_sections(
@@ -2101,6 +2623,22 @@ d_internal_git_sections(
                             d_internal_sections_of);
 }
 
+/**
+ * @brief git_section(f, i, field): a section's field.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_section(
@@ -2174,11 +2712,23 @@ d_internal_git_section(
     }
 }
 
-/*
-git_entries(f), git_entry(f, i, field)
-  A configuration's entries: key, name, value, has_value, raw, line,
-last_line, section, text.
-*/
+/**
+ * @brief git_entries(f), git_entry(f, i, field): a configuration's entries:
+ *        key, name, value, has_value, raw, line, last_line, section, text.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_entries(
@@ -2200,6 +2750,22 @@ d_internal_git_entries(
                             d_internal_entries_of);
 }
 
+/**
+ * @brief git_entry(f, i, field): an entry's field.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_entry(
@@ -2278,12 +2844,15 @@ d_internal_git_entry(
     }
 }
 
-/*
-d_internal_canonical
-  A key as git compares keys, or - `_section` - a section's name,
-"section" or "section.subsection", its section in lower case; allocated,
-NULL for one git refuses.
-*/
+/**
+ * @brief A key as git compares keys, or - `_section` - a section's name,
+ *        "section" or "section.subsection", its section in lower case;
+ *        allocated, NULL for one git refuses.
+ *
+ * @param[in] _name     the name.
+ * @param[in] _section  whether it is a section's name.
+ * @return the name, for the caller to free; NULL for one git refuses.
+ */
 static
 char*
 d_internal_canonical(
@@ -2334,11 +2903,18 @@ d_internal_canonical(
     return d_git_buffer_take(&canonical);
 }
 
-/*
-git_find_entry(f, key[, after]), git_find_section(f, name[, after])
-  The first entry of a key, or section of a name, after `after`; 0 for
-none.
-*/
+/**
+ * @brief git_find_entry(f, key[, after]), git_find_section(f, name[, after]):
+ *        the first entry of a key, or section of a name, after `after`; 0 for
+ *        none.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[in]     _args     the call's arguments.
+ * @param[in]     _count    how many arguments there are.
+ * @param[out]    _out      receives the value.
+ * @param[in]     _section  whether a section is looked for.
+ * @return true, always.
+ */
 static
 bool
 d_internal_find(
@@ -2381,6 +2957,23 @@ d_internal_find(
                                 found);
 }
 
+/**
+ * @brief git_find_entry(f, key[, after]): the first entry of a key after
+ *        `after`; 0 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_find_entry(
@@ -2402,6 +2995,23 @@ d_internal_git_find_entry(
                            false);
 }
 
+/**
+ * @brief git_find_section(f, name[, after]): the first section of a name after
+ *        `after`; 0 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_find_section(
@@ -2434,11 +3044,17 @@ enum dj_internal_config_change
     D_INTERNAL_CONFIG_REMOVE
 };
 
-/*
-d_internal_change_config
-  Sets, adds or unsets a key, or renames or removes a section, as git
-config does: 1, or -1, the file saying why.
-*/
+/**
+ * @brief Sets, adds or unsets a key, or renames or removes a section, as git
+ *        config does: 1, or -1, the file saying why.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _args    the call's arguments.
+ * @param[in]     _count   how many arguments there are.
+ * @param[out]    _out     receives the value.
+ * @param[in]     _change  what to do.
+ * @return true, always.
+ */
 static
 bool
 d_internal_change_config(
@@ -2516,10 +3132,24 @@ d_internal_change_config(
                               ok);
 }
 
-/*
-git_set(f, key, value), git_add(f, key, value), git_unset(f, key[, all]),
-git_rename_section(f, name, to), git_remove_section(f, name)
-*/
+/**
+ * @brief git_set(f, key, value), git_add(f, key, value), git_unset(f, key[,
+ *        all]), git_rename_section(f, name, to), git_remove_section(f, name): a
+ *        configuration changed as git config changes one: 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_set(
@@ -2541,6 +3171,22 @@ d_internal_git_set(
                                     D_INTERNAL_CONFIG_SET);
 }
 
+/**
+ * @brief git_add(f, key, value): an entry added, as git config --add: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_add(
@@ -2562,6 +3208,23 @@ d_internal_git_add(
                                     D_INTERNAL_CONFIG_ADD);
 }
 
+/**
+ * @brief git_unset(f, key[, all]): a key's entry taken away, as git config
+ *        --unset or --unset-all: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_unset(
@@ -2583,6 +3246,23 @@ d_internal_git_unset(
                                     D_INTERNAL_CONFIG_UNSET);
 }
 
+/**
+ * @brief git_rename_section(f, name, to): every section of a name renamed: 1,
+ *        or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_rename_section(
@@ -2604,6 +3284,23 @@ d_internal_git_rename_section(
                                     D_INTERNAL_CONFIG_RENAME);
 }
 
+/**
+ * @brief git_remove_section(f, name): every section of a name taken away: 1, or
+ *        -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_remove_section(
@@ -2625,10 +3322,17 @@ d_internal_git_remove_section(
                                     D_INTERNAL_CONFIG_REMOVE);
 }
 
-/*
-git_set_entry(f, i[, value]), git_remove_entry(f, i)
-  One entry given a value - its name alone without one - or taken away.
-*/
+/**
+ * @brief git_set_entry(f, i[, value]), git_remove_entry(f, i): one entry given
+ *        a value - its name alone without one - or taken away.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _args    the call's arguments.
+ * @param[in]     _count   how many arguments there are.
+ * @param[out]    _out     receives the value.
+ * @param[in]     _remove  whether the entry is taken away.
+ * @return true, always.
+ */
 static
 bool
 d_internal_change_entry(
@@ -2678,6 +3382,23 @@ d_internal_change_entry(
                               ok);
 }
 
+/**
+ * @brief git_set_entry(f, i[, value]): an entry given a value, or its name
+ *        alone: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_set_entry(
@@ -2699,6 +3420,22 @@ d_internal_git_set_entry(
                                    false);
 }
 
+/**
+ * @brief git_remove_entry(f, i): an entry taken away: 1, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_remove_entry(
@@ -2725,10 +3462,12 @@ d_internal_git_remove_entry(
 // 8.  CONFIGURATION
 //==============================================================================
 
-/*
-d_internal_values_add
-  A value kept among a key's.
-*/
+/**
+ * @brief A value kept among a key's.
+ *
+ * @param[in,out] _values  the values.
+ * @param[in]     _value   the value, borrowed; NULL for a name alone.
+ */
 static
 void
 d_internal_values_add(
@@ -2760,15 +3499,21 @@ d_internal_values_add(
     return;
 }
 
-/*
-d_internal_values_of
-  The values a key has, lowest first, in a file a handle names - before
-any line git cannot read - or in a repository's configuration; false,
-git_error() saying why, for no such handle, a key git refuses, or memory
-that ran out.
-  Long as a file's entries and a repository's settings are each gathered
-here.
-*/
+/**
+ * @brief The values a key has, lowest first, in a file a handle names - before
+ *        any line git cannot read - or in a repository's configuration; false,
+ *        git_error() saying why, for no such handle, a key git refuses, or
+ *        memory that ran out.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the handle.
+ * @param[in]     _key     the key.
+ * @param[out]    _out     receives the values.
+ * @return true when gathered; false, git_error() saying why, for no such
+ *         handle, or when memory runs out.
+ *
+ * Long as a file's entries and a repository's settings are each gathered here.
+ */
 static
 bool
 d_internal_values_of(
@@ -2867,12 +3612,18 @@ enum dj_internal_config_read
     D_INTERNAL_READ_INT
 };
 
-/*
-d_internal_read_typed
-  Gives the last value of a key as git reads a boolean, or a number; the
-default - 0 unless given - for a key with none; -1 for a value git would
-refuse, a name alone among them for a number.
-*/
+/**
+ * @brief Gives the last value of a key as git reads a boolean, or a number; the
+ *        default - 0 unless given - for a key with none; -1 for a value git
+ *        would refuse, a name alone among them for a number.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[out]    _out      receives the value.
+ * @param[in]     _values   the key's values.
+ * @param[in]     _default  the default; NULL for 0.
+ * @param[in]     _boolean  whether it is read as a boolean.
+ * @return true, always.
+ */
 static
 bool
 d_internal_read_typed(
@@ -2920,11 +3671,17 @@ d_internal_read_typed(
                              "a number git would refuse");
 }
 
-/*
-d_internal_read_config
-  Gives a key's last value, every value a line each, how many, or the last
-as a boolean or a number.
-*/
+/**
+ * @brief Gives a key's last value, every value a line each, how many, or the
+ *        last as a boolean or a number.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _args   the call's arguments.
+ * @param[in]     _count  how many arguments there are.
+ * @param[out]    _out    receives the value.
+ * @param[in]     _read   what to give.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_read_config(
@@ -3003,10 +3760,22 @@ d_internal_read_config(
     return set;
 }
 
-/*
-git_config(h, key), git_config_all(h, key), git_config_count(h, key),
-git_config_bool(h, key[, default]), git_config_int(h, key[, default])
-*/
+/**
+ * @brief git_config_bool(h, key[, default]), git_config_int(h, key[, default])
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_config(
@@ -3028,6 +3797,22 @@ d_internal_git_config(
                                   D_INTERNAL_READ_LAST);
 }
 
+/**
+ * @brief git_config_all(h, key): every value of a key, a line each.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_config_all(
@@ -3049,6 +3834,22 @@ d_internal_git_config_all(
                                   D_INTERNAL_READ_ALL);
 }
 
+/**
+ * @brief git_config_count(h, key): how many entries a key has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_config_count(
@@ -3070,6 +3871,23 @@ d_internal_git_config_count(
                                   D_INTERNAL_READ_COUNT);
 }
 
+/**
+ * @brief git_config_bool(h, key[, default]): a key's value as git reads a
+ *        boolean: 1 or 0.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_config_bool(
@@ -3091,6 +3909,23 @@ d_internal_git_config_bool(
                                   D_INTERNAL_READ_BOOL);
 }
 
+/**
+ * @brief git_config_int(h, key[, default]): a key's value as git reads a
+ *        number.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_config_int(
@@ -3117,11 +3952,23 @@ d_internal_git_config_int(
 // 9.  TEXT
 //==============================================================================
 
-/*
-git_wildmatch(pattern, text[, flags])
-  1 when git's wildmatch matches the whole text; flags among pathname and
-casefold.
-*/
+/**
+ * @brief git_wildmatch(pattern, text[, flags]): 1 when git's wildmatch matches
+ *        the whole text; flags among pathname and casefold.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_wildmatch(
@@ -3173,10 +4020,22 @@ d_internal_git_wildmatch(
                                matched);
 }
 
-/*
-git_key(key)
-  A key as git compares keys; "" for one git refuses.
-*/
+/**
+ * @brief git_key(key): a key as git compares keys; "" for one git refuses.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_key(
@@ -3213,12 +4072,17 @@ enum dj_internal_quoting
     D_INTERNAL_UNQUOTE
 };
 
-/*
-d_internal_quote
-  Gives text quoted as git config writes a value or a subsection, as git
-writes a path, or unquoted from C's quotes; -1 for text not quoted, or
-badly.
-*/
+/**
+ * @brief Gives text quoted as git config writes a value or a subsection, as git
+ *        writes a path, or unquoted from C's quotes; -1 for text not quoted, or
+ *        badly.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[in,out] _in       the text.
+ * @param[out]    _out      receives the value.
+ * @param[in]     _quoting  how to quote it.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_quote(
@@ -3284,10 +4148,25 @@ d_internal_quote(
                                  &quoted);
 }
 
-/*
-git_quote_value(value), git_quote_subsection(name), git_quote_path(path),
-git_unquote(text)
-*/
+/**
+ * @brief git_quote_value(value), git_quote_subsection(name),
+ *        git_quote_path(path), git_unquote(text): text quoted as git config
+ *        writes a value or a subsection, as git writes a path, or read from C's
+ *        quotes.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_quote_value(
@@ -3309,6 +4188,23 @@ d_internal_git_quote_value(
                             D_INTERNAL_QUOTE_VALUE);
 }
 
+/**
+ * @brief git_quote_subsection(name): a subsection's text, quoted as git writes
+ *        it.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_quote_subsection(
@@ -3330,6 +4226,22 @@ d_internal_git_quote_subsection(
                             D_INTERNAL_QUOTE_SUBSECTION);
 }
 
+/**
+ * @brief git_quote_path(path): a path, quoted as git prints one.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_quote_path(
@@ -3351,6 +4263,23 @@ d_internal_git_quote_path(
                             D_INTERNAL_QUOTE_PATH);
 }
 
+/**
+ * @brief git_unquote(text): text read from C's quotes; -1 for text not quoted,
+ *        or badly.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_unquote(
@@ -3377,10 +4306,23 @@ d_internal_git_unquote(
 // 10. REPOSITORIES
 //==============================================================================
 
-/*
-git_repo([path])
-  The repository a path - the working directory's, without one - is in.
-*/
+/**
+ * @brief git_repo([path]): the repository a path - the working directory's,
+ *        without one - is in.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_repo(
@@ -3430,7 +4372,7 @@ d_internal_git_repo(
                                     why);
 }
 
-// d_internal_place
+// dj_internal_place
 //   enum: which of a repository's places git_dir and its kin give.
 enum dj_internal_place
 {
@@ -3440,11 +4382,16 @@ enum dj_internal_place
     D_INTERNAL_PLACE_HASH
 };
 
-/*
-d_internal_place_of
-  Gives a repository's directory, common directory, work tree - "" for a
-bare one - or its hash's name.
-*/
+/**
+ * @brief Gives a repository's directory, common directory, work tree - "" for a
+ *        bare one - or its hash's name.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the handle.
+ * @param[out]    _out     receives the value.
+ * @param[in]     _place   what to give.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_place_of(
@@ -3484,9 +4431,22 @@ d_internal_place_of(
     }
 }
 
-/*
-git_dir(r), git_common_dir(r), git_work_tree(r), git_hash(r)
-*/
+/**
+ * @brief git_dir(r): a repository's directory.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_dir(
@@ -3508,6 +4468,22 @@ d_internal_git_dir(
                                D_INTERNAL_PLACE_GIT_DIR);
 }
 
+/**
+ * @brief git_common_dir(r): a repository's common directory.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_common_dir(
@@ -3529,6 +4505,22 @@ d_internal_git_common_dir(
                                D_INTERNAL_PLACE_COMMON_DIR);
 }
 
+/**
+ * @brief git_work_tree(r): a repository's work tree; "" when bare.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_work_tree(
@@ -3550,6 +4542,22 @@ d_internal_git_work_tree(
                                D_INTERNAL_PLACE_WORK_TREE);
 }
 
+/**
+ * @brief git_hash(r): a repository's hash: sha1 or sha256.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_hash(
@@ -3571,10 +4579,12 @@ d_internal_git_hash(
                                D_INTERNAL_PLACE_HASH);
 }
 
-/*
-d_internal_readable
-  Whether a file can be opened to read.
-*/
+/**
+ * @brief Whether a file can be opened to read.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_readable(
@@ -3593,12 +4603,13 @@ d_internal_readable(
     return (file != NULL);
 }
 
-/*
-d_internal_global_file
-  The file git config --global writes: GIT_CONFIG_GLOBAL's; else
-~/.gitconfig, unless only git/config under XDG_CONFIG_HOME - or
-~/.config - can be read; allocated.
-*/
+/**
+ * @brief The file git config --global writes: GIT_CONFIG_GLOBAL's; else
+ *        ~/.gitconfig, unless only git/config under XDG_CONFIG_HOME - or
+ *        ~/.config - can be read; allocated.
+ *
+ * @return the path, for the caller to free; NULL when there is no home.
+ */
 static
 char*
 d_internal_global_file(void)
@@ -3641,13 +4652,16 @@ d_internal_global_file(void)
     return user;
 }
 
-/*
-d_internal_config_path
-  The file git config writes for a scope: local the repository's config;
-worktree its config.worktree, when extensions.worktreeConfig is set, else
-local's; global d_internal_global_file's; system GIT_CONFIG_SYSTEM's or
-/etc/gitconfig. Allocated; NULL for a scope none is.
-*/
+/**
+ * @brief The file git config writes for a scope: local the repository's config;
+ *        worktree its config.worktree, when extensions.worktreeConfig is set,
+ *        else local's; global d_internal_global_file's; system
+ *        GIT_CONFIG_SYSTEM's or /etc/gitconfig.
+ *
+ * @param[in] _repo   the repository.
+ * @param[in] _scope  the scope: local, worktree, global or system.
+ * @return the path, for the caller to free; NULL for a scope none is.
+ */
 static
 char*
 d_internal_config_path(
@@ -3696,11 +4710,23 @@ d_internal_config_path(
                            "config");
 }
 
-/*
-git_config_file(r[, scope])
-  The file git config --scope writes - local, worktree, global, system -
-to open and change.
-*/
+/**
+ * @brief git_config_file(r[, scope]): the file git config --scope writes -
+ *        local, worktree, global, system - to open and change.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_config_file(
@@ -3742,11 +4768,23 @@ d_internal_git_config_file(
     return set;
 }
 
-/*
-git_settings(r), git_setting(r, i, field)
-  A repository's settings, in git's order: key, value, has_value, file,
-line, scope, included.
-*/
+/**
+ * @brief git_settings(r), git_setting(r, i, field): a repository's settings, in
+ *        git's order: key, value, has_value, file, line, scope, included.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_settings(
@@ -3778,6 +4816,22 @@ d_internal_git_settings(
                                  (double)d_git_repo_settings(repo));
 }
 
+/**
+ * @brief git_setting(r, i, field): a setting's field.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_setting(
@@ -3849,11 +4903,16 @@ d_internal_git_setting(
 // 11. OBJECTS
 //==============================================================================
 
-/*
-d_internal_rev
-  What a revision names, as git rev-parse names it; false, git_error()
-saying why, for nothing.
-*/
+/**
+ * @brief What a revision names, as git rev-parse names it; false, git_error()
+ *        saying why, for nothing.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[in,out] _repo  the repository.
+ * @param[in,out] _name  the revision.
+ * @param[out]    _out   receives the object's name.
+ * @return true when it names one; false otherwise.
+ */
 static
 bool
 d_internal_rev(
@@ -3884,12 +4943,18 @@ d_internal_rev(
     return found;
 }
 
-/*
-d_internal_peel
-  An object read, peeled to a type as ^{type} peels: a tag to what it tags,
-a commit to its tree; false, git_error() saying why, for one that does
-not peel to it.
-*/
+/**
+ * @brief An object read, peeled to a type as ^{type} peels: a tag to what it
+ *        tags, a commit to its tree; false, git_error() saying why, for one
+ *        that does not peel to it.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[in,out] _repo  the repository.
+ * @param[in,out] _oid   the object's name.
+ * @param[in]     _type  the type.
+ * @param[out]    _out   receives the object.
+ * @return true when peeled; false otherwise.
+ */
 static
 bool
 d_internal_peel(
@@ -3941,11 +5006,24 @@ d_internal_peel(
     return false;
 }
 
-/*
-git_rev(r, name), git_short(r, name[, least]), git_exists(r, name)
-  A revision's object in hex, whole or as short as git rev-parse --short
-makes it; or whether the repository holds it.
-*/
+/**
+ * @brief git_rev(r, name), git_short(r, name[, least]), git_exists(r, name): a
+ *        revision's object in hex, whole or as short as git rev-parse --short
+ *        makes it; or whether the repository holds it.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_rev(
@@ -3983,6 +5061,23 @@ d_internal_git_rev(
                               &oid);
 }
 
+/**
+ * @brief git_short(r, name[, least]): an object's name shortened, as git
+ *        rev-parse --short does.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_short(
@@ -4033,6 +5128,22 @@ d_internal_git_short(
                                hex);
 }
 
+/**
+ * @brief git_exists(r, name): 1 for a name of an object there, else 0.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_exists(
@@ -4079,10 +5190,15 @@ enum dj_internal_object_part
     D_INTERNAL_PART_CONTENT
 };
 
-/*
-d_internal_object_part_of
-  Gives an object's type, size or content.
-*/
+/**
+ * @brief Gives an object's type, size or content.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[in]     _args  the call's arguments.
+ * @param[out]    _out   receives the value.
+ * @param[in]     _part  what to give.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_object_part_of(
@@ -4149,11 +5265,23 @@ d_internal_object_part_of(
     return set;
 }
 
-/*
-git_type(r, name), git_size(r, name), git_cat(r, name)
-  An object's type, its size, and its content, as git cat-file gives
-them.
-*/
+/**
+ * @brief git_type(r, name), git_size(r, name), git_cat(r, name): an object's
+ *        type, its size, and its content, as git cat-file gives them.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_type(
@@ -4175,6 +5303,22 @@ d_internal_git_type(
                                      D_INTERNAL_PART_TYPE);
 }
 
+/**
+ * @brief git_size(r, name): an object's size.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_size(
@@ -4196,6 +5340,22 @@ d_internal_git_size(
                                      D_INTERNAL_PART_SIZE);
 }
 
+/**
+ * @brief git_cat(r, name): an object's content.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_cat(
@@ -4217,12 +5377,18 @@ d_internal_git_cat(
                                      D_INTERNAL_PART_CONTENT);
 }
 
-/*
-d_internal_paragraphs
-  A message's subject and body as git's %s and %b give them: the first
-paragraph, blank lines before it passed over, its lines joined by a
-blank; and what follows it, the blank lines between passed over.
-*/
+/**
+ * @brief A message's subject and body as git's %s and %b give them: the first
+ *        paragraph, blank lines before it passed over, its lines joined by a
+ *        blank; and what follows it, the blank lines between passed over.
+ *
+ * @param[in,out] _host     the extension's state.
+ * @param[out]    _out      receives the value.
+ * @param[in]     _message  the message.
+ * @param[in]     _length   its length.
+ * @param[in]     _body     whether to give the body, not the subject.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_paragraphs(
@@ -4303,11 +5469,16 @@ d_internal_paragraphs(
                                 _length - at);
 }
 
-/*
-d_internal_person_field
-  Gives a person's name, address, time or zone, by the field's place past
-the person's own: 0 the name, 1 the address, 2 the time, 3 the zone.
-*/
+/**
+ * @brief Gives a person's name, address, time or zone, by the field's place
+ *        past the person's own: 0 the name, 1 the address, 2 the time, 3 the
+ *        zone.
+ *
+ * @param[out] _out     receives the value.
+ * @param[in]  _person  the person.
+ * @param[in]  _which   the field: 0 to 3.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_person_field(
@@ -4332,10 +5503,15 @@ d_internal_person_field(
     }
 }
 
-/*
-d_internal_parents
-  Gives a commit's parents in hex, apart by blanks.
-*/
+/**
+ * @brief Gives a commit's parents in hex, apart by blanks.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[out]    _out     receives the value.
+ * @param[in]     _repo    the repository.
+ * @param[in]     _commit  the commit.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_parents(
@@ -4369,10 +5545,16 @@ d_internal_parents(
                                  &parents);
 }
 
-/*
-d_internal_commit_field
-  Gives a field of a commit parsed.
-*/
+/**
+ * @brief Gives a field of a commit parsed.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[out]    _out     receives the value.
+ * @param[in]     _repo    the repository.
+ * @param[in]     _commit  the commit.
+ * @param[in]     _field   the field's place.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_commit_field(
@@ -4419,12 +5601,24 @@ d_internal_commit_field(
     }
 }
 
-/*
-git_commit(r, name, field)
-  A commit, a tag peeled to one: oid, tree, parents, parent_count, author,
-author_email, author_time, author_zone, committer and its kin, encoding,
-message, subject, body.
-*/
+/**
+ * @brief git_commit(r, name, field): a commit, a tag peeled to one: oid, tree,
+ *        parents, parent_count, author, author_email, author_time, author_zone,
+ *        committer and its kin, encoding, message, subject, body.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_commit(
@@ -4507,11 +5701,23 @@ d_internal_git_commit(
     return set;
 }
 
-/*
-git_tag(r, name, field)
-  An annotated tag: oid, object, type, tag, tagger, tagger_email,
-tagger_time, tagger_zone, message.
-*/
+/**
+ * @brief git_tag(r, name, field): an annotated tag: oid, object, type, tag,
+ *        tagger, tagger_email, tagger_time, tagger_zone, message.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_tag(
@@ -4606,13 +5812,19 @@ d_internal_git_tag(
     return set;
 }
 
-/*
-d_internal_list_tree
-  A tree's entries added to a list as git ls-tree writes them - mode,
-type, name, a tab, path - each path below `_prefix`; with `_deep`, a
-subtree's entries in place of its own, as ls-tree -r has it. False when a
-tree cannot be read.
-*/
+/**
+ * @brief A tree's entries added to a list as git ls-tree writes them - mode,
+ *        type, name, a tab, path - each path below `_prefix`; with `_deep`, a
+ *        subtree's entries in place of its own, as ls-tree -r has it.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _tree    the tree's name.
+ * @param[in,out] _prefix  the paths' prefix; restored.
+ * @param[in]     _deep    whether subtrees are walked.
+ * @param[in,out] _list    the list.
+ * @return true when listed; false when a tree cannot be read, or memory runs
+ *         out.
+ */
 static
 bool
 d_internal_list_tree(
@@ -4689,11 +5901,23 @@ d_internal_list_tree(
              (!_prefix->failed) );
 }
 
-/*
-git_tree(r, name[, deep])
-  A tree's entries - a commit's or tag's tree - as git ls-tree, or
-ls-tree -r, writes them.
-*/
+/**
+ * @brief git_tree(r, name[, deep]): a tree's entries - a commit's or tag's tree
+ *        - as git ls-tree, or ls-tree -r, writes them.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_tree(
@@ -4772,11 +5996,24 @@ d_internal_git_tree(
                                  &list);
 }
 
-/*
-git_hash_object(r, content[, type])
-  The name git gives content of a type - a blob's, without one - as git
-hash-object does, writing nothing.
-*/
+/**
+ * @brief git_hash_object(r, content[, type]): the name git gives content of a
+ *        type - a blob's, without one - as git hash-object does, writing
+ *        nothing.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_hash_object(
@@ -4831,11 +6068,23 @@ d_internal_git_hash_object(
 // 12. REFS AND HISTORY
 //==============================================================================
 
-/*
-git_refs(r[, prefix])
-  Every ref whose name begins with a prefix - all under refs/ without one
--- by full name, sorted.
-*/
+/**
+ * @brief git_refs(r[, prefix]): every ref whose name begins with a prefix - all
+ *        under refs/ without one - by full name, sorted.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_refs(
@@ -4903,12 +6152,24 @@ d_internal_git_refs(
                                  &list);
 }
 
-/*
-git_ref(r, ref, field)
-  A ref by its full name: oid, what it names; target, the ref a symbolic
-one names first, else ""; peeled, what a tag it names peels to, else its
-oid.
-*/
+/**
+ * @brief git_ref(r, ref, field): a ref by its full name: oid, what it names;
+ *        target, the ref a symbolic one names first, else ""; peeled, what a
+ *        tag it names peels to, else its oid.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_ref(
@@ -4992,11 +6253,17 @@ d_internal_git_ref(
     return set;
 }
 
-/*
-git_symbolic(r, ref), git_branch(r)
-  The ref a symbolic ref names, "" for one that is not; HEAD's branch
-without refs/heads/, "" when HEAD is detached.
-*/
+/**
+ * @brief git_symbolic(r, ref), git_branch(r): the ref a symbolic ref names, ""
+ *        for one that is not; HEAD's branch without refs/heads/, "" when HEAD
+ *        is detached.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the handle.
+ * @param[in,out] _ref     the ref's argument; NULL for HEAD's branch.
+ * @param[out]    _out     receives the value.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_symbolic(
@@ -5044,6 +6311,23 @@ d_internal_symbolic(
     return set;
 }
 
+/**
+ * @brief git_symbolic(r, ref): the ref a symbolic ref names; "" for one that is
+ *        not.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_symbolic(
@@ -5065,6 +6349,22 @@ d_internal_git_symbolic(
                                _out);
 }
 
+/**
+ * @brief git_branch(r): HEAD's branch, without refs/heads/; "" when detached.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_branch(
@@ -5086,10 +6386,15 @@ d_internal_git_branch(
                                _out);
 }
 
-/*
-d_internal_set_oids
-  Gives names in hex, a line each, and lets go of them.
-*/
+/**
+ * @brief Gives names in hex, a line each, and lets go of them.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the value.
+ * @param[in]     _repo  the repository.
+ * @param[in,out] _oids  the names; released.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_set_oids(
@@ -5125,11 +6430,15 @@ d_internal_set_oids(
                                  &list);
 }
 
-/*
-d_internal_words
-  Text split at blanks into words, in place, the words' places kept; false
-when memory runs out.
-*/
+/**
+ * @brief Text split at blanks into words, in place, the words' places kept;
+ *        false when memory runs out.
+ *
+ * @param[in,out] _text       the text; cut into words in place.
+ * @param[out]    _out        receives the words, for the caller to free.
+ * @param[out]    _out_count  receives how many.
+ * @return true when split; false when memory runs out.
+ */
 static
 bool
 d_internal_words(
@@ -5176,10 +6485,23 @@ d_internal_words(
     return (*_out != NULL);
 }
 
-/*
-git_log(r, revisions[, most[, path[, first_parent]]])
-  The commits the revisions reach, as git rev-list gives them.
-*/
+/**
+ * @brief git_log(r, revisions[, most[, path[, first_parent]]]): the commits the
+ *        revisions reach, as git rev-list gives them.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_log(
@@ -5264,11 +6586,23 @@ d_internal_git_log(
                                &oids);
 }
 
-/*
-git_merge_base(r, a, b)
-  The best common ancestors of two commits, as git merge-base --all gives
-them.
-*/
+/**
+ * @brief git_merge_base(r, a, b): the best common ancestors of two commits, as
+ *        git merge-base --all gives them.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_merge_base(
@@ -5335,11 +6669,24 @@ d_internal_git_merge_base(
 // 13. THE INDEX AND THE WORK TREE
 //==============================================================================
 
-/*
-git_index(r), git_index_entry(r, i, field)
-  The index's entries, by path and stage: path, mode, oid, stage, size,
-mtime, ctime, assume_valid, skip_worktree, intent_to_add.
-*/
+/**
+ * @brief git_index(r), git_index_entry(r, i, field): the index's entries, by
+ *        path and stage: path, mode, oid, stage, size, mtime, ctime,
+ *        assume_valid, skip_worktree, intent_to_add.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_index(
@@ -5376,6 +6723,22 @@ d_internal_git_index(
                                  (double)count);
 }
 
+/**
+ * @brief git_index_entry(r, i, field): an index entry's field.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_index_entry(
@@ -5458,11 +6821,23 @@ d_internal_git_index_entry(
     }
 }
 
-/*
-git_index_find(r, path[, stage])
-  The index's entry of a path, at a stage - 0 without one - from 1; 0
-for none.
-*/
+/**
+ * @brief git_index_find(r, path[, stage]): the index's entry of a path, at a
+ *        stage - 0 without one - from 1; 0 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_index_find(
@@ -5509,13 +6884,19 @@ d_internal_git_index_find(
                                 found);
 }
 
-/*
-d_internal_ignore_of
-  What decides whether a path is ignored, by a repository's rules or one
-ignore file's: whether it is, and the rule - file:line:pattern - into a
-buffer. False, git_error() saying why, for no such handle, or a file that
-is not an ignore file.
-*/
+/**
+ * @brief What decides whether a path is ignored, by a repository's rules or one
+ *        ignore file's: whether it is, and the rule - file:line:pattern - into
+ *        a buffer.
+ *
+ * @param[in,out] _host         the extension's state.
+ * @param[in]     _handle       the handle.
+ * @param[in]     _path         the path.
+ * @param[out]    _out_ignored  receives whether it is ignored.
+ * @param[in,out] _out_rule     the buffer the rule is written to.
+ * @return true when looked up; false, git_error() saying why, for no such
+ *         handle, or a file that is not an ignore file.
+ */
 static
 bool
 d_internal_ignore_of(
@@ -5598,11 +6979,17 @@ d_internal_ignore_of(
     return (slot != NULL);
 }
 
-/*
-git_ignored(h, path), git_ignore_rule(h, path)
-  1 when a repository's rules, or one ignore file, ignore a path, else 0;
-and what decided, as git check-ignore -v writes it, "" for nothing.
-*/
+/**
+ * @brief git_ignored(h, path), git_ignore_rule(h, path): 1 when a repository's
+ *        rules, or one ignore file, ignore a path, else 0; and what decided, as
+ *        git check-ignore -v writes it, "" for nothing.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[in]     _args  the call's arguments.
+ * @param[out]    _out   receives the value.
+ * @param[in]     _rule  whether to give the rule, not the flag.
+ * @return true when given; false when memory runs out.
+ */
 static
 bool
 d_internal_ignore(
@@ -5654,6 +7041,23 @@ d_internal_ignore(
                                ignored);
 }
 
+/**
+ * @brief git_ignored(h, path): 1 when the repository, or an ignore file,
+ *        ignores the path; else 0.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_ignored(
@@ -5675,6 +7079,23 @@ d_internal_git_ignored(
                              false);
 }
 
+/**
+ * @brief git_ignore_rule(h, path): what decided, as git check-ignore -v writes
+ *        it; "" for nothing.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_ignore_rule(
@@ -5696,12 +7117,17 @@ d_internal_git_ignore_rule(
                              true);
 }
 
-/*
-d_internal_attributes_of
-  A path's attributes, by a repository's rules or one attribute file's;
-false, git_error() saying why, for no such handle, or a file that is not
-an attribute file.
-*/
+/**
+ * @brief A path's attributes, by a repository's rules or one attribute file's;
+ *        false, git_error() saying why, for no such handle, or a file that is
+ *        not an attribute file.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the handle.
+ * @param[in]     _path    the path.
+ * @param[out]    _out     receives the attributes.
+ * @return true when looked up; false otherwise, git_error() saying why.
+ */
 static
 bool
 d_internal_attributes_of(
@@ -5763,10 +7189,12 @@ d_internal_attributes_of(
                                  _out);
 }
 
-/*
-d_internal_add_state
-  An attribute's state added to text: set, unset, or its value.
-*/
+/**
+ * @brief An attribute's state added to text: set, unset, or its value.
+ *
+ * @param[in,out] _text   the text.
+ * @param[in]     _value  the argument.
+ */
 static
 void
 d_internal_add_state(
@@ -5791,11 +7219,24 @@ d_internal_add_state(
     return;
 }
 
-/*
-git_attr(h, path[, name])
-  An attribute's state for a path - set, unset, unspecified, or its value
--- or every attribute's, "name: state" a line, as git check-attr -a.
-*/
+/**
+ * @brief git_attr(h, path[, name]): an attribute's state for a path - set,
+ *        unset, unspecified, or its value - or every attribute's, "name:
+ *        state" a line, as git check-attr -a.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_attr(
@@ -5887,11 +7328,14 @@ d_internal_git_attr(
                                  &text);
 }
 
-/*
-d_internal_status_options
-  Status's options from their words, as git status takes them: -uno,
--unormal, -uall, --untracked-files=..., --ignored; false for another.
-*/
+/**
+ * @brief Status's options from their words, as git status takes them: -uno,
+ *        -unormal, -uall, --untracked-files=..., --ignored; false for another.
+ *
+ * @param[in,out] _text  the words; cut in place.
+ * @param[out]    _out   receives the options.
+ * @return true when read; false for an option git status does not take.
+ */
 static
 bool
 d_internal_status_options(
@@ -5943,11 +7387,23 @@ d_internal_status_options(
     return ok;
 }
 
-/*
-git_status(r[, options])
-  The work tree's status, as git status --porcelain --no-renames gives
-it: "XY path" a line.
-*/
+/**
+ * @brief git_status(r[, options]): the work tree's status, as git status
+ *        --porcelain --no-renames gives it: "XY path" a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
 bool
 d_internal_git_status(
@@ -6037,11 +7493,14 @@ d_internal_git_status(
 // 14. THE EXTENSION
 //==============================================================================
 
-/*
-d_internal_functions
-  The extension's host functions, as a program calls them, and how many.
-  Long as the table of the extension's functions is.
-*/
+/**
+ * @brief The extension's host functions, as a program calls them, and how many.
+ *
+ * @param[out] _out_count  receives how many there are.
+ * @return the table; static.
+ *
+ * Long as the table of the extension's functions is.
+ */
 static
 const struct dj_awk_host_function*
 d_internal_functions(
@@ -6136,6 +7595,10 @@ d_internal_functions(
     return functions;
 }
 
+/*
+d_host_git_new
+  Zeroed: nothing open, no error yet.
+*/
 struct dj_host_git*
 d_host_git_new(void)
 {
@@ -6143,6 +7606,10 @@ d_host_git_new(void)
                   sizeof(struct dj_host_git));
 }
 
+/*
+d_host_git_free
+  Each file and repository still open, then the slots and the state.
+*/
 void
 d_host_git_free(
     struct dj_host_git* _host
@@ -6167,6 +7634,10 @@ d_host_git_free(
     return;
 }
 
+/*
+d_host_git_install
+  d_awk_interp_add_functions with the table.
+*/
 bool
 d_host_git_install(
     struct dj_host_git*   _host,

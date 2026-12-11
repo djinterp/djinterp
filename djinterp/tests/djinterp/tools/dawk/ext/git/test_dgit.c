@@ -54,10 +54,12 @@ static int g_failed = 0;
 // helpers
 //==============================================================================
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       the check's name.
+ */
 static
 void
 d_tests_check(
@@ -78,11 +80,14 @@ d_tests_check(
     return;
 }
 
-/*
-d_tests_is
-  Counts one check that a text is the one expected, and shows both when it
-is not.
-*/
+/**
+ * @brief Counts one check that a text is the one expected, and shows both when
+ *        it is not.
+ *
+ * @param[in] _got   the text got.
+ * @param[in] _want  the text expected.
+ * @param[in] _what  the check's name.
+ */
 static
 void
 d_tests_is(
@@ -109,10 +114,15 @@ d_tests_is(
     return;
 }
 
-/*
-d_tests_span_is
-  Counts one check that a span of a text is the one expected.
-*/
+/**
+ * @brief Counts one check that a span of a text is the one expected.
+ *
+ * @param[in] _text   the text.
+ * @param[in] _start  the offset where it starts.
+ * @param[in] _end    the offset where it ends.
+ * @param[in] _want   what is wanted.
+ * @param[in] _what   the check's name.
+ */
 static
 void
 d_tests_span_is(
@@ -147,10 +157,13 @@ d_tests_span_is(
     return;
 }
 
-/*
-d_tests_count_is
-  Counts one check that a number is the one expected.
-*/
+/**
+ * @brief Counts one check that a number is the one expected.
+ *
+ * @param[in] _got   the number got.
+ * @param[in] _want  the number expected.
+ * @param[in] _what  the check's name.
+ */
 static
 void
 d_tests_count_is(
@@ -174,10 +187,15 @@ d_tests_count_is(
     return;
 }
 
-/*
-d_tests_read
-  Reads a text that must read; a failure is reported as the check named.
-*/
+/**
+ * @brief Reads a text that must read; a failure is reported as the check named.
+ *
+ * @param[out] _text    receives the records.
+ * @param[in]  _source  the text.
+ * @param[in]  _kind    its kind.
+ * @param[in]  _what    the check's name.
+ * @return true when it read; false otherwise, counted as a failure.
+ */
 static
 bool
 d_tests_read(
@@ -201,10 +219,13 @@ d_tests_read(
     return read;
 }
 
-/*
-d_tests_load
-  A file's bytes, allocated and terminated; NULL when it cannot be read.
-*/
+/**
+ * @brief A file's bytes, allocated and terminated; NULL when it cannot be read.
+ *
+ * @param[in]  _path        the file's path.
+ * @param[out] _out_length  receives the file's length.
+ * @return the bytes, for the caller to free; NULL when it cannot be read.
+ */
 static
 char*
 d_tests_load(
@@ -267,11 +288,15 @@ d_tests_load(
     return text;
 }
 
-/*
-d_tests_put
-  Writes bytes to a file, its directories made first; false when it
-cannot.
-*/
+/**
+ * @brief Writes bytes to a file, its directories made first; false when it
+ *        cannot.
+ *
+ * @param[in] _path    the file's path.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  how many.
+ * @return true when written; false when it cannot be.
+ */
 static
 bool
 d_tests_put(
@@ -300,10 +325,14 @@ d_tests_put(
     return ok;
 }
 
-/*
-d_tests_put_text
-  Writes a text to a file beneath a directory.
-*/
+/**
+ * @brief Writes a text to a file beneath a directory.
+ *
+ * @param[in] _directory  the directory.
+ * @param[in] _name       the file's path beneath it.
+ * @param[in] _text       the text.
+ * @return true when written; false when it cannot be.
+ */
 static
 bool
 d_tests_put_text(
@@ -376,12 +405,12 @@ d_tests_kinds(void)
 // ignore files
 //==============================================================================
 
-/*
-d_tests_ignore_file
-  An ignore file's lines and patterns: comments only in the first column,
-`\#` and `\!` literal, `!` negating, a trailing `/` for directories,
-trailing blanks trimmed unless escaped, leading blanks kept.
-*/
+/**
+ * @brief An ignore file's lines and patterns: comments only in the first
+ *        column, `\#` and `\!` literal, `!` negating, a trailing `/` for
+ *        directories, trailing blanks trimmed unless escaped, leading blanks
+ *        kept.
+ */
 static
 void
 d_tests_ignore_file(void)
@@ -469,11 +498,10 @@ d_tests_ignore_file(void)
 // attribute files
 //==============================================================================
 
-/*
-d_tests_attribute_file
-  An attribute file's patterns and states, its macros, a quoted pattern,
-and the lines git refuses: a negated pattern, an invalid name.
-*/
+/**
+ * @brief An attribute file's patterns and states, its macros, a quoted pattern,
+ *        and the lines git refuses: a negated pattern, an invalid name.
+ */
 static
 void
 d_tests_attribute_file(void)
@@ -559,13 +587,12 @@ d_tests_attribute_file(void)
 // configurations
 //==============================================================================
 
-/*
-d_tests_config_file
-  A configuration's sections and entries: names in any case, subsections
-quoted and escaped, the old [a.B] form, a name alone, quoted values,
-comments after values, escapes, a continued value, and an entry after a
-header on its line.
-*/
+/**
+ * @brief A configuration's sections and entries: names in any case, subsections
+ *        quoted and escaped, the old [a.B] form, a name alone, quoted values,
+ *        comments after values, escapes, a continued value, and an entry after
+ *        a header on its line.
+ */
 static
 void
 d_tests_config_file(void)
@@ -678,12 +705,11 @@ struct dj_tests_refusal
     size_t      line;
 };
 
-/*
-d_tests_config_refusals
-  Where git stops reading a configuration, and the line it says it stopped
-on - one past the last when a header runs into the end, or a line's end
-follows a subsection's closing quote, as git counts them.
-*/
+/**
+ * @brief Where git stops reading a configuration, and the line it says it
+ *        stopped on - one past the last when a header runs into the end, or a
+ *        line's end follows a subsection's closing quote, as git counts them.
+ */
 static
 void
 d_tests_config_refusals(void)
@@ -744,11 +770,10 @@ d_tests_config_refusals(void)
     return;
 }
 
-/*
-d_tests_config_marks
-  A byte-order mark read past and kept; lines ending in \r\n read as lines,
-and the file said to be written so.
-*/
+/**
+ * @brief A byte-order mark read past and kept; lines ending in \r\n read as
+ *        lines, and the file said to be written so.
+ */
 static
 void
 d_tests_config_marks(void)
@@ -927,12 +952,11 @@ static const struct dj_tests_wild d_tests_wilds[] =
     { "1111", "x/**/", "x/y/" },
 };
 
-/*
-d_tests_wildmatch
-  Each vector under each of the four flags; then patterns of many stars
-against long texts, which git's wildmatch abandons early rather than
-trying every way, so they take no time at all.
-*/
+/**
+ * @brief Each vector under each of the four flags; then patterns of many stars
+ *        against long texts, which git's wildmatch abandons early rather than
+ *        trying every way, so they take no time at all.
+ */
 static
 void
 d_tests_wildmatch(void)
@@ -1028,11 +1052,15 @@ struct dj_tests_decision
     size_t      line;
 };
 
-/*
-d_tests_scope
-  A scope of a lookup: a file's records, the directory it is in, and
-whether its macros count.
-*/
+/**
+ * @brief A scope of a lookup: a file's records, the directory it is in, and
+ *        whether its macros count.
+ *
+ * @param[in] _text    the file's records.
+ * @param[in] _base    the directory it is in; "" for the top.
+ * @param[in] _macros  whether its macros count.
+ * @return the scope.
+ */
 static
 struct dj_git_text_scope
 d_tests_scope(
@@ -1050,13 +1078,12 @@ d_tests_scope(
     return scope;
 }
 
-/*
-d_tests_ignoring
-  Ignoring over three scopes - info/exclude, the top's .gitignore, and
-sub/.gitignore - each path decided as git check-ignore decided it: the
-last pattern that matches, in the last scope that has one; a directory
-above ignored deciding for what is below it, a negation there too.
-*/
+/**
+ * @brief Ignoring over three scopes - info/exclude, the top's .gitignore, and
+ *        sub/.gitignore - each path decided as git check-ignore decided it: the
+ *        last pattern that matches, in the last scope that has one; a directory
+ *        above ignored deciding for what is below it, a negation there too.
+ */
 static
 void
 d_tests_ignoring(void)
@@ -1161,11 +1188,16 @@ d_tests_ignoring(void)
     return;
 }
 
-/*
-d_tests_attribute_values
-  Gives a path's attributes as git check-attr -a writes them, a line each,
-ordered by name.
-*/
+/**
+ * @brief Gives a path's attributes as git check-attr -a writes them, a line
+ *        each, ordered by name.
+ *
+ * @param[in]  _scopes    the scopes, lowest first.
+ * @param[in]  _count     how many there are.
+ * @param[in]  _path      the path.
+ * @param[out] _out       receives the lines, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ */
 static
 void
 d_tests_attribute_values(
@@ -1217,14 +1249,13 @@ d_tests_attribute_values(
     return;
 }
 
-/*
-d_tests_attributing
-  Attributes over four scopes - the user's, the top's, sub's, and
-info/attributes - as git check-attr -a gave them: the highest scope's
-last line deciding, macros expanding where they are set, `!` leaving an
-attribute unspecified, git's own binary macro, and a macro outside the
-top refused.
-*/
+/**
+ * @brief Attributes over four scopes - the user's, the top's, sub's, and
+ *        info/attributes - as git check-attr -a gave them: the highest scope's
+ *        last line deciding, macros expanding where they are set, `!` leaving
+ *        an attribute unspecified, git's own binary macro, and a macro outside
+ *        the top refused.
+ */
 static
 void
 d_tests_attributing(void)
@@ -1436,11 +1467,10 @@ d_tests_values(void)
     return;
 }
 
-/*
-d_tests_quoting
-  Values, subsections and paths quoted as git writes them, and text read
-from C's quotes.
-*/
+/**
+ * @brief Values, subsections and paths quoted as git writes them, and text read
+ *        from C's quotes.
+ */
 static
 void
 d_tests_quoting(void)
@@ -1544,7 +1574,7 @@ enum dj_tests_edit_kind
     D_TESTS_REMOVE
 };
 
-// d_tests_edit
+// dj_tests_edit
 //   struct: a change to a configuration, as git config made it, and the
 //   text it left - the text it was, for one refused. Three differ from
 //   git config's on purpose: a value set keeps a comment after it and the
@@ -1712,10 +1742,13 @@ static const struct dj_tests_edit d_tests_edits[] =
       "[a]\n\ty = 2\n" },
 };
 
-/*
-d_tests_edit_one
-  An edit made to a configuration of its text; whether it was kept.
-*/
+/**
+ * @brief An edit made to a configuration of its text; whether it was kept.
+ *
+ * @param[in,out] _doc   the configuration.
+ * @param[in]     _edit  the edit.
+ * @return true when it was kept; false otherwise.
+ */
 static
 bool
 d_tests_edit_one(
@@ -1748,14 +1781,13 @@ d_tests_edit_one(
     }
 }
 
-/*
-d_tests_config_edits
-  Each of git config's changes, made as git config made it: set, add,
-unset and unset-all, rename-section, remove-section; a section emptied
-taken away with its comments; values and subsections quoted; the old
-section form, a continued value, \r\n endings and a mark kept; and each
-refusal leaving the text as it was.
-*/
+/**
+ * @brief Each of git config's changes, made as git config made it: set, add,
+ *        unset and unset-all, rename-section, remove-section; a section emptied
+ *        taken away with its comments; values and subsections quoted; the old
+ *        section form, a continued value, \r\n endings and a mark kept; and
+ *        each refusal leaving the text as it was.
+ */
 static
 void
 d_tests_config_edits(void)
@@ -1821,10 +1853,15 @@ d_tests_config_edits(void)
     return;
 }
 
-/*
-d_tests_make
-  A document of a text, the check named failing when it cannot be made.
-*/
+/**
+ * @brief A document of a text, the check named failing when it cannot be made.
+ *
+ * @param[in] _path  its path.
+ * @param[in] _kind  its kind.
+ * @param[in] _text  the text.
+ * @param[in] _what  the check's name.
+ * @return the document; NULL, the check failing, when it cannot be made.
+ */
 static
 struct dj_git_doc*
 d_tests_make(
@@ -1848,12 +1885,11 @@ d_tests_make(
     return doc;
 }
 
-/*
-d_tests_line_edits
-  Lines inserted, set and removed in an ignore file, each giving the line
-it made; a line's ending kept as the file's; a change that would merge two
-lines, or make a pattern of another's comment, refused.
-*/
+/**
+ * @brief Lines inserted, set and removed in an ignore file, each giving the
+ *        line it made; a line's ending kept as the file's; a change that would
+ *        merge two lines, or make a pattern of another's comment, refused.
+ */
 static
 void
 d_tests_line_edits(void)
@@ -1922,11 +1958,10 @@ d_tests_line_edits(void)
     return;
 }
 
-/*
-d_tests_state_edits
-  States set on a pattern's line - one of the name replaced, another
-added - and taken off; a name git refuses refused.
-*/
+/**
+ * @brief States set on a pattern's line - one of the name replaced, another
+ *        added - and taken off; a name git refuses refused.
+ */
 static
 void
 d_tests_state_edits(void)
@@ -1986,12 +2021,11 @@ d_tests_state_edits(void)
     return;
 }
 
-/*
-d_tests_entry_edits
-  One entry of several given a value, or its name alone, and taken away;
-a change to an entry that would move the next into another section
-refused.
-*/
+/**
+ * @brief One entry of several given a value, or its name alone, and taken away;
+ *        a change to an entry that would move the next into another section
+ *        refused.
+ */
 static
 void
 d_tests_entry_edits(void)
@@ -2138,10 +2172,13 @@ struct dj_tests_world
     struct dj_git_repo* repo;
 };
 
-/*
-d_tests_adler
-  Adler-32, as zlib ends a stream with it.
-*/
+/**
+ * @brief Adler-32, as zlib ends a stream with it.
+ *
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  how many.
+ * @return the checksum.
+ */
 static
 uint32_t
 d_tests_adler(
@@ -2162,11 +2199,15 @@ d_tests_adler(
     return (high << 16) | low;
 }
 
-/*
-d_tests_stored
-  Bytes as a zlib stream of stored blocks, as deflate writes what it does
-not compress; allocated, NULL when memory runs out.
-*/
+/**
+ * @brief Bytes as a zlib stream of stored blocks, as deflate writes what it
+ *        does not compress; allocated, NULL when memory runs out.
+ *
+ * @param[in]  _bytes       the bytes.
+ * @param[in]  _length      how many.
+ * @param[out] _out_length  receives the stream's length.
+ * @return the stream, for the caller to free; NULL when memory runs out.
+ */
 static
 unsigned char*
 d_tests_stored(
@@ -2219,10 +2260,14 @@ d_tests_stored(
     return out;
 }
 
-/*
-d_tests_object_path
-  The loose file of an object's name: objects/xx/yyyy...
-*/
+/**
+ * @brief The loose file of an object's name: objects/xx/yyyy...
+ *
+ * @param[in,out] _world     the repository the checks build.
+ * @param[in]     _oid       the object's name.
+ * @param[out]    _out       receives the text, terminated.
+ * @param[in]     _capacity  the size of `_out`.
+ */
 static
 void
 d_tests_object_path(
@@ -2247,11 +2292,17 @@ d_tests_object_path(
     return;
 }
 
-/*
-d_tests_object
-  An object written loose, as git writes one, deflated in stored blocks:
-its name, from its type and content.
-*/
+/**
+ * @brief An object written loose, as git writes one, deflated in stored blocks:
+ *        its name, from its type and content.
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _type     the object's type.
+ * @param[in]     _content  its content.
+ * @param[in]     _length   its length.
+ * @param[out]    _out      receives its name.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_object(
@@ -2309,10 +2360,13 @@ d_tests_object(
     return put;
 }
 
-/*
-d_tests_blob
-  A blob of a text, written; its name.
-*/
+/**
+ * @brief A blob of a text, written; its name.
+ *
+ * @param[in,out] _world  the repository the checks build.
+ * @param[in]     _text   the blob's text.
+ * @return the blob's name.
+ */
 static
 struct dj_git_oid
 d_tests_blob(
@@ -2391,10 +2445,16 @@ d_tests_tree(
     return oid;
 }
 
-/*
-d_tests_commit
-  A commit of a tree, with parents, at a time, written; its name.
-*/
+/**
+ * @brief A commit of a tree, with parents, at a time, written; its name.
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _tree     the tree's name.
+ * @param[in]     _parents  the parents' names.
+ * @param[in]     _count    how many parents.
+ * @param[in]     _time     its time, in seconds.
+ * @return the commit's name.
+ */
 static
 struct dj_git_oid
 d_tests_commit(
@@ -2452,11 +2512,16 @@ d_tests_commit(
     return oid;
 }
 
-/*
-d_tests_world_make
-  A repository's bones beneath a directory - .git/HEAD on main, its
-config, its objects - and the repository opened on them.
-*/
+/**
+ * @brief A repository's bones beneath a directory - .git/HEAD on main, its
+ *        config, its objects - and the repository opened on them.
+ *
+ * @param[out] _world      receives the repository.
+ * @param[in]  _directory  the directory it goes beneath.
+ * @param[in]  _name       its directory's name.
+ * @param[in]  _config     its config's text; NULL for git's own.
+ * @return true when the repository opened; false otherwise.
+ */
 static
 bool
 d_tests_world_make(
@@ -2526,10 +2591,12 @@ d_tests_world_make(
     return (_world->repo != NULL);
 }
 
-/*
-d_tests_world_reopen
-  The repository opened again, to read what was written since.
-*/
+/**
+ * @brief The repository opened again, to read what was written since.
+ *
+ * @param[in,out] _world  the repository the checks build.
+ * @return true when it opened; false otherwise.
+ */
 static
 bool
 d_tests_world_reopen(
@@ -2548,10 +2615,14 @@ d_tests_world_reopen(
     return (_world->repo != NULL);
 }
 
-/*
-d_tests_ref
-  A loose ref written: a name in hex, or text of its own.
-*/
+/**
+ * @brief A loose ref written: a name in hex, or text of its own.
+ *
+ * @param[in,out] _world  the repository the checks build.
+ * @param[in]     _name   the name.
+ * @param[in]     _oid    the object's name.
+ * @param[in]     _text   the text.
+ */
 static
 void
 d_tests_ref(
@@ -2591,10 +2662,12 @@ d_tests_ref(
     return;
 }
 
-/*
-d_tests_put_u32, d_tests_put_u16
-  A number written big-endian, as the index holds its numbers.
-*/
+/**
+ * @brief A number written big-endian, as the index holds its numbers.
+ *
+ * @param[out] _out    receives the result.
+ * @param[in]  _value  the value.
+ */
 static
 void
 d_tests_put_u32(
@@ -2610,6 +2683,12 @@ d_tests_put_u32(
     return;
 }
 
+/**
+ * @brief Writes a 16-bit value big-endian.
+ *
+ * @param[out] _out    receives the two bytes.
+ * @param[in]  _value  the value.
+ */
 static
 void
 d_tests_put_u16(
@@ -2634,12 +2713,16 @@ struct dj_tests_staged
     uint32_t          size;
 };
 
-/*
-d_tests_index
-  An index of version 2 written of entries given in git's order: no stat
-data but sizes, so git compares each file's content, and a checksum of
-zeros, which git reads as none.
-*/
+/**
+ * @brief An index of version 2 written of entries given in git's order: no stat
+ *        data but sizes, so git compares each file's content, and a checksum of
+ *        zeros, which git reads as none.
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _entries  the entries, in git's order.
+ * @param[in]     _count    how many there are.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_index(
@@ -2738,10 +2821,12 @@ static const struct dj_tests_hash d_tests_hashes[] =
       "9b6af36b10d5ee58c91f2f5ec2cc6ba02b046df1bc049056ffb58697857d5e3a" }
 };
 
-/*
-d_tests_hashing
-  Blobs named as git names them, in a repository of each hash.
-*/
+/**
+ * @brief Blobs named as git names them, in a repository of each hash.
+ *
+ * @param[in] _sha1    a SHA-1 repository.
+ * @param[in] _sha256  a SHA-256 repository.
+ */
 static
 void
 d_tests_hashing(
@@ -2876,11 +2961,15 @@ static const unsigned char d_tests_z_blocks[] =
     0x40, 0xdc
 };
 
-/*
-d_tests_vector_content
-  What each deflated vector holds: "hello\n"; eighty numbered lines; three
-hundred bytes, each seven more than the last; "abc" five hundred times.
-*/
+/**
+ * @brief What each deflated vector holds: "hello\n"; eighty numbered lines;
+ *        three hundred bytes, each seven more than the last; "abc" five hundred
+ *        times.
+ *
+ * @param[in]  _vector      the vector's number, 0 to 3.
+ * @param[out] _out_length  receives the content's length.
+ * @return the content, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_tests_vector_content(
@@ -2937,13 +3026,15 @@ d_tests_vector_content(
     return out;
 }
 
-/*
-d_tests_inflating
-  Objects zlib deflated - fixed codes, dynamic codes, stored blocks, and
-blocks flushed between - read back whole; one whose check is wrong, one
-cut short, and one whose content is not its name's, each refused.
-  Long as the checks are many, each a line or two.
-*/
+/**
+ * @brief Objects zlib deflated - fixed codes, dynamic codes, stored blocks, and
+ *        blocks flushed between - read back whole; one whose check is wrong,
+ *        one cut short, and one whose content is not its name's, each refused.
+ *
+ * @param[in,out] _world  the repository the checks build.
+ *
+ * Long as the checks are many, each a line or two.
+ */
 static
 void
 d_tests_inflating(
@@ -3067,14 +3158,18 @@ struct dj_tests_history
     struct dj_git_oid d;
 };
 
-/*
-d_tests_history_make
-  The history written: c1 a.txt "one"; c2 a.txt "two"; c3, beside c2 from
-c1, adds b.txt; c4 merges c2 and c3; c5 adds d/e.txt. Refs: main at c5,
-side at c3, the tag lw at c1, loose; old at c1 and the annotated v1, of c2,
-packed, v1 with what it peels to; HEAD on main.
-  Long as the history's objects and refs are each written in turn.
-*/
+/**
+ * @brief The history written: c1 a.txt "one"; c2 a.txt "two"; c3, beside c2
+ *        from c1, adds b.txt; c4 merges c2 and c3; c5 adds d/e.txt.
+ *
+ * @param[in,out] _world  the repository the checks build.
+ * @param[out]    _out    receives the history's names.
+ * @return true when written and the repository reopened; false otherwise.
+ *
+ * Refs: main at c5, side at c3, the tag lw at c1, loose; old at c1 and the
+ * annotated v1, of c2, packed, v1 with what it peels to; HEAD on main. Long as
+ * the history's objects and refs are each written in turn.
+ */
 static
 bool
 d_tests_history_make(
@@ -3206,10 +3301,13 @@ d_tests_history_make(
     return d_tests_world_reopen(_world);
 }
 
-/*
-d_tests_names_of
-  Whether an object's name is the one expected, the check named.
-*/
+/**
+ * @brief Whether an object's name is the one expected, the check named.
+ *
+ * @param[in,out] _world     the repository the checks build.
+ * @param[in]     _revision  the revision.
+ * @param[in]     _want      the name expected.
+ */
 static
 void
 d_tests_names_of(
@@ -3238,12 +3336,14 @@ d_tests_names_of(
     return;
 }
 
-/*
-d_tests_revisions
-  Revisions as rev-parse names them: refs completed by its rules, a
-packed tag peeled, parents and ancestors, a merge's second parent, a
-tree's path, a short name, and what it refuses.
-*/
+/**
+ * @brief Revisions as rev-parse names them: refs completed by its rules, a
+ *        packed tag peeled, parents and ancestors, a merge's second parent, a
+ *        tree's path, a short name, and what it refuses.
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _history  the history.
+ */
 static
 void
 d_tests_revisions(
@@ -3357,15 +3457,18 @@ d_tests_revisions(
     return;
 }
 
-/*
-d_tests_reflogs
-  @{n} and @{-n} over logs written here, as git from 2.45 reads them: a
-gap, where lines were expired; a line that made the ref again; lines git
-calls corrupt, and skips - a time of 0, a zone with no sign, no space after
-the identity, a last line with no newline - and a tab in a name; an empty
-log; and a date, which is not read. The answers are git 2.56's over the
-same lines.
-*/
+/**
+ * @brief @{n} and @{-n} over logs written here, as git from 2.45 reads them: a
+ *        gap, where lines were expired; a line that made the ref again; lines
+ *        git calls corrupt, and skips - a time of 0, a zone with no sign, no
+ *        space after the identity, a last line with no newline - and a tab in a
+ *        name; an empty log; and a date, which is not read.
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _history  the history.
+ *
+ * The answers are git 2.56's over the same lines.
+ */
 static
 void
 d_tests_reflogs(
@@ -3489,11 +3592,16 @@ d_tests_reflogs(
     return;
 }
 
-/*
-d_tests_log_is
-  Whether a walk gives the commits expected, by their indices, newest
-first.
-*/
+/**
+ * @brief Whether a walk gives the commits expected, by their indices, newest
+ *        first.
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _history  the history.
+ * @param[in]     _options  the options; NULL for the defaults.
+ * @param[in]     _want     what is wanted.
+ * @param[in]     _what     the check's name.
+ */
 static
 void
 d_tests_log_is(
@@ -3543,12 +3651,14 @@ d_tests_log_is(
     return;
 }
 
-/*
-d_tests_walks
-  Walks as git rev-list walks: by date, a commit never before its child;
-one excluded and all it reaches; first parents only; a path's history,
-simplified through the parent a merge is the same as; the most given.
-*/
+/**
+ * @brief Walks as git rev-list walks: by date, a commit never before its child;
+ *        one excluded and all it reaches; first parents only; a path's history,
+ *        simplified through the parent a merge is the same as; the most given.
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _history  the history.
+ */
 static
 void
 d_tests_walks(
@@ -3621,10 +3731,12 @@ d_tests_walks(
     return;
 }
 
-/*
-d_tests_bases
-  Merge bases, as git merge-base --all gives them.
-*/
+/**
+ * @brief Merge bases, as git merge-base --all gives them.
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _history  the history.
+ */
 static
 void
 d_tests_bases(
@@ -3665,12 +3777,15 @@ d_tests_bases(
     return;
 }
 
-/*
-d_tests_objects
-  Objects read and parsed: a tree's entries in order, a commit's headers,
-people and message, a tag's, and a name made short.
-  Long as the checks are many, each a line or two.
-*/
+/**
+ * @brief Objects read and parsed: a tree's entries in order, a commit's
+ *        headers, people and message, a tag's, and a name made short.
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _history  the history.
+ *
+ * Long as the checks are many, each a line or two.
+ */
 static
 void
 d_tests_objects(
@@ -3802,11 +3917,13 @@ d_tests_objects(
     return;
 }
 
-/*
-d_tests_refs
-  Refs loose and packed, sorted; one followed through HEAD; what a packed
-tag peels to; and HEAD's branch.
-*/
+/**
+ * @brief Refs loose and packed, sorted; one followed through HEAD; what a
+ *        packed tag peels to; and HEAD's branch.
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _history  the history.
+ */
 static
 void
 d_tests_refs(
@@ -3886,10 +4003,14 @@ d_tests_refs(
     return;
 }
 
-/*
-d_tests_status_is
-  Whether status gives the lines expected, each "XY path\n".
-*/
+/**
+ * @brief Whether status gives the lines expected, each "XY path\n".
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _options  the options; NULL for the defaults.
+ * @param[in]     _want     what is wanted.
+ * @param[in]     _what     the check's name.
+ */
 static
 void
 d_tests_status_is(
@@ -3938,15 +4059,18 @@ d_tests_status_is(
     return;
 }
 
-/*
-d_tests_work_tree
-  The index HEAD's tree was staged into, and a work tree changed from it:
-a file the same, one changed in size, one gone, one untracked, one
-ignored, and an untracked directory; status in each mode, as git status
---porcelain gives it; the index's entries; ignoring and attributes by the
-repository's own files; settings by scope.
-  Long as the work tree is written and then read, each check a line or two.
-*/
+/**
+ * @brief The index HEAD's tree was staged into, and a work tree changed from
+ *        it: a file the same, one changed in size, one gone, one untracked, one
+ *        ignored, and an untracked directory; status in each mode, as git
+ *        status --porcelain gives it; the index's entries; ignoring and
+ *        attributes by the repository's own files; settings by scope.
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _history  the history.
+ *
+ * Long as the work tree is written and then read, each check a line or two.
+ */
 static
 void
 d_tests_work_tree(
@@ -4068,12 +4192,13 @@ d_tests_work_tree(
     return;
 }
 
-/*
-d_tests_settings
-  A repository's own settings, in its configuration's order, by key and
-scope; and opening from a directory within, and through a file naming
-the repository.
-*/
+/**
+ * @brief A repository's own settings, in its configuration's order, by key and
+ *        scope; and opening from a directory within, and through a file naming
+ *        the repository.
+ *
+ * @param[in,out] _world  the repository the checks build.
+ */
 static
 void
 d_tests_settings(
@@ -4160,10 +4285,11 @@ d_tests_settings(
     return;
 }
 
-/*
-d_tests_repository
-  A repository of each hash built beneath a directory, and read.
-*/
+/**
+ * @brief A repository of each hash built beneath a directory, and read.
+ *
+ * @param[in] _directory  the directory's path.
+ */
 static
 void
 d_tests_repository(
@@ -4252,10 +4378,13 @@ typedef void (*dj_tests_fn_file)(const char*            _path,
 typedef void (*dj_tests_fn_repo)(const char*            _path,
                                 struct dj_tests_counts* _counts);
 
-/*
-d_tests_compare_names
-  Names in byte order, for qsort.
-*/
+/**
+ * @brief Names in byte order, for qsort.
+ *
+ * @param[in] _left   the one name.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first.
+ */
 static
 int
 d_tests_compare_names(
@@ -4267,11 +4396,14 @@ d_tests_compare_names(
                   *(char* const*)_right);
 }
 
-/*
-d_tests_show
-  A text, its control bytes escaped, for a failure's reader; shown only
-when DGIT_VERBOSE is set.
-*/
+/**
+ * @brief A text, its control bytes escaped, for a failure's reader; shown only
+ *        when DGIT_VERBOSE is set.
+ *
+ * @param[in] _label   the label.
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ */
 static
 void
 d_tests_show(
@@ -4317,10 +4449,13 @@ d_tests_show(
     return;
 }
 
-/*
-d_tests_fail
-  A failure in a corpus or fuzz run, said and counted.
-*/
+/**
+ * @brief A failure in a corpus or fuzz run, said and counted.
+ *
+ * @param[in,out] _counts  the counts.
+ * @param[in]     _path    the path.
+ * @param[in]     _what    the check's name.
+ */
 static
 void
 d_tests_fail(
@@ -4337,13 +4472,18 @@ d_tests_fail(
     return;
 }
 
-/*
-d_tests_walk
-  Every file of a kind git reads under a directory, in name order, given to
-`_file`; and every repository, a directory holding .git or a .git itself,
-given to `_repo` - its own files given to `_file` too.
-  Long as each kind of name is told apart in one loop.
-*/
+/**
+ * @brief Every file of a kind git reads under a directory, in name order, given
+ *        to `_file`; and every repository, a directory holding .git or a .git
+ *        itself, given to `_repo` - its own files given to `_file` too.
+ *
+ * @param[in]     _directory  the directory's path.
+ * @param[in]     _file       the file.
+ * @param[in,out] _repo       the repository.
+ * @param[in,out] _counts     the counts.
+ *
+ * Long as each kind of name is told apart in one loop.
+ */
 static
 void
 d_tests_walk(
@@ -4446,14 +4586,18 @@ d_tests_walk(
     return;
 }
 
-/*
-d_tests_sound
-  Whether a file's records are sound: its lines one after another to its
-end, each record within the line it says, in order - an entry's value
-ending past its last line's end only where a `\` joined the end of the
-text to it - and a configuration's entries within their sections.
-  Long as each kind of record is proved in its own loop.
-*/
+/**
+ * @brief Whether a file's records are sound: its lines one after another to its
+ *        end, each record within the line it says, in order - an entry's value
+ *        ending past its last line's end only where a `\` joined the end of the
+ *        text to it - and a configuration's entries within their sections.
+ *
+ * @param[in]  _text  the text, as records.
+ * @param[out] _why   receives why, when it fails.
+ * @return true if so; false otherwise.
+ *
+ * Long as each kind of record is proved in its own loop.
+ */
 static
 bool
 d_tests_sound(
@@ -4533,10 +4677,14 @@ d_tests_sound(
     return true;
 }
 
-/*
-d_tests_same_text
-  Whether a document's text is these bytes.
-*/
+/**
+ * @brief Whether a document's text is these bytes.
+ *
+ * @param[in] _doc     the document.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  the length of `_bytes`, in bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_same_text(
@@ -4556,13 +4704,16 @@ d_tests_same_text(
                        _length) == 0) ) );
 }
 
-/*
-d_tests_corpus_file
-  A file read, proved sound, and each of its first lines set to itself -
-the first's text past a byte-order mark - which must be kept and change
-nothing.
-  Long as the file is read, proved and its lines set, each a step.
-*/
+/**
+ * @brief A file read, proved sound, and each of its first lines set to itself -
+ *        the first's text past a byte-order mark - which must be kept and
+ *        change nothing.
+ *
+ * @param[in]     _path    the path.
+ * @param[in,out] _counts  the counts.
+ *
+ * Long as the file is read, proved and its lines set, each a step.
+ */
 static
 void
 d_tests_corpus_file(
@@ -4663,12 +4814,18 @@ d_tests_corpus_file(
     return;
 }
 
-/*
-d_tests_corpus_tree
-  A tree's objects read, each named as its content says, down to `_left`
-more objects.
-  Long as a tree's entries are read and proved in one loop.
-*/
+/**
+ * @brief A tree's objects read, each named as its content says, down to `_left`
+ *        more objects.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _tree    the tree's name.
+ * @param[in,out] _counts  the counts.
+ * @param[in]     _left    the left side.
+ * @param[in]     _path    the path.
+ *
+ * Long as a tree's entries are read and proved in one loop.
+ */
 static
 void
 d_tests_corpus_tree(
@@ -4774,14 +4931,17 @@ d_tests_corpus_tree(
     return;
 }
 
-/*
-d_tests_corpus_repo
-  A repository opened; its refs resolved; the history they reach walked,
-to a few thousand commits; each commit read and parsed and its tree's
-objects read, to fifty thousand; and its index and status read.
-  Long as the refs, the history, the trees and the status are each read in
-turn.
-*/
+/**
+ * @brief A repository opened; its refs resolved; the history they reach walked,
+ *        to a few thousand commits; each commit read and parsed and its tree's
+ *        objects read, to fifty thousand; and its index and status read.
+ *
+ * @param[in]     _path    the path.
+ * @param[in,out] _counts  the counts.
+ *
+ * Long as the refs, the history, the trees and the status are each read in
+ * turn.
+ */
 static
 void
 d_tests_corpus_repo(
@@ -4928,11 +5088,13 @@ d_tests_corpus_repo(
 static unsigned long g_random = 1u;
 static size_t        g_change = 0u;
 
-/*
-d_tests_random
-  A number below `_below`, from a generator of a fixed sequence, so a seed
-replays a run.
-*/
+/**
+ * @brief A number below `_below`, from a generator of a fixed sequence, so a
+ *        seed replays a run.
+ *
+ * @param[in] _below  the bound.
+ * @return the number.
+ */
 static
 size_t
 d_tests_random(
@@ -4945,10 +5107,13 @@ d_tests_random(
                           : (size_t)(((g_random >> 16) & 0x7ffful) % _below);
 }
 
-/*
-d_tests_random_text
-  Text of fragments git's files are made of, a few at random.
-*/
+/**
+ * @brief Text of fragments git's files are made of, a few at random.
+ *
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ * @param[in]  _lines     whether it ends its lines.
+ */
 static
 void
 d_tests_random_text(
@@ -4999,10 +5164,13 @@ struct dj_tests_snapshot
     size_t                      count;
 };
 
-/*
-d_tests_snap, d_tests_snap_free
-  A document's text and lines, copied; and let go of.
-*/
+/**
+ * @brief Copies a document's text and lines.
+ *
+ * @param[in]  _doc  the document.
+ * @param[out] _out  receives the copy.
+ * @return true when copied; false when memory runs out.
+ */
 static
 bool
 d_tests_snap(
@@ -5049,6 +5217,11 @@ d_tests_snap(
     return true;
 }
 
+/**
+ * @brief Lets go of a copy of a document.
+ *
+ * @param[in,out] _snap  the copy; left empty.
+ */
 static
 void
 d_tests_snap_free(
@@ -5061,12 +5234,17 @@ d_tests_snap_free(
     return;
 }
 
-/*
-d_tests_same_line
-  Whether a line of a snapshot reads as a line of a document: its text and
-its kind - its ending aside, which a line added after one without gives
-it.
-*/
+/**
+ * @brief Whether a line of a snapshot reads as a line of a document: its text
+ *        and its kind - its ending aside, which a line added after one without
+ *        gives it.
+ *
+ * @param[in] _before  the snapshot.
+ * @param[in] _old     the line's index in it.
+ * @param[in] _after   the document.
+ * @param[in] _new     the line's index in it.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_same_line(
@@ -5091,11 +5269,16 @@ d_tests_same_line(
                   == 0) );
 }
 
-/*
-d_tests_splice_kept
-  Of a splice kept, whether every line wholly before it, and every line
-wholly after it, reads as it did.
-*/
+/**
+ * @brief Of a splice kept, whether every line wholly before it, and every line
+ *        wholly after it, reads as it did.
+ *
+ * @param[in] _before  the snapshot before the splice.
+ * @param[in] _after   the document after it.
+ * @param[in] _start   the splice's start.
+ * @param[in] _end     its end.
+ * @return true when they all do; false otherwise.
+ */
 static
 bool
 d_tests_splice_kept(
@@ -5145,11 +5328,13 @@ d_tests_splice_kept(
     return true;
 }
 
-/*
-d_tests_fresh
-  Whether a document's records are what reading its text afresh gives:
-its lines, their kinds, and as many patterns, sections and entries.
-*/
+/**
+ * @brief Whether a document's records are what reading its text afresh gives:
+ *        its lines, their kinds, and as many patterns, sections and entries.
+ *
+ * @param[in] _doc  the document.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_fresh(
@@ -5191,12 +5376,17 @@ d_tests_fresh(
     return same;
 }
 
-/*
-d_tests_fuzz_change
-  One random change: a splice, a line set, inserted or removed, a key set,
-added or unset, or a state set or taken off; whether it was kept, and the
-span a splice replaced.
-*/
+/**
+ * @brief One random change: a splice, a line set, inserted or removed, a key
+ *        set, added or unset, or a state set or taken off; whether it was kept,
+ *        and the span a splice replaced.
+ *
+ * @param[in,out] _doc         the document.
+ * @param[out]    _out_start   receives the splice's start.
+ * @param[out]    _out_end     receives its end.
+ * @param[out]    _out_splice  receives whether it was a splice.
+ * @return true when it was kept; false otherwise.
+ */
 static
 bool
 d_tests_fuzz_change(
@@ -5265,14 +5455,20 @@ d_tests_fuzz_change(
     }
 }
 
-/*
-d_tests_fuzz_text
-  Random changes to a text of a kind, each proved: one kept leaves sound
-records, the same a fresh reading of its text gives, and - for a splice -
-every line outside it as it was; one refused leaves the text as it was and
-says why.
-  Long as each change is made and then proved, a branch for each proof.
-*/
+/**
+ * @brief Random changes to a text of a kind, each proved: one kept leaves sound
+ *        records, the same a fresh reading of its text gives, and - for a
+ *        splice - every line outside it as it was; one refused leaves the text
+ *        as it was and says why.
+ *
+ * @param[in]     _name    the text's name, for the checks.
+ * @param[in]     _kind    its kind.
+ * @param[in]     _source  the text.
+ * @param[in]     _length  its length.
+ * @param[in,out] _counts  the counts of changes kept and refused.
+ *
+ * Long as each change is made and then proved, a branch for each proof.
+ */
 static
 void
 d_tests_fuzz_text(
@@ -5403,10 +5599,12 @@ d_tests_fuzz_text(
     return;
 }
 
-/*
-d_tests_fuzz_file
-  Random changes to a file's text, held in memory; nothing is written.
-*/
+/**
+ * @brief Random changes to a file's text, held in memory; nothing is written.
+ *
+ * @param[in] _path    the path.
+ * @param[in] _counts  the counts.
+ */
 static
 void
 d_tests_fuzz_file(
@@ -5438,10 +5636,11 @@ d_tests_fuzz_file(
     return;
 }
 
-/*
-d_tests_fuzz_seeds
-  Random changes to texts of each kind of the checks' own.
-*/
+/**
+ * @brief Random changes to texts of each kind of the checks' own.
+ *
+ * @param[in] _counts  the counts.
+ */
 static
 void
 d_tests_fuzz_seeds(
@@ -5491,12 +5690,14 @@ d_tests_fuzz_seeds(
 // --oracle: git's answers, as git's commands write them
 //==============================================================================
 
-/*
-d_tests_print_path
-  A path as git's porcelain writes one: in C's quotes when it holds a
-control byte, a quote, a backslash or a byte past ASCII - or, with
-`_space`, a blank.
-*/
+/**
+ * @brief A path as git's porcelain writes one: in C's quotes when it holds a
+ *        control byte, a quote, a backslash or a byte past ASCII - or, with
+ *        `_space`, a blank.
+ *
+ * @param[in] _path   the path.
+ * @param[in] _space  whether a blank asks for quotes too.
+ */
 static
 void
 d_tests_print_path(
@@ -5534,10 +5735,13 @@ d_tests_print_path(
     return;
 }
 
-/*
-d_tests_print_oid
-  A name in hex, and what follows it.
-*/
+/**
+ * @brief A name in hex, and what follows it.
+ *
+ * @param[in] _repo   the repository.
+ * @param[in] _oid    the name.
+ * @param[in] _after  what follows it.
+ */
 static
 void
 d_tests_print_oid(
@@ -5558,10 +5762,15 @@ d_tests_print_oid(
     return;
 }
 
-/*
-d_tests_oracle_names
-  rev and short: each revision's name in hex, whole or short, or FAIL.
-*/
+/**
+ * @brief rev and short: each revision's name in hex, whole or short, or FAIL.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _args   the command's arguments.
+ * @param[in]     _count  how many there are.
+ * @param[in]     _short  whether to shorten them.
+ * @return 0, always.
+ */
 static
 int
 d_tests_oracle_names(
@@ -5604,12 +5813,14 @@ d_tests_oracle_names(
     return 0;
 }
 
-/*
-d_tests_oracle_check
-  cat-check: each name read from standard input, as git cat-file
---batch-check writes it - name, type, size - BADHASH after one whose
-content is not its name's, "missing" for one not read.
-*/
+/**
+ * @brief cat-check: each name read from standard input, as git cat-file
+ *        --batch-check writes it - name, type, size - BADHASH after one whose
+ *        content is not its name's, "missing" for one not read.
+ *
+ * @param[in,out] _repo  the repository.
+ * @return 0, always.
+ */
 static
 int
 d_tests_oracle_check(
@@ -5663,11 +5874,15 @@ d_tests_oracle_check(
     return 0;
 }
 
-/*
-d_tests_oracle_log
-  log: the commits revisions reach, as git rev-list gives them -
---first-parent, -n most, and - path among the arguments.
-*/
+/**
+ * @brief log: the commits revisions reach, as git rev-list gives them -
+ *        --first-parent, -n most, and - path among the arguments.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _args   the command's arguments.
+ * @param[in]     _count  how many there are.
+ * @return 0 when walked; 1 otherwise.
+ */
 static
 int
 d_tests_oracle_log(
@@ -5744,10 +5959,14 @@ d_tests_oracle_log(
     return (walked) ? 0 : 1;
 }
 
-/*
-d_tests_oracle_tree
-  ls-tree [-r] name: a tree's entries, as git ls-tree writes them.
-*/
+/**
+ * @brief ls-tree [-r] name: a tree's entries, as git ls-tree writes them.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _tree    the tree's name.
+ * @param[in]     _prefix  the paths' prefix.
+ * @param[in]     _deep    whether subtrees are walked.
+ */
 static
 void
 d_tests_oracle_tree(
@@ -5819,13 +6038,19 @@ d_tests_oracle_tree(
     return;
 }
 
-/*
-d_tests_oracle_work
-  ls-files, check-ignore, check-attr and status, as git writes them:
-ls-files -s; check-ignore -v --non-matching; check-attr -a, ordered by
-name; status --porcelain --no-renames, with -uall, -uno, --ignored.
-  Long as four commands are answered here, each a few lines.
-*/
+/**
+ * @brief ls-files, check-ignore, check-attr and status, as git writes them:
+ *        ls-files -s; check-ignore -v --non-matching; check-attr -a, ordered by
+ *        name; status --porcelain --no-renames, with -uall, -uno, --ignored.
+ *
+ * @param[in,out] _repo     the repository.
+ * @param[in]     _command  the command's name.
+ * @param[in]     _args     the command's arguments.
+ * @param[in]     _count    how many there are.
+ * @return 0 when answered; 1 when the index cannot be read.
+ *
+ * Long as four commands are answered here, each a few lines.
+ */
 static
 int
 d_tests_oracle_work(
@@ -5928,10 +6153,14 @@ d_tests_oracle_work(
     return 0;
 }
 
-/*
-d_tests_oracle_status
-  status: as git status --porcelain --no-renames writes it.
-*/
+/**
+ * @brief status: as git status --porcelain --no-renames writes it.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _args   the command's arguments.
+ * @param[in]     _count  how many there are.
+ * @return 0 when answered; 1 when the status cannot be read.
+ */
 static
 int
 d_tests_oracle_status(
@@ -5990,12 +6219,15 @@ d_tests_oracle_status(
     return 0;
 }
 
-/*
-d_tests_oracle_config
-  config-list: each setting as git config --list --show-scope writes it;
-config-file path: a file's entries as git config -f path --list does, or
-the line git refuses.
-*/
+/**
+ * @brief config-list: each setting as git config --list --show-scope writes it;
+ *        config-file path: a file's entries as git config -f path --list does,
+ *        or the line git refuses.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _file  the file's path; NULL for config-list.
+ * @return 0 when answered; 1 when the file cannot be read.
+ */
 static
 int
 d_tests_oracle_config(
@@ -6065,13 +6297,20 @@ d_tests_oracle_config(
     return (doc) ? 0 : 1;
 }
 
-/*
-d_tests_oracle
-  As git's command answers, of the repository a path is in: rev, short,
-cat-check, cat, log, merge-base, ls-tree [-r], ls-files, check-ignore,
-check-attr, status, refs, config-list, config-file.
-  Long as a dispatch on the command is.
-*/
+/**
+ * @brief As git's command answers, of the repository a path is in: rev, short,
+ *        cat-check, cat, log, merge-base, ls-tree [-r], ls-files, check-ignore,
+ *        check-attr, status, refs, config-list, config-file.
+ *
+ * @param[in] _path     the path.
+ * @param[in] _command  the command's name.
+ * @param[in] _args     the command's arguments.
+ * @param[in] _count    how many there are.
+ * @return the command's status; 1 for a repository that does not open, or a
+ *         command not known.
+ *
+ * Long as a dispatch on the command is.
+ */
 static
 int
 d_tests_oracle(

@@ -66,6 +66,10 @@ static const char* const d_internal_type_names[5] =
     "", "commit", "tree", "blob", "tag"
 };
 
+/*
+d_git_object_type_name
+  A table of the names, by type.
+*/
 const char*
 d_git_object_type_name(
     enum dj_git_object_type _type
@@ -77,6 +81,10 @@ d_git_object_type_name(
            : "";
 }
 
+/*
+d_git_object_type_named
+  The table of the names, searched.
+*/
 enum dj_git_object_type
 d_git_object_type_named(
     const char* _name
@@ -97,6 +105,10 @@ d_git_object_type_named(
     return D_GIT_OBJECT_NONE;
 }
 
+/*
+d_git_object_release
+  The bytes freed, the object zeroed.
+*/
 void
 d_git_object_release(
     struct dj_git_object* _object
@@ -116,11 +128,16 @@ d_git_object_release(
     return;
 }
 
-/*
-d_internal_header
-  An object's header as git hashes it: its type's name, a space, its size
-in decimal, and a NUL; its length.
-*/
+/**
+ * @brief An object's header as git hashes it: its type's name, a space, its
+ *        size in decimal, and a NUL; its length.
+ *
+ * @param[in]  _type      the object's type.
+ * @param[in]  _size      its size.
+ * @param[out] _out       receives the header.
+ * @param[in]  _capacity  the size of `_out`.
+ * @return the header's length, its NUL among it.
+ */
 static
 size_t
 d_internal_header(
@@ -139,6 +156,10 @@ d_internal_header(
     return (written > 0) ? ((size_t)written + 1u) : 0u;
 }
 
+/*
+d_git_repo_hash_object
+  The header, then the content, fed to the repository's hash.
+*/
 void
 d_git_repo_hash_object(
     const struct dj_git_repo* _repo,
@@ -177,10 +198,13 @@ d_git_repo_hash_object(
 // 2.  STORES
 //==============================================================================
 
-/*
-d_internal_hex
-  A name in hex, terminated, of the repository's length.
-*/
+/**
+ * @brief A name in hex, terminated, of the repository's length.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _oid   the object's name.
+ * @param[out]    _out   receives the text, terminated.
+ */
 static
 void
 d_internal_hex(
@@ -196,10 +220,13 @@ d_internal_hex(
     return;
 }
 
-/*
-d_internal_store_add
-  A store of objects more, unless one of the same path is there already.
-*/
+/**
+ * @brief A store of objects more, unless one of the same path is there already.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _path  the store's objects directory.
+ * @return true when added, or there already; false when memory runs out.
+ */
 static
 bool
 d_internal_store_add(
@@ -252,10 +279,13 @@ d_internal_store_add(
     return true;
 }
 
-/*
-d_internal_resolve_path
-  A path relative to a directory, made whole: as it is when absolute.
-*/
+/**
+ * @brief A path relative to a directory, made whole: as it is when absolute.
+ *
+ * @param[in] _directory  the directory.
+ * @param[in] _path       the path.
+ * @return the path, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_resolve_path(
@@ -276,6 +306,16 @@ d_internal_resolve_path(
                            _path);
 }
 
+/**
+ * @brief Adds the stores an objects directory's info/alternates names, and
+ *        theirs, no deeper than git goes.
+ *
+ * @param[in,out] _repo     the repository.
+ * @param[in]     _objects  the objects directory.
+ * @param[in]     _depth    how many alternates deep it is.
+ * @return true when every store was added, or there were none; false when
+ *         memory runs out.
+ */
 static
 bool
 d_internal_alternates(
@@ -284,11 +324,18 @@ d_internal_alternates(
     unsigned            _depth
 );
 
-/*
-d_internal_alternate_line
-  One line of an alternates file: a comment, a path in C's quotes, or a
-path; relative to the objects directory that names it.
-*/
+/**
+ * @brief One line of an alternates file: a comment, a path in C's quotes, or a
+ *        path; relative to the objects directory that names it.
+ *
+ * @param[in,out] _repo     the repository.
+ * @param[in]     _objects  the objects directory that names it.
+ * @param[in]     _line     the line.
+ * @param[in]     _length   its length.
+ * @param[in]     _depth    how many alternates deep it is.
+ * @return true when added, or there was nothing to add; false when memory runs
+ *         out.
+ */
 static
 bool
 d_internal_alternate_line(
@@ -342,11 +389,16 @@ d_internal_alternate_line(
     return added;
 }
 
-/*
-d_internal_alternates
-  The stores an objects directory's info/alternates names, and theirs, no
-deeper than git goes.
-*/
+/**
+ * @brief Adds the stores an objects directory's info/alternates names, and
+ *        theirs, no deeper than git goes.
+ *
+ * @param[in,out] _repo     the repository.
+ * @param[in]     _objects  the objects directory.
+ * @param[in]     _depth    how many alternates deep it is.
+ * @return true when every store was added, or there were none; false when
+ *         memory runs out.
+ */
 static
 bool
 d_internal_alternates(
@@ -401,11 +453,14 @@ d_internal_alternates(
     return added;
 }
 
-/*
-d_internal_environment_alternates
-  The stores GIT_ALTERNATE_OBJECT_DIRECTORIES names, apart by colons -
-semicolons on Windows.
-*/
+/**
+ * @brief The stores GIT_ALTERNATE_OBJECT_DIRECTORIES names, apart by colons -
+ *        semicolons on Windows.
+ *
+ * @param[in,out] _repo       the repository.
+ * @param[in]     _separator  what separates the paths.
+ * @return true when every store was added; false when memory runs out.
+ */
 static
 bool
 d_internal_environment_alternates(
@@ -451,10 +506,11 @@ d_internal_environment_alternates(
 
 #if defined(_WIN32)
 
-/*
-d_internal_list_separator
-  What separates the paths of a list in the environment: `;` on Windows.
-*/
+/**
+ * @brief What separates the paths of a list in the environment: `;` on Windows.
+ *
+ * @return `;` on Windows; `:` elsewhere.
+ */
 static
 char
 d_internal_list_separator(void)
@@ -477,11 +533,14 @@ d_internal_list_separator(void)
 
 #endif  // _WIN32
 
-/*
-d_internal_stores
-  The stores, found the first time an object is wanted: the repository's
-own - GIT_OBJECT_DIRECTORY's, when it is set - then its alternates.
-*/
+/**
+ * @brief The stores, found the first time an object is wanted: the repository's
+ *        own - GIT_OBJECT_DIRECTORY's, when it is set - then its alternates.
+ *
+ * @param[in,out] _repo  the repository.
+ * @return true when found; false when there are none, the repository saying
+ *         why.
+ */
 static
 bool
 d_internal_stores(
@@ -518,6 +577,10 @@ d_internal_stores(
                                             NULL);
 }
 
+/*
+d_git_stores_release
+  Each store's packs closed and freed, then the stores and the bases kept.
+*/
 void
 d_git_stores_release(
     struct dj_git_repo* _repo
@@ -563,10 +626,12 @@ d_git_stores_release(
 // 3.  PACK INDEXES
 //==============================================================================
 
-/*
-d_internal_be32, d_internal_be64
-  Four and eight bytes read big-endian.
-*/
+/**
+ * @brief Four bytes read big-endian.
+ *
+ * @param[in] _bytes  the bytes.
+ * @return the word.
+ */
 static
 uint32_t
 d_internal_be32(
@@ -579,6 +644,12 @@ d_internal_be32(
            (uint32_t)_bytes[3];
 }
 
+/**
+ * @brief Eight bytes read big-endian.
+ *
+ * @param[in] _bytes  the bytes.
+ * @return the word.
+ */
 static
 uint64_t
 d_internal_be64(
@@ -589,12 +660,15 @@ d_internal_be64(
            (uint64_t)d_internal_be32(&_bytes[4]);
 }
 
-/*
-d_internal_index_layout
-  Where an index's tables are, by its version: 2, after its magic, with
-names, checksums, places and places past 4 GiB in tables of their own; 1,
-a place before each name. False for one too short for what it says.
-*/
+/**
+ * @brief Where an index's tables are, by its version: 2, after its magic, with
+ *        names, checksums, places and places past 4 GiB in tables of their own;
+ *        1, a place before each name.
+ *
+ * @param[in,out] _pack  the pack; its tables placed.
+ * @param[in]     _hash  the length of a name, in bytes.
+ * @return true when laid out; false for an index too short for what it says.
+ */
 static
 bool
 d_internal_index_layout(
@@ -642,12 +716,19 @@ d_internal_index_layout(
                                   + (2u * _hash)));
 }
 
-/*
-d_internal_pack_load
-  One pack: its index read and laid out, the pack's path beside it, ".pack"
-for ".idx"; the pack opened when an object is first read from it. An index
-that does not read is passed over, as git passes one over.
-*/
+/**
+ * @brief One pack: its index read and laid out, the pack's path beside it,
+ *        ".pack" for ".idx"; the pack opened when an object is first read from
+ *        it.
+ *
+ * @param[in,out] _repo      the repository.
+ * @param[in,out] _store     the store; the pack added.
+ * @param[in]     _pack_dir  the pack directory.
+ * @param[in]     _idx_name  the index's name.
+ * @return true when loaded, or passed over; false when memory runs out.
+ *
+ * An index that does not read is passed over, as git passes one over.
+ */
 static
 bool
 d_internal_pack_load(
@@ -719,10 +800,13 @@ d_internal_pack_load(
     return true;
 }
 
-/*
-d_internal_compare_names
-  Orders names, so packs are searched in the same order each time.
-*/
+/**
+ * @brief Orders names, so packs are searched in the same order each time.
+ *
+ * @param[in] _left   the one name.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_names(
@@ -734,11 +818,14 @@ d_internal_compare_names(
                   *(const char* const*)_right);
 }
 
-/*
-d_internal_packs
-  A store's packs, read the first time an object is looked for in it: each
-.idx in its pack directory.
-*/
+/**
+ * @brief A store's packs, read the first time an object is looked for in it:
+ *        each .idx in its pack directory.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in,out] _store  the store.
+ * @return true when read; false when none could be, the repository saying why.
+ */
 static
 bool
 d_internal_packs(
@@ -800,11 +887,15 @@ d_internal_packs(
                                              NULL);
 }
 
-/*
-d_internal_pack_find
-  The index of a name among a pack's, by the range its first byte's
-fanout gives and a binary search within it; D_GIT_REPO_NONE for none.
-*/
+/**
+ * @brief The index of a name among a pack's, by the range its first byte's
+ *        fanout gives and a binary search within it; D_GIT_REPO_NONE for none.
+ *
+ * @param[in] _pack  the pack.
+ * @param[in] _oid   the object's name.
+ * @param[in] _hash  the length of a name, in bytes.
+ * @return the name's index; D_GIT_REPO_NONE for none.
+ */
 static
 size_t
 d_internal_pack_find(
@@ -847,11 +938,14 @@ d_internal_pack_find(
     return D_GIT_REPO_NONE;
 }
 
-/*
-d_internal_pack_offset
-  Where in the pack an object of its index begins: a place of 4 bytes, or,
-its top bit set, one of 8 from the table of large places.
-*/
+/**
+ * @brief Where in the pack an object of its index begins: a place of 4 bytes,
+ *        or, its top bit set, one of 8 from the table of large places.
+ *
+ * @param[in] _pack   the pack.
+ * @param[in] _index  the object's index.
+ * @return the place.
+ */
 static
 uint64_t
 d_internal_pack_offset(
@@ -877,10 +971,13 @@ d_internal_pack_offset(
     return small;
 }
 
-/*
-d_internal_compare_offsets
-  Orders places in a pack.
-*/
+/**
+ * @brief Orders places in a pack.
+ *
+ * @param[in] _left   the one place.
+ * @param[in] _right  the other.
+ * @return less than 0 when `_left` goes first, as qsort reads it.
+ */
 static
 int
 d_internal_compare_offsets(
@@ -894,11 +991,14 @@ d_internal_compare_offsets(
     return (left < right) ? -1 : ( (left > right) ? 1 : 0 );
 }
 
-/*
-d_internal_pack_open
-  The pack opened, its header checked against its index, and every
-object's place in order, so each object's end is the next one's start.
-*/
+/**
+ * @brief The pack opened, its header checked against its index, and every
+ *        object's place in order, so each object's end is the next one's start.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in,out] _pack  the pack.
+ * @return true when open; false otherwise, the repository saying why.
+ */
 static
 bool
 d_internal_pack_open(
@@ -956,11 +1056,15 @@ d_internal_pack_open(
     return true;
 }
 
-/*
-d_internal_pack_end
-  Where the object at a place ends: at the next object's place, or the
-pack's trailer.
-*/
+/**
+ * @brief Where the object at a place ends: at the next object's place, or the
+ *        pack's trailer.
+ *
+ * @param[in] _pack    the pack.
+ * @param[in] _offset  the object's place in the pack.
+ * @param[in] _hash    the length of a name, in bytes.
+ * @return where it ends.
+ */
 static
 uint64_t
 d_internal_pack_end(
@@ -1021,14 +1125,20 @@ struct dj_internal_raw_object
     size_t                  size;
 };
 
-/*
-d_internal_entry_header
-  An object's header at a place in a pack: its type and size, the size
-seven bits a byte after the first four; then a delta's base - a place
-back, in git's offset encoding, or a name.
-  Long as a pack entry's header - its type, its size, and its base, by
-offset or by name - is read in one pass.
-*/
+/**
+ * @brief An object's header at a place in a pack: its type and size, the size
+ *        seven bits a byte after the first four; then a delta's base - a place
+ *        back, in git's offset encoding, or a name.
+ *
+ * @param[in]  _repo    the repository.
+ * @param[in]  _pack    the pack.
+ * @param[in]  _offset  the object's place in the pack.
+ * @param[out] _out     receives the header.
+ * @return true when read; false for one git would not read.
+ *
+ * Long as a pack entry's header - its type, its size, and its base, by offset
+ * or by name - is read in one pass.
+ */
 static
 bool
 d_internal_entry_header(
@@ -1131,10 +1241,14 @@ d_internal_entry_header(
              (_out->stream < end) );
 }
 
-/*
-d_internal_entry_inflate
-  An object's stream, read and inflated to the size its header says.
-*/
+/**
+ * @brief An object's stream, read and inflated to the size its header says.
+ *
+ * @param[in]  _pack   the pack.
+ * @param[in]  _entry  the object's header.
+ * @param[out] _out    receives the bytes.
+ * @return true when inflated to its size; false otherwise.
+ */
 static
 bool
 d_internal_entry_inflate(
@@ -1183,10 +1297,15 @@ d_internal_entry_inflate(
              (_out->bytes) );
 }
 
-/*
-d_internal_varint
-  A delta's size, seven bits a byte, least significant first.
-*/
+/**
+ * @brief A delta's size, seven bits a byte, least significant first.
+ *
+ * @param[in]     _delta   the delta.
+ * @param[in]     _length  its length.
+ * @param[in,out] _at      where to read; moved past the size.
+ * @param[out]    _out     receives the size.
+ * @return true when read; false past its end, or for one past 64 bits.
+ */
 static
 bool
 d_internal_varint(
@@ -1221,11 +1340,18 @@ d_internal_varint(
     return false;
 }
 
-/*
-d_internal_delta_copy
-  A delta's copy: which of up to four bytes of place and three of size
-follow, by the command's bits; a size of 0 is 64 KiB.
-*/
+/**
+ * @brief A delta's copy: which of up to four bytes of place and three of size
+ *        follow, by the command's bits; a size of 0 is 64 KiB.
+ *
+ * @param[in]     _delta       the delta.
+ * @param[in]     _length      its length.
+ * @param[in,out] _at          where to read; moved past the copy.
+ * @param[in]     _command     the command.
+ * @param[out]    _out_offset  receives the place in the base.
+ * @param[out]    _out_size    receives the size.
+ * @return true when read; false past its end.
+ */
 static
 bool
 d_internal_delta_copy(
@@ -1273,14 +1399,22 @@ d_internal_delta_copy(
     return true;
 }
 
-/*
-d_internal_delta_apply
-  A delta applied to its base, as git's patch_delta applies one: the base's
-size and the result's, then copies from the base and inserts of the
-delta's own bytes, until the result is its size.
-  Long as a delta's two sizes and its copies and inserts are read in one
-loop, each checked.
-*/
+/**
+ * @brief A delta applied to its base, as git's patch_delta applies one: the
+ *        base's size and the result's, then copies from the base and inserts of
+ *        the delta's own bytes, until the result is its size.
+ *
+ * @param[in]  _base       the base.
+ * @param[in]  _base_size  its size.
+ * @param[in]  _delta      the delta.
+ * @param[in]  _length     its length.
+ * @param[out] _out        receives the result.
+ * @return true when applied; false for a delta that does not fit its base, or
+ *         when memory runs out.
+ *
+ * Long as a delta's two sizes and its copies and inserts are read in one loop,
+ * each checked.
+ */
 static
 bool
 d_internal_delta_apply(
@@ -1382,10 +1516,14 @@ d_internal_delta_apply(
     return true;
 }
 
-/*
-d_internal_cache_slot
-  The slot a place's base is kept in.
-*/
+/**
+ * @brief The slot a place's base is kept in.
+ *
+ * @param[in] _store   the store's index.
+ * @param[in] _pack    the pack's index.
+ * @param[in] _offset  the place.
+ * @return the slot.
+ */
 static
 size_t
 d_internal_cache_slot(
@@ -1401,10 +1539,16 @@ d_internal_cache_slot(
     return (size_t)(mixed >> 56) % D_GIT_CACHE_SLOTS;
 }
 
-/*
-d_internal_cache_find
-  A base kept for a place, copied; false for none.
-*/
+/**
+ * @brief A base kept for a place, copied; false for none.
+ *
+ * @param[in]  _repo    the repository.
+ * @param[in]  _store   the store's index.
+ * @param[in]  _pack    the pack's index in its store.
+ * @param[in]  _offset  the object's place in the pack.
+ * @param[out] _out     receives the copy.
+ * @return true when one is kept; false for none, or when memory runs out.
+ */
 static
 bool
 d_internal_cache_find(
@@ -1446,11 +1590,16 @@ d_internal_cache_find(
     return true;
 }
 
-/*
-d_internal_cache_keep
-  Keeps a base for its place, in place of what its slot held, unless it is
-too large to keep.
-*/
+/**
+ * @brief Keeps a base for its place, in place of what its slot held, unless it
+ *        is too large to keep.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _store   the store's index.
+ * @param[in]     _pack    the pack's index in its store.
+ * @param[in]     _offset  the object's place in the pack.
+ * @param[in]     _object  the object.
+ */
 static
 void
 d_internal_cache_keep(
@@ -1500,6 +1649,16 @@ d_internal_cache_keep(
     return;
 }
 
+/**
+ * @brief An object, by name, from the first store that has it: loose there,
+ *        then in each of its packs.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _oid   the object's name.
+ * @param[out]    _out   receives the object.
+ * @return true when read; false when no store has it, or it is unsound, the
+ *         repository saying why.
+ */
 static
 bool
 d_internal_read_any(
@@ -1508,6 +1667,17 @@ d_internal_read_any(
     struct dj_internal_raw_object* _out
 );
 
+/**
+ * @brief The object at a place in a pack: its deltas walked back, place by
+ *        place, to a base, then applied outward.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _store   the store's index.
+ * @param[in]     _pack    the pack's index in its store.
+ * @param[in]     _offset  the object's place in the pack.
+ * @param[out]    _out     receives the object.
+ * @return true when read; false otherwise, the repository saying why.
+ */
 static
 bool
 d_internal_packed_at(
@@ -1518,10 +1688,16 @@ d_internal_packed_at(
     struct dj_internal_raw_object* _out
 );
 
-/*
-d_internal_delta_base
-  The base a delta needs: back along its pack, or named anywhere.
-*/
+/**
+ * @brief The base a delta needs: back along its pack, or named anywhere.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _store  the store's index.
+ * @param[in]     _pack   the pack's index in its store.
+ * @param[in]     _entry  the delta's header.
+ * @param[out]    _out    receives the base.
+ * @return true when read; false otherwise, the repository saying why.
+ */
 static
 bool
 d_internal_delta_base(
@@ -1547,12 +1723,19 @@ d_internal_delta_base(
                                _out);
 }
 
-/*
-d_internal_chain_apply
-  A chain of deltas applied outward from their base: each one's delta
-inflated and applied to what the one before it made, each result kept as
-a base for what comes after.
-*/
+/**
+ * @brief A chain of deltas applied outward from their base: each one's delta
+ *        inflated and applied to what the one before it made, each result kept
+ *        as a base for what comes after.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _store   the store's index.
+ * @param[in]     _pack    the pack's index in its store.
+ * @param[in]     _chain   the deltas, the base's first.
+ * @param[in]     _count   how many.
+ * @param[in,out] _object  the base; the result in its place.
+ * @return true when read; false otherwise, the repository saying why.
+ */
 static
 bool
 d_internal_chain_apply(
@@ -1607,10 +1790,14 @@ d_internal_chain_apply(
     return true;
 }
 
-/*
-d_internal_chain_grow
-  Room for one more delta in a chain.
-*/
+/**
+ * @brief Room for one more delta in a chain.
+ *
+ * @param[in,out] _chain     the chain; replaced when it grows.
+ * @param[in]     _count     how many it holds.
+ * @param[in,out] _capacity  how many it has room for.
+ * @return true when there is room; false when memory runs out.
+ */
 static
 bool
 d_internal_chain_grow(
@@ -1643,14 +1830,21 @@ d_internal_chain_grow(
     return true;
 }
 
-/*
-d_internal_packed_at
-  The object at a place in a pack: its deltas walked back, place by place,
-to a base - an object of its own, one kept, or one named - then applied
-outward. A base named is read by name, which may lead to another pack.
-  Long as a chain of deltas is followed to its base, from the cache or the
-pack, before it is applied.
-*/
+/**
+ * @brief The object at a place in a pack: its deltas walked back, place by
+ *        place, to a base, then applied outward.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _store   the store's index.
+ * @param[in]     _pack    the pack's index in its store.
+ * @param[in]     _offset  the object's place in the pack.
+ * @param[out]    _out     receives the object.
+ * @return true when read; false otherwise, the repository saying why.
+ *
+ * A base named is read by name, which may lead to another pack. Long as a chain
+ * of deltas is followed to its base, from the cache or the pack, before it is
+ * applied.
+ */
 static
 bool
 d_internal_packed_at(
@@ -1780,11 +1974,15 @@ d_internal_packed_at(
 // 5.  LOOSE OBJECTS
 //==============================================================================
 
-/*
-d_internal_loose_path
-  Where a loose object would be: its name's first two digits a directory,
-the rest the file.
-*/
+/**
+ * @brief Where a loose object would be: its name's first two digits a
+ *        directory, the rest the file.
+ *
+ * @param[in] _repo     the repository.
+ * @param[in] _objects  the objects directory.
+ * @param[in] _oid      the object's name.
+ * @return the path, for the caller to free; NULL when memory runs out.
+ */
 static
 char*
 d_internal_loose_path(
@@ -1807,11 +2005,17 @@ d_internal_loose_path(
                            hex);
 }
 
-/*
-d_internal_loose_header
-  A loose object's header, "type size" and a NUL: its type, its size, and
-how long it is; false for one git would not read.
-*/
+/**
+ * @brief A loose object's header, "type size" and a NUL: its type, its size,
+ *        and how long it is; false for one git would not read.
+ *
+ * @param[in]  _bytes     the object's bytes, inflated.
+ * @param[in]  _length    how many.
+ * @param[out] _out_type  receives the type.
+ * @param[out] _out_size  receives the size.
+ * @param[out] _out_used  receives the header's length.
+ * @return true when read; false for one git would not read.
+ */
 static
 bool
 d_internal_loose_header(
@@ -1870,12 +2074,18 @@ d_internal_loose_header(
              (nul > (space + 1)) );
 }
 
-/*
-d_internal_loose_read
-  A loose object of a store: inflated, its header read, its size as the
-header says, its name the hash of all it is. False with nothing said when
-it is not there; said when it is, but is unsound.
-*/
+/**
+ * @brief A loose object of a store: inflated, its header read, its size as the
+ *        header says, its name the hash of all it is.
+ *
+ * @param[in,out] _repo       the repository.
+ * @param[in]     _objects    the objects directory.
+ * @param[in]     _oid        the object's name.
+ * @param[out]    _out        receives the object.
+ * @param[out]    _out_there  receives whether there is a file of it.
+ * @return true when read; false when it is not there, nothing said, or is
+ *         unsound, the repository saying why.
+ */
 static
 bool
 d_internal_loose_read(
@@ -1969,11 +2179,16 @@ d_internal_loose_read(
 // 6.  READING
 //==============================================================================
 
-/*
-d_internal_read_any
-  An object, by name, from the first store that has it: loose there, then
-in each of its packs.
-*/
+/**
+ * @brief An object, by name, from the first store that has it: loose there,
+ *        then in each of its packs.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _oid   the object's name.
+ * @param[out]    _out   receives the object.
+ * @return true when read; false when no store has it, or it is unsound, the
+ *         repository saying why.
+ */
 static
 bool
 d_internal_read_any(
@@ -2046,6 +2261,10 @@ d_internal_read_any(
                            NULL);
 }
 
+/*
+d_git_repo_read
+  d_internal_read_any, its bytes handed over.
+*/
 bool
 d_git_repo_read(
     struct dj_git_repo*      _repo,
@@ -2093,6 +2312,10 @@ d_git_repo_read(
     return true;
 }
 
+/*
+d_git_repo_has
+  Each store searched, loose then packed, without reading the object.
+*/
 bool
 d_git_repo_has(
     struct dj_git_repo*      _repo,
@@ -2155,10 +2378,15 @@ d_git_repo_has(
 // 7.  PARSING
 //==============================================================================
 
-/*
-d_internal_parse_name
-  A name in hex at the start of text, of the repository's length.
-*/
+/**
+ * @brief A name in hex at the start of text, of the repository's length.
+ *
+ * @param[in]  _repo    the repository.
+ * @param[in]  _text    the text.
+ * @param[in]  _length  its length.
+ * @param[out] _out     receives the name.
+ * @return true when read; false otherwise.
+ */
 static
 bool
 d_internal_parse_name(
@@ -2187,14 +2415,18 @@ d_internal_parse_name(
                                 _out);
 }
 
-/*
-d_internal_parse_person
-  An author, committer or tagger, as git's split_ident_line reads one:
-the name before ` <`, the address between the angles, then the time and
-the zone.
-  Long as git's split_ident_line is, which it follows: the name, the
-address, the time and the zone.
-*/
+/**
+ * @brief An author, committer or tagger, as git's split_ident_line reads one:
+ *        the name before ` <`, the address between the angles, then the time
+ *        and the zone.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _out     receives the result.
+ *
+ * Long as git's split_ident_line is, which it follows: the name, the address,
+ * the time and the zone.
+ */
 static
 void
 d_internal_parse_person(
@@ -2283,12 +2515,21 @@ d_internal_parse_person(
     return;
 }
 
-/*
-d_internal_header_line
-  The next header line of a commit or tag from `*_at`: its key and value,
-`*_at` moved past it and the lines that continue it, which begin with a
-space. False at the blank line that ends the headers, or the content's end.
-*/
+/**
+ * @brief The next header line of a commit or tag from `*_at`: its key and
+ *        value, `*_at` moved past it and the lines that continue it, which
+ *        begin with a space.
+ *
+ * @param[in]     _object            the commit or tag.
+ * @param[in,out] _at                where to read; moved past the line and
+ *                                   those that continue it.
+ * @param[out]    _out_value         receives the value.
+ * @param[out]    _out_value_length  receives the value's length.
+ * @param[out]    _out_key           receives the key, terminated.
+ * @param[in]     _key_capacity      the size of `_out_key`.
+ * @return true for a line; false at the blank line that ends the headers, or
+ *         the content's end.
+ */
 static
 bool
 d_internal_header_line(
@@ -2344,11 +2585,18 @@ d_internal_header_line(
     return true;
 }
 
-/*
-d_internal_commit_header
-  One header of a commit kept: its tree, a parent, its author, committer
-and encoding; any other passed over.
-*/
+/**
+ * @brief One header of a commit kept: its tree, a parent, its author, committer
+ *        and encoding; any other passed over.
+ *
+ * @param[in]     _repo    the repository.
+ * @param[in]     _key     the key.
+ * @param[in]     _value   the value.
+ * @param[in]     _length  its length.
+ * @param[in,out] _out     the commit; the header kept.
+ * @return true when kept; false for one git would not read, or when memory runs
+ *         out.
+ */
 static
 bool
 d_internal_commit_header(
@@ -2413,6 +2661,11 @@ d_internal_commit_header(
     return true;
 }
 
+/*
+d_git_repo_parse_commit
+  Each header line kept by d_internal_commit_header; the message what follows
+the blank line.
+*/
 bool
 d_git_repo_parse_commit(
     const struct dj_git_repo*   _repo,
@@ -2473,6 +2726,10 @@ d_git_repo_parse_commit(
     return tree;
 }
 
+/*
+d_git_commit_release
+  The parents freed, the commit zeroed.
+*/
 void
 d_git_commit_release(
     struct dj_git_commit* _commit
@@ -2492,6 +2749,11 @@ d_git_commit_release(
     return;
 }
 
+/*
+d_git_repo_parse_tag
+  Its object, type, tag and tagger read from its headers; the message what
+follows the blank line.
+*/
 bool
 d_git_repo_parse_tag(
     const struct dj_git_repo*   _repo,
@@ -2568,6 +2830,10 @@ d_git_repo_parse_tag(
              (_out->type != D_GIT_OBJECT_NONE) );
 }
 
+/*
+d_git_repo_tree_next
+  Mode in octal, a space, a name and its NUL, then the raw name.
+*/
 bool
 d_git_repo_tree_next(
     const struct dj_git_repo*   _repo,
@@ -2633,6 +2899,10 @@ d_git_repo_tree_next(
     return true;
 }
 
+/*
+d_git_tree_find
+  Each name of the path looked for in its tree in turn.
+*/
 bool
 d_git_tree_find(
     struct dj_git_repo*      _repo,
@@ -2715,7 +2985,7 @@ d_git_tree_find(
 // 8.  PREFIXES
 //==============================================================================
 
-// d_internal_prefix
+// dj_internal_prefix
 //   struct: a prefix being looked for: its bytes, the length in hex
 //   digits, and what has been found - the first name, and whether
 //   another differs from it.
@@ -2727,10 +2997,13 @@ struct dj_internal_prefix
     size_t            found;
 };
 
-/*
-d_internal_prefix_matches
-  Whether a name begins with the prefix's digits.
-*/
+/**
+ * @brief Whether a name begins with the prefix's digits.
+ *
+ * @param[in] _prefix  the prefix.
+ * @param[in] _name    the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_prefix_matches(
@@ -2753,10 +3026,13 @@ d_internal_prefix_matches(
                   == (_prefix->bytes.bytes[whole] & 0xF0u)) );
 }
 
-/*
-d_internal_prefix_found
-  A name the prefix matches, counted once however many places hold it.
-*/
+/**
+ * @brief A name the prefix matches, counted once however many places hold it.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in,out] _prefix  the prefix.
+ * @param[in]     _oid     the object's name.
+ */
 static
 void
 d_internal_prefix_found(
@@ -2781,11 +3057,14 @@ d_internal_prefix_found(
     return;
 }
 
-/*
-d_internal_prefix_loose
-  The loose names of a store the prefix matches: its first two digits a
-directory, the rest each file's name.
-*/
+/**
+ * @brief The loose names of a store the prefix matches: its first two digits a
+ *        directory, the rest each file's name.
+ *
+ * @param[in]     _repo     the repository.
+ * @param[in]     _objects  the objects directory.
+ * @param[in,out] _prefix   the prefix; what is found kept.
+ */
 static
 void
 d_internal_prefix_loose(
@@ -2850,11 +3129,14 @@ d_internal_prefix_loose(
     return;
 }
 
-/*
-d_internal_prefix_pack
-  The names of a pack the prefix matches: from the first not before the
-prefix, by binary search, while they match.
-*/
+/**
+ * @brief The names of a pack the prefix matches: from the first not before the
+ *        prefix, by binary search, while they match.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _pack    the pack's index in its store.
+ * @param[in]     _prefix  the prefix.
+ */
 static
 void
 d_internal_prefix_pack(
@@ -2909,11 +3191,14 @@ d_internal_prefix_pack(
     return;
 }
 
-/*
-d_internal_prefix_search
-  Every store searched for the prefix, loose and packed, until two names
-are found.
-*/
+/**
+ * @brief Every store searched for the prefix, loose and packed, until two names
+ *        are found.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in,out] _prefix  the prefix; what is found kept.
+ * @return true when searched; false when the stores cannot be.
+ */
 static
 bool
 d_internal_prefix_search(
@@ -2959,11 +3244,15 @@ d_internal_prefix_search(
     return true;
 }
 
-/*
-d_internal_prefix_of
-  A prefix read from hex digits: whole bytes, and a last half; the rest of
-its bytes 0, so a search begins at the first name it could match.
-*/
+/**
+ * @brief A prefix read from hex digits: whole bytes, and a last half; the rest
+ *        of its bytes 0, so a search begins at the first name it could match.
+ *
+ * @param[in]  _hex     the digits.
+ * @param[in]  _length  how many.
+ * @param[out] _out     receives the prefix.
+ * @return true when read; false for a byte that is not a hex digit.
+ */
 static
 bool
 d_internal_prefix_of(
@@ -3003,6 +3292,10 @@ d_internal_prefix_of(
     return true;
 }
 
+/*
+d_git_repo_prefix_find
+  d_internal_prefix_search, which stops once two names are found.
+*/
 bool
 d_git_repo_prefix_find(
     struct dj_git_repo* _repo,
@@ -3038,13 +3331,18 @@ d_git_repo_prefix_find(
     return true;
 }
 
-/*
-d_internal_midx_layer
-  One file of a multi-pack index: how many objects it names, added to
-_objects, and the names of the packs it covers, each ended by its NUL,
-added to _names. False for a file that is not one, or not of this
-repository's hash, which git sets aside as if it were not there.
-*/
+/**
+ * @brief One file of a multi-pack index: how many objects it names, added to
+ *        _objects, and the names of the packs it covers, each ended by its NUL,
+ *        added to _names.
+ *
+ * @param[in,out] _repo     the repository.
+ * @param[in]     _path     the file's path.
+ * @param[in,out] _objects  the count of objects; added to.
+ * @param[in,out] _names    the packs' names; added to.
+ * @return true when read; false for a file that is not one, or not of this
+ *         repository's hash, which git sets aside as if it were not there.
+ */
 static
 bool
 d_internal_midx_layer(
@@ -3129,12 +3427,17 @@ d_internal_midx_layer(
     return read;
 }
 
-/*
-d_internal_midx_chain
-  The layers of an incremental multi-pack index, read in the order its
-chain names them, oldest first; as git, the layers that read before the
-first that does not. False for no chain, or no layer read.
-*/
+/**
+ * @brief The layers of an incremental multi-pack index, read in the order its
+ *        chain names them, oldest first; as git, the layers that read before
+ *        the first that does not.
+ *
+ * @param[in,out] _repo      the repository.
+ * @param[in]     _pack_dir  the pack directory.
+ * @param[in,out] _objects   the count of objects; added to.
+ * @param[in,out] _names     the packs' names; added to.
+ * @return true when a layer was read; false for no chain, or no layer read.
+ */
 static
 bool
 d_internal_midx_chain(
@@ -3210,13 +3513,17 @@ d_internal_midx_chain(
     return (layers > 0u);
 }
 
-/*
-d_internal_midx
-  A store's multi-pack index, as git loads it: pack/multi-pack-index, or,
-without one, the chain in pack/multi-pack-index.d; how many objects it
-names, and the packs it covers. False for none, or with
-core.multiPackIndex false.
-*/
+/**
+ * @brief A store's multi-pack index, as git loads it: pack/multi-pack-index,
+ *        or, without one, the chain in pack/multi-pack-index.d; how many
+ *        objects it names, and the packs it covers.
+ *
+ * @param[in,out] _repo     the repository.
+ * @param[in]     _store    the store.
+ * @param[in,out] _objects  the count of objects; added to.
+ * @param[in,out] _names    the packs' names; added to.
+ * @return true when found; false for none, or with core.multiPackIndex false.
+ */
 static
 bool
 d_internal_midx(
@@ -3269,11 +3576,14 @@ d_internal_midx(
     return found;
 }
 
-/*
-d_internal_midx_covers
-  Whether a pack is among those a multi-pack index covers: its index's name,
-pack-<name>.idx, among the index's names.
-*/
+/**
+ * @brief Whether a pack is among those a multi-pack index covers: its index's
+ *        name, pack-<name>.idx, among the index's names.
+ *
+ * @param[in] _names  the index's packs' names.
+ * @param[in] _pack   the pack.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_midx_covers(
@@ -3320,15 +3630,19 @@ d_internal_midx_covers(
     return false;
 }
 
-/*
-d_internal_auto_abbrev
-  The length core.abbrev's auto gives, as git's find_unique_abbrev counts
-it: half the bits of how many objects the packs hold, rounded up, but no
-fewer than 7. A store's multi-pack index counts for the packs it covers,
-each object once, and the packs it does not cover count as they are, as
-git 2.53 and later count them; git before 2.53 counted a covered pack
-again once it had opened it.
-*/
+/**
+ * @brief The length core.abbrev's auto gives, as git's find_unique_abbrev
+ *        counts it: half the bits of how many objects the packs hold, rounded
+ *        up, but no fewer than 7.
+ *
+ * @param[in,out] _repo  the repository.
+ * @return the length.
+ *
+ * A store's multi-pack index counts for the packs it covers, each object once,
+ * and the packs it does not cover count as they are, as git 2.53 and later
+ * count them; git before 2.53 counted a covered pack again once it had opened
+ * it.
+ */
 static
 size_t
 d_internal_auto_abbrev(
@@ -3391,11 +3705,14 @@ d_internal_auto_abbrev(
     return (length < 7u) ? 7u : length;
 }
 
-/*
-d_internal_least_abbrev
-  The length to begin abbreviating at: the one asked for, or core.abbrev's
--- a number, "auto", or "no" for the whole name.
-*/
+/**
+ * @brief The length to begin abbreviating at: the one asked for, or
+ *        core.abbrev's - a number, "auto", or "no" for the whole name.
+ *
+ * @param[in,out] _repo   the repository.
+ * @param[in]     _least  the length asked for; 0 for core.abbrev's.
+ * @return the length.
+ */
 static
 size_t
 d_internal_least_abbrev(
@@ -3434,6 +3751,10 @@ d_internal_least_abbrev(
     return d_internal_auto_abbrev(_repo);
 }
 
+/*
+d_git_repo_abbreviate
+  Longer, from the least length, until the prefix names this object alone.
+*/
 bool
 d_git_repo_abbreviate(
     struct dj_git_repo*      _repo,

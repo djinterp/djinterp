@@ -21,12 +21,19 @@
 #include "../../../../inc/djinterp/tools/dawk/dlayout.h"  // d_layout_table_holds
 
 
-/*
-d_internal_ancestor_attribute
-  Returns the value of an attribute on this node or the nearest ancestor that
-carries it.  A derivation names a fact, not a place: top-level-dir() should
-not have to know that `top` lives on the file node three levels up.
-*/
+/**
+ * @brief Returns the value of an attribute on this node or the nearest ancestor
+ *        that carries it.
+ *
+ * @param[in] _tree        the node tree.
+ * @param[in] _node_index  the node's index.
+ * @param[in] _name        the name.
+ * @return the value; NULL when neither the node nor any ancestor carries the
+ *         attribute.
+ *
+ * A derivation names a fact, not a place: top-level-dir() should not have to
+ * know that `top` lives on the file node three levels up.
+ */
 static
 const char*
 d_internal_ancestor_attribute(
@@ -75,13 +82,20 @@ d_internal_ancestor_attribute(
     return NULL;
 }
 
-/*
-d_internal_table_lookup
-  Finds a row in a sheet `@table` by key and returns its first value.  This is
-what makes @table more than decoration: a derivation reads the guide's own
-data out of the sheet rather than carrying a copy compiled into C, so the
-table has exactly one home and the sheet is the whole specification.
-*/
+/**
+ * @brief Finds a row in a sheet `@table` by key and returns its first value.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _table  the table's name.
+ * @param[in] _key    the key.
+ * @return the value; "" for a row without one; NULL when the table or the row
+ *         is missing.
+ *
+ * This is what makes @table more than decoration: a derivation reads the
+ * guide's own data out of the sheet rather than carrying a copy compiled into
+ * C, so the table has exactly one home and the sheet is the whole
+ * specification.
+ */
 static
 const char*
 d_internal_table_lookup(
@@ -153,14 +167,21 @@ d_internal_table_lookup(
     return NULL;
 }
 
-/*
-d_internal_guard_name
-  Derives a header's include guard from its path, exactly as the guide's
-Include Guards section states it: DJINTERP_, the subsystem prefix for the
-top-level directory, every remaining directory segment, the file stem, and
-_H or _HPP.  Every run of characters that is not alphanumeric collapses to a
-single underscore.
-*/
+/**
+ * @brief Derives a header's include guard from its path, exactly as the guide's
+ *        Include Guards section states it: DJINTERP_, the subsystem prefix for
+ *        the top-level directory, every remaining directory segment, the file
+ *        stem, and _H or _HPP.
+ *
+ * @param[in]  _sheet     the sheet.
+ * @param[in]  _path      the header's path.
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _out_size  the size of `_out`.
+ * @return true when the name was derived and fit; false otherwise.
+ *
+ * Every run of characters that is not alphanumeric collapses to a single
+ * underscore.
+ */
 static
 bool
 d_internal_guard_name(
@@ -285,11 +306,14 @@ d_internal_guard_name(
     return true;
 }
 
-/*
-d_internal_format_of
-  Returns the pattern string of a `format:` declaration's function argument -
-the "YYYY.MM.DD" in `format: date("YYYY.MM.DD")` - or NULL.
-*/
+/**
+ * @brief The pattern of a `format:` declaration's function argument: the
+ *        "YYYY.MM.DD" in `format: date("YYYY.MM.DD")`.
+ *
+ * @param[in] _sheet        the sheet.
+ * @param[in] _declaration  the declaration.
+ * @return the pattern; NULL when the declaration holds no such argument.
+ */
 static
 const char*
 d_internal_format_of(
@@ -327,13 +351,18 @@ d_internal_format_of(
     return NULL;
 }
 
-/*
-d_internal_format_matches_at
-  Tests whether `_text` matches `_pattern` exactly, starting at `_at`.  In a
-pattern, Y, M and D each stand for one decimal digit and every other
-character stands for itself.  A date is the only format the guide needs, and
-this is the smallest notation that states one without becoming a regex.
-*/
+/**
+ * @brief Whether a text matches a pattern exactly, starting at an offset.
+ *
+ * @param[in] _text     the text.
+ * @param[in] _at       the offset.
+ * @param[in] _pattern  the pattern.
+ * @return true when it does; false otherwise.
+ *
+ * In a pattern, Y, M and D each stand for one decimal digit and every other
+ * character stands for itself.  A date is the only format the guide needs, and
+ * this is the smallest notation that states one without becoming a regex.
+ */
 static
 bool
 d_internal_format_matches_at(
@@ -1121,6 +1150,11 @@ static const struct dj_schema_property d_internal_lint_properties[] =
     { "width",        false, NULL, NULL, d_property_evaluate, NULL }
 };
 
+/*
+d_property_schema
+  A static registry, built once: the properties the evaluator knows, each with
+what it accepts.
+*/
 const struct dj_schema*
 d_property_schema(void)
 {

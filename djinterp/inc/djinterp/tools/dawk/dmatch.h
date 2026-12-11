@@ -45,6 +45,16 @@ TABLE OF CONTENTS
 
 // 1.1    Matching
 //------------------------------------------------------------------------------
+/**
+ * @brief Tests one complex selector against one node.
+ *
+ * @param[in] _sheet     the sheet.
+ * @param[in] _tree      the node tree.
+ * @param[in] _node      the node's index.
+ * @param[in] _selector  the selector's index in the sheet.
+ * @return true when the node matches it; false otherwise, or for a missing
+ *         sheet, tree or selector.
+ */
 bool
 d_match_selector(
     const struct dj_dss_sheet* _sheet,
@@ -53,6 +63,16 @@ d_match_selector(
     uint32_t                   _selector
 );
 
+/**
+ * @brief Tests a node against a rule's selector list: a match of any one
+ *        selector is a match of the rule.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _tree   the node tree.
+ * @param[in] _node   the node's index.
+ * @param[in] _rule   the rule.
+ * @return true when the node matches the rule; false otherwise.
+ */
 bool
 d_match_rule(
     const struct dj_dss_sheet* _sheet,
@@ -80,6 +100,11 @@ d_match_index_new(
     const struct dj_dss_sheet* _sheet
 );
 
+/**
+ * @brief Releases a match index.
+ *
+ * @param[in,out] _index  the index; NULL is accepted, as free accepts it.
+ */
 void
 d_match_index_free(
     struct dj_match_index* _index
@@ -125,6 +150,16 @@ d_match_rule_specificity(
 
 // 1.3    Validation
 //------------------------------------------------------------------------------
+/**
+ * @brief Finds the first simple selector in a sheet that the matcher cannot
+ *        evaluate.
+ *
+ * @param[in]  _sheet     the sheet.
+ * @param[out] _out_line  receives the line of the rule that carries it.
+ * @param[out] _out_name  receives its name.
+ * @return true when one was found; false when the matcher can evaluate the
+ *         whole sheet.
+ */
 bool
 d_match_unsupported(
     const struct dj_dss_sheet* _sheet,

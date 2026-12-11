@@ -32,10 +32,12 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       what is checked, as a failure names it.
+ */
 static
 void
 d_tests_check(
@@ -56,10 +58,12 @@ d_tests_check(
     return;
 }
 
-/*
-d_tests_doc
-  A document of a text that must read.
-*/
+/**
+ * @brief A document of a text that must read.
+ *
+ * @param[in] _text  the text.
+ * @return the document; NULL, reported, when it does not read.
+ */
 static
 struct dj_cmake_doc*
 d_tests_doc(
@@ -84,10 +88,14 @@ d_tests_doc(
     return doc;
 }
 
-/*
-d_tests_text_is
-  Whether a document's text is the text expected; a difference is printed.
-*/
+/**
+ * @brief Whether a document's text is the text expected; a difference is
+ *        printed.
+ *
+ * @param[in] _doc       the document.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_text_is(
@@ -115,10 +123,15 @@ d_tests_text_is(
     return same;
 }
 
-/*
-d_tests_refused
-  Whether a change was refused, the document unchanged and saying why.
-*/
+/**
+ * @brief Whether a change was refused, the document unchanged and saying why.
+ *
+ * @param[in] _doc     the document.
+ * @param[in] _kept    what the change gave.
+ * @param[in] _before  the text before it.
+ * @param[in] _why     what the document must say.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_refused(
@@ -875,7 +888,7 @@ d_tests_saving(
 // THE FUZZ
 //==============================================================================
 
-// d_tests_fuzz
+// dj_tests_fuzz
 //   struct: a run's random state and what it counted.
 struct dj_tests_fuzz
 {
@@ -887,11 +900,14 @@ struct dj_tests_fuzz
     size_t        failed;
 };
 
-/*
-d_tests_random
-  A number below `_limit`, from a linear congruential generator; 0 for a
-limit of 0.
-*/
+/**
+ * @brief A number below `_limit`, from a linear congruential generator; 0 for a
+ *        limit of 0.
+ *
+ * @param[in,out] _fuzz   the fuzzer's state.
+ * @param[in]     _limit  the limit.
+ * @return the number.
+ */
 static
 size_t
 d_tests_random(
@@ -906,12 +922,16 @@ d_tests_random(
                : 0u;
 }
 
-/*
-d_tests_one_change
-  Makes one change at random, from a pool of texts that hold every shape
-a change may be given, good and bad.
-  Long as it is a table of the changes, each a call.
-*/
+/**
+ * @brief Makes one change at random, from a pool of texts that hold every shape
+ *        a change may be given, good and bad.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in,out] _fuzz  the fuzzer's state.
+ * @return true when the change was kept; false when refused.
+ *
+ * Long as it is a table of the changes, each a call.
+ */
 static
 bool
 d_tests_one_change(
@@ -1030,16 +1050,23 @@ d_tests_one_change(
                               strlen(text));
 }
 
-/*
-d_tests_same_outside
-  Whether two readings agree on the commands outside a change, found here
-afresh: as many wholly before `_start` in each, and wholly after its end in
-each, each the same bytes, at the same depth, taking the same part in its
-block, and paired alike - with one outside at the same place, or with one
-the change cut.
-  Long as the places are found afresh, apart from the document's own way of
-finding them.
-*/
+/**
+ * @brief Whether two readings agree on the commands outside a change, found
+ *        here afresh: as many wholly before `_start` in each, and wholly after
+ *        its end in each, each the same bytes, at the same depth, taking the
+ *        same part in its block, and paired alike - with one outside at the
+ *        same place, or with one the change cut.
+ *
+ * @param[in] _old      the reading before.
+ * @param[in] _new      the reading after.
+ * @param[in] _start    the offset where it starts.
+ * @param[in] _old_end  the change's end, before.
+ * @param[in] _new_end  its end, after.
+ * @return true if so; false otherwise.
+ *
+ * Long as the places are found afresh, apart from the document's own way of
+ * finding them.
+ */
 static
 bool
 d_tests_same_outside(
@@ -1130,12 +1157,17 @@ d_tests_same_outside(
     return true;
 }
 
-/*
-d_tests_fuzz_holds
-  Whether a change did what it says: kept, the text reads, the bytes
-before and after where it was are the text's own, and so are the commands
-outside it; refused, the text as it was.
-*/
+/**
+ * @brief Whether a change did what it says: kept, the text reads, the bytes
+ *        before and after where it was are the text's own, and so are the
+ *        commands outside it; refused, the text as it was.
+ *
+ * @param[in] _doc            the document.
+ * @param[in] _kept           what the change gave.
+ * @param[in] _before         the text before it.
+ * @param[in] _before_length  its length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_fuzz_holds(
@@ -1210,10 +1242,12 @@ d_tests_fuzz_holds(
     return held;
 }
 
-/*
-d_tests_fuzz_file
-  Makes the run's changes to one file.
-*/
+/**
+ * @brief Makes the run's changes to one file.
+ *
+ * @param[in]     _path  the path.
+ * @param[in,out] _fuzz  the fuzzer's state.
+ */
 static
 void
 d_tests_fuzz_file(
@@ -1279,10 +1313,12 @@ d_tests_fuzz_file(
     return;
 }
 
-/*
-d_tests_is_cmake
-  Whether a file name is CMake's: CMakeLists.txt, *.cmake or *.cmake.in.
-*/
+/**
+ * @brief Whether a file name is CMake's: CMakeLists.txt, *.cmake or *.cmake.in.
+ *
+ * @param[in] _name  the name.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_is_cmake(
@@ -1301,10 +1337,12 @@ d_tests_is_cmake(
                        ".cmake.in") == 0) ) );
 }
 
-/*
-d_tests_fuzz_walk
-  Every CMake file under a directory, in name order.
-*/
+/**
+ * @brief Every CMake file under a directory, in name order.
+ *
+ * @param[in]     _directory  the directory's path.
+ * @param[in,out] _fuzz       the fuzzer's state.
+ */
 static
 void
 d_tests_fuzz_walk(

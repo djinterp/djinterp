@@ -26,10 +26,12 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       what is checked, as a failure names it.
+ */
 static
 void
 d_tests_check(
@@ -153,10 +155,14 @@ static const unsigned char ARCHIVE[] =
     0x00, 0x5e, 0x03, 0x00, 0x00, 0x00, 0x00,
 };
 
-/*
-d_tests_write
-  Writes bytes to a file.
-*/
+/**
+ * @brief Writes bytes to a file.
+ *
+ * @param[in] _path    the path.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  the length of `_bytes`, in bytes.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_write(
@@ -185,10 +191,15 @@ d_tests_write(
     return ok;
 }
 
-/*
-d_tests_entry_is
-  Whether an entry reads as the bytes expected.
-*/
+/**
+ * @brief Whether an entry reads as the bytes expected.
+ *
+ * @param[in,out] _zip     the archive.
+ * @param[in]     _name    the name.
+ * @param[in]     _bytes   the bytes.
+ * @param[in]     _length  the length of `_bytes`, in bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_entry_is(

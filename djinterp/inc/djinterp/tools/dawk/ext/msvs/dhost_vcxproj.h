@@ -139,14 +139,32 @@ struct dj_host_vcxproj;
 // Files are compared by name as MSBuild compares them: in any case, with
 // `/` and `\` alike.  A handle that names nothing reads as "" or 0, and
 // changes nothing, giving -1.
+/**
+ * @brief Makes the vcxproj extension's state: no project open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
 struct dj_host_vcxproj*
 d_host_vcxproj_new(void);
 
+/**
+ * @brief Releases the vcxproj extension's state and every project it holds
+ *        open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
 void
 d_host_vcxproj_free(
     struct dj_host_vcxproj* _host
 );
 
+/**
+ * @brief Installs the vcxproj extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 bool
 d_host_vcxproj_install(
     struct dj_host_vcxproj* _host,
