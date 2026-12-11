@@ -28,8 +28,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::take_view, re_std::base_view, re_std::take
-* and re_std::view_type, part of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::take_view and re_std::views::take, part of
+* re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

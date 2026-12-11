@@ -24,8 +24,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::output_range and re_std::output_range_v,
-* part of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::output_range, part of re_std's <ranges>; it
+* needs C++11 or later.
 *
 * OPTIONS
 * -------

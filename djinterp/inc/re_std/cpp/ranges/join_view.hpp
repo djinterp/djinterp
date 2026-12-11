@@ -35,9 +35,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::join_view, re_std::base_view,
-* re_std::join_fn and re_std::view_type, part of re_std's <ranges>; it needs
-* C++11 or later.
+*   Include this header for re_std::join_view, re_std::views::join_fn and
+* re_std::views::join, part of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

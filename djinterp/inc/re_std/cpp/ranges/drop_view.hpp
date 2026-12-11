@@ -26,8 +26,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::drop_view, re_std::base_view, re_std::drop
-* and re_std::view_type, part of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::drop_view and re_std::views::drop, part of
+* re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

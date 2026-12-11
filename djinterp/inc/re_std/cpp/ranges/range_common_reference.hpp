@@ -20,8 +20,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::range_common_reference_t, part of re_std's
-* <ranges>; it needs C++11 or later.
+*   Include this header for re_std::ranges::range_common_reference_t, part of
+* re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

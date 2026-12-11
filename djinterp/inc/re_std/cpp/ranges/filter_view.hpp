@@ -30,9 +30,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::filter_view, re_std::base_view,
-* re_std::predicate_type and re_std::filter, part of re_std's <ranges>; it needs
-* C++11 or later.
+*   Include this header for re_std::filter_view and re_std::views::filter, part
+* of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

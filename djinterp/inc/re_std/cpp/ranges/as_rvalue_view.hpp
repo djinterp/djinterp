@@ -27,9 +27,9 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::as_rvalue_view, re_std::base_view,
-* re_std::rvalue_ref_t and re_std::enable_borrowed_range, part of re_std's
-* <ranges>; it needs C++11 or later.
+*   Include this header for re_std::as_rvalue_view, re_std::views::as_rvalue_fn
+* and re_std::views::as_rvalue, part of re_std's <ranges>; it needs C++11 or
+* later.
 *
 * OPTIONS
 * -------

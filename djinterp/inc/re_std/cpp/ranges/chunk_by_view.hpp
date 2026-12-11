@@ -25,9 +25,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::chunk_by_view, re_std::base_view,
-* re_std::predicate_type and re_std::chunk_by, part of re_std's <ranges>; it
-* needs C++11 or later.
+*   Include this header for re_std::chunk_by_view and re_std::views::chunk_by,
+* part of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

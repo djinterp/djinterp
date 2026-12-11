@@ -27,9 +27,9 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::adjacent_view and
-* re_std::adjacent_transform_view, part of re_std's <ranges>; it needs C++11 or
-* later.
+*   Include this header for re_std::ranges::adjacent_view and
+* re_std::ranges::adjacent_transform_view, part of re_std's <ranges>; it needs
+* C++11 or later.
 *
 * OPTIONS
 * -------

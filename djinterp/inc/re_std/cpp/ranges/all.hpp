@@ -23,8 +23,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::all, re_std::all_fn and re_std::all_t, part
-* of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::views::all_fn, re_std::views::all and
+* re_std::views::all_t, part of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

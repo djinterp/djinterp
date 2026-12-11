@@ -26,8 +26,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::single_view and re_std::single, part of
-* re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::single_view and re_std::views::single, part
+* of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

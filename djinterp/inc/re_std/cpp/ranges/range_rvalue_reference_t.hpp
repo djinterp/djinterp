@@ -12,8 +12,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::range_rvalue_reference_t and
-* re_std::range_rvalue_reference, part of re_std's <ranges>; it needs C++11 or
+*   Include this header for re_std::range_rvalue_reference and
+* re_std::range_rvalue_reference_t, part of re_std's <ranges>; it needs C++11 or
 * later.
 *
 * OPTIONS

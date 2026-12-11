@@ -25,9 +25,9 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::as_const_view, re_std::base_view,
-* re_std::enable_borrowed_range and re_std::as_const_fn, part of re_std's
-* <ranges>; it needs C++11 or later.
+*   Include this header for re_std::as_const_view, re_std::views::as_const_fn
+* and re_std::views::as_const, part of re_std's <ranges>; it needs C++11 or
+* later.
 *
 * OPTIONS
 * -------

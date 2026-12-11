@@ -36,8 +36,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::iota_view, re_std::enable_borrowed_range and
-* re_std::iota, part of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::iota_view and re_std::views::iota, part of
+* re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

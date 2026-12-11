@@ -23,9 +23,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::empty_view and
-* re_std::enable_borrowed_range, part of re_std's <ranges>; it needs C++11 or
-* later.
+*   Include this header for re_std::empty_view and re_std::views::empty, part of
+* re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

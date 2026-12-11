@@ -30,8 +30,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::zip_view, part of re_std's <ranges>; it
-* needs C++11 or later.
+*   Include this header for re_std::ranges::zip_view, part of re_std's <ranges>;
+* it needs C++11 or later.
 *
 * OPTIONS
 * -------

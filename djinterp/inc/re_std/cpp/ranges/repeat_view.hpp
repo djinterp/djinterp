@@ -32,8 +32,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::repeat_view, re_std::bound_type and
-* re_std::repeat, part of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::repeat_view and re_std::views::repeat, part
+* of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

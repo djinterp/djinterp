@@ -27,9 +27,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::stride_view, re_std::base_view,
-* re_std::stride and re_std::view_type, part of re_std's <ranges>; it needs
-* C++11 or later.
+*   Include this header for re_std::stride_view and re_std::views::stride, part
+* of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

@@ -25,8 +25,9 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::elements_view, re_std::keys_view_of and
-* re_std::values_view_of, part of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::ranges::elements_view,
+* re_std::ranges::keys_view_of and re_std::ranges::values_view_of, part of
+* re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

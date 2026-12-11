@@ -21,8 +21,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::subrange, re_std::advance, re_std::next and
-* re_std::prev, part of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::subrange, part of re_std's <ranges>; it
+* needs C++11 or later.
 *
 * OPTIONS
 * -------

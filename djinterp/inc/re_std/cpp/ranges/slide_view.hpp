@@ -33,8 +33,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::slide_view, re_std::base_view, re_std::slide
-* and re_std::view_type, part of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::slide_view and re_std::views::slide, part of
+* re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------

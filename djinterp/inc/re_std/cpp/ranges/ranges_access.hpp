@@ -38,8 +38,12 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::fn, re_std::begin, re_std::end and
-* re_std::size, part of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::ranges::begin, re_std::ranges::end,
+* re_std::ranges::size, re_std::ranges::ssize, re_std::ranges::empty,
+* re_std::ranges::data, re_std::ranges::cbegin, re_std::ranges::cend,
+* re_std::ranges::rbegin, re_std::ranges::rend, re_std::ranges::crbegin,
+* re_std::ranges::crend and re_std::ranges::cdata, part of re_std's <ranges>; it
+* needs C++11 or later.
 *
 * OPTIONS
 * -------
