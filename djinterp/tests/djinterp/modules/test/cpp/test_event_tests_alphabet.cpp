@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_event_tests_alphabet.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -257,13 +257,6 @@ bool tests_event_every_tag_satisfies_event_traits()
     D_TE_CHECK(::djinterp::event_traits<dt::DOnTestError>::has_name);
     D_TE_CHECK(::djinterp::event_traits<dt::DOnStatusChange>::has_name);
     D_TE_CHECK(::djinterp::event_traits<dt::DOnListenerThrew>::has_name);
-
-    // args_type is the legacy spelling of payload_type; the alphabet must be
-    // readable through either
-    D_TE_CHECK((std::is_same<
-                    typename ::djinterp::event_traits<
-                        dt::DOnTestFailed>::args_type,
-                    payload_of<dt::DOnTestFailed> >::value));
 
     return true;
 }

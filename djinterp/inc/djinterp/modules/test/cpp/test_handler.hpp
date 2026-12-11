@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_handler.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.17
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -380,7 +380,7 @@ public:
     )
     {
         return m_events.fire<Event>(
-            std::forward<Args>(_args)...).invoked;
+            std::forward<Args>(_args)...).m_invoked;
     }
 
     /**

@@ -11,7 +11,7 @@
 *       AN OPTION IS SHORTHAND FOR (lookup by key) + (set value in its
 *     column).
 *
-* An option<Key, ...> names WHERE (its key selects the row via the registry's
+* A DOption<Key, ...> names WHERE (its key selects the row via the registry's
 * key lookup) and WHAT (its value, placed in that row's value column - the
 * column ValueProj designates, never the key column).  Applying an option is
 * therefore exactly `locate(key)` then `set_value(value)`, inserting the entry
@@ -21,7 +21,7 @@
 *   THE SEVERAL FORMS (all reduce to that one primitive):
 *     apply_option(reg, key, value)          runtime key + value.
 *     apply_option(reg, DKvPair)             a runtime pair.
-*     apply_option(reg, option<K, arg>{}) a compile-time option; its key
+*     apply_option(reg, DOption<K, arg>{}) a compile-time option; its key
 *   becomes the
 *                                     runtime lookup key and arg0::value the
 *                                     runtime value (unary / field options
@@ -112,8 +112,8 @@ VI.   operators                (reg << opt, reg <<= opt)
 // djinterp
 #include "../../djinterp.hpp"          // framework root
 #include "./registry.hpp"              // registry, is_registry, DKvPair
-#include "../../option/option.hpp"     // option<>, is_option_v
-#include "../../option/option_set.hpp" // option_set<>, option_field_t, unit, field<>
+#include "../../option/option.hpp"     // DOption<>, is_option_v
+#include "../../option/option_set.hpp" // DOptionSet<>, option_field_t, unit, field<>
 
 
 NS_DJINTERP
@@ -328,11 +328,11 @@ template<typename    Reg,
 DOptionApplyResult<typename Reg::size_type>
 apply_option(
     Reg&                  _reg,
-    option<Key, Args...> /*_option*/,
+    DOption<Key, Args...> /*_option*/,
     bool                   _insert_if_absent = true
 )
 {
-    using opt_type = option<Key, Args...>;
+    using opt_type = DOption<Key, Args...>;
 
     if constexpr (option_ct_value<opt_type>::has)
     {
@@ -373,7 +373,7 @@ NS_INTERNAL
             djinterp::apply_option(_reg, key, option_ct_value<Opt>::value,
                             _insert_if_absent);
         }
-        else if constexpr (!std::is_same<option_field_t<Opt>, unit>::value)
+        else if constexpr (!std::is_same<option_field_t<Opt>, DUnit>::value)
         {
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
             // value-carrying instance: read the runtime slot addressed by key
@@ -421,7 +421,7 @@ template<typename    Reg,
          typename... Options>
 Reg& apply_all(
     Reg&                          _reg,
-    const option_set<Options...>& _set,
+    const DOptionSet<Options...>& _set,
     bool                          _insert_if_absent = true
 )
 {
@@ -430,7 +430,7 @@ Reg& apply_all(
 
     internal::apply_set_impl(
         _reg, _set, _insert_if_absent,
-        std::make_index_sequence<option_set<Options...>::size>{});
+        std::make_index_sequence<DOptionSet<Options...>::size>{});
 
     return _reg;
 }
@@ -516,7 +516,7 @@ template<typename Reg,
 Reg&
 operator<<(
     Reg&                  _reg,
-    option<Key, Args...> _option
+    DOption<Key, Args...> _option
 )
 {
     apply_option(_reg, _option);
@@ -547,7 +547,7 @@ template<typename Reg,
 Reg&
 operator<<(
     Reg&                         _reg,
-    const option_set<Options...>& _set
+    const DOptionSet<Options...>& _set
 )
 {
     apply_all(_reg, _set);
@@ -563,7 +563,7 @@ template<typename Reg,
 Reg&
 operator<<=(
     Reg&                  _reg,
-    option<Key, Args...> _option
+    DOption<Key, Args...> _option
 )
 {
     apply_option(_reg, _option);
@@ -594,7 +594,7 @@ template<typename Reg,
 Reg&
 operator<<=(
     Reg&                         _reg,
-    const option_set<Options...>& _set
+    const DOptionSet<Options...>& _set
 )
 {
     apply_all(_reg, _set);

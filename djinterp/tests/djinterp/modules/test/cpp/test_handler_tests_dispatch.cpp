@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_handler_tests_dispatch.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -37,7 +37,7 @@ bool tests_dispatch_on_fire_invoked()
 
     dt::DTestHandler h;
     int n = 0;
-    DHandlerId id = h.on<DEvPing>([&n]() { ++n; return verdict::pass; });
+    DHandlerId id = h.on<DEvPing>([&n]() { ++n; return DVerdict::pass; });
     (void)id;
 
     ok = D_TH_CHECK(h.fire<DEvPing>() == 1) && ok;
@@ -55,9 +55,9 @@ bool tests_dispatch_fire_multiple()
 
     dt::DTestHandler h;
     int n = 0;
-    h.on<DEvPing>([&n]() { ++n; return verdict::pass; });
-    h.on<DEvPing>([&n]() { ++n; return verdict::pass; });
-    h.on<DEvPing>([&n]() { ++n; return verdict::pass; });
+    h.on<DEvPing>([&n]() { ++n; return DVerdict::pass; });
+    h.on<DEvPing>([&n]() { ++n; return DVerdict::pass; });
+    h.on<DEvPing>([&n]() { ++n; return DVerdict::pass; });
 
     ok = D_TH_CHECK(h.fire<DEvPing>() == 3) && ok;
     ok = D_TH_CHECK(n == 3) && ok;
@@ -75,9 +75,9 @@ bool tests_dispatch_fire_consume_halts()
     int first = 0;
     int second = 0;
     // consumes
-    h.on<DEvPing>([&first]()  { ++first;  return verdict::consume; });
+    h.on<DEvPing>([&first]()  { ++first;  return DVerdict::consume; });
     // should not run
-    h.on<DEvPing>([&second]() { ++second; return verdict::pass;    });
+    h.on<DEvPing>([&second]() { ++second; return DVerdict::pass;    });
 
     // fold halted after the consumer
     ok = D_TH_CHECK(h.fire<DEvPing>() == 1) && ok;
@@ -96,7 +96,7 @@ bool tests_dispatch_off()
 
     dt::DTestHandler h;
     int n = 0;
-    DHandlerId id = h.on<DEvPing>([&n]() { ++n; return verdict::pass; });
+    DHandlerId id = h.on<DEvPing>([&n]() { ++n; return DVerdict::pass; });
 
     ok = D_TH_CHECK(h.off(id))  && ok;    // found + removed
     ok = D_TH_CHECK(!h.off(id)) && ok;    // already gone
@@ -115,7 +115,7 @@ bool tests_dispatch_enable_disable()
 
     dt::DTestHandler h;
     int n = 0;
-    DHandlerId id = h.on<DEvPing>([&n]() { ++n; return verdict::pass; });
+    DHandlerId id = h.on<DEvPing>([&n]() { ++n; return DVerdict::pass; });
 
     ok = D_TH_CHECK(h.fire<DEvPing>() == 1) && ok;   // enabled by default
     ok = D_TH_CHECK(h.disable(id))          && ok;
@@ -139,7 +139,7 @@ bool tests_dispatch_has_listeners_for()
     dt::DTestHandler h;
     ok = D_TH_CHECK(!h.has_listeners_for<DEvPing>()) && ok;   // none yet
 
-    DHandlerId id = h.on<DEvPing>([]() { return verdict::pass; });
+    DHandlerId id = h.on<DEvPing>([]() { return DVerdict::pass; });
     ok = D_TH_CHECK(h.has_listeners_for<DEvPing>())  && ok;   // bound
     ok = D_TH_CHECK(!h.has_listeners_for<DEvVal>())  && ok;   // different event
 
@@ -158,7 +158,7 @@ bool tests_dispatch_queue_process_all()
 
     dt::DTestHandler h;
     int sum = 0;
-    h.on<DEvVal>([&sum](int _x) { sum += _x; return verdict::pass; });
+    h.on<DEvVal>([&sum](int _x) { sum += _x; return DVerdict::pass; });
 
     h.queue<DEvVal>(10);
     h.queue<DEvVal>(20);
@@ -178,7 +178,7 @@ bool tests_dispatch_process_partial()
 
     dt::DTestHandler h;
     int cnt = 0;
-    h.on<DEvVal>([&cnt](int) { ++cnt; return verdict::pass; });
+    h.on<DEvVal>([&cnt](int) { ++cnt; return DVerdict::pass; });
 
     h.queue<DEvVal>(1);
     h.queue<DEvVal>(2);
@@ -214,14 +214,14 @@ bool tests_dispatch_macros()
     int queued_sum = 0;
 
     DHandlerId id = D_TEST_ON(
-        h, DEvVal, ([&fired](int) { ++fired; return verdict::pass; }));
+        h, DEvVal, ([&fired](int) { ++fired; return DVerdict::pass; }));
     (void)id;
     // immediate dispatch with a payload
     ok = D_TH_CHECK(D_TEST_FIRE(h, DEvVal, 1) == 1) && ok;
     ok = D_TH_CHECK(fired == 1) && ok;
 
     D_TEST_ON(h, DEvVal, (
-        [&queued_sum](int _x) { queued_sum += _x; return verdict::pass; }));
+        [&queued_sum](int _x) { queued_sum += _x; return DVerdict::pass; }));
     D_TEST_QUEUE(h, DEvVal, 5);  // deferred dispatch with a payload
     h.process_all();
     ok = D_TH_CHECK(queued_sum == 5) && ok;
@@ -243,7 +243,7 @@ bool tests_dispatch_events_accessor()
     ok = D_TH_CHECK(&d == &cd) && ok;   // same object
 
     int n = 0;
-    d.bind<DEvPing>([&n]() { ++n; return verdict::pass; });
+    d.bind<DEvPing>([&n]() { ++n; return DVerdict::pass; });
     ok = D_TH_CHECK(h.fire<DEvPing>() == 1 && n == 1) && ok;
 
     return ok;

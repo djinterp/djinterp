@@ -17,14 +17,14 @@
 * tag's payload_type simply will not bind.
 *
 *   The listener's return is part of the contract too: a void-returning callable
-* is an always-pass, and one returning verdict::consume halts propagation - so
+* is an always-pass, and one returning DVerdict::consume halts propagation - so
 * both are exercised.
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_event_tests_dispatch.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -64,7 +64,7 @@ bool tests_event_dispatch_binds_and_fires_a_node_tag()
 
     const ::djinterp::DDispatchResult _r = _d.fire<dt::DOnTestFailed>(&_node);
 
-    D_TE_CHECK(_r.invoked == 1u);
+    D_TE_CHECK(_r.m_invoked == 1u);
     D_TE_CHECK(_log->calls == 1);
     D_TE_CHECK(_log->node == &_node);      // the very node, not a copy
 
@@ -115,7 +115,7 @@ bool tests_event_dispatch_empty_payload_tag_fires_with_no_arguments()
 
     const ::djinterp::DDispatchResult _r = _d.fire<dt::DOnSessionStart>();
 
-    D_TE_CHECK(_r.invoked == 1u);
+    D_TE_CHECK(_r.m_invoked == 1u);
     D_TE_CHECK(_log->calls == 1);
 
     return true;
@@ -265,13 +265,13 @@ bool tests_event_dispatch_custom_tag_binds_exactly_like_a_builtin()
     const ::djinterp::DDispatchResult _r1 =
         _d.fire<myapp::DOnCustomDispatch>(&_node);
 
-    D_TE_CHECK(_r1.invoked == 1u);
+    D_TE_CHECK(_r1.m_invoked == 1u);
     D_TE_CHECK(_log->node == &_node);
 
     const ::djinterp::DDispatchResult _r2 =
         _d.fire<myapp::DOnCustomRetry>(&_node, 3);
 
-    D_TE_CHECK(_r2.invoked == 1u);
+    D_TE_CHECK(_r2.m_invoked == 1u);
     D_TE_CHECK(_log->calls == 2);
     D_TE_CHECK(_log->a == 3u);
 
@@ -295,16 +295,16 @@ bool tests_event_dispatch_void_listener_is_an_always_pass()
 
     const ::djinterp::DDispatchResult _r = _d.fire<dt::DOnTestPassed>(&_node);
 
-    D_TE_CHECK(_r.invoked == 1u);
-    D_TE_CHECK(_r.outcome == ::djinterp::verdict::pass);
+    D_TE_CHECK(_r.m_invoked == 1u);
+    D_TE_CHECK(_r.m_outcome == ::djinterp::DVerdict::pass);
     D_TE_CHECK(!_r.consumed());
-    D_TE_CHECK(!::djinterp::consumed(_r.outcome));
+    D_TE_CHECK(!::djinterp::consumed(_r.m_outcome));
 
     return true;
 }
 
 // tests_event_dispatch_consume_verdict_halts_propagation
-//   a listener returning verdict::consume is the left zero of handler
+//   a listener returning DVerdict::consume is the left zero of handler
 // sequencing: the dispatch reports `consume` and the listener bound AFTER it
 // does not run.  The tags carry no opinion about this - but they must not
 // obstruct it.
@@ -316,10 +316,10 @@ bool tests_event_dispatch_consume_verdict_halts_propagation()
     const DLogPtr                _second = make_log();
 
     _d.bind<dt::DOnTestFailed>(
-        [_first](const dt::DBasicTest*) -> ::djinterp::verdict
+        [_first](const dt::DBasicTest*) -> ::djinterp::DVerdict
         {
             ++_first->calls;
-            return ::djinterp::verdict::consume;
+            return ::djinterp::DVerdict::consume;
         });
 
     _d.bind<dt::DOnTestFailed>(
@@ -333,8 +333,8 @@ bool tests_event_dispatch_consume_verdict_halts_propagation()
     D_TE_CHECK(_first->calls == 1);
     D_TE_CHECK(_second->calls == 0);     // propagation halted
     D_TE_CHECK(_r.consumed());
-    D_TE_CHECK(_r.outcome == ::djinterp::verdict::consume);
-    D_TE_CHECK(_r.invoked == 1u);
+    D_TE_CHECK(_r.m_outcome == ::djinterp::DVerdict::consume);
+    D_TE_CHECK(_r.m_invoked == 1u);
 
     return true;
 }
@@ -360,7 +360,7 @@ bool tests_event_dispatch_every_bound_listener_is_invoked()
 
     const ::djinterp::DDispatchResult _r = _d.fire<dt::DOnTestSkipped>(&_node);
 
-    D_TE_CHECK(_r.invoked == 3u);
+    D_TE_CHECK(_r.m_invoked == 3u);
     D_TE_CHECK(_log->calls == 3);
 
     return true;
@@ -419,7 +419,7 @@ bool tests_event_dispatch_unbound_tag_invokes_nothing()
 
     const ::djinterp::DDispatchResult _r = _d.fire<dt::DOnModuleStart>(&_node);
 
-    D_TE_CHECK(_r.invoked == 0u);
+    D_TE_CHECK(_r.m_invoked == 0u);
     D_TE_CHECK(!_r.consumed());
 
     return true;
@@ -449,7 +449,7 @@ bool tests_event_dispatch_unbind_removes_the_listener()
 
     const ::djinterp::DDispatchResult _r = _d.fire<dt::DOnModuleEnd>(&_node);
 
-    D_TE_CHECK(_r.invoked == 0u);
+    D_TE_CHECK(_r.m_invoked == 0u);
     D_TE_CHECK(_log->calls == 1);       // unchanged: the listener is gone
 
     return true;

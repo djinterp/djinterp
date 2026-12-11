@@ -7,7 +7,7 @@
 * one prism; ch-parsing.tex), so both must read their configuration from ONE
 * option surface.  This header supplies that surface: a graded set of policy
 * and strictness options, expressed in the [option] subframework's own
-* option<> / option_set<> machinery.
+* DOption<> / DOptionSet<> machinery.
 *
 *   TWO LAYERS.
 *   1. The VOCABULARY - a family of plain enums (table_strictness,
@@ -18,11 +18,11 @@
 *    carries.
 *   2. The OPTION surface - one key type (table_opt_key), a value carrier,
 * the
-*      option<> aliases, ready-made named options, defaults, and the
+*      DOption<> aliases, ready-made named options, defaults, and the
 *    compile-time
 *      readers (table_option_value + the per-category *_of<> shorthands) the
 *    two
-*      front ends consume. This layer rides on option<>'s auto-NTTP key form
+*      front ends consume. This layer rides on DOption<>'s auto-NTTP key form
 *    and
 *      so, like the rest of the option pack surface, requires C++17.
 *
@@ -46,7 +46,7 @@
 * SEPARATE pack - table_builder partitions the two before consuming each.
 *
 *   PORTABILITY:
-*   C++11 for the enum vocabulary; C++17 for the option<> surface (the
+*   C++11 for the enum vocabulary; C++17 for the DOption<> surface (the
 * auto-NTTP
 * option key), matching the [option] pack form and container_options.hpp.
 *
@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -78,7 +78,7 @@ II.   defaults                         (the default grade per category; C++11+,
 III.  table_opt_key                    (the single option key type)
       -------------------------------------------------------------
 
-IV.   option surface                   (value carrier + option<> aliases)
+IV.   option surface                   (value carrier + DOption<> aliases)
       -------------------------------------------------------------------
 
 V.    named options                    (ready-made common choices)
@@ -129,8 +129,8 @@ X.    concepts                         (C++20 analogs)
     #include <tuple>
     #include <type_traits>
     // djinterp
-    #include "../../option/option.hpp"       // option<>, is_option, is_option_v
-    #include "../../option/option_set.hpp"    // option_set<>, option_set_find / contains
+    #include "../../option/option.hpp"       // DOption<>, is_option, is_option_v
+    #include "../../option/option_set.hpp"    // DOptionSet<>, option_set_find / contains
     #include "../container_options.hpp"        // container_axis (the axis key type)
 #endif
 
@@ -145,7 +145,7 @@ NS_DJINTERP
 // I.   Strictness / policy vocabulary
 // ===========================================================================
 //   The graded choices, as plain enums.  These name WHAT may vary; the option
-// keys of section II bind a grade to a category.  Kept free of the option<>
+// keys of section II bind a grade to a category.  Kept free of the DOption<>
 // machinery so a runtime parse context can speak the same grades on any
 // standard.
 
@@ -259,7 +259,7 @@ using anchor_policy = DAnchorPolicy;
 //
 //   These sit with the VOCABULARY, not with the option surface, and
 // deliberately:
-// they are plain enum constants needing no option<> machinery, and BOTH
+// they are plain enum constants needing no DOption<> machinery, and BOTH
 // surfaces
 // must read the same ones - the compile-time readers and the text front end's
 // runtime dialect (parse_grid_options), which is C++11.  Gating them on C++17
@@ -298,8 +298,9 @@ D_CONSTEXPR_INLINE_VAR DAnchorPolicy default_anchor =
     DAnchorPolicy::D_INTERNAL_TABLE_DEFAULT_ANCHOR;
 
 // ---------------------------------------------------------------------------
-//   The option surface (sections II-IX) rides on option<>'s auto-NTTP key form,
-// which - like the option pack surface and container_options.hpp - is C++17.
+//   The option surface (sections II-IX) rides on DOption<>'s auto-NTTP key
+// form, which - like the option pack surface and container_options.hpp - is
+// C++17.
 // The vocabulary above remains available below it.
 // ---------------------------------------------------------------------------
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -331,9 +332,10 @@ using table_opt_key = DTableOptKey;
 // ===========================================================================
 // IV.  option surface
 // ===========================================================================
-//   The value carrier and the per-category option<> aliases.  An option's value
-// is a compile-time grade, carried as an integral_constant arg so the option
-// stays a pure type (no runtime state) and reads back through section VI.
+//   The value carrier and the per-category DOption<> aliases.  An option's
+// value is a compile-time grade, carried as an integral_constant arg so the
+// option stays a pure type (no runtime state) and reads back through section
+// VI.
 
 // table_opt_arg
 //   type: carries a scalar grade V (an enum of section I) as an option arg.
@@ -344,7 +346,7 @@ using table_opt_arg = std::integral_constant<decltype(V), V>;
 //   option: bind a table_strictness grade to a count-matching category.
 template<DTableStrictness S>
 using DCellCountOpt =
-    option<DTableOptKey::cell_count, table_opt_arg<S>>;
+    DOption<DTableOptKey::cell_count, table_opt_arg<S>>;
 
 // old name, until 0.9.0-rc.1
 template<DTableStrictness S>
@@ -352,7 +354,7 @@ using cell_count_opt = DCellCountOpt<S>;
 
 template<DTableStrictness S>
 using DPlaceholderFitOpt =
-    option<DTableOptKey::placeholder_fit, table_opt_arg<S>>;
+    DOption<DTableOptKey::placeholder_fit, table_opt_arg<S>>;
 
 // old name, until 0.9.0-rc.1
 template<DTableStrictness S>
@@ -363,7 +365,7 @@ using placeholder_fit_opt = DPlaceholderFitOpt<S>;
 //   option: bind a policy grade to its category.
 template<DTypePolicy P>
 using DTypeOpt =
-    option<DTableOptKey::type_conformance, table_opt_arg<P>>;
+    DOption<DTableOptKey::type_conformance, table_opt_arg<P>>;
 
 // old name, until 0.9.0-rc.1
 template<DTypePolicy P>
@@ -371,7 +373,7 @@ using type_opt = DTypeOpt<P>;
 
 template<DShapePolicy P>
 using DShapeOpt =
-    option<DTableOptKey::shape, table_opt_arg<P>>;
+    DOption<DTableOptKey::shape, table_opt_arg<P>>;
 
 // old name, until 0.9.0-rc.1
 template<DShapePolicy P>
@@ -379,7 +381,7 @@ using shape_opt = DShapeOpt<P>;
 
 template<DHeaderPolicy P>
 using DHeaderOpt =
-    option<DTableOptKey::header, table_opt_arg<P>>;
+    DOption<DTableOptKey::header, table_opt_arg<P>>;
 
 // old name, until 0.9.0-rc.1
 template<DHeaderPolicy P>
@@ -387,7 +389,7 @@ using header_opt = DHeaderOpt<P>;
 
 template<DDomainPolicy P>
 using DDomainOpt =
-    option<DTableOptKey::domain, table_opt_arg<P>>;
+    DOption<DTableOptKey::domain, table_opt_arg<P>>;
 
 // old name, until 0.9.0-rc.1
 template<DDomainPolicy P>
@@ -395,7 +397,7 @@ using domain_opt = DDomainOpt<P>;
 
 template<DTrimPolicy P>
 using DTrimOpt =
-    option<DTableOptKey::trim, table_opt_arg<P>>;
+    DOption<DTableOptKey::trim, table_opt_arg<P>>;
 
 // old name, until 0.9.0-rc.1
 template<DTrimPolicy P>
@@ -403,7 +405,7 @@ using trim_opt = DTrimOpt<P>;
 
 template<DPipePolicy P>
 using DPipeOpt =
-    option<DTableOptKey::pipe, table_opt_arg<P>>;
+    DOption<DTableOptKey::pipe, table_opt_arg<P>>;
 
 // old name, until 0.9.0-rc.1
 template<DPipePolicy P>
@@ -411,7 +413,7 @@ using pipe_opt = DPipeOpt<P>;
 
 template<DAnchorPolicy P>
 using DAnchorOpt =
-    option<DTableOptKey::anchor, table_opt_arg<P>>;
+    DOption<DTableOptKey::anchor, table_opt_arg<P>>;
 
 // old name, until 0.9.0-rc.1
 template<DAnchorPolicy P>
@@ -516,7 +518,7 @@ using optional_borders = DOptionalBorders;
 // the
 // key is absent; the *_of<> shorthands pin each key to its grade type and
 // default
-// so a call site reads e.g. shape_of<Opts>.  Set must be an option_set<...>.
+// so a call site reads e.g. shape_of<Opts>.  Set must be a DOptionSet<...>.
 
 NS_INTERNAL
 
@@ -650,7 +652,7 @@ NS_INTERNAL
 NS_END  // internal
 
 // is_table_option
-//   trait: true iff Type is an option<> keyed by table_opt_key - a member of
+//   trait: true iff Type is a DOption<> keyed by table_opt_key - a member of
 // this vocabulary, as opposed to a container axis option or a foreign option.
 // table_builder partitions a mixed option pack on this trait.
 template<typename Type>
@@ -704,9 +706,9 @@ D_CONSTEXPR bool is_table_option_pack_v =
     is_table_option_pack<Options...>::value;
 
 // DTableOptionSet
-//   type: the set of table options. A plain alias over option_set<> -
+//   type: the set of table options. A plain alias over DOptionSet<> -
 // IDENTITY, not a subclass - so the section-VI readers (which pattern-match
-// option_set<>) consume it directly. Every entry shares key_type
+// DOptionSet<>) consume it directly. Every entry shares key_type
 // table_opt_key, so option_set's single-key-type check rejects a stray foreign
 // option for free; is_table_option_pack above is the tighter, intent-pinning
 // check for table_builder to assert on.
@@ -716,7 +718,7 @@ D_CONSTEXPR bool is_table_option_pack_v =
 //   static_assert(shape_of<opts> == shape_policy::jagged);
 //   static_assert(cell_count_of<opts> == table_strictness::lenient);
 template<typename... Options>
-using DTableOptionSet = option_set<Options...>;
+using DTableOptionSet = DOptionSet<Options...>;
 
 // old name, until 0.9.0-rc.1
 template<typename... Options>
@@ -773,7 +775,7 @@ NS_INTERNAL
 NS_END  // internal
 
 // is_container_axis_option
-//   trait: true iff Type is an option<> keyed by container_axis - a
+//   trait: true iff Type is a DOption<> keyed by container_axis - a
 // universal axis position (container_options.hpp), as opposed to a table
 // policy.
 template<typename Type>
@@ -800,11 +802,11 @@ NS_INTERNAL
 
     // lift_to_set<std::tuple<Options...>>
     //   trait: the `std::tuple<Options...>` case; it maps to
-    // `option_set<Options...>`.
+    // `DOptionSet<Options...>`.
     template<typename... Options>
     struct lift_to_set<std::tuple<Options...>>
     {
-        using type = option_set<Options...>;
+        using type = DOptionSet<Options...>;
     };
 
     // filter_options

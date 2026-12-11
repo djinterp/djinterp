@@ -36,7 +36,7 @@
 *
 *   Fixtures.  A handful of tiny event handlers make run()'s event stream
 * observable: DNodeCounter counts per-node firings, DConsumingCounter also
-* returns verdict::consume to prove the word halts, DThrowingHandler escapes to
+* returns DVerdict::consume to prove the word halts, DThrowingHandler escapes to
 * drive the DOnListenerThrew capture path, and DThrewRecorder / DErrorRecorder
 * / DSessionEndRecorder read the payloads of DOnListenerThrew / DOnTestError
 * / DOnSessionEnd.  A custom event tag (DOnCustomProbe) exercises the generic
@@ -59,7 +59,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_builder_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_BUILDER_TESTS_
@@ -139,19 +139,19 @@ struct DNodeCounter
 };
 
 // DConsumingCounter
-//   fixture: like DNodeCounter but returns verdict::consume, so a second
+//   fixture: like DNodeCounter but returns DVerdict::consume, so a second
 // handler bound after it on the same event must not run.
 struct DConsumingCounter
 {
     int* calls;
 
-    verdict operator()(
+    DVerdict operator()(
         const dt::DBasicTest*
     ) const
     {
         if (calls != nullptr) { ++*calls; }
 
-        return verdict::consume;
+        return DVerdict::consume;
     }
 };
 

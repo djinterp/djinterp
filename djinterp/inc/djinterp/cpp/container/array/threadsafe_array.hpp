@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/container/array/threadsafe_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -118,7 +118,7 @@ NS_DJINTERP
 NS_INTERNAL
 
     // ts_strip_lp_helper
-    //   metafunction: filters `option<container_axis::lock_policy, _>` entries
+    //   metafunction: filters `DOption<container_axis::lock_policy, _>` entries
     // out of a
     // parameter pack and emits an `DArray<Filtered...>`. Used by
     // `DThreadsafeArray` to strip the lock-policy option that the convenience
@@ -150,7 +150,7 @@ NS_INTERNAL
 
     template<typename Value>
     struct ts_is_lock_policy_option<
-        option<DContainerAxis::lock_policy, Value>> : std::true_type
+        DOption<DContainerAxis::lock_policy, Value>> : std::true_type
     {};
 
     // DTsKept
@@ -198,10 +198,10 @@ template<typename... Options>
 class DThreadsafeArray : public DThreadsafeContainerBase<
                              DThreadsafeArray<Options...>,
                              internal::resolve_lock_policy_t<
-                                 option_set<Options...>>>
+                                 DOptionSet<Options...>>>
 {
 private:
-    using options_type = option_set<Options...>;
+    using options_type = DOptionSet<Options...>;
 
     // array_type is the user's pack verbatim with one exception: the
     // lock-policy option (when present, typically appended by

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_options.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -47,7 +47,7 @@ using opts3 = DTableOptionSet< DShapeOpt<DShapePolicy::sparse>,
 using none = DTableOptionSet<>;
 
 // a plain option_set (not via the alias) consumes identically
-using opts2 = option_set<DStrictCounts, DEnforceDomain>;
+using opts2 = DOptionSet<DStrictCounts, DEnforceDomain>;
 
 // detection
 
@@ -90,7 +90,7 @@ bool tests_table_options()
     // ito yes 2
     D_TBL_CHECK(is_table_option_v<DShapeOpt<DShapePolicy::jagged>>);
     D_TBL_CHECK(!is_table_option_v<int>);  // ito no (int)
-    D_TBL_CHECK(!is_table_option_v<option<0, int>>);  // ito no (foreign key)
+    D_TBL_CHECK(!is_table_option_v<DOption<0, int>>);  // ito no (foreign key)
     // pack yes
     D_TBL_CHECK(is_table_option_pack_v<DAllowJagged, DLenientCounts>);
     D_TBL_CHECK(!is_table_option_pack_v<DAllowJagged, int>);  // pack no

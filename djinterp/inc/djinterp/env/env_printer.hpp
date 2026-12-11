@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/env/env_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -439,9 +439,9 @@ public:
         const char* _value
     )
     {
-        return keep(d_env_printer_set(&m_printer,
-                                      _name,
-                                      _value));
+        return m_keep(d_env_printer_set(&m_printer,
+                                        _name,
+                                        _value));
     }
 
     /**
@@ -454,8 +454,8 @@ public:
         const char* _statement
     )
     {
-        return keep(d_env_printer_put(&m_printer,
-                                      _statement));
+        return m_keep(d_env_printer_put(&m_printer,
+                                        _statement));
     }
 
     /**
@@ -471,9 +471,9 @@ public:
         std::size_t* _error_offset = D_NULLPTR
     )
     {
-        return keep(d_env_printer_load(&m_printer,
-                                       _script,
-                                       _error_offset));
+        return m_keep(d_env_printer_load(&m_printer,
+                                         _script,
+                                         _error_offset));
     }
 
     /**
@@ -486,8 +486,8 @@ public:
         const char* _prefix = D_ENV_PRINTER_ENV_PREFIX
     )
     {
-        return keep(d_env_printer_import(&m_printer,
-                                         _prefix));
+        return m_keep(d_env_printer_import(&m_printer,
+                                           _prefix));
     }
 
     /**
@@ -502,9 +502,9 @@ public:
         const char*          _source
     )
     {
-        return keep(d_env_printer_set_template(&m_printer,
-                                               static_cast<int32_t>(_part),
-                                               _source));
+        return m_keep(d_env_printer_set_template(&m_printer,
+                                                 static_cast<int32_t>(_part),
+                                                 _source));
     }
 
     /**
@@ -517,8 +517,8 @@ public:
         const struct dj_option_env_var& _var
     )
     {
-        return keep(d_env_printer_declare(&m_printer,
-                                          &_var));
+        return m_keep(d_env_printer_declare(&m_printer,
+                                            &_var));
     }
 
     /**
@@ -802,7 +802,7 @@ private:
      * @param[in] _result  the result.
      * @return whether it succeeded.
      */
-    bool keep(
+    bool m_keep(
         struct dj_option_result _result
     )
     {

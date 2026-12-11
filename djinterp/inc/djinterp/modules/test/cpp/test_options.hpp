@@ -7,13 +7,13 @@
 * keyed access to the same members, `get<DTestOption::K>()` and
 * `set<DTestOption::K>(v)`. The framework reads it through free accessors.
 *
-*   One shape (2026.11.05). Until then the set was an option_set<> from C++20
+*   One shape (2026.11.05). Until then the set was a DOptionSet<> from C++20
 * and a plain struct below, so a level changed what a shared type was, which
 * the C++ guide rules out ("no level changes what a shared type is"), and code
 * that wrote an option needed an #if at each site: three runner tests broke at
 * C++20 on it. The struct is now the type at every level, and keyed access is
 * a pair of member templates over a trait for each key's slot, which C++11 can
-* express; option_set<> needs C++17. Both spellings,
+* express; DOptionSet<> needs C++17. Both spellings,
 * `opts.set<DTestOption::show>(v)` and `opts.show = v`, compile everywhere.
 *
 *   Three parts. Section 1, the run-time core (C++11, ungated), is what every
@@ -21,7 +21,7 @@
 * the DMatchContext a node presents to a route, the run-time DTestPredicate
 * (and the builders of its values), DTestRoute (and make_route), and
 * DTestResolved. They carry no auto non-type parameter, no carrier and no
-* option<> of their own, so they sit at the framework's C++11 floor:
+* DOption<> of their own, so they sit at the framework's C++11 floor:
 * test_kind.hpp holds a `const DTestOptionSet*` and test_session.hpp owns one.
 * Section 2, the configuration set (one shape): DTestOption keys a member for
 * each aspect; DTestOptionSet holds them, and its get<> and set<> reach a
@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -147,7 +147,7 @@ TABLE OF CONTENTS
     // djinterp
     #include "../../../cpp/meta/carrier.hpp"       // val_t<>
     #include "../../../cpp/meta/fixed_string.hpp"  // DFixedString
-    #include "../../../cpp/option/option.hpp"      // option<>
+    #include "../../../cpp/option/option.hpp"      // DOption<>
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && ... NONTYPE_TEMPLATE_ARGS
 
 NS_DJINTERP
@@ -1870,7 +1870,7 @@ resolve(
 //   from C++20: the type-level vocabulary for the list of conditional
 // overrides, lowered to the std::vector<DTestRoute> the `routes` slot takes.
 // Routes are structural (a predicate is a tree; the list is ordered), so they
-// ride the explicit option<> spelling, not DOptionGenerator's flat stream. The
+// ride the explicit DOption<> spelling, not DOptionGenerator's flat stream. The
 // scalar knobs are not written here: they are set on the set (section 2).
 
 #if ( D_ENV_LANG_IS_CPP20_OR_HIGHER &&                                        \
@@ -1907,56 +1907,56 @@ using DText = val_t<Str>;
 // DNumbering
 //   type: numbering forced on or off for the tests that match.
 template<bool On = true>
-using DNumbering = option<DTestOption::numbering, DFlag<On>>;
+using DNumbering = DOption<DTestOption::numbering, DFlag<On>>;
 
 // DTiming
 //   type: timing forced on or off for the tests that match.
 template<bool On = true>
-using DTiming = option<DTestOption::timing, DFlag<On>>;
+using DTiming = DOption<DTestOption::timing, DFlag<On>>;
 
 // DColor
 //   type: colour forced on or off for the tests that match.
 template<bool On = true>
-using DColor = option<DTestOption::color, DFlag<On>>;
+using DColor = DOption<DTestOption::color, DFlag<On>>;
 
 // DShow
 //   type: which results reach the report for the tests that match.
 template<DTestShow Show>
-using DShow = option<DTestOption::show, DChoice<Show>>;
+using DShow = DOption<DTestOption::show, DChoice<Show>>;
 
 // DDocument
 //   type: the document format for the tests that match.
 template<test_doc_type Doc>
-using DDocument = option<DTestOption::document, DChoice<Doc>>;
+using DDocument = DOption<DTestOption::document, DChoice<Doc>>;
 
 // DFormatTest
 //   type: the line's format for the tests that match.
 template<DFixedString Fmt>
-using DFormatTest = option<DTestOption::format_test, DText<Fmt>>;
+using DFormatTest = DOption<DTestOption::format_test, DText<Fmt>>;
 
 // DDestination
 //   type: the destination that replaces the one inherited, for the tests that
 // match: they go there alone.
 template<DTestSink Sink>
 using DDestination =
-    option<DTestOption::destination,
-           DChoice<Sink>,
-           DChoice<DTestSinkMode::replace>>;
+    DOption<DTestOption::destination,
+            DChoice<Sink>,
+            DChoice<DTestSinkMode::replace>>;
 
 // DDestinationAdd
 //   type: a destination added for the tests that match: they go there too,
 // while everything else goes on to the sinks it inherits.
 template<DTestSink Sink>
 using DDestinationAdd =
-    option<DTestOption::destination,
-           DChoice<Sink>,
-           DChoice<DTestSinkMode::add>>;
+    DOption<DTestOption::destination,
+            DChoice<Sink>,
+            DChoice<DTestSinkMode::add>>;
 
 // 3.3    The predicates
 //------------------------------------------------------------------------------
 // DTestMatch
 //   enum: the kind of a type-level predicate node, beside the run-time
-// DTestMatchKind. A predicate is `option<DTestMatch::K, payload or child...>`.
+// DTestMatchKind. A predicate is `DOption<DTestMatch::K, payload or child...>`.
 enum class DTestMatch
 {
     any,        // matches every node
@@ -1974,56 +1974,56 @@ enum class DTestMatch
 
 // DAnyTest
 //   type: the predicate that is always true.
-using DAnyTest = option<DTestMatch::any>;
+using DAnyTest = DOption<DTestMatch::any>;
 
 // DNoTest
 //   type: the predicate that is always false.
-using DNoTest = option<DTestMatch::none>;
+using DNoTest = DOption<DTestMatch::none>;
 
 // DNameIs
 //   type: matches a node named Name.
 template<DFixedString Name>
-using DNameIs = option<DTestMatch::name_eq, DText<Name>>;
+using DNameIs = DOption<DTestMatch::name_eq, DText<Name>>;
 
 // DNameHas
 //   type: matches a node whose name contains Needle.
 template<DFixedString Needle>
-using DNameHas = option<DTestMatch::name_has, DText<Needle>>;
+using DNameHas = DOption<DTestMatch::name_has, DText<Needle>>;
 
 // DNameRe
 //   type: matches a node whose name the regex Pattern finds.
 template<DFixedString Pattern>
-using DNameRe = option<DTestMatch::name_re, DText<Pattern>>;
+using DNameRe = DOption<DTestMatch::name_re, DText<Pattern>>;
 
 // DKindIs
 //   type: matches a node whose DTestTypeId is Id.
 template<DTestTypeId Id>
-using DKindIs = option<DTestMatch::kind_is, DChoice<Id>>;
+using DKindIs = DOption<DTestMatch::kind_is, DChoice<Id>>;
 
 // DStatusIs
 //   type: matches a node whose status is Status.
 template<DTestStatus Status>
-using DStatusIs = option<DTestMatch::status_is, DChoice<Status>>;
+using DStatusIs = DOption<DTestMatch::status_is, DChoice<Status>>;
 
 // DTagIs
 //   type: matches a node with the tag Tag.
 template<DFixedString Tag>
-using DTagIs = option<DTestMatch::tag_has, DText<Tag>>;
+using DTagIs = DOption<DTestMatch::tag_has, DText<Tag>>;
 
 // DAllOf
 //   type: the and of the child predicates Predicates.
 template<typename... Predicates>
-using DAllOf = option<DTestMatch::all_of, Predicates...>;
+using DAllOf = DOption<DTestMatch::all_of, Predicates...>;
 
 // DAnyOf
 //   type: the or of the child predicates Predicates.
 template<typename... Predicates>
-using DAnyOf = option<DTestMatch::any_of, Predicates...>;
+using DAnyOf = DOption<DTestMatch::any_of, Predicates...>;
 
 // DNot
 //   type: the negation of the child predicate Pred.
 template<typename Pred>
-using DNot = option<DTestMatch::negate, Pred>;
+using DNot = DOption<DTestMatch::negate, Pred>;
 
 // 3.4    DRoute
 //------------------------------------------------------------------------------
@@ -2047,7 +2047,7 @@ enum class DTestRouteTag
 //     DRoute<DNameIs<"login">, DDestinationAdd<DTestSink::console>>
 template<typename    Predicate,
          typename... Overrides>
-using DRoute = option<DTestRouteTag::route, Predicate, Overrides...>;
+using DRoute = DOption<DTestRouteTag::route, Predicate, Overrides...>;
 
 // 3.5    Lowering
 //------------------------------------------------------------------------------
@@ -2076,7 +2076,7 @@ NS_INTERNAL
     // DLowerPredicateHelper specialization (any)
     //   struct: the predicate that is always true.
     template<>
-    struct DLowerPredicateHelper<option<DTestMatch::any>>
+    struct DLowerPredicateHelper<DOption<DTestMatch::any>>
     {
         /**
          * @brief Lowers it.
@@ -2093,7 +2093,7 @@ NS_INTERNAL
     // DLowerPredicateHelper specialization (none)
     //   struct: the predicate that is always false.
     template<>
-    struct DLowerPredicateHelper<option<DTestMatch::none>>
+    struct DLowerPredicateHelper<DOption<DTestMatch::none>>
     {
         /**
          * @brief Lowers it.
@@ -2110,7 +2110,7 @@ NS_INTERNAL
     // DLowerPredicateHelper specialization (name_eq)
     //   struct: a node named Name.
     template<DFixedString Name>
-    struct DLowerPredicateHelper<option<DTestMatch::name_eq, val_t<Name>>>
+    struct DLowerPredicateHelper<DOption<DTestMatch::name_eq, val_t<Name>>>
     {
         /**
          * @brief Lowers it.
@@ -2127,7 +2127,7 @@ NS_INTERNAL
     // DLowerPredicateHelper specialization (name_has)
     //   struct: a node whose name contains Needle.
     template<DFixedString Needle>
-    struct DLowerPredicateHelper<option<DTestMatch::name_has, val_t<Needle>>>
+    struct DLowerPredicateHelper<DOption<DTestMatch::name_has, val_t<Needle>>>
     {
         /**
          * @brief Lowers it.
@@ -2144,7 +2144,7 @@ NS_INTERNAL
     // DLowerPredicateHelper specialization (name_re)
     //   struct: a node whose name the regex Pattern finds.
     template<DFixedString Pattern>
-    struct DLowerPredicateHelper<option<DTestMatch::name_re, val_t<Pattern>>>
+    struct DLowerPredicateHelper<DOption<DTestMatch::name_re, val_t<Pattern>>>
     {
         /**
          * @brief Lowers it.
@@ -2161,7 +2161,7 @@ NS_INTERNAL
     // DLowerPredicateHelper specialization (kind_is)
     //   struct: a node of kind Id.
     template<DTestTypeId Id>
-    struct DLowerPredicateHelper<option<DTestMatch::kind_is, val_t<Id>>>
+    struct DLowerPredicateHelper<DOption<DTestMatch::kind_is, val_t<Id>>>
     {
         /**
          * @brief Lowers it.
@@ -2178,7 +2178,7 @@ NS_INTERNAL
     // DLowerPredicateHelper specialization (status_is)
     //   struct: a node of status Status.
     template<DTestStatus Status>
-    struct DLowerPredicateHelper<option<DTestMatch::status_is, val_t<Status>>>
+    struct DLowerPredicateHelper<DOption<DTestMatch::status_is, val_t<Status>>>
     {
         /**
          * @brief Lowers it.
@@ -2195,7 +2195,7 @@ NS_INTERNAL
     // DLowerPredicateHelper specialization (tag_has)
     //   struct: a node with the tag Tag.
     template<DFixedString Tag>
-    struct DLowerPredicateHelper<option<DTestMatch::tag_has, val_t<Tag>>>
+    struct DLowerPredicateHelper<DOption<DTestMatch::tag_has, val_t<Tag>>>
     {
         /**
          * @brief Lowers it.
@@ -2212,7 +2212,7 @@ NS_INTERNAL
     // DLowerPredicateHelper specialization (all_of)
     //   struct: the and of Predicates.
     template<typename... Predicates>
-    struct DLowerPredicateHelper<option<DTestMatch::all_of, Predicates...>>
+    struct DLowerPredicateHelper<DOption<DTestMatch::all_of, Predicates...>>
     {
         /**
          * @brief Lowers it, and each child.
@@ -2231,7 +2231,7 @@ NS_INTERNAL
     // DLowerPredicateHelper specialization (any_of)
     //   struct: the or of Predicates.
     template<typename... Predicates>
-    struct DLowerPredicateHelper<option<DTestMatch::any_of, Predicates...>>
+    struct DLowerPredicateHelper<DOption<DTestMatch::any_of, Predicates...>>
     {
         /**
          * @brief Lowers it, and each child.
@@ -2250,7 +2250,7 @@ NS_INTERNAL
     // DLowerPredicateHelper specialization (negate)
     //   struct: the negation of Pred.
     template<typename Pred>
-    struct DLowerPredicateHelper<option<DTestMatch::negate, Pred>>
+    struct DLowerPredicateHelper<DOption<DTestMatch::negate, Pred>>
     {
         /**
          * @brief Lowers it, and its child.
@@ -2294,7 +2294,7 @@ NS_INTERNAL
     // DApplyRouteOverrideHelper specialization (numbering)
     //   struct: numbering forced on or off.
     template<bool On>
-    struct DApplyRouteOverrideHelper<option<DTestOption::numbering, val_t<On>>>
+    struct DApplyRouteOverrideHelper<DOption<DTestOption::numbering, val_t<On>>>
     {
         /**
          * @brief Sets the route's numbering toggle.
@@ -2315,7 +2315,7 @@ NS_INTERNAL
     // DApplyRouteOverrideHelper specialization (timing)
     //   struct: timing forced on or off.
     template<bool On>
-    struct DApplyRouteOverrideHelper<option<DTestOption::timing, val_t<On>>>
+    struct DApplyRouteOverrideHelper<DOption<DTestOption::timing, val_t<On>>>
     {
         /**
          * @brief Sets the route's timing toggle.
@@ -2336,7 +2336,7 @@ NS_INTERNAL
     // DApplyRouteOverrideHelper specialization (color)
     //   struct: colour forced on or off.
     template<bool On>
-    struct DApplyRouteOverrideHelper<option<DTestOption::color, val_t<On>>>
+    struct DApplyRouteOverrideHelper<DOption<DTestOption::color, val_t<On>>>
     {
         /**
          * @brief Sets the route's colour toggle.
@@ -2357,7 +2357,7 @@ NS_INTERNAL
     // DApplyRouteOverrideHelper specialization (show)
     //   struct: which results are shown.
     template<DTestShow Show>
-    struct DApplyRouteOverrideHelper<option<DTestOption::show, val_t<Show>>>
+    struct DApplyRouteOverrideHelper<DOption<DTestOption::show, val_t<Show>>>
     {
         /**
          * @brief Sets the route's show, guarded.
@@ -2379,7 +2379,7 @@ NS_INTERNAL
     // DApplyRouteOverrideHelper specialization (document)
     //   struct: the document format.
     template<test_doc_type Doc>
-    struct DApplyRouteOverrideHelper<option<DTestOption::document, val_t<Doc>>>
+    struct DApplyRouteOverrideHelper<DOption<DTestOption::document, val_t<Doc>>>
     {
         /**
          * @brief Sets the route's document format, guarded.
@@ -2401,8 +2401,8 @@ NS_INTERNAL
     // DApplyRouteOverrideHelper specialization (format_test)
     //   struct: the line's format.
     template<DFixedString Fmt>
-    struct DApplyRouteOverrideHelper<option<DTestOption::format_test,
-                                            val_t<Fmt>>>
+    struct DApplyRouteOverrideHelper<DOption<DTestOption::format_test,
+                                             val_t<Fmt>>>
     {
         /**
          * @brief Sets the route's format, guarded.
@@ -2426,7 +2426,7 @@ NS_INTERNAL
     template<DTestSink     Sink,
              DTestSinkMode Mode>
     struct DApplyRouteOverrideHelper<
-        option<DTestOption::destination, val_t<Sink>, val_t<Mode>>>
+        DOption<DTestOption::destination, val_t<Sink>, val_t<Mode>>>
     {
         /**
          * @brief Sets the route's sinks and their mode, guarded.
@@ -2457,7 +2457,7 @@ NS_INTERNAL
     template<typename    Predicate,
              typename... Overrides>
     struct DLowerRouteHelper<
-        option<DTestRouteTag::route, Predicate, Overrides...>>
+        DOption<DTestRouteTag::route, Predicate, Overrides...>>
     {
         /**
          * @brief Lowers the route.

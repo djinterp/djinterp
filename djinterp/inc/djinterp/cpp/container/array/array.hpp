@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/array/array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -142,7 +142,7 @@ using re_std::dynamic_extent;
 // and the extent (an integral_constant<size_t, N>). option_set takes one key
 // type per set, and an array's pack mixes these with the universal axes
 // (lifetime, iterability), so both are container_axis enumerators, named
-// here as the module has always named them: `option<array_type_key, T>` is
+// here as the module has always named them: `DOption<array_type_key, T>` is
 // what array_opt_type<T> spells.
 D_CONSTEXPR_INLINE_VAR DContainerAxis array_type_key =
     DContainerAxis::element_type;
@@ -730,8 +730,8 @@ struct is_contiguous_array<DArray<Options...>> : std::true_type
     template<typename    Type,
              std::size_t N>
     using DMutableIterableArray = DArray<
-        option<array_type_key,   Type>,
-        option<array_extent_key,
+        DOption<array_type_key,   Type>,
+        DOption<array_extent_key,
             std::integral_constant<std::size_t, N>>,
         DContainerOptLifetime<DContainerLifetime::mutable_storage>,
         DContainerOptIterability<DContainerIterability::iterable>>;
@@ -739,8 +739,8 @@ struct is_contiguous_array<DArray<Options...>> : std::true_type
     template<typename    Type,
              std::size_t N>
     using DMutableNonIterableArray = DArray<
-        option<array_type_key,   Type>,
-        option<array_extent_key,
+        DOption<array_type_key,   Type>,
+        DOption<array_extent_key,
             std::integral_constant<std::size_t, N>>,
         DContainerOptLifetime<DContainerLifetime::mutable_storage>,
         DContainerOptIterability<DContainerIterability::non_iterable>>;
@@ -748,8 +748,8 @@ struct is_contiguous_array<DArray<Options...>> : std::true_type
     template<typename    Type,
              std::size_t N>
     using DImmutableIterableArray = DArray<
-        option<array_type_key,   Type>,
-        option<array_extent_key,
+        DOption<array_type_key,   Type>,
+        DOption<array_extent_key,
             std::integral_constant<std::size_t, N>>,
         DContainerOptLifetime<DContainerLifetime::immutable>,
         DContainerOptIterability<DContainerIterability::iterable>>;
@@ -757,8 +757,8 @@ struct is_contiguous_array<DArray<Options...>> : std::true_type
     template<typename    Type,
              std::size_t N>
     using DImmutableNonIterableArray = DArray<
-        option<array_type_key,   Type>,
-        option<array_extent_key,
+        DOption<array_type_key,   Type>,
+        DOption<array_extent_key,
             std::integral_constant<std::size_t, N>>,
         DContainerOptLifetime<DContainerLifetime::immutable>,
         DContainerOptIterability<DContainerIterability::non_iterable>>;
@@ -766,8 +766,8 @@ struct is_contiguous_array<DArray<Options...>> : std::true_type
     template<typename    Type,
              std::size_t N>
     using DConstexprIterableArray = DArray<
-        option<array_type_key,   Type>,
-        option<array_extent_key,
+        DOption<array_type_key,   Type>,
+        DOption<array_extent_key,
             std::integral_constant<std::size_t, N>>,
         DContainerOptLifetime<DContainerLifetime::constexpr_storage>,
         DContainerOptIterability<DContainerIterability::iterable>>;
@@ -775,8 +775,8 @@ struct is_contiguous_array<DArray<Options...>> : std::true_type
     template<typename    Type,
              std::size_t N>
     using DConstexprNonIterableArray = DArray<
-        option<array_type_key,   Type>,
-        option<array_extent_key,
+        DOption<array_type_key,   Type>,
+        DOption<array_extent_key,
             std::integral_constant<std::size_t, N>>,
         DContainerOptLifetime<DContainerLifetime::constexpr_storage>,
         DContainerOptIterability<DContainerIterability::non_iterable>>;

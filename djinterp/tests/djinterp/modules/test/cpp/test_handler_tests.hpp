@@ -47,7 +47,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_handler_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_HANDLER_TESTS_
@@ -211,35 +211,35 @@ struct DLifecycleRecorder
     {
         _h.on<dt::DOnSessionStart>(
             [this]() { ++session_start; order.push_back(m_session_start);
-            return verdict::pass; });
+            return DVerdict::pass; });
         _h.on<dt::DOnSessionEnd>(
             [this](std::size_t _p, std::size_t _f)
             { ++session_end; end_passed = _p; end_failed = _f;
-            order.push_back(m_session_end); return verdict::pass; });
+            order.push_back(m_session_end); return DVerdict::pass; });
         _h.on<dt::DOnModuleStart>(
             [this](const dt::DBasicTest*) { ++module_start;
-            order.push_back(m_module_start); return verdict::pass; });
+            order.push_back(m_module_start); return DVerdict::pass; });
         _h.on<dt::DOnModuleEnd>(
             [this](const dt::DBasicTest*) { ++module_end;
-            order.push_back(m_module_end); return verdict::pass; });
+            order.push_back(m_module_end); return DVerdict::pass; });
         _h.on<dt::DOnTestStart>(
             [this](const dt::DBasicTest*) { ++test_start;
-            order.push_back(m_test_start); return verdict::pass; });
+            order.push_back(m_test_start); return DVerdict::pass; });
         _h.on<dt::DOnTestEnd>(
             [this](const dt::DBasicTest*) { ++test_end;
-            order.push_back(m_test_end); return verdict::pass; });
+            order.push_back(m_test_end); return DVerdict::pass; });
         _h.on<dt::DOnTestPassed>(
             [this](const dt::DBasicTest*) { ++passed; order.push_back(m_passed);
-            return verdict::pass; });
+            return DVerdict::pass; });
         _h.on<dt::DOnTestFailed>(
             [this](const dt::DBasicTest*) { ++failed; order.push_back(m_failed);
-            return verdict::pass; });
+            return DVerdict::pass; });
         _h.on<dt::DOnTestSkipped>(
             [this](const dt::DBasicTest*) { ++skipped;
-            order.push_back(m_skipped); return verdict::pass; });
+            order.push_back(m_skipped); return DVerdict::pass; });
         _h.on<dt::DOnTestError>(
             [this](const dt::DBasicTest*, const char*) { ++error;
-            order.push_back(m_error); return verdict::pass; });
+            order.push_back(m_error); return DVerdict::pass; });
     }
 };
 

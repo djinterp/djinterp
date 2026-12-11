@@ -6,7 +6,7 @@
 *
 *     1. The canonical-form option aliases (`DArrayOptType<T>`,
 *        `DArrayOptExtent<N>`).  These wrap the array-specific keys
-*        defined in array.hpp into fully-formed `option<...>` entries
+*        defined in array.hpp into fully-formed `DOption<...>` entries
 *        so users do not have to spell out `std::integral_constant`
 *        wrappers.
 *     2. The trait `array_from_options<...>` and its `_t` alias,
@@ -27,7 +27,7 @@
 *
 * DEPENDENCIES:
 *   djinterp.hpp          - namespace macros, D_CONSTEXPR
-*   options/option.hpp    - option<...>
+*   options/option.hpp    - DOption<...>
 *   container_options.hpp - container_lifetime,
 *                           container_iterability, keys,
 *                           container_opt_* aliases
@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.05
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -80,24 +80,24 @@ NS_DJINTERP
 // 1.  canonical-form option aliases (array-specific)
 //==============================================================================
 // Convenience aliases that wrap an array-specific axis value into a
-// fully-formed `option<key, value>`.  For the universal axes (lifetime
+// fully-formed `DOption<key, value>`.  For the universal axes (lifetime
 // and iterability) use `DContainerOptLifetime<>` and
 // `DContainerOptIterability<>` from container_options.hpp.
 
 // DArrayOptType
-//   alias: `option<array_type_key, Type>` for the element type axis.
+//   alias: `DOption<array_type_key, Type>` for the element type axis.
 template<typename Type>
-using DArrayOptType = option<array_type_key, Type>;
+using DArrayOptType = DOption<array_type_key, Type>;
 
 // old name, until 0.9.0-rc.1
 template<typename Type>
 using array_opt_type = DArrayOptType<Type>;
 
 // DArrayOptExtent
-//   alias: `option<array_extent_key, integral_constant<size_t, N>>` for the
+//   alias: `DOption<array_extent_key, integral_constant<size_t, N>>` for the
 // static-extent axis.
 template<std::size_t N>
-using DArrayOptExtent = option<array_extent_key,
+using DArrayOptExtent = DOption<array_extent_key,
                                 std::integral_constant<std::size_t, N>>;
 
 

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_threadsafe.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 // std
@@ -505,8 +505,8 @@ tests_threadsafe_lock_policy_knobs
 bool
 tests_threadsafe_lock_policy_knobs()
 {
-    using plain_set  = option_set<DArrayOptType<int>, DArrayOptExtent<4>>;
-    using policy_set = option_set<
+    using plain_set  = DOptionSet<DArrayOptType<int>, DArrayOptExtent<4>>;
+    using policy_set = DOptionSet<
         DArrayOptType<int>,
         DArrayOptExtent<4>,
         DContainerOptLockPolicy<DNullLockPolicy>>;

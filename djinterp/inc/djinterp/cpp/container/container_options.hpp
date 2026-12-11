@@ -12,7 +12,7 @@
 *     1. an enum naming the valid positions on that axis,
 *     2. an enumerator of `DContainerAxis` that serves as the option key, and
 *     3. a `container_opt_<axis>` alias that wraps a value of the enum
-*        into a fully-formed `option<key, integral_constant<...>>`.
+*        into a fully-formed `DOption<key, integral_constant<...>>`.
 *
 *   The nine axes covered here are: lifetime, ordering, bounds,
 * multiplicity, structure, storage, thread_safety, backing, and
@@ -23,7 +23,7 @@
 *   This header also exports the `DOptionsContainerBase` mixin, which
 * every container in the framework inherits to gain the options surface
 * (::options_type, ::option_count, ::has_option_v<>, ::option_t<>).  It
-* wraps an `option_set<Options...>` and re-exports its query surface.
+* wraps an `DOptionSet<Options...>` and re-exports its query surface.
 *
 * HOW IT IS USED:
 *   Container modules consume an arbitrary user pack of options by
@@ -36,16 +36,16 @@
 * `DContainerOptThreadSafety<...>` to a container with no lock policy hook.
 *
 * KEYS ARE NTTPs:
-*   `option<>` keys are values (NTTPs), and `option_set` compares keys with
+*   `DOption<>` keys are values (NTTPs), and `option_set` compares keys with
 * `==`, so every key must share one type.  The nine axis keys are therefore
 * enumerators of a single `DContainerAxis` enum, not distinct tag structs.
 * (This replaces the pre-2026.07 per-axis empty-tag keys, which predated the
-* NTTP-keyed `option<>` and no longer form a valid key.)
+* NTTP-keyed `DOption<>` and no longer form a valid key.)
 *
 * STANDARD:
 *   The configuration ENUMS are available at the C++14 baseline.  The
 * option-carrying layer (aliases, `DOptionsContainerBase`, the value-lookup
-* trait) is built on `option<>` / `option_set<>`, which require auto NTTPs
+* trait) is built on `DOption<>` / `DOptionSet<>`, which require auto NTTPs
 * and inline variables, so it is compiled only under C++17 and later; below
 * that, `DOptionsContainerBase` degrades to an empty base so a container's
 * core remains buildable while its options surface is simply unavailable.
@@ -59,15 +59,15 @@
 *
 * DEPENDENCIES:
 *   djinterp.hpp             - NS_*, D_ENV_* language macros
-*   option/option.hpp        - option<...> for the canonical aliases (C++17+)
-*   option/option_set.hpp    - option_set<...> + queries for the
+*   option/option.hpp        - DOption<...> for the canonical aliases (C++17+)
+*   option/option_set.hpp    - DOptionSet<...> + queries for the
 *                              options_container_base surface (C++17+)
 *
 *
 * path:      /inc/djinterp/cpp/container/container_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.05
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -114,8 +114,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.hpp"
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    #include "../option/option.hpp"       // option<>  (NTTP-keyed)
-    #include "../option/option_set.hpp"   // option_set<> + option_set_contains / find
+    #include "../option/option.hpp"       // DOption<>  (NTTP-keyed)
+    #include "../option/option_set.hpp"   // DOptionSet<> + option_set_contains / find
 #endif
 
 
@@ -212,7 +212,7 @@ using container_iterability = DContainerIterability;
 //==============================================================================
 
 // DContainerAxis
-//   enum: the option key for each configurable axis. option<> keys are NTTPs
+//   enum: the option key for each configurable axis. DOption<> keys are NTTPs
 // and option_set resolves them with ==, so all keys share this one type rather
 // than being distinct empty-tag structs. `lock_policy` names the type-carrying
 // key of Section IV.
@@ -244,52 +244,52 @@ using container_axis = DContainerAxis;
 //==============================================================================
 // 3.  Canonical-Form Option Aliases
 //==============================================================================
-//   Each wraps an axis position into option<container_axis::<axis>,
-// integral_constant<enum, value>> - a fully-formed, NTTP-keyed option<> ready
+//   Each wraps an axis position into DOption<container_axis::<axis>,
+// integral_constant<enum, value>> - a fully-formed, NTTP-keyed DOption<> ready
 // to drop into a container's Options pack.
 
 template<DContainerLifetime V>
-using DContainerOptLifetime = option<
+using DContainerOptLifetime = DOption<
     DContainerAxis::lifetime,
     std::integral_constant<DContainerLifetime, V>>;
 
 template<DContainerOrdering V>
-using DContainerOptOrdering = option<
+using DContainerOptOrdering = DOption<
     DContainerAxis::ordering,
     std::integral_constant<DContainerOrdering, V>>;
 
 template<DContainerBounds V>
-using DContainerOptBounds = option<
+using DContainerOptBounds = DOption<
     DContainerAxis::bounds,
     std::integral_constant<DContainerBounds, V>>;
 
 template<DContainerMultiplicity V>
-using DContainerOptMultiplicity = option<
+using DContainerOptMultiplicity = DOption<
     DContainerAxis::multiplicity,
     std::integral_constant<DContainerMultiplicity, V>>;
 
 template<DContainerStructure V>
-using DContainerOptStructure = option<
+using DContainerOptStructure = DOption<
     DContainerAxis::structure,
     std::integral_constant<DContainerStructure, V>>;
 
 template<DContainerStorageKind V>
-using DContainerOptStorageKind = option<
+using DContainerOptStorageKind = DOption<
     DContainerAxis::storage_kind,
     std::integral_constant<DContainerStorageKind, V>>;
 
 template<DContainerThreadSafety V>
-using DContainerOptThreadSafety = option<
+using DContainerOptThreadSafety = DOption<
     DContainerAxis::thread_safety,
     std::integral_constant<DContainerThreadSafety, V>>;
 
 template<DContainerBacking V>
-using DContainerOptBacking = option<
+using DContainerOptBacking = DOption<
     DContainerAxis::backing,
     std::integral_constant<DContainerBacking, V>>;
 
 template<DContainerIterability V>
-using DContainerOptIterability = option<
+using DContainerOptIterability = DOption<
     DContainerAxis::iterability,
     std::integral_constant<DContainerIterability, V>>;
 
@@ -299,13 +299,13 @@ using DContainerOptIterability = option<
 //==============================================================================
 
 // DContainerOptLockPolicy
-//   alias: `option<container_axis::lock_policy, Policy>` for the lock-policy
+//   alias: `DOption<container_axis::lock_policy, Policy>` for the lock-policy
 // axis. The value position is a class, not an integral_constant. This key
 // complements `DContainerAxis::thread_safety` (enum-valued): the enum names a
 // category, the class delivers the implementation. When both appear in the
 // same pack, lock_policy is the one that pins the exact type.
 template<typename Policy>
-using DContainerOptLockPolicy = option<DContainerAxis::lock_policy, Policy>;
+using DContainerOptLockPolicy = DOption<DContainerAxis::lock_policy, Policy>;
 
 //   container_axis::element_type and container_axis::extent are the two keys
 // of a container whose element type and capacity are options rather than
@@ -323,13 +323,13 @@ using DContainerOptLockPolicy = option<DContainerAxis::lock_policy, Policy>;
 
 // DOptionsContainerBase
 //   class: the canonical base mixin every container in the framework inherits
-// to gain the options surface. It wraps an `option_set<Options...>` and
+// to gain the options surface. It wraps an `DOptionSet<Options...>` and
 // re-exports its query surface:
-//     ::options_type - the aggregated option_set<>
+//     ::options_type - the aggregated DOptionSet<>
 //     ::option_count - number of options (after expansion)
 //     ::has_option_v<Key> - whether an axis key is configured
 //     ::has_option<Key>() - the same, in call form
-//     ::option_t<Key> - the option<> at a key (or DLookupNotFound)
+//     ::option_t<Key> - the DOption<> at a key (or DLookupNotFound)
 //
 //   Containers consume the surface by inheriting publicly:
 //
@@ -347,7 +347,7 @@ public:
     // options_type
     //   the aggregated option set (its type-level face; the value-carrying
     // face is available on option_set itself under C++20).
-    using options_type = option_set<Options...>;
+    using options_type = DOptionSet<Options...>;
 
     // option_count
     //   number of options after structural expansion.
@@ -369,7 +369,7 @@ public:
     }
 
     // option_t
-    //   the option<> bound to Key, or DLookupNotFound when absent.
+    //   the DOption<> bound to Key, or DLookupNotFound when absent.
     template<auto Key>
     using option_t = option_set_find_t<options_type, Key>;
 
