@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_filesys_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -127,10 +127,10 @@ d_tests_desc_of_filesys_status(
                                   42u)) ));
 #if (D_FILE_WIDTH == 64)
     D_TEST_CHECK(_suite,
-                 D_DESC_OF(dj_stat_t) == &d_desc_type_dj_stat64_t);
+                 D_DESC_OF(dj_stat_t) == &dj_desc_type_dj_stat64_t);
 #else
     D_TEST_CHECK(_suite,
-                 D_DESC_OF(dj_stat_t) == &d_desc_type_dj_stat32_t);
+                 D_DESC_OF(dj_stat_t) == &dj_desc_type_dj_stat32_t);
 #endif
 
 #if D_TESTS_OF_FULL_BUILD

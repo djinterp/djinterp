@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/parse/c/parse_log.h
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -86,10 +86,10 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Declared
 //------------------------------------------------------------------------------
-// d_log_module_parse_expr, "parse.expr", and a code apiece:
-// d_log_code_parse_expr_unexpected, ...; d_log_module_parse_core,
-// "parse.core": d_log_code_parse_core_truncated, ...;
-// d_log_module_parse_json, "parse.json": d_log_code_parse_json_duplicate,
+// dj_log_module_parse_expr, "parse.expr", and a code apiece:
+// dj_log_code_parse_expr_unexpected, ...; dj_log_module_parse_core,
+// "parse.core": dj_log_code_parse_core_truncated, ...;
+// dj_log_module_parse_json, "parse.json": dj_log_code_parse_json_duplicate,
 // ...
 D_LOG_CODES_DECLARE(parse_expr, D_PARSE_EXPR_CODES)
 D_LOG_CODES_DECLARE(parse_core,

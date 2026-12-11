@@ -29,5 +29,5 @@ d_net_log_add
 int
 d_net_log_add(void)
 {
-    return d_log_module_add(&d_log_module_net);
+    return d_log_module_add(&dj_log_module_net);
 }

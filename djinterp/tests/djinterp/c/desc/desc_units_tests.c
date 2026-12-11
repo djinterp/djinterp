@@ -386,9 +386,9 @@ static const struct dj_desc_field d_tests_shelf_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-// d_desc_type_dj_tests_shelf
+// dj_desc_type_dj_tests_shelf
 //   constant: the shelf's description.
-static const struct dj_desc_type d_desc_type_dj_tests_shelf =
+static const struct dj_desc_type dj_desc_type_dj_tests_shelf =
 {
     "shelf",
     "shelf",

@@ -146,9 +146,9 @@ main()
     struct dj_mem_block  block = {};
 
     std::printf("  units and names, from the C descriptions\n");
-    D_TESTS_CHECK(&units<dj_arena>::type() == &d_desc_type_dj_arena);
+    D_TESTS_CHECK(&units<dj_arena>::type() == &dj_desc_type_dj_arena);
     D_TESTS_CHECK(&units<dj_pool>::type() == D_DESC_OF(dj_pool));
-    D_TESTS_CHECK(&units<dj_mem_stats>::type() == &d_desc_type_dj_mem_stats);
+    D_TESTS_CHECK(&units<dj_mem_stats>::type() == &dj_desc_type_dj_mem_stats);
     D_TESTS_CHECK(std::strcmp(type_name<dj_arena>::text(),
                               "arena") == 0);
     D_TESTS_CHECK(std::strcmp(type_name<dj_mem_stats>::text(),

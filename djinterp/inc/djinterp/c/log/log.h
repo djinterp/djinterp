@@ -71,7 +71,7 @@
 * path:      /inc/djinterp/c/log/log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -379,7 +379,7 @@ struct dj_log_module
 // checked by the compiler; the facts are the names the template may use.
 // A module below the log keeps only the rows; the two lines are the log's,
 // and the log registers its table itself (log_codes.h).
-// The declaration gives d_log_code_<m>_<name> and d_log_module_<m>, and a
+// The declaration gives dj_log_code_<m>_<name> and dj_log_module_<m>, and a
 // code's grade as a constant, d_log_grade_<m>_<name>, for D_LOG.
 //   A module whose facts OpenTelemetry has names for writes those too, as a
 // second macro whose rows are X(m, key, "name"), and defines its table with
@@ -412,7 +412,7 @@ struct dj_log_module
                                    grade,                                      \
                                    text,                                       \
                                    facts)                                      \
-    extern const struct dj_log_code d_log_code_##m##_##name;                   \
+    extern const struct dj_log_code dj_log_code_##m##_##name;                  \
     enum { d_log_grade_##m##_##name = D_LOG_GRADE_##grade };
 
 // D_INTERNAL_LOG_DEFINE_ROW
@@ -424,9 +424,9 @@ struct dj_log_module
                                   grade,                                       \
                                   text,                                        \
                                   facts)                                       \
-    const struct dj_log_code d_log_code_##m##_##name =                         \
+    const struct dj_log_code dj_log_code_##m##_##name =                        \
     {                                                                          \
-        &d_log_module_##m, D_LOG_TEXT(#name), D_LOG_TEXT(text),                \
+        &dj_log_module_##m, D_LOG_TEXT(#name), D_LOG_TEXT(text),               \
         D_LOG_TEXT(#facts), (int32_t)(number),                                 \
         (uint16_t)D_LOG_CLASS_##class_, (uint16_t)D_LOG_GRADE_##grade          \
     };
@@ -440,7 +440,7 @@ struct dj_log_module
                                    grade,                                      \
                                    text,                                       \
                                    facts)                                      \
-    &d_log_code_##m##_##name,
+    &dj_log_code_##m##_##name,
 
 // D_INTERNAL_LOG_NAME_ROW
 //   macro: a name's row as a row of the module's table of names.
@@ -461,7 +461,7 @@ struct dj_log_module
 // D_LOG_CODES_DECLARE
 //   macro: a module's codes and its table, declared, in its header.
 #define D_LOG_CODES_DECLARE(m, table)                                          \
-    extern const struct dj_log_module d_log_module_##m;                        \
+    extern const struct dj_log_module dj_log_module_##m;                       \
     table(D_INTERNAL_LOG_DECLARE_ROW,                                          \
           m)
 
@@ -471,7 +471,7 @@ struct dj_log_module
 #define D_LOG_CODES_DEFINE(m, name, table)                                     \
     D_INTERNAL_LOG_CODES_ROWS(m,                                               \
                               table)                                           \
-    const struct dj_log_module d_log_module_##m =                              \
+    const struct dj_log_module dj_log_module_##m =                             \
     {                                                                          \
         (name), d_internal_log_codes_##m,                                      \
         sizeof(d_internal_log_codes_##m) /                                     \
@@ -492,7 +492,7 @@ struct dj_log_module
         names(D_INTERNAL_LOG_NAME_ROW,                                         \
               m)                                                               \
     };                                                                         \
-    const struct dj_log_module d_log_module_##m =                              \
+    const struct dj_log_module dj_log_module_##m =                             \
     {                                                                          \
         (name), d_internal_log_codes_##m,                                      \
         sizeof(d_internal_log_codes_##m) /                                     \
@@ -805,12 +805,12 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
         {                                                                      \
             if ( (D_CFG_LOG_GRADE_LEVEL(d_log_grade_##m##_##code) >=           \
                   D_CFG_LOG_LEVEL_MIN) &&                                      \
-                 (d_log_wants(&d_log_code_##m##_##code,                        \
+                 (d_log_wants(&dj_log_code_##m##_##code,                       \
                               0u) != 0) )                                      \
             {                                                                  \
                 const struct dj_desc_fact d_log_facts_[] = { __VA_ARGS__ };    \
                                                                                \
-                (void)d_log_emit(&d_log_code_##m##_##code,                     \
+                (void)d_log_emit(&dj_log_code_##m##_##code,                    \
                                  0u,                                           \
                                  d_log_facts_,                                 \
                                  (sizeof(d_log_facts_) /                       \

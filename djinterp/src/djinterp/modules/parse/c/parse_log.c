@@ -54,9 +54,9 @@ d_parse_log_add
 int
 d_parse_log_add(void)
 {
-    const int expr = d_log_module_add(&d_log_module_parse_expr);
-    const int core = d_log_module_add(&d_log_module_parse_core);
-    const int json = d_log_module_add(&d_log_module_parse_json);
+    const int expr = d_log_module_add(&dj_log_module_parse_expr);
+    const int core = d_log_module_add(&dj_log_module_parse_core);
+    const int json = d_log_module_add(&dj_log_module_parse_json);
 
     return ( (expr == 0) &&
              (core == 0) &&
@@ -83,15 +83,15 @@ d_parse_log_code(
     switch (_domain)
     {
         case D_PARSE_DIAG_DOMAIN_EXPR:
-            module = &d_log_module_parse_expr;
+            module = &dj_log_module_parse_expr;
             break;
         case D_PARSE_DIAG_DOMAIN_CORE:
         case D_PARSE_DIAG_DOMAIN_MACHINE:
         case D_PARSE_DIAG_DOMAIN_PROGRAM:
-            module = &d_log_module_parse_core;
+            module = &dj_log_module_parse_core;
             break;
         case D_PARSE_DIAG_DOMAIN_JSON:
-            module = &d_log_module_parse_json;
+            module = &dj_log_module_parse_json;
             break;
         default:
             return NULL;

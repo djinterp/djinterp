@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/of/filesys_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/filesys_desc.h"  // corresponding header
 
@@ -682,7 +682,7 @@ static const struct dj_desc_field d_internal_fs_desc_stat_fields[] =
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
 #if D_FILE_64_IS_AVAILABLE
-const struct dj_desc_type d_desc_type_dj_stat64_t =
+const struct dj_desc_type dj_desc_type_dj_stat64_t =
 {
     "stat64",
     "file status",
@@ -694,7 +694,7 @@ const struct dj_desc_type d_desc_type_dj_stat64_t =
 };
 #endif  // D_FILE_64_IS_AVAILABLE
 
-const struct dj_desc_type d_desc_type_dj_stat32_t =
+const struct dj_desc_type dj_desc_type_dj_stat32_t =
 {
     "stat32",
     "file status",
@@ -1017,7 +1017,7 @@ static const struct dj_desc_field d_internal_fs_desc_entry_fields[] =
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
 #if D_FILE_64_IS_AVAILABLE
-const struct dj_desc_type d_desc_type_dj_dirent64_t =
+const struct dj_desc_type dj_desc_type_dj_dirent64_t =
 {
     "dirent64",
     "directory entry",
@@ -1029,7 +1029,7 @@ const struct dj_desc_type d_desc_type_dj_dirent64_t =
 };
 #endif  // D_FILE_64_IS_AVAILABLE
 
-const struct dj_desc_type d_desc_type_dj_dirent32_t =
+const struct dj_desc_type dj_desc_type_dj_dirent32_t =
 {
     "dirent32",
     "directory entry",
@@ -1296,7 +1296,7 @@ static const struct dj_desc_field d_internal_fs_desc_notice_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-const struct dj_desc_type d_desc_type_dj_file_notice =
+const struct dj_desc_type dj_desc_type_dj_file_notice =
 {
     "file_notice",
     "filesys notice",

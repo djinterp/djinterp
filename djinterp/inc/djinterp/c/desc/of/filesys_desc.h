@@ -10,8 +10,8 @@
 * links none of this.
 *   Each describer reads the record's fields and calls none of filesys's
 * functions, so the library needs filesys's headers and not its units.
-* Each width has its own description; d_desc_type_dj_stat_t and
-* d_desc_type_dj_dirent_t name the width filesys builds by default, as
+* Each width has its own description; dj_desc_type_dj_stat_t and
+* dj_desc_type_dj_dirent_t name the width filesys builds by default, as
 * dj_stat_t and dj_dirent_t do, so D_DESC_OF(dj_stat_t) is that width's.
 *   A status's kind and permissions come from its mode; its change and
 * creation times are none where filesys reports 0 for want of them. An
@@ -54,12 +54,12 @@ TABLE OF CONTENTS
 1.  DESCRIPTIONS
     ------------
     1.  Status and entries
-         1.  d_desc_type_dj_stat64_t, d_desc_type_dj_stat32_t
-         2.  d_desc_type_dj_dirent64_t, d_desc_type_dj_dirent32_t
-         3.  d_desc_type_dj_stat_t
-         4.  d_desc_type_dj_dirent_t
+         1.  dj_desc_type_dj_stat64_t, dj_desc_type_dj_stat32_t
+         2.  dj_desc_type_dj_dirent64_t, dj_desc_type_dj_dirent32_t
+         3.  dj_desc_type_dj_stat_t
+         4.  dj_desc_type_dj_dirent_t
     2.  Notices
-         1.  d_desc_type_dj_file_notice
+         1.  dj_desc_type_dj_file_notice
 2.  RECORDS
     -------
 3.  LAYOUT
@@ -86,54 +86,54 @@ D_EXTERN_C_BEGIN
 // 1.1    Status and entries
 //------------------------------------------------------------------------------
 // 1.1.1
-// d_desc_type_dj_stat64_t, d_desc_type_dj_stat32_t
+// dj_desc_type_dj_stat64_t, dj_desc_type_dj_stat32_t
 //   constants: a file's status: "a regular file with 1234 bytes", "an
 // empty regular file", "a directory". Its facts: kind, size, mode, owner,
 // group, other, links, uid, gid, modified, accessed, changed, created,
 // modified_nsec, accessed_nsec, changed_nsec, device and inode. owner,
 // group and other are permission triplets, "rwx" to "---".
 #if D_FILE_64_IS_AVAILABLE
-extern const struct dj_desc_type d_desc_type_dj_stat64_t;
+extern const struct dj_desc_type dj_desc_type_dj_stat64_t;
 #endif
-extern const struct dj_desc_type d_desc_type_dj_stat32_t;
+extern const struct dj_desc_type dj_desc_type_dj_stat32_t;
 
 // 1.1.2
-// d_desc_type_dj_dirent64_t, d_desc_type_dj_dirent32_t
+// dj_desc_type_dj_dirent64_t, dj_desc_type_dj_dirent32_t
 //   constants: a directory entry: "a directory entry named src". Its facts:
 // name, kind and inode.
 #if D_FILE_64_IS_AVAILABLE
-extern const struct dj_desc_type d_desc_type_dj_dirent64_t;
+extern const struct dj_desc_type dj_desc_type_dj_dirent64_t;
 #endif
-extern const struct dj_desc_type d_desc_type_dj_dirent32_t;
+extern const struct dj_desc_type dj_desc_type_dj_dirent32_t;
 
 // 1.1.3
-// d_desc_type_dj_stat_t
+// dj_desc_type_dj_stat_t
 //   alias: the status's description at the width filesys builds by default,
 // as dj_stat_t names its record.
 #if (D_FILE_WIDTH == 64)
-    #define d_desc_type_dj_stat_t  d_desc_type_dj_stat64_t
+    #define dj_desc_type_dj_stat_t  dj_desc_type_dj_stat64_t
 #else
-    #define d_desc_type_dj_stat_t  d_desc_type_dj_stat32_t
+    #define dj_desc_type_dj_stat_t  dj_desc_type_dj_stat32_t
 #endif
 
 // 1.1.4
-// d_desc_type_dj_dirent_t
+// dj_desc_type_dj_dirent_t
 //   alias: the directory entry's description at the width filesys builds by
 // default, as dj_dirent_t names its record.
 #if (D_FILE_WIDTH == 64)
-    #define d_desc_type_dj_dirent_t  d_desc_type_dj_dirent64_t
+    #define dj_desc_type_dj_dirent_t  dj_desc_type_dj_dirent64_t
 #else
-    #define d_desc_type_dj_dirent_t  d_desc_type_dj_dirent32_t
+    #define dj_desc_type_dj_dirent_t  dj_desc_type_dj_dirent32_t
 #endif
 
 // 1.2    Notices
 //------------------------------------------------------------------------------
 // 1.2.1
-// d_desc_type_dj_file_notice
+// dj_desc_type_dj_file_notice
 //   constant: a filesys notice: "a filesys error from d_file_open_stream",
 // with its message, path and error code in the sentence. Its facts: level,
 // function, path, message and error.
-extern const struct dj_desc_type d_desc_type_dj_file_notice;
+extern const struct dj_desc_type dj_desc_type_dj_file_notice;
 
 #endif  // D_INTERNAL_DESC_OF_FILESYS
 

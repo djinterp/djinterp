@@ -10,7 +10,7 @@
 *
 * HOW TO USE
 * ----------
-*     D_LOG(d_log_code_container_index_range, ...);
+*     D_LOG(dj_log_code_container_index_range, ...);
 *     const struct dj_log_code* code =
 *         d_log_code_find("container", 9u, (int32_t)d_container_code(s));
 *
@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/c/log/codes/container_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -58,8 +58,8 @@ D_EXTERN_C_BEGIN
 // 1.  THE TABLE
 //==============================================================================
 
-// d_log_module_container, and a code apiece: d_log_code_container_empty,
-// d_log_code_container_index_range, ...
+// dj_log_module_container, and a code apiece: dj_log_code_container_empty,
+// dj_log_code_container_index_range, ...
 D_LOG_CODES_DECLARE(container, D_CONTAINER_LOG_CODES)
 
 D_EXTERN_C_END

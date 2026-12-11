@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/of/test_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/test_desc.h"  // corresponding header
 
@@ -432,7 +432,7 @@ static const struct dj_desc_field d_internal_test_desc_summary_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-const struct dj_desc_type d_desc_type_dj_test_summary =
+const struct dj_desc_type dj_desc_type_dj_test_summary =
 {
     "test_summary",
     "test summary",
@@ -1104,7 +1104,7 @@ static const struct dj_desc_field d_internal_test_desc_options_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-const struct dj_desc_type d_desc_type_dj_test_suite_options =
+const struct dj_desc_type dj_desc_type_dj_test_suite_options =
 {
     "test_options",
     "test run's options",
@@ -1478,7 +1478,7 @@ d_internal_test_desc_module_contents(
             return (_sink->stopped != 0u) ? 1 : 0;
         }
 
-        stopped = (d_desc_facts(&d_desc_type_dj_test_block_spec,
+        stopped = (d_desc_facts(&dj_desc_type_dj_test_block_spec,
                                 block,
                                 _sink) > 0) ? 1 : 0;
         d_desc_leave(_sink);
@@ -1689,7 +1689,7 @@ static const struct dj_desc_field d_internal_test_desc_case_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-const struct dj_desc_type d_desc_type_dj_test_module_spec =
+const struct dj_desc_type dj_desc_type_dj_test_module_spec =
 {
     "test_module",
     "test module",
@@ -1700,7 +1700,7 @@ const struct dj_desc_type d_desc_type_dj_test_module_spec =
     d_internal_test_desc_module_contents
 };
 
-const struct dj_desc_type d_desc_type_dj_test_block_spec =
+const struct dj_desc_type dj_desc_type_dj_test_block_spec =
 {
     "test_block",
     "test block",
@@ -1711,7 +1711,7 @@ const struct dj_desc_type d_desc_type_dj_test_block_spec =
     d_internal_test_desc_block_contents
 };
 
-const struct dj_desc_type d_desc_type_dj_test_case_spec =
+const struct dj_desc_type dj_desc_type_dj_test_case_spec =
 {
     "test_case",
     "test",

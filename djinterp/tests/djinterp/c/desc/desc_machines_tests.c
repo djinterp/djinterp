@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_machines_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -205,9 +205,9 @@ static const struct dj_desc_field d_tests_box_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-// d_desc_type_dj_tests_box
+// dj_desc_type_dj_tests_box
 //   constant: the box's description.
-static const struct dj_desc_type d_desc_type_dj_tests_box =
+static const struct dj_desc_type dj_desc_type_dj_tests_box =
 {
     "box",
     "box",
@@ -389,7 +389,7 @@ d_tests_desc_machines_text(
                      &state);
     D_TEST_CHECK(_suite,
                  d_desc_run_facts(&sink,
-                                  &d_desc_type_dj_tests_box,
+                                  &dj_desc_type_dj_tests_box,
                                   &box) == 0);
     D_TEST_CHECK(_suite,
                  d_tests_out_is(&out,
@@ -404,7 +404,7 @@ d_tests_desc_machines_text(
                      d_desc_text_machine(),
                      &state);
     (void)d_desc_run_facts(&sink,
-                           &d_desc_type_dj_tests_box,
+                           &dj_desc_type_dj_tests_box,
                            &box);
     D_TEST_CHECK(
         _suite,
@@ -421,7 +421,7 @@ d_tests_desc_machines_text(
                      d_desc_text_machine(),
                      &state);
     (void)d_desc_run_facts(&sink,
-                           &d_desc_type_dj_tests_box,
+                           &dj_desc_type_dj_tests_box,
                            &box);
     D_TEST_CHECK(_suite,
                  d_tests_out_is(&out,
@@ -504,7 +504,7 @@ d_tests_desc_machines_json(
                      &state);
     D_TEST_CHECK(_suite,
                  d_desc_run_facts(&sink,
-                                  &d_desc_type_dj_tests_box,
+                                  &dj_desc_type_dj_tests_box,
                                   &box) == 0);
     D_TEST_CHECK(_suite,
                  d_tests_out_is(&out,
@@ -518,7 +518,7 @@ d_tests_desc_machines_json(
                      d_desc_json_machine(),
                      &state);
     (void)d_desc_run_facts(&sink,
-                           &d_desc_type_dj_tests_box,
+                           &dj_desc_type_dj_tests_box,
                            &box);
     D_TEST_CHECK(
         _suite,
@@ -721,7 +721,7 @@ d_tests_desc_machines_collect(
                      d_desc_collect_machine(),
                      &state);
     D_TEST_CHECK(_suite,
-                 d_desc_facts(&d_desc_type_dj_tests_box,
+                 d_desc_facts(&dj_desc_type_dj_tests_box,
                               &box,
                               &sink) == 0);
     D_TEST_CHECK(_suite,
@@ -750,7 +750,7 @@ d_tests_desc_machines_collect(
     d_desc_sink_init(&sink,
                      d_desc_collect_machine(),
                      &state);
-    (void)d_desc_facts(&d_desc_type_dj_tests_box,
+    (void)d_desc_facts(&dj_desc_type_dj_tests_box,
                        &box,
                        &sink);
     D_TEST_CHECK(_suite,
@@ -782,7 +782,7 @@ d_tests_desc_machines_collect(
         d_desc_sink_init(&sink,
                          d_desc_collect_machine(),
                          &state);
-        (void)d_desc_facts(&d_desc_type_dj_tests_box,
+        (void)d_desc_facts(&dj_desc_type_dj_tests_box,
                            &box,
                            &sink);
         D_TEST_CHECK(_suite,
@@ -840,7 +840,7 @@ d_tests_desc_machines_options(
           (d_desc_option_text(NULL) == (uint32_t)D_CFG_DESC_TEXT_PRESET) ));
     D_TEST_CHECK(_suite,
                  ( (d_desc_write(NULL,
-                                 &d_desc_type_dj_tests_box,
+                                 &dj_desc_type_dj_tests_box,
                                  &box,
                                  0u) == -1) &&
                    (d_desc_write(d_tests_out_init(&out),
@@ -851,7 +851,7 @@ d_tests_desc_machines_options(
 #if D_TESTS_DESC_DEFAULTS && D_DESC_OPTIONS_BUILT && D_TESTS_BOX_FACTS
     D_TEST_CHECK(_suite,
                  d_desc_write(d_tests_out_init(&out),
-                              &d_desc_type_dj_tests_box,
+                              &dj_desc_type_dj_tests_box,
                               &box,
                               D_DESC_CHOICE_OPTION) == 0);
     D_TEST_CHECK(_suite,
@@ -859,7 +859,7 @@ d_tests_desc_machines_options(
                                 "A box with 2 items\n"));
     D_TEST_CHECK(_suite,
                  d_desc_write(d_tests_out_init(&out),
-                              &d_desc_type_dj_tests_box,
+                              &dj_desc_type_dj_tests_box,
                               &box,
                               D_DESC_STYLE_FACTS) == 0);
     D_TEST_CHECK(_suite,
@@ -869,19 +869,19 @@ d_tests_desc_machines_options(
 #if (D_CFG_DESC_SCOPES >= 2)
     // the box's own scope: JSON, as facts
     D_TEST_CHECK(_suite,
-                 d_desc_declare(&d_desc_type_dj_tests_box) == 0);
+                 d_desc_declare(&dj_desc_type_dj_tests_box) == 0);
     D_TEST_CHECK(_suite,
                  ( (d_option_env_put(d_desc_djin(),
                                      "box.format=json").is_ok) &&
                    (d_option_env_put(d_desc_djin(),
                                      "box.style=facts").is_ok) ));
     D_TEST_CHECK(_suite,
-                 ( (d_desc_option_format(&d_desc_type_dj_tests_box) ==
+                 ( (d_desc_option_format(&dj_desc_type_dj_tests_box) ==
                    D_DESC_FORMAT_JSON) &&
                    (d_desc_option_format(NULL) ==
                     D_DESC_FORMAT_TEXT) ));
     (void)d_desc_write(d_tests_out_init(&out),
-                       &d_desc_type_dj_tests_box,
+                       &dj_desc_type_dj_tests_box,
                        &box,
                        D_DESC_CHOICE_OPTION);
     D_TEST_CHECK(_suite,
@@ -948,7 +948,7 @@ d_tests_desc_machines_options(
                   "de_DE.UTF-8") != NULL)
     {
         (void)d_desc_write(d_tests_out_init(&out),
-                           &d_desc_type_dj_tests_box,
+                           &dj_desc_type_dj_tests_box,
                            &box,
                            D_DESC_STYLE_UNITS);
         D_TEST_CHECK(_suite,
@@ -1006,7 +1006,7 @@ d_tests_desc_machines_shape(
                      d_desc_json_machine(),
                      &state);
     (void)d_desc_run_facts(&sink,
-                           &d_desc_type_dj_tests_box,
+                           &dj_desc_type_dj_tests_box,
                            &box);
     D_TEST_CHECK(
         _suite,

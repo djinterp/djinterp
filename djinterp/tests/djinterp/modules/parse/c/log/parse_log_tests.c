@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/parse/c/log/parse_log_tests.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./parse_log_tests.h"  // corresponding header
 
@@ -262,42 +262,42 @@ d_tests_parse_log_tables(void)
            0,
            sizeof(error));
 
-    D_TEST_REQUIRE(d_log_module_check(&d_log_module_parse_expr,
+    D_TEST_REQUIRE(d_log_module_check(&dj_log_module_parse_expr,
                                       &bad,
                                       &error) == D_OSTREAM_TEMPLATE_OK);
-    D_TEST_REQUIRE(d_log_module_check(&d_log_module_parse_core,
+    D_TEST_REQUIRE(d_log_module_check(&dj_log_module_parse_core,
                                       &bad,
                                       &error) == D_OSTREAM_TEMPLATE_OK);
-    D_TEST_REQUIRE(strcmp(d_log_module_parse_expr.name,
+    D_TEST_REQUIRE(strcmp(dj_log_module_parse_expr.name,
                           "parse.expr") == 0);
-    D_TEST_REQUIRE(strcmp(d_log_module_parse_core.name,
+    D_TEST_REQUIRE(strcmp(dj_log_module_parse_core.name,
                           "parse.core") == 0);
-    D_TEST_REQUIRE(d_log_module_parse_expr.count == 10u);
-    D_TEST_REQUIRE(d_log_module_parse_core.count == 10u);
+    D_TEST_REQUIRE(dj_log_module_parse_expr.count == 10u);
+    D_TEST_REQUIRE(dj_log_module_parse_core.count == 10u);
 
     D_TEST_REQUIRE(d_parse_log_add() == 0);
     D_TEST_REQUIRE(d_parse_log_add() == 0);
     D_TEST_REQUIRE(d_log_code_find("parse.expr",
                                    10u,
                                    4) ==
-                   &d_log_code_parse_expr_mismatched);
+                   &dj_log_code_parse_expr_mismatched);
     D_TEST_REQUIRE(d_log_code_find("parse.core",
                                    10u,
                                    9) ==
-                   &d_log_code_parse_core_capacity);
+                   &dj_log_code_parse_core_capacity);
 
     D_TEST_REQUIRE(d_parse_log_code(D_PARSE_DIAG_DOMAIN_EXPR,
                                     D_PARSE_EXPR_DIAG_MISMATCHED) ==
-                   &d_log_code_parse_expr_mismatched);
+                   &dj_log_code_parse_expr_mismatched);
     D_TEST_REQUIRE(d_parse_log_code(D_PARSE_DIAG_DOMAIN_MACHINE,
                                     D_PARSE_DIAG_STEP_LIMIT) ==
-                   &d_log_code_parse_core_step_limit);
+                   &dj_log_code_parse_core_step_limit);
     D_TEST_REQUIRE(d_parse_log_code(D_PARSE_DIAG_DOMAIN_PROGRAM,
                                     D_PARSE_DIAG_BAD_FORMAT) ==
-                   &d_log_code_parse_core_bad_format);
+                   &dj_log_code_parse_core_bad_format);
     D_TEST_REQUIRE(d_parse_log_code(D_PARSE_DIAG_DOMAIN_CORE,
                                     D_PARSE_DIAG_CAPACITY) ==
-                   &d_log_code_parse_core_capacity);
+                   &dj_log_code_parse_core_capacity);
     D_TEST_REQUIRE(d_parse_log_code(D_PARSE_DIAG_DOMAIN_LEX,
                                     0u) == NULL);
     D_TEST_REQUIRE(d_parse_log_code(D_PARSE_DIAG_DOMAIN_EXPR,
@@ -1223,7 +1223,7 @@ d_tests_parse_log_json_named_twice(void)
                                                  3u,
                                                  1u,
                                                  14u);
-    reports[0].pattern    = d_log_code_parse_json_duplicate.text;
+    reports[0].pattern    = dj_log_code_parse_json_duplicate.text;
     reports[0].facts      = name;
     reports[0].fact_count = 1u;
     reports[1]            = reports[0];
@@ -1235,7 +1235,7 @@ d_tests_parse_log_json_named_twice(void)
                                                  3u,
                                                  1u,
                                                  2u);
-    reports[1].pattern    = d_log_code_parse_json_first_named.text;
+    reports[1].pattern    = dj_log_code_parse_json_first_named.text;
 
     return ( (d_parse_diag_report(&sink,
                                   reports,
@@ -1273,23 +1273,23 @@ d_tests_parse_log_json(void)
            0,
            sizeof(error));
 
-    D_TEST_REQUIRE(d_log_module_check(&d_log_module_parse_json,
+    D_TEST_REQUIRE(d_log_module_check(&dj_log_module_parse_json,
                                       &bad,
                                       &error) == D_OSTREAM_TEMPLATE_OK);
-    D_TEST_REQUIRE(strcmp(d_log_module_parse_json.name,
+    D_TEST_REQUIRE(strcmp(dj_log_module_parse_json.name,
                           "parse.json") == 0);
-    D_TEST_REQUIRE(d_log_module_parse_json.count == 17u);
+    D_TEST_REQUIRE(dj_log_module_parse_json.count == 17u);
     D_TEST_REQUIRE(d_parse_log_add() == 0);
     D_TEST_REQUIRE(d_log_code_find("parse.json",
                                    10u,
                                    12) ==
-                   &d_log_code_parse_json_duplicate);
+                   &dj_log_code_parse_json_duplicate);
     D_TEST_REQUIRE(d_parse_log_code(D_PARSE_DIAG_DOMAIN_JSON,
                                     D_PARSE_JSON_DIAG_DUPLICATE) ==
-                   &d_log_code_parse_json_duplicate);
+                   &dj_log_code_parse_json_duplicate);
     D_TEST_REQUIRE(d_parse_log_code(D_PARSE_DIAG_DOMAIN_JSON,
                                     D_PARSE_JSON_DIAG_STORAGE) ==
-                   &d_log_code_parse_json_storage);
+                   &dj_log_code_parse_json_storage);
     D_TEST_REQUIRE(d_parse_log_code(D_PARSE_DIAG_DOMAIN_JSON,
                                     17u) == NULL);
 

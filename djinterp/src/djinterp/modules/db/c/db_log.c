@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/db/c/db_log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // its header
 
@@ -36,8 +36,8 @@ d_db_log_add
 int
 d_db_log_add(void)
 {
-    const int own    = d_log_module_add(&d_log_module_db);
-    const int vendor = d_log_module_add(&d_log_module_db_vendor);
+    const int own    = d_log_module_add(&dj_log_module_db);
+    const int vendor = d_log_module_add(&dj_log_module_db_vendor);
 
     return ( (own == 0) &&
              (vendor == 0) ) ? 0 : -1;

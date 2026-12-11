@@ -49,12 +49,12 @@ TABLE OF CONTENTS
 1.  DESCRIPTIONS
     ------------
     1.  Runs
-         1.  d_desc_type_dj_test_summary
-         2.  d_desc_type_dj_test_suite_options
+         1.  dj_desc_type_dj_test_summary
+         2.  dj_desc_type_dj_test_suite_options
     2.  Specs
-         1.  d_desc_type_dj_test_module_spec
-         2.  d_desc_type_dj_test_block_spec
-         3.  d_desc_type_dj_test_case_spec
+         1.  dj_desc_type_dj_test_module_spec
+         2.  dj_desc_type_dj_test_block_spec
+         3.  dj_desc_type_dj_test_case_spec
 2.  RECORDS
     -------
 3.  LAYOUT
@@ -81,44 +81,44 @@ D_EXTERN_C_BEGIN
 // 1.1    Runs
 //------------------------------------------------------------------------------
 // 1.1.1
-// d_desc_type_dj_test_summary
+// dj_desc_type_dj_test_summary
 //   constant: a run's summary: "a passing test summary with 30 tests and
 // 275 checks", its failures and skips in the sentence. Its facts: passed,
 // tests, tests_passed, tests_failed, tests_skipped, checks, checks_failed
 // and modules.
-extern const struct dj_desc_type d_desc_type_dj_test_summary;
+extern const struct dj_desc_type dj_desc_type_dj_test_summary;
 
 // 1.1.2
-// d_desc_type_dj_test_suite_options
+// dj_desc_type_dj_test_suite_options
 //   constant: a run's options: what it lists, its table, its filter and
 // where it writes, by DTest's order: an output by name, then an ostream,
 // then the stream. Its facts: show, table, color, filter; stream, one of
 // "stdout", "stderr", "other", "ostream", "file" and "none"; and output,
 // the file's path when the run writes to one.
-extern const struct dj_desc_type d_desc_type_dj_test_suite_options;
+extern const struct dj_desc_type dj_desc_type_dj_test_suite_options;
 
 // 1.2    Specs
 //------------------------------------------------------------------------------
 // 1.2.1
-// d_desc_type_dj_test_module_spec
+// dj_desc_type_dj_test_module_spec
 //   constant: a suite header's spec: "a test module named dtime with 1
 // block". Its facts: name, descriptor, block_count and test_count; its
 // contents, each block, keyed by its name.
-extern const struct dj_desc_type d_desc_type_dj_test_module_spec;
+extern const struct dj_desc_type dj_desc_type_dj_test_module_spec;
 
 // 1.2.2
-// d_desc_type_dj_test_block_spec
+// dj_desc_type_dj_test_block_spec
 //   constant: a block's spec: "a test block named register with 7 tests".
 // Its facts: name, descriptor and test_count; its contents, each test's
 // name.
-extern const struct dj_desc_type d_desc_type_dj_test_block_spec;
+extern const struct dj_desc_type dj_desc_type_dj_test_block_spec;
 
 // 1.2.3
-// d_desc_type_dj_test_case_spec
+// dj_desc_type_dj_test_case_spec
 //   constant: a test's spec: "a test named d_tests_dtime_clocks", or "an
 // unbound test" without its function. Its facts: name, descriptor and
 // runnable.
-extern const struct dj_desc_type d_desc_type_dj_test_case_spec;
+extern const struct dj_desc_type dj_desc_type_dj_test_case_spec;
 
 #endif  // D_INTERNAL_DESC_OF_TEST
 

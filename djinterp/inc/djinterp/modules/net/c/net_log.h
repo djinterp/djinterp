@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/modules/net/c/net_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -59,8 +59,8 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Declared
 //------------------------------------------------------------------------------
-// d_log_module_net, and a code apiece: d_log_code_net_closed,
-// d_log_code_net_host_not_found, ...
+// dj_log_module_net, and a code apiece: dj_log_code_net_closed,
+// dj_log_code_net_host_not_found, ...
 D_LOG_CODES_DECLARE(net, D_NET_LOG_CODES)
 
 // 1.2    Registering

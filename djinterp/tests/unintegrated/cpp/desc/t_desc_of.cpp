@@ -163,7 +163,7 @@ d_tests_filesys()
     notice.function = "d_file_open_stream";
     notice.path     = NULL;
     notice.message  = "setvbuf declined";
-    D_TESTS_CHECK(&units<dj_stat32_t>::type() == &d_desc_type_dj_stat32_t);
+    D_TESTS_CHECK(&units<dj_stat32_t>::type() == &dj_desc_type_dj_stat32_t);
     D_TESTS_CHECK(&units<dj_file_notice>::type() ==
                   D_DESC_OF(dj_file_notice));
     D_TESTS_CHECK(std::strcmp(type_name<dj_dirent32_t>::text(),
@@ -229,7 +229,7 @@ d_tests_dtest()
     summary.tests   = 2u;
     summary.checks  = 9u;
     D_TESTS_CHECK(&units<dj_test_summary>::type() ==
-                  &d_desc_type_dj_test_summary);
+                  &dj_desc_type_dj_test_summary);
     D_TESTS_CHECK(std::strcmp(type_name<dj_test_case_spec>::text(),
                               "test") == 0);
     for (uint32_t ring = D_DESC_RING_NAME;

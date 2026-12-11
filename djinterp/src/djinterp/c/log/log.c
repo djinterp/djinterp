@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/log/log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -1275,10 +1275,10 @@ d_log_fact_otel_name(
 // unit in log_codes.cmake; the null ends it.
 static const struct dj_log_module* const d_internal_log_codes_below[] =
 {
-    &d_log_module_container,
-    &d_log_module_ostream,
-    &d_log_module_compress,
-    &d_log_module_archive,
+    &dj_log_module_container,
+    &dj_log_module_ostream,
+    &dj_log_module_compress,
+    &dj_log_module_archive,
     NULL
 };
 

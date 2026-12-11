@@ -29,7 +29,7 @@
 * ----------
 *   A type's author writes its field list (D_DESC_FIELD), its reader and its
 * plan, its unit table (D_DESC_UNIT, with the op macros D_DESC_T, D_DESC_F and
-* the rest), and one struct dj_desc_type naming them, d_desc_type_<name>. A
+* the rest), and one struct dj_desc_type naming them, dj_desc_type_<name>. A
 * caller writes prose with d_desc_units_say(D_DESC_OF(name), &object, ring,
 * layers, flags, put, context), or into a buffer with d_desc_put_buffer;
 * facts come from d_desc_facts and d_desc_run_facts.
@@ -512,7 +512,7 @@ typedef struct dj_ostream_value (*fn_desc_read)(const void* _object,
 // 2.3.3
 // dj_desc_type
 //   struct: what desc knows of a type. Usually a const object beside the
-// type's own unit, named d_desc_type_<name> for D_DESC_OF.
+// type's own unit, named dj_desc_type_<name> for D_DESC_OF.
 struct dj_desc_type
 {
     const char*                 name;         // an identifier: the scope of
@@ -537,8 +537,8 @@ struct dj_desc_type
 
 // 2.3.4.1
 // D_DESC_OF
-//   macro: a described type's dj_desc_type, d_desc_type_<name>.
-#define D_DESC_OF(name) (&d_desc_type_##name)
+//   macro: a described type's dj_desc_type, dj_desc_type_<name>.
+#define D_DESC_OF(name) (&dj_desc_type_##name)
 
 // 2.3.4.2
 // D_DESC_UNITS_TABLE

@@ -21,7 +21,7 @@
 * ----------
 *   A caller of a module below the log that logs one of its codes includes
 * that module's header here, log/codes/<module>_codes.h, and logs the code as
-* any module's: D_LOG(d_log_code_ostream_<name>, ...); or finds it by the
+* any module's: D_LOG(dj_log_code_ostream_<name>, ...); or finds it by the
 * number the module returned, d_log_code_find("ostream", 7u, number). The
 * log registers the tables from d_log_register and from d_log_init; a
 * program that wants them sooner calls d_log_codes_add.
@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/c/log/log_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*

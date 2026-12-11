@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/db/c/db_log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./db_log_tests.h"  // corresponding header
 // std
@@ -119,28 +119,28 @@ void d_tests_db_log_own(void)
 {
     static const struct dj_tests_db_log_row rows[] =
     {
-        { D_DB_UNSUPPORTED, &d_log_code_db_unsupported,
+        { D_DB_UNSUPPORTED, &dj_log_code_db_unsupported,
           D_LOG_CLASS_OPERATION_UNSUPPORTED, D_LOG_GRADE_REJECTED },
-        { D_DB_EXISTS, &d_log_code_db_exists,
+        { D_DB_EXISTS, &dj_log_code_db_exists,
           D_LOG_CLASS_CONSTRAINT_VIOLATED, D_LOG_GRADE_FAILED },
-        { D_DB_NOT_FOUND, &d_log_code_db_not_found,
+        { D_DB_NOT_FOUND, &dj_log_code_db_not_found,
           D_LOG_CLASS_LOOKUP_NOT_FOUND, D_LOG_GRADE_FAILED },
-        { D_DB_INVALID_ARGUMENT, &d_log_code_db_invalid_argument,
+        { D_DB_INVALID_ARGUMENT, &dj_log_code_db_invalid_argument,
           D_LOG_CLASS_ARGUMENT_INVALID, D_LOG_GRADE_REJECTED },
-        { D_DB_MISMATCH, &d_log_code_db_mismatch,
+        { D_DB_MISMATCH, &dj_log_code_db_mismatch,
           D_LOG_CLASS_TYPE_MISMATCH, D_LOG_GRADE_FAILED },
-        { D_DB_WAIT, &d_log_code_db_wait,
+        { D_DB_WAIT, &dj_log_code_db_wait,
           D_LOG_CLASS_IO_WOULD_BLOCK, D_LOG_GRADE_SOFT }
     };
 
     (void)d_test_suite_block(g_suite, "db_log");
     (void)d_test_suite_test(g_suite, "db's own");
 
-    D_TESTS_DB_LOG_CHECK(strcmp(d_log_module_db.name, "db") == 0);
-    d_tests_db_log_rows(&d_log_module_db,
+    D_TESTS_DB_LOG_CHECK(strcmp(dj_log_module_db.name, "db") == 0);
+    d_tests_db_log_rows(&dj_log_module_db,
                         rows,
                         sizeof(rows) / sizeof(rows[0]));
-    d_tests_db_log_templates(&d_log_module_db);
+    d_tests_db_log_templates(&dj_log_module_db);
 
     return;
 }
@@ -159,36 +159,36 @@ void d_tests_db_log_vendor(void)
 {
     static const struct dj_tests_db_log_row rows[] =
     {
-        { D_DB_VENDOR_KIND_CONNECTION, &d_log_code_db_vendor_connection,
+        { D_DB_VENDOR_KIND_CONNECTION, &dj_log_code_db_vendor_connection,
           D_LOG_CLASS_IO_FAILED, D_LOG_GRADE_FAILED },
-        { D_DB_VENDOR_KIND_AUTH, &d_log_code_db_vendor_auth,
+        { D_DB_VENDOR_KIND_AUTH, &dj_log_code_db_vendor_auth,
           D_LOG_CLASS_ACCESS_UNAUTHENTICATED, D_LOG_GRADE_FAILED },
-        { D_DB_VENDOR_KIND_CONSTRAINT, &d_log_code_db_vendor_constraint,
+        { D_DB_VENDOR_KIND_CONSTRAINT, &dj_log_code_db_vendor_constraint,
           D_LOG_CLASS_CONSTRAINT_VIOLATED, D_LOG_GRADE_FAILED },
-        { D_DB_VENDOR_KIND_SYNTAX, &d_log_code_db_vendor_syntax,
+        { D_DB_VENDOR_KIND_SYNTAX, &dj_log_code_db_vendor_syntax,
           D_LOG_CLASS_SYNTAX_UNEXPECTED, D_LOG_GRADE_REJECTED },
-        { D_DB_VENDOR_KIND_NOT_FOUND, &d_log_code_db_vendor_not_found,
+        { D_DB_VENDOR_KIND_NOT_FOUND, &dj_log_code_db_vendor_not_found,
           D_LOG_CLASS_LOOKUP_NOT_FOUND, D_LOG_GRADE_REJECTED },
-        { D_DB_VENDOR_KIND_BUSY, &d_log_code_db_vendor_busy,
+        { D_DB_VENDOR_KIND_BUSY, &dj_log_code_db_vendor_busy,
           D_LOG_CLASS_SYNC_BUSY, D_LOG_GRADE_SOFT },
-        { D_DB_VENDOR_KIND_DATA, &d_log_code_db_vendor_data,
+        { D_DB_VENDOR_KIND_DATA, &dj_log_code_db_vendor_data,
           D_LOG_CLASS_VALUE_RANGE, D_LOG_GRADE_REJECTED },
-        { D_DB_VENDOR_KIND_UNSUPPORTED, &d_log_code_db_vendor_unsupported,
+        { D_DB_VENDOR_KIND_UNSUPPORTED, &dj_log_code_db_vendor_unsupported,
           D_LOG_CLASS_OPERATION_UNSUPPORTED, D_LOG_GRADE_REJECTED },
-        { D_DB_VENDOR_KIND_INTERNAL, &d_log_code_db_vendor_internal,
+        { D_DB_VENDOR_KIND_INTERNAL, &dj_log_code_db_vendor_internal,
           D_LOG_CLASS_GENERIC_CALLEE, D_LOG_GRADE_FAILED },
-        { D_DB_VENDOR_KIND_DENIED, &d_log_code_db_vendor_denied,
+        { D_DB_VENDOR_KIND_DENIED, &dj_log_code_db_vendor_denied,
           D_LOG_CLASS_ACCESS_DENIED, D_LOG_GRADE_FAILED }
     };
 
     (void)d_test_suite_test(g_suite, "the kinds");
 
-    D_TESTS_DB_LOG_CHECK(strcmp(d_log_module_db_vendor.name, "db.vendor") ==
+    D_TESTS_DB_LOG_CHECK(strcmp(dj_log_module_db_vendor.name, "db.vendor") ==
                          0);
-    d_tests_db_log_rows(&d_log_module_db_vendor,
+    d_tests_db_log_rows(&dj_log_module_db_vendor,
                         rows,
                         sizeof(rows) / sizeof(rows[0]));
-    d_tests_db_log_templates(&d_log_module_db_vendor);
+    d_tests_db_log_templates(&dj_log_module_db_vendor);
 
     return;
 }
@@ -213,14 +213,14 @@ void d_tests_db_log_add(void)
     D_TESTS_DB_LOG_CHECK(d_db_log_add() == 0);
     D_TESTS_DB_LOG_CHECK(
         d_log_code_find("db", 2u, (int32_t)D_DB_NOT_FOUND) ==
-        &d_log_code_db_not_found);
+        &dj_log_code_db_not_found);
     D_TESTS_DB_LOG_CHECK(
         d_log_code_find("db", 2u, (int32_t)D_DB_OK) == NULL);
     D_TESTS_DB_LOG_CHECK(
         d_log_code_find("db.vendor",
                         9u,
                         (int32_t)D_DB_VENDOR_KIND_CONSTRAINT) ==
-        &d_log_code_db_vendor_constraint);
+        &dj_log_code_db_vendor_constraint);
     D_TESTS_DB_LOG_CHECK(
         d_log_code_find("db.vendor",
                         9u,
@@ -252,21 +252,21 @@ void d_tests_db_log_names(void)
 
     (void)d_test_suite_test(g_suite, "the kinds' names");
 
-    name = d_log_fact_otel_name(&d_log_module_db_vendor, "system", 6u);
+    name = d_log_fact_otel_name(&dj_log_module_db_vendor, "system", 6u);
     D_TESTS_DB_LOG_CHECK( (name != NULL) &&
                           (strcmp(name, "db.system.name") == 0) );
-    name = d_log_fact_otel_name(&d_log_module_db_vendor, "status_code", 11u);
+    name = d_log_fact_otel_name(&dj_log_module_db_vendor, "status_code", 11u);
     D_TESTS_DB_LOG_CHECK( (name != NULL) &&
                           (strcmp(name, "db.response.status_code") == 0) );
     D_TESTS_DB_LOG_CHECK(
-        d_log_fact_otel_name(&d_log_module_db_vendor, "code", 4u) == NULL);
+        d_log_fact_otel_name(&dj_log_module_db_vendor, "code", 4u) == NULL);
     D_TESTS_DB_LOG_CHECK(
-        d_log_fact_otel_name(&d_log_module_db_vendor, "sqlstate", 8u) ==
+        d_log_fact_otel_name(&dj_log_module_db_vendor, "sqlstate", 8u) ==
         NULL);
     D_TESTS_DB_LOG_CHECK(
-        d_log_fact_otel_name(&d_log_module_db_vendor, "message", 7u) == NULL);
+        d_log_fact_otel_name(&dj_log_module_db_vendor, "message", 7u) == NULL);
     D_TESTS_DB_LOG_CHECK(
-        d_log_fact_otel_name(&d_log_module_db, "system", 6u) == NULL);
+        d_log_fact_otel_name(&dj_log_module_db, "system", 6u) == NULL);
 
     return;
 }

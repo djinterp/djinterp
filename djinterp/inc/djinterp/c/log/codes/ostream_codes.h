@@ -9,7 +9,7 @@
 *
 * HOW TO USE
 * ----------
-*     D_LOG(d_log_code_ostream_failed, ...);
+*     D_LOG(dj_log_code_ostream_failed, ...);
 *     const struct dj_log_code* code =
 *         d_log_code_find("ostream", 7u, (int32_t)status);
 *
@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/c/log/codes/ostream_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -57,8 +57,8 @@ D_EXTERN_C_BEGIN
 // 1.  THE TABLE
 //==============================================================================
 
-// d_log_module_ostream, and a code apiece, numbered as enum dj_ostream_status
-// numbers them: d_log_code_ostream_failed, ...
+// dj_log_module_ostream, and a code apiece, numbered as enum dj_ostream_status
+// numbers them: dj_log_code_ostream_failed, ...
 D_LOG_CODES_DECLARE(ostream, D_OSTREAM_LOG_CODES)
 
 D_EXTERN_C_END

@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/db/c/db_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -81,8 +81,8 @@ D_EXTERN_C_BEGIN
 
 // 1.1    The two tables
 //------------------------------------------------------------------------------
-// d_log_module_db and d_log_module_db_vendor, and a code apiece:
-// d_log_code_db_not_found, d_log_code_db_vendor_constraint, ...; the
+// dj_log_module_db and dj_log_module_db_vendor, and a code apiece:
+// dj_log_code_db_not_found, dj_log_code_db_vendor_constraint, ...; the
 // kinds' table with OpenTelemetry's names for its facts
 // (D_DB_VENDOR_LOG_NAMES).
 D_LOG_CODES_DECLARE(db, D_DB_LOG_CODES)
