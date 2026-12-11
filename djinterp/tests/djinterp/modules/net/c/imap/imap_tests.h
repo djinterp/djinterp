@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 /*
 TABLE OF CONTENTS

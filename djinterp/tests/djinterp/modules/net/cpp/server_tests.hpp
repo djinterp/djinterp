@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_SERVER_TESTS_HPP

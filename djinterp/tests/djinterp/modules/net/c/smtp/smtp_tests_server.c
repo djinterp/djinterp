@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std

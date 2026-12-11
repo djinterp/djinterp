@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std

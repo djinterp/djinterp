@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_feature.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*

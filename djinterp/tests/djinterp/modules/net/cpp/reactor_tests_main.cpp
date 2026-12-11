@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // the suite
 // std

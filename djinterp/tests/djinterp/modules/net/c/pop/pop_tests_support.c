@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./pop_tests.h"  // corresponding header
 // std

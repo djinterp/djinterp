@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/ftp/ftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t

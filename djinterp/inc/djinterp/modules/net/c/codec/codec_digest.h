@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/net/c/codec/codec_digest.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_live_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./lmtp_live_tests.hpp"  // corresponding header
 

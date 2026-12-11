@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./net_tests.h"  // the suite
 

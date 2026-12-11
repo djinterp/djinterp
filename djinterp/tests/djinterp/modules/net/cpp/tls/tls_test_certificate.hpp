@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_test_certificate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_TLS_TLS_TEST_CERTIFICATE_HPP

@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*

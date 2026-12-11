@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #ifndef DJINTERP_NET_FTP_FTPS_TESTS_SUPPORT_H
 #define DJINTERP_NET_FTP_FTPS_TESTS_SUPPORT_H 1

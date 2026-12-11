@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_NET_TESTS_SUPPORT_H
