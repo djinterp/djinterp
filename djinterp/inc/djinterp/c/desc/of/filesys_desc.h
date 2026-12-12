@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/c/desc/of/filesys_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -170,7 +170,8 @@ struct dj_fs_desc_stat64_record
 
 // dj_fs_desc_dirent64_record
 //   struct: dj_dirent64_t as its describer knows it, the fields it reads, in
-// its order.
+// its order. They keep the names of main's fields, d_name, d_ino and d_type
+// (DS55 A), so that each layout row names one field in both.
 struct dj_fs_desc_dirent64_record
 {
     char     d_name[D_INTERNAL_FILE_NAME_MAX + 1];
@@ -202,7 +203,8 @@ struct dj_fs_desc_stat32_record
 
 // dj_fs_desc_dirent32_record
 //   struct: dj_dirent32_t as its describer knows it, the fields it reads, in
-// its order.
+// its order. They keep the names of main's fields, d_name, d_ino and d_type
+// (DS55 A), so that each layout row names one field in both.
 struct dj_fs_desc_dirent32_record
 {
     char     d_name[D_INTERNAL_FILE_NAME_MAX + 1];
