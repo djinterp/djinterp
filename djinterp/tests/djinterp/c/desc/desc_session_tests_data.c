@@ -82,9 +82,9 @@ d_tests_desc_layout(
                             "from data");
 
     D_TEST_CHECK(_suite,
-                 (D_DESC_EN_FIELDS == 0x3FFu) &&
-                 (D_DESC_EN_HI == 0x2AAu) &&
-                 (D_DESC_EN_LO == 0x155u) &&
+                 (D_DESC_EN_FIELDS == 0xFFFu) &&
+                 (D_DESC_EN_HI == 0xAAAu) &&
+                 (D_DESC_EN_LO == 0x555u) &&
                  (D_DESC_EN_OCTETS == 2u));
     D_TEST_CHECK(_suite,
                  sizeof(dj_desc_en_features) == 2u);
@@ -92,7 +92,7 @@ d_tests_desc_layout(
     // the engine's word: the knob's width, by default the narrowest that
     // holds every built language's (L10 A)
     D_TEST_CHECK(_suite,
-                 (D_DESC_EN_BITS == 10u) &&
+                 (D_DESC_EN_BITS == 12u) &&
                  (D_DESC_FEATURE_BITS_NEEDED == 32));
     D_TEST_CHECK(_suite,
                  sizeof(dj_desc_features) * 8u ==

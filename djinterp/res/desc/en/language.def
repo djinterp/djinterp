@@ -17,16 +17,19 @@ decimal      "."
 number-flags hyphens
 
 # the dimensions its words tell apart, and the values of each it uses: case
-# only in its pronouns (I, me), which are its forms that tell it apart
+# only in its pronouns (I, me), which are its forms that tell it apart, and
+# degree only in its adjectives (bigger, biggest; DS60 A)
 features number=sg,pl person=1,2,3 tense=pres,past verbform=part,ger
-         case=nom,acc
+         case=nom,acc degree=cmp,sup
 
 # its forms: a category, the form's place, its name in .lex (- the lemma's,
 # which has none) and what it is (- nothing). A noun has two; a verb five; an
 # auxiliary lists its own (be s=is past=was am=am are=are were=were), which
 # the features a slot wants choose among ("I am", "you are", "they were"); a
-# pronoun two, its subject's and its object's (I acc=me); every other
-# category its lemma. A verb's lemma is its present too, but for the third
+# pronoun two, its subject's and its object's (I acc=me); an adjective three,
+# its lemma, its comparative and its superlative (good comparative=better
+# superlative=best), which morphology.rules makes where its entry lists none
+# and it grades by -er and -est; every other category its lemma. A verb's lemma is its present too, but for the third
 # person singular's ("I push", "they push"), and never its past ("I pushed"),
 # though it is its infinitive and its imperative as well, which a slot that
 # wants the base form (verb.base) reads whatever its features
@@ -47,6 +50,9 @@ form aux  6 are        pres.pl
 form aux  7 were       past.pl
 form pronoun 0 -       nom
 form pronoun 1 acc     acc
+form adj  0 -          -
+form adj  1 comparative cmp
+form adj  2 superlative sup
 
 # the orthography: the suffixes of an ordinal in digits (1st, 2nd, 3rd, 4th),
 # and what a space goes before (nothing: "is it?") and is

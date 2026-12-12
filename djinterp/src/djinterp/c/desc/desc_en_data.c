@@ -41,6 +41,8 @@ static const struct dj_desc_feature_name dj_internal_desc_en_feature_names[] =
     { "ger",    D_DESC_FEATURE_VERBFORM, D_DESC_FEATURE_GERUND },
     { "nom",    D_DESC_FEATURE_CASE, D_DESC_FEATURE_NOM },
     { "acc",    D_DESC_FEATURE_CASE, D_DESC_FEATURE_ACC },
+    { "cmp",    D_DESC_FEATURE_DEGREE, D_DESC_FEATURE_COMPARATIVE },
+    { "sup",    D_DESC_FEATURE_DEGREE, D_DESC_FEATURE_SUPERLATIVE },
     { NULL, 0u, 0u }
 };
 
@@ -58,6 +60,7 @@ static const struct dj_desc_layout dj_internal_desc_en_layout =
         0u,  // gender
         D_DESC_FEATURE_CASE,
         0u,  // shape
+        D_DESC_FEATURE_DEGREE,
     },
     dj_internal_desc_en_feature_names,
     D_DESC_EN_OCTETS
@@ -87,6 +90,9 @@ static const struct dj_desc_form_spec dj_internal_desc_en_forms[] =
     { D_DESC_CATEGORY_AUX, 7u, D_DESC_FEATURE_PAST | D_DESC_FEATURE_PL, "were" },
     { D_DESC_CATEGORY_PRONOUN, 0u, D_DESC_FEATURE_NOM, "" },
     { D_DESC_CATEGORY_PRONOUN, 1u, D_DESC_FEATURE_ACC, "acc" },
+    { D_DESC_CATEGORY_ADJ, 0u, 0u, "" },
+    { D_DESC_CATEGORY_ADJ, 1u, D_DESC_FEATURE_COMPARATIVE, "comparative" },
+    { D_DESC_CATEGORY_ADJ, 2u, D_DESC_FEATURE_SUPERLATIVE, "superlative" },
     { 0u, 0u, 0u, NULL }
 };
 

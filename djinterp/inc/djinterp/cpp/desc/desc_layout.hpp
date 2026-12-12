@@ -201,6 +201,24 @@ namespace dimension
         static const dj_desc_features mask  = D_DESC_FEATURE_SHAPE;
         static const unsigned         shift = 0u;
     };
+
+    // degree
+    //   struct: a dimension: its values, its number, its bits and their shift.
+    struct degree
+    {
+        // value
+        //   enum: its values; none, 0, is "not said".
+        enum value
+        {
+            none = 0,
+            comparative = 1,
+            superlative = 2
+        };
+
+        static const unsigned         id    = 8u;
+        static const dj_desc_features mask  = D_DESC_FEATURE_DEGREE;
+        static const unsigned         shift = 10u;
+    };
 }  // namespace dimension
 
 // dimension_of
@@ -289,6 +307,16 @@ struct dimension_of<dimension::shape::value>
     typedef dimension::shape type;
 };
 
+// dimension_of<dimension::degree::value>
+//   struct: dimension::degree.
+template<>
+struct dimension_of<dimension::degree::value>
+{
+    // type
+    //   type: the dimension.
+    typedef dimension::degree type;
+};
+
 
 //==============================================================================
 // 2.  THE LANGUAGES
@@ -360,13 +388,14 @@ struct language_traits<lang::english>
         unsigned _dimension
     )
     {
-        static const dj_desc_features bits[8] =
+        static const dj_desc_features bits[9] =
         {
             D_DESC_FEATURE_NUMBER, D_DESC_FEATURE_PERSON, D_DESC_FEATURE_TENSE,
-            D_DESC_FEATURE_VERBFORM, 0u, 0u, D_DESC_FEATURE_CASE, 0u
+            D_DESC_FEATURE_VERBFORM, 0u, 0u, D_DESC_FEATURE_CASE, 0u,
+            D_DESC_FEATURE_DEGREE
         };
 
-        return (_dimension < 8u) ? bits[_dimension] : 0u;
+        return (_dimension < 9u) ? bits[_dimension] : 0u;
     }
 
     /**
@@ -383,12 +412,12 @@ struct language_traits<lang::english>
         unsigned _code
     )
     {
-        static const uint8_t used[8] =
+        static const uint8_t used[9] =
         {
-            0x06u, 0x0Eu, 0x06u, 0x0Cu, 0x00u, 0x00u, 0x06u, 0x00u
+            0x06u, 0x0Eu, 0x06u, 0x0Cu, 0x00u, 0x00u, 0x06u, 0x00u, 0x06u
         };
 
-        return (_dimension < 8u) && (_code < 8u) &&
+        return (_dimension < 9u) && (_code < 8u) &&
                ((used[_dimension] >> _code) & 1u);
     }
 
@@ -434,6 +463,14 @@ struct has_dimension<lang::english, dimension::verbform>
 //   struct: English's words say case_.
 template<>
 struct has_dimension<lang::english, dimension::case_>
+{
+    static const bool value = true;
+};
+
+// has_dimension<lang::english, dimension::degree>
+//   struct: English's words say degree.
+template<>
+struct has_dimension<lang::english, dimension::degree>
 {
     static const bool value = true;
 };

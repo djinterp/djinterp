@@ -51,13 +51,14 @@
 /*
 THE LAYOUT, for en (English)
 
-en (English): 2 octets, fields 0x3FF, high 0x2AA, low 0x155
-    unused bits 6 (0xFC00); others' bits seen 0 (0x0)
+en (English): 2 octets, fields 0xFFF, high 0xAAA, low 0x555
+    unused bits 4 (0xF000); others' bits seen 0 (0x0)
   number    bits  0-1   en
   person    bits  2-3   en
   tense     bits  4-5   en
   verbform  bits  6-7   en
   case      bits  8-9   en
+  degree    bits 10-11  en
 */
 
 
@@ -76,7 +77,8 @@ en (English): 2 octets, fields 0x3FF, high 0x2AA, low 0x155
 #define D_DESC_DIMENSION_GENDER               5u
 #define D_DESC_DIMENSION_CASE                 6u
 #define D_DESC_DIMENSION_SHAPE                7u
-#define D_DESC_DIMENSIONS                     8u
+#define D_DESC_DIMENSION_DEGREE               8u
+#define D_DESC_DIMENSIONS                     9u
 
 // D_DESC_HAS_*
 //   constants: 1 when a built language has the dimension.
@@ -88,6 +90,7 @@ en (English): 2 octets, fields 0x3FF, high 0x2AA, low 0x155
 #define D_DESC_HAS_GENDER                     0
 #define D_DESC_HAS_CASE                       1
 #define D_DESC_HAS_SHAPE                      0
+#define D_DESC_HAS_DEGREE                     1
 
 
 //==============================================================================
@@ -145,6 +148,11 @@ en (English): 2 octets, fields 0x3FF, high 0x2AA, low 0x155
 #define D_DESC_FEATURE_SHAPE                 0x00000000u
 #define     D_DESC_FEATURE_ELIDED            0x00000000u
 
+// degree: en
+#define D_DESC_FEATURE_DEGREE                0x00000C00u
+#define     D_DESC_FEATURE_COMPARATIVE       0x00000400u
+#define     D_DESC_FEATURE_SUPERLATIVE       0x00000800u
+
 
 //==============================================================================
 // 3.  EACH LANGUAGE'S WORD
@@ -156,11 +164,11 @@ en (English): 2 octets, fields 0x3FF, high 0x2AA, low 0x155
 // it.
 
 // English
-#define D_DESC_EN_FIELDS                     0x000003FFu
-#define D_DESC_EN_HI                         0x000002AAu
-#define D_DESC_EN_LO                         0x00000155u
+#define D_DESC_EN_FIELDS                     0x00000FFFu
+#define D_DESC_EN_HI                         0x00000AAAu
+#define D_DESC_EN_LO                         0x00000555u
 #define D_DESC_EN_OCTETS                     2u
-#define D_DESC_EN_BITS                       10u
+#define D_DESC_EN_BITS                       12u
 typedef uint16_t dj_desc_en_features;
 
 
