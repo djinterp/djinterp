@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.08
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -121,6 +121,7 @@ d_tests_desc_pack_read(
 
     _out[0] = '\0';
 
+    // a sentence that does not read
     if (d_desc_read(_session,
                     _text,
                     strlen(_text),
@@ -196,6 +197,7 @@ d_tests_desc_pack_load(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
@@ -212,6 +214,7 @@ d_tests_desc_pack_load(
                   D_DESC_OK) &&
                  (pack != NULL));
 
+    // a pack that does not load
     if (pack == NULL)
     {
         d_desc_free(session);
@@ -346,6 +349,7 @@ d_tests_desc_pack_order(
     D_TEST_CHECK(_suite,
                  ok);
 
+    // both sessions: the two packs, in either order
     if (ok)
     {
         ok = (d_tests_desc_pack_put(one,
@@ -471,6 +475,7 @@ d_tests_desc_pack_refused(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
@@ -478,6 +483,7 @@ d_tests_desc_pack_refused(
 
     const uint64_t before = d_desc_digest(session);
 
+    // each pack that must be refused
     for (size_t i = 0;
          i < sizeof(dj_internal_tests_desc_refusals) /
              sizeof(dj_internal_tests_desc_refusals[0]);
@@ -491,6 +497,7 @@ d_tests_desc_pack_refused(
                                   why,
                                   sizeof(why));
 
+        // refused otherwise than it must be
         if ( (status != dj_internal_tests_desc_refusals[i].status) ||
              (pack != NULL) ||
              (strstr(why,
@@ -563,15 +570,18 @@ d_tests_desc_pack_limits(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
     }
 
+    // each limit, one under what the pack needs
     for (size_t i = 0; i < 6u; ++i)
     {
         d_desc_pack_limits_default(&limits);
 
+        // the limit lowered
         switch (i)
         {
             case 0:  limits.bytes         = size - 1u; break;
@@ -584,6 +594,7 @@ d_tests_desc_pack_limits(
 
         pack = NULL;
 
+        // a pack loaded past a limit
         if ( (d_desc_pack_load(session,
                                dj_internal_tests_desc_lamp,
                                size,
@@ -685,6 +696,7 @@ d_tests_desc_pack_stamp(
                  (two != NULL) &&
                  (three != NULL));
 
+    // a session that takes the pack: its digest
     if ( (one != NULL) &&
          (d_tests_desc_pack_put(one,
                                 dj_internal_tests_desc_lamp,
@@ -908,6 +920,7 @@ d_tests_desc_pack_senses(
                                         sizeof(why)) ==
                   D_DESC_OK));
 
+    // no packs
     if ( (git == NULL) ||
          (sled == NULL) )
     {
@@ -921,6 +934,7 @@ d_tests_desc_pack_senses(
     receiver.context     = seen;
     receiver.accept      = d_tests_desc_pack_take;
 
+    // each sentence and the sense it must read in
     for (size_t i = 0;
          i < sizeof(dj_internal_tests_desc_senses) /
              sizeof(dj_internal_tests_desc_senses[0]);
@@ -929,6 +943,7 @@ d_tests_desc_pack_senses(
         receiver.domain = dj_internal_tests_desc_senses[i].domain;
         seen[0]         = '\0';
 
+        // read otherwise
         if ( (d_desc_read(session,
                           dj_internal_tests_desc_senses[i].said,
                           strlen(dj_internal_tests_desc_senses[i].said),

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_conflicts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, fprintf, fopen
@@ -63,6 +63,7 @@ write_bnf(
     FILE* f = fopen(path,
                     "w");
 
+    // the BNF, where there is memory and a file
     if ( (text != NULL) &&
          (f != NULL) )
     {
@@ -79,6 +80,7 @@ write_bnf(
                 path);
     }
 
+    // the file, closed where it was opened
     if (f != NULL)
     {
         fclose(f);
@@ -115,12 +117,14 @@ check(
     struct dj_desc_lr_counts    counts = { 0 };
     int                         status = 0;
 
+    // the stack's words, where asked
     if ( _stack &&
          (session != NULL) )
     {
         stack = d_min_stack_desc_new(session);
     }
 
+    // no session, or no stack where asked
     if ( (session == NULL) ||
          (_stack &&
           (stack == NULL)) )
@@ -163,6 +167,7 @@ check(
                                          0u);
     char* report = (char*)malloc(need + 1u);
 
+    // the report, where there is memory
     if (report != NULL)
     {
         d_desc_lr_report(lr,
@@ -176,6 +181,7 @@ check(
         free(report);
     }
 
+    // the BNF, where asked and built
     if ( (_bnf != NULL) &&
          (lr != NULL) )
     {
@@ -211,8 +217,10 @@ main(
     unsigned      kind     = D_DESC_LR_IELR;
     int           declared = 0;
 
+    // each argument
     for (int i = 1; i < _argc; ++i)
     {
+        // --lalr
         if (strcmp(_argv[i],
                    "--lalr") == 0)
         {
@@ -250,6 +258,7 @@ main(
                          declared,
                          bnf);
 
+    // a check with no session, or no stack
     if ( (a < 0) ||
          (b < 0) )
     {

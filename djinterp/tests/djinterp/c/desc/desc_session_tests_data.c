@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -44,11 +44,13 @@ d_tests_desc_agree_by_hand(
 {
     dj_desc_features   m = 0u;
 
+    // each dimension, by hand
     for (unsigned d = 0; d < D_DESC_DIMENSIONS; ++d)
     {
         m = d_desc_dimension(&dj_desc_en,
                              d);
 
+        // both say it, and differently
         if ( ((_a & m) != 0u) &&
              ((_b & m) != 0u) &&
              ((_a & m) != (_b & m)) )
@@ -118,8 +120,10 @@ d_tests_desc_layout(
     // and a merge is a's dimensions, then b's where a says none
     for (dj_desc_features a = 0; a <= D_DESC_EN_FIELDS; ++a)
     {
+        // each pair of features
         for (dj_desc_features b = 0; b <= D_DESC_EN_FIELDS; ++b)
         {
+            // disagreeing with the hand's answer
             if (d_desc_features_agree(&dj_desc_en,
                                       a,
                                       b) !=
@@ -131,17 +135,20 @@ d_tests_desc_layout(
 
             dj_desc_features want = a;
 
+            // each dimension, by hand
             for (unsigned d = 0; d < D_DESC_DIMENSIONS; ++d)
             {
                 m = d_desc_dimension(&dj_desc_en,
                                      d);
 
+                // one a leaves unsaid: b's
                 if ((a & m) == 0u)
                 {
                     want |= b & m;
                 }
             }
 
+            // merged otherwise than by hand
             if (d_desc_features_merge(&dj_desc_en,
                                       a,
                                       b) != want)
@@ -357,6 +364,7 @@ d_tests_desc_rules(
                             "forms by English's rules, and a toy "
                             "language's");
 
+    // each lemma and form
     for (size_t i = 0; dj_internal_tests_desc_forms[i].lemma != NULL; ++i)
     {
         memset(&entry,
@@ -373,6 +381,7 @@ d_tests_desc_rules(
                              text,
                              sizeof(text));
 
+        // a form made wrong
         if (strcmp(text,
                    dj_internal_tests_desc_forms[i].expected) != 0)
         {
@@ -386,6 +395,7 @@ d_tests_desc_rules(
         }
     }
 
+    // each form and its lemma
     for (size_t i = 0; dj_internal_tests_desc_lemmas[i].word != NULL; ++i)
     {
         (void)d_desc_lemma(&dj_desc_en,
@@ -396,6 +406,7 @@ d_tests_desc_rules(
                            text,
                            sizeof(text));
 
+        // a lemma found wrong
         if (strcmp(text,
                    dj_internal_tests_desc_lemmas[i].expected) != 0)
         {
@@ -555,6 +566,7 @@ d_tests_desc_sources(
     struct dj_desc_lexicon* lexicon = d_desc_lexicon_new(&dj_desc_en,
                                                          "live");
 
+    // no session or no lexicon
     if ( (session == NULL) ||
          (lexicon == NULL) )
     {
@@ -649,12 +661,14 @@ d_tests_desc_pack(
                  (dj_desc_en.layout->octets == D_DESC_EN_OCTETS) &&
                  (dj_desc_en.context == NULL));
 
+    // each message the pack must give
     for (size_t i = 0; i < D_DESC_MESSAGES; ++i)
     {
         whole = whole &&
                 (dj_desc_en.messages[i] != NULL);
     }
 
+    // each number word, for hundred
     for (size_t i = 0; dj_desc_en.number_words[i] != NULL; ++i)
     {
         hundred = hundred ||
@@ -728,6 +742,7 @@ d_tests_desc_choice(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
@@ -745,6 +760,7 @@ d_tests_desc_choice(
                                  NULL,
                                  0u) == 0));
 
+    // each meaning and how it is said
     for (i = 0; said[i][0] != NULL; ++i)
     {
         term    = d_desc_term_read(session,
@@ -752,6 +768,7 @@ d_tests_desc_choice(
                                    strlen(said[i][0]));
         text[0] = '\0';
 
+        // a meaning that reads: said
         if (term != NULL)
         {
             (void)d_desc_say(session,

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_min_stack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -265,11 +265,13 @@ d_tests_desc_hear(
 {
     struct dj_tests_desc_heard* heard = (struct dj_tests_desc_heard*)_context;
 
+    // no room for the line
     if (heard->size + _size + 2u >= sizeof(heard->text))
     {
         return 1;
     }
 
+    // a line break between lines
     if (heard->size != 0u)
     {
         heard->text[heard->size++] = '\n';
@@ -311,6 +313,7 @@ d_tests_desc_converse(
                  (session != NULL) &&
                  (stack != NULL));
 
+    // no stack
     if (stack == NULL)
     {
         d_desc_free(session);
@@ -321,6 +324,7 @@ d_tests_desc_converse(
     d_desc_style_init(&style);
     style.echo = (uint8_t)_echo;
 
+    // each exchange
     for (size_t i = 0; _exchanges[i].said != NULL; ++i)
     {
         heard.size    = 0;
@@ -462,6 +466,7 @@ d_tests_desc_read_back(
     struct dj_desc* session = d_desc_new(_language);
     struct dj_min_stack_desc* stack = d_min_stack_desc_new(session);
 
+    // no stack
     if (stack == NULL)
     {
         D_TEST_CHECK(_suite,
@@ -471,8 +476,10 @@ d_tests_desc_read_back(
         return;
     }
 
+    // each sentence, read and offered
     for (i = 0; _said[i] != NULL; ++i)
     {
+        // one that does not read, or is refused
         if ( (d_desc_read(session,
                           _said[i],
                           strlen(_said[i]),
@@ -500,17 +507,20 @@ d_tests_desc_read_back(
                              sizeof(text[count]));
         }
 
+        // each term it said
         for (k = 0; k < count; ++k)
         {
             ++terms;
             found = 0;
 
+            // read back: the meaning among its readings
             if (d_desc_read(session,
                             text[k],
                             strlen(text[k]),
                             &report) ==
                 D_DESC_OK)
             {
+                // each reading, for the meaning
                 for (r = 0;
                      (r < report.count) &&
                      !found;
@@ -521,6 +531,7 @@ d_tests_desc_read_back(
                 }
             }
 
+            // found
             if (found)
             {
                 ++back;
@@ -574,6 +585,7 @@ d_tests_desc_name_kept(
                             "the name kept, a construction "
                             "preferred, the grammar added once");
 
+    // no stack
     if (stack == NULL)
     {
         D_TEST_CHECK(_suite,

@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -99,6 +99,7 @@ d_tests_desc_glr_look(
                                &report);
     _out->count  = report.count;
 
+    // each reading, while there is room
     for (unsigned k = 0;
          (k < report.count) &&
          (at + 1u < sizeof(_out->meanings)) &&
@@ -110,6 +111,7 @@ d_tests_desc_glr_look(
                                 one,
                                 sizeof(one));
 
+        // the first
         if (k == 0u)
         {
             (void)snprintf(_out->first,
@@ -145,6 +147,7 @@ d_tests_desc_glr_look(
                    report.read_as);
     _out->stop = (unsigned)report.stop;
 
+    // the first reading's parts
     if ( (report.count != 0u) &&
          (report.readings[0].parts != NULL) )
     {
@@ -186,6 +189,7 @@ d_tests_desc_glr_reader(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
@@ -267,6 +271,7 @@ d_tests_desc_glr_alike(
                             "nothing reads, the parser reads as far, and "
                             "says why");
 
+    // each sentence, by both readers
     for (size_t i = 0;
          (session != NULL) &&
          (dj_internal_tests_desc_glr_sentences[i] != NULL);
@@ -319,6 +324,7 @@ d_tests_desc_glr_fillers(
     struct dj_desc*                 session = d_desc_new(_language);
     struct dj_tests_desc_glr_look   look = { 0 };
 
+    // no session, or no parser
     if ( (session == NULL) ||
          (d_desc_set_reader(session,
                             D_DESC_READER_GLR) != D_DESC_OK) )
@@ -536,6 +542,7 @@ d_tests_desc_glr_empty(
                                  NULL,
                                  0u) == 0));
 
+    // each sentence of a category that reads none, by both readers
     for (i = 0;
          (session != NULL) &&
          (dj_internal_tests_desc_glr_empties[i] != NULL);
@@ -624,6 +631,7 @@ d_tests_desc_glr_left(
                                  NULL,
                                  0u) == 0));
 
+    // no session, or no oracle
     if ( (session == NULL) ||
          (oracle == NULL) )
     {
@@ -716,6 +724,7 @@ d_tests_desc_glr_same_forms(
     static const char* const forms[3] = { "'am'", "'is'", "'are'" };
     size_t                   k = 0u;
 
+    // each form, said by both or neither
     for (k = 0; k < 3u; ++k)
     {
         if ( (strstr(_parser,
@@ -774,11 +783,13 @@ d_tests_desc_glr_why_inside(
                                  NULL,
                                  0u) == 0));
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
     }
 
+    // each sentence, by both readers
     for (k = 0; k < sizeof(said) / sizeof(said[0]); ++k)
     {
         d_tests_desc_glr_look(session,
@@ -853,6 +864,7 @@ d_tests_desc_glr_why(
                                  NULL,
                                  0u) == 0));
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
@@ -883,6 +895,7 @@ d_tests_desc_glr_why(
                             "stacks the parse left, as the chart reader "
                             "names it (DS9 A)");
 
+    // each agreeing sentence, made and read
     for (k = 0; k < sizeof(agree) / sizeof(agree[0]); ++k)
     {
         (void)snprintf(said,
@@ -1014,6 +1027,7 @@ d_tests_desc_glr_read_as(
                             "back as it would be written, and one whose cost "
                             "is a construction's own is not (L22 A)");
 
+    // no session
     if (session == NULL)
     {
         D_TEST_CHECK(_suite,

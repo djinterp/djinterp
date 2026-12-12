@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -38,6 +38,7 @@ d_tests_of_keep_fact(
 {
     struct dj_tests_of_keep* keep = (struct dj_tests_of_keep*)_context;
 
+    // a fact, while there is room
     if (keep->count < D_TESTS_OF_KEEP_MAX)
     {
         keep->facts[keep->count] = *_fact;
@@ -114,6 +115,7 @@ d_tests_of_find(
     uint32_t                       _depth
 )
 {
+    // each fact, for the one at this depth and key
     for (size_t index = 0u; index < _keep->count; ++index)
     {
         if ( (_keep->facts[index].depth == _depth) &&
@@ -186,11 +188,13 @@ d_tests_of_text(
                                                       _key,
                                                       0u);
 
+    // no such fact
     if (fact == NULL)
     {
         return 0;
     }
 
+    // none wanted: a fact of no value
     if (_value == NULL)
     {
         return (fact->value.kind == (int32_t)D_OSTREAM_VALUE_NONE) ? 1 : 0;
@@ -257,6 +261,7 @@ d_tests_of_layout(
 
     (void)d_test_suite_test(_suite,
                             "each described type against its record");
+    // a table not built
     if (!_built)
     {
         D_TEST_CHECK(_suite,
@@ -270,6 +275,7 @@ d_tests_of_layout(
                        (_rows != NULL) ));
     }
 
+    // each row: recorded as it is
     for (size_t index = 0u;
          ( (_rows != NULL) &&
            (index < _count) );
@@ -305,6 +311,7 @@ d_tests_of_layout(
                                  _count,
                                  NULL) == 1);
 
+    // the two disagree: where
     if (!D_TEST_CHECK(_suite,
                       _agree == 1))
     {

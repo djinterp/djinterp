@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_talk.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, fgets, stderr, stdin
@@ -62,8 +62,10 @@ main(
     char                             line[512] = { 0 };
     int                              echo = 0;
 
+    // each argument
     for (int i = 1; i < _argc; ++i)
     {
+        // --echo
         if (strcmp(_argv[i],
                    "--echo") == 0)
         {
@@ -81,6 +83,7 @@ main(
     struct dj_desc* session = d_desc_new(language);
     stack   = (session != NULL) ? d_min_stack_desc_new(session) : NULL;
 
+    // no stack
     if (stack == NULL)
     {
         fprintf(stderr,
@@ -93,12 +96,14 @@ main(
     d_desc_style_init(&style);
     style.echo = (uint8_t)echo;
 
+    // each line on stdin
     while (fgets(line,
                  sizeof(line),
                  stdin) != NULL)
     {
         size_t n = strlen(line);
 
+        // its line break
         while ( (n != 0u) &&
                 ((line[n - 1u] == '\n') ||
                  (line[n - 1u] == '\r')) )
@@ -106,6 +111,7 @@ main(
             line[--n] = '\0';
         }
 
+        // an empty line
         if (n == 0u)
         {
             continue;

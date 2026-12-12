@@ -17,7 +17,7 @@
 * path:      /tests/unintegrated/cpp/desc/t_desc_of.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf
@@ -48,6 +48,7 @@ d_tests_check(
 {
     ++g_checks;
 
+    // a check that fails: counted
     if (!_passed)
     {
         ++g_failures;
@@ -168,6 +169,7 @@ d_tests_filesys()
                   D_DESC_OF(dj_file_notice));
     D_TESTS_CHECK(std::strcmp(type_name<dj_dirent32_t>::text(),
                               "directory entry") == 0);
+    // each ring
     for (uint32_t ring = D_DESC_RING_NAME;
          ring <= D_DESC_RING_DETAILED;
          ++ring)
@@ -232,6 +234,7 @@ d_tests_dtest()
                   &dj_desc_type_dj_test_summary);
     D_TESTS_CHECK(std::strcmp(type_name<dj_test_case_spec>::text(),
                               "test") == 0);
+    // each ring
     for (uint32_t ring = D_DESC_RING_NAME;
          ring <= D_DESC_RING_DETAILED;
          ++ring)

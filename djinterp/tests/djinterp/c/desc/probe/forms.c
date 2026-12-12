@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/probe/forms.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.26
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, fprintf, snprintf, stderr
@@ -80,12 +80,14 @@ d_probe_flags(
 
     _out[0] = '\0';
 
+    // each flag the entry has
     for (unsigned k = 0u; k < D_PROBE_FLAGS; ++k)
     {
         // each flag the entry has, after a space when not the first
         if ( (_flags & (1u << k)) &&
              (at + strlen(FLAG[k]) + 2u < _capacity) )
         {
+            // a space between flags
             if (at != 0u)
             {
                 _out[at++] = ' ';
@@ -116,6 +118,7 @@ d_probe_forms(
 {
     size_t k = 0u;
 
+    // each form of the entry's category
     for (const struct dj_desc_form_spec* spec = dj_desc_en.forms;
          spec->category != 0u;
          ++spec)
@@ -129,6 +132,7 @@ d_probe_forms(
 
         char text[256] = { 0 };
 
+        // no form: a dash
         if (d_desc_lexicon_form(_lexicon,
                                 _entry,
                                 spec->form,
@@ -162,6 +166,7 @@ d_probe_dump(
 {
     const struct dj_desc_entry* e = NULL;
 
+    // each entry
     for (size_t i = 0u;
          (e = d_desc_lexicon_entry(_lexicon,
                                    i)) != NULL;
@@ -218,6 +223,7 @@ d_probe_stack_pack(
     const char* const* lines = dj_internal_min_stack_tongues[0].pack;
     size_t             size  = 0u;
 
+    // the pack's length
     for (size_t i = 0u; lines[i] != NULL; ++i)
     {
         size += strlen(lines[i]) + 1u;
@@ -225,10 +231,12 @@ d_probe_stack_pack(
 
     char* text = (char*)malloc(size + 1u);
 
+    // the pack, joined
     if (text != NULL)
     {
         size_t at = 0u;
 
+        // each line, and its newline
         for (size_t i = 0u; lines[i] != NULL; ++i)
         {
             memcpy(text + at,
@@ -269,6 +277,7 @@ main(void)
                                            why,
                                            sizeof(why));
 
+    // a lexicon that does not load
     if (status != 0)
     {
         fprintf(stderr,
@@ -296,6 +305,7 @@ main(void)
         status = 1;
     }
 
+    // loaded: each entry written
     if (status == 0)
     {
         d_probe_dump(core);

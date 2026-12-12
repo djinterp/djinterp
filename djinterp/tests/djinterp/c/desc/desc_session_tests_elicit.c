@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -71,8 +71,10 @@ d_tests_desc_elicit_answer(
 {
     const size_t n = strlen(_q->name);
 
+    // each line of the script, for the question's answer
     for (size_t i = 0; _script[i] != NULL; ++i)
     {
+        // the question named
         if ( (strncmp(_script[i],
                       _q->name,
                       n) == 0) &&
@@ -113,6 +115,7 @@ d_tests_desc_elicit_drive(
            0,
            sizeof(*_run));
 
+    // each question, answered from the script
     while ( (_run->count < D_TESTS_DESC_ELICIT_STEPS) &&
             ((_run->last = d_desc_elicit_next(_form,
                                               &q)) == 1) )
@@ -128,6 +131,7 @@ d_tests_desc_elicit_drive(
                        q.name);
         ++_run->count;
 
+        // an answer refused: counted
         if (d_desc_elicit_answer(_form,
                                  answer,
                                  why,
@@ -177,6 +181,7 @@ d_tests_desc_elicit_word(
            0,
            sizeof(*_run));
 
+    // a form: driven
     if (form != NULL)
     {
         d_tests_desc_elicit_drive(form,
@@ -287,6 +292,7 @@ d_tests_desc_elicit_questions(
     (void)d_test_suite_test(_suite,
                             "a line refused, by its number and why");
 
+    // each question set that must be refused
     for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i)
     {
         refused = refused &&
@@ -522,6 +528,7 @@ d_tests_desc_elicit_frames(
                             "alone or with an object; a that clause; "
                             "to and a verb; as; two frames");
 
+    // each case
     for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
     {
         const char*                     script[16] = { NULL };
@@ -533,6 +540,7 @@ d_tests_desc_elicit_frames(
         script[n++] = cases[i].takes;
         script[n++] = cases[i].check;
 
+        // the script's tail
         for (size_t k = 0; tail[k] != NULL; ++k)
         {
             script[n++] = tail[k];
@@ -626,6 +634,7 @@ d_tests_desc_elicit_forms(
     char                      why[256] = { 0 };
     struct dj_desc_elicit*    form     = NULL;
 
+    // each of the three words
     for (size_t w = 0; w < 3u; ++w)
     {
         const char*                     script[24] = { NULL };
@@ -633,11 +642,13 @@ d_tests_desc_elicit_forms(
         char                            line[1024] = { 0 };
         size_t                          n          = 0u;
 
+        // its answers
         for (size_t k = 0; words[w][k] != NULL; ++k)
         {
             script[n++] = words[w][k];
         }
 
+        // then the rest
         for (size_t k = 0; rest[k] != NULL; ++k)
         {
             script[n++] = rest[k];
@@ -680,6 +691,7 @@ d_tests_desc_elicit_forms(
                              why,
                              sizeof(why));
 
+    // the questions up to the one checked
     for (size_t step = 0;
          (form != NULL) &&
          (step < 40u) &&
@@ -854,6 +866,7 @@ d_tests_desc_elicit_nouns(
     };
     struct dj_desc*          session = d_desc_new(&dj_desc_en);
 
+    // each noun
     for (size_t i = 0; i < sizeof(nouns) / sizeof(nouns[0]); ++i)
     {
         const char*                     script[16] = { NULL };
@@ -863,11 +876,13 @@ d_tests_desc_elicit_nouns(
         size_t                          n          = 0u;
         struct dj_desc_elicit*          form       = NULL;
 
+        // its answers
         for (size_t k = 0; nouns[i].answers[k] != NULL; ++k)
         {
             script[n++] = nouns[i].answers[k];
         }
 
+        // then the rest
         for (size_t k = 0; rest[k] != NULL; ++k)
         {
             script[n++] = rest[k];
@@ -1051,6 +1066,7 @@ d_tests_desc_elicit_adj_adv(
                              why,
                              sizeof(why));
 
+    // the questions up to the one checked
     for (size_t step = 0;
          (form != NULL) &&
          (step < 40u) &&
@@ -1201,6 +1217,7 @@ d_tests_desc_elicit_answers(
                          : (q.kind == D_DESC_ELICIT_ONE) ? "1"
                                                          : "none";
 
+        // a judgement asked
         if (q.kind == D_DESC_ELICIT_JUDGE)
         {
             judge = judge ||
@@ -1232,6 +1249,7 @@ d_tests_desc_elicit_answers(
                             "one choice") != NULL) );
         }
 
+        // the takes question: its answer
         if (strcmp(q.name,
                    "verb.takes") == 0)
         {
@@ -1243,6 +1261,7 @@ d_tests_desc_elicit_answers(
                             "at least one") != NULL);
         }
 
+        // the gloss question: its answer
         if (strcmp(q.name,
                    "verb.gloss") == 0)
         {
@@ -1329,6 +1348,7 @@ d_tests_desc_elicit_names(
                                        "verb.takes", "verb.role.at",
                                        "verb.adjuncts.where", "verb.check" };
 
+    // each name: where the wanted ones are, and whether one is there twice
     for (size_t i = 0u;
          ( (i < count) &&
            (i < 96u) );
@@ -1340,6 +1360,7 @@ d_tests_desc_elicit_names(
                             want[w]) == 0) ? i : at[w];
         }
 
+        // each name before it, for this one
         for (size_t j = 0u; j < i; ++j)
         {
             twice += (strcmp(names[i],
@@ -1420,6 +1441,7 @@ d_tests_desc_elicit_check(
     // push's answers, but the check leaves "you push" (s1), accepted before
     for (size_t k = 0; dj_internal_tests_desc_elicit_push[k] != NULL; ++k)
     {
+        // each script line but the check's
         if (strncmp(dj_internal_tests_desc_elicit_push[k],
                     "verb.check=",
                     11u) != 0)
@@ -1440,6 +1462,7 @@ d_tests_desc_elicit_check(
                             "a sentence accepted before, left: its "
                             "question asked again");
 
+    // a form: driven to its check
     if (form != NULL)
     {
         struct dj_desc_elicit_question q        = { 0 };
@@ -1447,6 +1470,7 @@ d_tests_desc_elicit_check(
         int                            again    = 0;
         int                            checked  = 0;
 
+        // each question
         while (d_desc_elicit_next(form,
                                   &q) == 1)
         {
@@ -1455,6 +1479,7 @@ d_tests_desc_elicit_check(
                                            &q,
                                            &run);
 
+            // the check, counted
             if (strcmp(q.name,
                        "verb.check") == 0)
             {
@@ -1474,6 +1499,7 @@ d_tests_desc_elicit_check(
                 ? "obj"
                 : a;
 
+            // an answer refused, or a check asked too often
             if ( (d_desc_elicit_answer(form,
                                        a,
                                        why,

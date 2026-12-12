@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_calc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -110,6 +110,7 @@ d_tests_desc_calc_meanings(
                                    &report);
     _out[0] = '\0';
 
+    // each reading, while there is room
     for (unsigned k = 0;
          (k < report.count) &&
          (at + 1u < _size);
@@ -164,6 +165,7 @@ d_tests_desc_calc_read(
                  (session != NULL) &&
                  (stack != NULL));
 
+    // each sentence and what it reads as
     for (size_t i = 0;
          (stack != NULL) &&
          (dj_internal_tests_desc_calc_reads[i].said != NULL);
@@ -300,6 +302,7 @@ d_tests_desc_calc_value(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // each sum and its value
     for (size_t i = 0;
          (session != NULL) &&
          (dj_internal_tests_desc_calc_values[i].term != NULL);
@@ -318,6 +321,7 @@ d_tests_desc_calc_value(
         D_TEST_CHECK(_suite,
                      status == dj_internal_tests_desc_calc_values[i].status);
 
+        // exact: the value it must have
         if (status == D_DESC_CALC_EXACT)
         {
             D_TEST_CHECK(_suite,
@@ -421,6 +425,7 @@ d_tests_desc_calc_say(
                  (session != NULL) &&
                  (stack != NULL));
 
+    // each sum and how it is said
     for (size_t i = 0;
          (stack != NULL) &&
          (dj_internal_tests_desc_calc_saids[i].term != NULL);
@@ -447,6 +452,7 @@ d_tests_desc_calc_say(
                                                .written));
         back[0] = '\0';
 
+        // the sentence read back
         if ( (d_desc_read(session,
                           said,
                           strlen(said),
@@ -527,6 +533,7 @@ d_tests_desc_calc_tree(
     unsigned                   count = 0u;
     unsigned                   i = 0u;
 
+    // at the deepest, or by chance: a number
     if ( (_depth == 0u) ||
          (d_tests_desc_calc_next(_r,
                                  4u) == 0u) )
@@ -556,6 +563,7 @@ d_tests_desc_calc_tree(
                    "(%s",
                    ops[op]);
 
+    // each operand
     for (i = 0; i < count; ++i)
     {
         at = strlen(_out);
@@ -630,11 +638,13 @@ d_tests_desc_calc_trip(
                  (stack != NULL));
     random.state = 2026u;
 
+    // each mode of saying sums
     for (unsigned mode = 0;
          (stack != NULL) &&
          (mode < 4u);
          ++mode)
     {
+        // random sums, up to 200 made
         for (i = 0, made = 0u;
              (made < 200u) &&
              (i < 2000u);
@@ -667,6 +677,7 @@ d_tests_desc_calc_trip(
                                                                strlen(meaning));
             ++total;
 
+            // a sum that cannot be said, or does not read back
             if ( (term == NULL) ||
                  (d_desc_say(session,
                              term,

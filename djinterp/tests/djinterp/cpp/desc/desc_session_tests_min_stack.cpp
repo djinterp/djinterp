@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_min_stack.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -53,6 +53,7 @@ extern "C"
     {
         std::string* heard = static_cast<std::string*>(_context);
 
+        // a line break between lines
         if (!heard->empty())
         {
             *heard += '\n';
@@ -89,6 +90,7 @@ converse_in_c(
     ::d_desc_style_init(&style);
     style.echo = _echo ? 1u : 0u;
 
+    // each sentence, in C
     for (i = 0; _conversation[i] != D_NULLPTR; ++i)
     {
         std::string said;
@@ -132,6 +134,7 @@ converse_in_cpp(
 
     (void)style.echo(_echo);
 
+    // each sentence, in C++
     for (i = 0; _conversation[i] != D_NULLPTR; ++i)
     {
         DLines lines;
@@ -237,6 +240,7 @@ d_tests_desc_stack_parity_in(
     const char*               _echoed
 )
 {
+    // without echo, and with
     for (int echo = 0; echo < 2; ++echo)
     {
         std::vector<std::string> in_c   = converse_in_c(_language,
@@ -253,6 +257,7 @@ d_tests_desc_stack_parity_in(
         D_TEST_CHECK(_suite,
                      in_c.size() == in_cpp.size());
 
+        // each line, alike
         for (i = 0;
              (i < in_c.size()) &&
              (i < in_cpp.size());

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -80,6 +80,7 @@ d_tests_desc_collect(
     struct dj_tests_desc_collector* collector =
         (struct dj_tests_desc_collector*)_context;
 
+    // a fact, while there is room
     if (collector->count < 16u)
     {
         collector->facts[collector->count] = *_fact;
@@ -166,6 +167,7 @@ d_tests_desc_write(
     size_t                          room =
         (sizeof(collector->text) - 1u) - collector->text_size;
 
+    // what fits
     if (_size < room)
     {
         room = _size;
@@ -246,8 +248,10 @@ d_tests_desc_wants(
                      &dj_internal_tests_desc_machine,
                      &collector);
 
+    // each layer
     for (uint32_t layer = 0u; layer < (uint32_t)D_DESC_LAYER_COUNT; ++layer)
     {
+        // each importance
         for (uint32_t importance = 0u; importance <= 3u; ++importance)
         {
             all = ( (all) &&
@@ -510,6 +514,7 @@ d_tests_desc_node_describe(
                     0u,
                     D_DESC_TRUTH_OBSERVED);
 
+    // what it holds, where the sink wants contents
     if ( (stopped == 0)                                &&
          (node->holds != NULL)                         &&
          (d_desc_enter(_sink,
@@ -543,6 +548,7 @@ d_tests_desc_node_say(
     const struct dj_tests_desc_node* node =
         (const struct dj_tests_desc_node*)_object;
 
+    // a writer that says stop
     if (_put(_context,
              "node ",
              5u) != 0)

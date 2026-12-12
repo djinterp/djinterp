@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/desc/probe/desc_talk_cpp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <cstdio>  // std::printf, std::fprintf, stderr
@@ -45,8 +45,10 @@ main(
     std::string                 line;
     int                         i;
 
+    // each argument
     for (i = 1; i < argc; ++i)
     {
+        // --british
         if (std::strcmp(argv[i],
                         "--british") == 0)
         {
@@ -84,11 +86,13 @@ main(
                 session.summary().c_str(),
                 language->summary().c_str());
 
+    // each line on stdin
     while (std::getline(std::cin,
                         line))
     {
         DLines lines;
 
+        // an empty line
         if (line.empty())
         {
             continue;

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -67,6 +67,7 @@ d_tests_desc_lr_build(
 
     *_session = d_desc_new(_language);
 
+    // no session, or expect lines refused
     if ( (*_session == NULL) ||
          ( (_expect != NULL) &&
            (d_desc_grammar(*_session,
@@ -103,8 +104,10 @@ d_tests_desc_lr_find(
     size_t                             n = d_desc_lr_findings(_lr,
                                                               &f);
 
+    // each finding, for one of the kind
     for (size_t i = 0; i < n; ++i)
     {
+        // found
         if (f[i].kind == _kind)
         {
             return &f[i];
@@ -205,6 +208,7 @@ d_tests_desc_lr_undeclared(
     D_TEST_CHECK(_suite,
                  report != NULL);
 
+    // the report, where there is memory
     if (report != NULL)
     {
         D_TEST_CHECK(_suite,
@@ -427,6 +431,7 @@ d_tests_desc_lr_core(
     const size_t n = d_desc_lr_findings(lr,
                                         &f);
 
+    // each finding: the declared counted
     for (size_t i = 0; i < n; ++i)
     {
         declared += (f[i].kind == D_DESC_LR_DECLARED) ? 1u : 0u;

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_machines_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -58,6 +58,7 @@ d_tests_box_read(
 {
     const struct dj_tests_box* box = (const struct dj_tests_box*)_object;
 
+    // the field, by its number
     switch (_field)
     {
         case 0u:
@@ -93,6 +94,7 @@ d_tests_box_contents(
     const struct dj_tests_box* box     = (const struct dj_tests_box*)_object;
     int                        stopped = 0;
 
+    // no level for the items
     if (d_desc_enter(_sink,
                      "items",
                      "items") == 0)
@@ -100,6 +102,7 @@ d_tests_box_contents(
         return (_sink->stopped != 0u) ? 1 : 0;
     }
 
+    // each item, until the sink stops
     for (size_t index = 0u;
          ( (index < box->count) &&
            (stopped == 0) );
@@ -138,6 +141,7 @@ d_tests_box_words(
 {
     (void)_object;
 
+    // a writer that says stop
     if (_put(_context,
              "He said \"hi\"",
              12u) != 0)
@@ -336,6 +340,7 @@ d_tests_out_is(
 {
     (void)d_ostream_flush(&_out->os);
 
+    // the text expected
     if (strcmp(_out->text,
                _expected) == 0)
     {
@@ -941,6 +946,7 @@ d_tests_desc_machines_options(
                  d_option_env_put(d_desc_djin(),
                                   "ring=detailed").is_ok);
 
+    // a locale with a decimal comma, where the system has it
     if (setlocale(LC_NUMERIC,
                   "de_DE.UTF-8") != NULL)
     {

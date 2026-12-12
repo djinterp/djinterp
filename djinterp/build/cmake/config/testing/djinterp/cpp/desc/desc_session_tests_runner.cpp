@@ -11,7 +11,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/desc/desc_session_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include <cstdio>  // std::fprintf, stderr
 
@@ -35,6 +35,7 @@ main(
                                         _argc,
                                         _argv);
 
+    // options that end the run: help, or an error
     if (rc != 0)
     {
         return (rc > 0) ? D_TEST_SUITE_EXIT_PASSED : D_TEST_SUITE_EXIT_ERROR;
@@ -42,6 +43,7 @@ main(
 
     struct dj_test_suite* suite = d_test_suite_new();
 
+    // no suite
     if (suite == NULL)
     {
         std::fprintf(stderr,

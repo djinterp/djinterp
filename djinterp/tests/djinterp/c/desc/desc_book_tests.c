@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/desc/desc_book_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // std
@@ -225,6 +225,7 @@ d_tests_desc_book_zip(
     struct dj_archive_entry entries[8] = { 0 };
     void*                   out = NULL;
 
+    // each file, an entry
     for (size_t i = 0u; i < _count; ++i)
     {
         const struct dj_archive_entry entry = D_ARCHIVE_ENTRY_INIT;
@@ -245,6 +246,7 @@ d_tests_desc_book_zip(
                            _size);
     out = malloc(*_size);
 
+    // no memory, or an archive not made
     if ( (out != NULL) &&
          (d_archive_create(D_FORMAT_ID_ZIP,
                            entries,
@@ -290,6 +292,7 @@ d_tests_desc_book_read(
                                   &size);
     text = (char*)malloc(size + 1u);
 
+    // a file not in the archive
     if ( (text != NULL) &&
          (d_archive_extract_entry(D_FORMAT_ID_ZIP,
                                   _zip,
@@ -305,6 +308,7 @@ d_tests_desc_book_read(
         return NULL;
     }
 
+    // the text ended
     if (text != NULL)
     {
         text[size] = '\0';
@@ -498,6 +502,7 @@ d_tests_desc_book_calc(void)
     {
         const char* const name = dj_tests_desc_book_calc[i].name;
 
+        // every part but the sheet and the strings, unchanged
         if ( (strcmp(name, "xl/worksheets/sheet2.xml") != 0) &&
              (strcmp(name, "xl/sharedStrings.xml") != 0) )
         {

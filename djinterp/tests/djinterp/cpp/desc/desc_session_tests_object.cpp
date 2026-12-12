@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_object.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -50,6 +50,7 @@ said(
     DLines          lines;
     std::size_t     i;
 
+    // each sentence, run
     for (i = 0; _sentences[i] != D_NULLPTR; ++i)
     {
         (void)session.run(_sentences[i],
@@ -171,6 +172,7 @@ public:
         m_entries.assign(m_names.size(),
                          ::dj_desc_entry());
 
+        // each name, an entry
         for (i = 0; i < m_names.size(); ++i)
         {
             m_entries[i].lemma    = m_names[i].c_str();
@@ -563,6 +565,7 @@ extern "C"
     {
         std::string* heard = static_cast<std::string*>(_context);
 
+        // a line break between lines
         if (!heard->empty())
         {
             *heard += '\n';
@@ -604,6 +607,7 @@ d_tests_desc_object_naming(
 
     ::d_desc_style_init(&c_style);
 
+    // each naming, in C and in C++
     for (i = 0; NAMING[i] != D_NULLPTR; ++i)
     {
         std::string in_c;
@@ -621,6 +625,7 @@ d_tests_desc_object_naming(
                           style,
                           lines);
 
+        // the two differ
         if (in_c != lines.joined())
         {
             ++differ;

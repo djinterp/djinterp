@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/example/tally.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, snprintf, fgets, stderr
@@ -151,6 +151,7 @@ d_example_command(
                                                         verb,
                                                         "add");
 
+    // add or subtract
     if ( d_desc_term_is(_session,
                         _clause,
                         "clause") &&
@@ -159,6 +160,7 @@ d_example_command(
                           verb,
                           "subtract")) )
     {
+        // not one whole number
         if ( (_clause->count != 3u) ||
              (d_desc_term_integer_of(d_desc_term_item(d_desc_term_part(_session,
                                                                        _clause,
@@ -181,6 +183,7 @@ d_example_command(
         return D_DESC_OK;
     }
 
+    // reset the tally
     if (d_example_means(_session,
                         _clause,
                         "(clause reset (obj (np tally "
@@ -227,6 +230,7 @@ d_example_accept(
     size_t                       count = 1;
     int                          r     = D_DESC_NOT_MINE;
 
+    // a command
     if (d_desc_term_is(_session,
                        _meaning,
                        "command"))
@@ -243,6 +247,7 @@ d_example_accept(
         // first every one checked, then, told to, every one done
         for (int pass = 1; pass >= (_dry ? 1 : 0); --pass)
         {
+            // each command of the sequence
             for (size_t i = 0; i < count; ++i)
             {
                 r = d_example_command(tally,
@@ -251,6 +256,7 @@ d_example_accept(
                                       pass,
                                       _reply);
 
+                // one refused: the sequence refused
                 if (r != D_DESC_OK)
                 {
                     return r;
@@ -267,6 +273,7 @@ d_example_accept(
         r = D_DESC_OK;
     }
 
+    // done: the total said
     if ( (r == D_DESC_OK) &&
          !_dry )
     {
@@ -317,6 +324,7 @@ main(void)
     struct dj_desc_lexicon* words = d_desc_lexicon_new(&dj_desc_en,
                                                        "tally");
 
+    // no session, no words, or words that do not load
     if ( (session == NULL) ||
          (words == NULL) ||
          (d_desc_lexicon_load(words,
@@ -349,6 +357,7 @@ main(void)
                                  "\r\n");
         line[n] = '\0';
 
+        // a reply: said
         if (n != 0u)
         {
             printf("> %s\n",

@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_time.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, snprintf, fgets, fopen, fscanf
@@ -76,6 +76,7 @@ d_probe_take(void)
     char line[1024] = { 0 };
     int  n          = 0;
 
+    // each sentence on stdin
     while ( (n < D_PROBE_SENTENCES) &&
             fgets(line,
                   sizeof(line),
@@ -144,12 +145,15 @@ d_probe_time_all(
 {
     struct dj_desc_report report = { 0 };
 
+    // each round
     for (int round = 0; round < D_PROBE_ROUNDS; ++round)
     {
+        // each sentence: its fastest time
         for (int i = 0; i < _n; ++i)
         {
             const clock_t a = clock();
 
+            // read again and again
             for (int rep = 0; rep < D_PROBE_REPS; ++rep)
             {
                 (void)d_desc_read(_s,
@@ -209,6 +213,7 @@ main(
         }
     }
 
+    // no session, or no record's path
     if ( (s == NULL) ||
          (path == NULL) )
     {
@@ -233,11 +238,13 @@ main(
 
     const int n = d_probe_take();
 
+    // each sentence's fastest, not yet timed
     for (int i = 0; i < n; ++i)
     {
         d_probe_fastest[i] = 1e30;
     }
 
+    // rounds, until the times settle
     do
     {
         d_probe_time_all(s,
@@ -245,6 +252,7 @@ main(
         mean  = 0.0;
         worst = 0.0;
 
+        // the mean of the fastest times
         for (int i = 0; i < n; ++i)
         {
             mean += d_probe_fastest[i] / n;
@@ -289,6 +297,7 @@ main(
         f = fopen(path,
                   "w");
 
+        // a record that does not open
         if (f == NULL)
         {
             return 2;

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -80,6 +80,7 @@ d_tests_desc_frames_read(
                                    strlen(_text),
                                    &report);
 
+    // no reading: why
     if ( (status != D_DESC_OK) ||
          (report.count == 0u) )
     {
@@ -124,6 +125,7 @@ d_tests_desc_frames_back(
 
     _said[0] = '\0';
 
+    // a sentence that does not read
     if ( (d_desc_read(_session,
                       _text,
                       strlen(_text),
@@ -138,6 +140,7 @@ d_tests_desc_frames_back(
                             first,
                             sizeof(first));
 
+    // a meaning that cannot be said
     if (d_desc_say(_session,
                    report.readings[0].meaning,
                    NULL,
@@ -175,6 +178,7 @@ d_tests_desc_frames_session(
     *_words = d_desc_lexicon_new(&dj_desc_en,
                                  "frames");
 
+    // no session, no words, or words that do not load
     if ( (session == NULL) ||
          (*_words == NULL) ||
          (d_desc_lexicon_load(*_words,
@@ -333,6 +337,7 @@ d_tests_desc_frames_lexicon(
                             "frame= and refuses= refused, saying why, and "
                             "nothing added");
 
+    // each frame line that must be refused
     for (size_t i = 0;
          i < sizeof(dj_internal_tests_desc_frame_refusals) /
              sizeof(dj_internal_tests_desc_frame_refusals[0]);
@@ -344,6 +349,7 @@ d_tests_desc_frames_lexicon(
                                      "refused");
         why[0]  = '\0';
 
+        // refused otherwise than it must be
         if ( (d_desc_lexicon_load(lexicon,
                                   line,
                                   strlen(line),
@@ -451,6 +457,7 @@ d_tests_desc_frames_adjuncts(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
@@ -529,6 +536,7 @@ d_tests_desc_frames_adjuncts(
                             "adjunct lines refused, and keyword lines "
                             "alone, saying why");
 
+    // each grammar line that must be refused
     for (size_t i = 0;
          i < sizeof(dj_internal_tests_desc_line_refusals) /
              sizeof(dj_internal_tests_desc_line_refusals[0]);
@@ -539,6 +547,7 @@ d_tests_desc_frames_adjuncts(
         session = d_desc_new(&dj_desc_en);
         why[0]  = '\0';
 
+        // refused otherwise than it must be
         if ( (session == NULL) ||
              (d_desc_grammar(session,
                              line,
@@ -676,6 +685,7 @@ d_tests_desc_frames_reading(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // each sentence and what it reads as
     for (size_t i = 0;
          (session != NULL) &&
          (i < sizeof(dj_internal_tests_desc_frame_readings) /
@@ -736,6 +746,7 @@ d_tests_desc_frames_relative(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
@@ -829,6 +840,7 @@ d_tests_desc_frames_writing(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
@@ -948,6 +960,7 @@ d_tests_desc_frames_kept(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
@@ -1029,6 +1042,7 @@ d_tests_desc_frames_stack(
     D_TEST_CHECK(_suite,
                  stack != NULL);
 
+    // no stack
     if (stack == NULL)
     {
         d_desc_free(session);

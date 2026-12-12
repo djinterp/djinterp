@@ -17,7 +17,7 @@
 * path:      /tests/unintegrated/cpp/desc/t_mem_desc.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf
@@ -47,6 +47,7 @@ d_tests_check(
 {
     ++g_checks;
 
+    // a check that fails: counted
     if (!_passed)
     {
         ++g_failures;
@@ -173,6 +174,7 @@ main()
                                   &config) == D_MEM_OK);
         D_TESTS_CHECK(d_pool_acquire(&pool) != NULL);
     }
+    // each ring
     for (uint32_t ring = D_DESC_RING_NAME;
          ring <= D_DESC_RING_DETAILED;
          ++ring)

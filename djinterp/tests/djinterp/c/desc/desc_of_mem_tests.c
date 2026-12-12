@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_mem_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -54,6 +54,7 @@ d_tests_of_allocate(
 {
     (void)_context;
 
+    // no bytes, or an alignment past the most
     if ( (_bytes == 0u) ||
          (_align > (dj_mem_size)D_MEM_MAX_ALIGN) )
     {
@@ -307,6 +308,7 @@ d_tests_desc_of_mem_arena(
 
     (void)d_test_suite_test(_suite,
                             "an arena over a caller's buffer");
+    // an arena that does not start
     if (!D_TEST_CHECK(_suite,
                       d_arena_init_buffer(&arena,
                                           storage,
@@ -446,6 +448,7 @@ d_tests_desc_of_mem_chain(
     config.source        = d_tests_of_source();
     config.initial_bytes = 1024u;
     config.max_bytes     = 65536u;
+    // an arena that does not start
     if (!D_TEST_CHECK(_suite,
                       d_arena_init(&arena,
                                    &config) == D_MEM_OK))
@@ -565,6 +568,7 @@ d_tests_desc_of_mem_pool(
 #if (D_INTERNAL_POOL_FREE_LIST == 1)
     config.policy        = D_POOL_POLICY_FREE_LIST;
 #endif
+    // a pool that does not start
     if (!D_TEST_CHECK(_suite,
                       d_pool_init(&pool,
                                   &config) == D_MEM_OK))

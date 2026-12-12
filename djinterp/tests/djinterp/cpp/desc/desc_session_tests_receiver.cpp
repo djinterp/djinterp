@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_receiver.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -89,11 +89,13 @@ protected:
     {
         DTerm clause = _meaning.item(1);
 
+        // not a clause: not this receiver's
         if (!clause.is("clause"))
         {
             return DStatus::not_mine;
         }
 
+        // a command to add
         if (_meaning.is("command") &&
             clause.item(1).named("add"))
         {
@@ -103,11 +105,13 @@ protected:
                        _reply);
         }
 
+        // a question about the total
         if (_meaning.is("question") &&
             clause.item(1).named("be") &&
             ( names_total(clause.part("subj").item(1)) ||
               names_total(clause.part("comp").item(1)) ))
         {
+            // told to: the total said
             if (!_dry)
             {
                 (void)_reply.say(the_total(_session));
@@ -191,6 +195,7 @@ private:
         int64_t            value = 0;
         std::size_t        i     = 0u;
 
+        // a list: its items
         if (what.is("and"))
         {
             for (i = 1; i < what.count(); ++i)
@@ -203,13 +208,16 @@ private:
             items.push_back(what);
         }
 
+        // nothing to add
         if (items.empty())
         {
             return _reply.refuse("Say what to add: add 3 and 4.");
         }
 
+        // each item: a whole number
         for (i = 0; i < items.size(); ++i)
         {
+            // a word no lexicon has
             if (items[i].is("np") &&
                 items[i].item(1).is_new())
             {
@@ -218,6 +226,7 @@ private:
                                      items[i]);
             }
 
+            // a number that is not whole
             if (!items[i].integer(value))
             {
                 return _reply.refuse("I can only add whole numbers.",
@@ -227,12 +236,14 @@ private:
             sum += value;
         }
 
+        // asked only: it would be done
         if (_dry)
         {
             return DStatus::ok;
         }
 
 #if D_ENV_CPP98_HAS_EXCEPTION
+        // 13 throws, to test a throw
         if (sum == 13)
         {
             throw std::string("thirteen");
@@ -368,6 +379,7 @@ offered(
 {
     DReport report = _session.read(_sentence);
 
+    // a reading: offered
     if (report.ok())
     {
         (void)_session.offer(report,
@@ -589,12 +601,14 @@ d_tests_desc_greet(
     DReply&       _reply
 )
 {
+    // not a command to add: not this receiver's
     if (!_meaning.is("command") ||
         !_meaning.item(1).item(1).named("add"))
     {
         return DStatus::not_mine;
     }
 
+    // told to: a greeting said
     if (!_dry)
     {
         (void)_reply.say(_session.term("(statement (clause be (subj (np "

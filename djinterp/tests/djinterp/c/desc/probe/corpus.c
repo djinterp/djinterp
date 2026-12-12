@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/c/desc/probe/corpus.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <ctype.h>   // isspace, tolower
@@ -120,6 +120,7 @@ meanings(
     char     seen[8][2048] = { 0 };
     unsigned n = 0u;
 
+    // each reading at the best cost and first rank
     for (unsigned i = 0u; i < _r->count; ++i)
     {
         // past the best cost, or the first rank
@@ -138,6 +139,7 @@ meanings(
                                 one,
                                 sizeof(seen[0]));
 
+        // a meaning seen already
         while ( (k < n) &&
                 (strcmp(seen[k],
                         one) != 0) )
@@ -225,6 +227,7 @@ look_at(
     (void)d_desc_set_reader(_s,
                             D_DESC_READER_GLR);
 
+    // each reading, written
     for (unsigned k = 0u; k < r.count; ++k)
     {
         char one[2048] = { 0 };
@@ -247,6 +250,7 @@ look_at(
                                r.readings[k].rank);
     }
 
+    // each part of the first reading
     for (unsigned k = 0u;
          (r.count != 0u) &&
          (k < r.readings[0].part_count);
@@ -356,6 +360,7 @@ readings(
     const struct dj_desc_report* _r
 )
 {
+    // each reading, read back
     for (unsigned k = 0u; k < _r->count; ++k)
     {
         char again[2048] = { 0 };
@@ -391,6 +396,7 @@ not_english(
 {
     struct dj_desc_report report = { 0 };
 
+    // a sentence that does not read, or only at a penalty
     if ( ( (d_desc_read(_s,
                         _text,
                         strlen(_text),
@@ -437,6 +443,7 @@ ambiguous(
     char                  term[2048] = { 0 };
     unsigned              n = 0u;
 
+    // a sentence that reads: its meanings counted
     if ( (d_desc_read(_s,
                       _text,
                       strlen(_text),
@@ -448,6 +455,7 @@ ambiguous(
                      term);
     }
 
+    // two or more
     if (n >= 2u)
     {
         printf("ok~%u   %s\n",
@@ -460,6 +468,7 @@ ambiguous(
                _text);
     }
 
+    // the terms, where asked
     if (_terms)
     {
         readings(_s,
@@ -527,6 +536,7 @@ main(
         }
     }
 
+    // each line of the corpus
     while (fgets(line,
                  sizeof(line),
                  stdin) != NULL)
@@ -551,6 +561,7 @@ main(
         // a comment; "##" a heading, printed
         if (line[0] == '#')
         {
+            // a heading
             if (line[1] == '#')
             {
                 printf("\n%s\n",
@@ -627,6 +638,7 @@ main(
 
         struct dj_desc_report report = { 0 };
 
+        // a sentence that does not read
         if ( (d_desc_read(s,
                           text,
                           strlen(text),
@@ -750,6 +762,7 @@ main(
 
     int ties = 0;
 
+    // each rule: how many it parted
     for (unsigned n = 1u; n < D_DESC_TIE_RULE_COUNT; ++n)
     {
         ties += (int)parted[n];
@@ -771,6 +784,7 @@ main(
 
     printf("\n");
 
+    // the oracle's count, where asked
     if (check)
     {
         printf("oracle: %u of %u sentences read alike by step 5's parser "
@@ -787,6 +801,7 @@ main(
                alike.messages);
     }
 
+    // the uses file, closed where it was opened
     if (uses != NULL)
     {
         fclose(uses);

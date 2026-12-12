@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -421,6 +421,7 @@ d_tests_desc_face_terms(
                      report.ok() &&
                      (report.count() >= 1u));
 
+        // a reading: the sum's term
         if (report.ok() &&
             (report.count() >= 1u))
         {

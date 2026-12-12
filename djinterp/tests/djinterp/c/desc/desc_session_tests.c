@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -49,6 +49,7 @@ d_tests_desc_meaning(
 
     text[0] = '\0';
 
+    // a reading: its meaning, written
     if ( (d_desc_read(_session,
                       _sentence,
                       strlen(_sentence),
@@ -100,6 +101,7 @@ d_tests_desc_numbers(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // a session: the number read back
     if (session != NULL)
     {
         term = d_desc_term_read(session,
@@ -125,8 +127,10 @@ d_tests_desc_numbers(
                             "numbers in words agree with "
                             "nts_cardinal_i64, -1,000 to 100,000, all flags");
 
+    // each set of flags
     for (unsigned flags = 0; flags < 8u; ++flags)
     {
+        // each number, while all agree
         for (int64_t i = -1000;
              (i <= 100000) &&
              same;
@@ -204,6 +208,7 @@ d_tests_desc_articles(
     (void)d_test_suite_test(_suite,
                             "a or an, by how the next word is said");
 
+    // each word said with a vowel first: an
     for (i = 0; an[i] != NULL; ++i)
     {
         all = all &&
@@ -213,6 +218,7 @@ d_tests_desc_articles(
                       "an") == 0);
     }
 
+    // each word said with a consonant first: a
     for (i = 0; a[i] != NULL; ++i)
     {
         all = all &&
@@ -249,12 +255,14 @@ d_tests_desc_utf8(
     size_t   n = 0u;
     uint32_t code = 0u;
 
+    // each character of the text
     for (; at < size; at += n)
     {
         n = d_source_utf8_decode(_text + at,
                                  size - at,
                                  &code);
 
+        // a byte that is no UTF-8
         if (n == 0u)
         {
             return 0;
@@ -302,6 +310,7 @@ d_tests_desc_characters(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
@@ -311,6 +320,7 @@ d_tests_desc_characters(
                             "a byte that is not UTF-8 is a mark of "
                             "its own, quoted as U+FFFD");
 
+    // each text that is no UTF-8
     for (i = 0; dj_internal_tests_desc_not_utf8[i] != NULL; ++i)
     {
         all = all &&
@@ -887,6 +897,7 @@ d_tests_desc_budget(
            "push 1",
            6u);
 
+    // each number after the first, a comma or "and" before it
     for (k = 2; k <= 121u; ++k)
     {
         memcpy(many + at,
@@ -894,11 +905,13 @@ d_tests_desc_budget(
                (k == 121u) ? 5u : 2u);
         at += (k == 121u) ? 5u : 2u;
 
+        // its hundreds
         if (k >= 100u)
         {
             many[at++] = (char)('0' + k / 100u);
         }
 
+        // its tens
         if (k >= 10u)
         {
             many[at++] = (char)('0' + (k / 10u) % 10u);
@@ -959,6 +972,7 @@ d_tests_desc_grammar(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // no session: nothing to check
     if (session == NULL)
     {
         return;
@@ -1018,6 +1032,7 @@ d_tests_desc_grammar(
                             "sentences read into the intermediate "
                             "form");
 
+    // each sentence and what it reads as
     for (i = 0; dj_internal_tests_desc_readings[i].said != NULL; ++i)
     {
         D_TEST_CHECK_TEXT(
@@ -1090,6 +1105,7 @@ d_tests_desc_refusals(
     struct dj_desc_lexicon* words = d_desc_lexicon_new(&dj_desc_en,
                                                        "probe");
 
+    // no session or no words
     if ( (session == NULL) ||
          (words == NULL) )
     {
@@ -1106,6 +1122,7 @@ d_tests_desc_refusals(
                             "a grammar line once misread is refused "
                             "by its line, with why");
 
+    // each grammar that must be refused
     for (size_t i = 0; dj_internal_tests_desc_bad_grammars[i].text != NULL; ++i)
     {
         text = dj_internal_tests_desc_bad_grammars[i].text;
@@ -1150,6 +1167,7 @@ d_tests_desc_refusals(
                             "a lexicon line once misread is refused "
                             "by its line, with why");
 
+    // each lexicon line that must be refused
     for (size_t i = 0; dj_internal_tests_desc_bad_words[i].text != NULL; ++i)
     {
         text = dj_internal_tests_desc_bad_words[i].text;
@@ -1173,6 +1191,7 @@ d_tests_desc_refusals(
            "noun x",
            6u);
 
+    // a field more than a line holds
     for (size_t i = 0; i < D_DESC_LEX_FIELDS - 1u; ++i)
     {
         memcpy(line + 6u + i * 5u,
@@ -1249,6 +1268,7 @@ d_tests_desc_tie_first(
 
     text[0] = '\0';
 
+    // the chain set and the sentence read: its first reading
     if ( (d_desc_set_ties_text(_session,
                                D_DESC_TIES_RESOLVE,
                                1u,
@@ -1317,6 +1337,7 @@ d_tests_desc_tie_take(
 {
     (void)_dry;
 
+    // a statement offered: refused, saying why
     if ( (_context != NULL) &&
          d_tests_desc_tie_statement(_session,
                                     _meaning) )
@@ -1351,6 +1372,7 @@ d_tests_desc_tie_machine(
     uint8_t*                      _keep
 )
 {
+    // each tied reading: kept where it is a statement
     for (size_t i = 0; i < _count; ++i)
     {
         _keep[i] = (uint8_t)d_tests_desc_tie_statement(_session,
@@ -1399,6 +1421,7 @@ d_tests_desc_tie_text(
                  (d_desc_tie_find(NULL,
                                   4u) == D_DESC_TIE_END));
 
+    // each rule: its name read back
     for (i = 1; i < D_DESC_TIE_RULE_COUNT; ++i)
     {
         const char* name = d_desc_tie_name((unsigned)i);
@@ -1622,6 +1645,7 @@ d_tests_desc_tie_reading(
                  (report.readings[0].part_count > 2u));
     part = report.readings[0].parts;
 
+    // each part after the first, nested in it
     for (i = 1;
          (part != NULL) &&
          (i < report.readings[0].part_count);
@@ -1846,6 +1870,7 @@ d_tests_desc_tie_session(
 {
     struct dj_desc* session = d_desc_new(&dj_desc_en);
 
+    // words or a grammar the session will not take
     if ( (session != NULL) &&
          ( (d_desc_use(session,
                        _words) != 0) ||
@@ -1889,6 +1914,7 @@ d_tests_desc_tie_heard(
                  (flat != NULL) &&
                  (core != NULL));
 
+    // both sessions made: each hears one reading, then reads by what it heard
     if ( (flat != NULL) &&
          (core != NULL) )
     {
@@ -1897,6 +1923,7 @@ d_tests_desc_tie_heard(
                                      "push 5",
                                      &report);
 
+        // each construction seen, for the one heard
         for (size_t i = 0; i < report.seen.used; ++i)
         {
             seen = seen ||
@@ -1954,6 +1981,7 @@ d_tests_desc_ties(
 
     d_tests_desc_tie_text(_suite);
 
+    // words that do not load
     if ( (words == NULL) ||
          (d_desc_lexicon_load(words,
                               dj_internal_tests_desc_stack_words,
@@ -1975,6 +2003,7 @@ d_tests_desc_ties(
                  (d_desc_use(session,
                              words) == 0));
 
+    // a session: its readings ranked
     if (session != NULL)
     {
         d_tests_desc_tie_reading(_suite,
@@ -1986,6 +2015,7 @@ d_tests_desc_ties(
     D_TEST_CHECK(_suite,
                  session != NULL);
 
+    // a session: its rules
     if (session != NULL)
     {
         d_tests_desc_tie_rules(_suite,
@@ -2064,6 +2094,7 @@ d_tests_desc_evidence(
                             "constructions past its room push out "
                             "the longest unused");
 
+    // each slot of the evidence, filled
     for (size_t i = 0; i < D_DESC_EVIDENCE_USED; ++i)
     {
         memset(&said,

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_glosses.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <stdio.h>   // FILE, fopen, fread, printf
@@ -46,11 +46,13 @@ d_internal_probe_file(
     char* text = NULL;
     long  n    = 0;
 
+    // a file that does not open
     if (f == NULL)
     {
         return NULL;
     }
 
+    // the whole file, read
     if ( (fseek(f,
                 0,
                 SEEK_END) == 0) &&
@@ -90,6 +92,7 @@ main(
     unsigned long           glosses = 0u;
     unsigned long           bad     = 0u;
 
+    // no session, no lexicon named, or too many
     if ( (session == NULL) ||
          (_argc < 2) ||
          (_argc - 1 > D_INTERNAL_PROBE_LEXICONS) )
@@ -100,6 +103,7 @@ main(
         return 2;
     }
 
+    // each lexicon named
     for (int i = 1; i < _argc; ++i)
     {
         size_t size     = 0u;
@@ -110,6 +114,7 @@ main(
         words[n] = d_desc_lexicon_new(&dj_desc_en,
                                       _argv[i]);
 
+        // one that cannot be read or does not load
         if ( (texts[n] == NULL) ||
              (words[n] == NULL) ||
              (d_desc_lexicon_load(words[n],
@@ -130,8 +135,10 @@ main(
         ++n;
     }
 
+    // each lexicon
     for (int k = 0; k < n; ++k)
     {
+        // each entry
         for (size_t i = 0; i < d_desc_lexicon_count(words[k]); ++i)
         {
             const struct dj_desc_entry* e =
@@ -139,6 +146,7 @@ main(
                                      i);
             char word[64] = { 0 };
 
+            // none, or one with no gloss
             if ( (e == NULL) ||
                  (e->gloss == NULL) )
             {
@@ -147,6 +155,7 @@ main(
 
             ++glosses;
 
+            // a gloss with a word no lexicon has
             if (!d_desc_elicit_gloss(session,
                                      e->gloss,
                                      word,
@@ -167,6 +176,7 @@ main(
            glosses);
     d_desc_free(session);
 
+    // each lexicon, freed
     for (int k = 0; k < n; ++k)
     {
         d_desc_lexicon_free(words[k]);

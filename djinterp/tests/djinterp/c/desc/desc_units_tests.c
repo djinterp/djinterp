@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_units_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -105,6 +105,7 @@ d_tests_shelf_plan(
     const struct dj_tests_shelf* shelf = (const struct dj_tests_shelf*)_object;
     uint32_t                     bits  = 0u;
 
+    // at the line: empty, or not
     if (_ring >= D_DESC_RING_LINE)
     {
         bits |= (shelf->count == 0u) ? D_TESTS_SHELF_EMPTY : 0u;
@@ -114,6 +115,7 @@ d_tests_shelf_plan(
         bits |= (shelf->old != 0u) ? D_TESTS_SHELF_OLD : 0u;
     }
 
+    // at the sentence: ordered
     if ( (_ring >= D_DESC_RING_SENTENCE) &&
          (shelf->ordered != 0u) )
     {
@@ -139,11 +141,13 @@ d_tests_shelf_read(
 {
     const struct dj_tests_shelf* shelf = (const struct dj_tests_shelf*)_object;
 
+    // a field read: counted
     if (_field < D_TESTS_SHELF_FIELDS)
     {
         ++dj_internal_tests_shelf_reads[_field];
     }
 
+    // the field, by its number
     switch (_field)
     {
         case D_TESTS_SHELF_BOOKS:
@@ -177,6 +181,7 @@ d_tests_shelf_contents(
     const struct dj_tests_shelf* shelf = (const struct dj_tests_shelf*)_object;
     int                          stopped = 0;
 
+    // no level for the books
     if (d_desc_enter(_sink,
                      "books",
                      "books") == 0)
@@ -184,6 +189,7 @@ d_tests_shelf_contents(
         return (_sink->stopped != 0u) ? 1 : 0;
     }
 
+    // each book, until the sink stops
     for (size_t index = 0u;
          ( (index < shelf->count) &&
            (stopped == 0) );
@@ -425,6 +431,7 @@ d_tests_shelf_fill(
     _shelf->count  = _count;
     _shelf->weight = 2.5;
 
+    // each title
     for (size_t index = 0u; index < _count; ++index)
     {
         _shelf->books[index] = titles[index];
@@ -942,6 +949,7 @@ d_tests_desc_keep_fact(
 {
     struct dj_tests_desc_keep* keep = (struct dj_tests_desc_keep*)_context;
 
+    // a fact, while there is room
     if (keep->count < 16u)
     {
         keep->facts[keep->count] = *_fact;

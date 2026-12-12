@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, fopen, fread, fwrite
@@ -45,6 +45,7 @@ read_file(
     FILE*  f = fopen(_path,
                      "rb");
 
+    // a file that does not open
     if (f == NULL)
     {
         return NULL;
@@ -59,6 +60,7 @@ read_file(
                 SEEK_SET);
     char* text = (n >= 0L) ? (char*)malloc((size_t)n + 1u) : NULL;
 
+    // a file not read whole
     if ( (text != NULL) &&
          (fread(text,
                 1u,
@@ -71,6 +73,7 @@ read_file(
 
     fclose(f);
 
+    // the text ended
     if (text != NULL)
     {
         text[n] = '\0';
@@ -100,6 +103,7 @@ add(
     char* grown = (char*)realloc(*_buffer,
                                  *_size + _n + 1u);
 
+    // no memory
     if (grown == NULL)
     {
         return -1;
@@ -149,12 +153,14 @@ carried(
 
     *_size = 0;
 
+    // each line of the pack
     while (*at != '\0')
     {
         end = strchr(at,
                      '\n');
         end = (end != NULL) ? end + 1 : at + strlen(at);
 
+        // a part's line, by its name
         for (i = 0;
              (parts[i] != NULL) &&
              (strncmp(at,
@@ -164,6 +170,7 @@ carried(
         {
         }
 
+        // not a part's line: kept as it is
         if (parts[i] == NULL)
         {
             if (add(&out,
@@ -181,6 +188,7 @@ carried(
         k = strlen(parts[i]);
         n = (size_t)(end - at) - k;
 
+        // the line breaks and spaces at its end
         while ( (n != 0u) &&
                 ( (at[k + n - 1] == '\n') ||
                   (at[k + n - 1] == ' ') ) )
@@ -198,6 +206,7 @@ carried(
         part = read_file(path,
                          &n);
 
+        // a part that cannot be read, or no memory
         if ( (part == NULL) ||
              (add(&out,
                   _size,
@@ -260,6 +269,7 @@ stamp(
              "checked %016llx\n",
              (unsigned long long)_digest);
 
+    // a stamp before: cut
     if (old != NULL)
     {
         cut  = old + 1;
@@ -282,6 +292,7 @@ stamp(
     FILE* f = fopen(_path,
                     "wb");
 
+    // a file that does not open
     if (f == NULL)
     {
         return -1;
@@ -319,11 +330,13 @@ checked_of(
                               "\nchecked ");
     uint64_t      digest = 0;
 
+    // no checked= line
     if (at == NULL)
     {
         return 0;
     }
 
+    // its hex digits
     for (at += 9;
          ( (*at >= '0') &&
            (*at <= '9') ) ||
@@ -361,6 +374,7 @@ one(
                                             source,
                                             &size) : NULL;
 
+    // a pack that cannot be read
     if (text == NULL)
     {
         printf("%s: cannot be read\n",
@@ -382,6 +396,7 @@ one(
                                         sizeof(why))
                      : D_DESC_NO_MEMORY;
 
+    // loaded: its corpus checked
     if (status == D_DESC_OK)
     {
         status = d_desc_check(session,
@@ -391,6 +406,7 @@ one(
 
     const uint64_t digest = (status == D_DESC_OK) ? d_desc_digest(session) : 0u;
 
+    // a pack refused, or a corpus that fails
     if (status != D_DESC_OK)
     {
         printf("%s: FAIL (%d): %s\n",
@@ -449,8 +465,10 @@ main(
     int   do_stamp = 0;
     int   worst    = 0;
 
+    // each argument
     for (int i = 1; i < _argc; ++i)
     {
+        // --stamp
         if (strcmp(_argv[i],
                    "--stamp") == 0)
         {

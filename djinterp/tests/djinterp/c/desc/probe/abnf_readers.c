@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/c/desc/probe/abnf_readers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, stderr, stdin
@@ -52,6 +52,7 @@ d_internal_probe_elicit(
 {
     size_t n = 0u;
 
+    // each line of the text
     for (char* at = _text;
          (*at != '\0') &&
          (n < sizeof(lines) / sizeof(lines[0]) - 1u); )
@@ -61,6 +62,7 @@ d_internal_probe_elicit(
 
         lines[n++] = at;
 
+        // the last line, with no line break after it
         if (end == NULL)
         {
             break;
@@ -123,6 +125,7 @@ main(
     char                      why[512] = { 0 };
     int                       line = 0;
 
+    // not one argument
     if (_argc != 2)
     {
         fprintf(stderr,
@@ -140,6 +143,7 @@ main(
     why[0] = '\0';
     struct dj_desc* session = d_desc_new(&dj_desc_en);
 
+    // no session
     if (session == NULL)
     {
         printf("refused: no session\n");
@@ -147,6 +151,7 @@ main(
         return 2;
     }
 
+    // a term
     if (strcmp(_argv[1],
                "term") == 0)
     {
@@ -220,6 +225,7 @@ main(
 
     d_desc_free(session);
 
+    // a line refused
     if (line != 0)
     {
         printf("refused: line %d: %s\n",
