@@ -18,9 +18,11 @@ number-flags hyphens
 
 # the dimensions its words tell apart, and the values of each it uses: case
 # only in its pronouns (I, me), which are its forms that tell it apart, and
-# degree only in its adjectives (bigger, biggest; DS60 A)
+# degree only in its adjectives (big, bigger, biggest; DS60 A), its lemma
+# the positive, as a noun's is the singular, so that a slot that wants the
+# comparative never reads it
 features number=sg,pl person=1,2,3 tense=pres,past verbform=part,ger
-         case=nom,acc degree=cmp,sup
+         case=nom,acc degree=pos,cmp,sup
 
 # its forms: a category, the form's place, its name in .lex (- the lemma's,
 # which has none) and what it is (- nothing). A noun has two; a verb five; an
@@ -50,7 +52,7 @@ form aux  6 are        pres.pl
 form aux  7 were       past.pl
 form pronoun 0 -       nom
 form pronoun 1 acc     acc
-form adj  0 -          -
+form adj  0 -          pos
 form adj  1 comparative cmp
 form adj  2 superlative sup
 

@@ -290,7 +290,8 @@ WHNP whnp.how-many  : how many {many PRE} {noun.new.pl} {many POSTP} => (np $2 (
 
 # ---- coordination and items. An adjective is an item of a complement only
 # ("the stack is empty and full"), never of a subject or an object, so "it
-# has empty" is not read
+# has empty" is not read; its base form alone, for its comparative and its
+# superlative are read below
 COORD c             : {ITEM}             => $1
 COORD c.and         : {list ITEM and}    => (and $1...)
 COORD c.or          : {list ITEM or}     => (or $1...)
@@ -303,8 +304,33 @@ ITEM i.np           : {NP}               => $1
 ITEM i.number       : {number}           => $1
 ITEM i.text         : {text}             => $1
 CITEM ci            : {ITEM}             => $1
-CITEM ci.adj        : {adj}              => (adj $1)
-CITEM ci.adj.very   : very {adj}         => (adj $1 very)
+CITEM ci.adj        : {adj.base}         => (adj $1)
+CITEM ci.adj.very   : very {adj.base}    => (adj $1 very)
+
+# an adjective's degree (DS62 A): its comparative with "than", by its -er
+# form (bigger than 5) or "more" (more careful than 5), and with "less"; its
+# superlative after "the", alone or with "of" (the biggest of the numbers,
+# the most careful); and "as ... as". The writer says the -er form where the
+# word has one, "more" where it has not
+CITEM ci.adj.cmp    : {adj.cmp} than {ITEM}            => (adj $1 (more) (than $2))
+CITEM ci.adj.more   : more {adj.base} than {ITEM}       => (adj $1 (more) (than $2))
+CITEM ci.adj.less   : less {adj.base} than {ITEM}       => (adj $1 (less) (than $2))
+CITEM ci.adj.sup.of : the {adj.sup} of {ITEM}           => (adj $1 (most) (of $2))
+CITEM ci.adj.most.of : the most {adj.base} of {ITEM}    => (adj $1 (most) (of $2))
+CITEM ci.adj.sup    : the {adj.sup}                     => (adj $1 (most))
+CITEM ci.adj.most   : the most {adj.base}               => (adj $1 (most))
+CITEM ci.adj.as     : as {adj.base} as {ITEM}           => (adj $1 (as $2))
+
+# a complement that relates a thing to an item (DS63 A): a number, a sum or
+# a thing. Each is written with the first words below that say it
+CITEM ci.rel.gt     : greater than {ITEM}               => (rel > $1)
+CITEM ci.rel.gt.more read : more than {ITEM}            => (rel > $1)
+CITEM ci.rel.lt     : less than {ITEM}                  => (rel < $1)
+CITEM ci.rel.lt.fewer read : fewer than {ITEM}          => (rel < $1)
+CITEM ci.rel.ge     : at least {ITEM}                   => (rel >= $1)
+CITEM ci.rel.le     : at most {ITEM}                    => (rel <= $1)
+CITEM ci.rel.eq     : equal to {ITEM}                   => (rel = $1)
+CITEM ci.rel.between : between {ITEM} and {ITEM}        => (rel between $1 $2)
 
 # ---- noun phrases: a noun, what is said before it, and what after it. A
 # phrase after a noun ("the number on top") costs one, so that one that
@@ -362,8 +388,10 @@ POSS poss.her       : her         => (poss she)
 POSS poss.its       : its         => (poss it)
 POSS poss.our       : our         => (poss we)
 POSS poss.their     : their       => (poss they)
-PRE  pre.adj        : {adj}       => (adj $1)
-PRE  pre.adj.very   : very {adj}  => (adj $1 very)
+PRE  pre.adj        : {adj.base}  => (adj $1)
+PRE  pre.adj.very   : very {adj.base} => (adj $1 very)
+PRE  pre.adj.sup    : {adj.sup}   => (adj $1 (most))
+PRE  pre.adj.most   : most {adj.base} => (adj $1 (most))
 POST post cost=1    : {prep} {COORD}        => ($1 $2)
 
 # what follows a noun that is one, and a noun that is more than one: a
@@ -441,11 +469,12 @@ adjunct passive cost=0 by
 
 # "that" begins a clause said under a verb ("I know that it is ready"), and
 # may be left out; it is a determiner, too
-expect [that] d.that on very {adj} # a determiner, or a clause
+expect [that] d.that on most very {adj.base}
+    {adj.sup} # a determiner, or a clause
 expect [that] shift on a all another any both each either every her his its many
     much my neither no other our several some that the their these this those
     your {noun.sg} {number} {text} # left out: a clause, or an object
-expect [that] {many PRE} on very {adj}
+expect [that] {many PRE} on most very {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 
 # after an item, a comma, "and" or "or" goes on with a list, or ends the
@@ -453,13 +482,20 @@ expect [that] {many PRE} on very {adj}
 expect c shift on , and or # the list goes on, or ends (DS2)
 expect cc shift on , and or # the same, of a complement
 
+# "the" before a superlative: a noun's determiner ("the biggest number"), or
+# the complement's own ("the biggest", "the most careful"; DS62 A)
+expect d.the shift on most {adj.sup} # a noun's, or the complement's
+expect ds.the shift on most {adj.sup} # the same
+
 # a determiner before one noun (d.*), or before a noun and a list after a
 # colon (ds.*: "these colors: red and green"); a number likewise
-expect d.any ds.any on very {adj} # one noun, or a list after a colon
-expect d.no ds.no on very {adj} # the same
-expect d.poss ds.poss on very {adj} # the same
-expect d.the ds.the on very {adj} # the same
-expect i.number {many PRE} on very {adj} # a number alone, or before a noun
+expect d.any ds.any on most very {adj.base}
+    {adj.sup} # one noun, or a list after a colon
+expect d.no ds.no on most very {adj.base} {adj.sup} # the same
+expect d.poss ds.poss on most very {adj.base} {adj.sup} # the same
+expect d.the ds.the on most very {adj.base} {adj.sup} # the same
+expect i.number {many PRE} on most very {adj.base}
+    {adj.sup} # a number alone, or before a noun
 
 # a phrase or a clause after a noun goes with that noun or with what is
 # before it ("put the box on the shelf in the hall"): read both ways, and
@@ -480,22 +516,22 @@ expect np.pl.of shift on that which who {prep} # with the noun, or before it
 expect relp.past.intr shift on a all another any both each either every her his
     its many much my neither no other our several some that the their these this
     those your {noun.sg} {number} {text} # ends at its verb, or an object
-expect relp.past.intr {many PRE} on very {adj}
+expect relp.past.intr {many PRE} on most very {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 expect relp.verb.intr shift on a all another any both each either every her his
     its many much my neither no other our several some that the their these this
     those your {noun.sg} {number} {text} # ends at its verb, or an object
-expect relp.verb.intr {many PRE} on very {adj}
+expect relp.verb.intr {many PRE} on most very {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 expect rels.past.intr shift on a all another any both each either every her his
     its many much my neither no other our several some that the their these this
     those your {noun.sg} {number} {text} # ends at its verb, or an object
-expect rels.past.intr {many PRE} on very {adj}
+expect rels.past.intr {many PRE} on most very {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 expect rels.verb.intr shift on a all another any both each either every her his
     its many much my neither no other our several some that the their these this
     those your {noun.sg} {number} {text} # ends at its verb, or an object
-expect rels.verb.intr {many PRE} on very {adj}
+expect rels.verb.intr {many PRE} on most very {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 
 # a phrase after a relative clause's verb goes with that verb, as its frames
@@ -517,4 +553,4 @@ expect relp.obj.args shift on {prep} # inner verb's, or outer
 expect relp.obj.past.args shift on {prep} # inner verb's, or outer
 
 # "very" and adjectives: before a noun, or the complement ("be very good")
-expect {many PRE} shift on very {adj} # before a noun, or a complement
+expect {many PRE} shift on very {adj.base} # before a noun, or a complement

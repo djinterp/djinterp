@@ -265,11 +265,12 @@ dj_internal_desc_elicit_noun_seen[] =
 
 // dj_internal_desc_elicit_adj_seen
 //   constant: the questions an adjective's check reads: whether it is graded,
-// every sentence.
+// every sentence; and its comparative and superlative, as settled.
 static const struct dj_internal_desc_elicit_seen
 dj_internal_desc_elicit_adj_seen[] =
 {
     { "grade", D_INTERNAL_DESC_ELICIT_ALL },
+    { "forms", D_INTERNAL_DESC_ELICIT_SETTLED },
     { NULL,    0u }
 };
 

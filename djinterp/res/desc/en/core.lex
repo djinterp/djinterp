@@ -149,8 +149,9 @@ conj than function
 conj whether function
 
 # ---- particles: words the grammar reads by themselves; "of" (above), how
-# often a thing is done (always), how much (very), and "cannot", which is
-# can and not
+# often a thing is done (always), how much (very; most, less, least and
+# fewer, as "more" below, in a comparison: DS62 and DS63), and "cannot",
+# which is can and not
 particle not function
 particle of function
 particle there function
@@ -166,6 +167,10 @@ particle rarely function
 particle only function
 particle thank function
 particle thanks function
+particle most function
+particle less function
+particle least function
+particle fewer function
 
 # ---- the words of a sum (desc_calc.c): each names in its sense the operator
 # it says, and the first for an operator is the one the writer says. One that

@@ -30,4 +30,4 @@ dimension mood     rank=5 : 1=ind/indicative 2=imp/imperative 3=subj/subjunctive
 dimension gender   rank=6 : 1=m/masc 2=f/fem 3=n/neut
 dimension case     rank=7 : 1=nom 2=acc 3=gen 4=dat 5=abl 6=voc 7=loc
 dimension shape    rank=8 : 1=elided
-dimension degree   rank=9 : 1=cmp/comparative 2=sup/superlative
+dimension degree   rank=9 : 1=pos/positive 2=cmp/comparative 3=sup/superlative

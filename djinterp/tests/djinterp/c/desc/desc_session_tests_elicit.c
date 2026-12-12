@@ -986,7 +986,7 @@ d_tests_desc_elicit_adj_adv
 its entry (DS61 A), the rest in the review row (DS36 C).
   Tests the following:
   - an adjective: graded, its forms the rules', none listed
-  - forms the rules do not give, typed: listed in the entry
+  - forms the rules do not give, typed: listed in the entry, and checked
   - forms said with "more" where the rules give -er: the flag more
   - a form of two words refused unless "more" and the word
   - an ungraded adjective: no form asked; the flag ungraded
@@ -1003,7 +1003,7 @@ d_tests_desc_elicit_adj_adv(
         "adj.forms=comparative superlative",
         "adj.complements=none",
         "adj.gloss=of more than usual size",
-        "adj.check=s1 s2 s3",
+        "adj.check=s1 s2 s3 s4 s5",
         NULL
     };
     static const char* const narrow[] =
@@ -1014,7 +1014,7 @@ d_tests_desc_elicit_adj_adv(
         "adj.form.superlative=narrowest",
         "adj.complements=none",
         "adj.gloss=small from side to side",
-        "adj.check=s1 s2 s3",
+        "adj.check=s1 s2 s3 s4 s5",
         NULL
     };
     static const char* const prone[] =
@@ -1025,7 +1025,7 @@ d_tests_desc_elicit_adj_adv(
         "adj.form.superlative=most prone",
         "adj.complements=to",
         "adj.gloss=ready to do it",
-        "adj.check=s1 s2 s3",
+        "adj.check=s1 s2 s3 s4 s5",
         NULL
     };
     static const char* const total[] =
@@ -1073,7 +1073,7 @@ d_tests_desc_elicit_adj_adv(
 
     (void)d_test_suite_test(_suite,
                             "forms the rules do not give, typed: listed "
-                            "in the entry");
+                            "in the entry, and checked");
 
     form = d_tests_desc_elicit_word(session,
                                     D_DESC_CATEGORY_ADJ,
@@ -1089,7 +1089,7 @@ d_tests_desc_elicit_adj_adv(
                  (form != NULL) &&
                  d_tests_desc_elicit_settled(&run) &&
                  (strstr(out,
-                         "the box is more narrow than the file") == NULL));
+                         "found\t") == NULL));
     D_TEST_CHECK(_suite,
                  strcmp(line,
                         "adj narrow comparative=narrower "

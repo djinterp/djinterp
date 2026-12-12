@@ -150,8 +150,9 @@ en (English): 2 octets, fields 0xFFF, high 0xAAA, low 0x555
 
 // degree: en
 #define D_DESC_FEATURE_DEGREE                0x00000C00u
-#define     D_DESC_FEATURE_COMPARATIVE       0x00000400u
-#define     D_DESC_FEATURE_SUPERLATIVE       0x00000800u
+#define     D_DESC_FEATURE_POSITIVE          0x00000400u
+#define     D_DESC_FEATURE_COMPARATIVE       0x00000800u
+#define     D_DESC_FEATURE_SUPERLATIVE       0x00000C00u
 
 
 //==============================================================================

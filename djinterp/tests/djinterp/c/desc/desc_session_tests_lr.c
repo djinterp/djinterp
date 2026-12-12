@@ -437,11 +437,11 @@ d_tests_desc_lr_core(
         declared += (f[i].kind == D_DESC_LR_DECLARED) ? 1u : 0u;
     }
 
-    // 29 groups, and 12 more where a phrase may go with a relative clause's
-    // verb with frames (L32 B)
+    // 29 groups, 12 more where a phrase may go with a relative clause's verb
+    // with frames (L32 B), and 2 where "the" is a superlative's (DS62 A)
     D_TEST_CHECK(_suite,
                  (d_desc_lr_failing(lr) == 0u) &&
-                 (declared == 41u));
+                 (declared == 43u));
     d_desc_lr_free(lr);
     lr = NULL;
 

@@ -477,10 +477,42 @@ namespace en {
     static const DConstruction<lang::english> i_text = { "i.text", "ITEM" };
     // CITEM ci : {ITEM} => $1
     static const DConstruction<lang::english> ci = { "ci", "CITEM" };
-    // CITEM ci.adj : {adj} => (adj $1)
+    // CITEM ci.adj : {adj.base} => (adj $1)
     static const DConstruction<lang::english> ci_adj = { "ci.adj", "CITEM" };
-    // CITEM ci.adj.very : very {adj} => (adj $1 very)
+    // CITEM ci.adj.very : very {adj.base} => (adj $1 very)
     static const DConstruction<lang::english> ci_adj_very = { "ci.adj.very", "CITEM" };
+    // CITEM ci.adj.cmp : {adj.cmp} than {ITEM} => (adj $1 (more) (than $2))
+    static const DConstruction<lang::english> ci_adj_cmp = { "ci.adj.cmp", "CITEM" };
+    // CITEM ci.adj.more : more {adj.base} than {ITEM} => (adj $1 (more) (than...
+    static const DConstruction<lang::english> ci_adj_more = { "ci.adj.more", "CITEM" };
+    // CITEM ci.adj.less : less {adj.base} than {ITEM} => (adj $1 (less) (than...
+    static const DConstruction<lang::english> ci_adj_less = { "ci.adj.less", "CITEM" };
+    // CITEM ci.adj.sup.of : the {adj.sup} of {ITEM} => (adj $1 (most) (of $2))
+    static const DConstruction<lang::english> ci_adj_sup_of = { "ci.adj.sup.of", "CITEM" };
+    // CITEM ci.adj.most.of : the most {adj.base} of {ITEM} => (adj $1 (most) ...
+    static const DConstruction<lang::english> ci_adj_most_of = { "ci.adj.most.of", "CITEM" };
+    // CITEM ci.adj.sup : the {adj.sup} => (adj $1 (most))
+    static const DConstruction<lang::english> ci_adj_sup = { "ci.adj.sup", "CITEM" };
+    // CITEM ci.adj.most : the most {adj.base} => (adj $1 (most))
+    static const DConstruction<lang::english> ci_adj_most = { "ci.adj.most", "CITEM" };
+    // CITEM ci.adj.as : as {adj.base} as {ITEM} => (adj $1 (as $2))
+    static const DConstruction<lang::english> ci_adj_as = { "ci.adj.as", "CITEM" };
+    // CITEM ci.rel.gt : greater than {ITEM} => (rel > $1)
+    static const DConstruction<lang::english> ci_rel_gt = { "ci.rel.gt", "CITEM" };
+    // CITEM ci.rel.gt.more read : more than {ITEM} => (rel > $1)
+    static const DConstruction<lang::english> ci_rel_gt_more = { "ci.rel.gt.more", "CITEM" };
+    // CITEM ci.rel.lt : less than {ITEM} => (rel < $1)
+    static const DConstruction<lang::english> ci_rel_lt = { "ci.rel.lt", "CITEM" };
+    // CITEM ci.rel.lt.fewer read : fewer than {ITEM} => (rel < $1)
+    static const DConstruction<lang::english> ci_rel_lt_fewer = { "ci.rel.lt.fewer", "CITEM" };
+    // CITEM ci.rel.ge : at least {ITEM} => (rel >= $1)
+    static const DConstruction<lang::english> ci_rel_ge = { "ci.rel.ge", "CITEM" };
+    // CITEM ci.rel.le : at most {ITEM} => (rel <= $1)
+    static const DConstruction<lang::english> ci_rel_le = { "ci.rel.le", "CITEM" };
+    // CITEM ci.rel.eq : equal to {ITEM} => (rel = $1)
+    static const DConstruction<lang::english> ci_rel_eq = { "ci.rel.eq", "CITEM" };
+    // CITEM ci.rel.between : between {ITEM} and {ITEM} => (rel between $1 $2)
+    static const DConstruction<lang::english> ci_rel_between = { "ci.rel.between", "CITEM" };
     // NP np : {DET} {many PRE} {noun.new.sg} {many POSTS} => (np $3 $1 $2... ...
     static const DConstruction<lang::english> np = { "np", "NP" };
     // NP np.pl : {DETS} {many PRE} {noun.new.pl} {many POSTP} => (np $3 $1 (p...
@@ -573,10 +605,14 @@ namespace en {
     static const DConstruction<lang::english> poss_our = { "poss.our", "POSS" };
     // POSS poss.their : their => (poss they)
     static const DConstruction<lang::english> poss_their = { "poss.their", "POSS" };
-    // PRE pre.adj : {adj} => (adj $1)
+    // PRE pre.adj : {adj.base} => (adj $1)
     static const DConstruction<lang::english> pre_adj = { "pre.adj", "PRE" };
-    // PRE pre.adj.very : very {adj} => (adj $1 very)
+    // PRE pre.adj.very : very {adj.base} => (adj $1 very)
     static const DConstruction<lang::english> pre_adj_very = { "pre.adj.very", "PRE" };
+    // PRE pre.adj.sup : {adj.sup} => (adj $1 (most))
+    static const DConstruction<lang::english> pre_adj_sup = { "pre.adj.sup", "PRE" };
+    // PRE pre.adj.most : most {adj.base} => (adj $1 (most))
+    static const DConstruction<lang::english> pre_adj_most = { "pre.adj.most", "PRE" };
     // POST post cost=1 : {prep} {COORD} => ($1 $2)
     static const DConstruction<lang::english> post = { "post", "POST" };
     // POSTS posts : {POST} => $1

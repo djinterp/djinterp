@@ -211,8 +211,9 @@ namespace dimension
         enum value
         {
             none = 0,
-            comparative = 1,
-            superlative = 2
+            positive = 1,
+            comparative = 2,
+            superlative = 3
         };
 
         static const unsigned         id    = 8u;
@@ -414,7 +415,7 @@ struct language_traits<lang::english>
     {
         static const uint8_t used[9] =
         {
-            0x06u, 0x0Eu, 0x06u, 0x0Cu, 0x00u, 0x00u, 0x06u, 0x00u, 0x06u
+            0x06u, 0x0Eu, 0x06u, 0x0Cu, 0x00u, 0x00u, 0x06u, 0x00u, 0x0Eu
         };
 
         return (_dimension < 9u) && (_code < 8u) &&
