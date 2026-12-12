@@ -1180,9 +1180,8 @@ d_internal_fs_desc_notice_read(
     switch (_field)
     {
         case D_FS_DESC_NOTICE_LEVEL:
-            return d_ostream_value_text(
-                       dj_internal_fs_desc_level_keys[
-                           d_internal_fs_desc_level(notice)]);
+            return d_ostream_value_text(dj_internal_fs_desc_level_keys[
+                                            d_internal_fs_desc_level(notice)]);
         case D_FS_DESC_NOTICE_FUNCTION:
             return d_ostream_value_text(notice->function);
         case D_FS_DESC_NOTICE_PATH:
