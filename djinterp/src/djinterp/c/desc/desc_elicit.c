@@ -219,8 +219,8 @@ static const struct dj_internal_desc_need
 dj_internal_desc_elicit_adj_needs[] =
 {
     { "grade",       D_DESC_ELICIT_PICK },
-    { "comparative", D_DESC_ELICIT_TYPE },
-    { "superlative", D_DESC_ELICIT_TYPE },
+    { "forms",       D_DESC_ELICIT_PICK },
+    { "form",        D_DESC_ELICIT_TYPE },
     { "complements", D_DESC_ELICIT_PICK },
     { "gloss",       D_DESC_ELICIT_TYPE },
     { "check",       D_DESC_ELICIT_PICK },
@@ -322,21 +322,24 @@ struct dj_internal_desc_elicit_form_name
 
 // dj_internal_desc_elicit_forms
 //   constant: the forms the form asks about, each category's together: a
-// verb's s, past, participle and -ing; a noun's plural.
+// verb's s, past, participle and -ing; a noun's plural; an adjective's
+// comparative and superlative (DS61 A).
 static const struct dj_internal_desc_elicit_form_name
 dj_internal_desc_elicit_forms[] =
 {
-    { D_DESC_CATEGORY_VERB, "s",      D_DESC_WORD_FORM_S },
-    { D_DESC_CATEGORY_VERB, "past",   D_DESC_WORD_FORM_PAST },
-    { D_DESC_CATEGORY_VERB, "part",   D_DESC_WORD_FORM_PARTICIPLE },
-    { D_DESC_CATEGORY_VERB, "ing",    D_DESC_WORD_FORM_ING },
-    { D_DESC_CATEGORY_NOUN, "plural", D_DESC_WORD_FORM_PLURAL }
+    { D_DESC_CATEGORY_VERB, "s",           D_DESC_WORD_FORM_S },
+    { D_DESC_CATEGORY_VERB, "past",        D_DESC_WORD_FORM_PAST },
+    { D_DESC_CATEGORY_VERB, "part",        D_DESC_WORD_FORM_PARTICIPLE },
+    { D_DESC_CATEGORY_VERB, "ing",         D_DESC_WORD_FORM_ING },
+    { D_DESC_CATEGORY_NOUN, "plural",      D_DESC_WORD_FORM_PLURAL },
+    { D_DESC_CATEGORY_ADJ,  "comparative", D_DESC_WORD_FORM_COMPARATIVE },
+    { D_DESC_CATEGORY_ADJ,  "superlative", D_DESC_WORD_FORM_SUPERLATIVE }
 };
 
 // D_INTERNAL_DESC_ELICIT_FORMS
 //   constant: how many forms the form asks about, of every category; as a
 // form's index, none.
-#define D_INTERNAL_DESC_ELICIT_FORMS    5u
+#define D_INTERNAL_DESC_ELICIT_FORMS    7u
 
 // 1.4    The form
 //------------------------------------------------------------------------------
@@ -375,6 +378,11 @@ struct dj_desc_elicit
     struct dj_desc_entry                had;         // its entry in the
                                                      // session's layers, or
                                                      // its lemma alone
+    char                                ruled[D_INTERNAL_DESC_ELICIT_FORMS]
+                                             [D_INTERNAL_DESC_ELICIT_WORD];
+                                                     // an adjective's forms
+                                                     // as the rules make
+                                                     // them, "" for none
     const struct dj_desc_entry*         senses[D_INTERNAL_DESC_ELICIT_SENSES];
     size_t                              sense_count; // a noun's, by layer
     struct dj_internal_desc_questions   q;
@@ -1856,13 +1864,222 @@ d_internal_desc_elicit_noun_flags(
     return (uint16_t)flags;
 }
 
-// 5.3    The entry
+// 5.3    An adjective's degree
+//------------------------------------------------------------------------------
+/**
+ * @brief How one of the word's forms is said where it has none: the word line
+ *        of the form's name, a space and the lemma ("more" and "careful":
+ *        "more careful"); an adjective's comparative and superlative have
+ *        one (DS61 A).
+ *
+ * @param[in]  _form      the form.
+ * @param[in]  _f         the form's place in dj_internal_desc_elicit_forms.
+ * @param[out] _out       where to write.
+ * @param[in]  _capacity  _out's size in bytes.
+ * @return 1 when the form is said so, else 0 and an empty _out.
+ */
+static
+int
+d_internal_desc_elicit_said_with(
+    const struct dj_desc_elicit* _form,
+    size_t                       _f,
+    char*                        _out,
+    size_t                       _capacity
+)
+{
+    const char*                         name =
+        dj_internal_desc_elicit_forms[_f].name;
+    const struct dj_internal_desc_pair* w    =
+        d_internal_desc_elicit_named(_form,
+                                     D_INTERNAL_DESC_ELICIT_WORDS,
+                                     name,
+                                     strlen(name));
+
+    _out[0] = '\0';
+
+    // no word line of its name
+    if (w == NULL)
+    {
+        return 0;
+    }
+
+    (void)snprintf(_out,
+                   _capacity,
+                   "%.*s %s",
+                   (int)w->text.n,
+                   w->text.at,
+                   _form->lemma);
+
+    return 1;
+}
+
+/**
+ * @brief Keeps an adjective's forms as the rules make them from its lemma
+ *        alone, no form listed and neither flag of degree (ungraded, more):
+ *        what the flag more would lose, to list.
+ *
+ * @param[in,out] _form  the form; its scratch lexicon is used.
+ */
+static
+void
+d_internal_desc_elicit_ruled(
+    struct dj_desc_elicit* _form
+)
+{
+    struct dj_desc_entry        plain = _form->had;
+    const struct dj_desc_entry* x     = NULL;
+
+    plain.flags = (uint16_t)(plain.flags &
+                             ~(unsigned)(D_DESC_FLAG_UNGRADED |
+                                         D_DESC_FLAG_MORE));
+
+    // each form of the category, unlisted
+    for (size_t f = 0; f < D_INTERNAL_DESC_ELICIT_FORMS; ++f)
+    {
+        if (dj_internal_desc_elicit_forms[f].category == _form->kind->category)
+        {
+            plain.forms[dj_internal_desc_elicit_forms[f].form] = NULL;
+        }
+    }
+
+    // no scratch entry made: none kept
+    if ( (d_desc_lexicon_add(_form->scratch,
+                             &plain,
+                             D_DESC_POLICY_REPLACE) < 0) ||
+         ((x = d_desc_lexicon_find_own(_form->scratch,
+                                       _form->lemma,
+                                       _form->kind->category)) == NULL) )
+    {
+        return;
+    }
+
+    // each form of the category, as made; "" for one it has none of
+    for (size_t f = 0; f < D_INTERNAL_DESC_ELICIT_FORMS; ++f)
+    {
+        if ( (dj_internal_desc_elicit_forms[f].category ==
+              _form->kind->category) &&
+             (d_desc_lexicon_form(_form->scratch,
+                                  x,
+                                  dj_internal_desc_elicit_forms[f].form,
+                                  _form->ruled[f],
+                                  sizeof(_form->ruled[f])) == 0u) )
+        {
+            _form->ruled[f][0] = '\0';
+        }
+    }
+
+    return;
+}
+
+/**
+ * @brief An adjective's degree as its answers settle it, once its grade is
+ *        said: ungraded, with neither form, where no sentence of its grade is
+ *        said; else each form typed as its word line and lemma ("more real")
+ *        unlisted, and where the rules make that form, the flag more, with
+ *        each other form they make listed, which the flag would lose.
+ *
+ * @param[in]     _form  the form.
+ * @param[in,out] _e     the entry as settled.
+ */
+static
+void
+d_internal_desc_elicit_degree(
+    const struct dj_desc_elicit* _form,
+    struct dj_desc_entry*        _e
+)
+{
+    const char* grade                              =
+        d_internal_desc_elicit_own_said(_form,
+                                        "grade");
+    int         with[D_INTERNAL_DESC_ELICIT_FORMS] = { 0 };
+    int         more                               = 0;
+    int         none                               = 0;
+
+    // its grade not said yet
+    if (grade == NULL)
+    {
+        return;
+    }
+
+    none = (strcmp(grade,
+                   "none") == 0);
+
+    // each of its forms: none where it is ungraded, or where it is said with
+    // its word line
+    for (size_t f = 0; f < D_INTERNAL_DESC_ELICIT_FORMS; ++f)
+    {
+        char           rest[D_DESC_ELICIT_NAME] = { 0 };
+        char           said[D_DESC_ELICIT_TEXT] = { 0 };
+        const char*    typed                    = NULL;
+        const unsigned w                        =
+            dj_internal_desc_elicit_forms[f].form;
+
+        // another category's
+        if (dj_internal_desc_elicit_forms[f].category != D_DESC_CATEGORY_ADJ)
+        {
+            continue;
+        }
+
+        (void)snprintf(rest,
+                       sizeof(rest),
+                       "form.%s",
+                       dj_internal_desc_elicit_forms[f].name);
+        typed   = d_internal_desc_elicit_own_said(_form,
+                                                  rest);
+        with[f] = (typed != NULL) &&
+                  d_internal_desc_elicit_said_with(_form,
+                                                   f,
+                                                   said,
+                                                   sizeof(said)) &&
+                  (strcmp(typed,
+                          said) == 0);
+
+        // ungraded, or said with its word line: none
+        if ( none ||
+             with[f] )
+        {
+            _e->forms[w] = NULL;
+            more        |= with[f] &&
+                           (_form->ruled[f][0] != '\0');
+        }
+    }
+
+    // the flag more: each form the rules make that is not said so, listed
+    for (size_t f = 0;
+         more &&
+         (f < D_INTERNAL_DESC_ELICIT_FORMS);
+         ++f)
+    {
+        const unsigned w = dj_internal_desc_elicit_forms[f].form;
+
+        if ( (dj_internal_desc_elicit_forms[f].category ==
+              D_DESC_CATEGORY_ADJ) &&
+             !with[f] &&
+             (_e->forms[w] == NULL) &&
+             (_form->ruled[f][0] != '\0') )
+        {
+            _e->forms[w] = _form->ruled[f];
+        }
+    }
+
+    _e->flags = (uint16_t)( (_e->flags &
+                             ~(unsigned)(D_DESC_FLAG_UNGRADED |
+                                         D_DESC_FLAG_MORE)) |
+                            (none ? D_DESC_FLAG_UNGRADED
+                                  : more ? D_DESC_FLAG_MORE
+                                         : 0u) );
+
+    return;
+}
+
+// 5.4    The entry
 //------------------------------------------------------------------------------
 /**
  * @brief The entry the answers settle, its forms and flags: those it had,
- *        each form typed in place of the rules', and a noun's flags; for a
- *        verb, the flag double in place of the forms typed, where it makes
- *        each of them and changes no other.
+ *        each form typed in place of the rules', a noun's flags, and an
+ *        adjective's degree (d_internal_desc_elicit_degree); for a verb, the
+ *        flag double in place of the forms typed, where it makes each of them
+ *        and changes no other.
  *
  * @param[in,out] _form  the form.
  * @param[out]    _e     the entry; its texts the form's or the answers'.
@@ -1918,6 +2135,13 @@ d_internal_desc_elicit_settled(
         }
     }
 
+    // an adjective: its degree
+    if (_form->kind->category == D_DESC_CATEGORY_ADJ)
+    {
+        d_internal_desc_elicit_degree(_form,
+                                      _e);
+    }
+
     return;
 }
 
@@ -1971,6 +2195,7 @@ d_internal_desc_elicit_unlisted(
         if ( (dj_internal_desc_elicit_forms[f].category ==
               _form->kind->category) &&
              (_e->forms[w] != _form->had.forms[w]) &&
+             (_e->forms[w] != NULL) &&
              (d_desc_lexicon_form(_form->scratch,
                                   x,
                                   w,
@@ -2193,8 +2418,9 @@ struct dj_internal_desc_fill
 /**
  * @brief What one {NAME} of a sentence says, where it names the word itself:
  *        {base}; a form of the word's category, or "___" for the one left
- *        blank; {a}, the article the language's rules give the word as
- *        settled.
+ *        blank, or where it has none, its word line and lemma ("more
+ *        careful"; d_internal_desc_elicit_said_with); {a}, the article the
+ *        language's rules give the word as settled.
  *
  * @param[in]  _form      the form.
  * @param[in]  _s         the name, its braces off.
@@ -2232,7 +2458,17 @@ d_internal_desc_elicit_slot_word(
                                _capacity,
                                "___");
             }
-            else
+            // one it has none of: said with its word line, or the lemma
+            else if ( ( (_form->now == NULL) ||
+                        (d_desc_lexicon_form(_form->scratch,
+                                             _form->now,
+                                             named->form,
+                                             _out,
+                                             _capacity) == 0u) ) &&
+                      !d_internal_desc_elicit_said_with(_form,
+                                                        f,
+                                                        _out,
+                                                        _capacity) )
             {
                 d_internal_desc_elicit_form(_form,
                                             named->form,
@@ -3522,8 +3758,9 @@ d_internal_desc_elicit_left_noun(
 
 /**
  * @brief The questions left about an adjective or an adverb: an adjective's
- *        grading, its comparative and superlative once it is said to grade,
- *        and its complements; an adverb's position and kind; and the gloss.
+ *        grading, its forms once it is said to grade
+ *        (d_internal_desc_elicit_left_forms), and its complements; an
+ *        adverb's position and kind; and the gloss.
  *
  * @param[in]     _form  the form.
  * @param[in,out] _left  the list.
@@ -3545,17 +3782,13 @@ d_internal_desc_elicit_left_other(
                                         "grade",
                                         _left);
 
-        // graded where any of its sentences is said
+        // graded where any of its sentences is said: its forms
         if ( (grade != NULL) &&
              (strcmp(grade,
                      "none") != 0) )
         {
-            d_internal_desc_elicit_list_own(_form,
-                                            "comparative",
-                                            _left);
-            d_internal_desc_elicit_list_own(_form,
-                                            "superlative",
-                                            _left);
+            d_internal_desc_elicit_left_forms(_form,
+                                              _left);
         }
 
         d_internal_desc_elicit_list_own(_form,
@@ -4320,9 +4553,79 @@ d_internal_desc_elicit_asked_is(
 }
 
 /**
- * @brief Takes the words typed to a type question: a form, one word; a
- *        comparative or a superlative, up to three; a gloss, in words a
- *        lexicon has.
+ * @brief Takes a form typed as more than one word where it is the form's word
+ *        line and the lemma ("more real"; d_internal_desc_elicit_said_with),
+ *        and refuses every other, saying what a form may be.
+ *
+ * @param[in]  _form          the form.
+ * @param[in]  _q             the question: CATEGORY.form.NAME.
+ * @param[in]  _kept          the words, their outer spaces off.
+ * @param[out] _why           why they are not taken; may be NULL.
+ * @param[in]  _why_capacity  _why's size in bytes.
+ * @return 0 when taken, else 1.
+ */
+static
+int
+d_internal_desc_elicit_one_form(
+    const struct dj_desc_elicit*          _form,
+    const struct dj_desc_elicit_question* _q,
+    const char*                           _kept,
+    char*                                 _why,
+    size_t                                _why_capacity
+)
+{
+    char said[D_DESC_ELICIT_TEXT]       = { 0 };
+    char text[D_DESC_ELICIT_TEXT + 32u] = { 0 };
+
+    // the form asked about, said with its word line
+    for (size_t f = 0; f < D_INTERNAL_DESC_ELICIT_FORMS; ++f)
+    {
+        char rest[D_DESC_ELICIT_NAME] = { 0 };
+
+        (void)snprintf(rest,
+                       sizeof(rest),
+                       "form.%s",
+                       dj_internal_desc_elicit_forms[f].name);
+
+        if ( (dj_internal_desc_elicit_forms[f].category ==
+              _form->kind->category) &&
+             d_internal_desc_elicit_asked_is(_form,
+                                             _q,
+                                             rest) &&
+             d_internal_desc_elicit_said_with(_form,
+                                              f,
+                                              said,
+                                              sizeof(said)) )
+        {
+            break;
+        }
+    }
+
+    // its word line and the lemma: taken
+    if ( (said[0] != '\0') &&
+         (strcmp(_kept,
+                 said) == 0) )
+    {
+        return 0;
+    }
+
+    (void)snprintf(text,
+                   sizeof(text),
+                   "a form is one word%s%s%s",
+                   (said[0] != '\0') ? ", or \"" : "",
+                   said,
+                   (said[0] != '\0') ? "\"" : "");
+
+    return d_internal_desc_elicit_why(_why,
+                                      _why_capacity,
+                                      text,
+                                      _kept);
+}
+
+/**
+ * @brief Takes the words typed to a type question: a form, one word, or its
+ *        word line and the lemma where it has one ("more real";
+ *        d_internal_desc_elicit_said_with); a gloss, in words a lexicon has.
  *
  * @param[in]  _form          the form.
  * @param[in]  _q             the question.
@@ -4352,7 +4655,7 @@ d_internal_desc_elicit_typed(
                                           NULL);
     }
 
-    // a form that is no word, or the lemma
+    // a form that is no word, nor its word line and the lemma
     if ( d_internal_desc_elicit_asked_is(_form,
                                          _q,
                                          "form.") &&
@@ -4360,26 +4663,11 @@ d_internal_desc_elicit_typed(
                                          1u) ||
            (strlen(_kept) >= D_INTERNAL_DESC_ELICIT_WORD) ) )
     {
-        return d_internal_desc_elicit_why(_why,
-                                          _why_capacity,
-                                          "a form is one word",
-                                          _kept);
-    }
-
-    // a grade that is no word
-    if ( ( d_internal_desc_elicit_asked_is(_form,
-                                           _q,
-                                           "comparative") ||
-           d_internal_desc_elicit_asked_is(_form,
-                                           _q,
-                                           "superlative") ) &&
-         !d_internal_desc_elicit_words(_kept,
-                                       3u) )
-    {
-        return d_internal_desc_elicit_why(_why,
-                                          _why_capacity,
-                                          "say it in up to three words",
-                                          _kept);
+        return d_internal_desc_elicit_one_form(_form,
+                                               _q,
+                                               _kept,
+                                               _why,
+                                               _why_capacity);
     }
 
     // a gloss of words no lexicon has
@@ -5562,6 +5850,33 @@ d_internal_desc_elicit_sense(
 
 // 12.2   Making and freeing
 //------------------------------------------------------------------------------
+/**
+ * @brief The form's scratch lexicon, of its session's language, and for an
+ *        adjective, its forms as the rules make them kept
+ *        (d_internal_desc_elicit_ruled).
+ *
+ * @param[in,out] _form  the form, its entry started.
+ * @return the scratch, or NULL for no memory.
+ */
+static
+struct dj_desc_lexicon*
+d_internal_desc_elicit_scratch(
+    struct dj_desc_elicit* _form
+)
+{
+    _form->scratch = d_desc_lexicon_new(d_desc_language(_form->session),
+                                        "elicit");
+
+    // an adjective: its forms as the rules make them
+    if ( (_form->scratch != NULL) &&
+         (_form->kind->category == D_DESC_CATEGORY_ADJ) )
+    {
+        d_internal_desc_elicit_ruled(_form);
+    }
+
+    return _form->scratch;
+}
+
 /*
 d_desc_elicit_new
   The category's record (dj_internal_desc_elicit_kinds), the form's zeroed;
@@ -5569,7 +5884,8 @@ its questions read (d_internal_desc_elicit_read_all) and held to what the
 category asks (d_internal_desc_elicit_complete); the entries of the word's
 spelling and category in the session's layers, its senses; the entry it
 starts from (d_internal_desc_elicit_start); a scratch lexicon of the
-session's language; a verb's prepositions; and the entry made.
+session's language; an adjective's forms as the rules make them; a verb's
+prepositions; and the entry made.
 */
 struct dj_desc_elicit*
 d_desc_elicit_new(
@@ -5661,8 +5977,7 @@ d_desc_elicit_new(
     d_internal_desc_elicit_start(form,
                                  NULL,
                                  0);
-    form->scratch = d_desc_lexicon_new(d_desc_language(_session),
-                                       "elicit");
+    form->scratch = d_internal_desc_elicit_scratch(form);
 
     // no memory for the scratch, or no entry made
     if ( (form->scratch == NULL) ||

@@ -199,6 +199,54 @@ static const char* const dj_internal_desc_en_ends_32[] =
 {
     "\x02\x01\x03", NULL,
 };
+static const char* const dj_internal_desc_en_ends_35[] =
+{
+    "\x02y", NULL,
+};
+static const char* const dj_internal_desc_en_ends_37[] =
+{
+    "\x02y", NULL,
+};
+static const char* const dj_internal_desc_en_ends_39[] =
+{
+    "e", NULL,
+};
+static const char* const dj_internal_desc_en_ends_41[] =
+{
+    "\x02" "e", NULL,
+};
+static const char* const dj_internal_desc_en_ends_42[] =
+{
+    "\x02le", NULL,
+};
+static const char* const dj_internal_desc_en_ends_44[] =
+{
+    "\x02\x01\x03", NULL,
+};
+static const char* const dj_internal_desc_en_ends_47[] =
+{
+    "\x02y", NULL,
+};
+static const char* const dj_internal_desc_en_ends_49[] =
+{
+    "\x02y", NULL,
+};
+static const char* const dj_internal_desc_en_ends_51[] =
+{
+    "e", NULL,
+};
+static const char* const dj_internal_desc_en_ends_53[] =
+{
+    "\x02" "e", NULL,
+};
+static const char* const dj_internal_desc_en_ends_54[] =
+{
+    "\x02le", NULL,
+};
+static const char* const dj_internal_desc_en_ends_56[] =
+{
+    "\x02\x01\x03", NULL,
+};
 
 static const struct dj_desc_rule_test dj_internal_desc_en_tests[] =
 {
@@ -235,6 +283,31 @@ static const struct dj_desc_rule_test dj_internal_desc_en_tests[] =
     { D_DESC_TEST_ENDS, 1u, 0u, 0u, dj_internal_desc_en_ends_30 },
     { D_DESC_TEST_FLAG, 0u, D_DESC_FLAG_DOUBLE, 0u, NULL },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_en_ends_32 },
+    { D_DESC_TEST_GROUPS, 0u, 1u, 1u, NULL },
+    { D_DESC_TEST_FLAG, 0u, D_DESC_FLAG_UNGRADED | D_DESC_FLAG_MORE, 0u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_en_ends_35 },
+    { D_DESC_TEST_GROUPS, 0u, 0u, 1u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_en_ends_37 },
+    { D_DESC_TEST_GROUPS, 0u, 1u, 1u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_en_ends_39 },
+    { D_DESC_TEST_GROUPS, 0u, 1u, 1u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_en_ends_41 },
+    { D_DESC_TEST_ENDS, 1u, 0u, 0u, dj_internal_desc_en_ends_42 },
+    { D_DESC_TEST_GROUPS, 0u, 2u, 1u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_en_ends_44 },
+    { D_DESC_TEST_GROUPS, 0u, 1u, 1u, NULL },
+    { D_DESC_TEST_GROUPS, 0u, 1u, 1u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_en_ends_47 },
+    { D_DESC_TEST_GROUPS, 0u, 0u, 1u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_en_ends_49 },
+    { D_DESC_TEST_GROUPS, 0u, 1u, 1u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_en_ends_51 },
+    { D_DESC_TEST_GROUPS, 0u, 1u, 1u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_en_ends_53 },
+    { D_DESC_TEST_ENDS, 1u, 0u, 0u, dj_internal_desc_en_ends_54 },
+    { D_DESC_TEST_GROUPS, 0u, 2u, 1u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_en_ends_56 },
+    { D_DESC_TEST_GROUPS, 0u, 1u, 1u, NULL },
     { D_DESC_TEST_GROUPS, 0u, 1u, 1u, NULL },
     { 0u, 0u, 0u, 0u, NULL }
 };
@@ -285,6 +358,27 @@ static const struct dj_desc_rule_step dj_internal_desc_en_steps[] =
     { D_DESC_STEP_DOUBLE, 0u, NULL },
     { D_DESC_STEP_ADD, 0u, "ing" },
     { D_DESC_STEP_ADD, 0u, "ing" },
+    { D_DESC_STEP_NONE, 0u, NULL },
+    { D_DESC_STEP_DROP, 1u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ier" },
+    { D_DESC_STEP_DROP, 1u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ier" },
+    { D_DESC_STEP_ADD, 0u, "r" },
+    { D_DESC_STEP_ADD, 0u, "r" },
+    { D_DESC_STEP_DOUBLE, 0u, NULL },
+    { D_DESC_STEP_ADD, 0u, "er" },
+    { D_DESC_STEP_ADD, 0u, "er" },
+    { D_DESC_STEP_NONE, 0u, NULL },
+    { D_DESC_STEP_DROP, 1u, NULL },
+    { D_DESC_STEP_ADD, 0u, "iest" },
+    { D_DESC_STEP_DROP, 1u, NULL },
+    { D_DESC_STEP_ADD, 0u, "iest" },
+    { D_DESC_STEP_ADD, 0u, "st" },
+    { D_DESC_STEP_ADD, 0u, "st" },
+    { D_DESC_STEP_DOUBLE, 0u, NULL },
+    { D_DESC_STEP_ADD, 0u, "est" },
+    { D_DESC_STEP_ADD, 0u, "est" },
+    { D_DESC_STEP_NONE, 0u, NULL },
     { 0u, 0u, NULL }
 };
 
@@ -299,23 +393,23 @@ static const struct dj_desc_rule dj_internal_desc_en_rules[] =
     {   7u, 1u,   9u, 1u },  // noun 1, line 52
     {   8u, 2u,  10u, 2u },  // noun 1, line 53
     {  10u, 0u,  12u, 1u },  // noun 1, line 54
-    {  10u, 1u,  13u, 1u },  // noun 1 lemma, line 76
-    {  11u, 1u,  14u, 1u },  // noun 1 lemma, line 77
-    {  12u, 1u,  15u, 1u },  // noun 1 lemma, line 78
-    {  13u, 2u,  16u, 2u },  // noun 1 lemma, line 79
-    {  15u, 2u,  18u, 2u },  // noun 1 lemma, line 80
-    {  17u, 1u,  20u, 1u },  // noun 1 lemma, line 81
-    {  18u, 0u,  21u, 1u },  // noun 1 lemma, line 82
+    {  10u, 1u,  13u, 1u },  // noun 1 lemma, line 100
+    {  11u, 1u,  14u, 1u },  // noun 1 lemma, line 101
+    {  12u, 1u,  15u, 1u },  // noun 1 lemma, line 102
+    {  13u, 2u,  16u, 2u },  // noun 1 lemma, line 103
+    {  15u, 2u,  18u, 2u },  // noun 1 lemma, line 104
+    {  17u, 1u,  20u, 1u },  // noun 1 lemma, line 105
+    {  18u, 0u,  21u, 1u },  // noun 1 lemma, line 106
     {   6u, 1u,   8u, 1u },  // verb 1, line 50
     {  18u, 1u,  22u, 1u },  // verb 1, line 51
     {   8u, 2u,  10u, 2u },  // verb 1, line 53
     {  10u, 0u,  12u, 1u },  // verb 1, line 54
-    {  10u, 1u,  13u, 1u },  // verb 1 lemma, line 76
-    {  11u, 1u,  14u, 1u },  // verb 1 lemma, line 77
-    {  12u, 1u,  15u, 1u },  // verb 1 lemma, line 78
-    {  13u, 2u,  16u, 2u },  // verb 1 lemma, line 79
-    {  17u, 1u,  20u, 1u },  // verb 1 lemma, line 81
-    {  18u, 0u,  21u, 1u },  // verb 1 lemma, line 82
+    {  10u, 1u,  13u, 1u },  // verb 1 lemma, line 100
+    {  11u, 1u,  14u, 1u },  // verb 1 lemma, line 101
+    {  12u, 1u,  15u, 1u },  // verb 1 lemma, line 102
+    {  13u, 2u,  16u, 2u },  // verb 1 lemma, line 103
+    {  17u, 1u,  20u, 1u },  // verb 1 lemma, line 105
+    {  18u, 0u,  21u, 1u },  // verb 1 lemma, line 106
     {  19u, 1u,  23u, 1u },  // verb 2, line 58
     {  20u, 1u,  24u, 1u },  // verb 2, line 59
     {  21u, 1u,  25u, 2u },  // verb 2, line 60
@@ -330,6 +424,22 @@ static const struct dj_desc_rule dj_internal_desc_en_rules[] =
     {  31u, 1u,  39u, 2u },  // verb 4, line 71
     {  32u, 2u,  41u, 2u },  // verb 4, line 72
     {  34u, 0u,  43u, 1u },  // verb 4, line 73
+    {  34u, 1u,  44u, 1u },  // adj 1, line 83
+    {  35u, 2u,  45u, 2u },  // adj 1, line 84
+    {  37u, 2u,  47u, 2u },  // adj 1, line 85
+    {  39u, 2u,  49u, 1u },  // adj 1, line 86
+    {  41u, 3u,  50u, 1u },  // adj 1, line 87
+    {  44u, 2u,  51u, 2u },  // adj 1, line 88
+    {  46u, 1u,  53u, 1u },  // adj 1, line 89
+    {  47u, 0u,  54u, 1u },  // adj 1, line 90
+    {  34u, 1u,  44u, 1u },  // adj 2, line 83
+    {  47u, 2u,  55u, 2u },  // adj 2, line 91
+    {  49u, 2u,  57u, 2u },  // adj 2, line 92
+    {  51u, 2u,  59u, 1u },  // adj 2, line 93
+    {  53u, 3u,  60u, 1u },  // adj 2, line 94
+    {  56u, 2u,  61u, 2u },  // adj 2, line 95
+    {  58u, 1u,  63u, 1u },  // adj 2, line 96
+    {  59u, 0u,  64u, 1u },  // adj 2, line 97
     { 0u, 0u, 0u, 0u }
 };
 
@@ -342,6 +452,8 @@ static const struct dj_desc_rule_set dj_internal_desc_en_rule_sets[] =
     { D_DESC_CATEGORY_VERB, 2u, 0u, 26u, 6u },
     { D_DESC_CATEGORY_VERB, 3u, 0u, 32u, 2u },
     { D_DESC_CATEGORY_VERB, 4u, 0u, 34u, 6u },
+    { D_DESC_CATEGORY_ADJ, 1u, 0u, 40u, 8u },
+    { D_DESC_CATEGORY_ADJ, 2u, 0u, 48u, 8u },
     { 0u, 0u, 0u, 0u, 0u }
 };
 
@@ -862,15 +974,15 @@ static const char* const dj_internal_desc_en_lexicon[] =
     "noun place gloss=\"where something is\"",
     "noun side gloss=\"a part at an edge of something, as its front or its back\"",
     "noun way gloss=\"how something is done\"",
-    "adj good gloss=\"as it should be; of a high standard\"",
-    "adj bad gloss=\"not as it should be; of a low standard\"",
+    "adj good comparative=better superlative=best gloss=\"as it should be; of a high standard\"",
+    "adj bad comparative=worse superlative=worst gloss=\"not as it should be; of a low standard\"",
     "adj big gloss=\"of more than usual size\"",
     "adj small gloss=\"not big; under the usual size\"",
-    "adj true gloss=\"as things are\"",
-    "adj same gloss=\"not different; one and not two\"",
+    "adj true ungraded gloss=\"as things are\"",
+    "adj same ungraded gloss=\"not different; one and not two\"",
     "adj long gloss=\"of much length or time\"",
     "adj short gloss=\"not long; of small length or time\"",
-    "adj far gloss=\"at a great distance\"",
+    "adj far comparative=farther superlative=farthest gloss=\"at a great distance\"",
     "adj near gloss=\"at a small distance\"",
     "verb think past=thought gloss=\"have in mind; believe\"",
     "verb know past=knew participle=known gloss=\"have in mind as true\"",
@@ -1158,7 +1270,10 @@ static const char* const dj_internal_desc_en_lexicon[] =
     "verb wish gloss=\"want something that may not happen\"",
     "verb work gloss=\"do work; do what it should\"",
     "verb write past=wrote participle=written gloss=\"put words or data down\"",
-    "# ---- qualities",
+    "# ---- qualities: an adjective's comparative and superlative are the rules'",
+    "# (bigger, larger, easier; more careful) but where its entry lists them",
+    "# (good, simple) or is flagged ungraded (same: neither) or more (real: \"more",
+    "# real\", not \"realer\"; DS61 A)",
     "adj able gloss=\"having what is needed to do\"",
     "adj active gloss=\"working; in use\"",
     "adj available gloss=\"able to be had or used\"",
@@ -1178,11 +1293,11 @@ static const char* const dj_internal_desc_en_lexicon[] =
     "adj easy gloss=\"not hard to do\"",
     "adj equal gloss=\"the same in amount or value\"",
     "adj exact gloss=\"just as it is; with no error\"",
-    "adj false gloss=\"not true\"",
+    "adj false ungraded gloss=\"not true\"",
     "adj fast gloss=\"quick\"",
-    "adj final gloss=\"last\"",
+    "adj final ungraded gloss=\"last\"",
     "adj fine gloss=\"good enough\"",
-    "adj first gloss=\"before every other\"",
+    "adj first ungraded gloss=\"before every other\"",
     "adj free gloss=\"not used; with no cost\"",
     "adj full gloss=\"holding all it can\"",
     "adj general gloss=\"for all, or for many\"",
@@ -1194,42 +1309,42 @@ static const char* const dj_internal_desc_en_lexicon[] =
     "adj high gloss=\"far above; great in amount\"",
     "adj important gloss=\"of great value or effect\"",
     "adj large gloss=\"big\"",
-    "adj last gloss=\"after every other\"",
+    "adj last ungraded gloss=\"after every other\"",
     "adj late gloss=\"after the usual time\"",
     "adj local gloss=\"of a place, or a part, near\"",
     "adj low gloss=\"near the bottom; small in amount\"",
-    "adj main gloss=\"more important than any other\"",
+    "adj main ungraded gloss=\"more important than any other\"",
     "adj necessary gloss=\"needed\"",
     "adj new gloss=\"not there before\"",
-    "adj next gloss=\"coming after\"",
+    "adj next ungraded gloss=\"coming after\"",
     "adj normal gloss=\"as usual\"",
     "adj old gloss=\"there for a long time\"",
     "adj open gloss=\"not closed\"",
     "adj possible gloss=\"able to be or happen\"",
-    "adj previous gloss=\"coming before\"",
+    "adj previous ungraded gloss=\"coming before\"",
     "adj private gloss=\"for one, not for all\"",
     "adj public gloss=\"for all\"",
     "adj quick gloss=\"fast; taking not much time\"",
     "adj ready gloss=\"prepared\"",
-    "adj real gloss=\"true; not only thought of\"",
+    "adj real more gloss=\"true; not only thought of\"",
     "adj recent gloss=\"of a time not long before now\"",
     "adj red gloss=\"of the color of blood\"",
     "adj safe gloss=\"where nothing bad can happen to one; not bad for anyone\"",
     "adj separate gloss=\"not together; not joined\"",
     "adj similar gloss=\"the same in many ways\"",
-    "adj simple gloss=\"easy; with few parts\"",
-    "adj single gloss=\"one only\"",
+    "adj simple comparative=simpler superlative=simplest gloss=\"easy; with few parts\"",
+    "adj single ungraded gloss=\"one only\"",
     "adj slow gloss=\"taking much time\"",
     "adj special gloss=\"not usual; for one purpose\"",
     "adj strong gloss=\"having power\"",
     "adj sure gloss=\"certain\"",
-    "adj unknown gloss=\"not known\"",
+    "adj unknown ungraded gloss=\"not known\"",
     "adj useful gloss=\"of use\"",
     "adj usual gloss=\"normal; as it often is\"",
-    "adj valid gloss=\"as the rules allow\"",
+    "adj valid ungraded gloss=\"as the rules allow\"",
     "adj white gloss=\"of the color of the light of day\"",
-    "adj whole gloss=\"all; complete\"",
-    "adj wrong gloss=\"not correct; not true\"",
+    "adj whole ungraded gloss=\"all; complete\"",
+    "adj wrong more gloss=\"not correct; not true\"",
     "adj yellow gloss=\"of the color between red and green\"",
     "# ---- circumstances, said after the verb and what it takes (\"push 5 now\")",
     "adv again gloss=\"one more time\"",
@@ -1511,21 +1626,21 @@ static const char* const dj_internal_desc_en_lexicon[] =
     "verb verify gloss=\"check that it is true\"",
     "verb wrap gloss=\"put around; continue on the next line\"",
     "# ---- qualities",
-    "adj binary gloss=\"of two values; as bits\"",
+    "adj binary ungraded gloss=\"of two values; as bits\"",
     "adj busy gloss=\"in use; working\"",
     "adj dynamic gloss=\"changing as it runs\"",
     "adj empty gloss=\"holding nothing\"",
-    "adj external gloss=\"outside\"",
+    "adj external ungraded gloss=\"outside\"",
     "adj global gloss=\"for all; everywhere in a program\"",
-    "adj internal gloss=\"inside\"",
-    "adj invalid gloss=\"not valid\"",
-    "adj numeric gloss=\"of numbers\"",
-    "adj optional gloss=\"that may be left out\"",
-    "adj recursive gloss=\"that runs again inside its own run; that holds a thing of its own kind\"",
+    "adj internal ungraded gloss=\"inside\"",
+    "adj invalid ungraded gloss=\"not valid\"",
+    "adj numeric ungraded gloss=\"of numbers\"",
+    "adj optional ungraded gloss=\"that may be left out\"",
+    "adj recursive ungraded gloss=\"that runs again inside its own run; that holds a thing of its own kind\"",
     "adj remote gloss=\"far; on another host\"",
     "adj static gloss=\"fixed; not changing as it runs\"",
     "adj temporary gloss=\"for a short time\"",
-    "adj unique gloss=\"the only one of its kind\"",
+    "adj unique ungraded gloss=\"the only one of its kind\"",
     "adj visible gloss=\"able to be seen\"",
     "# ---- circumstances",
     "adv automatically gloss=\"with no one doing it, without being told\"",

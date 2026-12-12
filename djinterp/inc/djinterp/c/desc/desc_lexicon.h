@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/desc/desc_lexicon.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -176,7 +176,8 @@ D_EXTERN_C_BEGIN
 // called in .lex text and what it is (its features) is the language's
 // (dj_desc_language's forms); form 0 is always the lemma, the form a dictionary
 // lists. English's are named here: a noun has BASE and PLURAL; a verb BASE, S
-// ("plays"), PAST, PARTICIPLE and ING.
+// ("plays"), PAST, PARTICIPLE and ING; an adjective BASE, COMPARATIVE and
+// SUPERLATIVE (DS60 A).
 
 // D_DESC_WORD_FORM_BASE
 //   constant: the lemma: "box", "play".
@@ -201,6 +202,14 @@ D_EXTERN_C_BEGIN
 // D_DESC_WORD_FORM_ING
 //   constant: a verb's -ing form: "playing".
 #define D_DESC_WORD_FORM_ING        4u
+
+// D_DESC_WORD_FORM_COMPARATIVE
+//   constant: an adjective's comparative: "bigger", "better".
+#define D_DESC_WORD_FORM_COMPARATIVE 1u
+
+// D_DESC_WORD_FORM_SUPERLATIVE
+//   constant: an adjective's superlative: "biggest", "best".
+#define D_DESC_WORD_FORM_SUPERLATIVE 2u
 
 // D_DESC_FORMS
 //   constant: how many forms an entry may have, by number; form 0 is its
@@ -315,6 +324,16 @@ struct dj_desc_layout
 // D_DESC_FLAG_ASPIRATE
 //   constant: aspirate: a word before which nothing elides ("le haricot").
 #define D_DESC_FLAG_ASPIRATE      0x0200u
+
+// D_DESC_FLAG_UNGRADED
+//   constant: ungraded: an adjective with no comparative or superlative, said
+// with neither -er nor "more" ("same", "first"; DS61 A).
+#define D_DESC_FLAG_UNGRADED      0x0400u
+
+// D_DESC_FLAG_MORE
+//   constant: more: an adjective said with "more" and "most" where the rules
+// would give it -er and -est ("more real", not "realer"; DS61 A).
+#define D_DESC_FLAG_MORE          0x0800u
 
 // 1.5    The entry
 //------------------------------------------------------------------------------

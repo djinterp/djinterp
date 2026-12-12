@@ -14,8 +14,10 @@
 # A question's name is its category's (verb, noun, adj or adv), a dot, and
 # what it asks; the form asks a category's questions, and refuses questions
 # that lack one of them. In a sentence, {base} is the word as a dictionary
-# lists it, and {s}, {past}, {part} and {ing} (a verb's) or {plural} (a
-# noun's) its forms as the form has them so far; {object?} is {object} when
+# lists it, and {s}, {past}, {part} and {ing} (a verb's), {plural} (a
+# noun's) or {comparative} and {superlative} (an adjective's) its forms as
+# the form has them so far, or where it has none, the word line of the
+# form's name and {base} ("more careful"); {object?} is {object} when
 # the verb takes one and nothing when it does not; {prep} and {phrase} are a
 # choice's preposition and what follows it; {blank} is a sentence with the
 # form asked for left out; {sentence} the sentence a question is about.
@@ -129,15 +131,24 @@ ask noun.check pick "Which of these can you say?"
 
 # ---- an adjective ----------------------------------------------------------
 
-# what no lexicon field holds yet, kept in the review Sheet (DS36 C):
-# whether it is graded, its comparative and superlative where it is, and what
-# may follow it
+# whether it grades: one that does not is flagged ungraded, and has neither
+# form (DS61 A)
 ask adj.grade pick "Which of these can you say?"
 choice very "it is very {base}"
-ask adj.comparative type
-    "How is it said of one of two? the box is ___ than the file"
-ask adj.superlative type
-    "How is it said of one of many? the box is the ___ of the files"
+
+# its comparative and superlative, as the rules make them, or where they
+# make none, the word below and the lemma ("more careful"); each one not
+# picked is then asked for, a word ("simpler") or the word below and the
+# lemma ("more real"), and written into its entry (DS61 A)
+word comparative "more"
+word superlative "most"
+ask adj.forms pick "Which of these are said right?"
+choice comparative "the box is {comparative} than the file"
+choice superlative "the box is the {superlative} of the files"
+ask adj.form type "How is it said? {blank}"
+
+# what no lexicon field holds yet, kept in the review Sheet (DS36 C): what
+# may follow it
 ask adj.complements pick "Which of these can you say?"
 choice of "you are {base} of the box"
 choice to "you are {base} to stop"

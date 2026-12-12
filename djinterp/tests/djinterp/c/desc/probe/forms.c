@@ -38,7 +38,7 @@
 
 // D_PROBE_FLAGS
 //   constant: how many entry flags FLAG names, from bit 0.
-#define D_PROBE_FLAGS      10u
+#define D_PROBE_FLAGS      12u
 
 // CATEGORY
 //   constant: each category's name, by its D_DESC_CATEGORY_* number.
@@ -54,7 +54,7 @@ static const char* const CATEGORY[D_PROBE_CATEGORIES] =
 static const char* const FLAG[D_PROBE_FLAGS] =
 {
     "an",   "a",    "invariant", "plural-only", "mass", "the", "double",
-    "function", "spelled", "aspirate"
+    "function", "spelled", "aspirate", "ungraded", "more"
 };
 
 

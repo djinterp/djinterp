@@ -8,10 +8,11 @@
 * each marks, which of the phrases any verb may take it does not, and its
 * gloss; for a noun its plural, whether it is counted, "a" or "an" before it,
 * which of the lexicons' words of its spelling it is, and its gloss; for an
-* adjective and an adverb, their glosses. What no lexicon field holds yet (a
+* adjective, whether it grades, its comparative and superlative (DS61 A), and
+* its gloss; for an adverb, its gloss. What no lexicon field holds yet (a
 * verb's aspect, passive, subject and object; a noun's kind and whether it is
-* a name; an adjective's grading, comparatives and complements; an adverb's
-* position and kind) it asks too, for the review Sheet only (DS36 C). It then
+* a name; an adjective's complements; an adverb's position and kind) it asks
+* too, for the review Sheet only (DS36 C). It then
 * shows the sentences the settled line should take, and those it should not,
 * to confirm, having read each through a session with the line loaded.
 *   The machine has no input or output of its own: a program asks it for the
@@ -47,7 +48,7 @@
 * path:      /inc/djinterp/c/desc/desc_elicit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*

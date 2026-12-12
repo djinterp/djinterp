@@ -72,6 +72,30 @@ verb ing            : flag=double                      => +@ +ing
 verb ing            : ends=[C][V][K] groups=1          => +@ +ing
 verb ing            :                                  => +ing
 
+# ---- an adjective's comparative and superlative (DS61 A): -er and -est
+# where it has one syllable (big: bigger, its last letter doubled as a verb's
+# past doubles it; large: larger) or two and ends in -y (easy: easier); one
+# of more has none, and is said with "more" and "most", as is one flagged
+# more ("more real"); one flagged ungraded ("same") has neither. core.lex
+# lists the irregular (good comparative=better) and the others that take
+# them (simple comparative=simpler). A one-syllable -e counts its e apart
+# (large: groups=2), and a final -le is a syllable of its own (simple)
+adj comparative, adj superlative : flag=ungraded|more            => none
+adj comparative     : ends=[C]y groups=0                => -1 +ier
+adj comparative     : ends=[C]y groups=1                => -1 +ier
+adj comparative     : ends=e groups=1                   => +r
+adj comparative     : ends=[C]e !ends=[C]le groups=2    => +r
+adj comparative     : ends=[C][V][K] groups=1           => +@ +er
+adj comparative     : groups=1                          => +er
+adj comparative     :                                   => none
+adj superlative     : ends=[C]y groups=0                => -1 +iest
+adj superlative     : ends=[C]y groups=1                => -1 +iest
+adj superlative     : ends=e groups=1                   => +st
+adj superlative     : ends=[C]e !ends=[C]le groups=2    => +st
+adj superlative     : ends=[C][V][K] groups=1           => +@ +est
+adj superlative     : groups=1                          => +est
+adj superlative     :                                   => none
+
 # ---- the lemma an unknown plural or -s form would have
 lemma noun plural, verb s : size<3                          => none
 lemma noun plural, verb s : !ends=s                         => none

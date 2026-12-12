@@ -982,12 +982,14 @@ d_tests_desc_elicit_sense(
 
 /*
 d_tests_desc_elicit_adj_adv
-  An adjective's and an adverb's questions: their glosses in the line, the
-rest in the review row (DS36 C).
+  An adjective's and an adverb's questions: an adjective's forms and degree in
+its entry (DS61 A), the rest in the review row (DS36 C).
   Tests the following:
-  - an adjective: graded, its comparative and superlative, in the row
-  - a comparative of four words refused
-  - an ungraded adjective: no comparative asked
+  - an adjective: graded, its forms the rules', none listed
+  - forms the rules do not give, typed: listed in the entry
+  - forms said with "more" where the rules give -er: the flag more
+  - a form of two words refused unless "more" and the word
+  - an ungraded adjective: no form asked; the flag ungraded
   - an adverb: where it stands and what it says, in the row
 */
 static void
@@ -998,10 +1000,31 @@ d_tests_desc_elicit_adj_adv(
     static const char* const big[] =
     {
         "adj.grade=very",
-        "adj.comparative=bigger",
-        "adj.superlative=biggest",
+        "adj.forms=comparative superlative",
         "adj.complements=none",
         "adj.gloss=of more than usual size",
+        "adj.check=s1 s2 s3",
+        NULL
+    };
+    static const char* const narrow[] =
+    {
+        "adj.grade=very",
+        "adj.forms=none",
+        "adj.form.comparative=narrower",
+        "adj.form.superlative=narrowest",
+        "adj.complements=none",
+        "adj.gloss=small from side to side",
+        "adj.check=s1 s2 s3",
+        NULL
+    };
+    static const char* const prone[] =
+    {
+        "adj.grade=very",
+        "adj.forms=none",
+        "adj.form.comparative=more prone",
+        "adj.form.superlative=most prone",
+        "adj.complements=to",
+        "adj.gloss=ready to do it",
         "adj.check=s1 s2 s3",
         NULL
     };
@@ -1030,8 +1053,8 @@ d_tests_desc_elicit_adj_adv(
     struct dj_desc_elicit*          form       = NULL;
 
     (void)d_test_suite_test(_suite,
-                            "an adjective: graded, its comparative "
-                            "and superlative, in the row");
+                            "an adjective: graded, its forms the "
+                            "rules', none listed");
 
     form = d_tests_desc_elicit_word(session,
                                     D_DESC_CATEGORY_ADJ,
@@ -1040,24 +1063,62 @@ d_tests_desc_elicit_adj_adv(
                                     &run,
                                     line,
                                     sizeof(line));
+    D_TEST_CHECK(_suite,
+                 (form != NULL) &&
+                 d_tests_desc_elicit_settled(&run));
+    D_TEST_CHECK(_suite,
+                 strcmp(line,
+                        "adj big gloss=\"of more than usual size\"") == 0);
+    d_desc_elicit_free(form);
+
+    (void)d_test_suite_test(_suite,
+                            "forms the rules do not give, typed: listed "
+                            "in the entry");
+
+    form = d_tests_desc_elicit_word(session,
+                                    D_DESC_CATEGORY_ADJ,
+                                    "narrow",
+                                    narrow,
+                                    &run,
+                                    line,
+                                    sizeof(line));
     (void)d_desc_elicit_row(form,
                             out,
                             sizeof(out));
     D_TEST_CHECK(_suite,
                  (form != NULL) &&
-                 d_tests_desc_elicit_settled(&run));
+                 d_tests_desc_elicit_settled(&run) &&
+                 (strstr(out,
+                         "the box is more narrow than the file") == NULL));
     D_TEST_CHECK(_suite,
-                 (strcmp(line,
-                         "adj big gloss=\"of more than usual size\"") ==
-                  0) &&
-                 (strstr(out,
-                         "adj.comparative\tbigger\n") != NULL) &&
-                 (strstr(out,
-                         "adj.superlative\tbiggest\n") != NULL));
+                 strcmp(line,
+                        "adj narrow comparative=narrower "
+                        "superlative=narrowest "
+                        "gloss=\"small from side to side\"") == 0);
     d_desc_elicit_free(form);
 
     (void)d_test_suite_test(_suite,
-                            "a comparative of four words refused");
+                            "forms said with \"more\" where the rules "
+                            "give -er: the flag more");
+
+    form = d_tests_desc_elicit_word(session,
+                                    D_DESC_CATEGORY_ADJ,
+                                    "prone",
+                                    prone,
+                                    &run,
+                                    line,
+                                    sizeof(line));
+    D_TEST_CHECK(_suite,
+                 (form != NULL) &&
+                 d_tests_desc_elicit_settled(&run));
+    D_TEST_CHECK(_suite,
+                 strcmp(line,
+                        "adj prone more gloss=\"ready to do it\"") == 0);
+    d_desc_elicit_free(form);
+
+    (void)d_test_suite_test(_suite,
+                            "a form of two words refused unless \"more\" "
+                            "and the word");
 
     form = d_desc_elicit_new(session,
                              dj_desc_en_elicit,
@@ -1073,7 +1134,7 @@ d_tests_desc_elicit_adj_adv(
          (d_desc_elicit_next(form,
                              &q) == 1) &&
          (strcmp(q.name,
-                 "adj.comparative") != 0);
+                 "adj.form.comparative") != 0);
          ++step)
     {
         (void)d_desc_elicit_answer(form,
@@ -1087,10 +1148,14 @@ d_tests_desc_elicit_adj_adv(
 
     D_TEST_CHECK(_suite,
                  (form != NULL) &&
+                 (strstr(q.prompt,
+                         "the box is ___ than the file") != NULL) &&
                  (d_desc_elicit_answer(form,
-                                       "much more big than",
+                                       "much bigger",
                                        why,
                                        sizeof(why)) == 1) &&
+                 (strstr(why,
+                         "\"more big\"") != NULL) &&
                  (d_desc_elicit_answer(form,
                                        "more big",
                                        why,
@@ -1098,8 +1163,8 @@ d_tests_desc_elicit_adj_adv(
     d_desc_elicit_free(form);
 
     (void)d_test_suite_test(_suite,
-                            "an ungraded adjective: no comparative "
-                            "asked");
+                            "an ungraded adjective: no form asked; the "
+                            "flag ungraded");
 
     form = d_tests_desc_elicit_word(session,
                                     D_DESC_CATEGORY_ADJ,
@@ -1112,7 +1177,10 @@ d_tests_desc_elicit_adj_adv(
                  (form != NULL) &&
                  d_tests_desc_elicit_settled(&run) &&
                  (strstr(run.asked,
-                         "adj.comparative") == NULL));
+                         "adj.form") == NULL));
+    D_TEST_CHECK(_suite,
+                 strcmp(line,
+                        "adj total ungraded gloss=whole") == 0);
     d_desc_elicit_free(form);
 
     (void)d_test_suite_test(_suite,
