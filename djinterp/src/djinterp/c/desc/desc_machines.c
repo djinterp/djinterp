@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_machines.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // corresponding header
 
@@ -107,6 +107,7 @@ d_internal_desc_inner(
     struct dj_ostream_fixed fixed = { 0 };
     size_t                  at = 0u;
 
+    // a chunk at a time, each escaped in the scratch
     while (at < _size)
     {
         size_t take = _size - at;
@@ -157,6 +158,7 @@ d_internal_desc_inner(
         (void)d_ostream_close(&os);
         size_t used = d_ostream_fixed_length(&fixed);
 
+        // the escaped chunk without its quotes, when it fit whole
         if ( (used >= 2u) &&
              (d_ostream_fixed_truncated(&fixed) == 0) )
         {
@@ -206,12 +208,14 @@ d_internal_desc_text_close(
     struct dj_desc_text_state* _state
 )
 {
+    // a quoted text left open is closed
     if ((_state->open & D_INTERNAL_DESC_QUOTED) != 0u)
     {
         (void)d_ostream_write_char(_state->os,
                                    '"');
     }
 
+    // a line of text left open is ended
     if ((_state->open & D_INTERNAL_DESC_PENDING) != 0u)
     {
         (void)d_ostream_write_char(_state->os,
@@ -240,12 +244,14 @@ d_internal_desc_text_path(
     const uint32_t levels = (_state->depth < D_DESC_TEXT_PATH_MAX)
                                 ? _state->depth : D_DESC_TEXT_PATH_MAX;
 
+    // after the first fact, a space between
     if (_state->written != 0u)
     {
         (void)d_ostream_write_char(_state->os,
                                    ' ');
     }
 
+    // each level of the path, its key and a dot
     for (uint32_t level = 0u; level < levels; ++level)
     {
         (void)d_ostream_write_cstr(_state->os,
@@ -278,15 +284,18 @@ d_internal_desc_text_bare(
     const struct dj_ostream_value* _value
 )
 {
+    // an empty text needs its quotes
     if (_value->size == 0u)
     {
         return 0;
     }
 
+    // each byte, until one needs quotes
     for (size_t at = 0u; at < _value->size; ++at)
     {
         const unsigned char c = (unsigned char)_value->text[at];
 
+        // a space, a control, =, a quote or a backslash needs quotes
         if ( (c <= 0x20u) ||
              (c == 0x7Fu) ||
              (c == '=') ||
@@ -408,6 +417,7 @@ d_internal_desc_text_fact(
 
     d_internal_desc_text_close(state);
 
+    // on one line, each fact carries its path
     if (state->preset == D_DESC_TEXT_LINE)
     {
         d_internal_desc_text_path(state,
@@ -478,6 +488,7 @@ d_internal_desc_text_enter(
     d_internal_desc_text_close(state);
     state->depth = _depth;
 
+    // on one line, the key joins the path, as deep as it can hold
     if (state->preset == D_DESC_TEXT_LINE)
     {
         if (_depth < D_DESC_TEXT_PATH_MAX)
@@ -546,13 +557,16 @@ d_internal_desc_text_text(
     struct dj_desc_text_state* const state =
         (struct dj_desc_text_state*)_context;
 
+    // an empty text writes nothing
     if (_size == 0u)
     {
         return 0;
     }
 
+    // on one line, a text is one quoted value
     if (state->preset == D_DESC_TEXT_LINE)
     {
+        // the quote opens once, before the text's first piece
         if ((state->open & D_INTERNAL_DESC_QUOTED) == 0u)
         {
             d_internal_desc_text_path(state,
@@ -569,6 +583,7 @@ d_internal_desc_text_text(
     }
     else
     {
+        // a new line of text starts at its depth's indent
         if ((state->open & D_INTERNAL_DESC_PENDING) == 0u)
         {
             (void)d_ostream_fill(state->os,
@@ -604,6 +619,7 @@ d_internal_desc_text_end(
 
     d_internal_desc_text_close(state);
 
+    // the line ends with a newline, when asked for and something was written
     if ( (state->preset == D_DESC_TEXT_LINE)                   &&
          ((state->flags & D_DESC_TEXT_NEWLINE) != 0u)          &&
          (state->written != 0u) )
@@ -661,6 +677,7 @@ d_desc_text_init(
     _state->written   = 0u;
     _state->open      = 0u;
 
+    // the path starts empty
     for (uint32_t level = 0u; level < D_DESC_TEXT_PATH_MAX; ++level)
     {
         _state->path[level] = NULL;
@@ -735,6 +752,7 @@ d_internal_desc_json_utf8(
     const struct dj_desc_json_state* _state
 )
 {
+    // invalid UTF-8 refused, when the flags say so
     if ((_state->flags & D_DESC_JSON_UTF8_REFUSE) != 0u)
     {
         return (uint8_t)D_OSTREAM_SPEC_UTF8_REFUSE;
@@ -757,6 +775,7 @@ d_internal_desc_json_line(
     uint32_t                   _level
 )
 {
+    // pretty output: each member on a line of its own
     if ((_state->flags & D_DESC_JSON_PRETTY) != 0u)
     {
         (void)d_ostream_write_char(_state->os,
@@ -785,6 +804,7 @@ d_internal_desc_json_member(
 {
     const uint64_t bit = (uint64_t)1u << _state->depth;
 
+    // a text left open is closed first
     if (_state->text != 0u)
     {
         (void)d_ostream_write_char(_state->os,
@@ -792,6 +812,7 @@ d_internal_desc_json_member(
         _state->text = 0u;
     }
 
+    // a comma before every member but its level's first
     if ((_state->empty & bit) == 0u)
     {
         (void)d_ostream_write_char(_state->os,
@@ -827,6 +848,7 @@ d_internal_desc_json_value(
     const struct dj_ostream_value* _value
 )
 {
+    // an integer as a string, when the flags ask
     if ( (_value->kind == (int32_t)D_OSTREAM_VALUE_INTEGER) &&
          ((_state->flags & D_DESC_JSON_INTEGER_STRINGS) != 0u) )
     {
@@ -887,6 +909,7 @@ d_internal_desc_json_begin(
     state->empty = 1u;
     state->text  = 0u;
 
+    // the outer brace, unless the output is bare
     if ((state->flags & D_DESC_JSON_BARE) == 0u)
     {
         (void)d_ostream_write_char(state->os,
@@ -958,6 +981,7 @@ d_internal_desc_json_enter(
     (void)_label;
     state->depth = _depth;
 
+    // deeper than it can track: refused
     if (_depth >= D_INTERNAL_DESC_JSON_LEVELS)
     {
         return 1;
@@ -992,6 +1016,7 @@ d_internal_desc_json_leave(
         (struct dj_desc_json_state*)_context;
     const uint64_t bit = (uint64_t)1u << (_depth + 1u);
 
+    // a text left open is closed first
     if (state->text != 0u)
     {
         (void)d_ostream_write_char(state->os,
@@ -999,6 +1024,7 @@ d_internal_desc_json_leave(
         state->text = 0u;
     }
 
+    // a level with members ends on a line of its own
     if ((state->empty & bit) == 0u)
     {
         d_internal_desc_json_line(state,
@@ -1033,6 +1059,7 @@ d_internal_desc_json_text(
     struct dj_desc_json_state* const state =
         (struct dj_desc_json_state*)_context;
 
+    // the text's member opens before its first piece
     if (state->text == 0u)
     {
         d_internal_desc_json_member(state,
@@ -1066,6 +1093,7 @@ d_internal_desc_json_end(
     struct dj_desc_json_state* const state =
         (struct dj_desc_json_state*)_context;
 
+    // a text left open is closed first
     if (state->text != 0u)
     {
         (void)d_ostream_write_char(state->os,
@@ -1080,6 +1108,7 @@ d_internal_desc_json_end(
                                          state->depth - 1u);
     }
 
+    // the outer brace closes, unless the output is bare
     if ((state->flags & D_DESC_JSON_BARE) == 0u)
     {
         if ((state->empty & 1u) == 0u)
@@ -1092,6 +1121,7 @@ d_internal_desc_json_end(
                                    '}');
     }
 
+    // a newline after it all, when asked for
     if ((state->flags & D_DESC_JSON_NEWLINE) != 0u)
     {
         (void)d_ostream_write_char(state->os,
@@ -1205,6 +1235,7 @@ d_internal_desc_collect_fact(
     struct dj_desc_collect_state* const state =
         (struct dj_desc_collect_state*)_context;
 
+    // a fact kept while there is room
     if (state->count < state->capacity)
     {
         state->items[state->count].fact = *_fact;
@@ -1328,16 +1359,19 @@ d_desc_replay(
 {
     uint32_t depth = 0u;
 
+    // no state or no machine: nothing to replay
     if ( (_state == NULL) ||
          (_machine == NULL) )
     {
         return 0;
     }
 
+    // each kept item in order, to the machine
     for (size_t index = 0u; index < _state->count; ++index)
     {
         const struct dj_desc_item* const item = &_state->items[index];
 
+        // leave the levels the next item is above
         while (depth > item->fact.depth)
         {
             --depth;
@@ -1350,6 +1384,7 @@ d_desc_replay(
             }
         }
 
+        // an item that enters a level
         if (item->kind == D_DESC_ITEM_ENTER)
         {
             if ( (_machine->enter != NULL) &&
@@ -1371,6 +1406,7 @@ d_desc_replay(
         }
     }
 
+    // leave every level still open
     while (depth > 0u)
     {
         --depth;
@@ -1454,6 +1490,7 @@ d_desc_output_init(
     const struct dj_desc_machine* machine = NULL;
     void*                         context = NULL;
 
+    // an output and a stream are both needed
     if ( (_output == NULL) ||
          (_os == NULL) )
     {
@@ -1486,6 +1523,7 @@ d_desc_output_init(
         context = &_output->as.json;
     }
 
+    // no machine for the format: a sink that takes nothing
     if (machine == NULL)
     {
         d_desc_sink_init(&_output->sink,
@@ -1566,6 +1604,7 @@ d_desc_write(
                                     ( (_type->field_count != 0u) ||
                                       (_type->contents != NULL) ) );
 
+    // a stream, a type and an object are all needed
     if ( (_os == NULL) ||
          (_type == NULL) ||
          (_object == NULL) )
@@ -1586,6 +1625,7 @@ d_desc_write(
                 ? D_DESC_STYLE_UNITS
                 : style;
 
+    // the units' style: a sentence
     if (style == D_DESC_STYLE_UNITS)
     {
         const int said = d_desc_units_say(_type,
@@ -1596,6 +1636,7 @@ d_desc_write(
                                           d_desc_put_ostream,
                                           _os);
 
+        // a sentence said ends with a newline
         if (said == 0)
         {
             (void)d_ostream_write_char(_os,
@@ -1667,6 +1708,7 @@ d_desc_write_shaped(
     struct dj_desc_output out = { 0 };
     uint32_t              form = d_desc_option_form(_scope);
 
+    // a stream, and facts or a text, are needed
     if ( (_os == NULL) ||
          ( (_facts == NULL) &&
            (_text == NULL) ) )

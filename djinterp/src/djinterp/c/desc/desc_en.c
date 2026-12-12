@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/desc/desc_en.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // corresponding header
 // djinterp
@@ -124,6 +124,7 @@ d_internal_desc_en_put(
     size_t                          _size
 )
 {
+    // each byte that fits, the last kept for the NUL
     for (size_t i = 0; i < _size; ++i)
     {
         if (_o->at + 1u < _o->capacity)
@@ -149,6 +150,7 @@ d_internal_desc_en_end(
     struct dj_internal_desc_en_out* _o
 )
 {
+    // the text ends, where the buffer has room for it
     if (_o->capacity != 0u)
     {
         _o->out[(_o->at < _o->capacity) ? _o->at : _o->capacity - 1u] = '\0';
@@ -177,10 +179,12 @@ d_internal_desc_en_listed(
 {
     size_t k = 0u;
 
+    // each listed word, compared with the word's start or the whole word
     for (size_t i = 0; _list[i] != NULL; ++i)
     {
         const size_t n = strlen(_list[i]);
 
+        // too long, or, where the whole word must match, not the same size
         if ( (n > _size) ||
              (!_prefix &&
               (n != _size)) )
@@ -188,6 +192,7 @@ d_internal_desc_en_listed(
             continue;
         }
 
+        // the letters alike, as far as the listed word goes
         for (k = 0;
              (k < n) &&
              (d_desc_lower(_word[k]) == _list[i][k]);
@@ -195,6 +200,7 @@ d_internal_desc_en_listed(
         {
         }
 
+        // all of it alike: listed
         if (k == n)
         {
             return 1;
@@ -217,6 +223,7 @@ d_internal_desc_en_numbered(
     const char* const* _list
 )
 {
+    // each listed number, compared with the value
     for (size_t i = 0; _list[i] != NULL; ++i)
     {
         if ((uint64_t)strtoul(_list[i],
@@ -252,11 +259,13 @@ d_internal_desc_en_number_article(
 {
     uint64_t   value = 0;
 
+    // the digits as a number, while it stays below 10^18
     for (size_t i = 0;
          (i < _size) &&
          (value < 1000000000000000000ull);
          ++i)
     {
+        // a digit adds to the number; a comma between groups is passed over
         if ( (_word[i] >= '0') &&
              (_word[i] <= '9') )
         {
@@ -268,11 +277,13 @@ d_internal_desc_en_number_article(
         }
     }
 
+    // only the first group of three digits is heard first: drop the others
     while (value >= 1000u)
     {
         value /= 1000u;
     }
 
+    // a first group said with a vowel: 11, 18, 80
     if (d_internal_desc_en_numbered(
             value,
             dj_internal_desc_en_articles_digits_an_groups))
@@ -280,6 +291,7 @@ d_internal_desc_en_number_article(
         return "an";
     }
 
+    // otherwise the first digit decides: an 8
     while (value >= 10u)
     {
         value /= 10u;
@@ -310,11 +322,13 @@ d_desc_en_article(
     size_t   capitals = 0;
     char     first[2] = { 0 };
 
+    // an entry flagged "an" takes it
     if (_flags & D_DESC_FLAG_AN)
     {
         return "an";
     }
 
+    // an entry flagged "a", or no word, takes "a"
     if ( (_flags & D_DESC_FLAG_A) ||
          (_word == NULL) ||
          (_size == 0u) )
@@ -349,6 +363,7 @@ d_desc_en_article(
          ( (_size >= 2u) &&
            (_word[1] == '-') ) )
     {
+        // a letter whose name starts with a vowel's sound: an S, an F
         if (d_internal_desc_en_listed(first,
                                       1u,
                                       dj_internal_desc_en_articles_spelled_an,
@@ -360,6 +375,7 @@ d_desc_en_article(
         return "a";
     }
 
+    // a start said with a vowel's sound: an hour, an honest
     if (d_internal_desc_en_listed(_word,
                                   _size,
                                   dj_internal_desc_en_articles_an_prefixes,
@@ -368,6 +384,7 @@ d_desc_en_article(
         return "an";
     }
 
+    // a vowel said as a consonant: a unicorn, a one
     if (d_internal_desc_en_listed(_word,
                                   _size,
                                   dj_internal_desc_en_articles_a_prefixes,
@@ -440,6 +457,7 @@ d_internal_desc_en_and(
     d_internal_desc_en_word(_o,
                             " ");
 
+    // "and" between the hundreds and the rest, when asked for
     if (_flags & D_DESC_EN_AND)
     {
         d_internal_desc_en_word(_o,
@@ -476,6 +494,7 @@ d_internal_desc_en_group(
     unsigned hundreds = _value / 100u;
     unsigned rest     = _value % 100u;
 
+    // the hundreds: "three hundred"
     if (hundreds != 0u)
     {
         d_internal_desc_en_word(_o,
@@ -483,6 +502,7 @@ d_internal_desc_en_group(
         d_internal_desc_en_word(_o,
                                 " ");
 
+        // nothing after the hundreds: done
         if (rest == 0u)
         {
             d_internal_desc_en_word(_o,
@@ -499,6 +519,7 @@ d_internal_desc_en_group(
                                _flags);
     }
 
+    // under twenty: one word
     if (rest < 20u)
     {
         d_internal_desc_en_word(_o,
@@ -508,6 +529,7 @@ d_internal_desc_en_group(
         return;
     }
 
+    // a round ten: one word; otherwise the ten and the unit, joined
     if ((rest % 10u) == 0u)
     {
         d_internal_desc_en_word(
@@ -561,12 +583,14 @@ d_internal_desc_en_scales(
     int                     i = 0;
     int                     wrote = 0;
 
+    // the number in groups of three digits, the lowest first
     for (i = 0, left = _magnitude; i < 7; ++i)
     {
         groups[i] = (unsigned)(left % 1000u);
         left     /= 1000u;
     }
 
+    // the highest group that is not zero
     for (top = 6;
          (top > 0) &&
          (groups[top] == 0u);
@@ -574,6 +598,7 @@ d_internal_desc_en_scales(
     {
     }
 
+    // the lowest group that is not zero
     for (last = 0;
          (last < 7) &&
          (groups[last] == 0u);
@@ -581,13 +606,16 @@ d_internal_desc_en_scales(
     {
     }
 
+    // each group from the highest down, with its scale
     for (i = top, left = _magnitude; i >= 0; --i)
     {
+        // a group of zero says nothing
         if (groups[i] == 0u)
         {
             continue;
         }
 
+        // "and" before a last group under a hundred, when asked for
         if ( wrote &&
              (_flags & D_DESC_EN_AND) &&
              (left < 100u) )
@@ -608,6 +636,7 @@ d_internal_desc_en_scales(
                                  (i == last) &&
                                  (i == 0));
 
+        // every group but the last takes its scale: thousand, million
         if (i != 0)
         {
             d_internal_desc_en_word(_o,
@@ -656,6 +685,7 @@ d_internal_desc_en_number(
     o.capacity = _capacity;
     o.at       = 0;
 
+    // zero is its own word
     if (_value == 0)
     {
         d_internal_desc_en_word(&o,
@@ -665,6 +695,7 @@ d_internal_desc_en_number(
         return d_internal_desc_en_end(&o);
     }
 
+    // a negative number starts with "minus"
     if (_value < 0)
     {
         d_internal_desc_en_word(&o,
@@ -748,6 +779,7 @@ d_internal_desc_en_number_write(
     (void)_language;
     (void)_features;
 
+    // a whole number: in words
     if (d_desc_number_integer(_value,
                               &integer) == 0)
     {
@@ -758,6 +790,7 @@ d_internal_desc_en_number_write(
                                          _capacity);
     }
 
+    // an ordinal with a fraction is not said
     if (_value->ordinal != 0u)
     {
         return 0;
@@ -771,6 +804,7 @@ d_internal_desc_en_number_write(
                                                 digits,
                                                 sizeof(digits));
 
+    // the digits up to the point
     for (point = 0;
          (point < n) &&
          (digits[point] != '.');
@@ -781,6 +815,7 @@ d_internal_desc_en_number_write(
     whole.digits   = 0;
     whole.exponent = 0;
 
+    // the whole part, read from its digits
     for (size_t i = (digits[0] == '-') ? 1u : 0u; i < point; ++i)
     {
         whole.digits = whole.digits * 10 + (digits[i] - '0');
@@ -790,6 +825,7 @@ d_internal_desc_en_number_write(
     o.capacity = _capacity;
     o.at       = 0;
 
+    // a negative number starts with "minus"
     if (digits[0] == '-')
     {
         d_internal_desc_en_word(&o,
@@ -809,6 +845,7 @@ d_internal_desc_en_number_write(
     d_internal_desc_en_word(&o,
                             D_INTERNAL_DESC_EN_POINT);
 
+    // each digit after the point, one word each
     for (size_t i = point + 1u; i < n; ++i)
     {
         d_internal_desc_en_word(&o,
@@ -858,6 +895,7 @@ d_internal_desc_en_one_of(
     const char* const* _list
 )
 {
+    // each listed word, compared whole
     for (size_t i = 0; _list[i] != NULL; ++i)
     {
         if (d_internal_desc_en_is(_word,
@@ -918,6 +956,7 @@ d_internal_desc_en_class(
 
     *_ordinal = 0;
 
+    // the units, zero to nineteen
     for (i = 0; i < 20u; ++i)
     {
         if ( (strlen(D_INTERNAL_DESC_EN_UNIT_WORD(i)) == _size) &&
@@ -944,6 +983,7 @@ d_internal_desc_en_class(
         }
     }
 
+    // the tens, twenty to ninety
     for (i = 2; i < 10u; ++i)
     {
         if ( (strlen(D_INTERNAL_DESC_EN_TENS_WORD(i)) == _size) &&
@@ -968,6 +1008,7 @@ d_internal_desc_en_class(
         }
     }
 
+    // hundred
     if (d_internal_desc_en_is(_word,
                               _size,
                               D_INTERNAL_DESC_EN_HUNDRED_WORD))
@@ -987,6 +1028,7 @@ d_internal_desc_en_class(
         return D_INTERNAL_DESC_EN_HUNDRED;
     }
 
+    // the scales, thousand and up
     for (i = 1, *_value = 1000u; i < 7u; ++i, *_value *= 1000u)
     {
         if ( (strlen(D_INTERNAL_DESC_EN_SCALE_WORD(i)) == _size) &&
@@ -1131,6 +1173,8 @@ d_internal_desc_en_point(
     int        places = 0;
     int        ordinal = 0;
 
+    // no "point" after the whole number, or nothing after it: the number as
+    // read
     if ( (_good + 1u >= _count) ||
          !d_internal_desc_en_is(_words[_good],
                                 _sizes[_good],
@@ -1139,11 +1183,13 @@ d_internal_desc_en_point(
         return _good;
     }
 
+    // the digits after the point, one word each, up to twelve
     for (size_t i = _good + 1u;
          (i < _count) &&
          (places < 12);
          ++i)
     {
+        // a word that is no unit, or an ordinal, or too many digits, ends them
         if ( (d_internal_desc_en_class(_words[i],
                                        _sizes[i],
                                        &value,
@@ -1159,6 +1205,7 @@ d_internal_desc_en_point(
         ++places;
     }
 
+    // no digit after the point: "point" is not the number's
     if (places == 0)
     {
         return _good;
@@ -1191,6 +1238,7 @@ d_internal_desc_en_a_one(
     uint64_t   value = 0u;
     int        ordinal = 0;
 
+    // "a" counts as one only before another word
     if ( (_at + 1u >= _count) ||
          !d_internal_desc_en_is(_words[_at],
                                 _sizes[_at],
@@ -1291,6 +1339,7 @@ d_internal_desc_en_number_read(
                                          dj_internal_desc_en_numbers_negative);
     size_t i = (size_t)negative;
 
+    // each word in turn, while it goes on a number
     for (; i < _count; ++i)
     {
         // joiners: kept only when a number word follows them
@@ -1320,6 +1369,7 @@ d_internal_desc_en_number_read(
                                                  &value,
                                                  &ordinal);
 
+        // a word that cannot follow the one before ends the number
         if (!d_internal_desc_en_follows(cls,
                                         value,
                                         before,
@@ -1329,6 +1379,7 @@ d_internal_desc_en_number_read(
             break;
         }
 
+        // a word the number cannot take ends it
         if (d_internal_desc_en_add(cls,
                                    value,
                                    &total,
@@ -1344,12 +1395,14 @@ d_internal_desc_en_number_read(
         good_v   = (int64_t)(total + group);
         good_ord = ordinal;
 
+        // an ordinal is the number's last word
         if (ordinal)
         {
             break;
         }
     }
 
+    // no number word: nothing read
     if (good == 0u)
     {
         return 0;

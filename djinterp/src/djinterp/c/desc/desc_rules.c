@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/desc/desc_rules.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_internal.h"  // the engine's parts
 // std
@@ -65,6 +65,7 @@ d_internal_desc_rules_put(
     size_t                             _size
 )
 {
+    // each byte that fits, the last kept for the NUL
     for (size_t i = 0; i < _size; ++i)
     {
         if (_o->at + 1u < _o->capacity)
@@ -90,6 +91,7 @@ d_internal_desc_rules_end(
     struct dj_internal_desc_rules_out* _o
 )
 {
+    // the text ends, where the buffer has room for it
     if (_o->capacity != 0u)
     {
         _o->out[(_o->at < _o->capacity) ? _o->at : _o->capacity - 1u] = '\0';
@@ -111,6 +113,7 @@ d_internal_desc_rules_none(
     size_t _capacity
 )
 {
+    // an empty text, where the buffer has room
     if (_capacity != 0u)
     {
         _out[0] = '\0';
@@ -139,6 +142,7 @@ d_internal_desc_rules_letters(
 {
     size_t n = 0;
 
+    // a letter at a time, whatever its bytes
     for (size_t i = 0;
          i < _size;
          i += d_desc_char_at(_word,
@@ -181,6 +185,7 @@ d_internal_desc_rules_of(
     uint32_t    want  = 0;
     int         found = 0;
 
+    // one whole letter, small, sought in the class's letters
     if (d_desc_char_at(_word,
                        _end,
                        _at,
@@ -188,6 +193,7 @@ d_internal_desc_rules_of(
     {
         have = d_desc_lower_code(have);
 
+        // the class's letters, one at a time, until it is found
         while ( (left != 0u) &&
                 !found )
         {
@@ -226,15 +232,18 @@ d_internal_desc_rules_ends(
     size_t        at = _size;
     size_t        i  = strlen(_pattern);
 
+    // the pattern, matched from its end back
     while (i > 0u)
     {
         const unsigned char c = (unsigned char)_pattern[i - 1u];
 
+        // a word shorter than the pattern does not end with it
         if (at == 0u)
         {
             return 0;
         }
 
+        // a byte below 32 stands for a letter of that class
         if (c < 32u)
         {
             const size_t start = d_desc_char_before(_word,
@@ -252,6 +261,7 @@ d_internal_desc_rules_ends(
         }
         else
         {
+            // any other byte is a letter, case ignored
             if ((unsigned char)d_desc_lower(_word[at - 1u]) != c)
             {
                 return 0;
@@ -284,6 +294,7 @@ d_internal_desc_rules_listed(
 {
     size_t k = 0u;
 
+    // each listed word of the same size, compared whole
     for (size_t i = 0; _list[i] != NULL; ++i)
     {
         if (strlen(_list[i]) != _size)
@@ -291,6 +302,7 @@ d_internal_desc_rules_listed(
             continue;
         }
 
+        // the letters alike, as far as they go
         for (k = 0;
              (k < _size) &&
              (d_desc_lower(_word[k]) == _list[i][k]);
@@ -298,6 +310,7 @@ d_internal_desc_rules_listed(
         {
         }
 
+        // every letter alike: listed
         if (k == _size)
         {
             return 1;
@@ -326,6 +339,7 @@ d_internal_desc_rules_groups(
     size_t at     = 0;
     int    in     = 0;
 
+    // a letter at a time: each run of the class's letters counts once
     while (at < _size)
     {
         const size_t end = at + d_desc_char_at(_word,
@@ -385,9 +399,11 @@ d_internal_desc_rules_test(
                                                    _size);
     int    holds   = 0;
 
+    // what the test asks of the word
     switch (_test->kind)
     {
         case D_DESC_TEST_ENDS:
+            // the word ends with any of the test's patterns
             for (size_t i = 0;
                  (_test->texts[i] != NULL) &&
                  !holds;
@@ -471,6 +487,7 @@ d_internal_desc_rules_set(
     unsigned                         _reverse
 )
 {
+    // the set of rules for the category, the form and the way
     for (const struct dj_desc_rule_set* set = _rules->sets;
          set->category != 0u;
          ++set)
@@ -543,6 +560,7 @@ d_internal_desc_rules_listed_form(
                            (_step->number < D_DESC_FORMS) )
                              ? _entry->forms[_step->number] : NULL;
 
+    // a form the entry does not list, or one too long, is not made
     if ( (listed == NULL) ||
          (strlen(listed) >= D_INTERNAL_DESC_RULES_WORD) )
     {
@@ -587,6 +605,7 @@ d_internal_desc_rules_as(
 {
     char   again[D_INTERNAL_DESC_RULES_WORD] = { 0 };
 
+    // a form made of a form made of ... stops at the depth allowed
     if (_depth >= D_INTERNAL_DESC_RULES_DEPTH)
     {
         return -1;
@@ -608,6 +627,7 @@ d_internal_desc_rules_as(
                                                  _whole,
                                                  _depth + 1);
 
+    // a form the other set cannot make is not made
     if (got < 0)
     {
         return -1;
@@ -653,12 +673,14 @@ d_internal_desc_rules_step(
 {
     size_t n = 0u;
 
+    // what the step does to the word
     switch (_step->kind)
     {
         case D_DESC_STEP_KEEP:
             return 0;
 
         case D_DESC_STEP_DROP:
+            // drop the last letters, whole letters, as many as it says
             for (n = 0;
                  (n < _step->number) &&
                  (*_size > 0u);
@@ -673,6 +695,7 @@ d_internal_desc_rules_step(
         case D_DESC_STEP_ADD:
             n = strlen(_step->text);
 
+            // an ending that would not fit is not added
             if (*_size + n >= D_INTERNAL_DESC_RULES_WORD)
             {
                 return -1;
@@ -690,6 +713,8 @@ d_internal_desc_rules_step(
             n = *_size - d_desc_char_before(_work,
                                             *_size);
 
+            // a word with no last letter, or no room for it again, is not
+            // doubled
             if ( (n == 0u) ||
                  (*_size + n >= D_INTERNAL_DESC_RULES_WORD) )
             {
@@ -747,6 +772,7 @@ d_internal_desc_rules_apply(
     size_t                       r = 0u;
     size_t                       k = 0u;
 
+    // no set, or an empty or overlong word: nothing to make
     if ( (_set == NULL) ||
          (_size == 0u) ||
          (_size >= D_INTERNAL_DESC_RULES_WORD) )
@@ -754,6 +780,7 @@ d_internal_desc_rules_apply(
         return -1;
     }
 
+    // the first rule whose tests all hold
     for (r = 0; r < _set->count; ++r)
     {
         rule = &_rules->rules[_set->first + r];
@@ -775,6 +802,7 @@ d_internal_desc_rules_apply(
         }
     }
 
+    // no rule holds: nothing to make
     if ( (r == _set->count) ||
          (rule == NULL) )
     {
@@ -786,8 +814,10 @@ d_internal_desc_rules_apply(
            _size);
     size_t size = _size;
 
+    // each of the rule's steps, in order
     for (k = 0; k < rule->steps; ++k)
     {
+        // a step that says no form is made
         if (_rules->steps[rule->first_step + k].kind == D_DESC_STEP_NONE)
         {
             return -1;
@@ -837,6 +867,7 @@ d_internal_desc_rules_head(
     *_start = 0;
     *_end   = size;
 
+    // the head of the category's lemmas: the word before its marker
     for (const struct dj_desc_head* head = _rules->heads;
          (head != NULL) &&
          (head->category != 0u);
@@ -853,6 +884,7 @@ d_internal_desc_rules_head(
                                       head->before) : NULL;
         *_end = (of != NULL) ? (size_t)(of - lemma) : size;
 
+        // back from the end to the space before the head
         for (*_start = *_end;
              (*_start > 0u) &&
              (lemma[*_start - 1u] != ' ');
@@ -904,6 +936,7 @@ d_desc_rules_form(
     const char* lemma = _entry->lemma;
     const size_t size = strlen(lemma);
 
+    // the base form is the lemma
     if (_form == D_DESC_WORD_FORM_BASE)
     {
         d_internal_desc_rules_put(&o,
@@ -913,6 +946,7 @@ d_desc_rules_form(
         return d_internal_desc_rules_end(&o);
     }
 
+    // no rules: no other form
     if (_rules == NULL)
     {
         return d_internal_desc_rules_none(_out,
@@ -947,12 +981,14 @@ d_desc_rules_form(
                                                  &whole,
                                                  0);
 
+    // a form the rules cannot make is none
     if (got < 0)
     {
         return d_internal_desc_rules_none(_out,
                                           _capacity);
     }
 
+    // the head's form alone: what comes before the head, as it is
     if (!whole)
     {
         d_internal_desc_rules_put(&o,
@@ -1047,12 +1083,14 @@ d_desc_inflect(
     size_t                         _capacity
 )
 {
+    // no language, no form
     if (_language == NULL)
     {
         return d_internal_desc_rules_none(_out,
                                           _capacity);
     }
 
+    // the language's own hook first; else its rules
     if (_language->inflect != NULL)
     {
         return _language->inflect(_language,
@@ -1085,12 +1123,14 @@ d_desc_lemma(
     size_t                         _capacity
 )
 {
+    // no language, no lemma
     if (_language == NULL)
     {
         return d_internal_desc_rules_none(_out,
                                           _capacity);
     }
 
+    // the language's own hook first; else its rules
     if (_language->lemma != NULL)
     {
         return _language->lemma(_language,

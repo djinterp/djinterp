@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/desc/desc_calc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_calc.h"  // corresponding header
 // djinterp
@@ -101,6 +101,7 @@ d_desc_calc_op(
     const char* _sense
 )
 {
+    // the operations, for the one with this sense
     for (size_t i = 0;
          (_sense != NULL) &&
          (i < D_INTERNAL_DESC_CALC_OPS);
@@ -127,6 +128,7 @@ d_desc_calc_head(
     const char* _head
 )
 {
+    // the operations, for the one a list with this head makes
     for (size_t i = 0;
          (_head != NULL) &&
          (i < D_INTERNAL_DESC_CALC_OPS);
@@ -173,6 +175,7 @@ d_desc_calc_words(
 {
     const struct dj_desc_lexicon*   lexicon = NULL;
 
+    // each layer of the session's lexicons, for a word with the sense
     for (size_t l = 0;
          (_sense != NULL) &&
          (l < _session->layer_count);
@@ -180,10 +183,12 @@ d_desc_calc_words(
     {
         lexicon = _session->layers[l];
 
+        // each live entry of the layer
         for (size_t i = 0; i < lexicon->count; ++i)
         {
             const struct dj_desc_entry* entry = &lexicon->entries[i];
 
+            // a live operator word with the sense: its lemma
             if ( (lexicon->dead[i] == 0u) &&
                  (entry->category == D_DESC_CATEGORY_OP) &&
                  (entry->sense != NULL) &&
@@ -250,6 +255,7 @@ d_internal_desc_calc_form(
                          d_internal_desc_calc_index(_op);
     m.part_spelling[0] = _op->sense;
 
+    // a group, "the sum of A and B", has two parts
     if (_op->form == D_DESC_CALC_GROUP)
     {
         m.parts            = 2u;
@@ -264,6 +270,7 @@ d_internal_desc_calc_form(
     m.part[1]          = _and;
     m.part_spelling[1] = "and";
 
+    // an operation of no fixed arity takes a list
     if (_op->arity == 0u)
     {
         m.list_hole          = 1u;
@@ -322,6 +329,7 @@ d_internal_desc_calc_define(
                                          0u);
     }
 
+    // each form defines its construction its own way
     switch (_op->form)
     {
         case D_DESC_CALC_INFIX:
@@ -380,6 +388,7 @@ d_internal_desc_calc_made(
 {
     struct dj_desc_calc*   calc = _session->calc;
 
+    // the calculator made once for the session; a failed one is none
     if (calc != NULL)
     {
         return (calc->status == 0) ? calc : NULL;
@@ -388,6 +397,7 @@ d_internal_desc_calc_made(
     calc = (struct dj_desc_calc*)calloc(1u,
                                         sizeof(*calc));
 
+    // no memory: no calculator
     if (calc == NULL)
     {
         return NULL;
@@ -405,6 +415,7 @@ d_internal_desc_calc_made(
                                        D_INTERNAL_DESC_CALC_NUMBER,
                                        0u);
 
+    // each operation defined, until one fails
     for (size_t i = 0;
          ok &&
          (i < D_INTERNAL_DESC_CALC_OPS);
@@ -518,6 +529,7 @@ d_internal_desc_calc_track(
     unsigned                             _closed
 )
 {
+    // an opened group is kept, as deep as it can track
     if (_opened != 0u)
     {
         if (_s->depth < D_INTERNAL_DESC_CALC_OPEN)
@@ -561,6 +573,7 @@ d_internal_desc_calc_word(
 
     *_words = 0u;
 
+    // past the sentence's end: no word
     if (_at >= _s->limit)
     {
         return NULL;
@@ -570,6 +583,7 @@ d_internal_desc_calc_word(
                                                   _s->chart,
                                                   _at);
 
+    // each reading of the spot, for the longest operator word
     for (size_t n = 0; n < spot->count; ++n)
     {
         const struct dj_desc_entry* entry = spot->lexemes[n].analysis.entry;
@@ -577,6 +591,8 @@ d_internal_desc_calc_word(
         op    = (entry->category == D_DESC_CATEGORY_OP)
                     ? d_desc_calc_op(entry->sense) : NULL;
 
+        // no operator, too long for the sentence, or no longer than the best:
+        // passed over
         if ( (op == NULL) ||
              (_at + words > _s->limit) ||
              (words <= *_words) )
@@ -592,6 +608,7 @@ d_internal_desc_calc_word(
                                     : ( (op->form == D_DESC_CALC_INFIX) ||
                                         (op->form == D_DESC_CALC_PART) );
 
+        // an operator that may stand there is the best so far
         if (stands)
         {
             best    = op;
@@ -620,6 +637,7 @@ d_internal_desc_calc_negative(
     struct dj_desc_term* made = d_desc_term_new(_session->scratch,
                                                 D_DESC_TERM_NUMBER);
 
+    // a spent arena: no number
     if (made == NULL)
     {
         return NULL;
@@ -662,6 +680,7 @@ d_internal_desc_calc_operand(
                                   _s->at,
                                   &number);
 
+    // an operator word where an operand goes: a sign, or an opened group
     if ( (k == 0u) ||
          (_s->at + k > _s->limit) )
     {
@@ -670,11 +689,13 @@ d_internal_desc_calc_operand(
                                                                      1,
                                                                      &words);
 
+        // no operator there: no operand
         if (op == NULL)
         {
             return 0u;
         }
 
+        // an operator that is neither infix nor prefix opens a group
         if ( (op->form != D_DESC_CALC_INFIX) &&
              (op->form != D_DESC_CALC_PREFIX) )
         {
@@ -697,6 +718,7 @@ d_internal_desc_calc_operand(
                                _s->at + words,
                                &number);
 
+        // no number after the sign: the sign alone
         if ( (k == 0u) ||
              (_s->at + words + k > _s->limit) )
         {
@@ -712,6 +734,7 @@ d_internal_desc_calc_operand(
         k     += words;
     }
 
+    // no number there: no operand
     if (number == NULL)
     {
         return 0u;
@@ -752,6 +775,8 @@ d_internal_desc_calc_operator(
                                       0,
                                       &words);
 
+    // a comma closes the innermost group, unless "and" after it ends a form's
+    // operands
     if ( comma &&
          ( (op == NULL) ||
            (op->form != D_DESC_CALC_PART) ||
@@ -765,6 +790,7 @@ d_internal_desc_calc_operator(
         return D_INTERNAL_DESC_CALC_COMMA;
     }
 
+    // no operator there: none
     if (op == NULL)
     {
         return 0u;
@@ -772,6 +798,7 @@ d_internal_desc_calc_operator(
 
     *_taken = words + (comma ? 1u : 0u);
 
+    // "and" ends a form's operands: noted as within a form
     if (op->form == D_DESC_CALC_PART)
     {
         d_internal_desc_calc_track(_s,
@@ -815,6 +842,7 @@ d_internal_desc_calc_next(
            sizeof(*_out));
     _out->offset = (uint32_t)s->at;
 
+    // at the group's close, a comma ends it
     if ( (_position == D_PARSE_EXPR_OPERATOR) &&
          (s->at == s->close_at) )
     {
@@ -826,6 +854,7 @@ d_internal_desc_calc_next(
         return 1;
     }
 
+    // within the sentence: an operand or an operator, as the position wants
     if (s->at < s->limit)
     {
         cls = (_position == D_PARSE_EXPR_OPERAND)
@@ -836,6 +865,7 @@ d_internal_desc_calc_next(
                                                   &taken);
     }
 
+    // nothing read: where the sum ended
     if (cls == 0u)
     {
         s->ended = s->at;
@@ -893,11 +923,13 @@ d_internal_desc_calc_tree(
     const struct dj_parse_expr_node*   n = &_term->nodes[_node];
     const struct dj_desc_term**        items = NULL;
 
+    // a leaf is a number already made
     if (n->kind == D_PARSE_EXPR_NODE_LEAF)
     {
         return _leaves[n->first];
     }
 
+    // only an application of a known operation is a sum
     if ( (n->kind != D_PARSE_EXPR_NODE_APPLY) ||
          (n->op == 0u) ||
          (n->op > D_INTERNAL_DESC_CALC_OPS) )
@@ -910,6 +942,7 @@ d_internal_desc_calc_tree(
         _session->scratch,
         sizeof(*items) * (n->count + 1u));
 
+    // a spent arena, or an operation with no head: no term
     if ( (items == NULL) ||
          (op->head == NULL) )
     {
@@ -919,6 +952,7 @@ d_internal_desc_calc_tree(
     items[0] = d_desc_term_symbol(_session,
                                   op->head);
 
+    // each operand, as its own tree
     for (uint32_t i = 0; i < n->count; ++i)
     {
         items[i + 1u] = d_internal_desc_calc_tree(_session,
@@ -926,12 +960,14 @@ d_internal_desc_calc_tree(
                                                   _term->args[n->first + i],
                                                   _leaves);
 
+        // an operand that could not be made: no term
         if (items[i + 1u] == NULL)
         {
             return NULL;
         }
     }
 
+    // minus before a number is a negative number
     if ( (op->arity == 1u) &&
          (n->count == 1u) &&
          (items[1]->kind == D_DESC_TERM_NUMBER) )
@@ -1021,6 +1057,7 @@ d_internal_desc_calc_begins(
                                         _at,
                                         &number);
 
+    // a word that begins an operand
     if (k != 0u)
     {
         return (d_internal_desc_calc_word(_s,
@@ -1111,6 +1148,7 @@ d_internal_desc_calc_try(
                                             _term,
                                             _result);
 
+    // a group left open closes where the sum ended
     if ( (status == D_PARSE_EXPR_ERROR) &&
          (_result->code == (uint16_t)D_PARSE_EXPR_DIAG_UNCLOSED) )
     {
@@ -1150,6 +1188,7 @@ d_internal_desc_calc_longest(
     struct dj_parse_expr_term     term = { 0 };
     struct dj_parse_expr_result   result = { 0 };
 
+    // the longest span that reads as a sum, from the whole sentence down
     for (;;)
     {
         const int status = d_internal_desc_calc_try(_calc,
@@ -1159,6 +1198,7 @@ d_internal_desc_calc_longest(
                                                     &term,
                                                     &result);
 
+        // a span that reads: the longest
         if (status == D_PARSE_EXPR_OK)
         {
             break;
@@ -1206,6 +1246,7 @@ d_desc_calc_read(
     const struct dj_desc_term*            items[2] = { 0 };
     size_t                                end = _at;
 
+    // past the sentence's end: no sum
     if (_at >= _chart->count)
     {
         return NULL;
@@ -1213,6 +1254,7 @@ d_desc_calc_read(
 
     struct dj_desc_spot* spot = &_chart->spots[_at];
 
+    // a spot's sum is read once and kept
     if (!spot->sum_done)
     {
         spot->sum_done = 1u;
@@ -1298,6 +1340,7 @@ d_internal_desc_calc_add64(
     int64_t* _out
 )
 {
+    // a sum past 64 bits is too big
     if ( ((_b > 0) &&
           (_a > INT64_MAX - _b)) ||
          ((_b < 0) &&
@@ -1326,6 +1369,7 @@ d_internal_desc_calc_mul64(
     int64_t* _out
 )
 {
+    // zero times anything is zero
     if ( (_a == 0) ||
          (_b == 0) )
     {
@@ -1334,6 +1378,7 @@ d_internal_desc_calc_mul64(
         return 0;
     }
 
+    // a product past 64 bits is too big
     if ( (_a > 0) ? ( (_b > 0) ? (_a > INT64_MAX / _b)
                                : (_b < INT64_MIN / _a) )
                   : ( (_b > 0) ? (_a < INT64_MIN / _b)
@@ -1360,6 +1405,7 @@ d_internal_desc_calc_lean(
     struct dj_desc_number* _n
 )
 {
+    // trailing zeros moved into the exponent
     while ( (_n->digits != 0) &&
             ((_n->digits % 10) == 0) &&
             (_n->exponent < 32767) )
@@ -1368,6 +1414,7 @@ d_internal_desc_calc_lean(
         ++_n->exponent;
     }
 
+    // zero has no exponent
     if (_n->digits == 0)
     {
         _n->exponent = 0;
@@ -1442,6 +1489,7 @@ d_internal_desc_calc_times(
     d_internal_desc_calc_lean(&_b);
     const long e = (long)_a.exponent + (long)_b.exponent;
 
+    // an exponent past 32767, or a product past 64 bits, is too big
     if ( (e > 32767L) ||
          (e < -32767L) ||
          (d_internal_desc_calc_mul64(_a.digits,
@@ -1476,6 +1524,7 @@ d_internal_desc_calc_align(
     int16_t                  low  = (_a->exponent > _b->exponent)
                                         ? _b->exponent : _a->exponent;
 
+    // the larger exponent brought down to the smaller, ten at a time
     while (high->exponent > low)
     {
         if (d_internal_desc_calc_mul64(high->digits,
@@ -1504,6 +1553,7 @@ d_internal_desc_calc_gcd(
     int64_t _b
 )
 {
+    // the greatest common divisor, by Euclid's algorithm
     while (_b != 0)
     {
         const int64_t t = _a % _b;
@@ -1535,6 +1585,7 @@ d_internal_desc_calc_divide(
     long      twos  = 0;
     long      fives = 0;
 
+    // a division by zero is undefined
     if (_b.digits == 0)
     {
         return D_DESC_CALC_UNDEFINED;
@@ -1550,6 +1601,7 @@ d_internal_desc_calc_divide(
     n       /= g;
     d       /= g;
 
+    // the twos and fives in the divisor
     for (rest = d; (rest % 2) == 0; rest /= 2)
     {
         ++twos;
@@ -1560,6 +1612,7 @@ d_internal_desc_calc_divide(
         ++fives;
     }
 
+    // a divisor with any other factor gives no exact decimal
     if (rest != 1)
     {
         return D_DESC_CALC_NOT_EXACT;
@@ -1568,6 +1621,7 @@ d_internal_desc_calc_divide(
     // n / d is n * (10^k / d) * 10^-k, 10^k / d being 2^(k-twos) 5^(k-fives)
     long k = (twos > fives) ? twos : fives;
 
+    // the twos 10^k needs, multiplied in
     for (; twos < k; ++twos)
     {
         if (d_internal_desc_calc_mul64(n,
@@ -1578,6 +1632,7 @@ d_internal_desc_calc_divide(
         }
     }
 
+    // the fives 10^k needs, multiplied in
     for (; fives < k; ++fives)
     {
         if (d_internal_desc_calc_mul64(n,
@@ -1592,6 +1647,7 @@ d_internal_desc_calc_divide(
     _out->exponent = 0;
     k              = (long)_a.exponent - (long)_b.exponent - k;
 
+    // an exponent past 32767 is too big
     if ( (k > 32767L) ||
          (k < -32767L) )
     {
@@ -1624,12 +1680,14 @@ d_internal_desc_calc_power(
     int64_t                 k = 0;
     int                     status = D_DESC_CALC_EXACT;
 
+    // only a whole power is worked out exactly
     if (d_desc_number_integer(_b,
                               &k) != 0)
     {
         return D_DESC_CALC_NOT_EXACT;
     }
 
+    // zero to a negative power is undefined
     if ( (_a.digits == 0) &&
          (k < 0) )
     {
@@ -1642,6 +1700,7 @@ d_internal_desc_calc_power(
     one.digits = 1;
     struct dj_desc_number result = one;
 
+    // by squaring: each bit of the power
     for (int64_t left = (k < 0) ? -k : k;
          (left > 0) &&
          (status == D_DESC_CALC_EXACT);
@@ -1663,6 +1722,7 @@ d_internal_desc_calc_power(
         }
     }
 
+    // a positive power is the product; a negative one its reciprocal
     if ( (status != D_DESC_CALC_EXACT) ||
          (k >= 0) )
     {
@@ -1694,6 +1754,7 @@ d_internal_desc_calc_two(
     struct dj_desc_number* _out
 )
 {
+    // what the operation is
     switch (_head[0])
     {
         case '*':
@@ -1715,6 +1776,7 @@ d_internal_desc_calc_two(
             break;
     }
 
+    // a remainder by zero is undefined
     if ( (_head[0] == '%') &&
          (_b.digits == 0) )
     {
@@ -1731,6 +1793,7 @@ d_internal_desc_calc_two(
 
     _out->exponent = _a.exponent;
 
+    // a remainder, of the numbers aligned
     if (_head[0] == '%')
     {
         const int64_t r = _a.digits % _b.digits;
@@ -1741,6 +1804,7 @@ d_internal_desc_calc_two(
         return d_internal_desc_calc_fit(_out);
     }
 
+    // a sum or a difference past 64 bits is too big
     if (d_internal_desc_calc_add64(_a.digits,
                                    (_head[0] == '-') ? -_b.digits
                                                      : _b.digits,
@@ -1772,6 +1836,7 @@ d_internal_desc_calc_of(
 {
     struct dj_desc_number           next = { 0 };
 
+    // a number is its own value
     if (_tree->kind == D_DESC_TERM_NUMBER)
     {
         *_out  = _tree->number;
@@ -1783,6 +1848,7 @@ d_internal_desc_calc_of(
                                           d_desc_term_head(_tree));
     const struct dj_desc_calc_op* op = d_desc_calc_head(head);
 
+    // an operation not known, or with the wrong number of operands, is no sum
     if ( (op == NULL) ||
          (_tree->count < 2u) ||
          ( (op->form == D_DESC_CALC_PREFIX) != (_tree->count == 2u) ) ||
@@ -1797,6 +1863,7 @@ d_internal_desc_calc_of(
                                          _tree->items[1],
                                          _out);
 
+    // minus before a sum negates it
     if (op->form == D_DESC_CALC_PREFIX)
     {
         _out->digits = -_out->digits;
@@ -1804,6 +1871,7 @@ d_internal_desc_calc_of(
         return status;
     }
 
+    // each further operand, applied to the value so far
     for (size_t i = 2;
          (i < _tree->count) &&
          (status == D_DESC_CALC_EXACT);
@@ -1858,6 +1926,7 @@ d_desc_calc_value(
 {
     struct dj_desc_number   value = { 0 };
 
+    // a session, a term and a place for the value are all needed
     if ( (_session == NULL) ||
          (_term == NULL) ||
          (_out == NULL) )

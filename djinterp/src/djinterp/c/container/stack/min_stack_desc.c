@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/container/stack/min_stack_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // corresponding header
 // std
@@ -96,6 +96,7 @@ d_internal_min_stack_take(
 {
     void* value = NULL;
 
+    // an empty stack gives nothing
     if (d_container_failed(d_min_stack_pop(_stack,
                                            &value)))
     {
@@ -169,6 +170,7 @@ d_internal_min_stack_tongue(
     const struct dj_internal_min_stack_tongue* t = NULL;
     size_t                                     primary = 0u;
 
+    // the tongues, for one tagged as asked
     for (t = dj_internal_min_stack_tongues; t->tag != NULL; ++t)
     {
         if (strcmp(t->tag,
@@ -178,6 +180,7 @@ d_internal_min_stack_tongue(
         }
     }
 
+    // the tag's primary language, before any -
     for (primary = 0;
          (_tag[primary] != '\0') &&
          (_tag[primary] != '-');
@@ -185,6 +188,7 @@ d_internal_min_stack_tongue(
     {
     }
 
+    // else the tongue of its primary language
     for (t = dj_internal_min_stack_tongues; t->tag != NULL; ++t)
     {
         if ( (strlen(t->tag) == primary) &&
@@ -216,6 +220,7 @@ d_internal_min_stack_join(
     size_t total = 0;
     size_t i = 0u;
 
+    // the lines' length, a newline each
     for (i = 0; _lines[i] != NULL; ++i)
     {
         total += strlen(_lines[i]) + 1u;
@@ -223,11 +228,13 @@ d_internal_min_stack_join(
 
     char* text = (char*)malloc(total + 1u);
 
+    // no memory: no text
     if (text == NULL)
     {
         return NULL;
     }
 
+    // each line, and its newline
     for (total = 0, i = 0; _lines[i] != NULL; ++i)
     {
         const size_t n = strlen(_lines[i]);
@@ -269,6 +276,7 @@ d_internal_min_stack_load(
                                                               &size)
                                   : NULL;
 
+    // no memory for the pack's text
     if (text == NULL)
     {
         return -1;
@@ -284,6 +292,7 @@ d_internal_min_stack_load(
                                   0u);
     free(text);
 
+    // each of the pack's messages the stack says
     for (size_t i = 0;
          (status == D_DESC_OK) &&
          (i < D_INTERNAL_MIN_STACK_SAYS);
@@ -311,6 +320,7 @@ d_min_stack_desc_new(
 {
     struct dj_min_stack_desc* s = NULL;
 
+    // a session of a language is needed
     if ( (_session == NULL) ||
          (d_desc_language(_session) == NULL) )
     {
@@ -319,6 +329,7 @@ d_min_stack_desc_new(
 
     s = (struct dj_min_stack_desc*)malloc(sizeof(*s));
 
+    // no memory: no stack
     if (s == NULL)
     {
         return NULL;
@@ -330,6 +341,7 @@ d_min_stack_desc_new(
     s->session = _session;
     s->stack   = NULL;
 
+    // a stack that could not be made is none
     if (d_container_failed(d_min_stack_new(&s->stack)))
     {
         s->stack = NULL;
@@ -345,6 +357,7 @@ d_min_stack_desc_new(
     s->source.context = s;
     s->source.entry   = d_internal_min_stack_source_entry;
 
+    // a stack, its words, its pack, and the session using them; else nothing
     if ( (s->stack == NULL) ||
          (s->words == NULL) ||
          (d_internal_min_stack_load(s) != 0) ||
@@ -378,11 +391,13 @@ d_min_stack_desc_free(
     struct dj_min_stack_desc* _stack
 )
 {
+    // nothing to free
     if (_stack == NULL)
     {
         return;
     }
 
+    // each value left, freed
     for (void* value = d_internal_min_stack_take(_stack->stack);
          value != NULL;
          value = d_internal_min_stack_take(_stack->stack))
@@ -394,6 +409,7 @@ d_min_stack_desc_free(
     (void)d_desc_unuse(_stack->session,
                        _stack->words);
 
+    // the pack unloaded from the session, where it was loaded
     if (_stack->pack != NULL)
     {
         (void)d_desc_pack_unload(_stack->session,
@@ -502,6 +518,7 @@ d_internal_min_stack_list(
 
     items[n++] = _a;
 
+    // the list's items, each given
     if (_b != NULL)
     {
         items[n++] = _b;
@@ -639,6 +656,7 @@ d_internal_min_stack_part_name(
 {
     const struct dj_desc_term* head = _part;
 
+    // a part's name is its head's
     if ( (_part != NULL) &&
          (_part->kind == D_DESC_TERM_LIST) )
     {
@@ -666,6 +684,7 @@ d_internal_min_stack_one_of(
     const char* const* _names
 )
 {
+    // the names, for the one asked
     for (size_t i = 0; _names[i] != NULL; ++i)
     {
         if (strcmp(_name,
@@ -700,6 +719,7 @@ d_internal_min_stack_other(
     const char* const*         _words
 )
 {
+    // each part after _from, for one not among the names
     for (size_t i = _from;
          (_term != NULL) &&
          (_term->kind == D_DESC_TERM_LIST) &&
@@ -710,12 +730,14 @@ d_internal_min_stack_other(
         const char* name = d_internal_min_stack_part_name(_session,
                                                           part);
 
+        // a part the command does not take
         if (!d_internal_min_stack_one_of(name,
                                          _names))
         {
             return part;
         }
 
+        // an adverb, a determiner or a frequency the command does not take
         if ( ( (strcmp(name,
                        "adv") == 0) ||
                (strcmp(name,
@@ -749,6 +771,7 @@ d_internal_min_stack_new_word(
 {
     const struct dj_desc_term*   found = NULL;
 
+    // a word no lexicon had
     if ( (_term != NULL) &&
          (_term->kind == D_DESC_TERM_SYMBOL) &&
          (_term->flags & D_DESC_TERM_FLAG_NEW) )
@@ -756,6 +779,7 @@ d_internal_min_stack_new_word(
         return _term;
     }
 
+    // or one inside it, the first found
     for (size_t i = 0;
          (_term != NULL) &&
          (_term->kind == D_DESC_TERM_LIST) &&
@@ -797,6 +821,7 @@ d_internal_min_stack_refuse(
 
     _reply->about = _about;
 
+    // what was said, in words, before why
     if (_said != NULL)
     {
         n = d_desc_say(_session,
@@ -806,6 +831,7 @@ d_internal_min_stack_refuse(
                        sizeof(_reply->why));
     }
 
+    // and why, where it fits
     if ( (_text != NULL) &&
          (n + 1u < sizeof(_reply->why)) )
     {
@@ -857,6 +883,7 @@ d_internal_min_stack_say(
     const struct dj_desc_term* _term
 )
 {
+    // a term to say, while the reply has room
     if ( (_term != NULL) &&
          (_reply->count < D_DESC_REPLY_TERMS) )
     {
@@ -899,6 +926,7 @@ d_internal_min_stack_top(
     struct dj_min_stack_desc* _s
 )
 {
+    // an empty stack says so
     if (_s->count == 0u)
     {
         return d_internal_min_stack_read(_s->session,
@@ -961,6 +989,7 @@ d_min_stack_desc_describe(
     const struct dj_desc_term*    holds = NULL;
     size_t                        n = 1;
 
+    // no stack: nothing to describe
     if (_stack == NULL)
     {
         return NULL;
@@ -968,6 +997,7 @@ d_min_stack_desc_describe(
 
     struct dj_desc* session = _stack->session;
 
+    // an empty stack
     if (_stack->count == 0u)
     {
         return d_internal_min_stack_make(session,
@@ -981,6 +1011,7 @@ d_min_stack_desc_describe(
     values[0] = d_desc_term_symbol(session,
                                    "and");
 
+    // the values from the top, as many as a description says
     for (const struct dj_linked_node* node = _stack->stack->top;
          (node != NULL) &&
          (n < 65u);
@@ -1025,6 +1056,7 @@ d_min_stack_desc_describe(
                                           NULL,
                                           NULL));
 
+    // one value
     if (_stack->count == 1u)
     {
         return d_internal_min_stack_make(session,
@@ -1151,6 +1183,7 @@ d_internal_min_stack_fill(
     const char* at = strstr(_text,
                             "%s");
 
+    // a message with no place for the word: the message as it is
     if (at == NULL)
     {
         snprintf(_out,
@@ -1202,6 +1235,7 @@ d_internal_min_stack_as_said(
                                        _parts,
                                        now);
 
+    // nothing more than the command takes
     if (other == NULL)
     {
         return 0;
@@ -1212,6 +1246,7 @@ d_internal_min_stack_as_said(
                                           d_desc_term_item(other,
                                                            1));
 
+    // the part's word, or its name where its word is no adverb's
     if ( (word[0] == '\0') ||
          !d_internal_min_stack_one_of(
              d_internal_min_stack_part_name(_s->session,
@@ -1250,10 +1285,12 @@ d_internal_min_stack_onto_it(
     size_t                     _from
 )
 {
+    // each part after _from: an adverb, or where the values go
     for (size_t i = _from; i < _clause->count; ++i)
     {
         const struct dj_desc_term* role = _clause->items[i];
 
+        // an adverb is passed over
         if (d_desc_term_is(_session,
                            role,
                            "adv"))
@@ -1261,6 +1298,7 @@ d_internal_min_stack_onto_it(
             continue;
         }
 
+        // a part that is not onto, on or to the stack: not onto it
         if ( !( d_desc_term_is(_session,
                                role,
                                "onto") ||
@@ -1358,6 +1396,7 @@ d_internal_min_stack_no_value(
     int _status
 )
 {
+    // why there is no exact value
     switch (_status)
     {
         case D_DESC_CALC_NOT_EXACT:
@@ -1397,6 +1436,7 @@ d_internal_min_stack_exact(
     const struct dj_desc_term*   number = NULL;
     struct dj_desc_number        value = { 0 };
 
+    // each number, worked out exactly
     for (size_t i = 0; i < _count; ++i)
     {
         number = _first ? _what->items[i + 1u] : _what;
@@ -1404,6 +1444,7 @@ d_internal_min_stack_exact(
                                              number,
                                              &value);
 
+        // a sum with no exact value is refused
         if (status != D_DESC_CALC_EXACT)
         {
             return d_internal_min_stack_no(
@@ -1439,10 +1480,12 @@ d_internal_min_stack_push_each(
 {
     struct dj_desc_number*   copy = NULL;
 
+    // each value, copied onto the stack
     for (size_t i = 0; i < _count; ++i)
     {
         copy = (struct dj_desc_number*)malloc(sizeof(*copy));
 
+        // no memory: refused
         if (copy == NULL)
         {
             return D_DESC_NO_MEMORY;
@@ -1453,6 +1496,7 @@ d_internal_min_stack_push_each(
                                 copy);
         copy->form = 0;
 
+        // a copy the stack would not take is freed
         if (d_internal_min_stack_put(_s->stack,
                                      copy) != 0)
         {
@@ -1500,6 +1544,7 @@ d_internal_min_stack_push(
     size_t                       count = 0u;
     int                          status = 0;
 
+    // a push that says more than it does is refused
     if (d_internal_min_stack_as_said(_s,
                                      _clause,
                                      parts,
@@ -1512,6 +1557,7 @@ d_internal_min_stack_push(
                                      _clause,
                                      "obj");
 
+    // nothing to push
     if (what == NULL)
     {
         return d_internal_min_stack_no(_s,
@@ -1538,6 +1584,7 @@ d_internal_min_stack_push(
         return status;
     }
 
+    // a push to somewhere other than the stack is refused
     if (!d_internal_min_stack_onto_it(session,
                                       _clause,
                                       3))
@@ -1549,6 +1596,7 @@ d_internal_min_stack_push(
                                        D_INTERNAL_MIN_STACK_SAY_ONTO_ONLY);
     }
 
+    // asked only: the count it would come to
     if (_dry)
     {
         _s->then = _s->count + count;
@@ -1661,6 +1709,7 @@ d_internal_min_stack_popped_as_said(
     const struct dj_desc_term*   from = NULL;
     size_t                       i = 0u;
 
+    // a pop that says more than it does is refused
     if (d_internal_min_stack_as_said(_s,
                                      _clause,
                                      parts,
@@ -1669,6 +1718,7 @@ d_internal_min_stack_popped_as_said(
         return 1;
     }
 
+    // each part after the verb, for where it pops from
     for (i = 2; i < _clause->count; ++i)
     {
         from = d_desc_term_item(_clause->items[i],
@@ -1721,6 +1771,7 @@ d_internal_min_stack_pop_many(
 
     *_many = 1;
 
+    // a number popped is refused: pop takes how many
     if ( (_what != NULL) &&
          (_what->kind == D_DESC_TERM_NUMBER) )
     {
@@ -1731,6 +1782,7 @@ d_internal_min_stack_pop_many(
                                        D_INTERNAL_MIN_STACK_SAY_FROM_TOP);
     }
 
+    // pop it, or pop alone: one value
     if ( (_what == NULL) ||
          d_internal_min_stack_is_it(session,
                                     _what) )
@@ -1738,6 +1790,7 @@ d_internal_min_stack_pop_many(
         return D_DESC_OK;
     }
 
+    // only numbers or items are popped, with nothing more
     if ( !d_internal_min_stack_np(session,
                                   _what,
                                   "number",
@@ -1760,6 +1813,7 @@ d_internal_min_stack_pop_many(
                                                                        "num"),
                                                       1);
 
+    // more than the stack holds is refused
     if ( (num != NULL) &&
          !d_internal_min_stack_many(session,
                                     num,
@@ -1798,6 +1852,7 @@ d_internal_min_stack_pop_off(
     popped[0] = d_desc_term_symbol(session,
                                    "and");
 
+    // each value popped, freed
     for (size_t i = 0; i < (size_t)_many; ++i)
     {
         struct dj_desc_number* value = (struct dj_desc_number*)
@@ -1858,6 +1913,7 @@ d_internal_min_stack_pop(
     struct dj_desc*              session = _s->session;
     int64_t                      many = 0;
 
+    // a pop that says more than it does is refused
     if (d_internal_min_stack_popped_as_said(_s,
                                             _clause,
                                             _reply) != 0)
@@ -2001,6 +2057,7 @@ d_internal_min_stack_new_name(
                              written,
                              sizeof(written));
 
+    // no source to say it as written: the word as the reader has it
     if (n == 0u)
     {
         n = (size_t)snprintf(written,
@@ -2010,6 +2067,7 @@ d_internal_min_stack_new_name(
                                                 _word->symbol));
     }
 
+    // a name too long is refused
     if (n >= sizeof(written))
     {
         return d_internal_min_stack_no(_s,
@@ -2019,6 +2077,7 @@ d_internal_min_stack_new_name(
                                        D_INTERNAL_MIN_STACK_SAY_CALL_WHAT);
     }
 
+    // a word the lexicons have is no name
     if (d_desc_known(session,
                      written,
                      n))
@@ -2035,6 +2094,7 @@ d_internal_min_stack_new_name(
                                            why);
     }
 
+    // told to: the name is kept
     if (!_dry)
     {
         memcpy(_s->name,
@@ -2106,6 +2166,7 @@ d_internal_min_stack_call(
                                                                 "as");
     const struct dj_desc_term* unknown = d_internal_min_stack_new_word(what);
 
+    // a word no lexicon had is asked about
     if (unknown != NULL)
     {
         return d_internal_min_stack_unknown(session,
@@ -2113,6 +2174,7 @@ d_internal_min_stack_call(
                                             unknown);
     }
 
+    // only the stack is called
     if ( (what == NULL) ||
          !d_internal_min_stack_is_it(session,
                                      what) )
@@ -2127,6 +2189,7 @@ d_internal_min_stack_call(
     const struct dj_desc_term* word = d_desc_term_item(name,
                                                        1);
 
+    // it is called a name, a word
     if ( !d_desc_term_is(session,
                          name,
                          "name") ||
@@ -2213,6 +2276,7 @@ d_internal_min_stack_command(
                                                             1);
     const struct dj_desc_term* what = NULL;
 
+    // push
     if (d_internal_min_stack_symbol(session,
                                     verb,
                                     "push"))
@@ -2223,6 +2287,7 @@ d_internal_min_stack_command(
                                          _reply);
     }
 
+    // pop
     if (d_internal_min_stack_symbol(session,
                                     verb,
                                     "pop"))
@@ -2233,6 +2298,7 @@ d_internal_min_stack_command(
                                         _reply);
     }
 
+    // any other verb but clear or describe is not the stack's
     if ( !d_internal_min_stack_symbol(session,
                                       verb,
                                       "clear") &&
@@ -2246,6 +2312,7 @@ d_internal_min_stack_command(
         return D_DESC_NOT_MINE;
     }
 
+    // a command that says more than it does is refused
     if (d_internal_min_stack_as_said(_s,
                                      _clause,
                                      parts,
@@ -2258,6 +2325,7 @@ d_internal_min_stack_command(
                                      _clause,
                                      "obj");
 
+    // only the stack is cleared or described
     if ( (what != NULL) &&
          !d_internal_min_stack_is_it(session,
                                      what) )
@@ -2275,6 +2343,7 @@ d_internal_min_stack_command(
     {
         _s->then = 0u;
 
+        // told to: every value freed
         if (!_dry)
         {
             while (_s->count != 0u)
@@ -2362,6 +2431,7 @@ d_internal_min_stack_order(
     const struct dj_desc_term*   other  = NULL;
     size_t                       mine   = 0;
 
+    // each command of the sequence, in order
     for (size_t i = 1; i < _and->count; ++i)
     {
         const struct dj_desc_term* part = _and->items[i];
@@ -2407,6 +2477,7 @@ d_internal_min_stack_order(
                                                          &trial)
                           : D_DESC_NOT_MINE;
 
+        // one refused: the sequence is refused
         if (r == D_DESC_REFUSED)
         {
             return d_internal_min_stack_none(_s,
@@ -2470,6 +2541,7 @@ d_internal_min_stack_sequence(
     size_t                 saved = _s->count;
     size_t                 i = 0u;
 
+    // a sequence longer than a reply can say is refused
     if (_and->count - 1u > D_DESC_REPLY_TERMS)
     {
         snprintf(most,
@@ -2497,6 +2569,7 @@ d_internal_min_stack_sequence(
         return r;
     }
 
+    // each command, tried in turn on the count it would leave
     for (i = 1; i < _and->count; ++i)
     {
         memset(&trial,
@@ -2508,6 +2581,7 @@ d_internal_min_stack_sequence(
                                                 1,
                                                 &trial);
 
+        // the first that would be refused stops the trial
         if (r != D_DESC_OK)
         {
             break;
@@ -2518,6 +2592,7 @@ d_internal_min_stack_sequence(
 
     _s->count = saved;
 
+    // one would be refused: none is done
     if (i < _and->count)
     {
         return (i == 1u)
@@ -2536,6 +2611,7 @@ d_internal_min_stack_sequence(
                        D_INTERNAL_MIN_STACK_SAY_TOO_FEW_THEN);
     }
 
+    // told to: each command done
     for (i = 1;
          (i < _and->count) &&
          !_dry;
@@ -2657,6 +2733,7 @@ d_internal_min_stack_is_on(
     else if (d_internal_min_stack_is_it(session,
                                         _on))
     {
+        // the values from the top, for the one asked about
         for (const struct dj_linked_node* node = _s->stack->top;
              (asked != NULL) &&
              (node != NULL) &&
@@ -2729,6 +2806,7 @@ d_internal_min_stack_asked(
                                                        1);
     const struct dj_desc_term* other = NULL;
 
+    // only "be" and "exist" ask about the stack
     if ( !d_internal_min_stack_symbol(_s->session,
                                       verb,
                                       "be") &&
@@ -2751,6 +2829,7 @@ d_internal_min_stack_asked(
                                        parts,
                                        now);
 
+    // nothing more than the question takes
     if (other == NULL)
     {
         return 0;
@@ -2910,6 +2989,7 @@ d_internal_min_stack_question(
     struct dj_desc*              session = _s->session;
     const struct dj_desc_term*   answer = NULL;
 
+    // a question that says more than it asks is refused
     if (d_internal_min_stack_asked(_s,
                                    _clause,
                                    _reply) != 0)
@@ -3002,6 +3082,7 @@ d_internal_min_stack_accept(
                                                            1);
     const struct dj_desc_term* unknown = NULL;
 
+    // another session's reading is not the stack's
     if ( (s == NULL) ||
          (_session != s->session) )
     {
@@ -3047,6 +3128,7 @@ d_internal_min_stack_accept(
     // a word no lexicon had: say which, so a near one can be suggested
     unknown = d_internal_min_stack_new_word(_meaning);
 
+    // a word no lexicon had is asked about
     if (unknown != NULL)
     {
         return d_internal_min_stack_unknown(_session,
@@ -3054,6 +3136,7 @@ d_internal_min_stack_accept(
                                             unknown);
     }
 
+    // a command
     if (d_desc_term_is(_session,
                        _meaning,
                        "command"))
@@ -3064,6 +3147,7 @@ d_internal_min_stack_accept(
                                             _reply);
     }
 
+    // a question
     if (d_desc_term_is(_session,
                        _meaning,
                        "question"))

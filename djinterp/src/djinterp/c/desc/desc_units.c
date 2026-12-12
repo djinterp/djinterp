@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/desc/desc_units.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_units.h"  // corresponding header
 
@@ -71,6 +71,7 @@ d_internal_desc_put(
 {
     char first = 0;
 
+    // nothing to put: the run has stopped, or the text is empty
     if ( (_run->stopped != 0u) ||
          (_text == NULL) ||
          (_size == 0u) )
@@ -78,11 +79,13 @@ d_internal_desc_put(
         return;
     }
 
+    // a sentence's first letter goes up to a capital
     if (_run->capital != 0u)
     {
         first         = (char)toupper((unsigned char)_text[0]);
         _run->capital = 0u;
 
+        // a put that refuses the capital stops the run
         if (_run->put(_run->context,
                       &first,
                       1u) != 0)
@@ -96,6 +99,7 @@ d_internal_desc_put(
         --_size;
     }
 
+    // the rest of the text; a put that refuses it stops the run
     if ( (_size != 0u) &&
          (_run->put(_run->context,
                     _text,
@@ -124,6 +128,8 @@ d_internal_desc_active(
     const struct dj_desc_unit*         _unit
 )
 {
+    // a unit with no slot it may stand in, or above the run's ring, says
+    // nothing
     if ( (_unit->slot == D_DESC_SLOT_NONE)  ||
          (_unit->slot > D_DESC_SLOT_REMARK) ||
          ((uint32_t)_unit->ring > _run->ring) )
@@ -131,6 +137,7 @@ d_internal_desc_active(
         return 0;
     }
 
+    // a unit, the noun aside, says nothing outside the layers the run shows
     if ( (_unit->slot != D_DESC_SLOT_NOUN) &&
          ( (_unit->layer >= (uint8_t)D_DESC_LAYER_COUNT) ||
            (((_run->layers >> _unit->layer) & 1u) == 0u) ) )
@@ -159,6 +166,7 @@ d_internal_desc_count(
 {
     uint32_t count = 0u;
 
+    // each unit of the slot that is active counts
     for (size_t index = 0u; index < _run->type->unit_count; ++index)
     {
         if ( (_run->type->units[index].slot == _slot) &&
@@ -191,6 +199,7 @@ d_internal_desc_read(
     const struct dj_desc_op*     _op
 )
 {
+    // the lead's first field is read once, and kept for its article
     if ( (_unit == _run->lead) &&
          (_op == &_unit->ops[0]) )
     {
@@ -241,17 +250,20 @@ d_internal_desc_an_number(
     uint64_t _number
 )
 {
+    // only the first group of three digits is heard first: drop the thousands
     while (_number >= 1000u)
     {
         _number /= 1000u;
     }
 
+    // eleven and eighteen begin with a vowel's sound
     if ( (_number == 11u) ||
          (_number == 18u) )
     {
         return 1;
     }
 
+    // otherwise the first digit decides: an eight
     while (_number >= 10u)
     {
         _number /= 10u;
@@ -281,17 +293,20 @@ d_internal_desc_article(
     int                      letter = 0;
     struct dj_ostream_value  value = { 0 };
 
+    // an article the unit names is the one it takes
     if (_unit->article != D_DESC_ARTICLE_AUTO)
     {
         return (_unit->article == D_DESC_ARTICLE_AN) ? "an" : "a";
     }
 
+    // a field: its value decides
     if (op->kind == D_DESC_OP_FIELD)
     {
         value = d_internal_desc_read(_run,
                                      _unit,
                                      op);
 
+        // a whole number: by how it is said
         if ( (value.kind == D_OSTREAM_VALUE_INTEGER) &&
              (value.negative == 0) )
         {
@@ -299,6 +314,7 @@ d_internal_desc_article(
                         d_internal_desc_magnitude(&value)) != 0) ? "an" : "a";
         }
 
+        // a text: by its first letter
         if ( (value.kind == D_OSTREAM_VALUE_TEXT) &&
              (value.size != 0u) )
         {
@@ -337,6 +353,8 @@ d_internal_desc_find_lead(
 {
     _run->lead = NULL;
 
+    // the lead: the first active unit, slot by slot, from the condition to the
+    // noun
     for (uint32_t slot = D_DESC_SLOT_CONDITION;
          ( (_run->lead == NULL) &&
            (slot <= D_DESC_SLOT_NOUN) );
@@ -482,6 +500,7 @@ d_internal_desc_unit(
 {
     struct dj_ostream_value value = { 0 };
 
+    // each of the unit's ops in turn, until its end or the run stops
     for (const struct dj_desc_op* op = _unit->ops;
          ( (op != NULL) &&
            (op->kind != D_DESC_OP_END) &&
@@ -490,6 +509,7 @@ d_internal_desc_unit(
     {
         const char* text = NULL;
 
+        // a text op puts its text as it is
         if (op->kind == D_DESC_OP_TEXT)
         {
             text = op->text;
@@ -511,6 +531,7 @@ d_internal_desc_unit(
             text = (_run->last_one != 0u) ? op->text : op->other;
         }
 
+        // what the op made, put
         if (text != NULL)
         {
             d_internal_desc_put(_run,
@@ -562,6 +583,7 @@ d_internal_desc_separator(
 
     if (_slot == D_DESC_SLOT_WITH)
     {
+        // after the first: a comma, and "and" before the last
         if (_place > 0u)
         {
             return (_place + 1u == _count) ? " and " : ", ";
@@ -593,6 +615,7 @@ d_internal_desc_slot(
                                            _slot);
     uint32_t place = 0u;
 
+    // each active unit of the slot, in the type's order, after its separator
     for (size_t index = 0u;
          ( (index < _run->type->unit_count) &&
            (_run->stopped == 0u) );
@@ -600,6 +623,7 @@ d_internal_desc_slot(
     {
         const struct dj_desc_unit* unit = &_run->type->units[index];
 
+        // a unit of another slot, or one not active, is passed over
         if ( (unit->slot != _slot) ||
              (d_internal_desc_active(_run,
                                      unit) == 0) )
@@ -656,6 +680,7 @@ d_internal_desc_begin(
     _run->last_one  = 0u;
     _run->lead_read = 0u;
 
+    // the ring is held to the most this build allows
     if (_run->ring > (uint32_t)(D_CFG_DESC_RING_MAX))
     {
         _run->ring = (uint32_t)(D_CFG_DESC_RING_MAX);
@@ -691,6 +716,7 @@ d_desc_units_say(
 {
     struct dj_internal_desc_run run = { 0 };
 
+    // a type, an object and a put are all needed
     if ( (_type == NULL) ||
          (_object == NULL) ||
          (_put == NULL) )
@@ -714,6 +740,8 @@ d_desc_units_say(
     // 2. write, front to back, once, in a sentence's order
     d_internal_desc_lead(&run);
 
+    // each slot in its order, from the condition to the remarks, until the run
+    // stops
     for (uint32_t slot = D_DESC_SLOT_CONDITION;
          ( (slot <= D_DESC_SLOT_REMARK) &&
            (run.stopped == 0u) );
@@ -774,6 +802,7 @@ d_desc_facts(
 {
     const struct dj_desc_field* field = NULL;
 
+    // a type, an object and a sink are all needed
     if ( (_type == NULL) ||
          (_object == NULL) ||
          (_sink == NULL) )
@@ -781,6 +810,7 @@ d_desc_facts(
         return -1;
     }
 
+    // the type's noun first; a sink that refuses it ends the facts
     if ( (_type->noun != NULL) &&
          (d_desc_emit(_sink,
                       "type",
@@ -793,6 +823,7 @@ d_desc_facts(
         return 1;
     }
 
+    // each field, read and emitted as a fact
     for (size_t index = 0u;
          ( (index < _type->field_count) &&
            (_type->read != NULL) );
@@ -826,6 +857,7 @@ d_desc_facts(
         }
     }
 
+    // the contents last, by the type's own describer
     if ( (_type->contents != NULL) &&
          (_type->contents(_object,
                           _sink) != 0) )
@@ -880,11 +912,13 @@ d_desc_run_facts(
         return -1;
     }
 
+    // a sink with no machine takes nothing
     if (_sink->machine == NULL)
     {
         return 0;
     }
 
+    // a machine that refuses to begin stops the sink
     if ( (_sink->machine->begin != NULL) &&
          (_sink->machine->begin(_sink->context) != 0) )
     {
@@ -898,6 +932,7 @@ d_desc_run_facts(
                               _sink);
     }
 
+    // the machine ends, whatever came before
     if (_sink->machine->end != NULL)
     {
         _sink->machine->end(_sink->context);

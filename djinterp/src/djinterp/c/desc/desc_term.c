@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/desc/desc_term.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -35,6 +35,7 @@ d_desc_symbol(
     size_t          _size
 )
 {
+    // a session and a text are both needed
     if ( (_session == NULL) ||
          (_text == NULL) )
     {
@@ -59,6 +60,7 @@ d_desc_symbol_find(
     size_t                _size
 )
 {
+    // a session and a text are both needed
     if ( (_session == NULL) ||
          (_text == NULL) )
     {
@@ -83,6 +85,7 @@ d_desc_symbol_text(
     uint32_t              _symbol
 )
 {
+    // no session: no text
     if (_session == NULL)
     {
         return "";
@@ -113,6 +116,7 @@ d_desc_term_new(
     term = (struct dj_desc_term*)d_desc_arena_get(_arena,
                                                   sizeof(struct dj_desc_term));
 
+    // a new term, its kind set and the rest zero
     if (term != NULL)
     {
         term->kind = (uint8_t)_kind;
@@ -136,6 +140,7 @@ d_desc_term_copy(
 {
     const struct dj_desc_term**   items = NULL;
 
+    // nothing to copy
     if (_term == NULL)
     {
         return NULL;
@@ -144,6 +149,7 @@ d_desc_term_copy(
     struct dj_desc_term* copy = d_desc_term_new(_arena,
                                                 _term->kind);
 
+    // a spent arena makes no copy
     if (copy == NULL)
     {
         return NULL;
@@ -160,16 +166,19 @@ d_desc_term_copy(
             _arena,
             sizeof(*items) * _term->count);
 
+        // a spent arena makes no list
         if (items == NULL)
         {
             return NULL;
         }
 
+        // each item, copied in turn
         for (size_t i = 0; i < _term->count; ++i)
         {
             items[i] = d_desc_term_copy(_arena,
                                         _term->items[i]);
 
+            // an item that could not be copied: no copy
             if (items[i] == NULL)
             {
                 return NULL;
@@ -192,6 +201,7 @@ d_desc_term_symbol(
     const char*     _name
 )
 {
+    // a session and a name are both needed
     if ( (_session == NULL) ||
          (_name == NULL) )
     {
@@ -222,6 +232,7 @@ d_desc_term_integer(
     int64_t         _value
 )
 {
+    // no session: no term
     if (_session == NULL)
     {
         return NULL;
@@ -248,6 +259,7 @@ d_desc_term_number(
     const struct dj_desc_number* _value
 )
 {
+    // a session and a value are both needed
     if ( (_session == NULL) ||
          (_value == NULL) )
     {
@@ -276,6 +288,7 @@ d_desc_term_text(
     size_t          _size
 )
 {
+    // a session and a text are both needed
     if ( (_session == NULL) ||
          (_text == NULL) )
     {
@@ -310,6 +323,7 @@ d_desc_term_list(
 {
     const struct dj_desc_term**   items = NULL;
 
+    // a session, items where any are counted, and a count a list can hold
     if ( (_session == NULL) ||
          ((_items == NULL) &&
           (_count != 0u)) ||
@@ -324,12 +338,14 @@ d_desc_term_list(
         _session->scratch,
         sizeof(*items) * (_count + 1u));
 
+    // a spent arena makes no list
     if ( (term == NULL) ||
          (items == NULL) )
     {
         return NULL;
     }
 
+    // each item must be a term
     for (size_t i = 0; i < _count; ++i)
     {
         if (_items[i] == NULL)
@@ -356,6 +372,7 @@ d_desc_term_keep(
     const struct dj_desc_term* _term
 )
 {
+    // no session: nothing to keep
     if (_session == NULL)
     {
         return NULL;
@@ -393,6 +410,7 @@ d_internal_desc_sexp_space(
     struct dj_internal_desc_sexp* _s
 )
 {
+    // spaces, tabs and line ends are passed over
     while ( (_s->at < _s->size) &&
             ( (_s->text[_s->at] == ' ') ||
               (_s->text[_s->at] == '\t') ||
@@ -444,6 +462,7 @@ d_internal_desc_sexp_text(
     char* buffer = (char*)d_desc_arena_get(_s->arena,
                                            _s->size + 1u);
 
+    // a spent arena reads no text
     if (buffer == NULL)
     {
         return NULL;
@@ -451,9 +470,11 @@ d_internal_desc_sexp_text(
 
     ++_s->at;
 
+    // the text up to its closing quote
     while ( (_s->at < _s->size) &&
             (_s->text[_s->at] != '"') )
     {
+        // a backslash keeps the byte after it
         if ( (_s->text[_s->at] == '\\') &&
              (_s->at + 1u < _s->size) )
         {
@@ -463,6 +484,7 @@ d_internal_desc_sexp_text(
         buffer[n++] = _s->text[_s->at++];
     }
 
+    // a text with no closing quote does not read
     if (_s->at >= _s->size)
     {
         return NULL;
@@ -516,6 +538,7 @@ d_internal_desc_sexp_list(
     const struct dj_desc_term**   kept = NULL;
     size_t                        count = 0;
 
+    // lists nested deeper than 32 do not read
     if (++_s->depth > 32)
     {
         return NULL;
@@ -523,15 +546,18 @@ d_internal_desc_sexp_list(
 
     ++_s->at;
 
+    // each item, until the list closes
     for (;;)
     {
         d_internal_desc_sexp_space(_s);
 
+        // a list with no closing parenthesis does not read
         if (_s->at >= _s->size)
         {
             return NULL;
         }
 
+        // the list closes
         if (_s->text[_s->at] == ')')
         {
             ++_s->at;
@@ -539,6 +565,7 @@ d_internal_desc_sexp_list(
             break;
         }
 
+        // a list of more than 64 items does not read
         if (count >= 64u)
         {
             return NULL;
@@ -546,6 +573,7 @@ d_internal_desc_sexp_list(
 
         items[count] = d_internal_desc_sexp_term(_s);
 
+        // an item that does not read: the list does not
         if (items[count] == NULL)
         {
             return NULL;
@@ -561,12 +589,14 @@ d_internal_desc_sexp_list(
         _s->arena,
         sizeof(*kept) * (count + 1u));
 
+    // a spent arena keeps no list
     if ( (term == NULL) ||
          (kept == NULL) )
     {
         return NULL;
     }
 
+    // a list's items, kept in the arena
     if (count != 0u)
     {
         memcpy((void*)kept,
@@ -607,6 +637,7 @@ d_internal_desc_sexp_slot(
         return NULL;
     }
 
+    // the slot's number, after its ?
     for (at = _start + 1u;
          (at < _end) &&
          (_s->text[at] >= '0') &&
@@ -616,6 +647,7 @@ d_internal_desc_sexp_slot(
         n = n * 10u + (unsigned)(_s->text[at] - '0');
     }
 
+    // a slot numbered 0, or past the slots a construction has, is none
     if ( (n == 0u) ||
          (n > D_CFG_DESC_SLOTS) )
     {
@@ -624,6 +656,7 @@ d_internal_desc_sexp_slot(
 
     term->symbol = n - 1u;
 
+    // a slot written ?N... is spliced into the list that holds it
     if ( (_end - at == 3u) &&
          (memcmp(_s->text + at,
                  "...",
@@ -676,16 +709,19 @@ d_internal_desc_sexp_term(
 
     d_internal_desc_sexp_space(_s);
 
+    // nothing left to read
     if (_s->at >= _s->size)
     {
         return NULL;
     }
 
+    // a parenthesis opens a list
     if (_s->text[_s->at] == '(')
     {
         return d_internal_desc_sexp_list(_s);
     }
 
+    // a quote opens a text
     if (_s->text[_s->at] == '"')
     {
         return d_internal_desc_sexp_text(_s);
@@ -693,6 +729,7 @@ d_internal_desc_sexp_term(
 
     const size_t start = _s->at;
 
+    // a word, up to a space or a parenthesis
     while ( (_s->at < _s->size) &&
             !d_internal_desc_sexp_stop(_s->text[_s->at]) )
     {
@@ -701,6 +738,7 @@ d_internal_desc_sexp_term(
 
     size_t end = _s->at;
 
+    // no word, or a stray closing parenthesis, does not read
     if ( (end == start) ||
          (_s->text[start] == ')') )
     {
@@ -722,6 +760,7 @@ d_internal_desc_sexp_term(
         term = d_desc_term_new(_s->arena,
                                D_DESC_TERM_NUMBER);
 
+        // a number, read as its digits; one that does not read is no term
         if ( (term == NULL) ||
              (d_desc_number_digits(_s->text + start,
                                    end - start,
@@ -745,6 +784,7 @@ d_internal_desc_sexp_term(
         return NULL;
     }
 
+    // a word written with a * after it is one no lexicon had
     if ( (end - start > 1u) &&
          (_s->text[end - 1] == '*') )
     {
@@ -799,6 +839,7 @@ d_desc_term_read(
     size_t          _size
 )
 {
+    // a session and a text are both needed
     if ( (_session == NULL) ||
          (_text == NULL) )
     {
@@ -838,6 +879,7 @@ d_internal_desc_out(
     size_t      _size
 )
 {
+    // each byte that fits, the last kept for the NUL
     for (size_t i = 0; i < _size; ++i)
     {
         if (*_at + 1u < _capacity)
@@ -874,6 +916,7 @@ d_internal_desc_quoted_out(
                         "\"",
                         1);
 
+    // each byte, a quote and a backslash escaped
     for (const char* text = _text; *text != '\0'; ++text)
     {
         if ( (*text == '"') ||
@@ -929,6 +972,7 @@ d_internal_desc_symbol_out(
                         text,
                         strlen(text));
 
+    // a word no lexicon had is written with its *
     if (_term->flags & D_DESC_TERM_FLAG_NEW)
     {
         d_internal_desc_out(_out,
@@ -969,6 +1013,7 @@ d_internal_desc_slot_out(
                         number,
                         n);
 
+    // a spliced slot is written ?N...
     if (_term->flags & D_DESC_TERM_FLAG_SPLICE)
     {
         d_internal_desc_out(_out,
@@ -1006,6 +1051,7 @@ d_internal_desc_term_out(
     char          number[64] = { 0 };
     size_t        n = 0u;
 
+    // no term is written ?
     if (_term == NULL)
     {
         d_internal_desc_out(_out,
@@ -1017,6 +1063,7 @@ d_internal_desc_term_out(
         return;
     }
 
+    // each kind written as the reader reads it back
     switch (_term->kind)
     {
         case D_DESC_TERM_SYMBOL:
@@ -1063,6 +1110,7 @@ d_internal_desc_term_out(
                                 "(",
                                 1);
 
+            // a list's items, a space between
             for (size_t i = 0; i < _term->count; ++i)
             {
                 if (i != 0u)
@@ -1113,6 +1161,7 @@ d_desc_term_write(
                              _capacity,
                              &at);
 
+    // the text ends, where the buffer has room for it
     if (_capacity != 0u)
     {
         _out[(at < _capacity) ? at : _capacity - 1u] = '\0';
@@ -1144,6 +1193,7 @@ d_internal_desc_normal(
     *_digits   = _in->digits;
     *_exponent = _in->exponent;
 
+    // trailing zeros after the point dropped: 1.50 is 1.5
     while ( (*_exponent < 0) &&
             (*_digits % 10 == 0) &&
             (*_digits != 0) )
@@ -1152,6 +1202,7 @@ d_internal_desc_normal(
         ++*_exponent;
     }
 
+    // zero has no exponent
     if (*_digits == 0)
     {
         *_exponent = 0;
@@ -1177,11 +1228,13 @@ d_desc_term_equal(
     int     ea = 0;
     int     eb = 0;
 
+    // a term is equal to itself
     if (_a == _b)
     {
         return 1;
     }
 
+    // a term and none, or terms of two kinds or flags, differ
     if ( (_a == NULL) ||
          (_b == NULL) ||
          (_a->kind != _b->kind) ||
@@ -1190,6 +1243,7 @@ d_desc_term_equal(
         return 0;
     }
 
+    // each kind compared by what makes it what it is
     switch (_a->kind)
     {
         case D_DESC_TERM_NUMBER:
@@ -1205,11 +1259,13 @@ d_desc_term_equal(
                      (_a->number.ordinal == _b->number.ordinal) ) ? 1 : 0;
 
         case D_DESC_TERM_LIST:
+            // lists of two lengths differ
             if (_a->count != _b->count)
             {
                 return 0;
             }
 
+            // each item, compared in turn
             for (size_t i = 0; i < _a->count; ++i)
             {
                 if (!d_desc_term_equal(_a->items[i],
@@ -1236,6 +1292,7 @@ d_desc_term_integer_of(
     int64_t*                   _out
 )
 {
+    // only a number has an integer
     if ( (_term == NULL) ||
          (_out == NULL) ||
          (_term->kind != D_DESC_TERM_NUMBER) )
@@ -1256,6 +1313,7 @@ d_desc_term_head(
     const struct dj_desc_term* _term
 )
 {
+    // only a list headed by a symbol has a head
     if ( (_term == NULL) ||
          (_term->kind != D_DESC_TERM_LIST) ||
          (_term->count == 0u) ||
@@ -1303,12 +1361,14 @@ d_desc_term_part(
     const char*                _head
 )
 {
+    // only a list has parts
     if ( (_term == NULL) ||
          (_term->kind != D_DESC_TERM_LIST) )
     {
         return NULL;
     }
 
+    // its items after the head, the first headed by the name
     for (size_t i = 1; i < _term->count; ++i)
     {
         if (d_desc_term_is(_session,
@@ -1332,6 +1392,7 @@ d_desc_term_item(
     size_t                     _index
 )
 {
+    // only a list has items, and only as many as it holds
     if ( (_term == NULL) ||
          (_term->kind != D_DESC_TERM_LIST) ||
          (_index >= _term->count) )
