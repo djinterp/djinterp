@@ -1036,7 +1036,7 @@ main(
     char** _argv
 )
 {
-    static struct dj_desc_gen gen;
+    static struct dj_desc_gen gen = { 0 };
     struct dj_desc_gen_data   data;  // filled before it is read
     struct dj_desc_gen_text   report = { NULL, 0u, 0u, 0u };
     const char*               root   = NULL;

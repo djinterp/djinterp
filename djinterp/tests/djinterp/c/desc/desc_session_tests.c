@@ -44,7 +44,7 @@ d_tests_desc_meaning(
     const char*     _sentence
 )
 {
-    static char             text[1024];
+    static char             text[1024] = { 0 };
     struct dj_desc_report   report = { 0 };
 
     text[0] = '\0';
@@ -1245,7 +1245,7 @@ d_tests_desc_tie_first(
     struct dj_desc_report* _report
 )
 {
-    static char text[1024];
+    static char text[1024] = { 0 };
 
     text[0] = '\0';
 

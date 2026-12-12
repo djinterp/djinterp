@@ -27,9 +27,10 @@
 // 1.  PACKS
 //==============================================================================
 
-// a lamp: words, one with a sense; a construction of its own, in a category
-// the core opens, with a slot of a category the pack defines; a message; and
-// a corpus
+// D_TESTS_DESC_LAMP_HEAD
+//   constant: a lamp's head. The lamp: words, one with a sense; a
+// construction of its own, in a category the core opens, with a slot of a
+// category the pack defines; a message; and a corpus.
 #define D_TESTS_DESC_LAMP_HEAD                                                \
     "# a lamp, named as it is dubbed\n"                                       \
     "pack test.lamp\n"                                                        \

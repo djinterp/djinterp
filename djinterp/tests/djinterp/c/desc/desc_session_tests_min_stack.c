@@ -19,8 +19,7 @@
 #include <string.h>  // memcpy, strcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // English
-#include "../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // the
-                                                                        // stack
+#include "../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // the stack
 
 
 //==============================================================================
@@ -168,11 +167,9 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_named[] =
     { NULL, NULL }
 };
 
-// T7's safety probes (bindings.html): every wrapped or marked shape
-// the stack does not handle is refused, or is not its own, and none is done
-// or answered as if it were not there (M1, M2); a sequence with one command
-// the stack can't do is refused whole, none of it done (L28 A); the stack is
-// the same after
+// D_TESTS_DESC_CAN_SAY
+//   constant: what the stack says it can say, its answer to a question it
+// does not handle.
 #define D_TESTS_DESC_CAN_SAY   "I can say what is on top, how many numbers " \
                                "are on the stack, whether it is empty, and " \
                                "whether a number is on it."
@@ -181,6 +178,11 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_named[] =
 //   constant: the stack's answer to a question of another time.
 #define D_TESTS_DESC_NOW "I can say only how the stack is now."
 
+// T7's safety probes (bindings.html): every wrapped or marked shape
+// the stack does not handle is refused, or is not its own, and none is done
+// or answered as if it were not there (M1, M2); a sequence with one command
+// the stack can't do is refused whole, none of it done (L28 A); the stack is
+// the same after
 static const struct dj_tests_desc_exchange dj_internal_tests_desc_probes[] =
 {
     { "push 3 and 5",             "I pushed 3 and 5; 5 is on top." },

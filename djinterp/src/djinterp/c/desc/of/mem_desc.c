@@ -1111,6 +1111,9 @@ d_internal_mem_desc_arena_contents(
     // without the tallies.
     #define D_MEM_DESC_ARENA_CONTENTS  d_internal_mem_desc_arena_contents
 #else
+    // D_MEM_DESC_ARENA_CONTENTS
+    //   constant: NULL: without the tallies, an arena's contents are not
+    // described.
     #define D_MEM_DESC_ARENA_CONTENTS  NULL
 #endif  // D_INTERNAL_MEM_STATS
 
@@ -1535,6 +1538,9 @@ d_internal_mem_desc_pool_contents(
     // without the tallies.
     #define D_MEM_DESC_POOL_CONTENTS  d_internal_mem_desc_pool_contents
 #else
+    // D_MEM_DESC_POOL_CONTENTS
+    //   constant: NULL: without the tallies, a pool's contents are not
+    // described.
     #define D_MEM_DESC_POOL_CONTENTS  NULL
 #endif  // D_INTERNAL_MEM_STATS
 

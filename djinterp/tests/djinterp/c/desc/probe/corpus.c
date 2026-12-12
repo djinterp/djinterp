@@ -294,8 +294,8 @@ oracle(
     struct tally*   _t
 )
 {
-    static struct look parser;
-    static struct look chart;
+    static struct look parser = { 0 };
+    static struct look chart = { 0 };
 
     look_at(_s,
             D_DESC_READER_GLR,

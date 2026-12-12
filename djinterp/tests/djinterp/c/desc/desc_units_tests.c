@@ -1125,7 +1125,7 @@ d_tests_desc_units_options(
                    (d_desc_declare(D_DESC_OF(dj_tests_shelf)) == 0) ));
 #if D_DESC_OPTIONS_BUILT
     {
-        static struct dj_option_env_registry registry;
+        static struct dj_option_env_registry registry = { 0 };
         const int32_t source = D_OPTION_ENV_SOURCE_COMMAND_LINE;
 
         D_TEST_CHECK(_suite,

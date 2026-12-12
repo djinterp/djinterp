@@ -299,7 +299,7 @@ d_tests_desc_of_mem_arena(
     struct dj_test_suite* _suite
 )
 {
-    static unsigned char    storage[1024];
+    static unsigned char    storage[1024] = { 0 };
     struct dj_arena         arena = { 0 };
     struct dj_tests_of_keep keep = { 0 };
     char                    text[256] = { 0 };
@@ -786,7 +786,7 @@ d_tests_desc_of_mem_block_tally(
     struct dj_test_suite* _suite
 )
 {
-    static unsigned char    storage[64];
+    static unsigned char    storage[64] = { 0 };
     struct dj_mem_block     block = { 0 };
     struct dj_mem_stats     stats = { 0 };
     struct dj_tests_of_keep keep = { 0 };
