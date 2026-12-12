@@ -218,12 +218,13 @@ d_tests_dtest()
     using djinterp::desc::type_name;
     using djinterp::desc::units;
 
+    // every field given, the hooks none and the time limit the run's
     static const struct dj_test_case_spec   cases[] =
-        { { "d_tests_pass", "#1: it passes", d_tests_pass } };
+        { { "d_tests_pass", "#1: it passes", d_tests_pass, 0ul } };
     static const struct dj_test_block_spec  blocks[] =
-        { { "only", "the one block", cases, 1u } };
+        { { "only", "the one block", cases, 1u, NULL, NULL, NULL, NULL } };
     static const struct dj_test_module_spec module =
-        { "harness", "the harness's spec", blocks, 1u };
+        { "harness", "the harness's spec", blocks, 1u, NULL, NULL };
     struct dj_test_summary summary = {};
 
     std::printf("  DTest: units, names, describe() and facts()\n");
