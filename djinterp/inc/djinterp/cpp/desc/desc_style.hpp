@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_style.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -167,6 +167,7 @@ public:
         const DConstruction<Language>& _construction
     ) D_NOEXCEPT
     {
+        // a construction, while there is room
         if (m_count < Capacity)
         {
             m_names[m_count++] = _construction.name;

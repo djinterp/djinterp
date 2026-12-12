@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/c/desc/desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -355,6 +355,7 @@ d_desc_emit(
     uint32_t                _truth
 )
 {
+    // a fact the sink does not want
     if (d_desc_wants(_sink,
                      _layer,
                      _importance) == 0)
@@ -362,6 +363,7 @@ d_desc_emit(
         return (_sink->stopped != 0u) ? 1 : 0;
     }
 
+    // no machine, or one that takes no facts
     if ( (_sink->machine == NULL) ||
          (_sink->machine->fact == NULL) )
     {
@@ -377,6 +379,7 @@ d_desc_emit(
                                  (uint8_t)_importance,
                                  (uint8_t)_truth };
 
+    // a machine that says stop
     if (_sink->machine->fact(_sink->context,
                              &fact) != 0)
     {
@@ -404,6 +407,7 @@ d_desc_text(
     size_t               _size
 )
 {
+    // no text operation: one fact, "text"
     if ( (_sink->machine == NULL) ||
          (_sink->machine->text == NULL) )
     {
@@ -417,6 +421,7 @@ d_desc_text(
                            (uint32_t)D_DESC_TRUTH_OBSERVED);
     }
 
+    // wanted, and the machine says stop
     if ( (d_desc_wants(_sink,
                        (uint32_t)D_DESC_LAYER_INTENT,
                        0u) != 0) &&
@@ -448,6 +453,7 @@ d_desc_enter(
     const char*          _label
 )
 {
+    // contents not wanted, or the limit reached
     if ( (d_desc_wants(_sink,
                        (uint32_t)D_DESC_LAYER_CONTENTS,
                        0u) == 0)                    ||
@@ -456,6 +462,7 @@ d_desc_enter(
         return 0;
     }
 
+    // a machine that says stop on entering
     if ( (_sink->machine != NULL)        &&
          (_sink->machine->enter != NULL) &&
          (_sink->machine->enter(_sink->context,
@@ -484,6 +491,7 @@ d_desc_leave(
     struct dj_desc_sink* _sink
 )
 {
+    // no level open
     if (_sink->depth == 0u)
     {
         return;
@@ -491,6 +499,7 @@ d_desc_leave(
 
     --_sink->depth;
 
+    // a machine that says stop on leaving
     if ( (_sink->machine != NULL)        &&
          (_sink->machine->leave != NULL) &&
          (_sink->machine->leave(_sink->context,
@@ -521,23 +530,27 @@ d_desc_run(
     const void*          _object
 )
 {
+    // no machine: nothing to run
     if (_sink->machine == NULL)
     {
         return 0;
     }
 
+    // a machine that says stop as it begins
     if ( (_sink->machine->begin != NULL) &&
          (_sink->machine->begin(_sink->context) != 0) )
     {
         _sink->stopped = 1u;
     }
 
+    // the describer, unless stopped
     if (_sink->stopped == 0u)
     {
         (void)_describer(_object,
                          _sink);
     }
 
+    // the machine's end, where it has one
     if (_sink->machine->end != NULL)
     {
         _sink->machine->end(_sink->context);
@@ -585,17 +598,20 @@ d_desc_run_text(
     const void*            _object
 )
 {
+    // no machine: nothing to run
     if (_sink->machine == NULL)
     {
         return 0;
     }
 
+    // a machine that says stop as it begins
     if ( (_sink->machine->begin != NULL) &&
          (_sink->machine->begin(_sink->context) != 0) )
     {
         _sink->stopped = 1u;
     }
 
+    // the describer, unless stopped
     if (_sink->stopped == 0u)
     {
         (void)_describer(_object,
@@ -603,6 +619,7 @@ d_desc_run_text(
                          _sink);
     }
 
+    // the machine's end, where it has one
     if (_sink->machine->end != NULL)
     {
         _sink->machine->end(_sink->context);

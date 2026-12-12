@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/container/stack/min_stack_desc.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -127,6 +127,7 @@ public:
         DMinStackDesc&& _other
     ) D_NOEXCEPT
     {
+        // not itself: its stack freed, the other's taken
         if (this != &_other)
         {
             ::d_min_stack_desc_free(m_stack);

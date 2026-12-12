@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/of/mem_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/mem_desc.h"  // corresponding header
 
@@ -79,6 +79,7 @@ d_internal_mem_desc_source_name(
     const struct dj_mem_source* _source
 )
 {
+    // a source with a vtable: its name
     if (_source->vtable != NULL)
     {
         return _source->vtable->name;
@@ -124,6 +125,7 @@ d_internal_mem_desc_stats_contents(
     struct dj_desc_sink*       _sink
 )
 {
+    // no level for the tally
     if (d_desc_enter(_sink,
                      "stats",
                      "allocation tally") == 0)
@@ -212,6 +214,7 @@ d_internal_mem_desc_stats_plan(
 {
     const struct dj_mem_stats* stats = (const struct dj_mem_stats*)_object;
 
+    // at the line: a tally of nothing
     if ( (_ring >= D_DESC_RING_LINE)    &&
          (stats->acquire_count == 0u)  &&
          (stats->bytes_reserved == 0u) )
@@ -238,6 +241,7 @@ d_internal_mem_desc_stats_peak(
     uint32_t                   _field
 )
 {
+    // the field, by its number
     switch (_field)
     {
         case D_MEM_DESC_STATS_PEAK_BYTES:
@@ -292,6 +296,7 @@ d_internal_mem_desc_stats_read(
 {
     const struct dj_mem_stats* stats = (const struct dj_mem_stats*)_object;
 
+    // the field, by its number
     switch (_field)
     {
         case D_MEM_DESC_STATS_BYTES_LIVE:
@@ -497,6 +502,7 @@ d_internal_mem_desc_block_plan(
 {
     const struct dj_mem_block* block = (const struct dj_mem_block*)_object;
 
+    // at the line: a block of nothing
     if ( (_ring >= D_DESC_RING_LINE) &&
          ( (block->ptr == NULL) ||
            (block->size == 0u) ) )
@@ -523,6 +529,7 @@ d_internal_mem_desc_block_read(
 {
     const struct dj_mem_block* block = (const struct dj_mem_block*)_object;
 
+    // its size
     if (_field == D_MEM_DESC_BLOCK_SIZE)
     {
         return d_internal_mem_desc_size((block->ptr != NULL) ? block->size
@@ -664,6 +671,7 @@ d_internal_mem_desc_source_plan(
     const struct dj_mem_source* source = (const struct dj_mem_source*)_object;
     uint32_t                    bits   = 0u;
 
+    // at the line: unset, or named
     if (_ring >= D_DESC_RING_LINE)
     {
         bits |= (source->vtable == NULL) ? D_MEM_DESC_SOURCE_IF_UNSET : 0u;
@@ -671,6 +679,7 @@ d_internal_mem_desc_source_plan(
                     ? D_MEM_DESC_SOURCE_IF_NAMED : 0u;
     }
 
+    // at the sentence: one that reallocates
     if ( (_ring >= D_DESC_RING_SENTENCE) &&
          (d_internal_mem_desc_source_reallocates(source) != 0) )
     {
@@ -696,6 +705,7 @@ d_internal_mem_desc_source_read(
 {
     const struct dj_mem_source* source = (const struct dj_mem_source*)_object;
 
+    // the field, by its number
     switch (_field)
     {
         case D_MEM_DESC_SOURCE_SET:
@@ -912,6 +922,7 @@ d_internal_mem_desc_arena_used(
     const struct dj_arena_region* region = _arena->head;
     dj_mem_size                   total  = 0u;
 
+    // each region's used bytes
     while (region != NULL)
     {
         total = (dj_mem_size)(total + region->used);
@@ -1011,6 +1022,7 @@ d_internal_mem_desc_arena_plan(
     const struct dj_arena* arena = (const struct dj_arena*)_object;
     uint32_t               bits  = 0u;
 
+    // at the line: empty, or chained
     if (_ring >= D_DESC_RING_LINE)
     {
         bits |= (d_internal_mem_desc_arena_used(arena) == 0u)
@@ -1019,6 +1031,7 @@ d_internal_mem_desc_arena_plan(
                     ? D_MEM_DESC_ARENA_IF_CHAINED : 0u;
     }
 
+    // at the sentence: fixed, foreign, or bounded
     if (_ring >= D_DESC_RING_SENTENCE)
     {
         bits |= (d_internal_mem_desc_arena_fixed(arena) != 0)
@@ -1055,6 +1068,7 @@ d_internal_mem_desc_arena_read(
 {
     const struct dj_arena* arena = (const struct dj_arena*)_object;
 
+    // the field, by its number
     switch (_field)
     {
         case D_MEM_DESC_ARENA_USED:
@@ -1432,6 +1446,7 @@ d_internal_mem_desc_pool_plan(
     const struct dj_pool* pool = (const struct dj_pool*)_object;
     uint32_t              bits = 0u;
 
+    // at the line: empty, or full
     if (_ring >= D_DESC_RING_LINE)
     {
         bits |= (pool->live == 0u) ? D_MEM_DESC_POOL_IF_EMPTY : 0u;
@@ -1440,6 +1455,7 @@ d_internal_mem_desc_pool_plan(
                     ? D_MEM_DESC_POOL_IF_FULL : 0u;
     }
 
+    // at the sentence: its policy
     if (_ring >= D_DESC_RING_SENTENCE)
     {
         bits |= (pool->policy == (uint8_t)D_POOL_POLICY_MONOTONIC)
@@ -1451,6 +1467,7 @@ d_internal_mem_desc_pool_plan(
         bits |= (pool->max_slots != 0u) ? D_MEM_DESC_POOL_IF_BOUNDED : 0u;
     }
 
+    // in detail: reuse, blocks, and a name
     if (_ring >= D_DESC_RING_DETAILED)
     {
         bits |= (d_internal_mem_desc_pool_free(pool) != 0u)
@@ -1479,6 +1496,7 @@ d_internal_mem_desc_pool_read(
 {
     const struct dj_pool* pool = (const struct dj_pool*)_object;
 
+    // the field, by its number
     switch (_field)
     {
         case D_MEM_DESC_POOL_LIVE:

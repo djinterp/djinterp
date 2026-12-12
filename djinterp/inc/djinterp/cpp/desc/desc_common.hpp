@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -165,6 +165,7 @@ NS_INTERNAL
         std::size_t length = _writer(small,
                                      sizeof(small));
 
+        // it fit the small buffer: that text
         if (length < sizeof(small))
         {
             return std::string(small,

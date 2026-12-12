@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_language.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -229,11 +229,13 @@ public:
             m_pack.article = &internal::d_internal_desc_cpp_article;
         }
 
+        // a number reader, where the language has one
         if (_pack.number_read != D_NULLPTR)
         {
             m_pack.number_read = &internal::d_internal_desc_cpp_number_read;
         }
 
+        // a number writer, where the language has one
         if (_pack.number_write != D_NULLPTR)
         {
             m_pack.number_write =
@@ -495,6 +497,7 @@ NS_INTERNAL
         std::size_t _capacity
     )
     {
+        // an empty text, where there is room
         if (_capacity != 0u)
         {
             _out[0] = '\0';

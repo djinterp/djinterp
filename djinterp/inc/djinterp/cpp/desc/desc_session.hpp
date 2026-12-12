@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -466,6 +466,7 @@ public:
         const DTerm& _term
     ) D_NOEXCEPT
     {
+        // no term, or no room for another
         if ( (!_term.valid()) ||
              (m_reply.count >= D_DESC_REPLY_TERMS) )
         {
@@ -494,6 +495,7 @@ public:
     {
         std::size_t size = _why.size();
 
+        // why cut to fit
         if (size >= sizeof(m_reply.why))
         {
             size = sizeof(m_reply.why) - 1u;
@@ -665,6 +667,7 @@ public:
         std::string out;
         std::size_t i;
 
+        // each line, the separator between
         for (i = 0; i < m_lines.size(); ++i)
         {
             if (i != 0u)
@@ -1048,6 +1051,7 @@ public:
                                                    why,
                                                    sizeof(why));
 
+        // why, where asked
         if (_why != D_NULLPTR)
         {
             *_why = why;
@@ -1077,6 +1081,7 @@ public:
                                               why,
                                               sizeof(why));
 
+        // why, where asked
         if (_why != D_NULLPTR)
         {
             *_why = why;
@@ -1115,6 +1120,7 @@ public:
                                                            why,
                                                            sizeof(why));
 
+        // why, where asked
         if (_why != D_NULLPTR)
         {
             *_why = why;
@@ -1567,6 +1573,7 @@ public:
         std::vector<const ::dj_desc_term*>   items(_count);
         std::size_t                          i;
 
+        // each item's core term
         for (i = 0; i < _count; ++i)
         {
             items[i] = _items[i].core();
@@ -1773,6 +1780,7 @@ public:
         DSession&& _other
     ) D_NOEXCEPT
     {
+        // not itself: its session freed, the other's taken
         if (this != &_other)
         {
             ::d_desc_free(m_session);
@@ -1859,6 +1867,7 @@ public:
      */
     ~DPack()
     {
+        // the pack, unloaded where it was loaded
         if (m_pack != D_NULLPTR)
         {
             (void)::d_desc_pack_unload(m_session,
@@ -2011,6 +2020,7 @@ public:
         DPack&& _other
     ) D_NOEXCEPT
     {
+        // not itself: its pack unloaded, the other's taken
         if (this != &_other)
         {
             if (m_pack != D_NULLPTR)

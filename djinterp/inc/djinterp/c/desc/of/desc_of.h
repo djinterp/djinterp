@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/desc/of/desc_of.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -152,6 +152,7 @@ d_desc_of_holds(
 {
     size_t index = 0u;
 
+    // each row, to the first whose offset or width is not the one recorded
     for (index = 0u; index < _count; ++index)
     {
         if ( (_rows[index].recorded != _rows[index].actual) ||
@@ -161,6 +162,7 @@ d_desc_of_holds(
         }
     }
 
+    // that row, where asked
     if (_index != NULL)
     {
         *_index = index;
@@ -195,6 +197,7 @@ d_desc_of_agree(
     size_t count = (_built_count < _here_count) ? _built_count : _here_count;
     size_t index = 0u;
 
+    // each row, to the first the two lay out differently
     for (index = 0u; index < count; ++index)
     {
         if ( (strcmp(_built[index].type,
@@ -211,6 +214,7 @@ d_desc_of_agree(
         }
     }
 
+    // that row, where asked
     if (_index != NULL)
     {
         *_index = index;

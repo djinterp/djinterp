@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding header
 // std
@@ -373,6 +373,7 @@ d_internal_desc_identifier(
     const char* _name
 )
 {
+    // no name, an empty one, or one that begins with a digit
     if ( (_name == NULL) ||
          (_name[0] == '\0') ||
          ( (_name[0] >= '0') &&
@@ -381,6 +382,7 @@ d_internal_desc_identifier(
         return 0;
     }
 
+    // each character: a letter, a digit or an underscore
     for (const char* at = _name; *at != '\0'; ++at)
     {
         if ( !( ( (*at >= 'a') &&
@@ -412,14 +414,17 @@ d_desc_declare(
     struct dj_internal_desc_djin_state* djin  = &dj_internal_desc_djin;
     uint32_t                      count = djin->frame.scope_count;
 
+    // no type, or one whose name is no identifier
     if ( (_type == NULL) ||
          (d_internal_desc_identifier(_type->name) == 0) )
     {
         return -1;
     }
 
+    // each scope declared, for this one
     for (uint32_t index = 0u; index < count; ++index)
     {
+        // declared already
         if (strcmp(djin->scopes[index],
                    _type->name) == 0)
         {
@@ -427,6 +432,7 @@ d_desc_declare(
         }
     }
 
+    // no room for another
     if (count >= (uint32_t)D_CFG_DESC_SCOPES)
     {
         return -1;
@@ -462,6 +468,7 @@ d_internal_desc_option(
     uint32_t                    scope = D_OPTION_ENV_GLOBAL;
     struct dj_option_result     found = { 0 };
 
+    // a type: its scope
     if ( (_type != NULL) &&
          (_type->name != NULL) )
     {
@@ -469,6 +476,7 @@ d_internal_desc_option(
                                         _type->name,
                                         strlen(_type->name));
 
+        // found: that scope
         if (found.is_ok)
         {
             scope = found.payload.value;

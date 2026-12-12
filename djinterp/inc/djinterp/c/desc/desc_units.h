@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/desc/desc_units.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -656,6 +656,7 @@ d_desc_buffer_init(
     _buffer->size      = 0u;
     _buffer->truncated = 0u;
 
+    // an empty text, where there is room
     if (_capacity != 0u)
     {
         _data[0] = '\0';
@@ -683,11 +684,13 @@ d_desc_put_buffer(
     struct dj_desc_buffer* buffer = (struct dj_desc_buffer*)_context;
     size_t                 room   = 0u;
 
+    // the room left, the terminator kept
     if (buffer->capacity > buffer->size + 1u)
     {
         room = buffer->capacity - buffer->size - 1u;
     }
 
+    // what does not fit is cut
     if (_size > room)
     {
         _size             = room;
@@ -702,6 +705,7 @@ d_desc_put_buffer(
         buffer->size += _size;
     }
 
+    // the text ended, where there is room
     if (buffer->capacity != 0u)
     {
         buffer->data[buffer->size] = '\0';

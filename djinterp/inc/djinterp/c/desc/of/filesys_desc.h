@@ -321,6 +321,7 @@ d_desc_of_filesys_layout_here(
                                message)
     };
 
+    // the rows, where asked
     if (_rows != NULL)
     {
         *_rows = rows;
@@ -328,6 +329,7 @@ d_desc_of_filesys_layout_here(
 
     return sizeof(rows) / sizeof(rows[0]);
 #else
+    // no rows in this build
     if (_rows != NULL)
     {
         *_rows = NULL;

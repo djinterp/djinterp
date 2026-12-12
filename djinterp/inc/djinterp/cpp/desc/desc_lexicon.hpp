@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_lexicon.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -244,6 +244,7 @@ public:
         std::vector<std::string> out;
         const char*              at = valid() ? m_entry->frames : D_NULLPTR;
 
+        // each frame, between the bars
         while (at != D_NULLPTR)
         {
             const char* bar = std::strchr(at,
@@ -272,6 +273,7 @@ public:
         std::vector<std::string> out;
         const char*              at = valid() ? m_entry->refuses : D_NULLPTR;
 
+        // each preposition, between the spaces
         while ( (at != D_NULLPTR) &&
                 (*at != '\0') )
         {
@@ -453,6 +455,7 @@ public:
         DLexicon&& _other
     ) D_NOEXCEPT
     {
+        // not itself: its lexicon freed, the other's taken
         if (this != &_other)
         {
             ::d_desc_lexicon_free(m_lexicon);
@@ -506,6 +509,7 @@ public:
                                                    why,
                                                    sizeof(why));
 
+        // why, where asked
         if (_why != D_NULLPTR)
         {
             *_why = why;

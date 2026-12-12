@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/desc/desc_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_djin.h"  // corresponding header
 // std
@@ -157,6 +157,7 @@ d_internal_desc_djin_category(
         { "adv",       D_DESC_CATEGORY_ADV  }
     };
 
+    // each category's word, for the one given
     for (size_t i = 0u;
          i < sizeof(dj_internal_desc_djin_categories) /
              sizeof(dj_internal_desc_djin_categories[0]);
@@ -207,6 +208,7 @@ d_internal_desc_djin_answer(
     {
         int c = getc(stdin);
 
+        // the rest of the line, passed over
         while ( (c != EOF) &&
                 (c != '\n') )
         {
@@ -242,6 +244,7 @@ d_internal_desc_djin_copy(
     const size_t size = strlen(_text) + 1u;
     char* const  copy = (char*)malloc(size);
 
+    // the copy, ended with a zero
     if (copy != NULL)
     {
         memcpy(copy,
@@ -470,6 +473,7 @@ d_internal_desc_djin_files(
     held = ( (held == 0) &&
              (errno == 0) ) ? 0 : -1;
 
+    // the folder, closed where it was opened
     if (dir != NULL)
     {
         (void)d_dir_close(dir);
@@ -482,6 +486,7 @@ d_internal_desc_djin_files(
         free(_names[--count]);
     }
 
+    // the names in order
     if (held == 0)
     {
         qsort((void*)_names,
@@ -516,6 +521,7 @@ d_internal_desc_djin_new_words(
     const size_t count = d_desc_lexicon_count(_from);
     int          held  = 0;
 
+    // each word of the lexicon read
     for (size_t i = 0u;
          (held == 0) &&
          (i < count);
@@ -581,6 +587,7 @@ d_internal_desc_djin_domains(
                                      D_INTERNAL_DESC_DJIN_FILES)
         : -1;
 
+    // a lexicon that does not load
     if (count < 0)
     {
         (void)snprintf(_why,
@@ -853,6 +860,7 @@ d_internal_desc_djin_ask_all(
     {
         int read = 0;
 
+        // a question that cannot be asked
         if (d_internal_desc_djin_ask(_call,
                                      &question) == 0)
         {
@@ -887,6 +895,7 @@ d_internal_desc_djin_ask_all(
                            "not taken: %s\n",
                            (read < 0) ? "the answer is too long" : why);
 
+            // a line that cannot be written
             if (d_internal_desc_djin_put(_call,
                                          line) == 0)
             {
@@ -988,10 +997,12 @@ d_internal_desc_djin_heading(
     size_t column = d_desc_tab_column(_tab,
                                       _heading);
 
+    // no such heading: a new column
     if (column == D_INTERNAL_DESC_DJIN_NONE)
     {
         column = d_desc_tab_columns(_tab);
 
+        // a heading that cannot be set
         if (d_desc_tab_set(_tab,
                            0u,
                            column,
@@ -1025,6 +1036,7 @@ d_internal_desc_djin_find(
     const char*               _also_text
 )
 {
+    // each row after the headings, for the one with the text
     for (size_t r = 1u; r < d_desc_tab_rows(_tab); ++r)
     {
         if ( (strcmp(d_desc_tab_cell(_tab,
@@ -1230,6 +1242,7 @@ d_internal_desc_djin_next_text(
     char* const  text = (char*)malloc(room);
     size_t       used = 0u;
 
+    // no memory for the text
     if (text == NULL)
     {
         return NULL;
@@ -1243,6 +1256,7 @@ d_internal_desc_djin_next_text(
                             _question->name,
                             _question->prompt);
 
+    // each choice, while there is room
     for (size_t i = 0u;
          ( (i < _question->count) &&
            (used < room) );
@@ -1491,6 +1505,7 @@ d_internal_desc_djin_drive(
                                               column);
         int          again  = 0;
 
+        // a question asked before in this row
         for (size_t i = 0u;
              ( (i < count) &&
                (again == 0) );
@@ -1581,6 +1596,7 @@ d_internal_desc_djin_rows(
                                        r,
                                        _batch->verb));
 
+        // a row with no word
         if (word[0] == '\0')
         {
             continue;
@@ -1639,6 +1655,7 @@ d_internal_desc_djin_report(
                                    "refused, by the settled verbs:")
         : held;
 
+    // each tally, a line
     for (size_t t = 0u;
          ( (held != 0) &&
            (t < _batch->tally_count) );
@@ -2369,6 +2386,7 @@ d_internal_desc_djin_form_run(
     struct dj_internal_desc_djin_args args     = { 0 };
     unsigned                          category = 0u;
 
+    // arguments that do not read
     if (d_internal_desc_djin_args(_call,
                                   &args) != 0)
     {
@@ -2387,6 +2405,7 @@ d_internal_desc_djin_form_run(
         ? d_internal_desc_djin_category(args.named)
         : 0u;
 
+    // no word, or no category named
     if ( (args.has_word == 0) ||
          (args.has_named == 0) )
     {
@@ -2399,6 +2418,7 @@ d_internal_desc_djin_form_run(
         return D_CLI_EXIT_TROUBLE;
     }
 
+    // a category that is none
     if (category == 0u)
     {
         d_cli_report(_call->program,

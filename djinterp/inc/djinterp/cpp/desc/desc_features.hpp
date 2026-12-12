@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_features.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -258,10 +258,12 @@ public:
     {
         word_type out = m_bits;
 
+        // each dimension this leaves unsaid: the other's
         for (unsigned d = 0; d < D_DESC_DIMENSIONS; ++d)
         {
             const word_type mask = traits::dimension_bits(d);
 
+            // a dimension this does not say
             if ( (mask != 0u) &&
                  ((static_cast<word_type>(m_bits) & mask) == 0u) )
             {

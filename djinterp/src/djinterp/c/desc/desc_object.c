@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/desc/desc_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_object.h"  // corresponding header
 
@@ -85,11 +85,13 @@ d_desc_meta_inherits(
     const struct dj_desc_meta* _other
 )
 {
+    // the meta and each it inherits, for the other
     for (const struct dj_desc_meta* meta = _meta;
          (meta != NULL) &&
          (_other != NULL);
          meta = meta->base)
     {
+        // found
         if (meta == _other)
         {
             return 1;

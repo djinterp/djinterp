@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/of/test_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/test_desc.h"  // corresponding header
 
@@ -160,8 +160,10 @@ d_internal_test_desc_summary_plan(
         (const struct dj_test_summary*)_object;
     uint32_t bits = 0u;
 
+    // at the line: failing, empty or passing
     if (_ring >= D_DESC_RING_LINE)
     {
+        // a test failing
         if (d_internal_test_desc_failing(summary) != 0)
         {
             bits |= D_TEST_DESC_SUM_IF_FAILING;
@@ -173,6 +175,7 @@ d_internal_test_desc_summary_plan(
         }
     }
 
+    // at the sentence: failures, and tests not run
     if (_ring >= D_DESC_RING_SENTENCE)
     {
         bits |= (d_internal_test_desc_failed(summary) != 0)
@@ -211,6 +214,7 @@ d_internal_test_desc_summary_read(
     size_t settled = summary->tests_failed + summary->tests_skipped +
                      summary->tests_not_run;
 
+    // the field, by its number
     switch (_field)
     {
         case D_TEST_DESC_SUM_PASSED:
@@ -673,6 +677,7 @@ d_internal_test_desc_stream(
     const struct dj_test_suite_options* _options
 )
 {
+    // an output named: none, or a file
     if (_options->output != NULL)
     {
         return (strcmp(_options->output,
@@ -680,11 +685,13 @@ d_internal_test_desc_stream(
                    ? 5u : 4u;
     }
 
+    // an ostream
     if (_options->ostream != NULL)
     {
         return 3u;
     }
 
+    // no stream, or stdout
     if ( (_options->stream == NULL) ||
          (_options->stream == stdout) )
     {
@@ -712,6 +719,7 @@ d_internal_test_desc_options_settings(
 
     bits |= (_options->timing) ? D_TEST_DESC_OPT_IF_TIMED : 0u;
 
+    // a stop after the first failure
     if (_options->stop_on_failure)
     {
         bits |= D_TEST_DESC_OPT_IF_STOP;
@@ -721,6 +729,7 @@ d_internal_test_desc_options_settings(
         bits |= D_TEST_DESC_OPT_IF_MAX;
     }
 
+    // repeated: until a failure, or a count
     if (_options->repeat > 1u)
     {
         bits |= (_options->repeat_until == D_TEST_SUITE_REPEAT_UNTIL_FAILURE)
@@ -752,6 +761,7 @@ d_internal_test_desc_options_plan(
         (const struct dj_test_suite_options*)_object;
     uint32_t bits = 0u;
 
+    // at the line: a filter, where there is one
     if ( (_ring >= D_DESC_RING_LINE) &&
          (options->filter != NULL) &&
          (options->filter[0] != '\0') )
@@ -759,6 +769,7 @@ d_internal_test_desc_options_plan(
         bits |= D_TEST_DESC_OPT_IF_FILTER;
     }
 
+    // at the sentence: what it shows, its table, its settings
     if (_ring >= D_DESC_RING_SENTENCE)
     {
         bits |= (options->show == D_TEST_SUITE_SHOW_FAILURES)
@@ -771,6 +782,7 @@ d_internal_test_desc_options_plan(
         bits |= d_internal_test_desc_options_settings(options);
     }
 
+    // in detail: where it writes
     if (_ring >= D_DESC_RING_DETAILED)
     {
         unsigned stream = d_internal_test_desc_stream(options);
@@ -811,6 +823,7 @@ d_internal_test_desc_options_read(
     const struct dj_test_suite_options* options =
         (const struct dj_test_suite_options*)_object;
 
+    // the field, by its number
     switch (_field)
     {
         case D_TEST_DESC_OPT_SHOW:
@@ -1175,6 +1188,7 @@ d_internal_test_desc_spec_bits(
 {
     uint32_t bits = 0u;
 
+    // at the line: a name, where there is one
     if ( (_ring >= D_DESC_RING_LINE) &&
          (_name != NULL) &&
          (_name[0] != '\0') )
@@ -1182,6 +1196,7 @@ d_internal_test_desc_spec_bits(
         bits |= D_TEST_DESC_SPEC_IF_NAMED;
     }
 
+    // at the sentence: a descriptor, where there is one
     if ( (_ring >= D_DESC_RING_SENTENCE) &&
          (_descriptor != NULL) &&
          (_descriptor[0] != '\0') )
@@ -1206,6 +1221,7 @@ d_internal_test_desc_module_tests(
 {
     size_t total = 0u;
 
+    // each block's tests, counted
     for (size_t index = 0u;
          ( (_module->blocks != NULL) &&
            (index < _module->count) );
@@ -1238,6 +1254,7 @@ d_internal_test_desc_module_plan(
                                                    spec->descriptor,
                                                    _ring);
 
+    // at the line: a module of no blocks
     if ( (_ring >= D_DESC_RING_LINE) &&
          (spec->count == 0u) )
     {
@@ -1268,6 +1285,7 @@ d_internal_test_desc_block_plan(
                                                    spec->descriptor,
                                                    _ring);
 
+    // at the line: a block of no tests
     if ( (_ring >= D_DESC_RING_LINE) &&
          (spec->count == 0u) )
     {
@@ -1298,6 +1316,7 @@ d_internal_test_desc_case_plan(
                                                    spec->descriptor,
                                                    _ring);
 
+    // at the line: a case with no function
     if ( (_ring >= D_DESC_RING_LINE) &&
          (spec->fn == NULL) )
     {
@@ -1324,6 +1343,7 @@ d_internal_test_desc_module_read(
     const struct dj_test_module_spec* spec =
         (const struct dj_test_module_spec*)_object;
 
+    // the field, by its number
     switch (_field)
     {
         case D_TEST_DESC_SPEC_NAME:
@@ -1357,6 +1377,7 @@ d_internal_test_desc_block_read(
     const struct dj_test_block_spec* spec =
         (const struct dj_test_block_spec*)_object;
 
+    // the field, by its number
     switch (_field)
     {
         case D_TEST_DESC_SPEC_NAME:
@@ -1387,6 +1408,7 @@ d_internal_test_desc_case_read(
     const struct dj_test_case_spec* spec =
         (const struct dj_test_case_spec*)_object;
 
+    // the field, by its number
     switch (_field)
     {
         case D_TEST_DESC_SPEC_NAME:
@@ -1418,6 +1440,7 @@ d_internal_test_desc_block_contents(
         (const struct dj_test_block_spec*)_object;
     int                              stopped = 0;
 
+    // no level for the tests
     if (d_desc_enter(_sink,
                      "tests",
                      "tests") == 0)
@@ -1425,6 +1448,7 @@ d_internal_test_desc_block_contents(
         return (_sink->stopped != 0u) ? 1 : 0;
     }
 
+    // each test, until the sink stops
     for (size_t index = 0u;
          ( (spec->tests != NULL) &&
            (index < spec->count) &&
@@ -1464,6 +1488,7 @@ d_internal_test_desc_module_contents(
     const struct dj_test_block_spec*  block = NULL;
     int                               stopped = 0;
 
+    // each block, until the sink stops
     for (size_t index = 0u;
          ( (spec->blocks != NULL) &&
            (index < spec->count) &&
@@ -1471,6 +1496,7 @@ d_internal_test_desc_module_contents(
          ++index)
     {
         block = &spec->blocks[index];
+        // no level for the block
         if (d_desc_enter(_sink,
                          (block->name != NULL) ? block->name : "block",
                          block->descriptor) == 0)

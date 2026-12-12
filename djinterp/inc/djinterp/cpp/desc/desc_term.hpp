@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_term.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -321,6 +321,7 @@ public:
     std::string
     name() const
     {
+        // no term, or one that is neither a word nor a text
         if ( (m_term == D_NULLPTR) ||
              ( (m_term->kind != D_DESC_TERM_SYMBOL) &&
                (m_term->kind != D_DESC_TERM_TEXT) ) )
@@ -376,6 +377,7 @@ public:
     {
         ::dj_desc_number value = ::dj_desc_number();
 
+        // a number: its value
         if (is_number())
         {
             value = m_term->number;

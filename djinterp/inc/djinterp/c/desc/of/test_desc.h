@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -305,6 +305,7 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_module_spec, module, teardown)
     };
 
+    // the rows, where asked
     if (_rows != NULL)
     {
         *_rows = rows;
@@ -312,6 +313,7 @@ d_desc_of_test_layout_here(
 
     return sizeof(rows) / sizeof(rows[0]);
 #else
+    // no rows in this build
     if (_rows != NULL)
     {
         *_rows = NULL;

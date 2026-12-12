@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/of/filesys_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/filesys_desc.h"  // corresponding header
 
@@ -143,36 +143,43 @@ d_internal_fs_desc_mode_kind(
     uint32_t _mode
 )
 {
+    // a regular file
     if (S_ISREG(_mode))
     {
         return D_FS_DESC_KIND_REGULAR;
     }
 
+    // a directory
     if (S_ISDIR(_mode))
     {
         return D_FS_DESC_KIND_DIRECTORY;
     }
 
+    // a link
     if (S_ISLNK(_mode))
     {
         return D_FS_DESC_KIND_LINK;
     }
 
+    // a character device
     if (S_ISCHR(_mode))
     {
         return D_FS_DESC_KIND_CHARACTER;
     }
 
+    // a block device
     if (S_ISBLK(_mode))
     {
         return D_FS_DESC_KIND_BLOCK;
     }
 
+    // a FIFO
     if (S_ISFIFO(_mode))
     {
         return D_FS_DESC_KIND_FIFO;
     }
 
+    // a socket
     if (S_ISSOCK(_mode))
     {
         return D_FS_DESC_KIND_SOCKET;
@@ -194,6 +201,7 @@ d_internal_fs_desc_entry_kind(
     unsigned _type
 )
 {
+    // the kind a directory entry's type says
     switch (_type)
     {
         case DT_REG:  return D_FS_DESC_KIND_REGULAR;
@@ -358,6 +366,7 @@ d_internal_fs_desc_status_plan(
     unsigned kind = d_internal_fs_desc_mode_kind(_status->mode);
     uint32_t bits = D_FS_DESC_KIND_BIT(kind);
 
+    // at the line: an empty regular file
     if ( (_ring >= D_DESC_RING_LINE)          &&
          (kind == D_FS_DESC_KIND_REGULAR)     &&
          (_status->size == 0u) )
@@ -365,6 +374,7 @@ d_internal_fs_desc_status_plan(
         bits |= D_FS_DESC_STAT_IF_EMPTY;
     }
 
+    // in detail: its inode, where it has one
     if ( (_ring >= D_DESC_RING_DETAILED) &&
          (_status->ino != 0u) )
     {
@@ -391,6 +401,7 @@ d_internal_fs_desc_status_read(
 {
     uint32_t mode = _status->mode;
 
+    // the field, by its number
     switch (_field)
     {
         case D_FS_DESC_STAT_KIND:
@@ -779,17 +790,20 @@ d_internal_fs_desc_entry_plan(
 {
     uint32_t bits = 0u;
 
+    // at the line: a name, where there is one
     if ( (_ring >= D_DESC_RING_LINE) &&
          (_entry->name[0] != '\0') )
     {
         bits |= D_FS_DESC_ENTRY_IF_NAMED;
     }
 
+    // at the sentence: its kind
     if (_ring >= D_DESC_RING_SENTENCE)
     {
         bits |= D_FS_DESC_KIND_BIT(d_internal_fs_desc_entry_kind(_entry->type));
     }
 
+    // in detail: its inode, where it has one
     if ( (_ring >= D_DESC_RING_DETAILED) &&
          (_entry->ino != 0u) )
     {
@@ -813,6 +827,7 @@ d_internal_fs_desc_entry_read(
     uint32_t                       _field
 )
 {
+    // the field, by its number
     switch (_field)
     {
         case D_FS_DESC_ENTRY_NAME:
@@ -1143,12 +1158,14 @@ d_internal_fs_desc_notice_plan(
         (const struct dj_file_notice*)_object;
     uint32_t bits = 1u << d_internal_fs_desc_level(notice);
 
+    // at the line: the function, where there is one
     if ( (_ring >= D_DESC_RING_LINE) &&
          (notice->function != NULL) )
     {
         bits |= D_FS_DESC_NOTICE_IF_FUNCTION;
     }
 
+    // at the sentence: a path, a message, a code
     if (_ring >= D_DESC_RING_SENTENCE)
     {
         bits |= (notice->path != NULL) ? D_FS_DESC_NOTICE_IF_PATH : 0u;
@@ -1177,6 +1194,7 @@ d_internal_fs_desc_notice_read(
     const struct dj_file_notice* notice =
         (const struct dj_file_notice*)_object;
 
+    // the field, by its number
     switch (_field)
     {
         case D_FS_DESC_NOTICE_LEVEL:
