@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/desc/desc_lexicon.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -61,6 +61,7 @@ d_desc_category_find(
     size_t      _size
 )
 {
+    // each category's name, for the one named
     for (unsigned c = 1; c < D_DESC_CATEGORIES; ++c)
     {
         if ( (strlen(dj_internal_desc_categories[c]) == _size) &&
@@ -88,12 +89,14 @@ d_desc_form_spec(
     unsigned                       _form
 )
 {
+    // no language, or one with no forms
     if ( (_language == NULL) ||
          (_language->forms == NULL) )
     {
         return NULL;
     }
 
+    // each form of the language, for the one asked
     for (const struct dj_desc_form_spec* spec = _language->forms;
          spec->category != 0u;
          ++spec)
@@ -121,12 +124,14 @@ d_desc_form_named(
     size_t                         _size
 )
 {
+    // no language, or one with no forms
     if ( (_language == NULL) ||
          (_language->forms == NULL) )
     {
         return NULL;
     }
 
+    // each form of the language, for the one named
     for (const struct dj_desc_form_spec* spec = _language->forms;
          spec->category != 0u;
          ++spec)
@@ -157,6 +162,7 @@ d_desc_form_features(
     unsigned                       _form
 )
 {
+    // no entry: no features
     if (_entry == NULL)
     {
         return 0u;
@@ -189,6 +195,7 @@ d_internal_desc_has_form(
     unsigned                       _form
 )
 {
+    // its lemma, a form it lists, or one the language's hook makes
     if ( (_form == D_DESC_WORD_FORM_BASE) ||
          (_entry->forms[_form] != NULL) ||
          (_language->inflect != NULL) )
@@ -196,12 +203,14 @@ d_internal_desc_has_form(
         return 1;
     }
 
+    // no rules to make one
     if ( (_language->morphology == NULL) ||
          (_language->morphology->sets == NULL) )
     {
         return 0;
     }
 
+    // each rule set, for one that makes the form for the category
     for (const struct dj_desc_rule_set* set = _language->morphology->sets;
          set->category != 0u;
          ++set)
@@ -236,6 +245,7 @@ d_desc_form_choose(
     unsigned                          best       = 0u;
     int                               best_score = -1;
 
+    // no entry, no language, no forms, or no layout
     if ( (_entry == NULL) ||
          (_language == NULL) ||
          (_language->forms == NULL) ||
@@ -246,6 +256,7 @@ d_desc_form_choose(
 
     const dj_desc_features* dimensions = _language->layout->dims;
 
+    // each form of the entry's category it has
     for (const struct dj_desc_form_spec* spec = _language->forms;
          spec->category != 0u;
          ++spec)
@@ -262,6 +273,7 @@ d_desc_form_choose(
                                                             spec->features,
                                                             _entry->features);
 
+        // a form that disagrees with what is wanted
         if (!d_desc_features_agree(_language,
                                    have,
                                    _wanted))
@@ -274,6 +286,7 @@ d_desc_form_choose(
         // that says what is wanted is chosen
         int score = 0;
 
+        // each dimension, scored
         for (size_t d = 0; d < D_DESC_DIMENSIONS; ++d)
         {
             if (dimensions[d] == 0u)
@@ -281,6 +294,7 @@ d_desc_form_choose(
                 continue;
             }
 
+            // said by both: for the form
             if ( ((spec->features & dimensions[d]) != 0u) &&
                  ((_wanted & dimensions[d]) != 0u) )
             {
@@ -293,6 +307,7 @@ d_desc_form_choose(
             }
         }
 
+        // the best so far; the first on a tie
         if (score > best_score)
         {
             best_score = score;
@@ -365,6 +380,7 @@ d_desc_features_merge(
     const struct dj_desc_layout*   l   = d_internal_desc_layout(_language);
     dj_desc_features               out = _a & l->fields;
 
+    // each dimension _a leaves unsaid: _b's
     for (size_t d = 0; d < D_DESC_DIMENSIONS; ++d)
     {
         if ( (l->dims[d] != 0u) &&
@@ -413,13 +429,16 @@ d_desc_features_read(
 
     names = d_internal_desc_layout(_language)->names;
 
+    // a language with no feature names reads only nothing
     if (names == NULL)
     {
         return (_size == 0u) ? 0 : -1;
     }
 
+    // each name between the dots
     while (at < _size)
     {
+        // up to the next dot
         for (end = at;
              (end < _size) &&
              (_names[end] != '.');
@@ -427,6 +446,7 @@ d_desc_features_read(
         {
         }
 
+        // the language's feature names, for this one
         for (k = 0; names[k].name != NULL; ++k)
         {
             if ( (strlen(names[k].name) == end - at) &&
@@ -438,6 +458,7 @@ d_desc_features_read(
             }
         }
 
+        // a name it has not
         if (names[k].name == NULL)
         {
             return -1;
@@ -447,6 +468,7 @@ d_desc_features_read(
         at       = end + 1u;
     }
 
+    // the features, where asked
     if (_out != NULL)
     {
         *_out = features;
@@ -474,11 +496,13 @@ d_desc_features_write(
 
     names = d_internal_desc_layout(_language)->names;
 
+    // an empty text first
     if (_capacity != 0u)
     {
         _out[0] = '\0';
     }
 
+    // each feature name the features say
     for (size_t k = 0;
          (names != NULL) &&
          (names[k].name != NULL);
@@ -491,6 +515,7 @@ d_desc_features_write(
 
         const size_t n = strlen(names[k].name);
 
+        // a dot between names
         if ( (at != 0u) &&
              (at + 1u < _capacity) )
         {
@@ -499,6 +524,7 @@ d_desc_features_write(
 
         at += (at != 0u) ? 1u : 0u;
 
+        // the name, where it fits
         if (at + n < _capacity)
         {
             memcpy(_out + at,
@@ -536,6 +562,7 @@ d_desc_lexicon_new(
 {
     struct dj_desc_lexicon*   lexicon = NULL;
 
+    // no language
     if (_language == NULL)
     {
         return NULL;
@@ -543,6 +570,7 @@ d_desc_lexicon_new(
 
     lexicon = (struct dj_desc_lexicon*)malloc(sizeof(*lexicon));
 
+    // no memory for the lexicon
     if (lexicon == NULL)
     {
         return NULL;
@@ -561,6 +589,7 @@ d_desc_lexicon_new(
     lexicon->bucket_count = 64;
     lexicon->buckets = (uint32_t*)malloc(sizeof(uint32_t) * 64u);
 
+    // no memory for its name or its buckets
     if ( (lexicon->name == NULL) ||
          (lexicon->buckets == NULL) )
     {
@@ -569,6 +598,7 @@ d_desc_lexicon_new(
         return NULL;
     }
 
+    // each bucket empty
     for (size_t i = 0; i < 64u; ++i)
     {
         lexicon->buckets[i] = D_DESC_NO_ITEM;
@@ -587,6 +617,7 @@ d_desc_lexicon_free(
     struct dj_desc_lexicon* _lexicon
 )
 {
+    // nothing to free
     if (_lexicon == NULL)
     {
         return;
@@ -635,11 +666,13 @@ d_internal_desc_key(
 
     *_words = 1;
 
+    // an empty key first
     if (_capacity != 0u)
     {
         _out[0] = '\0';
     }
 
+    // each character: spaces made one, the rest folded
     for (; i < _size; i += w)
     {
         w = d_desc_char_at(_text,
@@ -647,6 +680,7 @@ d_internal_desc_key(
                            i,
                            NULL);
 
+        // a space or tab: noted
         if ( (_text[i] == ' ') ||
              (_text[i] == '\t') )
         {
@@ -655,6 +689,7 @@ d_internal_desc_key(
             continue;
         }
 
+        // a space between words: one, where it fits
         if ( (space != 0) &&
              (n != 0u) )
         {
@@ -670,6 +705,7 @@ d_internal_desc_key(
 
         space = 0;
 
+        // the character, lowered, where it fits
         if (n + w < _capacity)
         {
             d_desc_fold(_text + i,
@@ -699,16 +735,19 @@ d_internal_desc_rehash(
 
     uint32_t* buckets = (uint32_t*)malloc(sizeof(uint32_t) * count);
 
+    // no memory for the buckets
     if (buckets == NULL)
     {
         return -1;
     }
 
+    // each bucket empty
     for (size_t i = 0; i < count; ++i)
     {
         buckets[i] = D_DESC_NO_ITEM;
     }
 
+    // each item, hashed into the new buckets
     for (size_t i = 0; i < _lexicon->item_count; ++i)
     {
         const size_t b = (size_t)(_lexicon->items[i].hash & (count - 1u));
@@ -754,6 +793,7 @@ d_internal_desc_index(
                                       sizeof(key),
                                       &words);
 
+    // an empty form is not indexed; one too long is refused
     if ( (size == 0u) ||
          (size >= sizeof(key)) )
     {
@@ -766,10 +806,12 @@ d_internal_desc_index(
                                    D_DESC_FNV_OFFSET) &
                         (_lexicon->bucket_count - 1u));
 
+    // the bucket's items, for the same form indexed already
     for (uint32_t i = _lexicon->buckets[b];
          i != D_DESC_NO_ITEM;
          i = _lexicon->items[i].next)
     {
+        // the same entry, form and text
         if ( (_lexicon->items[i].entry == _entry) &&
              (_lexicon->items[i].form == _which) &&
              (_lexicon->items[i].size == size) &&
@@ -781,6 +823,7 @@ d_internal_desc_index(
         }
     }
 
+    // the items full: their room doubled
     if (_lexicon->item_count == _lexicon->item_capacity)
     {
         size  = (_lexicon->item_capacity == 0u) ? 64u
@@ -788,6 +831,7 @@ d_internal_desc_index(
         grown = (struct dj_desc_index_item*)realloc(_lexicon->items,
                                                     sizeof(*grown) * size);
 
+        // no memory for them
         if (grown == NULL)
         {
             return -1;
@@ -814,6 +858,7 @@ d_internal_desc_index(
     item->form  = _which;
     item->words = words;
 
+    // no memory for the key
     if (item->key == NULL)
     {
         return -1;
@@ -824,11 +869,13 @@ d_internal_desc_index(
     _lexicon->buckets[b] = (uint32_t)_lexicon->item_count;
     ++_lexicon->item_count;
 
+    // the most words a key has
     if (words > _lexicon->words_most)
     {
         _lexicon->words_most = words;
     }
 
+    // more than two items a bucket: the buckets doubled
     if (_lexicon->item_count > _lexicon->bucket_count * 2u)
     {
         return d_internal_desc_rehash(_lexicon);
@@ -869,6 +916,7 @@ d_internal_desc_find_live(
                                             sizeof(key),
                                             &words);
 
+    // a lemma too long for a key
     if (size >= sizeof(key))
     {
         return -1;
@@ -878,10 +926,12 @@ d_internal_desc_find_live(
                                      size,
                                      D_DESC_FNV_OFFSET);
 
+    // the bucket's items, for a live base form
     for (uint32_t i = _lexicon->buckets[hash & (_lexicon->bucket_count - 1u)];
          i != D_DESC_NO_ITEM;
          i = _lexicon->items[i].next)
     {
+        // another hash, not a base form, a dead entry, or another key
         if ( (_lexicon->items[i].hash != hash) ||
              (_lexicon->items[i].form != D_DESC_WORD_FORM_BASE) ||
              (_lexicon->dead[_lexicon->items[i].entry] != 0u) )
@@ -891,6 +941,7 @@ d_internal_desc_find_live(
 
         entry = &_lexicon->entries[_lexicon->items[i].entry];
 
+        // of the category asked, and the same lemma
         if ( ((_category == 0u) ||
               (entry->category == _category)) &&
              d_desc_same_word(entry->lemma,
@@ -919,6 +970,7 @@ d_internal_desc_copy(
     int*                    _failed
 )
 {
+    // no text: none
     if (_text == NULL)
     {
         return NULL;
@@ -928,6 +980,7 @@ d_internal_desc_copy(
                                          _text,
                                          strlen(_text));
 
+    // no memory: noted
     if (copy == NULL)
     {
         *_failed = 1;
@@ -951,6 +1004,7 @@ d_internal_desc_lexicon_grow(
     struct dj_desc_entry*   grown = NULL;
     size_t                  capacity = 0u;
 
+    // room still: nothing to do
     if (_lexicon->count != _lexicon->capacity)
     {
         return 0;
@@ -960,6 +1014,7 @@ d_internal_desc_lexicon_grow(
     grown    = (struct dj_desc_entry*)realloc(_lexicon->entries,
                                               sizeof(*grown) * capacity);
 
+    // no memory for the entries
     if (grown == NULL)
     {
         return -1;
@@ -969,6 +1024,7 @@ d_internal_desc_lexicon_grow(
     uint8_t* dead = (uint8_t*)realloc(_lexicon->dead,
                                       capacity);
 
+    // no memory for their dead marks
     if (dead == NULL)
     {
         return -1;
@@ -997,8 +1053,10 @@ d_internal_desc_index_forms(
     const struct dj_desc_entry*   entry = &_lexicon->entries[_index];
     char                          form[256] = { 0 };
 
+    // each form of the entry
     for (unsigned f = 0; f < D_DESC_FORMS; ++f)
     {
+        // a form its category has not, or one too long
         if ( ( (f != D_DESC_WORD_FORM_BASE) &&
                (d_desc_form_spec(_lexicon->language,
                                  entry->category,
@@ -1012,6 +1070,7 @@ d_internal_desc_index_forms(
             continue;
         }
 
+        // a form that cannot be indexed
         if ( (form[0] != '\0') &&
              (d_internal_desc_index(_lexicon,
                                     form,
@@ -1042,6 +1101,7 @@ d_desc_lexicon_add(
 {
     int                     failed = 0;
 
+    // a lexicon, and an entry with a lemma and a category
     if ( (_lexicon == NULL) ||
          (_entry == NULL) ||
          (_entry->lemma == NULL) ||
@@ -1056,8 +1116,10 @@ d_desc_lexicon_add(
                                                  _entry->lemma,
                                                  _entry->category);
 
+    // an entry with the same lemma and category
     if (there >= 0)
     {
+        // kept as it was, unless the policy replaces it
         if (_policy != D_DESC_POLICY_REPLACE)
         {
             return 1;
@@ -1067,6 +1129,7 @@ d_desc_lexicon_add(
         --_lexicon->live;
     }
 
+    // no memory for another entry
     if (d_internal_desc_lexicon_grow(_lexicon) != 0)
     {
         return -1;
@@ -1079,6 +1142,7 @@ d_desc_lexicon_add(
                                         _entry->lemma,
                                         &failed);
 
+    // each form it lists, copied
     for (unsigned f = 0; f < D_DESC_FORMS; ++f)
     {
         entry->forms[f] = d_internal_desc_copy(_lexicon,
@@ -1102,6 +1166,7 @@ d_desc_lexicon_add(
                                           _entry->refuses,
                                           &failed);
 
+    // no memory for a copy
     if (failed)
     {
         return -1;
@@ -1130,6 +1195,7 @@ d_desc_lexicon_form(
     size_t                        _capacity
 )
 {
+    // no lexicon: an empty form
     if (_lexicon == NULL)
     {
         if (_capacity != 0u)
@@ -1162,6 +1228,7 @@ d_desc_entry_form(
     size_t                         _capacity
 )
 {
+    // no language, no entry, or no such form
     if ( (_language == NULL) ||
          (_entry == NULL) ||
          (_form >= D_DESC_FORMS) )
@@ -1184,6 +1251,7 @@ d_desc_entry_form(
                            _entry->category,
                            _form) == NULL) )
     {
+        // a form it has not: empty
         if (_capacity != 0u)
         {
             _out[0] = '\0';
@@ -1203,6 +1271,7 @@ d_desc_entry_form(
 
     const size_t size = strlen(given);
 
+    // the form, where it fits
     if (_capacity != 0u)
     {
         memcpy(_out,
@@ -1261,8 +1330,10 @@ d_internal_desc_fields(
 
     *_unended = 0;
 
+    // each field of the line
     while (i < _size)
     {
+        // the spaces before it
         while ( (i < _size) &&
                 ((_line[i] == ' ') ||
                  (_line[i] == '\t')) )
@@ -1270,12 +1341,14 @@ d_internal_desc_fields(
             ++i;
         }
 
+        // the line's end, or a comment
         if ( (i >= _size) ||
              (_line[i] == '#') )
         {
             break;
         }
 
+        // too many fields
         if (n >= _capacity)
         {
             return _capacity + 1u;
@@ -1284,6 +1357,7 @@ d_internal_desc_fields(
         const size_t start = i;
         int quoted = 0;
 
+        // up to a space outside quotes
         while (i < _size)
         {
             if (_line[i] == '"')
@@ -1326,6 +1400,7 @@ d_internal_desc_unquote(
     size_t                  _size
 )
 {
+    // a quoted value: its escapes undone
     if ( (_size >= 2u) &&
          (_text[0] == '"') &&
          (_text[_size - 1] == '"') )
@@ -1360,6 +1435,7 @@ d_internal_desc_why(
     size_t      _size
 )
 {
+    // why, where there is a buffer for it
     if ( (_why != NULL) &&
          (_capacity != 0u) )
     {
@@ -1393,11 +1469,13 @@ d_internal_desc_count(
 {
     uint32_t value = 0u;
 
+    // no digits
     if (_size == 0u)
     {
         return -1;
     }
 
+    // each digit, while the value is within the most
     for (size_t i = 0; i < _size; ++i)
     {
         if ( (_text[i] < '0') ||
@@ -1428,6 +1506,7 @@ d_internal_desc_words(
 {
     size_t n = 1u;
 
+    // the spaces between the lemma's words
     for (; *_lemma != '\0'; ++_lemma)
     {
         n += (*_lemma == ' ') ? 1u : 0u;
@@ -1458,6 +1537,7 @@ d_internal_desc_flagged(
 {
     dj_desc_features   features = 0u;
 
+    // each flag's name, for the field's
     for (size_t k = 0; dj_internal_desc_flag_names[k] != NULL; ++k)
     {
         if ( (strlen(dj_internal_desc_flag_names[k]) == _field->size) &&
@@ -1471,6 +1551,7 @@ d_internal_desc_flagged(
         }
     }
 
+    // else the field is features, or refused
     if (d_desc_features_read(_lexicon->language,
                              _field->text,
                              _field->size,
@@ -1521,6 +1602,7 @@ d_internal_desc_frame_field(
     const char*          value = quoted ? _text + 1 : _text;
     const size_t         size  = quoted ? _size - 2u : _size;
 
+    // only a verb has frames
     if (_entry->category != D_DESC_CATEGORY_VERB)
     {
         return d_internal_desc_why(_why,
@@ -1530,6 +1612,7 @@ d_internal_desc_frame_field(
                                    _size);
     }
 
+    // an empty, barred or unreadable frame
     if ( ( !quoted &&
            (size == 0u) ) ||
          (memchr(value,
@@ -1551,11 +1634,13 @@ d_internal_desc_frame_field(
     char*        kept = (char*)d_desc_arena_get(&_lexicon->arena,
                                                 was + size + 2u);
 
+    // no memory for the frames
     if (kept == NULL)
     {
         return -1;
     }
 
+    // frames before: kept, a bar after them
     if (_entry->frames != NULL)
     {
         memcpy(kept,
@@ -1588,10 +1673,12 @@ d_internal_desc_refused_word(
     size_t      _size
 )
 {
+    // each byte of the word
     for (size_t i = 0; i < _size; ++i)
     {
         const unsigned char c = (unsigned char)_word[i];
 
+        // a byte that is no lower-case letter, hyphen or UTF-8
         if ( !( ((c >= (unsigned char)'a') &&
                  (c <= (unsigned char)'z')) ||
                 (c == (unsigned char)'-') ||
@@ -1624,16 +1711,19 @@ d_internal_desc_refused_twice(
 {
     size_t at = 0u;
 
+    // each word of the list
     while (at < _size)
     {
         size_t end = at;
 
+        // up to a space
         while ( (end < _size) &&
                 (_list[end] != ' ') )
         {
             ++end;
         }
 
+        // the same word
         if ( (end - at == _n) &&
              (memcmp(_list + at,
                      _word,
@@ -1684,6 +1774,7 @@ d_internal_desc_refuses_field(
     size_t       n      = 0u;
     unsigned     words  = 0u;
 
+    // only a verb refuses words
     if (_entry->category != D_DESC_CATEGORY_VERB)
     {
         return d_internal_desc_why(_why,
@@ -1693,6 +1784,7 @@ d_internal_desc_refuses_field(
                                    _size);
     }
 
+    // refuses twice
     if (_entry->refuses != NULL)
     {
         return d_internal_desc_why(_why,
@@ -1705,15 +1797,18 @@ d_internal_desc_refuses_field(
     kept = (char*)d_desc_arena_get(&_lexicon->arena,
                                    size + 1u);
 
+    // no memory for the list
     if (kept == NULL)
     {
         return -1;
     }
 
+    // each word refused
     for (size_t at = 0u; at < size; )
     {
         size_t end = at;
 
+        // a space between words
         if (value[at] == ' ')
         {
             ++at;
@@ -1721,12 +1816,14 @@ d_internal_desc_refuses_field(
             continue;
         }
 
+        // up to a space
         while ( (end < size) &&
                 (value[end] != ' ') )
         {
             ++end;
         }
 
+        // a word not written as one, or one twice
         if ( !d_internal_desc_refused_word(value + at,
                                            end - at) ||
              d_internal_desc_refused_twice(kept,
@@ -1742,6 +1839,7 @@ d_internal_desc_refuses_field(
                                        _size);
         }
 
+        // a space between words kept
         if (n != 0u)
         {
             kept[n++] = ' ';
@@ -1754,6 +1852,7 @@ d_internal_desc_refuses_field(
         at  = end;
     }
 
+    // no word
     if (words == 0u)
     {
         return d_internal_desc_why(_why,
@@ -1791,6 +1890,7 @@ d_internal_desc_keyed_number(
 {
     uint32_t count = 0u;
 
+    // a class or rank that is no number in range
     if (d_internal_desc_count(_field->text + _eq + 1u,
                               _field->size - _eq - 1u,
                               (_eq == 5u) ? 255u : 0xFFFFFFFFu,
@@ -1803,6 +1903,7 @@ d_internal_desc_keyed_number(
                                    _field->size);
     }
 
+    // class 0 to 255, or rank
     if (_eq == 5u)
     {
         _entry->inflection = (uint8_t)count;
@@ -1853,6 +1954,7 @@ d_internal_desc_keyed(
                                                              key,
                                                              _eq);
 
+    // class= or rank=, where no form is so named
     if ( ((spec == NULL) ||
           (spec->form == D_DESC_WORD_FORM_BASE)) &&
          ( ((_eq == 5u) &&
@@ -1871,6 +1973,7 @@ d_internal_desc_keyed(
                                             _why_capacity);
     }
 
+    // frame= or refuses=, where no form is so named
     if ( ((spec == NULL) ||
           (spec->form == D_DESC_WORD_FORM_BASE)) &&
          ( ( (_eq == 5u) &&
@@ -1900,11 +2003,13 @@ d_internal_desc_keyed(
                                                 text,
                                                 size);
 
+    // no memory for the value
     if (value == NULL)
     {
         return -1;
     }
 
+    // a form named: the form; else sense, gloss or domain
     if ( (spec != NULL) &&
          (spec->form != D_DESC_WORD_FORM_BASE) )
     {
@@ -1960,6 +2065,7 @@ d_internal_desc_domain(
     const char**                         _domain
 )
 {
+    // a line of more than @domain and its name
     if (_n != 2u)
     {
         return 1;
@@ -1996,8 +2102,10 @@ d_internal_desc_entry_fields(
 {
     size_t   eq = 0u;
 
+    // each field after the lemma and category
     for (size_t i = 2; i < _n; ++i)
     {
+        // its key, up to =
         for (eq = 0;
              (eq < _fields[i].size) &&
              (_fields[i].text[eq] != '=');
@@ -2018,6 +2126,7 @@ d_internal_desc_entry_fields(
                                                   _why,
                                                   _why_capacity);
 
+        // a field refused
         if (r != 0)
         {
             return r;
@@ -2061,6 +2170,7 @@ d_internal_desc_line(
                                             D_DESC_LEX_FIELDS,
                                             &unended);
 
+    // too many fields, or a quote not closed
     if ( (n > D_DESC_LEX_FIELDS) ||
          unended )
     {
@@ -2073,11 +2183,13 @@ d_internal_desc_line(
                                    _size);
     }
 
+    // an empty line
     if (n == 0u)
     {
         return 0;
     }
 
+    // @domain: the domain of the entries after it
     if ( (fields[0].size == 7u) &&
          (memcmp(fields[0].text,
                  "@domain",
@@ -2103,6 +2215,7 @@ d_internal_desc_line(
                                                     fields[0].size);
     entry.domain   = *_domain;
 
+    // no such category, or no lemma
     if ( (entry.category == 0u) ||
          (n < 2u) )
     {
@@ -2117,11 +2230,13 @@ d_internal_desc_line(
                                           fields[1].text,
                                           fields[1].size);
 
+    // no memory for the lemma
     if (entry.lemma == NULL)
     {
         return -1;
     }
 
+    // a lemma of too many words
     if (d_internal_desc_words(entry.lemma) > D_DESC_LEMMA_WORDS)
     {
         return d_internal_desc_why(_why,
@@ -2139,6 +2254,7 @@ d_internal_desc_line(
                                      _why,
                                      _why_capacity);
 
+    // a field refused
     if (r != 0)
     {
         return r;
@@ -2169,22 +2285,26 @@ d_desc_lexicon_load(
     size_t      end = 0u;
     int         line   = 0;
 
+    // a lexicon and a text
     if ( (_lexicon == NULL) ||
          (_text == NULL) )
     {
         return -1;
     }
 
+    // an empty reason first
     if ( (_why != NULL) &&
          (_why_capacity != 0u) )
     {
         _why[0] = '\0';
     }
 
+    // each line
     while (at < _size)
     {
         ++line;
 
+        // up to its end
         for (end = at;
              (end < _size) &&
              (_text[end] != '\n');
@@ -2192,6 +2312,7 @@ d_desc_lexicon_load(
         {
         }
 
+        // a line refused: its number
         if (d_internal_desc_line(_lexicon,
                                  _text + at,
                                  ((end > at) &&
@@ -2224,6 +2345,7 @@ d_desc_join_lines(
     size_t total = 0;
     size_t at    = 0;
 
+    // the lines' length, a newline each
     for (size_t i = 0;
          (_lines != NULL) &&
          (_lines[i] != NULL);
@@ -2234,11 +2356,13 @@ d_desc_join_lines(
 
     char* text = (char*)malloc(total + 1u);
 
+    // no memory: no text
     if (text == NULL)
     {
         return NULL;
     }
 
+    // each line, and its newline
     for (size_t i = 0;
          (_lines != NULL) &&
          (_lines[i] != NULL);
@@ -2273,6 +2397,7 @@ d_desc_lexicon_load_lines(
 {
     size_t size = 0;
 
+    // a lexicon and lines
     if ( (_lexicon == NULL) ||
          (_lines == NULL) )
     {
@@ -2282,6 +2407,7 @@ d_desc_lexicon_load_lines(
     char* text = d_desc_join_lines(_lines,
                                    &size);
 
+    // no memory for the text
     if (text == NULL)
     {
         return -1;
@@ -2317,6 +2443,7 @@ d_desc_lexicon_merge(
 {
     int    kept = 0;
 
+    // two lexicons of one language
     if ( (_into == NULL) ||
          (_from == NULL) ||
          (_into->language != _from->language) )
@@ -2324,6 +2451,7 @@ d_desc_lexicon_merge(
         return -1;
     }
 
+    // each live entry, added
     for (size_t i = 0; i < _from->count; ++i)
     {
         if (_from->dead[i] != 0u)
@@ -2335,6 +2463,7 @@ d_desc_lexicon_merge(
                                          &_from->entries[i],
                                          _policy);
 
+        // no memory
         if (r < 0)
         {
             return -1;
@@ -2361,6 +2490,7 @@ d_internal_desc_within(
     const char* _prefix
 )
 {
+    // no prefix: the core alone
     if (_prefix == NULL)
     {
         return ( (_domain == NULL) ||
@@ -2368,6 +2498,7 @@ d_internal_desc_within(
                          "core") == 0) ) ? 1 : 0;
     }
 
+    // an entry of no domain is under no prefix
     if (_domain == NULL)
     {
         return 0;
@@ -2397,6 +2528,7 @@ d_desc_lexicon_split(
 {
     int    added = 0;
 
+    // two lexicons of one language
     if ( (_into == NULL) ||
          (_from == NULL) ||
          (_into->language != _from->language) )
@@ -2404,6 +2536,7 @@ d_desc_lexicon_split(
         return -1;
     }
 
+    // each live entry under the domain, added
     for (size_t i = 0; i < _from->count; ++i)
     {
         if ( (_from->dead[i] != 0u) ||
@@ -2417,6 +2550,7 @@ d_desc_lexicon_split(
                                          &_from->entries[i],
                                          D_DESC_POLICY_REPLACE);
 
+        // no memory
         if (r < 0)
         {
             return -1;
@@ -2441,6 +2575,7 @@ d_internal_desc_sourced(
     size_t                        _index
 )
 {
+    // no source, or one with no entries
     if ( (_lexicon->source == NULL) ||
          (_lexicon->source->entry == NULL) )
     {
@@ -2482,17 +2617,20 @@ d_internal_desc_analyse_source(
     size_t                            n = 0;
     uint16_t                          words = 0u;
 
+    // each entry of the source
     for (size_t k = 0;
          (entry = d_internal_desc_sourced(_lexicon,
                                           k)) != NULL;
          ++k)
     {
+        // each of its forms
         for (unsigned form = 0; form < D_DESC_FORMS; ++form)
         {
             spec = d_desc_form_spec(_lexicon->language,
                                     entry->category,
                                     form);
 
+            // a form its category has not, and it does not list
             if ( (form != D_DESC_WORD_FORM_BASE) &&
                  (spec == NULL) &&
                  (entry->forms[form] == NULL) )
@@ -2506,6 +2644,7 @@ d_internal_desc_analyse_source(
                                             text,
                                             sizeof(text));
 
+            // no form, or one too long
             if ( (size == 0u) ||
                  (size >= sizeof(text)) )
             {
@@ -2518,6 +2657,7 @@ d_internal_desc_analyse_source(
                                        sizeof(key),
                                        &words);
 
+            // not the key asked
             if ( (size != _size) ||
                  (memcmp(key,
                          _key,
@@ -2526,6 +2666,7 @@ d_internal_desc_analyse_source(
                 continue;
             }
 
+            // an analysis, while there is room
             if (n < _capacity)
             {
                 _out[n].entry = entry;
@@ -2551,11 +2692,13 @@ d_desc_lexicon_count(
 {
     size_t n = 0;
 
+    // no lexicon: no entries
     if (_lexicon == NULL)
     {
         return 0u;
     }
 
+    // a source's entries, counted
     while (d_internal_desc_sourced(_lexicon,
                                    n) != NULL)
     {
@@ -2587,11 +2730,13 @@ d_desc_lexicon_entry(
     size_t                        _index
 )
 {
+    // no lexicon
     if (_lexicon == NULL)
     {
         return NULL;
     }
 
+    // each live entry, to the one indexed
     for (size_t i = 0; i < _lexicon->count; ++i)
     {
         if (_lexicon->dead[i] != 0u)
@@ -2623,6 +2768,7 @@ d_desc_lexicon_find(
 {
     const struct dj_desc_entry*   entry = NULL;
 
+    // a lexicon and a lemma
     if ( (_lexicon == NULL) ||
          (_lemma == NULL) )
     {
@@ -2633,11 +2779,13 @@ d_desc_lexicon_find(
                                              _lemma,
                                              _category);
 
+    // an entry of its own
     if (i >= 0)
     {
         return &_lexicon->entries[i];
     }
 
+    // else the source's
     for (size_t k = 0;
          (entry = d_internal_desc_sourced(_lexicon,
                                           k)) != NULL;
@@ -2668,6 +2816,7 @@ d_desc_lexicon_find_own(
     unsigned                      _category
 )
 {
+    // a lexicon and a lemma
     if ( (_lexicon == NULL) ||
          (_lemma == NULL) )
     {
@@ -2702,6 +2851,7 @@ d_desc_lexicon_analyse(
     size_t   n = 0;
     uint16_t words = 0u;
 
+    // a lexicon and a text
     if ( (_lexicon == NULL) ||
          (_text == NULL) )
     {
@@ -2714,6 +2864,7 @@ d_desc_lexicon_analyse(
                                             sizeof(key),
                                             &words);
 
+    // an empty word, or one too long
     if ( (size == 0u) ||
          (size >= sizeof(key)) )
     {
@@ -2724,10 +2875,12 @@ d_desc_lexicon_analyse(
                                      size,
                                      D_DESC_FNV_OFFSET);
 
+    // the bucket's items, for the word
     for (uint32_t i = _lexicon->buckets[hash & (_lexicon->bucket_count - 1u)];
          i != D_DESC_NO_ITEM;
          i = _lexicon->items[i].next)
     {
+        // another hash, size or key, or a dead entry
         if ( (_lexicon->items[i].hash != hash) ||
              (_lexicon->items[i].size != size) ||
              (memcmp(_lexicon->items[i].key,
@@ -2738,6 +2891,7 @@ d_desc_lexicon_analyse(
             continue;
         }
 
+        // an analysis, while there is room
         if (n < _capacity)
         {
             _out[n].entry = &_lexicon->entries[_lexicon->items[i].entry];
@@ -2768,6 +2922,7 @@ d_desc_lexicon_source(
     const struct dj_desc_source* _source
 )
 {
+    // the source, where there is a lexicon
     if (_lexicon != NULL)
     {
         _lexicon->source = _source;
@@ -2800,6 +2955,7 @@ d_internal_desc_append_text(
 {
     size_t n = strlen(_text);
 
+    // each byte, while there is room
     for (size_t i = 0; i < n; ++i)
     {
         if (*_at + 1u < _capacity)
@@ -2833,6 +2989,7 @@ d_internal_desc_put_value(
                         ' ') != NULL) ||
                 (_text[0] == '\0');
 
+    // a value with a space, or empty, is quoted
     if (quote)
     {
         d_internal_desc_append_text(_out,
@@ -2874,6 +3031,7 @@ d_internal_desc_order(
     const struct dj_desc_entry*   a = *(const struct dj_desc_entry* const*)_a;
     const struct dj_desc_entry*   b = *(const struct dj_desc_entry* const*)_b;
 
+    // by category, then by lemma
     if (a->category != b->category)
     {
         return (a->category < b->category) ? -1 : 1;
@@ -2949,6 +3107,7 @@ d_internal_desc_put_frames(
 {
     char frame[D_DESC_FRAME_TEXT + 1u] = { 0 };
 
+    // each frame, a field of its own
     for (const char* at = _frames; at != NULL; )
     {
         const char*  bar  = strchr(at,
@@ -3006,6 +3165,7 @@ d_internal_desc_entry_head(
                               _at,
                               _e->lemma);
 
+    // each flag set
     for (unsigned k = 0; dj_internal_desc_flag_names[k] != NULL; ++k)
     {
         if (_e->flags & (1u << k))
@@ -3021,6 +3181,7 @@ d_internal_desc_entry_head(
         }
     }
 
+    // the features
     if (_e->features != 0u)
     {
         (void)d_desc_features_write(_lexicon->language,
@@ -3037,6 +3198,7 @@ d_internal_desc_entry_head(
                                     number);
     }
 
+    // the class
     if (_e->inflection != 0u)
     {
         (void)snprintf(number,
@@ -3081,6 +3243,7 @@ d_internal_desc_entry_write(
                                _capacity,
                                _at);
 
+    // each form it lists, named
     for (unsigned k = 1; k < D_DESC_FORMS; ++k)
     {
         spec = d_desc_form_spec(_lexicon->language,
@@ -3099,6 +3262,7 @@ d_internal_desc_entry_write(
         }
     }
 
+    // the sense
     if (_e->sense != NULL)
     {
         d_internal_desc_put_pair(_out,
@@ -3108,6 +3272,7 @@ d_internal_desc_entry_write(
                                  _e->sense);
     }
 
+    // the domain, unless it is the core
     if ( (_e->domain != NULL) &&
          (strcmp(_e->domain,
                  "core") != 0) )
@@ -3119,6 +3284,7 @@ d_internal_desc_entry_write(
                                  _e->domain);
     }
 
+    // the rank
     if (_e->rank != 0u)
     {
         (void)snprintf(number,
@@ -3131,6 +3297,7 @@ d_internal_desc_entry_write(
                                     number);
     }
 
+    // the frames
     if (_e->frames != NULL)
     {
         d_internal_desc_put_frames(_out,
@@ -3139,6 +3306,7 @@ d_internal_desc_entry_write(
                                    _e->frames);
     }
 
+    // the words refused
     if (_e->refuses != NULL)
     {
         d_internal_desc_put_pair(_out,
@@ -3148,6 +3316,7 @@ d_internal_desc_entry_write(
                                  _e->refuses);
     }
 
+    // the gloss
     if (_e->gloss != NULL)
     {
         d_internal_desc_put_pair(_out,
@@ -3182,6 +3351,7 @@ d_desc_lexicon_write(
     size_t                         at = 0;
     size_t                         n  = 0;
 
+    // no lexicon: nothing written
     if (_lexicon == NULL)
     {
         return 0;
@@ -3190,11 +3360,13 @@ d_desc_lexicon_write(
     sorted = (const struct dj_desc_entry**)malloc(
         sizeof(*sorted) * (_lexicon->count + 1u));
 
+    // no memory to sort
     if (sorted == NULL)
     {
         return 0;
     }
 
+    // each live entry
     for (size_t i = 0; i < _lexicon->count; ++i)
     {
         if (_lexicon->dead[i] == 0u)
@@ -3208,6 +3380,7 @@ d_desc_lexicon_write(
           sizeof(*sorted),
           d_internal_desc_order);
 
+    // each, in order
     for (size_t i = 0; i < n; ++i)
     {
         d_internal_desc_entry_write(_lexicon,
@@ -3219,6 +3392,7 @@ d_desc_lexicon_write(
 
     free((void*)sorted);
 
+    // the text ended, cut where the buffer is short
     if (_capacity != 0u)
     {
         _out[(at < _capacity) ? at : _capacity - 1u] = '\0';
@@ -3242,6 +3416,7 @@ d_desc_lexicon_hash(
                                              0);
     char* text = (char*)malloc(size + 1u);
 
+    // no memory to write it
     if (text == NULL)
     {
         return 0;
@@ -3385,6 +3560,7 @@ d_internal_desc_place_heading(
         ++start;
     }
 
+    // the run of = and spaces it ends with
     while ( (end > start) &&
             ( (_line[end - 1u] == '=') ||
               (_line[end - 1u] == ' ') ||
@@ -3414,6 +3590,7 @@ d_internal_desc_place_filled(
     size_t      _size
 )
 {
+    // each byte, for one not a space
     for (size_t i = 0u; i < _size; ++i)
     {
         if ( (_line[i] != ' ') &&
@@ -3545,6 +3722,7 @@ d_internal_desc_place_line(
 {
     size_t line = 1u;
 
+    // the lines before the place
     for (size_t i = 0u; i < _at; ++i)
     {
         line += (_text[i] == '\n') ? 1u : 0u;
@@ -3599,6 +3777,7 @@ d_internal_desc_place_write(
     const size_t      put  = strlen(lead) + _length + strlen(eol);
     char* const       out  = (char*)malloc(_size - _cut + put + 1u);
 
+    // no memory for the new text
     if (out == NULL)
     {
         return -1;
@@ -3619,6 +3798,7 @@ d_internal_desc_place_write(
                    _line,
                    eol);
 
+    // the text after, where there is any
     if (_size - _at - _cut != 0u)
     {
         memcpy(out + _at + put,
@@ -3744,6 +3924,7 @@ d_desc_lexicon_place(
                                         _out,
                                         _out_size);
 
+    // no memory
     if (start < 0)
     {
         return -1;

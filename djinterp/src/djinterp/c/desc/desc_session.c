@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -42,6 +42,7 @@ d_desc_message(
     unsigned              _message
 )
 {
+    // no session, no messages, or no such message
     if ( (_session == NULL) ||
          (_session->language->messages == NULL) ||
          (_message >= D_DESC_MESSAGES) )
@@ -82,6 +83,7 @@ d_internal_desc_quote(
     size_t            n = 0u;
     size_t            m = 0u;
 
+    // each character of the word, quoted
     while (i < _size)
     {
         n     = d_desc_char_at(_text,
@@ -93,6 +95,7 @@ d_internal_desc_quote(
                     ? replacement : _text + i;
         m     = (piece == replacement) ? sizeof(replacement) - 1u : n;
 
+        // no room for it
         if (*_at + m >= _capacity)
         {
             return 0;
@@ -132,11 +135,13 @@ d_desc_message_fill(
     size_t      at   = 0;
     int         room = 1;
 
+    // a buffer of no bytes is not written
     if (_capacity == 0u)
     {
         return;
     }
 
+    // the sentence, while there is room
     while ( (left != 0u) &&
             room )
     {
@@ -147,6 +152,7 @@ d_desc_message_fill(
                                "%lu",
                                3) == 0) ? 3u : 0u;
 
+        // a %s or %lu: the word, quoted
         if (skip != 0u)
         {
             room = (_word == NULL) ||
@@ -223,11 +229,13 @@ d_internal_desc_join(
     size_t total = 0;
     size_t at    = 0;
 
+    // no lines: no text
     if (_lines == NULL)
     {
         return NULL;
     }
 
+    // the lines' length, a newline each
     for (size_t i = 0; _lines[i] != NULL; ++i)
     {
         total += strlen(_lines[i]) + 1u;
@@ -236,11 +244,13 @@ d_internal_desc_join(
     char* text = (char*)d_desc_arena_get(_arena,
                                          total + 1u);
 
+    // no memory: no text
     if (text == NULL)
     {
         return NULL;
     }
 
+    // each line, and its newline
     for (size_t i = 0; _lines[i] != NULL; ++i)
     {
         const size_t n = strlen(_lines[i]);
@@ -285,6 +295,7 @@ d_desc_new(
     session = (struct dj_desc*)calloc(1,
                                       sizeof(*session));
 
+    // no memory for the session
     if (session == NULL)
     {
         return NULL;
@@ -307,6 +318,7 @@ d_desc_new(
     session->reader    = (uint8_t)D_DESC_READER_GLR;
     session->read_with = session->reader;
 
+    // no memory for its names, its lexicon or its core
     if ( (session->names == NULL) ||
          (session->own == NULL) ||
          (session->core == NULL) )
@@ -333,6 +345,7 @@ d_desc_new(
                                             _language->lexicon,
                                             &size);
 
+    // a core lexicon that does not load
     if ( (text == NULL) ||
          (d_desc_lexicon_load(session->core,
                               text,
@@ -353,6 +366,7 @@ d_desc_new(
                                 _language->grammar,
                                 &size);
 
+    // a core grammar that does not load
     if ( (text == NULL) ||
          (d_desc_grammar_scoped(session,
                                 text,
@@ -383,6 +397,7 @@ d_desc_free(
     struct dj_desc* _session
 )
 {
+    // nothing to free
     if (_session == NULL)
     {
         return;
@@ -392,6 +407,7 @@ d_desc_free(
     d_desc_parsers_free(_session);
     d_desc_calc_free(_session);
 
+    // each grammar text the session holds
     while (_session->text_count != 0u)
     {
         free(_session->texts[--_session->text_count].text);
@@ -409,6 +425,7 @@ d_desc_free(
     d_arena_release(&_session->reading);
     d_arena_release(&_session->trial);
 
+    // the names, where they were made
     if (_session->names != NULL)
     {
         d_text_intern_free(_session->names);
@@ -455,6 +472,7 @@ d_internal_desc_layers(
 
     _session->layers[n++] = _session->own;
 
+    // the lexicons in use, the latest first
     for (size_t i = _session->use_count; i > 0u; --i)
     {
         _session->layers[n++] = _session->uses[i - 1u];
@@ -462,6 +480,7 @@ d_internal_desc_layers(
 
     _session->pack_layer = n;
 
+    // then each pack's
     for (size_t i = 0; i < _session->pack_count; ++i)
     {
         _session->layers[n++] = d_desc_pack_lexicon(_session->packs[i]);
@@ -533,6 +552,7 @@ d_desc_compose(
                                      _why,
                                      _why_capacity);
 
+    // each grammar text, in turn, while each loads
     for (size_t i = 0;
          (line == 0) &&
          (i < _session->text_count);
@@ -550,6 +570,7 @@ d_desc_compose(
     // the program's grammars made, and its own
     const size_t base = _session->grammar.category_count;
 
+    // then each pack's grammar
     for (size_t i = 0;
          (line == 0) &&
          (i < _session->pack_count);
@@ -564,6 +585,7 @@ d_desc_compose(
                                  _why,
                                  _why_capacity);
 
+        // a pack with a grammar
         if ( (line == 0) &&
              (text != NULL) )
         {
@@ -593,6 +615,7 @@ d_desc_use(
     const struct dj_desc_lexicon* _lexicon
 )
 {
+    // a session, a lexicon of its language, and room for one more
     if ( (_session == NULL) ||
          (_lexicon == NULL) ||
          (_lexicon->language != _session->language) ||
@@ -604,6 +627,7 @@ d_desc_use(
     // used once: a module made twice uses its lexicon once
     for (size_t i = 0; i < _session->use_count; ++i)
     {
+        // a lexicon in use already
         if (_session->uses[i] == _lexicon)
         {
             return D_DESC_OK;
@@ -628,11 +652,13 @@ d_desc_unuse(
     const struct dj_desc_lexicon* _lexicon
 )
 {
+    // each lexicon in use, for this one
     for (size_t i = 0;
          (_session != NULL) &&
          (i < _session->use_count);
          ++i)
     {
+        // found: those after it move down
         if (_session->uses[i] == _lexicon)
         {
             for (size_t k = i + 1u; k < _session->use_count; ++k)
@@ -691,6 +717,7 @@ d_internal_desc_add_text(
 {
     struct dj_desc_text*   grown = NULL;
 
+    // the texts full: their room doubled
     if (_session->text_count == _session->text_capacity)
     {
         const size_t capacity = (_session->text_capacity == 0u)
@@ -698,6 +725,7 @@ d_internal_desc_add_text(
         grown    = (struct dj_desc_text*)realloc(_session->texts,
                                                  sizeof(*grown) * capacity);
 
+        // no memory: the text freed
         if (grown == NULL)
         {
             free(_text);
@@ -727,10 +755,12 @@ d_internal_desc_add_text(
                                           _why,
                                           _why_capacity);
 
+    // a text that does not load is taken back
     if (line != 0)
     {
         free(_session->texts[--_session->text_count].text);
 
+        // with packs, the grammar composed again
         if (_session->pack_count != 0u)
         {
             (void)d_desc_compose(_session,
@@ -755,6 +785,7 @@ d_desc_grammar(
     size_t          _why_capacity
 )
 {
+    // a session and a text
     if ( (_session == NULL) ||
          (_text == NULL) )
     {
@@ -763,6 +794,7 @@ d_desc_grammar(
 
     char* copy = (char*)malloc(_size + 1u);
 
+    // no memory for the copy
     if (copy == NULL)
     {
         return -1;
@@ -797,6 +829,7 @@ d_desc_grammar_lines(
 {
     size_t size = 0;
 
+    // a session and the lines
     if ( (_session == NULL) ||
          (_lines == NULL) )
     {
@@ -806,12 +839,14 @@ d_desc_grammar_lines(
     // the same lines once: a module made twice adds its grammar once
     for (size_t i = 0; i < _session->text_count; ++i)
     {
+        // these lines loaded already
         if (_session->texts[i].lines == _lines)
         {
             return 0;
         }
     }
 
+    // no room for another text
     if (_session->text_count >= D_CFG_DESC_LEXICONS)
     {
         return -1;
@@ -820,6 +855,7 @@ d_desc_grammar_lines(
     char* text = d_desc_join_lines(_lines,
                                    &size);
 
+    // no memory for the text
     if (text == NULL)
     {
         return -1;
@@ -846,6 +882,7 @@ d_desc_known(
 {
     struct dj_desc_analysis   some[1] = { 0 };
 
+    // each lexicon, for the word
     for (size_t l = 0;
          (_session != NULL) &&
          (l < _session->layer_count);
@@ -880,12 +917,14 @@ d_desc_find_word(
 {
     const struct dj_desc_entry*   entry = NULL;
 
+    // each lexicon, for the word by its lemma
     for (size_t l = 0; l < _session->layer_count; ++l)
     {
         entry = d_desc_lexicon_find(_session->layers[l],
                                     _word,
                                     _category);
 
+        // found: its lexicon too
         if (entry != NULL)
         {
             *_lexicon = _session->layers[l];
@@ -894,6 +933,7 @@ d_desc_find_word(
         }
     }
 
+    // else each lexicon, for an entry of that sense
     for (size_t l = 0; l < _session->layer_count; ++l)
     {
         for (size_t i = 0;
@@ -902,6 +942,7 @@ d_desc_find_word(
              != NULL;
              ++i)
         {
+            // of the category asked, with the sense asked
             if ( ((_category == 0u) ||
                   (entry->category == _category)) &&
                  (entry->sense != NULL) &&
@@ -939,13 +980,16 @@ d_internal_desc_evidence(
 {
     size_t i = 0u;
 
+    // no trace: nothing seen
     if (_trace == NULL)
     {
         return;
     }
 
+    // a construction's options, kept once
     if (_trace->name != 0u)
     {
+        // the construction, if it was seen
         for (i = 0; i < _seen->used; ++i)
         {
             if (_seen->names[i] == _trace->name)
@@ -954,6 +998,7 @@ d_internal_desc_evidence(
             }
         }
 
+        // a construction not seen yet, while there is room
         if ( (i == _seen->used) &&
              (_seen->used < D_DESC_EVIDENCE_USED) )
         {
@@ -963,6 +1008,7 @@ d_internal_desc_evidence(
         }
     }
 
+    // each kid's options
     for (i = 0; i < _trace->count; ++i)
     {
         d_internal_desc_evidence(_trace->kids[i],
@@ -991,16 +1037,19 @@ d_internal_desc_before(
     char*                 _serial
 )
 {
+    // the first: nothing before
     if (_i == 0u)
     {
         return "";
     }
 
+    // between two: a comma
     if (_i + 1u < _n)
     {
         return ", ";
     }
 
+    // before the last of two, or with no serial comma: the word for "or"
     if ( (_i < 2u) ||
          !_session->language->profile.serial_comma )
     {
@@ -1048,6 +1097,7 @@ d_internal_desc_expected(
     // the names first, then the words
     for (n = 0, pass = 0; pass < 2; ++pass)
     {
+        // the expected things of this pass, words or not
         for (size_t k = 0; k < _chart->expected_count; ++k)
         {
             if (_chart->expected_word[k] == pass)
@@ -1057,6 +1107,7 @@ d_internal_desc_expected(
         }
     }
 
+    // each, while there is room
     for (size_t i = 0;
          (i < n) &&
          (at + 1u < _capacity);
@@ -1069,6 +1120,7 @@ d_internal_desc_expected(
                                         n,
                                         serial);
 
+        // a word, quoted
         if (_chart->expected_word[order[i]])
         {
             d_desc_message_fill(_session,
@@ -1087,6 +1139,7 @@ d_internal_desc_expected(
                                what);
     }
 
+    // a text cut where the buffer ends
     if (at >= _capacity)
     {
         _out[_capacity - 1u] = '\0';
@@ -1120,8 +1173,10 @@ d_internal_desc_first_unknown(
     size_t                          size = 0u;
     size_t                          k = 0u;
 
+    // each token before the stop
     for (size_t i = 0; i < _upto; ++i)
     {
+        // not a word, or a word known
         if ( (_tokens[i].kind != D_DESC_TOKEN_WORD) ||
              d_desc_spot(_session,
                          _chart,
@@ -1133,6 +1188,7 @@ d_internal_desc_first_unknown(
         word = _tokens[i].text;
         size = _tokens[i].length;
 
+        // a number word
         if ( (_session->language->number_read != NULL) &&
              (_session->language->number_read(_session->language,
                                               &word,
@@ -1143,6 +1199,7 @@ d_internal_desc_first_unknown(
             continue;
         }
 
+        // a word a construction says itself
         for (k = 0; k < g->elem_count; ++k)
         {
             if ( (g->elems[k].type == D_DESC_ELEM_LIT) &&
@@ -1152,6 +1209,7 @@ d_internal_desc_first_unknown(
             }
         }
 
+        // none of those: unknown
         if (k == g->elem_count)
         {
             return i;
@@ -1190,16 +1248,19 @@ d_internal_desc_refused_marks(
     char                   word[D_DESC_REPORT_TEXT] = { 0 };
     char                   serial[64] = { 0 };
 
+    // each frame of the verb
     for (const char* at = _frames; at != NULL; )
     {
         const char*  bar  = strchr(at,
                                    '|');
         const size_t span = (bar != NULL) ? (size_t)(bar - at) : strlen(at);
 
+        // a frame that reads: its markers
         if (d_desc_frame_read(at,
                               span,
                               &frame) == 0)
         {
+            // each marker, kept once
             for (unsigned m = 0;
                  (m < frame.count) &&
                  (n < D_INTERNAL_DESC_REFUSED_MARKS);
@@ -1217,6 +1278,7 @@ d_internal_desc_refused_marks(
                     ++k;
                 }
 
+                // a marker not kept yet
                 if (k == n)
                 {
                     marks[n] = frame.marks[m].marker;
@@ -1229,6 +1291,7 @@ d_internal_desc_refused_marks(
         at = (bar != NULL) ? bar + 1 : NULL;
     }
 
+    // each marker, written
     for (size_t i = 0; i < n; ++i)
     {
         const size_t at = strlen(_out);
@@ -1343,6 +1406,7 @@ d_internal_desc_refused(
 
         at = strlen(_out);
 
+        // the markers, where there are any
         if (n != 0u)
         {
             (void)snprintf(_out + at,
@@ -1414,6 +1478,7 @@ d_internal_desc_unread(
                                       _report->message,
                                       sizeof(_report->message)))
     {
+        // a token reached: what was there
         if (chart.far < _count)
         {
             const struct dj_desc_spot* spot = d_desc_spot(_session,
@@ -1459,6 +1524,7 @@ d_internal_desc_unread(
 
     at = strlen(_report->message);
 
+    // a sentence ended with a full stop
     if ( (at != 0u) &&
          (_report->message[at - 1u] != '.') )
     {
@@ -1499,10 +1565,12 @@ d_internal_desc_keep(
 {
     size_t                        k = 0u;
 
+    // each result
     for (const struct dj_desc_result* r = _found; r != NULL; r = r->next)
     {
         const unsigned cost = (unsigned)r->penalty + r->ignored;
 
+        // a meaning read already
         for (k = 0;
              (k < _report->count) &&
              !d_desc_term_equal(_report->readings[k].meaning,
@@ -1511,13 +1579,16 @@ d_internal_desc_keep(
         {
         }
 
+        // the same meaning: the better cost kept
         if (k < _report->count)
         {
+            // the one kept was as good
             if (D_INTERNAL_DESC_COST(&_report->readings[k]) <= cost)
             {
                 continue;
             }
 
+            // else the one kept is taken out
             for (; k + 1u < _report->count; ++k)
             {
                 _report->readings[k] = _report->readings[k + 1u];
@@ -1538,6 +1609,7 @@ d_internal_desc_keep(
         {
         }
 
+        // a full report: worse than all its readings
         if (k >= (size_t)D_CFG_DESC_READINGS)
         {
             continue;
@@ -1546,6 +1618,7 @@ d_internal_desc_keep(
         size_t n = (_report->count < (size_t)D_CFG_DESC_READINGS)
                        ? _report->count : (size_t)D_CFG_DESC_READINGS - 1u;
 
+        // those after it move down
         for (; n > k; --n)
         {
             _report->readings[n] = _report->readings[n - 1u];
@@ -1590,6 +1663,7 @@ d_internal_desc_reading_of(
 {
     struct dj_desc_seen* kept = NULL;
 
+    // no memory for its parts
     if (d_desc_reading_parts(_session,
                              _from->trace,
                              &_reading->parts,
@@ -1601,6 +1675,7 @@ d_internal_desc_reading_of(
     kept = (struct dj_desc_seen*)d_desc_arena_get(_session->scratch,
                                                   sizeof(*kept));
 
+    // no memory for the reading
     if (kept == NULL)
     {
         return D_DESC_BUDGET;
@@ -1656,6 +1731,7 @@ d_internal_desc_chart_tokens(
 
     _session->read_with = (uint8_t)D_DESC_READER_CHART;
 
+    // a grammar whose category can begin with itself
     if (_session->grammar.left != 0u)
     {
         return D_DESC_BAD_ARGUMENT;
@@ -1665,11 +1741,13 @@ d_internal_desc_chart_tokens(
            0,
            sizeof(farthest));
 
+    // the start the mark asks for, then the other
     for (int round = 0;
          (round < 2) &&
          (*_found == NULL);
          ++round)
     {
+        // no memory for the chart
         if (d_desc_chart_open(_session,
                               &chart,
                               _tokens,
@@ -1682,11 +1760,13 @@ d_internal_desc_chart_tokens(
                                     &chart,
                                     _order[round]);
 
+        // a chart past the budget
         if (chart.spent)
         {
             return D_DESC_BUDGET;
         }
 
+        // the chart that read furthest is the one kept
         if ( (round == 0) ||
              (chart.far > farthest.far) )
         {
@@ -1694,6 +1774,7 @@ d_internal_desc_chart_tokens(
         }
     }
 
+    // a reading found
     if (*_found != NULL)
     {
         return D_DESC_OK;
@@ -1752,6 +1833,7 @@ d_internal_desc_read_tokens(
     order[1] = (_report->seen.mark == '?') ? _session->grammar.sentence
                                            : _session->grammar.question;
 
+    // the chart reader, or the GLR parser
     if (_session->reader == D_DESC_READER_CHART)
     {
         status = d_internal_desc_chart_tokens(_session,
@@ -1773,6 +1855,7 @@ d_internal_desc_read_tokens(
                                               &found,
                                               &stop);
 
+        // the parser read nothing: the chart explains why
         if ( (status == D_DESC_NO_READING) &&
              _say )
         {
@@ -1783,6 +1866,7 @@ d_internal_desc_read_tokens(
                                  mark);
 #endif
 
+            // no memory for the chart
             if (d_desc_chart_open(_session,
                                   &chart,
                                   _tokens,
@@ -1809,6 +1893,7 @@ d_internal_desc_read_tokens(
         }
     }
 
+    // no reading
     if (status != D_DESC_OK)
     {
         return status;
@@ -1818,6 +1903,7 @@ d_internal_desc_read_tokens(
                          found,
                          from);
 
+    // each reading kept, made whole
     for (size_t k = 0; k < _report->count; ++k)
     {
         if (d_internal_desc_reading_of(_session,
@@ -1870,6 +1956,7 @@ d_internal_desc_consider(
 {
     size_t   size = strlen(_candidate);
 
+    // the word itself is passed by
     if ( (size == _size) &&
          (memcmp(_candidate,
                  _word,
@@ -1887,6 +1974,7 @@ d_internal_desc_consider(
     // too far, unless the typed word begins it: "keep", "keeper"
     if (d > _near->most)
     {
+        // too far, and not a word the typed one begins
         if ( (_size < 3u) ||
              (size <= _size) ||
              (size - _size > 3u) ||
@@ -1900,6 +1988,7 @@ d_internal_desc_consider(
         d = (unsigned)(size - _size);
     }
 
+    // each candidate kept, for this one
     for (size_t k = 0; k < _near->n; ++k)
     {
         if (strcmp(_near->out[k],
@@ -1975,22 +2064,26 @@ d_internal_desc_nearest(
     near.distance[1] = 99u;
     near.most        = (unsigned)(_size / 3u);
 
+    // at least one letter's distance
     if (near.most < 1u)
     {
         near.most = 1u;
     }
 
+    // at most the configured distance
     if (near.most > D_CFG_DESC_SUGGEST_DISTANCE)
     {
         near.most = D_CFG_DESC_SUGGEST_DISTANCE;
     }
 
+    // each lexicon's words of one word
     for (size_t l = 0; l < _session->layer_count; ++l)
     {
         const struct dj_desc_lexicon* lexicon = _session->layers[l];
 
         for (size_t i = 0; i < lexicon->item_count; ++i)
         {
+            // a word whose entry is not dead
             if ( (lexicon->items[i].words == 1u) &&
                  !lexicon->dead[lexicon->items[i].entry] )
             {
@@ -2009,6 +2102,7 @@ d_internal_desc_nearest(
                                                i)) != NULL );
              ++i)
         {
+            // and its lemma, if it is one word
             if ( (entry->lemma != NULL) &&
                  (strchr(entry->lemma,
                          ' ') == NULL) )
@@ -2021,6 +2115,7 @@ d_internal_desc_nearest(
         }
     }
 
+    // each word a construction says itself
     for (size_t i = 0; i < _session->grammar.elem_count; ++i)
     {
         if (_session->grammar.elems[i].type == D_DESC_ELEM_LIT)
@@ -2050,17 +2145,20 @@ d_internal_desc_first_new(
 {
     const struct dj_desc_term*   found = NULL;
 
+    // no term holds no new word
     if (_term == NULL)
     {
         return NULL;
     }
 
+    // a word no lexicon had
     if ( (_term->kind == D_DESC_TERM_SYMBOL) &&
          (_term->flags & D_DESC_TERM_FLAG_NEW) )
     {
         return _term;
     }
 
+    // else the first in a list
     if (_term->kind == D_DESC_TERM_LIST)
     {
         for (size_t i = 0; i < _term->count; ++i)
@@ -2119,6 +2217,7 @@ d_internal_desc_join_ways(
     uint32_t size = _into->size;
     size_t   k = 0u;
 
+    // no readings yet: these
     if (_into->count == 0u)
     {
         *_into      = *_from;
@@ -2130,6 +2229,7 @@ d_internal_desc_join_ways(
     // how the sentence was written is the first reading's, once ranked
     _into->found = (uint16_t)(_into->found + (_from->found - _from->count));
 
+    // each reading of the other way
     for (size_t i = 0; i < _from->count; ++i)
     {
         for (k = 0;
@@ -2140,6 +2240,7 @@ d_internal_desc_join_ways(
         {
         }
 
+        // a meaning read already
         if (k < _into->count)
         {
             continue;
@@ -2147,6 +2248,7 @@ d_internal_desc_join_ways(
 
         ++_into->found;
 
+        // after every reading as good
         for (k = _into->count;
              (k > 0u) &&
              (D_INTERNAL_DESC_COST(&_into->readings[k - 1u]) >
@@ -2155,6 +2257,7 @@ d_internal_desc_join_ways(
         {
         }
 
+        // a full report: worse than all its readings
         if (k >= (size_t)D_CFG_DESC_READINGS)
         {
             continue;
@@ -2209,6 +2312,7 @@ d_internal_desc_other_ways(
     seen = (seen < (size_t)D_CFG_DESC_CONTRACTIONS)
                ? seen : (size_t)D_CFG_DESC_CONTRACTIONS;
 
+    // the ways each ambiguous form reads
     for (k = 0; k < seen; ++k)
     {
         ways[k]  = _session->ways[k];
@@ -2219,11 +2323,13 @@ d_internal_desc_other_ways(
         _session->scratch,
         sizeof(*tokens) * (D_CFG_DESC_TOKENS + 1u));
 
+    // each other way of reading them, its cost the ways' sum
     for (size_t c = 1;
          (c < combos) &&
          (tokens != NULL);
          ++c)
     {
+        // this way's choice for each form
         for (k = 0, rest = c, cost = 0; k < seen; ++k)
         {
             _session->way[k]  = (uint8_t)(rest % ways[k]);
@@ -2237,6 +2343,7 @@ d_internal_desc_other_ways(
                                        tokens,
                                        D_CFG_DESC_TOKENS);
 
+        // no tokens, or too many
         if ( (count == 0u) ||
              (count > D_CFG_DESC_TOKENS) )
         {
@@ -2253,6 +2360,7 @@ d_internal_desc_other_ways(
         other.size      = _report->size;
         other.seen.mark = _report->seen.mark;
 
+        // this way reads: its readings at their cost
         if (d_internal_desc_read_tokens(_session,
                                         tokens,
                                         count,
@@ -2324,6 +2432,7 @@ d_internal_desc_sense_in(
     size_t   most  = 0;
     size_t   n = 0u;
 
+    // each sense, for the one most within the domain
     for (size_t i = 0;
          (_domain != NULL) &&
          (i + 1u < _word->count);
@@ -2364,6 +2473,7 @@ d_internal_desc_scope_term(
     const struct dj_desc_term**   items = NULL;
     const struct dj_desc_term*    item = NULL;
 
+    // a term with no senses below it
     if ( (_term == NULL) ||
          ( !(_term->flags & D_DESC_TERM_FLAG_SENSES) &&
            (_term->kind != D_DESC_TERM_LIST) ) )
@@ -2371,6 +2481,7 @@ d_internal_desc_scope_term(
         return _term;
     }
 
+    // each item, scoped
     for (size_t i = 0;
          (_term->kind == D_DESC_TERM_LIST) &&
          (i < _term->count);
@@ -2381,6 +2492,7 @@ d_internal_desc_scope_term(
                                           _domain,
                                           _spent);
 
+        // the first item changed: the items copied
         if ( (item != _term->items[i]) &&
              (items == NULL) &&
              !*_spent )
@@ -2399,6 +2511,7 @@ d_internal_desc_scope_term(
             }
         }
 
+        // no memory
         if (*_spent)
         {
             return NULL;
@@ -2410,6 +2523,7 @@ d_internal_desc_scope_term(
         }
     }
 
+    // nothing changed
     if ( (items == NULL) &&
          !(_term->flags & D_DESC_TERM_FLAG_SENSES) )
     {
@@ -2420,6 +2534,7 @@ d_internal_desc_scope_term(
                                                 _term->kind);
     *_spent = (copy == NULL);
 
+    // no memory for the copy
     if (copy == NULL)
     {
         return NULL;
@@ -2427,6 +2542,7 @@ d_internal_desc_scope_term(
 
     *copy = *_term;
 
+    // a word of senses: the sense the domain chose
     if (_term->flags & D_DESC_TERM_FLAG_SENSES)
     {
         copy->symbol = d_internal_desc_sense_in(_session,
@@ -2460,6 +2576,7 @@ d_desc_scope_meaning(
 {
     int                        spent = 0;
 
+    // no session
     if (_session == NULL)
     {
         return NULL;
@@ -2499,6 +2616,7 @@ d_internal_desc_accept(
                                    _meaning,
                                    _receiver->domain);
 
+    // no memory for the scoped meaning
     if ( (meaning == NULL) &&
          (_meaning != NULL) )
     {
@@ -2541,14 +2659,17 @@ d_internal_desc_dry_runs(
     struct dj_desc_reply   trial = { 0 };
     size_t                 accepted = 0;
 
+    // each reading the receiver may be offered
     for (size_t i = 0; i < _report->count; ++i)
     {
+        // a reading ranked below the first, where ties are not offered
         if ( (_report->readings[i].rank != 0u) &&
              (_session->ties.offer == 0u) )
         {
             continue;
         }
 
+        // one costlier than the best accepted ends the trial
         if ( (accepted != 0u) &&
              ( (D_INTERNAL_DESC_COST(&_report->readings[i]) >
                 D_INTERNAL_DESC_COST(&_report->readings[*_best])) ||
@@ -2566,6 +2687,7 @@ d_internal_desc_dry_runs(
                                              1,
                                              &trial);
 
+        // one accepted: the first is the best
         if (r == D_DESC_OK)
         {
             *_best = (accepted++ == 0u) ? i : *_best;
@@ -2652,6 +2774,7 @@ d_internal_desc_retry(
     d_arena_trim(&_session->trial);
     _session->scratch = &_session->trial;
 
+    // the sentence with the word put in reads
     if (d_internal_desc_read(_session,
                              _out,
                              strlen(_out),
@@ -2660,6 +2783,7 @@ d_internal_desc_retry(
     {
         ok = (_receiver == NULL) ? 2 : 0;
 
+        // each reading, until one is accepted
         for (size_t i = 0;
              (i < report.count) &&
              (ok < 2);
@@ -2674,6 +2798,7 @@ d_internal_desc_retry(
                                             1,
                                             &reply);
 
+            // accepted
             if (status == D_DESC_OK)
             {
                 ok = 2;
@@ -2725,6 +2850,7 @@ d_internal_desc_fillers(
     size_t                  k = 0u;
     size_t                  n = 0u;
 
+    // no memory for the chart
     if (d_desc_chart_open(_session,
                           &chart,
                           _tokens,
@@ -2733,12 +2859,14 @@ d_internal_desc_fillers(
         return D_DESC_NO_READING;
     }
 
+    // each token: kept, or a filler left out
     for (i = 0, k = 0; i < _count; ++i)
     {
         const struct dj_desc_spot* spot = d_desc_spot(_session,
                                                       &chart,
                                                       i);
 
+        // a filler of one word
         for (n = 0;
              (n < spot->count) &&
              ( (spot->lexemes[n].analysis.entry->category !=
@@ -2748,6 +2876,7 @@ d_internal_desc_fillers(
         {
         }
 
+        // not one: kept
         if (n == spot->count)
         {
             kept[k++] = _tokens[i];
@@ -2764,6 +2893,7 @@ d_internal_desc_fillers(
         ++trimmed;
     }
 
+    // no filler left out: nothing new to read
     if (trimmed == 0u)
     {
         return D_DESC_NO_READING;
@@ -2774,6 +2904,7 @@ d_internal_desc_fillers(
     again.count      = 0;
     again.message[0] = '\0';
 
+    // read without the fillers
     if (d_internal_desc_read_tokens(_session,
                                     kept,
                                     k,
@@ -2819,6 +2950,7 @@ d_internal_desc_suggest(
     char                   retried[D_DESC_REPORT_TEXT] = { 0 };
     size_t                 t = 0;
 
+    // the words to suggest for: unknown, or where it stopped
     if (d_desc_chart_open(_session,
                           &chart,
                           _tokens,
@@ -2829,6 +2961,7 @@ d_internal_desc_suggest(
              (t < 3u);
              ++i)
         {
+            // a word unknown, or the one it stopped at
             if ( (_tokens[i].kind == D_DESC_TOKEN_WORD) &&
                  ( !d_desc_spot(_session,
                                 &chart,
@@ -2840,6 +2973,7 @@ d_internal_desc_suggest(
         }
     }
 
+    // each, until one suggestion reads
     for (size_t i = 0;
          (i < t) &&
          (_report->suggestion[0] == '\0');
@@ -2851,8 +2985,10 @@ d_internal_desc_suggest(
                                                  near,
                                                  2);
 
+        // each word near it
         for (size_t k = 0; k < n; ++k)
         {
+            // the sentence with it put in reads: suggested
             if (d_internal_desc_retry(_session,
                                       _text,
                                       _size,
@@ -2897,12 +3033,14 @@ d_internal_desc_ranked(
     d_desc_rank_readings(_session,
                          _report);
 
+    // what the first reading saw is the report's
     if (_report->readings[0].seen != NULL)
     {
         _report->seen      = *_report->readings[0].seen;
         _report->seen.mark = mark;
     }
 
+    // the parser's: the fillers it left out
     if (_session->read_with == D_DESC_READER_GLR)
     {
         kept = (const struct dj_desc_seen*)_report->readings[0].seen;
@@ -2948,6 +3086,7 @@ d_internal_desc_read(
                                    tokens,
                                    D_CFG_DESC_TOKENS);
 
+    // too many tokens
     if (count > D_CFG_DESC_TOKENS)
     {
         _report->status = D_DESC_TOO_LONG;
@@ -2994,6 +3133,7 @@ d_internal_desc_read(
     }
 
 #if D_CFG_DESC_SUGGEST
+    // nothing read: a suggestion
     if ( (status == D_DESC_NO_READING) &&
          _suggest )
     {
@@ -3008,6 +3148,7 @@ d_internal_desc_read(
     (void)_suggest;
 #endif
 
+    // readings: ranked
     if ( (status == D_DESC_OK) &&
          (_report->count != 0u) )
     {
@@ -3035,6 +3176,7 @@ d_desc_read(
     struct dj_desc_report* _report
 )
 {
+    // a session, a text and a report
     if ( (_session == NULL) ||
          (_text == NULL) ||
          (_report == NULL) )
@@ -3049,6 +3191,7 @@ d_desc_read(
                                    _text,
                                    _size);
 
+    // no memory for the copy
     if (copy == NULL)
     {
         memset(_report,
@@ -3102,6 +3245,7 @@ d_desc_read_as(
     struct dj_desc_style            style = { 0 };
     char                            said[D_DESC_REPORT_TEXT] = { 0 };
 
+    // no buffer
     if ( (_out == NULL) ||
          (_capacity == 0u) )
     {
@@ -3131,6 +3275,7 @@ d_desc_read_as(
                                 said,
                                 sizeof(said));
 
+    // nothing said, or too long
     if ( (n == 0u) ||
          (n >= sizeof(said)) )
     {
@@ -3157,6 +3302,7 @@ d_desc_read_as(
     _session->text    = saved_text;
     _session->size    = saved_size;
 
+    // written so, it would not read back as cheaply
     if (!cheaper)
     {
         return 0;
@@ -3239,6 +3385,7 @@ d_desc_source(
 {
     size_t size = 0u;
 
+    // a session, a term and a buffer
     if ( (_session == NULL) ||
          (_term == NULL) ||
          (_out == NULL) ||
@@ -3249,6 +3396,7 @@ d_desc_source(
 
     _out[0] = '\0';
 
+    // no text, or a term outside it
     if ( (_session->text == NULL) ||
          (_term->size == 0u) ||
          ((size_t)_term->start + _term->size > _session->size) )
@@ -3304,6 +3452,7 @@ d_internal_desc_offer_one(
                                              0,
                                              _reply);
 
+    // a reading the receiver refused: why
     if (_report->status != D_DESC_OK)
     {
         (void)snprintf(_report->message,
@@ -3339,6 +3488,7 @@ d_internal_desc_offer_none(
 {
     char count[24] = { 0 };
 
+    // more than one accepted: how many
     if (_accepted > 1u)
     {
         (void)snprintf(count,
@@ -3404,6 +3554,7 @@ d_internal_desc_suggest_near(
 
     unknown = d_internal_desc_first_new(_report->readings[_refused].meaning);
 
+    // no new word, no text, or a word of no size
     if ( (unknown == NULL) ||
          (_text == NULL) ||
          (unknown->size == 0u) )
@@ -3419,6 +3570,7 @@ d_internal_desc_suggest_near(
                            k,
                            NULL);
 
+        // no room for the next character
         if (k + i >= sizeof(word))
         {
             break;
@@ -3435,6 +3587,7 @@ d_internal_desc_suggest_near(
                                              near,
                                              2);
 
+    // each word near it, until one is accepted
     for (i = 0, graded = 0;
          (i < n) &&
          (graded < 2);
@@ -3450,6 +3603,7 @@ d_internal_desc_suggest_near(
                                             retried,
                                             sizeof(retried));
 
+        // the best grade so far
         if (r > graded)
         {
             graded = r;
@@ -3516,6 +3670,7 @@ d_desc_offer(
            0,
            sizeof(refusal));
 
+    // a report of no reading
     if (_report->status != D_DESC_OK)
     {
         return _report->status;
@@ -3528,6 +3683,7 @@ d_desc_offer(
                                         &refused,
                                         &refusal);
 
+    // one reading accepted: offered
     if (accepted == 1u)
     {
         return d_internal_desc_offer_one(_session,
@@ -3537,6 +3693,7 @@ d_desc_offer(
                                          _reply);
     }
 
+    // more than one, or one refused
     if ( (accepted > 1u) ||
          (refused < 0) )
     {
@@ -3607,11 +3764,13 @@ d_internal_desc_put_line(
     {
         --b;
 
+        // the spaces at the end, left out
         while (b != 0u)
         {
             const size_t j = d_desc_char_before(_b,
                                                 b);
 
+            // a character that is not a space
             if (d_desc_space_at(_b,
                                 b,
                                 j,
@@ -3657,6 +3816,7 @@ d_internal_desc_sentence_end(
 {
     int quoted = 0;
 
+    // each byte, quotes noted
     for (; _at < _end; ++_at)
     {
         if (_text[_at] == '"')
@@ -3666,6 +3826,7 @@ d_internal_desc_sentence_end(
             continue;
         }
 
+        // a sentence's mark outside quotes, then a space or the end
         if ( !quoted &&
              (strchr(".?!",
                      _text[_at]) != NULL) &&
@@ -3719,6 +3880,7 @@ d_internal_desc_converse_one(
                              _size,
                              &report);
 
+    // a reading: offered
     if (status == D_DESC_OK)
     {
         status = d_desc_offer(_session,
@@ -3729,6 +3891,7 @@ d_internal_desc_converse_one(
                               &reply);
     }
 
+    // a sentence not done: counted, and why written
     if (status != D_DESC_OK)
     {
         ++*_failed;
@@ -3750,6 +3913,7 @@ d_internal_desc_converse_one(
                                               D_DESC_MESSAGE_QUESTION)) );
     }
 
+    // the style given, or the session's default
     if (_style != NULL)
     {
         style = *_style;
@@ -3760,6 +3924,7 @@ d_internal_desc_converse_one(
                              &style);
     }
 
+    // the conversation's numbers and lists echoed
     if (style.echo)
     {
         d_desc_style_echo(&style,
@@ -3777,8 +3942,10 @@ d_internal_desc_converse_one(
         return 1;
     }
 
+    // each term of the reply, said
     for (size_t i = 0; i < reply.count; ++i)
     {
+        // a line the caller stopped at
         if ( (d_desc_say(_session,
                          reply.say[i],
                          &style,
@@ -3820,6 +3987,7 @@ d_desc_converse(
     size_t   stop = 0u;
     int      failed = 0;
 
+    // a session, a text, a receiver and a line writer
     if ( (_session == NULL) ||
          (_text == NULL) ||
          (_receiver == NULL) ||
@@ -3828,8 +3996,10 @@ d_desc_converse(
         return -1;
     }
 
+    // each line
     for (size_t line = 0; line < _size; line = end + 1u)
     {
+        // up to its end
         for (end = line;
              (end < _size) &&
              (_text[end] != '\n');
@@ -3837,6 +4007,7 @@ d_desc_converse(
         {
         }
 
+        // the spaces before it
         for (at = line;
              (at < end) &&
              ( (_text[at] == ' ') ||
@@ -3845,14 +4016,17 @@ d_desc_converse(
         {
         }
 
+        // a comment
         if ( (at < end) &&
              (_text[at] == '#') )
         {
             continue;
         }
 
+        // each sentence of the line
         for (; at < end; at = stop)
         {
+            // the spaces before it
             while ( (at < end) &&
                     ( (_text[at] == ' ') ||
                       (_text[at] == '\t') ||
@@ -3861,6 +4035,7 @@ d_desc_converse(
                 ++at;
             }
 
+            // the line's end
             if (at >= end)
             {
                 break;
@@ -3870,6 +4045,7 @@ d_desc_converse(
                                                 end,
                                                 at);
 
+            // the caller asked to stop
             if (d_internal_desc_converse_one(_session,
                                              _text + at,
                                              stop - at,
