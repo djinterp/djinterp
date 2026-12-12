@@ -22,7 +22,7 @@
 * path:      /src/djinterp/c/desc/desc_book.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_book.h"  // corresponding header
 // std
@@ -101,6 +101,7 @@ d_internal_desc_book_add(
         size_t      capacity = (_text->capacity > 0u) ? _text->capacity : 256u;
         char* grown = NULL;
 
+        // the capacity doubled until the text fits
         while (_text->length + _size + 1u > capacity)
         {
             capacity *= 2u;
@@ -109,6 +110,7 @@ d_internal_desc_book_add(
         grown = (char*)realloc(_text->data,
                                capacity);
 
+        // no memory: the text stays as it was
         if (grown == NULL)
         {
             return -1;
@@ -168,6 +170,7 @@ d_internal_desc_book_escape(
 {
     int held = 0;
 
+    // each byte, the five XML marks written as entities
     for (const char* at = _string;
          ( (held == 0) &&
            (*at != '\0') );
@@ -235,6 +238,7 @@ d_internal_desc_book_copy(
 {
     char* const copy = (char*)malloc(_size + 1u);
 
+    // the copy, ended with a zero
     if (copy != NULL)
     {
         if (_size > 0u)
@@ -267,6 +271,7 @@ d_internal_desc_book_why(
     const char* _name
 )
 {
+    // why, where there is a buffer for it
     if ( (_why != NULL) &&
          (_capacity > 0u) )
     {
@@ -310,6 +315,7 @@ d_internal_desc_book_is(
     size_t       name  = _at + 1u + (size_t)(_closing != 0);
     size_t       end   = name;
 
+    // no tag, or a closing tag asked for and this one opens
     if ( (_at >= _size) ||
          (_xml[_at] != '<') ||
          ( (_closing != 0) &&
@@ -330,6 +336,7 @@ d_internal_desc_book_is(
     // its local name: after a prefix's ':'
     for (size_t i = name; i < end; ++i)
     {
+        // a prefix before the local name
         if (_xml[i] == ':')
         {
             name = i + 1u;
@@ -362,6 +369,7 @@ d_internal_desc_book_find(
     int         _closing
 )
 {
+    // each tag in the span, for the one named
     for (size_t at = _from; at < _to; ++at)
     {
         if ( (_xml[at] == '<') &&
@@ -396,8 +404,10 @@ d_internal_desc_book_tag_end(
 {
     char quote = '\0';
 
+    // the tag's end, quoted values passed over
     for (size_t i = _at; i < _to; ++i)
     {
+        // inside a quoted value: only its quote ends it
         if (quote != '\0')
         {
             quote = (_xml[i] == quote) ? '\0' : quote;
@@ -440,6 +450,7 @@ d_internal_desc_book_element_end(
                                                      _to);
     size_t       close = D_INTERNAL_DESC_BOOK_NONE;
 
+    // no such element
     if (open == D_INTERNAL_DESC_BOOK_NONE)
     {
         return D_INTERNAL_DESC_BOOK_NONE;
@@ -528,6 +539,7 @@ d_internal_desc_book_decode(
                                         "",
                                         0u);
 
+    // each byte, entities decoded
     for (size_t i = 0u;
          ( (held == 0) &&
            (i < _size) );
@@ -543,6 +555,7 @@ d_internal_desc_book_decode(
                                                   "quot;", "apos;" };
             static const char        chars[5] = { '&', '<', '>', '"', '\'' };
 
+            // the five named entities
             for (size_t n = 0u; n < 5u; ++n)
             {
                 const size_t length = strlen(names[n]);
@@ -557,6 +570,7 @@ d_internal_desc_book_decode(
                 }
             }
 
+            // else a numbered one, decimal or hexadecimal
             if ( (used == 0u) &&
                  (i + 2u < _size) &&
                  (_xml[i + 1u] == '#') )
@@ -653,6 +667,7 @@ d_internal_desc_book_attribute(
         size_t stop = 0u;
         char   quote = '\0';
 
+        // the spaces before an attribute's name
         while ( (i < _end) &&
                 (strchr(" \t\r\n",
                         _xml[i]) != NULL) )
@@ -662,6 +677,7 @@ d_internal_desc_book_attribute(
 
         name = i;
 
+        // the attribute's name
         while ( (i < _end) &&
                 (strchr(" \t\r\n=>/",
                         _xml[i]) == NULL) )
@@ -671,6 +687,7 @@ d_internal_desc_book_attribute(
 
         stop = i;
 
+        // up to its quote
         while ( (i < _end) &&
                 (_xml[i] != '"') &&
                 (_xml[i] != '\'') &&
@@ -691,17 +708,20 @@ d_internal_desc_book_attribute(
             const size_t value = i;
             size_t       colon = name;
 
+            // its value, up to the closing quote
             while ( (i < _end) &&
                     (_xml[i] != quote) )
             {
                 ++i;
             }
 
+            // the name's local part, after any prefix
             for (size_t c = name; c < stop; ++c)
             {
                 colon = (_xml[c] == ':') ? c + 1u : colon;
             }
 
+            // the attribute named: its value, decoded
             if ( (stop - colon == local) &&
                  (memcmp(_xml + colon,
                          _local,
@@ -748,6 +768,7 @@ d_internal_desc_book_runs(
                                             "",
                                             0u);
 
+    // each run of text in the span
     while ( (held == 0) &&
             (at < _to) )
     {
@@ -796,6 +817,7 @@ d_internal_desc_book_runs(
                                             "t",
                                             1);
 
+        // an unclosed run ends the text
         if (close == D_INTERNAL_DESC_BOOK_NONE)
         {
             break;
@@ -898,6 +920,7 @@ d_internal_desc_book_part(
 {
     const size_t length = strlen(_name);
 
+    // each part of the book, for the one named
     for (size_t i = 0u; i < _book->count; ++i)
     {
         const struct dj_archive_entry* const entry = &_book->entries[i];
@@ -937,6 +960,7 @@ d_internal_desc_book_resolve(
 {
     size_t length = 0u;
 
+    // a target from the package's root
     if (_target[0] == '/')
     {
         ++_target;
@@ -957,6 +981,7 @@ d_internal_desc_book_resolve(
         const size_t      size  = (slash != NULL) ? (size_t)(slash - _target)
                                                   : strlen(_target);
 
+        // "..": up one folder
         if ( (size == 2u) &&
              (memcmp(_target,
                      "..",
@@ -964,6 +989,7 @@ d_internal_desc_book_resolve(
         {
             length -= (length > 0u) ? 1u : 0u;
 
+            // back to the folder's slash
             while ( (length > 0u) &&
                     (_out[length - 1u] != '/') )
             {
@@ -973,6 +999,7 @@ d_internal_desc_book_resolve(
         else if ( (size != 1u) ||
                   (_target[0] != '.') )
         {
+            // no room for the name
             if (length + size + 2u > _capacity)
             {
                 return -1;
@@ -1015,12 +1042,14 @@ d_internal_desc_book_rels(
 {
     size_t folder = _length;
 
+    // the part's folder
     while ( (folder > 0u) &&
             (_part[folder - 1u] != '/') )
     {
         --folder;
     }
 
+    // no room for the relationships' name
     if (_length + sizeof("_rels/.rels") > _capacity)
     {
         return -1;
@@ -1075,6 +1104,7 @@ d_internal_desc_book_relation(
     int          found  = 0;
     struct dj_internal_desc_book_text value = { NULL, 0u, 0u };
 
+    // no relationships part: none
     if (part == D_INTERNAL_DESC_BOOK_NONE)
     {
         return 0;
@@ -1097,11 +1127,13 @@ d_internal_desc_book_relation(
                                                         size);
         int          held = 1;
 
+        // an unclosed tag ends the search
         if (end == D_INTERNAL_DESC_BOOK_NONE)
         {
             break;
         }
 
+        // a type asked for: the type's last word must match
         if (_type != NULL)
         {
             const char* slash = NULL;
@@ -1118,6 +1150,7 @@ d_internal_desc_book_relation(
                               _type) == 0) ) ? held : 0;
         }
 
+        // an id asked for: it must match
         if ( (held == 1) &&
              (_id != NULL) )
         {
@@ -1134,6 +1167,7 @@ d_internal_desc_book_relation(
                              _id) != 0) ) ? 0 : held;
         }
 
+        // a match: its target, resolved from the folder
         if ( (held == 1) &&
              (d_internal_desc_book_attribute(xml,
                                              at,
@@ -1175,6 +1209,7 @@ d_internal_desc_book_share(
     char*                _text
 )
 {
+    // the list full: its room doubled
     if (_book->shared_count == _book->shared_capacity)
     {
         const size_t capacity = (_book->shared_capacity > 0u)
@@ -1183,6 +1218,7 @@ d_internal_desc_book_share(
         char** const grown    = (char**)realloc(_book->shared,
                                                 capacity * sizeof(char*));
 
+        // no memory: the text freed
         if (grown == NULL)
         {
             free(_text);
@@ -1231,6 +1267,7 @@ d_internal_desc_book_strings(
                                                             size,
                                                             "si");
 
+        // an unclosed item ends the list
         if (end == D_INTERNAL_DESC_BOOK_NONE)
         {
             break;
@@ -1241,6 +1278,7 @@ d_internal_desc_book_strings(
                                          end,
                                          &text);
 
+        // the item's text kept, in order
         if (held == 0)
         {
             char* const copy = d_internal_desc_book_copy(text.data,
@@ -1277,6 +1315,7 @@ d_internal_desc_book_index(
 {
     char* copy = NULL;
 
+    // the shared strings, for this text
     for (size_t i = 0u; i < _book->shared_count; ++i)
     {
         if (strcmp(_book->shared[i],
@@ -1321,6 +1360,7 @@ d_internal_desc_book_reference(
     size_t      column = 0u;
     const char* at     = _reference;
 
+    // the column's letters, base 26
     while ( (*at >= 'A') &&
             (*at <= 'Z') )
     {
@@ -1328,6 +1368,7 @@ d_internal_desc_book_reference(
         ++at;
     }
 
+    // no letters, or a column past the last
     if ( (at == _reference) ||
          (column > D_INTERNAL_DESC_BOOK_COLUMNS) )
     {
@@ -1336,6 +1377,7 @@ d_internal_desc_book_reference(
 
     *_column = column - 1u;
 
+    // the row's number, from 1
     if ( (*at >= '1') &&
          (*at <= '9') )
     {
@@ -1343,6 +1385,7 @@ d_internal_desc_book_reference(
                                           NULL,
                                           10);
 
+        // a row past the last: no reference
         if ( (row >= 1ul) &&
              (row <= D_INTERNAL_DESC_BOOK_ROWS) )
         {
@@ -1374,6 +1417,7 @@ d_internal_desc_book_name(
     size_t count      = 0u;
     size_t column     = _column + 1u;
 
+    // the column's letters, last first
     while ( (column > 0u) &&
             (count < sizeof(letters)) )
     {
@@ -1381,6 +1425,7 @@ d_internal_desc_book_name(
         column           = (column - 1u) / 26u;
     }
 
+    // then written first first
     for (size_t i = 0u; i < count; ++i)
     {
         _out[i] = letters[count - 1u - i];
@@ -1515,6 +1560,7 @@ d_internal_desc_book_grow(
         (struct dj_internal_desc_book_cell*)realloc(_row->cells,
                                                     capacity * sizeof(*grown));
 
+    // no memory: the row stays as it was
     if (grown == NULL)
     {
         return -1;
@@ -1554,6 +1600,7 @@ d_internal_desc_book_cells(
     size_t column = 0u;
     struct dj_internal_desc_book_text reference = { NULL, 0u, 0u };
 
+    // each cell of the row
     while ( (at != D_INTERNAL_DESC_BOOK_NONE) &&
             ( (at = d_internal_desc_book_find(_xml,
                                               at,
@@ -1572,6 +1619,7 @@ d_internal_desc_book_cells(
         size_t       row  = 0u;
         struct dj_internal_desc_book_cell cell = { 0u, NULL, NULL, 0 };
 
+        // an unclosed cell, or one with no reference, ends the row
         if ( (stop == D_INTERNAL_DESC_BOOK_NONE) ||
              (d_internal_desc_book_attribute(_xml,
                                              at,
@@ -1592,6 +1640,7 @@ d_internal_desc_book_cells(
 
         cell.column = column++;
 
+        // a column past the last, or no room for the cell
         if ( (cell.column >= D_INTERNAL_DESC_BOOK_COLUMNS) ||
              ( (_row->count == _row->capacity) &&
                (d_internal_desc_book_grow(_row) != 0) ) )
@@ -1602,6 +1651,7 @@ d_internal_desc_book_cells(
         cell.xml = d_internal_desc_book_copy(_xml + at,
                                              stop - at);
 
+        // a cell whose text cannot be read is freed
         if ( (cell.xml == NULL) ||
              (d_internal_desc_book_cell_text(_book,
                                              _xml,
@@ -1634,6 +1684,7 @@ d_internal_desc_book_row_free(
     struct dj_internal_desc_book_row* _row
 )
 {
+    // each cell's XML
     for (size_t i = 0u; i < _row->count; ++i)
     {
         free(_row->cells[i].xml);
@@ -1659,6 +1710,7 @@ d_internal_desc_book_room(
     struct dj_desc_tab* _tab
 )
 {
+    // the rows full: their room doubled
     if (_tab->count == _tab->capacity)
     {
         const size_t capacity = (_tab->capacity > 0u)
@@ -1729,6 +1781,7 @@ d_internal_desc_book_row(
 
     free(number.data);
 
+    // the tag's name
     while (strchr(" \t\r\n>/",
                   _xml[name]) == NULL)
     {
@@ -1742,6 +1795,7 @@ d_internal_desc_book_row(
     row.xml        = d_internal_desc_book_copy(_xml + _at,
                                                _end - _at);
 
+    // a row that cannot be read, or kept, is freed
     if ( (held < 0) ||
          (row.number >= D_INTERNAL_DESC_BOOK_ROWS) ||
          (row.attributes == NULL) ||
@@ -1806,6 +1860,7 @@ d_internal_desc_book_sheet(
     size_t       at    = open;
     size_t       next  = 0u;
 
+    // no sheetData's end: not a sheet
     if (close == D_INTERNAL_DESC_BOOK_NONE)
     {
         return -1;
@@ -1819,6 +1874,7 @@ d_internal_desc_book_sheet(
     _tab->tail = d_internal_desc_book_copy(xml + close,
                                            size - close);
 
+    // no memory for the sheet's head or tail
     if ( (_tab->head == NULL) ||
          (_tab->tail == NULL) )
     {
@@ -1839,6 +1895,7 @@ d_internal_desc_book_sheet(
                                                             close,
                                                             "row");
 
+        // an unclosed row, or one that cannot be read
         if ( (end == D_INTERNAL_DESC_BOOK_NONE) ||
              (d_internal_desc_book_row(_tab,
                                        xml,
@@ -1883,6 +1940,7 @@ d_internal_desc_book_extract(
 {
     struct dj_archive_layout layout = { 0u, 0u };
 
+    // an archive that is no ZIP
     if (d_archive_measure(D_FORMAT_ID_ZIP,
                           _xlsx,
                           _size,
@@ -1905,6 +1963,7 @@ d_internal_desc_book_extract(
     _book->arena   = malloc((layout.arena_size > 0u) ? layout.arena_size
                                                      : 1u);
 
+    // no memory, or an archive that will not open
     if ( (_book->entries == NULL) ||
          (_book->arena == NULL) ||
          (d_archive_extract(D_FORMAT_ID_ZIP,
@@ -1959,6 +2018,7 @@ d_internal_desc_book_find_parts(
                                                  name,
                                                  sizeof(name));
 
+    // no relationship to the workbook: the usual name
     if (found <= 0)
     {
         memcpy(name,
@@ -1969,6 +2029,7 @@ d_internal_desc_book_find_parts(
     _book->workbook = d_internal_desc_book_part(_book,
                                                 name);
 
+    // no workbook
     if (_book->workbook == D_INTERNAL_DESC_BOOK_NONE)
     {
         d_internal_desc_book_why(_why,
@@ -2001,6 +2062,7 @@ d_internal_desc_book_find_parts(
                                                               name)
                                   : D_INTERNAL_DESC_BOOK_NONE;
 
+    // shared strings that cannot be read
     if ( (_book->strings != D_INTERNAL_DESC_BOOK_NONE) &&
          (d_internal_desc_book_strings(_book) != 0) )
     {
@@ -2031,6 +2093,7 @@ d_desc_book_open(
     struct dj_desc_book* book = (struct dj_desc_book*)calloc(1u,
                                                              sizeof(*book));
 
+    // no memory for the book
     if (book == NULL)
     {
         d_internal_desc_book_why(_why,
@@ -2043,6 +2106,7 @@ d_desc_book_open(
 
     book->strings = D_INTERNAL_DESC_BOOK_NONE;
 
+    // no archive, or one that is not a workbook
     if ( (_xlsx == NULL) ||
          (d_internal_desc_book_extract(book,
                                        _xlsx,
@@ -2072,6 +2136,7 @@ d_internal_desc_book_tab_free(
     struct dj_desc_tab* _tab
 )
 {
+    // each row
     for (size_t r = 0u; r < _tab->count; ++r)
     {
         d_internal_desc_book_row_free(&_tab->rows[r]);
@@ -2095,11 +2160,13 @@ d_desc_book_free(
     struct dj_desc_book* _book
 )
 {
+    // nothing to free
     if (_book == NULL)
     {
         return;
     }
 
+    // each tab
     for (size_t t = 0u; t < _book->tab_count; ++t)
     {
         d_internal_desc_book_tab_free(_book->tabs[t]);
@@ -2172,6 +2239,7 @@ d_internal_desc_book_sheet_part(
                                                          size);
         int          held = 0;
 
+        // an unclosed tag ends the search
         if (end == D_INTERNAL_DESC_BOOK_NONE)
         {
             break;
@@ -2183,6 +2251,7 @@ d_internal_desc_book_sheet_part(
                                               "name",
                                               &value);
 
+        // the sheet named: its relationship id
         if ( (held == 1) &&
              (strcmp(value.data,
                      _name) == 0) )
@@ -2235,12 +2304,14 @@ d_desc_book_tab(
     struct dj_desc_tab** grown = NULL;
     size_t               part  = D_INTERNAL_DESC_BOOK_NONE;
 
+    // no book, or no name
     if ( (_book == NULL) ||
          (_name == NULL) )
     {
         return NULL;
     }
 
+    // a tab opened before
     for (size_t t = 0u; t < _book->tab_count; ++t)
     {
         if (strcmp(_book->tabs[t]->name,
@@ -2250,6 +2321,7 @@ d_desc_book_tab(
         }
     }
 
+    // no sheet of that name
     if (d_internal_desc_book_sheet_part(_book,
                                         _name,
                                         &part) != 1)
@@ -2273,6 +2345,7 @@ d_desc_book_tab(
         _book->tabs = grown;
     }
 
+    // no memory for the tab
     if ( (tab == NULL) ||
          (grown == NULL) ||
          ( (tab->name = d_internal_desc_book_copy(_name,
@@ -2291,6 +2364,7 @@ d_desc_book_tab(
     tab->book = _book;
     tab->part = part;
 
+    // a sheet that cannot be read
     if (d_internal_desc_book_sheet(tab) != 0)
     {
         d_internal_desc_book_tab_free(tab);
@@ -2336,6 +2410,7 @@ d_internal_desc_book_find_row(
     {
         const size_t middle = low + (high - low) / 2u;
 
+        // a binary search, by the row's number
         if (_tab->rows[middle].number < _number)
         {
             low = middle + 1u;
@@ -2391,6 +2466,7 @@ d_desc_tab_cell(
 {
     size_t place = 0u;
 
+    // the row, where it exists
     if ( (_tab != NULL) &&
          (d_internal_desc_book_find_row(_tab,
                                         _row,
@@ -2399,6 +2475,7 @@ d_desc_tab_cell(
         const struct dj_internal_desc_book_row* const row =
             &_tab->rows[place];
 
+        // the cell in the column asked
         for (size_t i = 0u; i < row->count; ++i)
         {
             if (row->cells[i].column == _column)
@@ -2423,6 +2500,7 @@ d_desc_tab_column(
 {
     const size_t columns = d_desc_tab_columns(_tab);
 
+    // each heading in the first row
     for (size_t c = 0u;
          ( (_heading != NULL) &&
            (c < columns) );
@@ -2491,6 +2569,7 @@ d_internal_desc_book_element(
     held = (held == 0) ? d_internal_desc_book_put(&xml,
                                                   "\"") : held;
 
+    // the cell's style, kept
     if ( (held == 0) &&
          (style.length > 0u) )
     {
@@ -2542,6 +2621,7 @@ d_internal_desc_book_element(
 
     free(style.data);
 
+    // no memory: the XML freed
     if (held != 0)
     {
         free(xml.data);
@@ -2569,6 +2649,7 @@ d_internal_desc_book_make_row(
     size_t place = 0u;
     char   attributes[32] = { 0 };
 
+    // a row that exists
     if (d_internal_desc_book_find_row(_tab,
                                       _number,
                                       &place) != 0)
@@ -2581,6 +2662,7 @@ d_internal_desc_book_make_row(
                    " r=\"%lu\"",
                    (unsigned long)_number + 1ul);
 
+    // else a new one, if there is room
     if (d_internal_desc_book_room(_tab) != 0)
     {
         return NULL;
@@ -2619,6 +2701,7 @@ d_desc_tab_set(
     char*                             xml  = NULL;
     char*                             text = NULL;
 
+    // a tab, a text, and a row and column in range
     if ( (_tab == NULL) ||
          (_text == NULL) ||
          (_row >= D_INTERNAL_DESC_BOOK_ROWS) ||
@@ -2647,6 +2730,7 @@ d_desc_tab_set(
     text = d_internal_desc_book_copy(_text,
                                      strlen(_text));
 
+    // no memory for the cell
     if ( (xml == NULL) ||
          (text == NULL) ||
          ( ( (at == row->count) ||
@@ -2731,6 +2815,7 @@ d_internal_desc_book_own(
                           (_book->owned_count + 1u) * sizeof(char*))
         : NULL;
 
+    // no memory: the text freed
     if (grown == NULL)
     {
         free(_text);
@@ -2761,6 +2846,7 @@ d_internal_desc_book_tab_name(
     const size_t size       = strlen(_name);
     size_t       characters = 0u;
 
+    // the name's characters, not its bytes
     for (size_t i = 0u; i < size; ++i)
     {
         characters += ((_name[i] & 0xC0) != 0x80) ? 1u : 0u;
@@ -2801,6 +2887,7 @@ d_internal_desc_book_largest(
     unsigned long                     largest = 0ul;
     size_t                            at      = 0u;
 
+    // each element named, for its largest number
     while ( (at = d_internal_desc_book_find(_xml,
                                             at,
                                             _size,
@@ -2817,6 +2904,7 @@ d_internal_desc_book_largest(
             break;
         }
 
+        // a value with the prefix: its number
         if ( (d_internal_desc_book_attribute(_xml,
                                              at,
                                              end,
@@ -2872,6 +2960,7 @@ d_internal_desc_book_like(
     size_t                            at    = 0u;
     int                               found = 0;
 
+    // each element named, for one whose key ends as asked
     while ( (found == 0) &&
             ( (at = d_internal_desc_book_find(_xml,
                                               at,
@@ -2896,6 +2985,7 @@ d_internal_desc_book_like(
                                              _key,
                                              &key);
 
+        // a match: its value
         if ( (has == 1) &&
              (key.length >= strlen(_end)) &&
              (strcmp(key.data + key.length - strlen(_end),
@@ -2957,6 +3047,7 @@ d_internal_desc_book_open_up(
     char*        text  = NULL;
     struct dj_internal_desc_book_text out = { NULL, 0u, 0u };
 
+    // only an empty element is opened up
     if ( (end == D_INTERNAL_DESC_BOOK_NONE) ||
          (xml[end - 2u] != '/') )
     {
@@ -2997,6 +3088,7 @@ d_internal_desc_book_open_up(
     text = (held == 0) ? d_internal_desc_book_own(_book,
                                                   out.data) : NULL;
 
+    // no memory: the new text freed
     if (text == NULL)
     {
         free((held != 0) ? out.data : NULL);
@@ -3044,6 +3136,7 @@ d_internal_desc_book_insert(
     char*        text  = NULL;
     struct dj_internal_desc_book_text out = { NULL, 0u, 0u };
 
+    // no end tag: an empty element, opened up
     if (close == D_INTERNAL_DESC_BOOK_NONE)
     {
         return d_internal_desc_book_open_up(_book,
@@ -3080,6 +3173,7 @@ d_internal_desc_book_insert(
     text = (held == 0) ? d_internal_desc_book_own(_book,
                                                   out.data) : NULL;
 
+    // no memory: the new text freed
     if (text == NULL)
     {
         free((held != 0) ? out.data : NULL);
@@ -3129,6 +3223,7 @@ d_internal_desc_book_id_prefix(
            (i + 4u < end) );
          ++i)
     {
+        // the attribute's name: its prefix, and the name before it
         if (memcmp(_xml + i,
                    ":id=",
                    4u) == 0)
@@ -3142,6 +3237,7 @@ d_internal_desc_book_id_prefix(
                 --start;
             }
 
+            // no room for the prefix
             if (i - start + 1u > _capacity)
             {
                 return -1;
@@ -3182,6 +3278,7 @@ d_internal_desc_book_named(
     int          found = 0;
     struct dj_internal_desc_book_text value = { NULL, 0u, 0u };
 
+    // each sheet, for one of this name
     while ( (found == 0) &&
             ( (at = d_internal_desc_book_find(xml,
                                               at,
@@ -3213,6 +3310,7 @@ d_internal_desc_book_named(
         {
             found = 1;
 
+            // letter by letter
             for (size_t i = 0u;
                  ( (found == 1) &&
                    (i < value.length) );
@@ -3284,6 +3382,7 @@ d_internal_desc_book_new_part(
                                                              strlen(_name)))
         : NULL;
 
+    // no memory: the part's name and text freed
     if ( (name == NULL) ||
          (d_internal_desc_book_own(_book,
                                    text.data) == NULL) )
@@ -3622,6 +3721,7 @@ d_desc_book_add_tab(
     unsigned long number                          = 1ul;
     int           held                            = 0;
 
+    // no book, or no name
     if ( (_book == NULL) ||
          (_name == NULL) )
     {
@@ -3675,6 +3775,7 @@ d_desc_book_add_tab(
                                           types,
                                           prefix);
 
+    // its parts could not be made
     if (held != 0)
     {
         d_internal_desc_book_why(_why,
@@ -3734,6 +3835,7 @@ d_internal_desc_book_with(
            (i < end) );
          ++i)
     {
+        // the attribute, between a space and its quote
         if ( (strchr(" \t\r\n",
                      _xml[i]) != NULL) &&
              (i + 2u + length < end) &&
@@ -3749,6 +3851,7 @@ d_internal_desc_book_with(
         }
     }
 
+    // no such attribute: the tag as it is
     if (value == D_INTERNAL_DESC_BOOK_NONE)
     {
         return d_internal_desc_book_add(_out,
@@ -3791,6 +3894,7 @@ d_internal_desc_book_put_row(
     const char* spans = NULL;
     int         held  = 0;
 
+    // a row unchanged: its XML as read
     if ( (_row->changed == 0) &&
          (_row->xml != NULL) )
     {
@@ -3829,6 +3933,7 @@ d_internal_desc_book_put_row(
     held = (held == 0) ? d_internal_desc_book_put(_out,
                                                   ">") : held;
 
+    // each cell's XML
     for (size_t i = 0u;
          ( (held == 0) &&
            (i < _row->count) );
@@ -3888,6 +3993,7 @@ d_internal_desc_book_put_sheet(
                                                               "<sheetData>")
                                   : held;
 
+    // each row's XML
     for (size_t r = 0u;
          ( (held == 0) &&
            (r < _tab->count) );
@@ -4083,6 +4189,7 @@ d_internal_desc_book_archive(
                                                           0u,
                                                           &need);
 
+    // an archive that cannot be measured
     if ( (measured != D_PACK_STATUS_OK) &&
          (measured != D_PACK_STATUS_BUFFER_TOO_SMALL) )
     {
@@ -4091,6 +4198,7 @@ d_internal_desc_book_archive(
 
     out = malloc((need > 0u) ? need : 1u);
 
+    // no memory, or an archive that cannot be made
     if ( (out == NULL) ||
          (d_archive_create(D_FORMAT_ID_ZIP,
                            _entries,
@@ -4129,6 +4237,7 @@ d_desc_book_save(
     struct dj_internal_desc_book_text* parts   = NULL;
     int                                held    = 0;
 
+    // a book, and a place for the bytes and their size
     if ( (_book == NULL) ||
          (_out == NULL) ||
          (_out_size == NULL) )
@@ -4156,6 +4265,7 @@ d_desc_book_save(
            (t < _book->tab_count) );
          ++t)
     {
+        // a changed tab: its sheet written again
         if (_book->tabs[t]->changed != 0)
         {
             held = d_internal_desc_book_put_sheet(_book->tabs[t],
@@ -4183,6 +4293,7 @@ d_desc_book_save(
                                                       _out_size)
                        : held;
 
+    // the book could not be written
     if (held != 0)
     {
         d_internal_desc_book_why(_why,
@@ -4191,6 +4302,7 @@ d_desc_book_save(
                                  NULL);
     }
 
+    // the parts written, freed
     for (size_t t = 0u;
          ( (parts != NULL) &&
            (t <= _book->tab_count) );
