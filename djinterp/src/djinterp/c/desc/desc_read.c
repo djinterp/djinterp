@@ -451,20 +451,17 @@ d_internal_desc_expect(
     size_t                          l = 0u;
     uint8_t                         word = 0u;
 
-    // a quiet chart notes nothing
     if (c->quiet)
     {
         return;
     }
 
-    // further than before: what was expected there is new
     if (_at > c->far)
     {
         c->far            = _at;
         c->expected_count = 0;
     }
 
-    // not the furthest, or only the token
     if ( (_at != c->far) ||
          (_what == 0u) )
     {
@@ -486,14 +483,12 @@ d_internal_desc_expect(
              (i < sizeof(classes) / sizeof(classes[0]));
              ++i)
         {
-            // each lexicon, for the word as that class
             for (l = 0; l < _r->session->layer_count; ++l)
             {
                 entry = d_desc_lexicon_find(_r->session->layers[l],
                                             text,
                                             classes[i]);
 
-                // the word itself: its class's name
                 if ( (entry != NULL) &&
                      (strcmp(entry->lemma,
                              text) == 0) )
@@ -510,7 +505,6 @@ d_internal_desc_expect(
 
     word = (uint8_t)(_word ? 1u : 0u);
 
-    // each expected already, for this one
     for (i = 0; i < c->expected_count; ++i)
     {
         if ( (c->expected[i] == _what) &&
@@ -520,7 +514,6 @@ d_internal_desc_expect(
         }
     }
 
-    // a new one, while there is room
     if (c->expected_count < D_DESC_EXPECTED)
     {
         c->expected_word[c->expected_count] = word;
@@ -535,7 +528,6 @@ d_internal_desc_expect(
          (i != 0u);
          --i)
     {
-        // full: a name in place of the last word
         if (c->expected_word[i - 1u])
         {
             c->expected[i - 1u]      = _what;
@@ -614,13 +606,11 @@ d_desc_plural(
     struct dj_desc_number        count = { 0 };
     int64_t                      value = 0;
 
-    // no term: not known
     if (_term == NULL)
     {
         return 2u;
     }
 
-    // a number, a text or a sum: singular
     if ( (_term->kind == D_DESC_TERM_NUMBER) ||
          (_term->kind == D_DESC_TERM_TEXT) ||
          d_desc_calc_is(_session,
@@ -629,7 +619,6 @@ d_desc_plural(
         return 0u;
     }
 
-    // nor a list: not known
     if (_term->kind != D_DESC_TERM_LIST)
     {
         return 2u;
@@ -638,11 +627,9 @@ d_desc_plural(
     const char* head = d_desc_symbol_text(_session,
                                           d_desc_term_head(_term));
 
-    // a noun phrase: plural, its count, or singular
     if (strcmp(head,
                "np") == 0)
     {
-        // said plural
         if (d_desc_term_part(_session,
                              _term,
                              "plural") != NULL)
@@ -654,7 +641,6 @@ d_desc_plural(
                                                           _term,
                                                           "num");
 
-        // a count: plural unless it is one
         if ( (num != NULL) &&
              (num->count == 2u) &&
              ( (num->items[1]->kind == D_DESC_TERM_NUMBER) ||
@@ -672,14 +658,12 @@ d_desc_plural(
         return 0u;
     }
 
-    // "and": plural, of two or more
     if (strcmp(head,
                "and") == 0)
     {
         return (_term->count > 2u) ? 1u : 0u;
     }
 
-    // "or" and "either": as the first
     if ( (strcmp(head,
                  "or") == 0) ||
          (strcmp(head,
@@ -689,7 +673,6 @@ d_desc_plural(
                              _term->items[_term->count - 1u]);
     }
 
-    // a pronoun: by its word
     if ( (strcmp(head,
                  "pronoun") == 0) &&
          (_term->count == 2u) )
@@ -697,7 +680,6 @@ d_desc_plural(
         head = d_desc_symbol_text(_session,
                                   _term->items[1]->symbol);
 
-        // they, we, these, those: plural
         if ( (strcmp(head,
                      "they") == 0) ||
              (strcmp(head,
@@ -2325,7 +2307,6 @@ d_internal_desc_lexeme(
                                                        entry,
                                                        form);
 
-    // a base slot and another form, or features that disagree
     if ( ( (_e->mode & D_DESC_MODE_BASE) &&
            (form != D_DESC_WORD_FORM_BASE) ) ||
          !d_desc_features_agree(language,
@@ -2354,7 +2335,6 @@ d_internal_desc_lexeme(
                                                                   _lexeme,
                                                                   _at);
 
-    // no scratch for the term
     if (term == NULL)
     {
         return -1;
@@ -2364,7 +2344,6 @@ d_internal_desc_lexeme(
     unsigned plural = d_internal_desc_plural_of(language,
                                                 have);
 
-    // a verb: plural or not
     if (_category == D_DESC_CATEGORY_VERB)
     {
         plural = (plural == 0u) ? 0u : 1u;
@@ -2384,7 +2363,6 @@ d_internal_desc_lexeme(
                                     0,
                                     plural);
 
-    // no scratch for the result
     if (result == NULL)
     {
         return -1;
@@ -2394,7 +2372,6 @@ d_internal_desc_lexeme(
     result->form     = (uint8_t)form;
     result->features = have;
 
-    // a noun or name is the third person
     if ( (_category == D_DESC_CATEGORY_NOUN) ||
          (_category == D_DESC_CATEGORY_NAME) )
     {
@@ -5577,7 +5554,6 @@ d_internal_desc_replay(
         const struct dj_desc_elem* e = &g->elems[i];
         const struct dj_desc_piece* p = (k < _count) ? _kids[k] : NULL;
 
-        // a piece missing
         if (p == NULL)
         {
             return -1;
@@ -5621,7 +5597,6 @@ d_internal_desc_replay(
                 _s->choices |= (uint32_t)( (p->said != 0u) ? 1u : 0u )
                                << e->bit;
 
-                // a [ ] said: its pieces
                 if ( (p->said != 0u) &&
                      (d_internal_desc_replay(_r,
                                              e->lo,

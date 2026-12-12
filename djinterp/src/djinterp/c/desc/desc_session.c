@@ -295,7 +295,6 @@ d_desc_new(
     session = (struct dj_desc*)calloc(1,
                                       sizeof(*session));
 
-    // no memory for the session
     if (session == NULL)
     {
         return NULL;
@@ -318,7 +317,6 @@ d_desc_new(
     session->reader    = (uint8_t)D_DESC_READER_GLR;
     session->read_with = session->reader;
 
-    // no memory for its names, its lexicon or its core
     if ( (session->names == NULL) ||
          (session->own == NULL) ||
          (session->core == NULL) )
@@ -345,7 +343,6 @@ d_desc_new(
                                             _language->lexicon,
                                             &size);
 
-    // a core lexicon that does not load
     if ( (text == NULL) ||
          (d_desc_lexicon_load(session->core,
                               text,
@@ -366,7 +363,6 @@ d_desc_new(
                                 _language->grammar,
                                 &size);
 
-    // a core grammar that does not load
     if ( (text == NULL) ||
          (d_desc_grammar_scoped(session,
                                 text,
@@ -1866,7 +1862,6 @@ d_internal_desc_read_tokens(
                                  mark);
 #endif
 
-            // no memory for the chart
             if (d_desc_chart_open(_session,
                                   &chart,
                                   _tokens,
@@ -1893,7 +1888,6 @@ d_internal_desc_read_tokens(
         }
     }
 
-    // no reading
     if (status != D_DESC_OK)
     {
         return status;

@@ -831,7 +831,6 @@ d_internal_desc_index(
         grown = (struct dj_desc_index_item*)realloc(_lexicon->items,
                                                     sizeof(*grown) * size);
 
-        // no memory for them
         if (grown == NULL)
         {
             return -1;
@@ -1784,7 +1783,6 @@ d_internal_desc_refuses_field(
                                    _size);
     }
 
-    // refuses twice
     if (_entry->refuses != NULL)
     {
         return d_internal_desc_why(_why,
@@ -1816,7 +1814,6 @@ d_internal_desc_refuses_field(
             continue;
         }
 
-        // up to a space
         while ( (end < size) &&
                 (value[end] != ' ') )
         {
@@ -1852,7 +1849,6 @@ d_internal_desc_refuses_field(
         at  = end;
     }
 
-    // no word
     if (words == 0u)
     {
         return d_internal_desc_why(_why,
@@ -1954,7 +1950,6 @@ d_internal_desc_keyed(
                                                              key,
                                                              _eq);
 
-    // class= or rank=, where no form is so named
     if ( ((spec == NULL) ||
           (spec->form == D_DESC_WORD_FORM_BASE)) &&
          ( ((_eq == 5u) &&
@@ -1973,7 +1968,6 @@ d_internal_desc_keyed(
                                             _why_capacity);
     }
 
-    // frame= or refuses=, where no form is so named
     if ( ((spec == NULL) ||
           (spec->form == D_DESC_WORD_FORM_BASE)) &&
          ( ( (_eq == 5u) &&
@@ -2003,7 +1997,6 @@ d_internal_desc_keyed(
                                                 text,
                                                 size);
 
-    // no memory for the value
     if (value == NULL)
     {
         return -1;
@@ -2170,7 +2163,6 @@ d_internal_desc_line(
                                             D_DESC_LEX_FIELDS,
                                             &unended);
 
-    // too many fields, or a quote not closed
     if ( (n > D_DESC_LEX_FIELDS) ||
          unended )
     {
@@ -2183,7 +2175,6 @@ d_internal_desc_line(
                                    _size);
     }
 
-    // an empty line
     if (n == 0u)
     {
         return 0;
@@ -2215,7 +2206,6 @@ d_internal_desc_line(
                                                     fields[0].size);
     entry.domain   = *_domain;
 
-    // no such category, or no lemma
     if ( (entry.category == 0u) ||
          (n < 2u) )
     {
@@ -2230,13 +2220,11 @@ d_internal_desc_line(
                                           fields[1].text,
                                           fields[1].size);
 
-    // no memory for the lemma
     if (entry.lemma == NULL)
     {
         return -1;
     }
 
-    // a lemma of too many words
     if (d_internal_desc_words(entry.lemma) > D_DESC_LEMMA_WORDS)
     {
         return d_internal_desc_why(_why,
@@ -2254,7 +2242,6 @@ d_internal_desc_line(
                                      _why,
                                      _why_capacity);
 
-    // a field refused
     if (r != 0)
     {
         return r;

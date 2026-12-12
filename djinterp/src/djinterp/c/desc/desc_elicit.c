@@ -4249,7 +4249,6 @@ d_internal_desc_elicit_chosen(
             }
         }
 
-        // no such choice
         if (c >= _q->count)
         {
             return -1;
@@ -4277,7 +4276,6 @@ d_internal_desc_elicit_chosen(
         }
     }
 
-    // none picked
     if (count == 0)
     {
         (void)snprintf(_kept,
@@ -5587,7 +5585,6 @@ d_desc_elicit_new(
     struct dj_desc_elicit*              form = NULL;
     const char*                         bad  = NULL;
 
-    // the category's kind
     for (size_t k = 0; k < D_INTERNAL_DESC_ELICIT_KINDS; ++k)
     {
         kind = (dj_internal_desc_elicit_kinds[k].category == _category)
@@ -5612,7 +5609,6 @@ d_desc_elicit_new(
         return NULL;
     }
 
-    // no memory for the form
     if ((form = (struct dj_desc_elicit*)calloc(1u,
                                                sizeof(*form))) == NULL)
     {
@@ -5677,7 +5673,6 @@ d_desc_elicit_new(
         return NULL;
     }
 
-    // a verb: its prepositions
     if (_category == D_DESC_CATEGORY_VERB)
     {
         d_internal_desc_elicit_prepositions(form);

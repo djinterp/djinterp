@@ -839,13 +839,10 @@ d_desc_number_digits(
         return -1;
     }
 
-    // each character: digits counted, group marks and the decimal mark checked
     for (; i < _size; ++i)
     {
-        // a digit
         if (d_internal_desc_digit(_text[i]))
         {
-            // more than 18 digits is more than the value keeps exactly
             if (++count > 18)
             {
                 return -1;
@@ -874,7 +871,6 @@ d_desc_number_digits(
                                                      i,
                                                      _decimal);
 
-        // a group mark: the first group up to three digits, the others three
         if ( (at_group != 0u) &&
              !fraction &&
              ((grouped == 0) ? (run <= 3) : (run == 3)) )
@@ -886,7 +882,6 @@ d_desc_number_digits(
             continue;
         }
 
-        // a decimal mark with a digit after it starts the fraction
         if ( (at_decimal != 0u) &&
              !fraction &&
              (i + at_decimal < _size) &&
@@ -2535,7 +2530,6 @@ d_desc_tokenize(
             continue;
         }
 
-        // no room for another token
         if (count >= _capacity)
         {
             return _capacity + 1u;
@@ -2595,7 +2589,6 @@ d_desc_tokenize(
                                      count,
                                      _capacity);
 
-        // no tokens, or too many
         if ( (count == 0u) ||
              (count > _capacity) )
         {

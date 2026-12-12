@@ -1229,7 +1229,6 @@ d_internal_desc_pattern(
                                    &start,
                                    &end);
 
-        // nothing left
         if (start >= end)
         {
             break;
@@ -3335,7 +3334,6 @@ d_internal_desc_expect(
     x.text  = (uint16_t)( (g->texts > 0xFFFFu) ? 0xFFFFu : g->texts - 1u );
     x.words = (uint32_t)g->expect_word_count;
 
-    // each word after on
     while ( (n = d_internal_desc_item(_line,
                                       _size,
                                       &at,
@@ -3673,7 +3671,6 @@ d_internal_desc_adjunct(
             cost   = 0u;
             costed = 1;
 
-            // the cost's digits
             for (size_t i = start + 5u; i < start + n; ++i)
             {
                 cost = ( (_line[i] >= '0') &&
@@ -3683,7 +3680,6 @@ d_internal_desc_adjunct(
                                          : 256u;
             }
 
-            // a cost past 255
             if (cost > 255u)
             {
                 d_internal_desc_refuse(_c,
@@ -3709,7 +3705,6 @@ d_internal_desc_adjunct(
         ++items;
     }
 
-    // a line of no adjunct
     if (items == 0u)
     {
         d_internal_desc_refuse(_c,

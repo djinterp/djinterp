@@ -1008,7 +1008,6 @@ d_internal_desc_en_class(
         }
     }
 
-    // hundred
     if (d_internal_desc_en_is(_word,
                               _size,
                               D_INTERNAL_DESC_EN_HUNDRED_WORD))
@@ -1339,7 +1338,6 @@ d_internal_desc_en_number_read(
                                          dj_internal_desc_en_numbers_negative);
     size_t i = (size_t)negative;
 
-    // each word in turn, while it goes on a number
     for (; i < _count; ++i)
     {
         // joiners: kept only when a number word follows them
@@ -1379,7 +1377,6 @@ d_internal_desc_en_number_read(
             break;
         }
 
-        // a word the number cannot take ends it
         if (d_internal_desc_en_add(cls,
                                    value,
                                    &total,
@@ -1395,14 +1392,12 @@ d_internal_desc_en_number_read(
         good_v   = (int64_t)(total + group);
         good_ord = ordinal;
 
-        // an ordinal is the number's last word
         if (ordinal)
         {
             break;
         }
     }
 
-    // no number word: nothing read
     if (good == 0u)
     {
         return 0;

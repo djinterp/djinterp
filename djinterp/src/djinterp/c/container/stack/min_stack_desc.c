@@ -2276,7 +2276,6 @@ d_internal_min_stack_command(
                                                             1);
     const struct dj_desc_term* what = NULL;
 
-    // push
     if (d_internal_min_stack_symbol(session,
                                     verb,
                                     "push"))
@@ -2287,7 +2286,6 @@ d_internal_min_stack_command(
                                          _reply);
     }
 
-    // pop
     if (d_internal_min_stack_symbol(session,
                                     verb,
                                     "pop"))
@@ -2298,7 +2296,6 @@ d_internal_min_stack_command(
                                         _reply);
     }
 
-    // any other verb but clear or describe is not the stack's
     if ( !d_internal_min_stack_symbol(session,
                                       verb,
                                       "clear") &&
@@ -2312,7 +2309,6 @@ d_internal_min_stack_command(
         return D_DESC_NOT_MINE;
     }
 
-    // a command that says more than it does is refused
     if (d_internal_min_stack_as_said(_s,
                                      _clause,
                                      parts,
@@ -2325,7 +2321,6 @@ d_internal_min_stack_command(
                                      _clause,
                                      "obj");
 
-    // only the stack is cleared or described
     if ( (what != NULL) &&
          !d_internal_min_stack_is_it(session,
                                      what) )
@@ -2343,7 +2338,6 @@ d_internal_min_stack_command(
     {
         _s->then = 0u;
 
-        // told to: every value freed
         if (!_dry)
         {
             while (_s->count != 0u)

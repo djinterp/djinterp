@@ -656,7 +656,6 @@ d_internal_desc_fit(
     size_t                       j = 0;
     unsigned                     k = 0u;
 
-    // no term: no fit
     if (_term == NULL)
     {
         return 0;
@@ -678,32 +677,27 @@ d_internal_desc_fit(
         return 1;
     }
 
-    // a meaning that is no list must equal the term
     if (_meaning->kind != D_DESC_TERM_LIST)
     {
         return d_desc_term_equal(_meaning,
                                  _term);
     }
 
-    // a list fits only a list
     if (_term->kind != D_DESC_TERM_LIST)
     {
         return 0;
     }
 
-    // each part of the meaning
     for (size_t i = 0; i < _meaning->count; ++i)
     {
         const struct dj_desc_term* part = _meaning->items[i];
 
-        // a splice takes a run of the term's items
         if ( (part->kind == D_DESC_TERM_SLOT) &&
              (part->flags & D_DESC_TERM_FLAG_SPLICE) )
         {
             k    = part->symbol;
             const size_t from = j;
 
-            // the last part takes the rest
             if (i + 1u == _meaning->count)
             {
                 j = _term->count;
@@ -714,7 +708,6 @@ d_internal_desc_fit(
                                               _x,
                                               k);
 
-                // else the items the slot could say
                 while ( (j < _term->count) &&
                         (e != NULL) &&
                         d_internal_desc_could_say(_w,
@@ -743,7 +736,6 @@ d_internal_desc_fit(
             continue;
         }
 
-        // an item missing, or one that does not fit
         if ( (j >= _term->count) ||
              !d_internal_desc_fit(_w,
                                   _x,
