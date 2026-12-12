@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_en.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -75,8 +75,11 @@ NS_DESC
 
 // 1.1    english
 //------------------------------------------------------------------------------
-// english
-//   function: English, the C language.
+/**
+ * @brief English, the C language.
+ *
+ * @return dj_desc_en.
+ */
 inline const ::dj_desc_language&
 english() D_NOEXCEPT
 {
@@ -89,9 +92,18 @@ english() D_NOEXCEPT
 //   class: English as a language object, hook for hook its own.
 class DEnglish : public DLanguage
 {
+    /**
+     * @brief The class's DMeta (static_meta), and the object's (meta): what
+     *        D_DESC_OBJECT declares.
+     *
+     * @return the DMeta.
+     */
     D_DESC_OBJECT(DEnglish, DLanguage)
 
 public:
+    /**
+     * @brief English, its hooks C's (dj_desc_en).
+     */
     DEnglish()
         : DLanguage(::dj_desc_en)
     {}
@@ -104,9 +116,19 @@ public:
 // last two digits are joined by "and": number_write with D_DESC_EN_AND.
 class DBritishEnglish : public DEnglish
 {
+    /**
+     * @brief The class's DMeta (static_meta), and the object's (meta): what
+     *        D_DESC_OBJECT declares.
+     *
+     * @return the DMeta.
+     */
     D_DESC_OBJECT(DBritishEnglish, DEnglish)
 
 public:
+    /**
+     * @brief English as written in Britain, tagged "en-GB" and named "British
+     *        English".
+     */
     DBritishEnglish()
         : DEnglish()
     {
@@ -114,6 +136,18 @@ public:
               "British English");
     }
 
+    /**
+     * @brief Writes a number in words, its hundreds and its last two digits
+     *        joined by "and" (D_DESC_EN_AND).
+     *
+     * @param[in]  _value     the number.
+     * @param[in]  _flags     how to write it, D_DESC_EN_*; D_DESC_EN_AND is
+     *                        added.
+     * @param[in]  _features  the features it agrees with.
+     * @param[out] _out       the buffer; cut to _capacity.
+     * @param[in]  _capacity  its size, in bytes.
+     * @return the length the whole text has, cut or not.
+     */
     std::size_t
     number_write(
         const ::dj_desc_number& _value,
@@ -148,10 +182,14 @@ NS_INTERNAL
     // writer.
     struct write_english
     {
-        int64_t  value;
-        unsigned flags;
-        bool     ordinal;
-
+        /**
+         * @brief Writes the number's words: d_desc_en_ordinal, or
+         *        d_desc_en_cardinal.
+         *
+         * @param[out] _out       the buffer; cut to _capacity.
+         * @param[in]  _capacity  its size, in bytes.
+         * @return the length the whole text has, cut or not.
+         */
         std::size_t
         operator()(
             char*       _out,
@@ -168,15 +206,23 @@ NS_INTERNAL
                                               _out,
                                               _capacity);
         }
+
+        int64_t  value;
+        unsigned flags;
+        bool     ordinal;
     };
 
 NS_END  // internal
 
 // 2.1    english_cardinal, english_ordinal
 //------------------------------------------------------------------------------
-// english_cardinal, english_ordinal
-//   functions: a number in English words, with hyphens by default:
-// "twenty-one", "twenty-first".
+/**
+ * @brief A number in English words: "twenty-one".
+ *
+ * @param[in] _value  the number.
+ * @param[in] _flags  desc_en.h's D_DESC_EN_*; hyphens by default.
+ * @return the words.
+ */
 inline std::string
 english_cardinal(
     int64_t  _value,
@@ -188,6 +234,13 @@ english_cardinal(
     return internal::whole_text(writer);
 }
 
+/**
+ * @brief A number in English ordinal words: "twenty-first".
+ *
+ * @param[in] _value  the number.
+ * @param[in] _flags  desc_en.h's D_DESC_EN_*; hyphens by default.
+ * @return the words.
+ */
 inline std::string
 english_ordinal(
     int64_t  _value,
@@ -201,10 +254,14 @@ english_ordinal(
 
 // 2.2    english_article
 //------------------------------------------------------------------------------
-// english_article
-//   function: "a" or "an" before a word, by how it is said: "an hour", "a
-// unicorn", "an SQLite"; _flags are an entry's D_DESC_FLAG_AN, _A or
-// _SPELLED, or 0.
+/**
+ * @brief "a" or "an" before a word, by how it is said: "an hour", "a unicorn",
+ *        "an SQLite".
+ *
+ * @param[in] _word   the word.
+ * @param[in] _flags  the entry's D_DESC_FLAG_AN, _A or _SPELLED; or 0.
+ * @return "a" or "an".
+ */
 inline std::string
 english_article(
     const std::string& _word,

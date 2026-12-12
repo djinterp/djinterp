@@ -76,6 +76,18 @@ NS_INTERNAL
     {
         // the C side of DLanguage's hooks: each finds its object through
         // the language's context and calls its virtual (section 2.3)
+
+        /**
+         * @brief DLanguage::inflect, as fn_desc_inflect.
+         *
+         * @param[in]  _language  the language, made by a DLanguage.
+         * @param[in]  _entry     the entry.
+         * @param[in]  _form      the form.
+         * @param[out] _out       the buffer; cut to _capacity.
+         * @param[in]  _capacity  its size, in bytes.
+         * @return the length the whole form has, cut or not; 0 for no such
+         *         form.
+         */
         inline std::size_t
         d_internal_desc_cpp_inflect(
             const ::dj_desc_language* _language,
@@ -85,6 +97,19 @@ NS_INTERNAL
             std::size_t               _capacity
         );
 
+        /**
+         * @brief DLanguage::lemma, as fn_desc_lemma.
+         *
+         * @param[in]  _language  the language, made by a DLanguage.
+         * @param[in]  _word      the word, as written.
+         * @param[in]  _size      its size, in bytes.
+         * @param[in]  _category  the category it would be of.
+         * @param[in]  _form      the form it would be.
+         * @param[out] _out       the buffer; cut to _capacity.
+         * @param[in]  _capacity  its size, in bytes.
+         * @return the length the whole lemma has, cut or not; 0 when it cannot
+         *         be.
+         */
         inline std::size_t
         d_internal_desc_cpp_lemma(
             const ::dj_desc_language* _language,
@@ -96,6 +121,16 @@ NS_INTERNAL
             std::size_t               _capacity
         );
 
+        /**
+         * @brief DLanguage::article, as fn_desc_article.
+         *
+         * @param[in] _language  the language, made by a DLanguage.
+         * @param[in] _word      the word, as written.
+         * @param[in] _size      its size, in bytes.
+         * @param[in] _flags     its entry's D_DESC_FLAG_AN, _A or _SPELLED; or
+         *                       0.
+         * @return the article, static.
+         */
         inline const char*
         d_internal_desc_cpp_article(
             const ::dj_desc_language* _language,
@@ -104,6 +139,16 @@ NS_INTERNAL
             unsigned                  _flags
         );
 
+        /**
+         * @brief DLanguage::number_read, as fn_desc_number_read.
+         *
+         * @param[in]  _language  the language, made by a DLanguage.
+         * @param[in]  _words     the words, each as written, in lower case.
+         * @param[in]  _sizes     their sizes, in bytes.
+         * @param[in]  _count     how many.
+         * @param[out] _out       the number read.
+         * @return how many words it took; 0 for none.
+         */
         inline std::size_t
         d_internal_desc_cpp_number_read(
             const ::dj_desc_language* _language,
@@ -113,6 +158,18 @@ NS_INTERNAL
             ::dj_desc_number*         _out
         );
 
+        /**
+         * @brief DLanguage::number_write, as fn_desc_number_write.
+         *
+         * @param[in]  _language  the language, made by a DLanguage.
+         * @param[in]  _value     the number.
+         * @param[in]  _flags     the language's own flags.
+         * @param[in]  _features  the features it agrees with.
+         * @param[out] _out       the buffer; cut to _capacity.
+         * @param[in]  _capacity  its size, in bytes.
+         * @return the length the whole text has, cut or not; 0 for a number it
+         *         cannot say.
+         */
         inline std::size_t
         d_internal_desc_cpp_number_write(
             const ::dj_desc_language* _language,
@@ -140,9 +197,21 @@ NS_END  // internal
 // moved: the dj_desc_language it holds points at it.
 class DLanguage : public DObject
 {
+    /**
+     * @brief The class's DMeta (static_meta), and the object's (meta): what
+     *        D_DESC_OBJECT declares.
+     *
+     * @return the DMeta.
+     */
     D_DESC_OBJECT(DLanguage, DObject)
 
 public:
+    /**
+     * @brief A language object made from a C language: its data, and its hooks
+     *        this object's, where the language has them.
+     *
+     * @param[in] _pack  the language; it must outlive the object.
+     */
     explicit DLanguage(
         const ::dj_desc_language& _pack
     )
@@ -172,34 +241,58 @@ public:
         }
     }
 
+    /**
+     * @brief Frees what a derived class holds.
+     */
     virtual ~DLanguage()
     {}
 
-    // core, base
-    //   functions: the dj_desc_language this object is, which sessions and
-    // lexicons are made from; and the language it was made from.
+    /**
+     * @brief The dj_desc_language this object is, which sessions and lexicons
+     *        are made from.
+     *
+     * @return the language, its hooks this object's.
+     */
     const ::dj_desc_language& core() const D_NOEXCEPT
     {
         return m_pack;
     }
 
+    /**
+     * @brief The language this object was made from.
+     *
+     * @return the language.
+     */
     const ::dj_desc_language& base() const D_NOEXCEPT
     {
         return *m_base;
     }
 
-    // tag, name
-    //   functions: its BCP 47 tag ("en", "en-GB") and its name.
+    /**
+     * @brief Its BCP 47 tag.
+     *
+     * @return the tag: "en", "en-GB".
+     */
     std::string tag() const
     {
         return std::string(m_pack.tag);
     }
 
+    /**
+     * @brief Its name.
+     *
+     * @return the name: "English".
+     */
     std::string name() const
     {
         return std::string(m_pack.name);
     }
 
+    /**
+     * @brief The language in words: its class's name, its tag and its name.
+     *
+     * @return "DEnglish en (English)".
+     */
     std::string
     summary() const D_OVERRIDE
     {
@@ -208,10 +301,16 @@ public:
 
     // 1.1.1
     // The hooks
-    // inflect, lemma
-    //   functions: an entry's form that it does not list, and the lemma a
-    // form no lexicon has would come from, as fn_desc_inflect and
-    // fn_desc_lemma; by default the language's hook, or its rules.
+    /**
+     * @brief An entry's form that it does not list, as fn_desc_inflect; by
+     *        default the language's hook, or its rules (d_desc_inflect).
+     *
+     * @param[in]  _entry     the entry.
+     * @param[in]  _form      the form.
+     * @param[out] _out       the buffer; cut to _capacity.
+     * @param[in]  _capacity  its size, in bytes.
+     * @return the length the whole form has, cut or not; 0 for no such form.
+     */
     virtual std::size_t
     inflect(
         const ::dj_desc_entry& _entry,
@@ -227,6 +326,18 @@ public:
                                 _capacity);
     }
 
+    /**
+     * @brief The lemma a form no lexicon has would come from, as fn_desc_lemma;
+     *        by default the language's hook, or its rules (d_desc_lemma).
+     *
+     * @param[in]  _word      the word, as written.
+     * @param[in]  _size      its size, in bytes.
+     * @param[in]  _category  the category it would be of.
+     * @param[in]  _form      the form it would be.
+     * @param[out] _out       the buffer; cut to _capacity.
+     * @param[in]  _capacity  its size, in bytes.
+     * @return the length the whole lemma has, cut or not; 0 when it cannot be.
+     */
     virtual std::size_t
     lemma(
         const char* _word,
@@ -246,9 +357,16 @@ public:
                               _capacity);
     }
 
-    // article
-    //   function: the indefinite article before a word, as fn_desc_article;
-    // by default the language's.
+    /**
+     * @brief The indefinite article before a word, as fn_desc_article; by
+     *        default the language's. It is called only for a language that has
+     *        the hook.
+     *
+     * @param[in] _word   the word, as written.
+     * @param[in] _size   its size, in bytes.
+     * @param[in] _flags  its entry's D_DESC_FLAG_AN, _A or _SPELLED; or 0.
+     * @return the article, static.
+     */
     virtual const char*
     article(
         const char* _word,
@@ -262,10 +380,16 @@ public:
                                _flags);
     }
 
-    // number_read, number_write
-    //   functions: a number in words, read and written, as
-    // fn_desc_number_read and fn_desc_number_write; by default the
-    // language's.
+    /**
+     * @brief A number in words, read, as fn_desc_number_read; by default the
+     *        language's. It is called only for a language that has the hook.
+     *
+     * @param[in]  _words  the words, each as written, in lower case.
+     * @param[in]  _sizes  their sizes, in bytes.
+     * @param[in]  _count  how many.
+     * @param[out] _out    the number read.
+     * @return how many words it took; 0 for none.
+     */
     virtual std::size_t
     number_read(
         const char* const* _words,
@@ -281,6 +405,19 @@ public:
                                    &_out);
     }
 
+    /**
+     * @brief A number in words, written, as fn_desc_number_write; by default
+     *        the language's. It is called only for a language that has the
+     *        hook.
+     *
+     * @param[in]  _value     the number.
+     * @param[in]  _flags     the language's own flags.
+     * @param[in]  _features  the features it agrees with.
+     * @param[out] _out       the buffer; cut to _capacity.
+     * @param[in]  _capacity  its size, in bytes.
+     * @return the length the whole text has, cut or not; 0 for a number it
+     *         cannot say.
+     */
     virtual std::size_t
     number_write(
         const ::dj_desc_number& _value,
@@ -299,10 +436,13 @@ public:
     }
 
 protected:
-    // retag
-    //   function: names a variety of its language ("en-GB", "British
-    // English"), whose data is the language's; the texts must last as long as
-    // the object.
+    /**
+     * @brief Names a variety of its language ("en-GB", "British English"),
+     *        whose data is the language's.
+     *
+     * @param[in] _tag   the tag; it must last as long as the object.
+     * @param[in] _name  the name; it must last as long as the object.
+     */
     void
     retag(
         const char* _tag,
@@ -327,8 +467,13 @@ private:
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // d_internal_desc_cpp_language
-    //   function: the object a language made by a DLanguage belongs to.
+    /**
+     * @brief The object a language made by a DLanguage belongs to.
+     *
+     * @param[in] _pack  the language.
+     * @pre    _pack was made by a DLanguage, its context.
+     * @return the DLanguage.
+     */
     inline const DLanguage*
     d_internal_desc_cpp_language(
         const ::dj_desc_language* _pack
@@ -337,8 +482,13 @@ NS_INTERNAL
         return static_cast<const DLanguage*>(_pack->context);
     }
 
-    // d_internal_desc_cpp_nothing
-    //   function: a writer's answer when its hook threw: nothing written.
+    /**
+     * @brief A writer's answer when its hook threw: nothing written.
+     *
+     * @param[out] _out       the buffer; "" in it, when it has room.
+     * @param[in]  _capacity  its size, in bytes.
+     * @return 0.
+     */
     inline std::size_t
     d_internal_desc_cpp_nothing(
         char*       _out,

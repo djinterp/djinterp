@@ -133,12 +133,20 @@ template<typename Language,
 class DPreferences
 {
 public:
+    /**
+     * @brief No preferences.
+     */
     DPreferences() D_NOEXCEPT
         : m_count(0)
     {
         m_names[0] = D_NULLPTR;
     }
 
+    /**
+     * @brief One preference.
+     *
+     * @param[in] _first  the construction.
+     */
     explicit DPreferences(
         const DConstruction<Language>& _first
     ) D_NOEXCEPT
@@ -148,8 +156,12 @@ public:
         add(_first);
     }
 
-    // add
-    //   function: one more, after those before it; none past Capacity.
+    /**
+     * @brief One more preference, after those before it; none past Capacity.
+     *
+     * @param[in] _construction  the construction.
+     * @return *this.
+     */
     DPreferences&
     add(
         const DConstruction<Language>& _construction
@@ -164,13 +176,21 @@ public:
         return *this;
     }
 
+    /**
+     * @brief How many preferences it holds.
+     *
+     * @return the count, at most Capacity.
+     */
     std::size_t count() const D_NOEXCEPT
     {
         return m_count;
     }
 
-    // names
-    //   function: the names, NULL-ended, as dj_desc_style's prefer.
+    /**
+     * @brief The constructions' names, as dj_desc_style's prefer takes them.
+     *
+     * @return the names, NULL-ended; they last as long as the object.
+     */
     const char* const* names() const D_NOEXCEPT
     {
         return m_names;
@@ -195,20 +215,32 @@ private:
 class DStyle
 {
 public:
+    /**
+     * @brief The default style, d_desc_style_init's.
+     */
     DStyle() D_NOEXCEPT
         : m_style()
     {
         ::d_desc_style_init(&m_style);
     }
 
+    /**
+     * @brief A copy of a C style.
+     *
+     * @param[in] _style  the style.
+     */
     explicit DStyle(
         const ::dj_desc_style& _style
     ) D_NOEXCEPT
         : m_style(_style)
     {}
 
-    // tone
-    //   function: sets the tone.
+    /**
+     * @brief Sets the tone (d_desc_style_tone).
+     *
+     * @param[in] _tone  the tone.
+     * @return *this.
+     */
     DStyle&
     tone(
         DTone::value _tone
@@ -220,9 +252,14 @@ public:
         return *this;
     }
 
-    // counts, values
-    //   functions: how counts ("two numbers") and values ("push 3") are
-    // written, with the bound DNumbers::upto writes words up to.
+    /**
+     * @brief Sets how counts are written ("two numbers").
+     *
+     * @param[in] _mode        how, DNumbers.
+     * @param[in] _words_upto  the bound DNumbers::upto writes words up to; 9 by
+     *                         default.
+     * @return *this.
+     */
     DStyle&
     counts(
         DNumbers::value _mode,
@@ -236,6 +273,14 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Sets how values are written ("push 3").
+     *
+     * @param[in] _mode        how, DNumbers.
+     * @param[in] _words_upto  the bound DNumbers::upto writes words up to; 9 by
+     *                         default.
+     * @return *this.
+     */
     DStyle&
     values(
         DNumbers::value _mode,
@@ -248,9 +293,12 @@ public:
         return *this;
     }
 
-    // serial, group, echo
-    //   functions: the serial comma; digit grouping (0 none, 1 from 1,000,
-    // 2 from 10,000); and whether run's replies echo the conversation.
+    /**
+     * @brief Sets the serial comma on or off.
+     *
+     * @param[in] _on  true for on.
+     * @return *this.
+     */
     DStyle&
     serial(
         bool _on
@@ -261,6 +309,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Sets digit grouping.
+     *
+     * @param[in] _from  0 for none, 1 from 1,000, 2 from 10,000.
+     * @return *this.
+     */
     DStyle&
     group(
         unsigned _from
@@ -271,6 +325,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Sets whether run's replies echo the conversation.
+     *
+     * @param[in] _on  true to echo.
+     * @return *this.
+     */
     DStyle&
     echo(
         bool _on
@@ -281,8 +341,12 @@ public:
         return *this;
     }
 
-    // sums
-    //   function: how a sum is said (DSums).
+    /**
+     * @brief Sets how a sum is said.
+     *
+     * @param[in] _how  how, DSums.
+     * @return *this.
+     */
     DStyle&
     sums(
         DSums::value _how
@@ -293,9 +357,13 @@ public:
         return *this;
     }
 
-    // prefer
-    //   function: the constructions preferred where they can say a meaning;
-    // the preferences must outlive the style's use.
+    /**
+     * @brief Sets the constructions preferred where they can say a meaning.
+     *
+     * @param[in] _preferences  the preferences; they must outlive the style's
+     *                          use.
+     * @return *this.
+     */
     template<typename Language,
              std::size_t Capacity>
     DStyle&
@@ -308,10 +376,13 @@ public:
         return *this;
     }
 
-    // follow
-    //   function: makes the style follow evidence now (a report's seen, or
-    // the session's heard), as d_desc_style_echo does; the evidence must
-    // outlive the style's use.
+    /**
+     * @brief Makes the style follow evidence now (a report's seen, or the
+     *        session's heard), as d_desc_style_echo does.
+     *
+     * @param[in] _seen  the evidence; it must outlive the style's use.
+     * @return *this.
+     */
     DStyle&
     follow(
         const ::dj_desc_evidence& _seen
@@ -323,11 +394,21 @@ public:
         return *this;
     }
 
+    /**
+     * @brief The C style it holds.
+     *
+     * @return the style.
+     */
     ::dj_desc_style& core() D_NOEXCEPT
     {
         return m_style;
     }
 
+    /**
+     * @brief The C style it holds.
+     *
+     * @return the style.
+     */
     const ::dj_desc_style& core() const D_NOEXCEPT
     {
         return m_style;

@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_term.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -82,9 +82,13 @@ NS_INTERNAL
     //   struct: d_desc_term_write, as whole_text calls a writer.
     struct write_term
     {
-        const ::dj_desc*        session;
-        const ::dj_desc_term*   term;
-
+        /**
+         * @brief Writes the term: d_desc_term_write.
+         *
+         * @param[out] _out       the buffer; cut to _capacity.
+         * @param[in]  _capacity  its size, in bytes.
+         * @return the length the whole text has, cut or not.
+         */
         std::size_t
         operator()(
             char*       _out,
@@ -96,15 +100,22 @@ NS_INTERNAL
                                        _out,
                                        _capacity);
         }
+
+        const ::dj_desc*        session;
+        const ::dj_desc_term*   term;
     };
 
     // write_source
     //   struct: d_desc_source, as whole_text calls a writer.
     struct write_source
     {
-        const ::dj_desc*        session;
-        const ::dj_desc_term*   term;
-
+        /**
+         * @brief Writes the term's source: d_desc_source.
+         *
+         * @param[out] _out       the buffer; cut to _capacity.
+         * @param[in]  _capacity  its size, in bytes.
+         * @return the length the whole text has, cut or not.
+         */
         std::size_t
         operator()(
             char*       _out,
@@ -116,6 +127,9 @@ NS_INTERNAL
                                    _out,
                                    _capacity);
         }
+
+        const ::dj_desc*        session;
+        const ::dj_desc_term*   term;
     };
 
 NS_END  // internal
@@ -128,13 +142,20 @@ NS_END  // internal
 class DTerm
 {
 public:
-    // an empty term
+    /**
+     * @brief An empty term.
+     */
     DTerm() D_NOEXCEPT
         : m_session(D_NULLPTR),
           m_term(D_NULLPTR)
     {}
 
-    // a term of a session
+    /**
+     * @brief A term of a session.
+     *
+     * @param[in] _session  the session, which holds the symbols' text.
+     * @param[in] _term     the term; NULL for an empty one.
+     */
     DTerm(
         const ::dj_desc*      _session,
         const ::dj_desc_term* _term
@@ -143,15 +164,21 @@ public:
           m_term(_term)
     {}
 
-    // valid
-    //   function: whether there is a term to show.
+    /**
+     * @brief Whether there is a term to show.
+     *
+     * @return true when it is not empty.
+     */
     bool valid() const D_NOEXCEPT
     {
         return (m_term != D_NULLPTR);
     }
 
-    // kind
-    //   function: what the term is; DTermKind::none for an empty term.
+    /**
+     * @brief What the term is.
+     *
+     * @return its kind; DTermKind::none for an empty term.
+     */
     DTermKind::value
     kind() const D_NOEXCEPT
     {
@@ -160,29 +187,52 @@ public:
                    : DTermKind::none;
     }
 
+    /**
+     * @brief Whether the term is a symbol.
+     *
+     * @return true when it is.
+     */
     bool is_symbol() const D_NOEXCEPT
     {
         return (kind() == DTermKind::symbol);
     }
 
+    /**
+     * @brief Whether the term is a number.
+     *
+     * @return true when it is.
+     */
     bool is_number() const D_NOEXCEPT
     {
         return (kind() == DTermKind::number);
     }
 
+    /**
+     * @brief Whether the term is a text.
+     *
+     * @return true when it is.
+     */
     bool is_text() const D_NOEXCEPT
     {
         return (kind() == DTermKind::text);
     }
 
+    /**
+     * @brief Whether the term is a list.
+     *
+     * @return true when it is.
+     */
     bool is_list() const D_NOEXCEPT
     {
         return (kind() == DTermKind::list);
     }
 
-    // is_new
-    //   function: whether the term is a word no lexicon had (written with a
-    // trailing *).
+    /**
+     * @brief Whether the term is a word no lexicon had (written with a trailing
+     *        *).
+     *
+     * @return true when it is.
+     */
     bool
     is_new() const D_NOEXCEPT
     {
@@ -190,15 +240,23 @@ public:
                ((m_term->flags & D_DESC_TERM_FLAG_NEW) != 0u);
     }
 
-    // count, item
-    //   functions: a list's items, and one of them (empty past the end or
-    // for a term not a list).
+    /**
+     * @brief How many items a list holds.
+     *
+     * @return the count; 0 for a term not a list.
+     */
     std::size_t
     count() const D_NOEXCEPT
     {
         return is_list() ? static_cast<std::size_t>(m_term->count) : 0u;
     }
 
+    /**
+     * @brief One of a list's items.
+     *
+     * @param[in] _index  its index, from 0; a list's head is item 0.
+     * @return the item; empty past the end, or for a term not a list.
+     */
     DTerm
     item(
         std::size_t _index
@@ -209,10 +267,12 @@ public:
                                         _index));
     }
 
-    // is, head, part
-    //   functions: whether the term is a list headed by the symbol named;
-    // its head's name ("" for none); and its first item that is a list
-    // headed by the symbol named - a clause's (subj X) - or empty.
+    /**
+     * @brief Whether the term is a list headed by the symbol named.
+     *
+     * @param[in] _head  the symbol's name.
+     * @return true when it is.
+     */
     bool
     is(
         const char* _head
@@ -223,6 +283,11 @@ public:
                                  _head) != 0);
     }
 
+    /**
+     * @brief The name of a list's head.
+     *
+     * @return the name; "" for none.
+     */
     std::string
     head() const
     {
@@ -230,6 +295,13 @@ public:
                                                 ::d_desc_term_head(m_term)));
     }
 
+    /**
+     * @brief A clause's part: its first item that is a list headed by the
+     *        symbol named, (subj X).
+     *
+     * @param[in] _head  the symbol's name.
+     * @return the part; empty when there is none.
+     */
     DTerm
     part(
         const char* _head
@@ -241,8 +313,11 @@ public:
                                         _head));
     }
 
-    // name
-    //   function: a symbol's name, or a text's words; "" for anything else.
+    /**
+     * @brief A symbol's name, or a text's words.
+     *
+     * @return the name or the words; "" for anything else.
+     */
     std::string
     name() const
     {
@@ -257,8 +332,12 @@ public:
                                                 m_term->symbol));
     }
 
-    // named
-    //   function: whether the term is the symbol named.
+    /**
+     * @brief Whether the term is the symbol named.
+     *
+     * @param[in] _name  the name.
+     * @return true when it is.
+     */
     bool
     named(
         const char* _name
@@ -271,9 +350,13 @@ public:
                             _name) == 0);
     }
 
-    // integer, number
-    //   functions: a number that is an integer, into _out (false for any
-    // other term); and a number's exact value (zero for a term not one).
+    /**
+     * @brief A number that is an integer (d_desc_term_integer_of).
+     *
+     * @param[out] _out  the integer.
+     * @return true when the term is one; false for any other term, _out
+     *         untouched.
+     */
     bool
     integer(
         int64_t& _out
@@ -283,6 +366,11 @@ public:
                                          &_out) == 0);
     }
 
+    /**
+     * @brief A number's exact value.
+     *
+     * @return the value; zero for a term not a number.
+     */
     ::dj_desc_number
     number() const D_NOEXCEPT
     {
@@ -296,10 +384,11 @@ public:
         return value;
     }
 
-    // is_sum, value
-    //   functions: whether the term is a sum, (calc TREE); and a sum's
-    // value, or a number's, worked out exactly into _out (desc_calc.h's
-    // d_desc_calc_value): D_DESC_CALC_EXACT, or why there is none.
+    /**
+     * @brief Whether the term is a sum, (calc TREE).
+     *
+     * @return true when it is.
+     */
     bool
     is_sum() const D_NOEXCEPT
     {
@@ -307,6 +396,13 @@ public:
                                  m_term) != 0);
     }
 
+    /**
+     * @brief A sum's value, or a number's, worked out exactly (desc_calc.h's
+     *        d_desc_calc_value).
+     *
+     * @param[out] _out  the value.
+     * @return D_DESC_CALC_EXACT; else why there is none.
+     */
     int
     value(
         ::dj_desc_number& _out
@@ -317,9 +413,11 @@ public:
                                    &_out);
     }
 
-    // write, source
-    //   functions: the term as its s-expression; and the words it was read
-    // from, as written ("" for a term not read).
+    /**
+     * @brief The term as its s-expression.
+     *
+     * @return the s-expression; "?" for an empty term.
+     */
     std::string
     write() const
     {
@@ -328,6 +426,11 @@ public:
         return internal::whole_text(writer);
     }
 
+    /**
+     * @brief The words the term was read from, as written.
+     *
+     * @return the words; "" for a term not read.
+     */
     std::string
     source() const
     {
@@ -336,10 +439,13 @@ public:
         return internal::whole_text(writer);
     }
 
-    // equal
-    //   function: whether two terms are the same term, as
-    // d_desc_term_equal compares them (not their spans, nor how a number
-    // was written).
+    /**
+     * @brief Whether two terms are the same term, as d_desc_term_equal compares
+     *        them (not their spans, nor how a number was written).
+     *
+     * @param[in] _other  the other term.
+     * @return true when they are.
+     */
     bool
     equal(
         const DTerm& _other
@@ -349,23 +455,43 @@ public:
                                     _other.m_term) != 0);
     }
 
+    /**
+     * @brief Whether two terms are the same term (equal).
+     *
+     * @param[in] _other  the other term.
+     * @return true when they are.
+     */
     bool operator==(const DTerm& _other) const D_NOEXCEPT
     {
         return equal(_other);
     }
 
+    /**
+     * @brief Whether two terms differ (equal).
+     *
+     * @param[in] _other  the other term.
+     * @return true when they do.
+     */
     bool operator!=(const DTerm& _other) const D_NOEXCEPT
     {
         return !equal(_other);
     }
 
-    // core, session
-    //   functions: the C term and its session.
+    /**
+     * @brief The C term.
+     *
+     * @return the term; NULL for an empty one.
+     */
     const ::dj_desc_term* core() const D_NOEXCEPT
     {
         return m_term;
     }
 
+    /**
+     * @brief The term's session.
+     *
+     * @return the session; NULL for an empty term.
+     */
     const ::dj_desc* session() const D_NOEXCEPT
     {
         return m_session;

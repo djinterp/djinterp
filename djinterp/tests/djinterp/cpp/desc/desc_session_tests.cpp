@@ -218,7 +218,6 @@ d_tests_desc_face_ties(
                          "stack");
     DReport        report;
     std::string    why;
-    ::dj_desc_ties ties;
 
     (void)d_test_suite_test(_suite,
                             "a session's ties, read and set, and "
@@ -258,7 +257,8 @@ d_tests_desc_face_ties(
                                   "nigh") ==
                  D_DESC_BAD_ARGUMENT);
 
-    ties        = session.ties();
+    ::dj_desc_ties ties = session.ties();
+
     ties.accept = D_DESC_TIES_REFUSE;
     D_TEST_CHECK(_suite,
                  session.set_ties(ties) == 0);

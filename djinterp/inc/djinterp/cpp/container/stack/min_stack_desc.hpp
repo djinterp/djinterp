@@ -69,9 +69,21 @@ NS_DESC
 // receiver then accepts nothing (an offer to it is a bad argument).
 class DMinStackDesc : public DObject
 {
+    /**
+     * @brief The class's DMeta (static_meta), and the object's (meta): what
+     *        D_DESC_OBJECT declares.
+     *
+     * @return the DMeta.
+     */
     D_DESC_OBJECT(DMinStackDesc, DObject)
 
 public:
+    /**
+     * @brief A stack of numbers whose receiver speaks in a session's language;
+     *        not open when its words did not load, or there was no memory.
+     *
+     * @param[in,out] _session  the session it speaks in.
+     */
     explicit DMinStackDesc(
         DSessionView& _session
     ) D_NOEXCEPT
@@ -80,12 +92,20 @@ public:
           m_session(_session.core())
     {}
 
+    /**
+     * @brief Frees the stack and its binding (d_min_stack_desc_free).
+     */
     ~DMinStackDesc()
     {
         ::d_min_stack_desc_free(m_stack);
     }
 
 #if (D_MOVE_ENABLED == 1)
+    /**
+     * @brief Takes _other's stack; _other is left not open.
+     *
+     * @param[in,out] _other  the stack to take.
+     */
     DMinStackDesc(
         DMinStackDesc&& _other
     ) D_NOEXCEPT
@@ -96,6 +116,12 @@ public:
         _other.m_stack = D_NULLPTR;
     }
 
+    /**
+     * @brief Frees this stack and takes _other's; _other is left not open.
+     *
+     * @param[in,out] _other  the stack to take.
+     * @return *this.
+     */
     DMinStackDesc&
     operator=(
         DMinStackDesc&& _other
@@ -112,6 +138,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Whether the stack is open (is_open).
+     *
+     * @return true when it is open.
+     */
     explicit operator bool() const D_NOEXCEPT
     {
         return is_open();
@@ -119,14 +150,22 @@ public:
 
 #endif  // D_MOVE_ENABLED
 
+    /**
+     * @brief Whether the stack could be made.
+     *
+     * @return true when it is open.
+     */
     bool is_open() const D_NOEXCEPT
     {
         return (m_stack != D_NULLPTR);
     }
 
-    // receiver
-    //   function: the receiver to offer readings to; one that accepts
-    // nothing when the stack is not open.
+    /**
+     * @brief The receiver to offer readings to.
+     *
+     * @return the stack's receiver; one that accepts nothing when the stack is
+     *         not open.
+     */
     const ::dj_desc_receiver&
     receiver() const D_NOEXCEPT
     {
@@ -141,24 +180,34 @@ public:
         return (got != D_NULLPTR) ? *got : NONE;
     }
 
-    // count, describe
-    //   functions: how many numbers it holds; and the stack described, as a
-    // term to say, which lasts until the session's next reading.
+    /**
+     * @brief How many numbers the stack holds.
+     *
+     * @return the count; 0 when it is not open.
+     */
     std::size_t
     count() const D_NOEXCEPT
     {
         return ::d_min_stack_desc_count(m_stack);
     }
 
-    // name
-    //   function: what the stack is called ("call the stack todo"), "" while
-    // it has no name.
+    /**
+     * @brief What the stack is called ("call the stack todo").
+     *
+     * @return the name; "" while it has none.
+     */
     std::string
     name() const
     {
         return std::string(::d_min_stack_desc_name(m_stack));
     }
 
+    /**
+     * @brief The stack in words: its class's name and its own.
+     *
+     * @return "DMinStackDesc todo"; "DMinStackDesc (unnamed)" while it has no
+     *         name.
+     */
     std::string
     summary() const D_OVERRIDE
     {
@@ -166,6 +215,12 @@ public:
                ( name().empty() ? std::string("(unnamed)") : name() );
     }
 
+    /**
+     * @brief The stack described, as a term to say.
+     *
+     * @return the term, which lasts until the session's next reading; not valid
+     *         when the stack is not open or the session's scratch is spent.
+     */
     DTerm
     describe() D_NOEXCEPT
     {
@@ -173,15 +228,22 @@ public:
                      ::d_min_stack_desc_describe(m_stack));
     }
 
-    // stack, core
-    //   functions: the min_stack itself, its values each a
-    // dj_desc_number; and the C binding.
+    /**
+     * @brief The min_stack itself, its values each a dj_desc_number.
+     *
+     * @return the stack; NULL when it is not open.
+     */
     ::dj_min_stack*
     stack() D_NOEXCEPT
     {
         return ::d_min_stack_desc_stack(m_stack);
     }
 
+    /**
+     * @brief The C binding.
+     *
+     * @return the binding; NULL when the stack is not open.
+     */
     ::dj_min_stack_desc* core() D_NOEXCEPT
     {
         return m_stack;

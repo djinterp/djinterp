@@ -81,10 +81,13 @@ NS_INTERNAL
     //   struct: d_desc_lexicon_form, as whole_text calls a writer.
     struct write_form
     {
-        const ::dj_desc_lexicon*   lexicon;
-        const ::dj_desc_entry*     entry;
-        unsigned                   form;
-
+        /**
+         * @brief Writes the entry's form: d_desc_lexicon_form.
+         *
+         * @param[out] _out       the buffer; cut to _capacity.
+         * @param[in]  _capacity  its size, in bytes.
+         * @return the length the whole text has, cut or not.
+         */
         std::size_t
         operator()(
             char*       _out,
@@ -97,14 +100,23 @@ NS_INTERNAL
                                          _out,
                                          _capacity);
         }
+
+        const ::dj_desc_lexicon*   lexicon;
+        const ::dj_desc_entry*     entry;
+        unsigned                   form;
     };
 
     // write_lexicon
     //   struct: d_desc_lexicon_write, as whole_text calls a writer.
     struct write_lexicon
     {
-        const ::dj_desc_lexicon* lexicon;
-
+        /**
+         * @brief Writes the lexicon as text: d_desc_lexicon_write.
+         *
+         * @param[out] _out       the buffer; cut to _capacity.
+         * @param[in]  _capacity  its size, in bytes.
+         * @return the length the whole text has, cut or not.
+         */
         std::size_t
         operator()(
             char*       _out,
@@ -115,10 +127,16 @@ NS_INTERNAL
                                           _out,
                                           _capacity);
         }
+
+        const ::dj_desc_lexicon* lexicon;
     };
 
-    // or_empty
-    //   function: a C text, or "" for none.
+    /**
+     * @brief A C text, or "" for none.
+     *
+     * @param[in] _text  the text; may be NULL.
+     * @return the text as a string; "" for NULL.
+     */
     inline std::string
     or_empty(
         const char* _text
@@ -137,11 +155,20 @@ NS_END  // internal
 class DEntry
 {
 public:
+    /**
+     * @brief An empty entry: a word not found.
+     */
     DEntry() D_NOEXCEPT
         : m_lexicon(D_NULLPTR),
           m_entry(D_NULLPTR)
     {}
 
+    /**
+     * @brief A word in its lexicon.
+     *
+     * @param[in] _lexicon  the lexicon.
+     * @param[in] _entry    the word; NULL for an empty entry.
+     */
     DEntry(
         const ::dj_desc_lexicon* _lexicon,
         const ::dj_desc_entry*   _entry
@@ -150,42 +177,67 @@ public:
           m_entry(_entry)
     {}
 
+    /**
+     * @brief Whether there is a word.
+     *
+     * @return true when the entry is not empty.
+     */
     bool valid() const D_NOEXCEPT
     {
         return (m_entry != D_NULLPTR);
     }
 
-    // lemma, sense, domain, gloss
-    //   functions: the word's texts ("" where it has none).
+    /**
+     * @brief The word's lemma.
+     *
+     * @return the lemma; "" where it has none.
+     */
     std::string
     lemma() const
     {
         return internal::or_empty(valid() ? m_entry->lemma : D_NULLPTR);
     }
 
+    /**
+     * @brief The word's sense.
+     *
+     * @return the sense; "" where it has none.
+     */
     std::string
     sense() const
     {
         return internal::or_empty(valid() ? m_entry->sense : D_NULLPTR);
     }
 
+    /**
+     * @brief The word's domain.
+     *
+     * @return the domain; "" where it has none.
+     */
     std::string
     domain() const
     {
         return internal::or_empty(valid() ? m_entry->domain : D_NULLPTR);
     }
 
+    /**
+     * @brief The word's gloss.
+     *
+     * @return the gloss; "" where it has none.
+     */
     std::string
     gloss() const
     {
         return internal::or_empty(valid() ? m_entry->gloss : D_NULLPTR);
     }
 
-    // frames
-    //   function: a verb's frames, one string each as its lexicon line's
-    // frame= fields give them (DS26 A): "obj? onto>onto on>onto"; an empty
-    // one where the verb takes nothing; none for a verb with none, or a word
-    // that is no verb.
+    /**
+     * @brief A verb's frames, one string each as its lexicon line's frame=
+     *        fields give them (DS26 A): "obj? onto>onto on>onto".
+     *
+     * @return the frames: an empty one where the verb takes nothing; none for a
+     *         verb with none, or a word that is no verb.
+     */
     std::vector<std::string>
     frames() const
     {
@@ -206,10 +258,14 @@ public:
         return out;
     }
 
-    // refuses
-    //   function: the phrases any verb may take that this verb does not, by
-    // their prepositions, as its lexicon line's refuses= gives them (DS37 A):
-    // "at", "during"; none for a verb with none, or a word that is no verb.
+    /**
+     * @brief The phrases any verb may take that this verb does not, by their
+     *        prepositions, as its lexicon line's refuses= gives them (DS37 A):
+     *        "at", "during".
+     *
+     * @return the prepositions; none for a verb with none, or a word that is no
+     *         verb.
+     */
     std::vector<std::string>
     refuses() const
     {
@@ -231,30 +287,45 @@ public:
         return out;
     }
 
-    // category, flags, rank
-    //   functions: D_DESC_CATEGORY_*, D_DESC_FLAG_*, and how common it
-    // is (0 for an empty entry).
+    /**
+     * @brief The word's category.
+     *
+     * @return D_DESC_CATEGORY_*; 0 for an empty entry.
+     */
     unsigned
     category() const D_NOEXCEPT
     {
         return valid() ? m_entry->category : 0u;
     }
 
+    /**
+     * @brief The word's flags.
+     *
+     * @return D_DESC_FLAG_*; 0 for an empty entry.
+     */
     unsigned
     flags() const D_NOEXCEPT
     {
         return valid() ? m_entry->flags : 0u;
     }
 
+    /**
+     * @brief How common the word is.
+     *
+     * @return its rank; 0 for an empty entry.
+     */
     unsigned long
     rank() const D_NOEXCEPT
     {
         return valid() ? static_cast<unsigned long>(m_entry->rank) : 0ul;
     }
 
-    // form
-    //   function: one of the word's forms (D_DESC_WORD_FORM_*), as listed or by
-    // its language's rules; "" where it has no such form.
+    /**
+     * @brief One of the word's forms, as listed or by its language's rules.
+     *
+     * @param[in] _form  the form, D_DESC_WORD_FORM_*.
+     * @return the form; "" where it has no such form.
+     */
     std::string
     form(
         unsigned _form
@@ -265,6 +336,11 @@ public:
         return valid() ? internal::whole_text(writer) : std::string();
     }
 
+    /**
+     * @brief The C entry.
+     *
+     * @return the entry; NULL for an empty one.
+     */
     const ::dj_desc_entry* core() const D_NOEXCEPT
     {
         return m_entry;
@@ -297,17 +373,29 @@ struct DPolicy
 
 // 2.2    DLexicon
 //------------------------------------------------------------------------------
+class DSource;
+
 // DLexicon
 //   class: a lexicon, which it owns and frees. One that could not be made
 // (no memory) is not open, and every operation on it fails or finds nothing.
-class DSource;
-
 class DLexicon : public DObject
 {
+    /**
+     * @brief The class's DMeta (static_meta), and the object's (meta): what
+     *        D_DESC_OBJECT declares.
+     *
+     * @return the DMeta.
+     */
     D_DESC_OBJECT(DLexicon, DObject)
 
 public:
-    // an empty lexicon of a language, by name
+    /**
+     * @brief An empty lexicon of a C language, by name; not open when there was
+     *        no memory.
+     *
+     * @param[in] _language  the language; it must outlive the lexicon.
+     * @param[in] _name      the lexicon's name.
+     */
     DLexicon(
         const ::dj_desc_language& _language,
         const char*               _name
@@ -316,6 +404,13 @@ public:
           m_lexicon(::d_desc_lexicon_new(&_language, _name))
     {}
 
+    /**
+     * @brief An empty lexicon of a language object, by name; not open when
+     *        there was no memory.
+     *
+     * @param[in] _language  the language; it must outlive the lexicon.
+     * @param[in] _name      the lexicon's name.
+     */
     DLexicon(
         const DLanguage& _language,
         const char*      _name
@@ -324,12 +419,20 @@ public:
           m_lexicon(::d_desc_lexicon_new(&_language.core(), _name))
     {}
 
+    /**
+     * @brief Frees the lexicon (d_desc_lexicon_free).
+     */
     ~DLexicon()
     {
         ::d_desc_lexicon_free(m_lexicon);
     }
 
 #if (D_MOVE_ENABLED == 1)
+    /**
+     * @brief Takes _other's lexicon; _other is left not open.
+     *
+     * @param[in,out] _other  the lexicon to take.
+     */
     DLexicon(
         DLexicon&& _other
     ) D_NOEXCEPT
@@ -339,6 +442,12 @@ public:
         _other.m_lexicon = D_NULLPTR;
     }
 
+    /**
+     * @brief Frees this lexicon and takes _other's; _other is left not open.
+     *
+     * @param[in,out] _other  the lexicon to take.
+     * @return *this.
+     */
     DLexicon&
     operator=(
         DLexicon&& _other
@@ -354,6 +463,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Whether the lexicon is open (is_open).
+     *
+     * @return true when it is open.
+     */
     explicit operator bool() const D_NOEXCEPT
     {
         return is_open();
@@ -361,29 +475,36 @@ public:
 
 #endif  // D_MOVE_ENABLED
 
+    /**
+     * @brief Whether the lexicon could be made.
+     *
+     * @return true when it is open.
+     */
     bool is_open() const D_NOEXCEPT
     {
         return (m_lexicon != D_NULLPTR);
     }
 
-    // load
-    //   function: adds a .lex text's words. Returns 0, or the first bad
-    // line's number, with what is wrong in *_why when it is given.
+    /**
+     * @brief Adds a .lex text's words.
+     *
+     * @param[in]  _text  the text.
+     * @param[out] _why   where given, what is wrong with the first bad line; ""
+     *                    when none is.
+     * @return 0; else the first bad line's number.
+     */
     int
     load(
         const std::string& _text,
         std::string*       _why = D_NULLPTR
     )
     {
-        char why[256];
-        int  line;
-
-        why[0] = '\0';
-        line   = ::d_desc_lexicon_load(m_lexicon,
-                                       _text.data(),
-                                       _text.size(),
-                                       why,
-                                       sizeof(why));
+        char      why[256] = { 0 };
+        const int line     = ::d_desc_lexicon_load(m_lexicon,
+                                                   _text.data(),
+                                                   _text.size(),
+                                                   why,
+                                                   sizeof(why));
 
         if (_why != D_NULLPTR)
         {
@@ -393,9 +514,14 @@ public:
         return line;
     }
 
-    // add
-    //   function: adds a copy of a word. 0 added, 1 kept out by the policy,
-    // -1 a bad word or no memory.
+    /**
+     * @brief Adds a copy of a word.
+     *
+     * @param[in] _entry   the word.
+     * @param[in] _policy  what to do with a word the lexicon has.
+     * @return 0 added; 1 kept out by the policy; -1 for a bad word or no
+     *         memory.
+     */
     int
     add(
         const ::dj_desc_entry& _entry,
@@ -407,11 +533,14 @@ public:
                                     static_cast<unsigned>(_policy));
     }
 
-    // merge, split
-    //   functions: adds every word of another lexicon under the policy (the
-    // number kept out, or -1); adds every word of another whose domain is
-    // _domain or within it ("math" holds "math.solids"), or the core's
-    // alone for none (the number added, or -1).
+    /**
+     * @brief Adds every word of another lexicon, under a policy.
+     *
+     * @param[in] _from    the other lexicon.
+     * @param[in] _policy  what to do with a word this lexicon has.
+     * @return the number kept out; -1 for a lexicon not open, lexicons of two
+     *         languages, or no memory.
+     */
     int
     merge(
         const DLexicon& _from,
@@ -423,6 +552,15 @@ public:
                                       static_cast<unsigned>(_policy));
     }
 
+    /**
+     * @brief Adds every word of another lexicon whose domain is _domain or
+     *        within it ("math" holds "math.solids").
+     *
+     * @param[in] _from    the other lexicon.
+     * @param[in] _domain  the domain; NULL for the core's words alone.
+     * @return the number added; -1 for a lexicon not open, lexicons of two
+     *         languages, or no memory.
+     */
     int
     split(
         const DLexicon& _from,
@@ -434,22 +572,34 @@ public:
                                       _domain);
     }
 
-    // count, name, entry, find
-    //   functions: how many words; the lexicon's name; a word by index; and
-    // the word with this lemma and category (0: any), each empty when there
-    // is none.
+    /**
+     * @brief How many words the lexicon holds.
+     *
+     * @return the count.
+     */
     std::size_t
     count() const D_NOEXCEPT
     {
         return ::d_desc_lexicon_count(m_lexicon);
     }
 
+    /**
+     * @brief The lexicon's name.
+     *
+     * @return the name.
+     */
     std::string
     name() const
     {
         return internal::or_empty(::d_desc_lexicon_name(m_lexicon));
     }
 
+    /**
+     * @brief A word by its index.
+     *
+     * @param[in] _index  the index, from 0.
+     * @return the word; empty past the last.
+     */
     DEntry
     entry(
         std::size_t _index
@@ -460,6 +610,13 @@ public:
                                              _index));
     }
 
+    /**
+     * @brief The word with a lemma and a category.
+     *
+     * @param[in] _lemma     the lemma.
+     * @param[in] _category  the category, D_DESC_CATEGORY_*; 0 for any.
+     * @return the word; empty when there is none.
+     */
     DEntry
     find(
         const char* _lemma,
@@ -472,9 +629,12 @@ public:
                                             _category));
     }
 
-    // write, hash
-    //   functions: the lexicon as .lex text, its lines sorted, so equal
-    // lexicons write equal texts; and FNV-1a 64 of that text.
+    /**
+     * @brief The lexicon as .lex text, its lines sorted, so that equal lexicons
+     *        write equal texts.
+     *
+     * @return the text.
+     */
     std::string
     write() const
     {
@@ -483,21 +643,32 @@ public:
         return internal::whole_text(writer);
     }
 
+    /**
+     * @brief FNV-1a 64 of the lexicon's text (write).
+     *
+     * @return the hash.
+     */
     uint64_t
     hash() const D_NOEXCEPT
     {
         return ::d_desc_lexicon_hash(m_lexicon);
     }
 
-    // source
-    //   function: has the lexicon read a source's live words after its own;
-    // the source must outlive the lexicon's use of it (section 3).
+    /**
+     * @brief Has the lexicon read a source's live words after its own (section
+     *        3).
+     *
+     * @param[in] _source  the source; it must outlive the lexicon's use of it.
+     */
     inline
     void
     source(
         const DSource& _source
     ) D_NOEXCEPT;
 
+    /**
+     * @brief Has the lexicon read its own words alone.
+     */
     void
     no_source() D_NOEXCEPT
     {
@@ -507,17 +678,32 @@ public:
         return;
     }
 
+    /**
+     * @brief The lexicon in words: its class's name and its own.
+     *
+     * @return "DLexicon words".
+     */
     std::string
     summary() const D_OVERRIDE
     {
         return std::string(class_name()) + " " + name();
     }
 
+    /**
+     * @brief The C lexicon.
+     *
+     * @return the lexicon; NULL when it is not open.
+     */
     ::dj_desc_lexicon* core() D_NOEXCEPT
     {
         return m_lexicon;
     }
 
+    /**
+     * @brief The C lexicon.
+     *
+     * @return the lexicon; NULL when it is not open.
+     */
     const ::dj_desc_lexicon* core() const D_NOEXCEPT
     {
         return m_lexicon;
@@ -539,9 +725,14 @@ NS_INTERNAL
 
     extern "C"
     {
-        // d_internal_desc_cpp_source_entry
-        //   function: declared here for DSource's constructor; defined in
-        // 3.2.
+        /**
+         * @brief DSource::entry, as dj_desc_source's entry; declared here for
+         *        DSource's constructor, defined in 3.2.
+         *
+         * @param[out] _context  the source, a DSource.
+         * @param[in]  _index    the index, from 0.
+         * @return the entry; NULL past the last.
+         */
         inline const ::dj_desc_entry*
         d_internal_desc_cpp_source_entry(
             void*       _context,
@@ -560,9 +751,18 @@ NS_END  // internal
 // and is its own to keep. Not copied: the C source points at it.
 class DSource : public DObject
 {
+    /**
+     * @brief The class's DMeta (static_meta), and the object's (meta): what
+     *        D_DESC_OBJECT declares.
+     *
+     * @return the DMeta.
+     */
     D_DESC_OBJECT(DSource, DObject)
 
 public:
+    /**
+     * @brief A source whose C source calls this object's entry.
+     */
     DSource() D_NOEXCEPT
         : DObject(),
           m_source()
@@ -572,15 +772,28 @@ public:
         m_source.entry       = &internal::d_internal_desc_cpp_source_entry;
     }
 
+    /**
+     * @brief Frees what a derived class holds.
+     */
     virtual ~DSource()
     {}
 
-    // entry
-    //   function: the source's entry at an index, or NULL past its last.
+    /**
+     * @brief The source's entry at an index.
+     *
+     * @param[in] _index  the index, from 0.
+     * @return the entry, which lasts until the source next changes; NULL past
+     *         its last.
+     */
     virtual const ::dj_desc_entry* entry(
         std::size_t _index
     ) const = 0;
 
+    /**
+     * @brief The C source, which a lexicon reads.
+     *
+     * @return the source.
+     */
     const ::dj_desc_source& core() const D_NOEXCEPT
     {
         return m_source;

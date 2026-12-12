@@ -37,16 +37,48 @@ const char* const TALLY_WORDS = "@domain tally\nnoun total\nverb add\n";
 class DTally : public DReceiver
 {
 public:
+    /**
+     * @brief A tally at 0, named "tally".
+     */
     DTally()
         : DReceiver("tally"),
           m_total(0),
           m_acted(0)
     {}
 
-    int64_t total() const { return m_total; }
-    int     acted() const { return m_acted; }
+    /**
+     * @brief The total.
+     *
+     * @return the total.
+     */
+    int64_t
+    total() const
+    {
+        return m_total;
+    }
+
+    /**
+     * @brief How many adds it has done.
+     *
+     * @return the count.
+     */
+    int
+    acted() const
+    {
+        return m_acted;
+    }
 
 protected:
+    /**
+     * @brief Takes an add, and a question that asks for the total.
+     *
+     * @param[in,out] _session  the session.
+     * @param[in]     _meaning  the reading's meaning.
+     * @param[in]     _dry      true when only asked whether it would.
+     * @param[in,out] _reply    its reply.
+     * @return DStatus::ok for either; a refusal for an add it cannot do; else
+     *         DStatus::not_mine.
+     */
     DStatus::value
     accept(
         DSessionView& _session,
@@ -88,6 +120,12 @@ protected:
     }
 
 private:
+    /**
+     * @brief Whether a term is the noun phrase "total".
+     *
+     * @param[in] _term  the term.
+     * @return true when it is.
+     */
     static bool
     names_total(
         const DTerm& _term
@@ -97,9 +135,13 @@ private:
                _term.item(1).named("total");
     }
 
-    // the_total
-    //   function: (statement (clause be (subj (np total (det the))) (comp
-    // N))), made both ways a receiver makes terms: read, and listed.
+    /**
+     * @brief (statement (clause be (subj (np total (det the))) (comp N))), made
+     *        both ways a receiver makes terms: read, and listed.
+     *
+     * @param[in,out] _session  the session the terms are made in.
+     * @return the statement.
+     */
     DTerm
     the_total(
         DSessionView& _session
@@ -124,6 +166,17 @@ private:
                              2u);
     }
 
+    /**
+     * @brief An add of whole numbers, "add 3 and 4": the total kept, and said;
+     *        an add of 13 throws, where exceptions are built.
+     *
+     * @param[in,out] _session  the session.
+     * @param[in]     _clause   the add's clause.
+     * @param[in]     _dry      true when only asked whether it would.
+     * @param[in,out] _reply    its reply.
+     * @return DStatus::ok; a refusal for nothing to add, a word no lexicon had,
+     *         or a number not whole.
+     */
     DStatus::value
     add(
         DSessionView& _session,
@@ -132,11 +185,11 @@ private:
         DReply&       _reply
     )
     {
-        DTerm              what = _clause.part("obj").item(1);
+        DTerm              what  = _clause.part("obj").item(1);
         std::vector<DTerm> items;
-        int64_t            sum  = 0;
-        int64_t            value;
-        std::size_t        i;
+        int64_t            sum   = 0;
+        int64_t            value = 0;
+        std::size_t        i     = 0u;
 
         if (what.is("and"))
         {
@@ -233,6 +286,11 @@ private:
 class DTaker : public DReceiver
 {
 public:
+    /**
+     * @brief A receiver of a domain, named "taker".
+     *
+     * @param[in] _domain  the domain.
+     */
     explicit DTaker(
         const std::string& _domain
     )
@@ -240,9 +298,27 @@ public:
           m_seen()
     {}
 
-    const std::string& seen() const { return m_seen; }
+    /**
+     * @brief The last meaning it was given, written.
+     *
+     * @return the meaning; "" before any.
+     */
+    const std::string&
+    seen() const
+    {
+        return m_seen;
+    }
 
 protected:
+    /**
+     * @brief Takes every reading, and keeps its meaning written.
+     *
+     * @param[in,out] _session  the session.
+     * @param[in]     _meaning  the reading's meaning.
+     * @param[in]     _dry      true when only asked whether it would.
+     * @param[in,out] _reply    its reply.
+     * @return DStatus::ok.
+     */
     DStatus::value
     accept(
         DSessionView& _session,
@@ -496,10 +572,15 @@ d_tests_desc_receiver_tally(
 //==============================================================================
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-/*
-d_tests_desc_greet
-  A receiver as a function: it answers an add with a total.
-*/
+/**
+ * @brief A receiver as a function: it answers an add with a total.
+ *
+ * @param[in]  _session  the session.
+ * @param[in]  _meaning  the reading's meaning.
+ * @param[in]  _dry      true when only asked whether it would.
+ * @param[out] _reply    the total, when told to.
+ * @return DStatus::ok for an add; else DStatus::not_mine.
+ */
 static DStatus::value
 d_tests_desc_greet(
     DSessionView& _session,

@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -96,6 +96,8 @@ NS_DESC
 // codes by name.
 struct DStatus
 {
+    // value
+    //   enum: the statuses, each the C core's code of the same name.
     enum value
     {
         ok           = D_DESC_OK,
@@ -110,9 +112,12 @@ struct DStatus
         bad_argument = D_DESC_BAD_ARGUMENT
     };
 
-    // name
-    //   function: a status's name, as the enumerator spells it, or
-    // "unknown".
+    /**
+     * @brief A status's name, as its enumerator spells it.
+     *
+     * @param[in] _status  the status.
+     * @return the name, static; "unknown" for a code that is no status.
+     */
     static const char*
     name(
         int _status
@@ -140,21 +145,25 @@ struct DStatus
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // whole_text
-    //   function: the whole of what one of desc's C writers writes. Every
-    // one returns the length the whole would have, so it is given a small
-    // buffer first, and again one of that length when the first was cut.
+    /**
+     * @brief The whole of what one of desc's C writers writes.
+     *
+     * @param[in] _writer  the writer: given a buffer and its size, it writes
+     *                     and returns the length the whole would have.
+     * @return the text.
+     *
+     * It is given a small buffer first, and again one of that length when the
+     * first was cut.
+     */
     template<typename Writer>
     std::string
     whole_text(
         const Writer& _writer
     )
     {
-        char        small[256];
-        std::size_t length;
-
-        length = _writer(small,
-                         sizeof(small));
+        char        small[256];  // filled before it is read
+        std::size_t length = _writer(small,
+                                     sizeof(small));
 
         if (length < sizeof(small))
         {

@@ -144,8 +144,12 @@ d_internal_desc_gen_hpp_dim(
     int                                   held  = d_desc_gen_line(
         _gen,
         _out,
-        "    struct %s\n    {\n        enum value\n        {\n"
-        "            none = 0,",
+        "    // %s\n    //   struct: a dimension: its values, its number, its "
+        "bits and their shift.\n    struct %s\n    {\n        // value\n"
+        "        //   enum: its values; none, 0, is \"not said\".\n        "
+        "enum value\n        {\n            none = 0,",
+        d_desc_gen_cpp_name(_gen,
+                            dim->name),
         d_desc_gen_cpp_name(_gen,
                             dim->name));
 
@@ -172,10 +176,10 @@ d_internal_desc_gen_hpp_dim(
                ? d_desc_gen_line(_gen,
                                  _out,
                                  "        };\n\n        static const "
-                                 "unsigned id    = %luu;\n        static "
-                                 "const dj_desc_features mask  = "
+                                 "unsigned         id    = %luu;\n        "
+                                 "static const dj_desc_features mask  = "
                                  "D_DESC_FEATURE_%s;\n        static const "
-                                 "unsigned shift = %uu;\n    };\n",
+                                 "unsigned         shift = %uu;\n    };\n",
                                  (unsigned long)_d,
                                  d_desc_gen_upper(_gen,
                                                   dim->name,
@@ -234,10 +238,10 @@ d_internal_desc_gen_hpp_dims(
                                  _out,
                                  "}  // namespace dimension\n\n// "
                                  "dimension_of\n//   struct: the dimension "
-                                 "a value's type is of: dimension_of<"
-                                 "dimension::number::value>\n// is "
-                                 "dimension::number.\ntemplate<typename "
-                                 "Value>\nstruct dimension_of;\n")
+                                 "a value's type is of:\n// dimension_of<"
+                                 "dimension::number::value> is dimension::"
+                                 "number.\ntemplate<typename Value>\nstruct "
+                                 "dimension_of;\n")
                : -1;
 
     // dimension_of for each
@@ -252,9 +256,13 @@ d_internal_desc_gen_hpp_dims(
 
         held = d_desc_gen_line(_gen,
                                _out,
-                               "template<>\nstruct dimension_of<dimension::"
-                               "%s::value>\n{\n    typedef dimension::%s "
-                               "type;\n};\n",
+                               "// dimension_of<dimension::%s::value>\n//   "
+                               "struct: dimension::%s.\ntemplate<>\nstruct "
+                               "dimension_of<dimension::%s::value>\n{\n    "
+                               "// type\n    //   type: the dimension.\n    "
+                               "typedef dimension::%s type;\n};\n",
+                               name,
+                               name,
                                name,
                                name);
     }
@@ -359,14 +367,60 @@ d_internal_desc_gen_used(
 }
 
 /**
+ * @brief Puts an item in a table's text: after ", ", or on a new line of 12
+ *        spaces where the line, its comma counted, would pass 80.
+ *
+ * @param[in,out] _gen   the run's memory.
+ * @param[in,out] _text  the table's text.
+ * @param[in]     _item  the item; NULL for no memory, said.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_item(
+    struct dj_desc_gen*      _gen,
+    struct dj_desc_gen_text* _text,
+    const char*              _item
+)
+{
+    const char* const nl   = (_text->size > 0u) ? strrchr(_text->data,
+                                                          '\n')
+                                                : NULL;
+    // the line's length so far: a new line holds its 12 spaces
+    const size_t      line = (nl != NULL)
+                                 ? (size_t)(_text->data + _text->size - nl - 1)
+                                 : 12u + _text->size;
+
+    if (_item == NULL)
+    {
+        return -1;
+    }
+
+    if (_text->size == 0u)
+    {
+        return d_desc_gen_format(_gen,
+                                 _text,
+                                 "%s",
+                                 _item);
+    }
+
+    return d_desc_gen_format(_gen,
+                             _text,
+                             (line + 2u + strlen(_item) + 1u > 80u)
+                                 ? ",\n            %s"
+                                 : ", %s",
+                             _item);
+}
+
+/**
  * @brief A language's two tables in its traits: each dimension's bits in
  *        its words (or 0u), and the codes it uses of each.
  *
  * @param[in,out] _gen   the run.
  * @param[in]     _data  the tree's data, laid out.
  * @param[in]     _lang  the language.
- * @param[out]    _bits  the bits, joined by ", ".
- * @param[out]    _used  the codes used, joined by ", ".
+ * @param[out]    _bits  the bits, joined by ", " and laid to 80.
+ * @param[out]    _used  the codes used, joined by ", " and laid to 80.
  * @return 0, or -1, said.
  */
 static
@@ -388,28 +442,31 @@ d_internal_desc_gen_trait_tables(
            (d < _data->dims.count) );
          ++d)
     {
-        const struct dj_desc_gen_dim* const dim = d_desc_gen_dim(_data,
-                                                                 d);
+        const struct dj_desc_gen_dim* const dim  = d_desc_gen_dim(_data,
+                                                                  d);
+        struct dj_desc_gen_text             item = { NULL, 0u, 0u, 0u };
 
         held = (_lang->has[d] != 0u)
                    ? d_desc_gen_format(_gen,
-                                       _bits,
-                                       (d > 0u) ? ", D_DESC_FEATURE_%s"
-                                                : "D_DESC_FEATURE_%s",
+                                       &item,
+                                       "D_DESC_FEATURE_%s",
                                        d_desc_gen_upper(_gen,
                                                         dim->name,
                                                         dim->name))
                    : d_desc_gen_format(_gen,
-                                       _bits,
-                                       (d > 0u) ? ", 0u" : "0u");
+                                       &item,
+                                       "0u");
+        held = (held == 0) ? d_internal_desc_gen_item(_gen,
+                                                      _bits,
+                                                      item.data)
+                           : -1;
         held = (held == 0)
-                   ? d_desc_gen_format(_gen,
-                                       _used,
-                                       (d > 0u) ? ", %s" : "%s",
-                                       d_internal_desc_gen_used(_gen,
-                                                                dim,
-                                                                _lang,
-                                                                d))
+                   ? d_internal_desc_gen_item(_gen,
+                                              _used,
+                                              d_internal_desc_gen_used(_gen,
+                                                                       dim,
+                                                                       _lang,
+                                                                       d))
                    : -1;
     }
 
@@ -417,9 +474,89 @@ d_internal_desc_gen_trait_tables(
 }
 
 /**
- * @brief A language's traits: its word's type, its tag and name, its
- *        fields, and the functions that say its dimensions' bits and which
- *        codes it uses; then has_dimension for each dimension it has.
+ * @brief A language's traits' functions: its tag and its name, and the two
+ *        that say its dimensions' bits and which codes it uses.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _lang  the language.
+ * @param[in]     _bits  each dimension's bits, laid as a table's items.
+ * @param[in]     _used  the codes used of each, laid as a table's items.
+ * @param[in]     _dims  how many dimensions.
+ * @param[out]    _out   the file's text.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_trait_functions(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_lang* _lang,
+    const char*                    _bits,
+    const char*                    _used,
+    size_t                         _dims,
+    struct dj_desc_gen_text*       _out
+)
+{
+    int held = d_desc_gen_line(_gen,
+                               _out,
+                               "\n    /**\n     * @brief The language's tag.\n"
+                               "     *\n     * @return \"%s\".\n     */\n"
+                               "    static const char*\n    tag()\n    {\n"
+                               "        return \"%s\";\n    }\n\n    /**\n"
+                               "     * @brief The language's name.\n     *\n"
+                               "     * @return \"%s\".\n     */\n    static "
+                               "const char*\n    name()\n    {\n        "
+                               "return \"%s\";\n    }\n",
+                               _lang->tag,
+                               _lang->tag,
+                               _lang->name,
+                               _lang->name);
+
+    held = (held == 0)
+               ? d_desc_gen_line(_gen,
+                                 _out,
+                                 "    /**\n     * @brief A dimension's bits in "
+                                 "its words.\n     *\n     * @param[in] "
+                                 "_dimension  the dimension, D_DESC_DIMENSION_"
+                                 "*.\n     * @return its bits; 0 where it has "
+                                 "none.\n     */\n    static dj_desc_features"
+                                 "\n    dimension_bits(\n        unsigned "
+                                 "_dimension\n    )\n    {\n        static "
+                                 "const dj_desc_features bits[%lu] =\n        "
+                                 "{\n            %s\n        };\n\n        "
+                                 "return (_dimension < %luu) ? bits[_dimension]"
+                                 " : 0u;\n    }\n",
+                                 (unsigned long)_dims,
+                                 _bits,
+                                 (unsigned long)_dims)
+               : -1;
+
+    return (held == 0)
+               ? d_desc_gen_line(_gen,
+                                 _out,
+                                 "    /**\n     * @brief Whether its words "
+                                 "use a value of a dimension: a bit per\n     "
+                                 "*        code, by dimension.\n     *\n     * "
+                                 "@param[in] _dimension  the dimension, "
+                                 "D_DESC_DIMENSION_*.\n     * @param[in] _code"
+                                 "       the value's code.\n     * @return "
+                                 "true when they do.\n     */\n    static bool"
+                                 "\n    uses(\n        unsigned _dimension,\n"
+                                 "        unsigned _code\n    )\n    {\n    "
+                                 "    static const uint8_t used[%lu] =\n      "
+                                 "  {\n            %s\n        };\n\n        "
+                                 "return (_dimension < %luu) && (_code < 8u) &&"
+                                 "\n               ((used[_dimension] >> _code)"
+                                 " & 1u);\n    }\n",
+                                 (unsigned long)_dims,
+                                 _used,
+                                 (unsigned long)_dims)
+               : -1;
+}
+
+/**
+ * @brief A language's traits: its word's type, its functions
+ *        (d_internal_desc_gen_trait_functions), and its fields; then
+ *        has_dimension for each dimension it has.
  *
  * @param[in,out] _gen   the run.
  * @param[in]     _data  the tree's data, laid out.
@@ -456,63 +593,43 @@ d_internal_desc_gen_traits(
                                                           &bits,
                                                           &used)
                        : -1;
-
     held = (held == 0)
                ? d_desc_gen_line(_gen,
                                  _out,
-                                 "template<>\nstruct language_traits<lang::"
-                                 "%s>\n{\n    typedef %s storage;\n\n    "
-                                 "static const char* tag() { return \"%s\"; "
-                                 "}\n    static const char* name() { return "
-                                 "\"%s\"; }\n\n    static const "
-                                 "dj_desc_features fields = D_DESC_%s_FIELDS"
-                                 ";\n    static const dj_desc_features hi     "
-                                 "= D_DESC_%s_HI;\n    static const "
-                                 "dj_desc_features lo     = D_DESC_%s_LO;\n"
-                                 "    static const unsigned octets = "
-                                 "D_DESC_%s_OCTETS;\n",
+                                 "// language_traits<lang::%s>\n//   struct: "
+                                 "what %s's word is.\ntemplate<>\nstruct "
+                                 "language_traits<lang::%s>\n{\n    // "
+                                 "storage\n    //   type: the word, "
+                                 "D_DESC_%s_OCTETS octets.\n    typedef %s "
+                                 "storage;",
                                  name,
-                                 d_desc_gen_word_type(_data->words[_t].octets),
-                                 lang->tag,
                                  lang->name,
+                                 name,
+                                 tag,
+                                 d_desc_gen_word_type(_data->words[_t].octets))
+               : -1;
+    held = (held == 0)
+               ? d_internal_desc_gen_trait_functions(
+                     _gen,
+                     lang,
+                     (bits.data != NULL) ? bits.data : "",
+                     (used.data != NULL) ? used.data : "",
+                     dims,
+                     _out)
+               : -1;
+    held = (held == 0)
+               ? d_desc_gen_line(_gen,
+                                 _out,
+                                 "    static const dj_desc_features fields = "
+                                 "D_DESC_%s_FIELDS;\n    static const "
+                                 "dj_desc_features hi     = D_DESC_%s_HI;\n"
+                                 "    static const dj_desc_features lo     = "
+                                 "D_DESC_%s_LO;\n    static const unsigned  "
+                                 "       octets = D_DESC_%s_OCTETS;\n};\n",
                                  tag,
                                  tag,
                                  tag,
                                  tag)
-               : -1;
-    held = (held == 0)
-               ? d_desc_gen_line(_gen,
-                                 _out,
-                                 "    // dimension_bits\n    //   function: "
-                                 "a dimension's bits in its words, by "
-                                 "D_DESC_DIMENSION_*;\n    // 0 where it "
-                                 "has none.\n    static dj_desc_features\n"
-                                 "    dimension_bits(\n        unsigned "
-                                 "_dimension\n    )\n    {\n        static "
-                                 "const dj_desc_features bits[%lu] = { %s "
-                                 "};\n\n        return (_dimension < %luu) ? "
-                                 "bits[_dimension] : 0u;\n    }\n",
-                                 (unsigned long)dims,
-                                 (bits.data != NULL) ? bits.data : "",
-                                 (unsigned long)dims)
-               : -1;
-    held = (held == 0)
-               ? d_desc_gen_line(_gen,
-                                 _out,
-                                 "    // uses\n    //   function: whether "
-                                 "its words use a value of a dimension, by "
-                                 "its\n    // code; a bit per code, by "
-                                 "dimension.\n    static bool\n    uses(\n"
-                                 "        unsigned _dimension,\n        "
-                                 "unsigned _code\n    )\n    {\n        "
-                                 "static const uint8_t used[%lu] = { %s };"
-                                 "\n\n        return (_dimension < %luu) && "
-                                 "(_code < 8u) &&\n               "
-                                 "((used[_dimension] >> _code) & 1u);\n"
-                                 "    }\n};\n",
-                                 (unsigned long)dims,
-                                 (used.data != NULL) ? used.data : "",
-                                 (unsigned long)dims)
                : -1;
 
     // has_dimension for each dimension it has
@@ -521,17 +638,24 @@ d_internal_desc_gen_traits(
            (d < dims) );
          ++d)
     {
+        const char* const dim = d_desc_gen_cpp_name(_gen,
+                                                    d_desc_gen_dim(_data,
+                                                                   d)->name);
+
         held = (lang->has[d] != 0u)
                    ? d_desc_gen_line(_gen,
                                      _out,
+                                     "// has_dimension<lang::%s, dimension::%s>"
+                                     "\n//   struct: %s's words say %s.\n"
                                      "template<>\nstruct has_dimension<lang::"
                                      "%s, dimension::%s>\n{\n    static const "
                                      "bool value = true;\n};\n",
                                      name,
-                                     d_desc_gen_cpp_name(
-                                         _gen,
-                                         d_desc_gen_dim(_data,
-                                                        d)->name))
+                                     dim,
+                                     lang->name,
+                                     dim,
+                                     name,
+                                     dim)
                    : 0;
     }
 
@@ -589,15 +713,20 @@ d_desc_gen_write_layout_hpp(
            (i < order.count) );
          ++i)
     {
-        held = d_desc_gen_line(
-            _gen,
-            &out,
-            "    struct %s {};",
-            d_desc_gen_cpp_name(
-                _gen,
-                d_desc_gen_lang(_data,
-                                *(const size_t*)d_desc_gen_at(&order,
-                                                              i))->name));
+        const struct dj_desc_gen_lang* const lang =
+            d_desc_gen_lang(_data,
+                            *(const size_t*)d_desc_gen_at(&order,
+                                                          i));
+
+        held = d_desc_gen_line(_gen,
+                               &out,
+                               "    // %s\n    //   struct: %s, as a tag.\n"
+                               "    struct %s {};",
+                               d_desc_gen_cpp_name(_gen,
+                                                   lang->name),
+                               lang->name,
+                               d_desc_gen_cpp_name(_gen,
+                                                   lang->name));
     }
 
     held = (held == 0)

@@ -83,7 +83,7 @@ converse_in_c(
     std::vector<std::string>    heard;
     struct dj_desc*             session = ::d_desc_new(&_language);
     struct dj_min_stack_desc*   stack   = ::d_min_stack_desc_new(session);
-    struct dj_desc_style        style;
+    struct dj_desc_style        style;  // filled before it is read
     std::size_t                 i;
 
     ::d_desc_style_init(&style);
@@ -218,10 +218,16 @@ d_tests_desc_stack_face(
 // 2.  PARITY
 //==============================================================================
 
-/*
-d_tests_desc_stack_parity_in
-  One language's conversation, plain and echoed, through C and the face.
-*/
+/**
+ * @brief One language's conversation, plain and echoed, through C and the face:
+ *        each line the same in both.
+ *
+ * @param[in,out] _suite         the suite the checks are counted in.
+ * @param[in]     _language      the language.
+ * @param[in]     _conversation  the lines said, NULL-ended.
+ * @param[in]     _plain         the test's name, plain.
+ * @param[in]     _echoed        its name, echoed.
+ */
 static void
 d_tests_desc_stack_parity_in(
     struct dj_test_suite*     _suite,

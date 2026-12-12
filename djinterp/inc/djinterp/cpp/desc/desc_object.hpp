@@ -83,6 +83,12 @@ NS_DESC
 // asked for.
 struct DMeta : public ::dj_desc_meta
 {
+    /**
+     * @brief A class: its name, and its base's class.
+     *
+     * @param[in] _name  the class's name, static.
+     * @param[in] _base  its base's class; C's root's for DObject's.
+     */
     DMeta(
         const char*           _name,
         const ::dj_desc_meta* _base
@@ -92,9 +98,13 @@ struct DMeta : public ::dj_desc_meta
         base = _base;
     }
 
-    // inherits
-    //   function: whether this class is _other, C's or C++'s, or derives
-    // from it (d_desc_meta_inherits).
+    /**
+     * @brief Whether this class is _other, C's or C++'s, or derives from it
+     *        (d_desc_meta_inherits).
+     *
+     * @param[in] _other  the class.
+     * @return true when it is, or derives from it.
+     */
     bool
     inherits(
         const ::dj_desc_meta& _other
@@ -144,9 +154,18 @@ private:
 class DObject
 {
 public:
+    /**
+     * @brief Frees what a derived class holds; the root holds nothing.
+     */
     virtual ~DObject()
     {}
 
+    /**
+     * @brief The root's class, DObject, whose base is C's root,
+     *        dj_desc_object_meta.
+     *
+     * @return the DMeta, made the first time it is asked for.
+     */
     static const DMeta&
     static_meta()
     {
@@ -156,20 +175,32 @@ public:
         return meta;
     }
 
-    // meta, class_name, is
-    //   functions: the class the object is; its name; and whether it is a
-    // T or derives from one.
+    /**
+     * @brief The class the object is.
+     *
+     * @return its DMeta.
+     */
     virtual const DMeta&
     meta() const
     {
         return static_meta();
     }
 
+    /**
+     * @brief The name of the class the object is.
+     *
+     * @return the name, static.
+     */
     const char* class_name() const
     {
         return meta().name;
     }
 
+    /**
+     * @brief Whether the object is a T, or derives from one.
+     *
+     * @return true when it is.
+     */
     template<typename T>
     bool
     is() const
@@ -177,9 +208,12 @@ public:
         return meta().inherits(T::static_meta());
     }
 
-    // summary
-    //   function: the object in words, for a log or a test: its class's
-    // name, and what a derived class adds ("DSession en").
+    /**
+     * @brief The object in words, for a log or a test: its class's name, and
+     *        what a derived class adds ("DSession en").
+     *
+     * @return the words.
+     */
     virtual std::string
     summary() const
     {
@@ -187,6 +221,9 @@ public:
     }
 
 protected:
+    /**
+     * @brief The root of a derived object.
+     */
     DObject()
     {}
 
@@ -197,9 +234,12 @@ private:
 
 // 2.2    object_cast
 //------------------------------------------------------------------------------
-// object_cast
-//   function: the object as a T, when it is one; NULL when it is not, or is
-// NULL. It casts by the objects' DMeta, not RTTI.
+/**
+ * @brief The object as a T, when it is one, by the objects' DMeta, not RTTI.
+ *
+ * @param[out] _object  the object; may be NULL.
+ * @return the object as a T; NULL when it is not one, or is NULL.
+ */
 template<typename T>
 T*
 object_cast(
@@ -212,6 +252,13 @@ object_cast(
                : D_NULLPTR;
 }
 
+/**
+ * @brief The object as a const T, when it is one, by the objects' DMeta, not
+ *        RTTI.
+ *
+ * @param[in] _object  the object; may be NULL.
+ * @return the object as a T; NULL when it is not one, or is NULL.
+ */
 template<typename T>
 const T*
 object_cast(

@@ -116,24 +116,41 @@ template<D_INTERNAL_DESC_LANGUAGE Language>
 class features
 {
 public:
+    // traits
+    //   type: the language's traits.
     typedef language_traits<Language>  traits;
+    // storage
+    //   type: the traits' storage: as many octets as the language's word is.
     typedef typename traits::storage   storage;
-    typedef ::dj_desc_features         word_type;  // the engine's
+    // word_type
+    //   type: the engine's word of features, dj_desc_features.
+    typedef ::dj_desc_features         word_type;
 
+    /**
+     * @brief Features that say nothing.
+     */
     features() D_NOEXCEPT
         : m_bits(0)
     {}
 
-    // the engine's word, its bits outside the language's fields dropped
+    /**
+     * @brief The engine's word, its bits outside the language's fields dropped.
+     *
+     * @param[in] _word  the word.
+     */
     explicit features(
         word_type _word
     ) D_NOEXCEPT
         : m_bits(static_cast<storage>(_word & traits::fields))
     {}
 
-    // set
-    //   function: a dimension set to a value (dimension::number::pl); the
-    // dimension is the value's type's, and the language must have it.
+    /**
+     * @brief Sets a dimension to a value (dimension::number::pl); the dimension
+     *        is the value's type's, and the language must have it.
+     *
+     * @param[in] _value  the value.
+     * @return *this.
+     */
     template<typename Value>
         D_INTERNAL_DESC_REQUIRES(
             (has_dimension<Language,
@@ -156,9 +173,11 @@ public:
         return *this;
     }
 
-    // get, says
-    //   functions: a dimension's value (none when not said); and whether it
-    // says one.
+    /**
+     * @brief A dimension's value; the language must have it.
+     *
+     * @return the value; none when the features do not say one.
+     */
     template<typename Dimension>
         D_INTERNAL_DESC_REQUIRES((has_dimension<Language, Dimension>::value))
     typename Dimension::value
@@ -172,6 +191,11 @@ public:
                    Dimension::shift);
     }
 
+    /**
+     * @brief Whether the features say a value of a dimension the language has.
+     *
+     * @return true when they say one.
+     */
     template<typename Dimension>
         D_INTERNAL_DESC_REQUIRES((has_dimension<Language, Dimension>::value))
     bool
@@ -180,10 +204,14 @@ public:
         return (get<Dimension>() != Dimension::none);
     }
 
-    // uses
-    //   function: whether the language's words use a value at all (English
-    // has number's sg and pl, not its dual): what set cannot check of a
-    // value known only at run time.
+    /**
+     * @brief Whether the language's words use a value at all (English has
+     *        number's sg and pl, not its dual): what set cannot check of a
+     *        value known only at run time.
+     *
+     * @param[in] _value  the value.
+     * @return true when they use it.
+     */
     template<typename Value>
     static bool
     uses(
@@ -198,10 +226,13 @@ public:
                                            static_cast<unsigned>(_value));
     }
 
-    // agrees, merged
-    //   functions: whether every dimension both say is the same, every field
-    // at once (D_DESC_AGREE); and these features with the other's where
-    // these say nothing.
+    /**
+     * @brief Whether every dimension both say is the same, every field at once
+     *        (D_DESC_AGREE).
+     *
+     * @param[in] _other  the other features.
+     * @return true when they agree.
+     */
     bool
     agrees(
         const features& _other
@@ -214,18 +245,22 @@ public:
                             traits::hi);
     }
 
+    /**
+     * @brief These features, with the other's where these say nothing.
+     *
+     * @param[in] _other  the other features.
+     * @return the features merged.
+     */
     features
     merged(
         const features& _other
     ) const D_NOEXCEPT
     {
         word_type out = m_bits;
-        word_type mask;
-        unsigned  d;
 
-        for (d = 0; d < D_DESC_DIMENSIONS; ++d)
+        for (unsigned d = 0; d < D_DESC_DIMENSIONS; ++d)
         {
-            mask = traits::dimension_bits(d);
+            const word_type mask = traits::dimension_bits(d);
 
             if ( (mask != 0u) &&
                  ((static_cast<word_type>(m_bits) & mask) == 0u) )
@@ -237,13 +272,22 @@ public:
         return features(out);
     }
 
-    // word
-    //   function: the engine's word (dj_desc_features).
+    /**
+     * @brief The engine's word (dj_desc_features).
+     *
+     * @return the word.
+     */
     word_type word() const D_NOEXCEPT
     {
         return m_bits;
     }
 
+    /**
+     * @brief Whether two sets of features are the same, bit for bit.
+     *
+     * @param[in] _other  the other features.
+     * @return true when they are.
+     */
     bool
     operator==(
         const features& _other
@@ -252,6 +296,12 @@ public:
         return (m_bits == _other.m_bits);
     }
 
+    /**
+     * @brief Whether two sets of features differ.
+     *
+     * @param[in] _other  the other features.
+     * @return true when they do.
+     */
     bool
     operator!=(
         const features& _other

@@ -61,12 +61,27 @@ said(
     return lines.joined();
 }
 
-// an English whose article is always "an"
+// DAnEnglish
+//   class: an English whose article is always "an".
 class DAnEnglish : public DEnglish
 {
+    /**
+     * @brief The class's DMeta (static_meta), and the object's (meta): what
+     *        D_DESC_OBJECT declares.
+     *
+     * @return the DMeta.
+     */
     D_DESC_OBJECT(DAnEnglish, DEnglish)
 
 public:
+    /**
+     * @brief "an" before every word.
+     *
+     * @param[in] _word   the word; unread.
+     * @param[in] _size   its size; unread.
+     * @param[in] _flags  its entry's flags; unread.
+     * @return "an".
+     */
     const char*
     article(
         const char* _word,
@@ -83,12 +98,29 @@ public:
 };
 
 #if D_ENV_CPP98_HAS_EXCEPTION
-// an English whose number words throw: the C boundary stops it
+// DThrowingEnglish
+//   class: an English whose number words throw: the C boundary stops it.
 class DThrowingEnglish : public DEnglish
 {
+    /**
+     * @brief The class's DMeta (static_meta), and the object's (meta): what
+     *        D_DESC_OBJECT declares.
+     *
+     * @return the DMeta.
+     */
     D_DESC_OBJECT(DThrowingEnglish, DEnglish)
 
 public:
+    /**
+     * @brief Throws, so that the C boundary is tried.
+     *
+     * @param[in]  _value     the number; unread.
+     * @param[in]  _flags     the flags; unread.
+     * @param[in]  _features  the features; unread.
+     * @param[out] _out       the buffer; unwritten.
+     * @param[in]  _capacity  its size; unread.
+     * @return nothing: it throws 42.
+     */
     std::size_t
     number_write(
         const ::dj_desc_number& _value,
@@ -109,12 +141,25 @@ public:
 };
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
 
-// a C++ source of names: each a name of the category NAME, there while set
+// DNames
+//   class: a C++ source of names: each a name of the category NAME, there
+// while set.
 class DNames : public DSource
 {
+    /**
+     * @brief The class's DMeta (static_meta), and the object's (meta): what
+     *        D_DESC_OBJECT declares.
+     *
+     * @return the DMeta.
+     */
     D_DESC_OBJECT(DNames, DSource)
 
 public:
+    /**
+     * @brief Sets the names the source gives, each a word of the category NAME.
+     *
+     * @param[in] _names  the names.
+     */
     void
     set(
         const std::vector<std::string>& _names
@@ -133,6 +178,12 @@ public:
         }
     }
 
+    /**
+     * @brief The source's entry at an index.
+     *
+     * @param[in] _index  the index, from 0.
+     * @return the entry, which lasts until the next set; NULL past the last.
+     */
     const ::dj_desc_entry*
     entry(
         std::size_t _index
@@ -169,15 +220,12 @@ d_tests_desc_object_root(
     DSession        session(english);
     DLexicon        words(english,
                           "words");
-    DObject*        object;
-    DObject*        as_session;
+    DObject*        object     = &british;
+    DObject*        as_session = &session;
 
     (void)d_test_suite_test(_suite,
                             "one root: each class by its DMeta, cast "
                             "by it");
-
-    object     = &british;
-    as_session = &session;
 
     D_TEST_CHECK(
         _suite,
