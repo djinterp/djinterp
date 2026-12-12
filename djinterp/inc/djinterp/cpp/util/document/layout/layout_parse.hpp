@@ -19,6 +19,14 @@
 * argument lands in the bag. The parser names no construct; a dialect supplies
 * the table, exactly as the interpreter is driven by the signature.
 *
+*   The lexicon is that of modules/parse/c's scanner (expr/scan.h), which the C
+* layout parser reads with: a keyword or key is a name (a letter, an underscore
+* or a byte from 0x80, then those or digits, so UTF-8 passes whole); a string is
+* in "double" or 'single' quotes, a backslash keeping the byte after it, and its
+* text drops each backslash; { } = are marks; any other byte is a stray. A
+* string the text ends before closing fails, as the end of input. The lexer here
+* is this header's own, so the C++ needs no C.
+*
 *   On the parse subframework. This is a recursive descent over
 * parse::parse_state<char>, returning parse::parse_result<...> - the
 * subframework's carrier and result. Each sub-parser has the shape (parse_state&
@@ -55,7 +63,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout_parse.hpp
 * link(s):   ch-parsing.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -185,152 +193,302 @@ struct DLayoutGrammar
 
 NS_INTERNAL
 
-    /**
-     * @brief Gives the current character.
-     *
-     * @param[in] _state  the parse state.
-     * @return the character, or '\0' at the end of input.
-     */
-    D_NODISCARD
-    inline
-    char
-    peek_char(
-        parse::parse_state<char>& _state
-    )
+    // DLayoutTokenKind
+    //   enum: what a token is: the end, a name, a closed string, a stray (a
+    // byte that begins nothing, or a string the text ends before closing), or
+    // one of the marks '{', '}' and '='.
+    enum DLayoutTokenKind
     {
-        return _state.at_end() ? '\0' : (*_state.current());
-    }
+        layout_token_end,
+        layout_token_name,
+        layout_token_string,
+        layout_token_stray,
+        layout_token_open,
+        layout_token_close,
+        layout_token_equals
+    };
+
+    // DLayoutToken
+    //   struct: a token: its kind, where it starts and how long it is, quotes
+    // and all, and whether it is a string the text ends before closing.
+    struct DLayoutToken
+    {
+        DLayoutTokenKind kind;
+        std::size_t      offset;
+        std::size_t      length;
+        bool             unfinished;
+    };
 
     /**
-     * @brief Tells whether a character is DSL whitespace: a space, tab, line
-     *        feed or carriage return.
+     * @brief Tells whether a byte is a blank to modules/parse/c's scanner
+     *        (expr/scan.h): a space, tab, line feed, carriage return, form
+     *        feed or vertical tab.
      *
-     * @param[in] _c  the character.
+     * @param[in] _c  the byte.
      * @return true if it is.
      */
     D_NODISCARD
     inline
     bool
-    is_space_char(
-        char _c
+    is_blank_byte(
+        unsigned char _c
     )
     {
         return ( (_c == ' ')  ||
                  (_c == '\t') ||
                  (_c == '\n') ||
-                 (_c == '\r') );
+                 (_c == '\r') ||
+                 (_c == '\f') ||
+                 (_c == '\v') );
     }
 
     /**
-     * @brief Tells whether a character may be part of an identifier: an ASCII
-     *        letter or '_'.
+     * @brief Tells whether a byte may begin a name: a letter, '_' or a byte
+     *        from 0x80, so UTF-8 passes whole.
      *
-     * @param[in] _c  the character.
+     * @param[in] _c  the byte.
      * @return true if it may.
      */
     D_NODISCARD
     inline
     bool
-    is_ident_char(
-        char _c
+    is_name_start(
+        unsigned char _c
     )
     {
         return ( ( (_c >= 'a') &&
                    (_c <= 'z') ) ||
                  ( (_c >= 'A') &&
                    (_c <= 'Z') ) ||
-                 (_c == '_') );
+                 (_c == '_') ||
+                 (_c >= 0x80u) );
     }
 
     /**
-     * @brief Consumes any run of whitespace.
+     * @brief Tells whether a byte may continue a name: one that may begin it,
+     *        or a digit.
      *
-     * @param[in,out] _state  the parse state.
-     */
-    inline
-    void
-    skip_spaces(
-        parse::parse_state<char>& _state
-    )
-    {
-        while ( (!_state.at_end()) &&
-                (is_space_char(*_state.current())) )
-        {
-            _state.advance(1);
-        }
-
-        return;
-    }
-
-    /**
-     * @brief Consumes a run of identifier characters after any whitespace.
-     *
-     * @param[in,out] _state  the parse state.
-     * @return the identifier; empty where none is present.
-     */
-    D_NODISCARD
-    inline
-    std::string
-    scan_identifier(
-        parse::parse_state<char>& _state
-    )
-    {
-        skip_spaces(_state);
-
-        std::string _out;
-
-        while ( (!_state.at_end()) &&
-                (is_ident_char(*_state.current())) )
-        {
-            _out.push_back(*_state.current());
-            _state.advance(1);
-        }
-
-        return _out;
-    }
-
-    /**
-     * @brief Consumes a double-quoted literal after any whitespace.
-     *
-     * @param[in,out] _state  the parse state.
-     * @param[out]    _out    the literal's body.
-     * @return false where no quote opens, consuming nothing, and on a literal
-     *         left unterminated.
+     * @param[in] _c  the byte.
+     * @return true if it may.
      */
     D_NODISCARD
     inline
     bool
-    scan_string_literal(
-        parse::parse_state<char>& _state,
-        std::string&              _out
+    is_name_byte(
+        unsigned char _c
     )
     {
-        skip_spaces(_state);
+        return ( (is_name_start(_c)) ||
+                 ( (_c >= '0') &&
+                   (_c <= '9') ) );
+    }
 
-        if ( (_state.at_end()) ||
-             (*_state.current() != '"') )
-        {
-            return false;
-        }
+    /**
+     * @brief Gives the byte at an offset of the state's text, unsigned.
+     *
+     * @param[in] _state   the parse state.
+     * @param[in] _offset  the offset, within the text.
+     * @return the byte.
+     */
+    D_NODISCARD
+    inline
+    unsigned char
+    byte_at(
+        const parse::parse_state<char>& _state,
+        std::size_t                     _offset
+    )
+    {
+        return static_cast<unsigned char>(_state.data[_offset]);
+    }
 
-        _state.advance(1);   // opening quote
-        _out.clear();
-
+    /**
+     * @brief Consumes the token after any blanks.
+     *
+     * @note A string runs to its closing quote, a backslash keeping the byte
+     *       after it; one never closed is a stray, unfinished, to the end of
+     *       the text.
+     *
+     * @param[in,out] _state  the parse state, moved past the token.
+     * @return the token; at the end of input, the end, at the text's length.
+     */
+    inline
+    DLayoutToken
+    next_token(
+        parse::parse_state<char>& _state
+    )
+    {
+        // the blanks before it
         while ( (!_state.at_end()) &&
-                (*_state.current() != '"') )
+                (is_blank_byte(byte_at(_state,
+                                       _state.offset))) )
         {
-            _out.push_back(*_state.current());
             _state.advance(1);
         }
 
+        DLayoutToken _token = { layout_token_end, _state.offset, 0, false };
+
+        // nothing left
         if (_state.at_end())
         {
-            return false;    // unterminated
+            return _token;
         }
 
-        _state.advance(1);   // closing quote
+        const unsigned char _c   = byte_at(_state,
+                                           _state.offset);
+        std::size_t         _end = _state.offset + 1;
 
-        return true;
+        // a name, to its last name byte
+        if (is_name_start(_c))
+        {
+            _token.kind = layout_token_name;
+
+            while ( (_end < _state.length) &&
+                    (is_name_byte(byte_at(_state,
+                                          _end))) )
+            {
+                ++_end;
+            }
+        }
+        // a string, to its closing quote
+        else if ( (_c == '"') ||
+                  (_c == '\'') )
+        {
+            _token.kind       = layout_token_stray;
+            _token.unfinished = true;
+
+            for (std::size_t _i = _state.offset + 1; _i < _state.length; ++_i)
+            {
+                // a backslash keeps the byte after it
+                if (byte_at(_state,
+                            _i) == '\\')
+                {
+                    ++_i;
+
+                    continue;
+                }
+
+                // the closing quote
+                if (byte_at(_state,
+                            _i) == _c)
+                {
+                    _token.kind       = layout_token_string;
+                    _token.unfinished = false;
+                    _end              = _i + 1;
+
+                    break;
+                }
+            }
+
+            // never closed: a stray to the end of the text
+            if (_token.unfinished)
+            {
+                _end = _state.length;
+            }
+        }
+        // the marks
+        else if (_c == '{')
+        {
+            _token.kind = layout_token_open;
+        }
+        else if (_c == '}')
+        {
+            _token.kind = layout_token_close;
+        }
+        else if (_c == '=')
+        {
+            _token.kind = layout_token_equals;
+        }
+        // a byte that begins nothing
+        else
+        {
+            _token.kind = layout_token_stray;
+        }
+
+        _token.length = _end - _state.offset;
+        _state.advance(_token.length);
+
+        return _token;
+    }
+
+    /**
+     * @brief Gives a token ahead, leaving the state where it is.
+     *
+     * @param[in] _state  the parse state.
+     * @param[in] _k      how many places ahead: 0 for the next token.
+     * @return the token.
+     */
+    D_NODISCARD
+    inline
+    DLayoutToken
+    peek_token(
+        const parse::parse_state<char>& _state,
+        std::size_t                     _k
+    )
+    {
+        parse::parse_state<char> _ahead = _state;
+        DLayoutToken             _token = next_token(_ahead);
+
+        // the ones before it
+        for (std::size_t _i = 0; _i < _k; ++_i)
+        {
+            _token = next_token(_ahead);
+        }
+
+        return _token;
+    }
+
+    /**
+     * @brief Gives a token's bytes, as they stand in the text.
+     *
+     * @param[in] _state  the parse state.
+     * @param[in] _token  the token.
+     * @return the bytes, quotes and all.
+     */
+    D_NODISCARD
+    inline
+    std::string
+    token_text(
+        const parse::parse_state<char>& _state,
+        const DLayoutToken&             _token
+    )
+    {
+        return std::string(_state.data + _token.offset,
+                           _token.length);
+    }
+
+    /**
+     * @brief Gives a closed string's text: what lies between its quotes, each
+     *        backslash dropped and the byte after it kept.
+     *
+     * @param[in] _state  the parse state.
+     * @param[in] _token  the token, a closed string.
+     * @return the text.
+     */
+    D_NODISCARD
+    inline
+    std::string
+    string_text(
+        const parse::parse_state<char>& _state,
+        const DLayoutToken&             _token
+    )
+    {
+        std::string _out;
+
+        // between the quotes
+        for (std::size_t _i = _token.offset + 1;
+             _i + 1 < _token.offset + _token.length;
+             ++_i)
+        {
+            // a backslash keeps the byte after it
+            if (_state.data[_i] == '\\')
+            {
+                ++_i;
+            }
+
+            _out.push_back(_state.data[_i]);
+        }
+
+        return _out;
     }
 
     /**
@@ -387,16 +545,39 @@ NS_INTERNAL
     );
 
     /**
-     * @brief Consumes any key="value" pairs into a bag, stopping at the first
-     *        token that is not an attribute with its offset restored, so the
-     *        caller sees it.
+     * @brief Makes the failure a string the text ends before closing gives,
+     *        wherever it stands: the end of input, as more text could close
+     *        it.
+     *
+     * @tparam    Result  the parse result's type.
+     * @param[in] _token  the unfinished string.
+     * @return the failure.
+     */
+    template<typename Result>
+    D_NODISCARD
+    Result
+    unterminated_string(
+        const DLayoutToken& _token
+    )
+    {
+        return Result::make_error(parse::DParseStatusEndOfInput,
+                                  _token.offset,
+                                  "unterminated string");
+    }
+
+    /**
+     * @brief Consumes name = "value" pairs into a bag while a name and '='
+     *        come next; any other token is left for the caller.
      *
      * @tparam        OpId       the grammar's operator id's type, unused here.
      * @param[in,out] _state     the parse state.
      * @param[in,out] _bag       the bag.
      * @param[out]    _error     the error's text, on failure.
      * @param[out]    _error_at  the error's offset, on failure.
-     * @return false only for a key with '=' but no valid quoted value.
+     * @param[out]    _status    the error's status, on failure: the end of
+     *                           input for a string the text ends before
+     *                           closing, else a failure.
+     * @return false only for a value that is not a closed string.
      */
     template<typename OpId>
     D_NODISCARD
@@ -405,45 +586,54 @@ NS_INTERNAL
         parse::parse_state<char>& _state,
         DDocAttributes&           _bag,
         std::string&              _error,
-        std::size_t&              _error_at
+        std::size_t&              _error_at,
+        parse::DParseStatus&      _status
     )
     {
         for (;;)
         {
-            std::size_t _save = _state.offset;
+            const DLayoutToken _key = peek_token(_state,
+                                                 0);
 
-            std::string _key = scan_identifier(_state);
-            if (_key.empty())
+            // not a name and '=': not an attribute
+            if ( (_key.kind != layout_token_name) ||
+                 (peek_token(_state,
+                             1).kind != layout_token_equals) )
             {
-                _state.offset = _save;
-
                 return true;
             }
 
-            skip_spaces(_state);
+            (void)next_token(_state);    // the name
+            (void)next_token(_state);    // '='
 
-            if ( (_state.at_end()) ||
-                 (*_state.current() != '=') )
+            const DLayoutToken _value = peek_token(_state,
+                                                   0);
+
+            // a string the text ends before closing
+            if (_value.unfinished)
             {
-                _state.offset = _save;   // an identifier, but not an attribute
-
-                return true;
-            }
-
-            _state.advance(1);           // '='
-
-            std::string _value;
-            if (!scan_string_literal(_state,
-                                     _value))
-            {
-                _error    = "expected a quoted attribute value";
-                _error_at = _state.offset;
+                _error    = "unterminated string";
+                _error_at = _value.offset;
+                _status   = parse::DParseStatusEndOfInput;
 
                 return false;
             }
 
-            _bag.set(_key,
-                     _value);
+            // anything else but a closed string
+            if (_value.kind != layout_token_string)
+            {
+                _error    = "expected a quoted attribute value";
+                _error_at = _value.offset;
+                _status   = parse::DParseStatusFailure;
+
+                return false;
+            }
+
+            (void)next_token(_state);
+            _bag.set(token_text(_state,
+                                _key),
+                     string_text(_state,
+                                 _value));
         }
     }
 
@@ -471,53 +661,55 @@ NS_INTERNAL
 
         vec_type _out;
 
+        // the opening brace
         if (_braced)
         {
-            skip_spaces(_state);
+            const DLayoutToken _open = peek_token(_state,
+                                                  0);
 
-            if ( (_state.at_end()) ||
-                 (*_state.current() != '{') )
+            // anything but '{'
+            if (_open.kind != layout_token_open)
             {
                 return out_type::make_error(parse::DParseStatusFailure,
-                                            _state.offset,
+                                            _open.offset,
                                             "expected '{'");
             }
 
-            _state.advance(1);
+            (void)next_token(_state);
         }
 
         for (;;)
         {
-            skip_spaces(_state);
+            const DLayoutToken _next = peek_token(_state,
+                                                  0);
 
-            if (_braced)
+            // the matching brace ends a braced run
+            if ( (_braced) &&
+                 (_next.kind == layout_token_close) )
             {
-                if ( (!_state.at_end()) &&
-                     (*_state.current() == '}') )
-                {
-                    _state.advance(1);
-                    break;
-                }
+                (void)next_token(_state);
 
-                if (_state.at_end())
-                {
-                    return out_type::make_error(parse::DParseStatusEndOfInput,
-                                                _state.offset,
-                                                "unterminated '{' block");
-                }
+                break;
             }
-            else
+
+            // the end of input ends the top level, and fails a braced run
+            if (_next.kind == layout_token_end)
             {
-                if (_state.at_end())
+                if (!_braced)
                 {
                     break;
                 }
+
+                return out_type::make_error(parse::DParseStatusEndOfInput,
+                                            _next.offset,
+                                            "unterminated '{' block");
             }
 
             parse::parse_result<DLayoutDoc<OpId> > _block =
                 parse_block<OpId>(_state,
                                   _grammar);
 
+            // a block that failed fails the run
             if (!_block.ok())
             {
                 return out_type(_block.error());
@@ -535,7 +727,8 @@ NS_INTERNAL
      *        block.
      *
      * @note A leaf keyword builds a content leaf; a block keyword builds an
-     *       application, its argument put in bag[arg_key].
+     *       application, its argument put in bag[arg_key]. A string the text
+     *       ends before closing fails as the end of input.
      *
      * @tparam        OpId      the grammar's operator id's type.
      * @param[in,out] _state    the parse state.
@@ -551,32 +744,62 @@ NS_INTERNAL
     {
         using out_type = parse::parse_result<DLayoutDoc<OpId> >;
 
-        std::size_t _start = _state.offset;
+        const DLayoutToken _word = peek_token(_state,
+                                              0);
 
-        std::string _keyword = scan_identifier(_state);
-        if (_keyword.empty())
+        // a string the text ends before closing
+        if (_word.unfinished)
+        {
+            return unterminated_string<out_type>(_word);
+        }
+
+        // anything but a name
+        if (_word.kind != layout_token_name)
         {
             return out_type::make_error(parse::DParseStatusFailure,
-                                        _start,
+                                        _word.offset,
                                         "expected a construct keyword");
         }
 
+        (void)next_token(_state);
+
+        const std::string _keyword = token_text(_state,
+                                                _word);
+
         // optional positional argument
-        std::string _arg;
-        bool        _has_arg = scan_string_literal(_state,
-                                                   _arg);
+        const DLayoutToken _next    = peek_token(_state,
+                                                 0);
+        std::string        _arg;
+        bool               _has_arg = false;
+
+        // a string the text ends before closing
+        if (_next.unfinished)
+        {
+            return unterminated_string<out_type>(_next);
+        }
+
+        // a closed string is the argument
+        if (_next.kind == layout_token_string)
+        {
+            (void)next_token(_state);
+            _arg     = string_text(_state,
+                                   _next);
+            _has_arg = true;
+        }
 
         // optional attributes
-        DDocAttributes _bag;
-        std::string    _attr_error;
-        std::size_t    _attr_error_at = _state.offset;
+        DDocAttributes      _bag;
+        std::string         _attr_error;
+        std::size_t         _attr_error_at = 0;
+        parse::DParseStatus _attr_status   = parse::DParseStatusFailure;
 
         if (!scan_attributes<OpId>(_state,
                                    _bag,
                                    _attr_error,
-                                   _attr_error_at))
+                                   _attr_error_at,
+                                   _attr_status))
         {
-            return out_type::make_error(parse::DParseStatusFailure,
+            return out_type::make_error(_attr_status,
                                         _attr_error_at,
                                         _attr_error);
         }
@@ -590,7 +813,7 @@ NS_INTERNAL
             {
                 return out_type::make_error(
                     parse::DParseStatusFailure,
-                    _start,
+                    _word.offset,
                     "content construct '" + _keyword + "' needs a name");
             }
 
@@ -604,7 +827,7 @@ NS_INTERNAL
         if (_op == nullptr)
         {
             return out_type::make_error(parse::DParseStatusFailure,
-                                        _start,
+                                        _word.offset,
                                         "unknown construct '" + _keyword + "'");
         }
 
@@ -617,10 +840,8 @@ NS_INTERNAL
         // optional child block
         std::vector<DLayoutDoc<OpId> > _children;
 
-        skip_spaces(_state);
-
-        if ( (!_state.at_end()) &&
-             (*_state.current() == '{') )
+        if (peek_token(_state,
+                       0).kind == layout_token_open)
         {
             parse::parse_result<std::vector<DLayoutDoc<OpId> > > _seq =
                 parse_block_sequence<OpId>(_state,
@@ -659,8 +880,9 @@ NS_END  // internal
  * @tparam        OpId      the grammar's operator id's type.
  * @param[in,out] _state    the parse state.
  * @param[in]     _grammar  the grammar.
- * @return the document; a failure for any malformed block, and for input left
- *         over that the grammar did not consume.
+ * @return the document; a failure for any malformed block, for input left
+ *         over that the grammar did not consume, and for a text of 4 GiB or
+ *         more, as the C scanner's 32-bit offsets refuse.
  */
 template<typename OpId>
 D_NODISCARD
@@ -672,6 +894,14 @@ parse_document(
 {
     using out_type = parse::parse_result<DLayoutDoc<OpId> >;
 
+    // a text the C scanner's offsets cannot hold
+    if (_state.remaining() >= static_cast<std::size_t>(0xFFFFFFFFu))
+    {
+        return out_type::make_error(parse::DParseStatusFailure,
+                                    0,
+                                    "text too long");
+    }
+
     parse::parse_result<std::vector<DLayoutDoc<OpId> > > _seq =
         internal::parse_block_sequence<OpId>(_state,
                                              _grammar,
@@ -682,12 +912,14 @@ parse_document(
         return out_type(_seq.error());
     }
 
-    internal::skip_spaces(_state);
+    const internal::DLayoutToken _rest = internal::peek_token(_state,
+                                                              0);
 
-    if (!_state.at_end())
+    // input the grammar did not consume
+    if (_rest.kind != internal::layout_token_end)
     {
         return out_type::make_error(parse::DParseStatusFailure,
-                                    _state.offset,
+                                    _rest.offset,
                                     "trailing input after document");
     }
 

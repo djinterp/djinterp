@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/test/c/sync/test_race.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -225,15 +225,20 @@ d_test_observer_success(
 
 // dj_test_lin_event
 //   struct: one operation recorded in a log. Its strings are the log's
-// copies; its times are d_clock_ns's, and `completed_ns` is 0 until it ends.
+// copies, each ended with a 0 and with its length beside it, so a string
+// given with a length may hold a 0 of its own; its times are d_clock_ns's,
+// and `completed_ns` is 0 until it ends.
 struct dj_test_lin_event
 {
-    size_t      thread_id;     // the thread that ran it
-    char*       op_name;       // the operation's name
-    char*       args;          // its arguments, in a form the caller picks
-    char*       result;        // its result, likewise; `NULL` until it ends
-    uint64_t    invoked_ns;    // when it began
-    uint64_t    completed_ns;  // when it ended
+    size_t      thread_id;       // the thread that ran it
+    char*       op_name;         // the operation's name
+    char*       args;            // its arguments, in a form the caller picks
+    char*       result;          // its result, likewise; `NULL` until it ends
+    uint64_t    invoked_ns;      // when it began
+    uint64_t    completed_ns;    // when it ended
+    size_t      op_name_length;  // the name's bytes, the ending 0 not counted
+    size_t      args_length;     // the arguments' bytes, likewise
+    size_t      result_length;   // the result's bytes, likewise
 };
 
 // dj_test_lin_log
@@ -328,6 +333,76 @@ d_test_lin_log_record(
     const char*             _op_name,
     const char*             _args,
     const char*             _result,
+    uint64_t                _invoked_ns,
+    uint64_t                _completed_ns
+);
+
+/**
+ * @brief d_test_lin_log_begin, for strings given with their lengths, which
+ *        may hold a 0.
+ *
+ * @param[in,out] _log             the log.
+ * @param[in]     _thread_id       the thread running it.
+ * @param[in]     _op_name         its name, copied; `NULL` for none.
+ * @param[in]     _op_name_length  its bytes.
+ * @param[in]     _args            its arguments, copied; `NULL` for none.
+ * @param[in]     _args_length     their bytes.
+ * @return as d_test_lin_log_begin.
+ */
+size_t
+d_test_lin_log_begin_n(
+    struct dj_test_lin_log* _log,
+    size_t                  _thread_id,
+    const char*             _op_name,
+    size_t                  _op_name_length,
+    const char*             _args,
+    size_t                  _args_length
+);
+
+/**
+ * @brief d_test_lin_log_end, for a result given with its length, which may
+ *        hold a 0.
+ *
+ * @param[in,out] _log            the log.
+ * @param[in]     _handle         as d_test_lin_log_end's.
+ * @param[in]     _result         the result, copied; `NULL` for none.
+ * @param[in]     _result_length  its bytes.
+ * @return as d_test_lin_log_end.
+ */
+bool
+d_test_lin_log_end_n(
+    struct dj_test_lin_log* _log,
+    size_t                  _handle,
+    const char*             _result,
+    size_t                  _result_length
+);
+
+/**
+ * @brief d_test_lin_log_record, for strings given with their lengths, which
+ *        may hold a 0.
+ *
+ * @param[in,out] _log             the log.
+ * @param[in]     _thread_id       the thread that ran it.
+ * @param[in]     _op_name         its name, copied; `NULL` for none.
+ * @param[in]     _op_name_length  its bytes.
+ * @param[in]     _args            its arguments, copied; `NULL` for none.
+ * @param[in]     _args_length     their bytes.
+ * @param[in]     _result          its result, copied; `NULL` for none.
+ * @param[in]     _result_length   its bytes.
+ * @param[in]     _invoked_ns      when it began.
+ * @param[in]     _completed_ns    when it ended.
+ * @return as d_test_lin_log_record.
+ */
+bool
+d_test_lin_log_record_n(
+    struct dj_test_lin_log* _log,
+    size_t                  _thread_id,
+    const char*             _op_name,
+    size_t                  _op_name_length,
+    const char*             _args,
+    size_t                  _args_length,
+    const char*             _result,
+    size_t                  _result_length,
     uint64_t                _invoked_ns,
     uint64_t                _completed_ns
 );

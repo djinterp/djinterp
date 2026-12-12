@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_race.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_race.h"  // corresponding header
@@ -106,20 +106,21 @@ d_internal_observer_worker(
 }
 
 /**
- * @brief Copies a string onto the heap.
+ * @brief Copies bytes onto the heap, with a 0 after them.
  *
- * @param[in]  _text  the string; `NULL` copies to `NULL`.
- * @param[out] _ok    set `false` when memory could not be had.
+ * @param[in]  _text    the bytes; `NULL` copies to `NULL`.
+ * @param[in]  _length  how many.
+ * @param[out] _ok      set `false` when memory could not be had.
  * @return the copy, or `NULL`.
  */
 static char*
 d_internal_race_copy(
     const char* _text,
+    size_t      _length,
     bool*       _ok
 )
 {
-    size_t length = 0u;
-    char*  copy   = NULL;
+    char* copy = NULL;
 
     // nothing to copy
     if (_text == NULL)
@@ -127,8 +128,15 @@ d_internal_race_copy(
         return NULL;
     }
 
-    length = strlen(_text);
-    copy   = (char*)malloc(length + 1u);
+    // too long to end with a 0
+    if (_length == SIZE_MAX)
+    {
+        *_ok = false;
+
+        return NULL;
+    }
+
+    copy = (char*)malloc(_length + 1u);
 
     // the memory was not there
     if (copy == NULL)
@@ -138,11 +146,31 @@ d_internal_race_copy(
         return NULL;
     }
 
-    memcpy(copy,
-           _text,
-           length + 1u);
+    if (_length != 0u)
+    {
+        memcpy(copy,
+               _text,
+               _length);
+    }
+
+    copy[_length] = '\0';
 
     return copy;
+}
+
+/**
+ * @brief Gives a C string's length, 0 for `NULL`.
+ *
+ * @param[in] _text  the string, or `NULL`.
+ * @return its length.
+ */
+static size_t
+d_internal_race_length(
+    const char* _text
+)
+{
+    return (_text != NULL) ? strlen(_text)
+                           : 0u;
 }
 
 /**
@@ -205,9 +233,12 @@ d_internal_lin_event_free(
     free(_event->op_name);
     free(_event->args);
     free(_event->result);
-    _event->op_name = NULL;
-    _event->args    = NULL;
-    _event->result  = NULL;
+    _event->op_name        = NULL;
+    _event->args           = NULL;
+    _event->result         = NULL;
+    _event->op_name_length = 0u;
+    _event->args_length    = 0u;
+    _event->result_length  = 0u;
 
     return;
 }
@@ -494,8 +525,7 @@ d_test_lin_log_destroy(
 
 /*
 d_test_lin_log_begin
-  The strings copied and the time taken before the mutex; the event appended
-under it.
+  d_test_lin_log_begin_n, with the strings' lengths.
 */
 size_t
 d_test_lin_log_begin(
@@ -505,7 +535,75 @@ d_test_lin_log_begin(
     const char*             _args
 )
 {
-    struct dj_test_lin_event e      = { 0u, NULL, NULL, NULL, 0u, 0u };
+    return d_test_lin_log_begin_n(_log,
+                                  _thread_id,
+                                  _op_name,
+                                  d_internal_race_length(_op_name),
+                                  _args,
+                                  d_internal_race_length(_args));
+}
+
+/*
+d_test_lin_log_end
+  d_test_lin_log_end_n, with the result's length.
+*/
+bool
+d_test_lin_log_end(
+    struct dj_test_lin_log* _log,
+    size_t                  _handle,
+    const char*             _result
+)
+{
+    return d_test_lin_log_end_n(_log,
+                                _handle,
+                                _result,
+                                d_internal_race_length(_result));
+}
+
+/*
+d_test_lin_log_record
+  d_test_lin_log_record_n, with the strings' lengths.
+*/
+bool
+d_test_lin_log_record(
+    struct dj_test_lin_log* _log,
+    size_t                  _thread_id,
+    const char*             _op_name,
+    const char*             _args,
+    const char*             _result,
+    uint64_t                _invoked_ns,
+    uint64_t                _completed_ns
+)
+{
+    return d_test_lin_log_record_n(_log,
+                                   _thread_id,
+                                   _op_name,
+                                   d_internal_race_length(_op_name),
+                                   _args,
+                                   d_internal_race_length(_args),
+                                   _result,
+                                   d_internal_race_length(_result),
+                                   _invoked_ns,
+                                   _completed_ns);
+}
+
+/*
+d_test_lin_log_begin_n
+  The strings copied and the time taken before the mutex; the event appended
+under it.
+*/
+size_t
+d_test_lin_log_begin_n(
+    struct dj_test_lin_log* _log,
+    size_t                  _thread_id,
+    const char*             _op_name,
+    size_t                  _op_name_length,
+    const char*             _args,
+    size_t                  _args_length
+)
+{
+    struct dj_test_lin_event e      = { 0u, NULL, NULL, NULL, 0u, 0u,
+                                        0u, 0u, 0u };
     bool                     ok     = true;
     size_t                   handle = D_TEST_LIN_NO_EVENT;
 
@@ -515,12 +613,16 @@ d_test_lin_log_begin(
         return D_TEST_LIN_NO_EVENT;
     }
 
-    e.thread_id  = _thread_id;
-    e.op_name    = d_internal_race_copy(_op_name,
-                                        &ok);
-    e.args       = d_internal_race_copy(_args,
-                                        &ok);
-    e.invoked_ns = d_clock_ns();
+    e.thread_id      = _thread_id;
+    e.op_name        = d_internal_race_copy(_op_name,
+                                            _op_name_length,
+                                            &ok);
+    e.op_name_length = (e.op_name != NULL) ? _op_name_length : 0u;
+    e.args           = d_internal_race_copy(_args,
+                                            _args_length,
+                                            &ok);
+    e.args_length    = (e.args != NULL) ? _args_length : 0u;
+    e.invoked_ns     = d_clock_ns();
 
     if (ok)
     {
@@ -540,15 +642,16 @@ d_test_lin_log_begin(
 }
 
 /*
-d_test_lin_log_end
+d_test_lin_log_end_n
   The result copied and the time taken before the mutex; the event stamped
 under it.
 */
 bool
-d_test_lin_log_end(
+d_test_lin_log_end_n(
     struct dj_test_lin_log* _log,
     size_t                  _handle,
-    const char*             _result
+    const char*             _result,
+    size_t                  _result_length
 )
 {
     bool     ok     = true;
@@ -563,6 +666,7 @@ d_test_lin_log_end(
     }
 
     result = d_internal_race_copy(_result,
+                                  _result_length,
                                   &ok);
 
     d_mutex_lock(&_log->mutex);
@@ -570,9 +674,12 @@ d_test_lin_log_end(
     if (_handle < _log->count)
     {
         free(_log->events[_handle].result);
-        _log->events[_handle].result       = result;
-        _log->events[_handle].completed_ns = now;
-        result                             = NULL;
+        _log->events[_handle].result        = result;
+        _log->events[_handle].result_length = (result != NULL)
+                                                  ? _result_length
+                                                  : 0u;
+        _log->events[_handle].completed_ns  = now;
+        result                              = NULL;
     }
 
     d_mutex_unlock(&_log->mutex);
@@ -582,21 +689,25 @@ d_test_lin_log_end(
 }
 
 /*
-d_test_lin_log_record
+d_test_lin_log_record_n
   A whole event, its strings copied, appended under the mutex.
 */
 bool
-d_test_lin_log_record(
+d_test_lin_log_record_n(
     struct dj_test_lin_log* _log,
     size_t                  _thread_id,
     const char*             _op_name,
+    size_t                  _op_name_length,
     const char*             _args,
+    size_t                  _args_length,
     const char*             _result,
+    size_t                  _result_length,
     uint64_t                _invoked_ns,
     uint64_t                _completed_ns
 )
 {
-    struct dj_test_lin_event e      = { 0u, NULL, NULL, NULL, 0u, 0u };
+    struct dj_test_lin_event e      = { 0u, NULL, NULL, NULL, 0u, 0u,
+                                        0u, 0u, 0u };
     bool                     ok     = true;
     size_t                   handle = D_TEST_LIN_NO_EVENT;
 
@@ -606,15 +717,21 @@ d_test_lin_log_record(
         return false;
     }
 
-    e.thread_id    = _thread_id;
-    e.op_name      = d_internal_race_copy(_op_name,
-                                          &ok);
-    e.args         = d_internal_race_copy(_args,
-                                          &ok);
-    e.result       = d_internal_race_copy(_result,
-                                          &ok);
-    e.invoked_ns   = _invoked_ns;
-    e.completed_ns = _completed_ns;
+    e.thread_id      = _thread_id;
+    e.op_name        = d_internal_race_copy(_op_name,
+                                            _op_name_length,
+                                            &ok);
+    e.op_name_length = (e.op_name != NULL) ? _op_name_length : 0u;
+    e.args           = d_internal_race_copy(_args,
+                                            _args_length,
+                                            &ok);
+    e.args_length    = (e.args != NULL) ? _args_length : 0u;
+    e.result         = d_internal_race_copy(_result,
+                                            _result_length,
+                                            &ok);
+    e.result_length  = (e.result != NULL) ? _result_length : 0u;
+    e.invoked_ns     = _invoked_ns;
+    e.completed_ns   = _completed_ns;
 
     if (ok)
     {

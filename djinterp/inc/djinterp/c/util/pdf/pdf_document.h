@@ -29,7 +29,9 @@
 *   sizeof. `save_to`, the first slot added since, is the proof: it sits after
 *   `destroy`, and an older table simply does not reach it. `draw_path` and
 *   `draw_image` followed it, so that a C document draws what a C++ one does:
-*   paths, graphics state, and images.
+*   paths, graphics state, and images; then `set_compression` and
+*   `set_compression_level`, so that a C document is told how to write its
+*   streams as a C++ one is.
 *
 *   The built-in backend is pdf_builtin_writer.h. It fills every slot and writes
 * the C++ DBuiltinPdfBackend's file, byte for byte; any other backend is a table
@@ -58,7 +60,9 @@
 * with d_pdf_document_add_page, which opens the document; draw with
 * d_pdf_document_text, d_pdf_document_line, d_pdf_document_rect,
 * d_pdf_document_path and d_pdf_document_image; fill the information dictionary
-* with d_pdf_document_set_metadata; then d_pdf_document_save or
+* with d_pdf_document_set_metadata; say how its streams are written with
+* d_pdf_document_set_compression and d_pdf_document_set_compression_level;
+* then d_pdf_document_save or
 * d_pdf_document_save_to, and d_pdf_document_dispose. A call that returns 0
 * leaves its reason in d_pdf_document_last_status.
 *
@@ -75,7 +79,7 @@
 * path:      /inc/djinterp/c/util/pdf/pdf_document.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -189,6 +193,13 @@ struct dj_pdf_backend
     int32_t (*draw_image)(void*                      _context,
                           const struct dj_pdf_image* _image,
                           struct dj_pdf_rect         _dest);
+
+    // optional, appended 2026.12.11: how the streams are written from here
+    // on, an enum dj_pdf_compression; and Flate's level, 1 to 9, or 0 for
+    // the build's knob. Each returns 0, changing nothing, for a value the
+    // backend does not take.
+    int32_t (*set_compression)(void* _context, int32_t _compression);
+    int32_t (*set_compression_level)(void* _context, int32_t _level);
 };
 
 // dj_pdf_document
@@ -458,6 +469,41 @@ d_pdf_document_set_metadata(
     struct dj_pdf_document* _doc,
     const char*             _key,
     const char*             _value
+);
+
+/**
+ * @brief Says how the document's streams are written: as the build's knob
+ *        says (D_PDF_COMPRESSION_BY_DEFAULT), FlateDecode, or raw; it needs
+ *        no open document, and the backend reads it when it writes.
+ *
+ * @param[in,out] _doc          the facade.
+ * @param[in]     _compression  an enum dj_pdf_compression.
+ * @return 1 on success; 0 with last_status saying why: D_PDF_DOC_NO_BACKEND,
+ *         D_PDF_DOC_UNSUPPORTED for a table without the slot (an older
+ *         table, or a null slot), D_PDF_DOC_BACKEND_FAILED when the slot
+ *         refused it.
+ */
+int32_t
+d_pdf_document_set_compression(
+    struct dj_pdf_document* _doc,
+    int32_t                 _compression
+);
+
+/**
+ * @brief Sets Flate's level for the document's streams: 1 (fastest) to 9
+ *        (smallest), or 0 for the build's knob (D_CFG_PDF_COMPRESS_LEVEL); it
+ *        needs no open document.
+ *
+ * @param[in,out] _doc    the facade.
+ * @param[in]     _level  the level.
+ * @return 1 when the backend took it; 0 with last_status saying why, as
+ *         d_pdf_document_set_compression's, D_PDF_DOC_BACKEND_FAILED for a
+ *         level it does not take.
+ */
+int32_t
+d_pdf_document_set_compression_level(
+    struct dj_pdf_document* _doc,
+    int32_t                 _level
 );
 
 /**

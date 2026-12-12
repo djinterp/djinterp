@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_race_tests_linearization.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // std
@@ -227,6 +227,59 @@ bool tests_rlog_concurrent_append_mt()
     }
 
     D_HR_CHECK(all_closed);
+
+    return true;
+}
+
+bool tests_rlog_snapshot_times_stable()
+{
+    // two snapshots give each event the same times, and an ended event's
+    // interval is the same length in both
+    dt::DLinearizationLog log;
+
+    const dt::DLinearizationLog::DEventHandle h =
+        log.begin_event(0, std::string("op"));
+    log.end_event(h, std::string("done"));
+    log.record_event(1, std::string("mark"));
+
+    const std::vector<dt::DLinearizationEvent> a = log.snapshot();
+    const std::vector<dt::DLinearizationEvent> b = log.snapshot();
+
+    D_HR_CHECK(a.size() == 2u);
+    D_HR_CHECK(b.size() == 2u);
+    D_HR_CHECK(a[0].invoked_at == b[0].invoked_at);
+    D_HR_CHECK(a[0].completed_at == b[0].completed_at);
+    D_HR_CHECK(a[1].invoked_at == b[1].invoked_at);
+    D_HR_CHECK(a[0].invoked_at <= a[0].completed_at);
+    D_HR_CHECK(a[1].invoked_at == a[1].completed_at);
+    D_HR_CHECK(a[0].result == "done");
+
+    return true;
+}
+
+bool tests_rlog_strings_keep_nul()
+{
+    // a name, arguments or result with a NUL among their bytes come back
+    // whole
+    dt::DLinearizationLog log;
+    const std::string     name("op\0name", 7);
+    const std::string     args("a\0b", 3);
+    const std::string     result("r\0", 2);
+
+    const dt::DLinearizationLog::DEventHandle h =
+        log.begin_event(0, name, args);
+    log.end_event(h, result);
+    log.record_event(1, name, result);
+
+    const std::vector<dt::DLinearizationEvent> snap = log.snapshot();
+
+    D_HR_CHECK(snap.size() == 2u);
+    D_HR_CHECK(snap[0].op_name == name);
+    D_HR_CHECK(snap[0].args == args);
+    D_HR_CHECK(snap[0].result == result);
+    D_HR_CHECK(snap[1].op_name == name);
+    D_HR_CHECK(snap[1].args.empty());
+    D_HR_CHECK(snap[1].result == result);
 
     return true;
 }

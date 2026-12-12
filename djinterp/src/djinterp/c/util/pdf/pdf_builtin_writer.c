@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_builtin_writer.c
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_writer.h"  // corresponding header
@@ -2566,6 +2566,59 @@ d_internal_pdf_save(
 }
 
 /**
+ * @brief The table's set_compression slot: how the next document's streams
+ *        are written. A value it does not know writes them raw, as the C++'s
+ *        DBuiltinPdfBackend does; the level stays.
+ *
+ * @param[in,out] _context      the writer, as the table passes it.
+ * @param[in]     _compression  an enum dj_pdf_compression.
+ * @return 1.
+ */
+static
+int32_t
+d_internal_pdf_set_compression(
+    void*   _context,
+    int32_t _compression
+)
+{
+    struct dj_pdf_builtin* const writer = (struct dj_pdf_builtin*)_context;
+    int32_t                      known  = _compression;
+
+    // one it does not know: raw
+    if ( (_compression < 0) ||
+         (_compression >= (int32_t)D_PDF_COMPRESSION_COUNT) )
+    {
+        known = (int32_t)D_PDF_COMPRESSION_NONE;
+    }
+
+    return d_pdf_builtin_set_compression(writer,
+                                         known,
+                                         writer->options.level);
+}
+
+/**
+ * @brief The table's set_compression_level slot: Flate's level, 1 to 9, or
+ *        0 for the build's knob; the compression stays.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @param[in]     _level    the level.
+ * @return 1, or 0, changing nothing, for any other level.
+ */
+static
+int32_t
+d_internal_pdf_set_compression_level(
+    void*   _context,
+    int32_t _level
+)
+{
+    struct dj_pdf_builtin* const writer = (struct dj_pdf_builtin*)_context;
+
+    return d_pdf_builtin_set_compression(writer,
+                                         writer->options.compression,
+                                         _level);
+}
+
+/**
  * @brief The file to a stream: 1 only when the stream took every byte.
  *
  * @param[in]     _context  the writer, as the table passes it.
@@ -2695,6 +2748,9 @@ d_pdf_builtin_init(
     _backend->save_to        = d_internal_pdf_save_to;
     _backend->draw_path      = d_internal_pdf_draw_path;
     _backend->draw_image     = d_internal_pdf_draw_image;
+
+    _backend->set_compression       = d_internal_pdf_set_compression;
+    _backend->set_compression_level = d_internal_pdf_set_compression_level;
 
     return 1;
 }

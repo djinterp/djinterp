@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/test/c/sync/test_invariant.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -87,7 +87,9 @@ D_EXTERN_C_BEGIN
 
 // dj_test_detail_fn
 //   type: says why a predicate failed, into `_out` (at most `_capacity`
-// bytes, ended with a 0), and returns how long it is.
+// bytes, ended with a 0), and returns how long it is. A monitor asks it only
+// for a failure it has room to keep, holding its mutex: it must not call
+// back into the monitor.
 typedef size_t (*dj_test_detail_fn)(void*  _context,
                                     char*  _out,
                                     size_t _capacity);
@@ -201,10 +203,12 @@ d_test_invariant_monitor_running(
 
 /**
  * @brief Checks the predicate now, on the calling thread, and records the
- *        check as a poll would.
+ *        check as a poll would; a failure kept gets its detail, asked for
+ *        under the mutex.
  *
  * @warning The first failure allocates room for `max_recorded` failures; a
- *          failure that finds no room is counted, not kept.
+ *          failure that finds no room is counted, not kept, and its detail
+ *          is not asked for.
  *
  * @param[in,out] _monitor  the monitor, running or not.
  * @return what the predicate said.
@@ -235,6 +239,58 @@ d_test_invariant_monitor_report(
 bool
 d_test_invariant_monitor_success(
     struct dj_test_invariant_monitor* _monitor
+);
+
+/**
+ * @brief Gives how many checks failed; safe while it runs.
+ *
+ * @param[in,out] _monitor  the monitor (its mutex is taken).
+ * @return the count; 0 for `NULL`.
+ */
+size_t
+d_test_invariant_monitor_violation_count(
+    struct dj_test_invariant_monitor* _monitor
+);
+
+/**
+ * @brief Copies what the monitor gathered so far; safe while it runs.
+ *
+ * @warning Allocates the copy's failures kept; give them back with
+ *          d_test_invariant_report_free.
+ *
+ * @param[in,out] _monitor  the monitor (its mutex is taken).
+ * @param[out]    _out      the copy.
+ * @return `false` when an argument is `NULL`, or the failures kept could
+ *         not be copied; the copy then holds the counts and none kept.
+ */
+bool
+d_test_invariant_monitor_snapshot(
+    struct dj_test_invariant_monitor* _monitor,
+    struct dj_test_invariant_report*  _out
+);
+
+/**
+ * @brief Forgets every check and failure, so a stopped monitor starts again
+ *        from nothing; the room for failures kept is given back.
+ *
+ * @param[in,out] _monitor  the monitor, stopped; a running one is left as
+ *                          it is.
+ * @return `false` when it runs, or is `NULL`.
+ */
+bool
+d_test_invariant_monitor_reset(
+    struct dj_test_invariant_monitor* _monitor
+);
+
+/**
+ * @brief Gives back the failures kept in a copy that
+ *        d_test_invariant_monitor_snapshot made, and empties it.
+ *
+ * @param[in,out] _report  the copy; `NULL` does nothing.
+ */
+void
+d_test_invariant_report_free(
+    struct dj_test_invariant_report* _report
 );
 
 // 1.3    The scope

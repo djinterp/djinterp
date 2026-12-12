@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_invariants.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -73,6 +73,56 @@ d_tests_sync_why(
                       _capacity - 1u);
 
     return strlen(_out);
+}
+
+// dj_tests_sync_counted
+//   struct: a flag to hold an invariant to, and how often the detail was
+// asked for.
+struct dj_tests_sync_counted
+{
+    dj_atomic_int flag;     // up: the invariant fails
+    size_t        details;  // the details asked for
+};
+
+/*
+d_tests_sync_counted_down
+  The counted invariant: it holds while the flag is down.
+*/
+static bool
+d_tests_sync_counted_down(
+    void* _counted
+)
+{
+    struct dj_tests_sync_counted* c = (struct dj_tests_sync_counted*)_counted;
+
+    return (d_atomic_load_int(&c->flag) == 0);
+}
+
+/*
+d_tests_sync_counted_why
+  Counts the detail asked for, and says "up".
+*/
+static size_t
+d_tests_sync_counted_why(
+    void*  _counted,
+    char*  _out,
+    size_t _capacity
+)
+{
+    struct dj_tests_sync_counted* c = (struct dj_tests_sync_counted*)_counted;
+
+    ++c->details;
+
+    if (_capacity < 3u)
+    {
+        return 0u;
+    }
+
+    _out[0] = 'u';
+    _out[1] = 'p';
+    _out[2] = '\0';
+
+    return 2u;
 }
 
 /*
@@ -239,6 +289,82 @@ d_tests_test_sync_invariant_violations(void)
                                            true));
     d_test_invariant_monitor_stop(&m);
     D_TEST_EXPECT(r->recorded == 2u);
+
+    d_test_invariant_monitor_destroy(&m);
+
+    return true;
+}
+
+/*
+d_tests_test_sync_invariant_snapshot
+  Tests the following:
+  - the detail is asked for only for a failure kept
+  - the count of failures, and a copy of the report, may be read while it
+    runs; the copy holds the counts and the failures kept, with their notes
+  - reset empties a stopped monitor's report, and refuses a running one
+*/
+bool
+d_tests_test_sync_invariant_snapshot(void)
+{
+    struct dj_test_invariant_monitor m;
+    struct dj_test_invariant_report  copy  = { 0u, 0u, NULL, 0u };
+    struct dj_tests_sync_counted     c;
+    size_t                           i     = 0;
+
+    d_atomic_init_int(&c.flag,
+                      1);
+    c.details = 0u;
+    D_TEST_REQUIRE(d_test_invariant_monitor_init(&m,
+                                                 d_tests_sync_counted_down,
+                                                 &c));
+    m.detail       = d_tests_sync_counted_why;
+    m.max_recorded = 2u;
+
+    // five failures, two kept: two details
+    for (i = 0; i < 5u; ++i)
+    {
+        D_TEST_EXPECT(!d_test_invariant_monitor_check_now(&m));
+    }
+
+    D_TEST_EXPECT(c.details == 2u);
+    D_TEST_EXPECT(d_test_invariant_monitor_violation_count(&m) == 5u);
+
+    // read while it runs
+    m.poll_interval_ns = 100000u;
+    D_TEST_REQUIRE(d_test_invariant_monitor_start(&m));
+    D_TEST_EXPECT(d_tests_sync_wait_checks(&m,
+                                           8u,
+                                           true));
+    D_TEST_EXPECT(d_test_invariant_monitor_snapshot(&m,
+                                                    &copy));
+    D_TEST_EXPECT(copy.violation_count >= 8u);
+    D_TEST_EXPECT(copy.checks_performed >= copy.violation_count);
+    D_TEST_REQUIRE(copy.recorded == 2u);
+    D_TEST_EXPECT(strcmp(copy.violations[1].detail,
+                         "up") == 0);
+    D_TEST_EXPECT(!d_test_invariant_monitor_reset(&m));
+    d_test_invariant_monitor_stop(&m);
+    D_TEST_EXPECT(c.details == 2u);
+    d_test_invariant_report_free(&copy);
+    D_TEST_EXPECT( (copy.violations == NULL) &&
+                   (copy.recorded == 0u) );
+
+    // reset, stopped: from nothing; a new failure kept is asked about
+    D_TEST_EXPECT(d_test_invariant_monitor_reset(&m));
+    D_TEST_EXPECT(d_test_invariant_monitor_report(&m)->checks_performed ==
+                  0u);
+    D_TEST_EXPECT(d_test_invariant_monitor_violation_count(&m) == 0u);
+    D_TEST_EXPECT(!d_test_invariant_monitor_check_now(&m));
+    D_TEST_EXPECT(d_test_invariant_monitor_report(&m)->recorded == 1u);
+    D_TEST_EXPECT(c.details == 3u);
+
+    D_TEST_EXPECT(!d_test_invariant_monitor_snapshot(NULL,
+                                                     &copy));
+    D_TEST_EXPECT(!d_test_invariant_monitor_snapshot(&m,
+                                                     NULL));
+    D_TEST_EXPECT(!d_test_invariant_monitor_reset(NULL));
+    D_TEST_EXPECT(d_test_invariant_monitor_violation_count(NULL) == 0u);
+    d_test_invariant_report_free(NULL);
 
     d_test_invariant_monitor_destroy(&m);
 

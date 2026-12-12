@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_deadlock.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_deadlock.h"  // corresponding header
@@ -376,6 +376,112 @@ d_internal_tracker_dfs(
     --(*_length);
 
     return false;
+}
+
+/**
+ * @brief Finds a thread's stack of held locks, making an empty one for a
+ *        thread new to the tracker; the tracker's mutex is held.
+ *
+ * @param[in,out] _tracker    the tracker.
+ * @param[in]     _thread_id  the thread.
+ * @return the stack, or NULL when there was no room for a new one.
+ */
+static struct dj_test_lock_stack*
+d_internal_tracker_stack(
+    struct dj_test_lock_tracker* _tracker,
+    size_t                       _thread_id
+)
+{
+    struct dj_test_lock_stack* stack = NULL;
+    void*                      room  = _tracker->stacks;
+    size_t                     at    = 0u;
+
+    at = d_internal_tracker_find(_tracker,
+                                 _thread_id);
+
+    // a thread known to it
+    if (at < _tracker->stack_count)
+    {
+        return &_tracker->stacks[at];
+    }
+
+    // a thread new to it: a stack made
+    if (!d_internal_deadlock_room(&room,
+                                  &_tracker->stack_capacity,
+                                  _tracker->stack_count,
+                                  sizeof(*stack)))
+    {
+        return NULL;
+    }
+
+    _tracker->stacks = (struct dj_test_lock_stack*)room;
+    stack            = &_tracker->stacks[at];
+    stack->thread_id = _thread_id;
+    stack->held      = NULL;
+    stack->count     = 0u;
+    stack->capacity  = 0u;
+    ++_tracker->stack_count;
+
+    return stack;
+}
+
+/**
+ * @brief Notes a lock taken while another is held: the edge from the held
+ *        lock to it, when new, and a cycle where the graph already holds
+ *        the edge the other way; the tracker's mutex is held.
+ *
+ * @param[in,out] _tracker    the tracker.
+ * @param[in]     _held       the lock held.
+ * @param[in]     _thread_id  the thread taking the lock.
+ * @param[in]     _lock_id    the lock taken.
+ * @return `true`, or `false` when a new edge found no room.
+ */
+static bool
+d_internal_tracker_edge(
+    struct dj_test_lock_tracker* _tracker,
+    size_t                       _held,
+    size_t                       _thread_id,
+    size_t                       _lock_id
+)
+{
+    void* room = _tracker->edges;
+    bool  kept = true;
+
+    // the edge, when new
+    if (!d_internal_tracker_has_edge(_tracker,
+                                     _held,
+                                     _lock_id))
+    {
+        if (d_internal_deadlock_room(&room,
+                                     &_tracker->edge_capacity,
+                                     _tracker->edge_count,
+                                     sizeof(*_tracker->edges)))
+        {
+            _tracker->edges = (struct dj_test_lock_edge*)room;
+            _tracker->edges[_tracker->edge_count].from = _held;
+            _tracker->edges[_tracker->edge_count].to   = _lock_id;
+            ++_tracker->edge_count;
+        }
+        else
+        {
+            kept = false;
+        }
+    }
+
+    // taken the other way before
+    if (d_internal_tracker_has_edge(_tracker,
+                                    _lock_id,
+                                    _held))
+    {
+        (void)d_internal_deadlock_record(&_tracker->report,
+                                         D_TEST_DEADLOCK_CYCLE,
+                                         "AB-BA cycle: edge in both directions",
+                                         _thread_id,
+                                         _held,
+                                         _lock_id);
+    }
+
+    return kept;
 }
 
 
@@ -818,8 +924,7 @@ d_test_lock_tracker_on_acquire(
 {
     struct dj_test_lock_stack* stack = NULL;
     void*                      room  = NULL;
-    size_t                     at    = 0u;
-    size_t                     i     = 0;
+    size_t                     i     = 0u;
     bool                       kept  = true;
 
     // no tracker
@@ -829,73 +934,25 @@ d_test_lock_tracker_on_acquire(
     }
 
     d_mutex_lock(&_tracker->mutex);
-    at   = d_internal_tracker_find(_tracker,
-                                   _thread_id);
-    room = _tracker->stacks;
+    stack = d_internal_tracker_stack(_tracker,
+                                     _thread_id);
 
-    // a thread new to it: a stack made
-    if (at == _tracker->stack_count)
+    // no room for a new thread's stack
+    if (stack == NULL)
     {
-        if (!d_internal_deadlock_room(&room,
-                                      &_tracker->stack_capacity,
-                                      _tracker->stack_count,
-                                      sizeof(*stack)))
-        {
-            d_mutex_unlock(&_tracker->mutex);
+        d_mutex_unlock(&_tracker->mutex);
 
-            return false;
-        }
-
-        _tracker->stacks                = (struct dj_test_lock_stack*)room;
-        stack                           = &_tracker->stacks[at];
-        stack->thread_id                = _thread_id;
-        stack->held                     = NULL;
-        stack->count                    = 0u;
-        stack->capacity                 = 0u;
-        ++_tracker->stack_count;
+        return false;
     }
 
-    stack = &_tracker->stacks[at];
-
-    for (i = 0; i < stack->count; ++i)
+    for (i = 0u; i < stack->count; ++i)
     {
-        size_t held = stack->held[i];
-
-        // the edge, when new
-        if (!d_internal_tracker_has_edge(_tracker,
-                                         held,
-                                         _lock_id))
+        if (!d_internal_tracker_edge(_tracker,
+                                     stack->held[i],
+                                     _thread_id,
+                                     _lock_id))
         {
-            room = _tracker->edges;
-
-            if (d_internal_deadlock_room(&room,
-                                         &_tracker->edge_capacity,
-                                         _tracker->edge_count,
-                                         sizeof(*_tracker->edges)))
-            {
-                _tracker->edges = (struct dj_test_lock_edge*)room;
-                _tracker->edges[_tracker->edge_count].from = held;
-                _tracker->edges[_tracker->edge_count].to   = _lock_id;
-                ++_tracker->edge_count;
-            }
-            else
-            {
-                kept = false;
-            }
-        }
-
-        // taken the other way before
-        if (d_internal_tracker_has_edge(_tracker,
-                                        _lock_id,
-                                        held))
-        {
-            (void)d_internal_deadlock_record(
-                &_tracker->report,
-                D_TEST_DEADLOCK_CYCLE,
-                "AB-BA cycle: edge in both directions",
-                _thread_id,
-                held,
-                _lock_id);
+            kept = false;
         }
     }
 

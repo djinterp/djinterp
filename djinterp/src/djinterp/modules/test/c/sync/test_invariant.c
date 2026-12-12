@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_invariant.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_invariant.h"  // corresponding header
@@ -238,15 +238,14 @@ d_test_invariant_monitor_running(
 
 /*
 d_test_invariant_monitor_check_now
-  The predicate asked, a failure's note written; then, under the mutex, the
-check counted and a failure kept while there is room.
+  The predicate asked; then, under the mutex, the check counted, and a
+failure kept while there is room, with its time and its detail.
 */
 bool
 d_test_invariant_monitor_check_now(
     struct dj_test_invariant_monitor* _monitor
 )
 {
-    char     note[D_TEST_INVARIANT_DETAIL_MAX] = { 0 };
     bool     held = true;
     uint64_t when = 0u;
 
@@ -258,15 +257,6 @@ d_test_invariant_monitor_check_now(
 
     held = _monitor->predicate(_monitor->context);
     when = d_clock_ns();
-
-    if ( (!held) &&
-         (_monitor->detail != NULL) )
-    {
-        (void)_monitor->detail(_monitor->context,
-                               note,
-                               sizeof(note));
-        note[sizeof(note) - 1u] = '\0';
-    }
 
     d_mutex_lock(&_monitor->mutex);
     ++_monitor->report.checks_performed;
@@ -295,9 +285,17 @@ d_test_invariant_monitor_check_now(
                 &_monitor->report.violations[_monitor->report.recorded];
 
             v->observed_ns = when;
-            memcpy(v->detail,
-                   note,
-                   sizeof(note));
+            v->detail[0]   = '\0';
+
+            // why, when there is something to say it
+            if (_monitor->detail != NULL)
+            {
+                (void)_monitor->detail(_monitor->context,
+                                       v->detail,
+                                       sizeof(v->detail));
+                v->detail[sizeof(v->detail) - 1u] = '\0';
+            }
+
             ++_monitor->report.recorded;
         }
     }
@@ -344,6 +342,132 @@ d_test_invariant_monitor_success(
     return none;
 }
 
+/*
+d_test_invariant_monitor_violation_count
+  The count, under the mutex.
+*/
+size_t
+d_test_invariant_monitor_violation_count(
+    struct dj_test_invariant_monitor* _monitor
+)
+{
+    size_t count = 0u;
+
+    // no monitor
+    if (_monitor == NULL)
+    {
+        return 0u;
+    }
+
+    d_mutex_lock(&_monitor->mutex);
+    count = _monitor->report.violation_count;
+    d_mutex_unlock(&_monitor->mutex);
+
+    return count;
+}
+
+/*
+d_test_invariant_monitor_snapshot
+  The counts, and a copy of the failures kept, under the mutex.
+*/
+bool
+d_test_invariant_monitor_snapshot(
+    struct dj_test_invariant_monitor* _monitor,
+    struct dj_test_invariant_report*  _out
+)
+{
+    bool   copied = true;
+    size_t kept   = 0u;
+
+    // nothing to copy, or nowhere to
+    if ( (_monitor == NULL) ||
+         (_out == NULL) )
+    {
+        return false;
+    }
+
+    _out->violations = NULL;
+    _out->recorded   = 0u;
+
+    d_mutex_lock(&_monitor->mutex);
+    _out->checks_performed = _monitor->report.checks_performed;
+    _out->violation_count  = _monitor->report.violation_count;
+    kept                   = _monitor->report.recorded;
+
+    // failures kept: copied
+    if (kept != 0u)
+    {
+        _out->violations = (struct dj_test_invariant_violation*)malloc(
+            kept * sizeof(*_out->violations));
+
+        if (_out->violations != NULL)
+        {
+            memcpy(_out->violations,
+                   _monitor->report.violations,
+                   kept * sizeof(*_out->violations));
+            _out->recorded = kept;
+        }
+        else
+        {
+            copied = false;
+        }
+    }
+
+    d_mutex_unlock(&_monitor->mutex);
+
+    return copied;
+}
+
+/*
+d_test_invariant_monitor_reset
+  A stopped monitor's report emptied, its room given back.
+*/
+bool
+d_test_invariant_monitor_reset(
+    struct dj_test_invariant_monitor* _monitor
+)
+{
+    // no monitor, or it runs
+    if ( (_monitor == NULL) ||
+         (d_atomic_load_int(&_monitor->running) != 0) )
+    {
+        return false;
+    }
+
+    d_mutex_lock(&_monitor->mutex);
+    free(_monitor->report.violations);
+    _monitor->report.violations       = NULL;
+    _monitor->report.recorded         = 0u;
+    _monitor->report.checks_performed = 0u;
+    _monitor->report.violation_count  = 0u;
+    d_mutex_unlock(&_monitor->mutex);
+
+    return true;
+}
+
+/*
+d_test_invariant_report_free
+  A copy's failures given back.
+*/
+void
+d_test_invariant_report_free(
+    struct dj_test_invariant_report* _report
+)
+{
+    // nothing to give back
+    if (_report == NULL)
+    {
+        return;
+    }
+
+    free(_report->violations);
+    _report->violations       = NULL;
+    _report->recorded         = 0u;
+    _report->checks_performed = 0u;
+    _report->violation_count  = 0u;
+
+    return;
+}
 /*
 d_test_invariant_scope_begin
   Made, paced, started; destroyed when it would not start.

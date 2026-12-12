@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_races.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -311,6 +311,84 @@ d_tests_test_sync_race_log(void)
     D_TEST_EXPECT(d_test_lin_log_snapshot(&log,
                                           &n) == NULL);
     D_TEST_EXPECT(n == 0u);
+    d_test_lin_log_destroy(&log);
+
+    return true;
+}
+
+/*
+d_tests_test_sync_race_log_lengths
+  Tests the following:
+  - strings given with their lengths come back whole, a 0 among them, with
+    their lengths, each ended with a 0
+  - strings given as C strings have their own lengths; `NULL` has none
+*/
+bool
+d_tests_test_sync_race_log_lengths(void)
+{
+    struct dj_test_lin_log    log;
+    struct dj_test_lin_event* events = NULL;
+    size_t                    n      = 0u;
+    size_t                    h      = D_TEST_LIN_NO_EVENT;
+
+    D_TEST_REQUIRE(d_test_lin_log_init(&log));
+
+    h = d_test_lin_log_begin_n(&log,
+                               0u,
+                               "op\0x",
+                               4u,
+                               "a\0b",
+                               3u);
+    D_TEST_REQUIRE(h != D_TEST_LIN_NO_EVENT);
+    D_TEST_EXPECT(d_test_lin_log_end_n(&log,
+                                       h,
+                                       "r\0",
+                                       2u));
+    D_TEST_EXPECT(d_test_lin_log_record_n(&log,
+                                          1u,
+                                          "m",
+                                          1u,
+                                          NULL,
+                                          0u,
+                                          "",
+                                          0u,
+                                          5u,
+                                          6u));
+    D_TEST_EXPECT(d_test_lin_log_record(&log,
+                                        2u,
+                                        "push",
+                                        NULL,
+                                        "ok",
+                                        7u,
+                                        8u));
+
+    events = d_test_lin_log_snapshot(&log,
+                                     &n);
+    D_TEST_REQUIRE( (events != NULL) &&
+                    (n == 3u) );
+
+    D_TEST_EXPECT(events[0].op_name_length == 4u);
+    D_TEST_EXPECT(memcmp(events[0].op_name,
+                         "op\0x",
+                         5u) == 0);
+    D_TEST_EXPECT(events[0].args_length == 3u);
+    D_TEST_EXPECT(memcmp(events[0].args,
+                         "a\0b",
+                         4u) == 0);
+    D_TEST_EXPECT(events[0].result_length == 2u);
+    D_TEST_EXPECT(memcmp(events[0].result,
+                         "r\0",
+                         3u) == 0);
+    D_TEST_EXPECT(events[1].args == NULL);
+    D_TEST_EXPECT(events[1].args_length == 0u);
+    D_TEST_EXPECT( (events[1].result != NULL) &&
+                   (events[1].result[0] == '\0') &&
+                   (events[1].result_length == 0u) );
+    D_TEST_EXPECT(events[2].op_name_length == 4u);
+    D_TEST_EXPECT(events[2].result_length == 2u);
+    D_TEST_EXPECT(events[2].args_length == 0u);
+
+    free(events);
     d_test_lin_log_destroy(&log);
 
     return true;

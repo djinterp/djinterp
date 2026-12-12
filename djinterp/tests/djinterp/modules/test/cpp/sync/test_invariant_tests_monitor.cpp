@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_invariant_tests_monitor.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // std
@@ -218,6 +218,65 @@ bool tests_imonitor_max_violations_recorded()
     D_HI_CHECK(rep.checks_performed == 10u);
     D_HI_CHECK(rep.violation_count == 10u);
     D_HI_CHECK(rep.violations.size() == 3u);
+
+    return true;
+}
+
+bool tests_imonitor_long_detail()
+{
+    // a detail past the C's room comes back whole
+    DHiFlag               flag;
+    const std::string     whole(300, 'd');
+    dt::DInvariantMonitor mon;
+
+    flag.ok.store(false, std::memory_order_release);
+    mon.set_predicate(hi_predicate(flag));
+    mon.set_detail_provider(
+        dt::DInvariantMonitor::detail_fn(
+            [&whole]() -> std::string { return whole; }));
+
+    D_HI_CHECK(!mon.check_now());
+
+    const dt::DInvariantReport rep = mon.report();
+
+    D_HI_CHECK(rep.violations.size() == 1u);
+    D_HI_CHECK( (rep.violations.size() == 1u) &&
+                (rep.violations[0].detail == whole) );
+
+    return true;
+}
+
+bool tests_imonitor_detail_only_when_kept()
+{
+    // the provider is asked only for a violation recorded in full
+    DHiFlag               flag;
+    int                   asked = 0;
+    dt::DInvariantMonitor mon;
+
+    flag.ok.store(false, std::memory_order_release);
+    mon.set_predicate(hi_predicate(flag));
+    mon.set_max_violations_recorded(2);
+    mon.set_detail_provider(
+        dt::DInvariantMonitor::detail_fn(
+            [&asked]() -> std::string
+            {
+                ++asked;
+
+                return std::string("n=") + std::to_string(asked);
+            }));
+
+    for (int i = 0; i < 6; ++i)
+    {
+        (void)mon.check_now();
+    }
+
+    const dt::DInvariantReport rep = mon.report();
+
+    D_HI_CHECK(asked == 2);
+    D_HI_CHECK(rep.violation_count == 6u);
+    D_HI_CHECK(rep.violations.size() == 2u);
+    D_HI_CHECK( (rep.violations.size() == 2u) &&
+                (rep.violations[1].detail == "n=2") );
 
     return true;
 }

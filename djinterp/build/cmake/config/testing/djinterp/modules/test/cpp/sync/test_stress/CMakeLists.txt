@@ -21,6 +21,8 @@ djinterp_add_test_executable(test_stress_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/test_stress_tests_runner.cpp"
         ${_sources}
+    LIBRARIES
+        djinterp_c_test_sync
     INCLUDES
         "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp/sync"   # bare header-under-test include
         "${_tests_dir}")                            # bare suite-header include

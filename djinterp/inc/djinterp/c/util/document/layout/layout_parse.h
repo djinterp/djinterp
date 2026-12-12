@@ -19,12 +19,17 @@
 * argument is set under. A leaf keyword needs its argument, which becomes
 * its atom's text; its attributes become its hints. The parser names no
 * construct of its own.
-*   THE LEXICON. A keyword or key is a run of ASCII letters and underscores.
-* A quoted string runs to the next double quote, with no escapes, and may
-* span lines. Spaces, tabs and line ends separate. As in the C++, an
-* identifier with no `=` after it is not an attribute but the next
-* construct, and a quoted argument left open at the end of the text is no
-* argument.
+*   THE LEXICON is modules/parse/c's scanner's (parse/c/expr/scan.h), which
+* reads the text: blanks are spaces, tabs, line ends, form feeds and vertical
+* tabs; a keyword or key is a name, a letter, an underscore or a byte from
+* 0x80, then those or digits, so UTF-8 passes whole; a string is in `"` or
+* `'`, a backslash keeping the byte after it, and its text is what lies
+* between the quotes with each backslash dropped; `{`, `}` and `=` are marks;
+* any other byte is a stray. A name with no `=` after it is not an
+* attribute but the next construct. A string the text ends before closing
+* fails the parse, D_LAYOUT_PARSE_END_OF_INPUT, as more text could close it.
+* The C++ (layout_parse.hpp) reads the same language with a lexer of its
+* own.
 *   A string's text is a C string here: a NUL inside one ends it.
 *
 * HOW TO USE
@@ -40,7 +45,9 @@
 *
 * CONFIGURATION
 * -------------
-*   None.
+*   d_layout_parse and d_layout_parse_z are built only with
+* D_CFG_PARSE_EXPR_SCAN on (cfg_parse.h), as the scanner they read with is;
+* the grammar and the errors are built always.
 *
 *
 * path:      /inc/djinterp/c/util/document/layout/layout_parse.h
@@ -80,6 +87,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../djinterp.h"  // framework root
 #include "../../../dstring.h"  // dj_string
+#include "../../../../modules/parse/c/expr/scan.h"  // d_parse_expr_scan, D_INTERNAL_PARSE_EXPR_SCAN
 #include "./layout.h"  // dj_layout_node
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
@@ -245,6 +253,8 @@ d_layout_parse_error_free(
 // 3.  PARSING
 //==============================================================================
 
+#if (D_INTERNAL_PARSE_EXPR_SCAN == 1)
+
 // 3.1    d_layout_parse
 //------------------------------------------------------------------------------
 /**
@@ -259,8 +269,9 @@ d_layout_parse_error_free(
  *                       by d_layout_parse_error_init, whose old message is
  *                       released first.
  *
- * @return 1, or 0 when a pointer is null, the text does not parse, or
- *         memory could not be had, in which case the tree is zeroed.
+ * @return 1, or 0 when a pointer is null, the text does not parse or is
+ *         4 GiB or more, or memory could not be had, in which case the tree
+ *         is zeroed.
  */
 int32_t
 d_layout_parse(
@@ -290,6 +301,8 @@ d_layout_parse_z(
     struct dj_layout_node*          _out,
     struct dj_layout_parse_error*   _error
 );
+
+#endif  // D_INTERNAL_PARSE_EXPR_SCAN
 
 D_EXTERN_C_END
 

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -125,6 +125,9 @@ bool
 d_tests_test_sync_race_log(void);
 
 bool
+d_tests_test_sync_race_log_lengths(void);
+
+bool
 d_tests_test_sync_race_consistency(void);
 
 // 1.5    Invariants
@@ -135,6 +138,9 @@ d_tests_test_sync_invariant_monitor(void);
 
 bool
 d_tests_test_sync_invariant_violations(void);
+
+bool
+d_tests_test_sync_invariant_snapshot(void);
 
 bool
 d_tests_test_sync_invariant_prompt_stop(void);
@@ -258,6 +264,9 @@ static const struct dj_test_case_spec d_tests_test_sync_race_rows[] =
     { "d_tests_test_sync_race_log",
       "four threads log their operations; strings are the log's copies",
       d_tests_test_sync_race_log },
+    { "d_tests_test_sync_race_log_lengths",
+      "strings given with their lengths come back whole, a 0 among them",
+      d_tests_test_sync_race_log_lengths },
     { "d_tests_test_sync_race_consistency",
       "a clean log is consistent; a bad interval or order is counted",
       d_tests_test_sync_race_consistency }
@@ -273,6 +282,9 @@ static const struct dj_test_case_spec d_tests_test_sync_invariant_rows[] =
     { "d_tests_test_sync_invariant_violations",
       "failed checks are counted, the first kept with when and why",
       d_tests_test_sync_invariant_violations },
+    { "d_tests_test_sync_invariant_snapshot",
+      "a detail only for a failure kept; a copy while it runs; reset",
+      d_tests_test_sync_invariant_snapshot },
     { "d_tests_test_sync_invariant_prompt_stop",
       "a monitor on a ten-second pace stops at once",
       d_tests_test_sync_invariant_prompt_stop },

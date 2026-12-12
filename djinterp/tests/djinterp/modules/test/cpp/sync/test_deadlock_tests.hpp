@@ -87,7 +87,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_deadlock_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_DEADLOCK_TESTS_
@@ -223,6 +223,8 @@ bool tests_dwatchdog_fire_sets_stop_requested();
 bool tests_dwatchdog_fire_invokes_callback();
 
 bool tests_dwatchdog_description_in_event();
+
+bool tests_dwatchdog_long_description();
 
 bool tests_dwatchdog_default_description();
 
@@ -383,6 +385,10 @@ dt::DModuleSpec deadlock_spec()
                       "a configured description is carried into "
                       "the fire event.",
                       &tests_dwatchdog_description_in_event },
+                    { "tests_dwatchdog_long_description",
+                      "a description of any length survives whole, as set "
+                      "before the arming.",
+                      &tests_dwatchdog_long_description },
                     { "tests_dwatchdog_default_description",
                       "with no description set the event carries a non-empty "
                       "default.",

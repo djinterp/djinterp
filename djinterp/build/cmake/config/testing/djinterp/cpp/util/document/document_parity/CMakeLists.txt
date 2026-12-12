@@ -5,13 +5,16 @@
 #   Test leaf for the document model's parity suite, in DTest's C face: the
 # runner in this directory, the suite's translation units globbed from the
 # tests tree, c/util/document's sources, the string and stream units they
-# write through, and DTest's C face, from djinterp_c_test.
+# write through, the C parse module's scanner and the units it stands on,
+# which the layout parser reads with, and DTest's C face, from
+# djinterp_c_test.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.12.10
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/util/document")
 set(_src_dir   "${DJINTERP_SRC_ROOT}/djinterp/c")
+set(_parse_dir "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c")
 file(GLOB _sections CONFIGURE_DEPENDS
     "${_tests_dir}/document_parity_tests*.cpp")
 
@@ -47,6 +50,10 @@ djinterp_add_test_executable(document_parity_tests
         "${_src_dir}/dstring.c"
         "${DJINTERP_SRC_ROOT}/djinterp/cpp/util/compress/compress.cpp"
         "${DJINTERP_SRC_ROOT}/djinterp/cpp/util/archive/archive.cpp"
+        "${_parse_dir}/expr/scan.c"
+        "${_parse_dir}/expr/signature.c"
+        "${_parse_dir}/storage.c"
+        "${_parse_dir}/diagnostic.c"
     LIBRARIES
         djinterp_c_test
         djinterp_c_runtime
