@@ -231,6 +231,7 @@ struct dj_fs_desc_notice_record
 
 // D_FS_DESC_STAT
 //   macro: the layout row of one field of a status at a width, 64 or 32.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_FS_DESC_STAT(width_, field_)                                         \
     D_DESC_OF_LAYOUT_FIELD(dj_stat##width_##_t,                                \
                            dj_fs_desc_stat##width_##_record,                   \
@@ -239,6 +240,7 @@ struct dj_fs_desc_notice_record
 // D_FS_DESC_STAT_ROWS
 //   macro: the layout rows of a status at a width: its size, then each field it
 // reads.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_FS_DESC_STAT_ROWS(width_)                                            \
     D_DESC_OF_LAYOUT_SIZE(dj_stat##width_##_t,                                 \
                           dj_fs_desc_stat##width_##_record),                   \
@@ -260,6 +262,7 @@ struct dj_fs_desc_notice_record
 // D_FS_DESC_DIRENT_ROWS
 //   macro: the layout rows of a directory entry at a width: its size, then each
 // field it reads.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_FS_DESC_DIRENT_ROWS(width_)                                          \
     D_DESC_OF_LAYOUT_SIZE(dj_dirent##width_##_t,                               \
                           dj_fs_desc_dirent##width_##_record),                 \

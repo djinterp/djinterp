@@ -32,7 +32,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
 *                                                            revised: 2026.12.11
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // its API
+#include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // calloc, free, qsort, strtoul
@@ -47,7 +47,6 @@
 
 // 1.1    Limits
 //------------------------------------------------------------------------------
-
 // D_INTERNAL_DESC_ELICIT_ITEMS
 //   constant: the most lines of each kind a language's questions hold: words,
 // asks, choices, roles, marks, phrases and groups, each.
@@ -84,7 +83,6 @@
 
 // 1.2    The questions as read
 //------------------------------------------------------------------------------
-
 // dj_internal_desc_slice
 //   struct: a part of a question line: where it starts and how long it is.
 struct dj_internal_desc_slice
@@ -135,7 +133,6 @@ enum
 
 // 1.3    What a category asks
 //------------------------------------------------------------------------------
-
 // dj_internal_desc_need
 //   struct: an ask a category's form needs: its name past the category's
 // ("takes" for verb.takes) and its kind.
@@ -343,7 +340,6 @@ dj_internal_desc_elicit_forms[] =
 
 // 1.4    The form
 //------------------------------------------------------------------------------
-
 // dj_internal_desc_answer
 //   struct: an answer kept: its question's name and what was said.
 struct dj_internal_desc_answer
@@ -574,7 +570,6 @@ d_internal_desc_elicit_name(
 
 // 3.1    A line's parts
 //------------------------------------------------------------------------------
-
 /**
  * @brief Whether a byte is one a name has: a small letter, a digit or "_".
  *
@@ -871,7 +866,6 @@ d_internal_desc_elicit_line_kind(
 
 // 3.2    A line
 //------------------------------------------------------------------------------
-
 /**
  * @brief Reads a line's text, a quoted one that holds only what a text may.
  *
@@ -1047,7 +1041,7 @@ d_internal_desc_elicit_line(
 )
 {
     struct dj_internal_desc_slice first = { NULL, 0u };
-    struct dj_internal_desc_pair  p;
+    struct dj_internal_desc_pair  p;  // filled before it is read
     const char*                   at    = _line;
     const char*                   bad   = NULL;
     const size_t                  asks  =
@@ -1179,7 +1173,6 @@ d_internal_desc_elicit_read_all(
 
 // 3.3    Finding lines
 //------------------------------------------------------------------------------
-
 /**
  * @brief An ask by its name.
  *
@@ -1592,7 +1585,6 @@ d_internal_desc_elicit_adjunct_taken(
 
 // 5.1    A verb's complements
 //------------------------------------------------------------------------------
-
 /**
  * @brief The complements a takes choice's name says: bare for none, or obj,
  *        that, to and as joined by "+", as D_DESC_FRAME_* bits.
@@ -1713,7 +1705,6 @@ d_internal_desc_elicit_object(
 
 // 5.2    A noun's flags
 //------------------------------------------------------------------------------
-
 /**
  * @brief A noun's flags as its answers settle them: mass where only an amount
  *        of it is said, plural-only where neither one nor an amount is;
@@ -1798,7 +1789,6 @@ d_internal_desc_elicit_noun_flags(
 
 // 5.3    The entry
 //------------------------------------------------------------------------------
-
 /**
  * @brief The entry the answers settle, its forms and flags: those it had,
  *        each form typed in place of the rules', and a noun's flags; for a
@@ -2020,7 +2010,7 @@ d_internal_desc_elicit_entry(
     struct dj_desc_elicit* _form
 )
 {
-    struct dj_desc_entry e;
+    struct dj_desc_entry e;  // filled before it is read
 
     d_internal_desc_elicit_settled(_form,
                                    &e);
@@ -2465,7 +2455,6 @@ d_internal_desc_elicit_sentence(
 
 // 7.1    Choices
 //------------------------------------------------------------------------------
-
 /**
  * @brief Adds a choice to a question being made.
  *
@@ -2787,7 +2776,6 @@ d_internal_desc_elicit_blank(
 
 // 7.2    A question by its name
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes the prompt and choices of a verb's question about the role a
  *        phrase it takes marks (verb.role.PREP).
@@ -3052,7 +3040,6 @@ d_internal_desc_elicit_make(
 
 // 8.1    The questions left
 //------------------------------------------------------------------------------
-
 // dj_internal_desc_left
 //   struct: the names of the questions left to ask, as they are listed.
 struct dj_internal_desc_left
@@ -3494,7 +3481,6 @@ d_internal_desc_elicit_left(
 
 // 8.2    What an answer is worth
 //------------------------------------------------------------------------------
-
 /**
  * @brief How many of a verb's frames' takers among the session's verbs with
  *        frames take what a takes choice says (a frame lets exactly its
@@ -3524,7 +3510,7 @@ d_internal_desc_elicit_frame_takes(
                                           '|');
         const size_t         n   = (bar != NULL) ? (size_t)(bar - at)
                                                  : strlen(at);
-        struct dj_desc_frame f;
+        struct dj_desc_frame f;  // filled before it is read
 
         if (d_desc_frame_read(at,
                               n,
@@ -3725,7 +3711,6 @@ d_internal_desc_elicit_worth(
 
 // 8.3    A verb's fewest frames
 //------------------------------------------------------------------------------
-
 /**
  * @brief Whether _k of the sets a frame may let, from _start on, together let
  *        exactly _target, with what those before them let; their indexes
@@ -4743,7 +4728,7 @@ d_internal_desc_elicit_settle(
     const char*                 gloss                          =
         d_internal_desc_elicit_own_said(_form,
                                         "gloss");
-    struct dj_desc_entry        e;
+    struct dj_desc_entry        e                              = { 0 };
 
     if ( (had == NULL) ||
          (one == NULL) )
@@ -4891,7 +4876,7 @@ d_internal_desc_elicit_check_seen(
     const struct dj_internal_desc_elicit_seen* _seen
 )
 {
-    struct dj_desc_elicit_question q;
+    struct dj_desc_elicit_question q;  // filled before it is read
     char                           name[D_DESC_ELICIT_NAME] = { 0 };
     const char*                    said                     = NULL;
 
@@ -5147,7 +5132,6 @@ d_internal_desc_elicit_check_question(
 
 // 12.1   What it asks about
 //------------------------------------------------------------------------------
-
 /**
  * @brief Two prepositions in order of their spelling, for qsort.
  *
@@ -5352,7 +5336,6 @@ d_internal_desc_elicit_sense(
 
 // 12.2   Making and freeing
 //------------------------------------------------------------------------------
-
 /*
 d_desc_elicit_new
   The category's record (dj_internal_desc_elicit_kinds), the form's zeroed;
@@ -5488,7 +5471,6 @@ d_desc_elicit_free(
 
 // 12.3   Asking and answering
 //------------------------------------------------------------------------------
-
 /*
 d_desc_elicit_next
   The question given last, while it awaits its answer; else, the entry made
@@ -5504,7 +5486,7 @@ d_desc_elicit_next(
     struct dj_desc_elicit_question* _question
 )
 {
-    struct dj_internal_desc_left left;
+    struct dj_internal_desc_left left;  // filled before it is read
     double                       best = -1.0;
 
     if ( (_form == NULL) ||
@@ -5525,7 +5507,7 @@ d_desc_elicit_next(
 
         for (size_t i = 0; i < left.count; ++i)
         {
-            struct dj_desc_elicit_question q;
+            struct dj_desc_elicit_question q;  // filled before it is read
             double                         worth = 0.0;
 
             if (d_internal_desc_elicit_make(_form,
@@ -5636,7 +5618,6 @@ d_desc_elicit_answer(
 
 // 12.4   What it settled
 //------------------------------------------------------------------------------
-
 /*
 d_desc_elicit_line
   The settled lexicon's text (d_internal_desc_elicit_settle), its line's end
@@ -5809,7 +5790,6 @@ d_desc_elicit_row(
 
 // 12.5   The questions and glosses alone
 //------------------------------------------------------------------------------
-
 /*
 d_desc_elicit_read
   The questions read into a record of their own, on the heap, as a form reads

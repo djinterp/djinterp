@@ -27,8 +27,9 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
 *                                                            revised: 2026.12.11
 *******************************************************************************/
-#include "./desc_internal.h"                            // the engine
-#include "../../../../inc/djinterp/c/desc/desc_calc.h"  // the API
+#include "../../../../inc/djinterp/c/desc/desc_calc.h"  // corresponding header
+// djinterp
+#include "./desc_internal.h"  // the engine
 // djinterp: parse's expression core, its parser, signatures and terms
 #include "../../../../inc/djinterp/modules/parse/c/expr/parse.h"      // parse
 #include "../../../../inc/djinterp/modules/parse/c/expr/signature.h"  // ops

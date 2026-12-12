@@ -858,7 +858,7 @@ d_internal_desc_find_live(
     unsigned                      _category
 )
 {
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     char     key[256];
     uint16_t words = 0u;
     const struct dj_desc_entry* entry = NULL;
@@ -2476,7 +2476,7 @@ d_internal_desc_analyse_source(
 {
     const struct dj_desc_entry*       entry = NULL;
     const struct dj_desc_form_spec*   spec = NULL;
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     char                              text[256];
     char                              key[256];
     size_t                            n = 0;
@@ -2697,7 +2697,7 @@ d_desc_lexicon_analyse(
     size_t                        _capacity
 )
 {
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     char     key[256];
     size_t   n = 0;
     uint16_t words = 0u;

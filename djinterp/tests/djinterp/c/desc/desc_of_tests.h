@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -76,22 +76,26 @@ TABLE OF CONTENTS
 // D_TESTS_OF_FACT
 //   macro: a fact's check, which holds for want of a fact where facts are not
 // built.
+// A macro, so that DTest's check names the line it stands on.
 #define D_TESTS_OF_FACT(expr_)                                                 \
     ( (!D_TESTS_OF_FACTS) ||                                                   \
       (expr_) )
 
 // D_TESTS_FACT
 //   macro: D_TEST_CHECK of a fact, which holds where facts are not built.
+// A macro, so that DTest's check names the line it stands on.
 #define D_TESTS_FACT(_suite, _expr)                                            \
     D_TEST_CHECK((_suite),                                                     \
                  D_TESTS_OF_FACT(_expr))
 
 // D_TESTS_OF_N
 //   macro: a size as the suite prints it.
+// A macro, so that it widens a size of any type for printing.
 #define D_TESTS_OF_N(value_)  ((unsigned long long)(value_))
 
 // D_TESTS_OF_SAYS
 //   macro: a check that _text is _expected, which prints the text it got.
+// A macro, so that DTest's check names the line it stands on.
 #define D_TESTS_OF_SAYS(_suite, _name, _text, _expected)                       \
     D_TEST_CHECK_MSG((_suite),                                                 \
                      (_name),                                                  \

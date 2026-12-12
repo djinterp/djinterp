@@ -21,7 +21,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
 *                                                            revised: 2026.12.11
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/desc/desc_djin.h"  // its API
+#include "../../../../inc/djinterp/c/desc/desc_djin.h"  // corresponding header
 // std
 #include <errno.h>   // errno
 #include <stdio.h>   // fgets, getc, snprintf, stdin
@@ -1476,7 +1476,7 @@ d_internal_desc_djin_drive(
 )
 {
     struct dj_desc_elicit_question question = { 0 };
-    char   asked[D_INTERNAL_DESC_DJIN_NAMES][D_DESC_ELICIT_NAME];
+    char   asked[D_INTERNAL_DESC_DJIN_NAMES][D_DESC_ELICIT_NAME] = { 0 };
     char   why[D_INTERNAL_DESC_DJIN_WHY + 32u] = { 0 };
     size_t count = 0u;
     int    next  = d_desc_elicit_next(_form,

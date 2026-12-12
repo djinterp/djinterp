@@ -308,7 +308,7 @@ d_desc_ties_default(
 )
 {
     static const char rules[] = D_CFG_DESC_TIE_RULES;
-    int               status;
+    int               status = 0;
 
     if (_ties == NULL)
     {

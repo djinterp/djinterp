@@ -24,7 +24,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
 *                                                            revised: 2026.12.11
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/desc/desc_book.h"  // its API
+#include "../../../../inc/djinterp/c/desc/desc_book.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // calloc, free, malloc, realloc, strtoul

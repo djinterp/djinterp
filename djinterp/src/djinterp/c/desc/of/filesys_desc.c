@@ -74,6 +74,7 @@
 // D_FS_DESC_KIND_BIT
 //   macro: a kind's plan bit, 1 << kind, which the status's and the entry's
 // plans set beside their own.
+// A macro, so that it is a constant expression the plans can use.
 #define D_FS_DESC_KIND_BIT(kind_) (1u << (kind_))
 
 static const char* const dj_internal_fs_desc_kind_keys[] =
@@ -318,6 +319,8 @@ struct dj_fs_desc_status
 
 // D_FS_DESC_STATUS_FROM
 //   macro: a status of either width, widened field by field.
+// A macro, so that it widens a record of either width, whose fields share their
+// names but not their types.
 #define D_FS_DESC_STATUS_FROM(out_, in_)                                       \
     do                                                                         \
     {                                                                          \
@@ -582,6 +585,7 @@ static const struct dj_desc_op dj_internal_fs_desc_ops_links[] =
 
 // D_FS_DESC_NOUN
 //   macro: the noun unit of a kind.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_FS_DESC_NOUN(kind_, ops_)                                            \
     D_DESC_UNIT(D_DESC_RING_NAME,                                              \
                 D_DESC_LAYER_TYPE,                                             \
@@ -654,6 +658,7 @@ static const struct dj_desc_unit dj_internal_fs_desc_stat_units[] =
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 // D_FS_DESC_SEEN
 //   macro: a field list's row of a status's state now.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_FS_DESC_SEEN(key_, label_, layer_, importance_)                      \
     D_DESC_FIELD((key_),                                                       \
                  (label_),                                                     \
@@ -747,6 +752,8 @@ struct dj_fs_desc_entry
 
 // D_FS_DESC_ENTRY_FROM
 //   macro: an entry of either width, widened.
+// A macro, so that it widens a record of either width, whose fields share their
+// names but not their types.
 #define D_FS_DESC_ENTRY_FROM(out_, in_)                                        \
     do                                                                         \
     {                                                                          \
@@ -950,6 +957,7 @@ static const struct dj_desc_op dj_internal_fs_desc_ops_entry_inode[] =
 
 // D_FS_DESC_NAMES
 //   macro: the sentence's unit of an entry's kind.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_FS_DESC_NAMES(kind_, ops_)                                           \
     D_DESC_UNIT(D_DESC_RING_SENTENCE,                                          \
                 D_DESC_LAYER_TYPE,                                             \
@@ -1221,6 +1229,7 @@ static const struct dj_desc_op dj_internal_fs_desc_ops_code[] =
 
 // D_FS_DESC_LEVEL_NOUN
 //   macro: the noun unit of a level.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_FS_DESC_LEVEL_NOUN(level_, ops_)                                     \
     D_DESC_UNIT(D_DESC_RING_NAME,                                              \
                 D_DESC_LAYER_TYPE,                                             \

@@ -79,8 +79,8 @@ entry's gloss of each, held to the rule.
 */
 int
 main(
-    int    argc,
-    char** argv
+    int    _argc,
+    char** _argv
 )
 {
     struct dj_desc*         session = d_desc_new(&dj_desc_en);
@@ -91,8 +91,8 @@ main(
     unsigned long           bad     = 0u;
 
     if ( (session == NULL) ||
-         (argc < 2) ||
-         (argc - 1 > D_INTERNAL_PROBE_LEXICONS) )
+         (_argc < 2) ||
+         (_argc - 1 > D_INTERNAL_PROBE_LEXICONS) )
     {
         fprintf(stderr,
                 "usage: desc_glosses LEX...\n");
@@ -100,15 +100,15 @@ main(
         return 2;
     }
 
-    for (int i = 1; i < argc; ++i)
+    for (int i = 1; i < _argc; ++i)
     {
         size_t size     = 0u;
         char   why[256] = { 0 };
 
-        texts[n] = d_internal_probe_file(argv[i],
+        texts[n] = d_internal_probe_file(_argv[i],
                                          &size);
         words[n] = d_desc_lexicon_new(&dj_desc_en,
-                                      argv[i]);
+                                      _argv[i]);
 
         if ( (texts[n] == NULL) ||
              (words[n] == NULL) ||
@@ -121,7 +121,7 @@ main(
                          words[n]) != D_DESC_OK) )
         {
             printf("%s: does not load: %s\n",
-                   argv[i],
+                   _argv[i],
                    why);
 
             return 2;
@@ -153,7 +153,7 @@ main(
                                      sizeof(word)))
             {
                 printf("%s %s: \"%s\" lacks '%s'\n",
-                       argv[k + 1],
+                       _argv[k + 1],
                        e->lemma,
                        e->gloss,
                        word);

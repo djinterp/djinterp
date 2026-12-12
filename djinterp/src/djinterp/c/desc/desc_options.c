@@ -12,8 +12,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.12.11
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding
-
+#include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding header
 // std
 #include <string.h>  // strcmp, strlen
 // djinterp
@@ -175,6 +174,7 @@ static const struct dj_option_env_name TIE_OFFERS[] =
 // D_INTERNAL_DESC_CHOICE_ROW
 //   macro: a CHOICE row of describe's, its names those built, its default a
 // knob, named in the row.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_INTERNAL_DESC_CHOICE_ROW(name, built, knob, help)                    \
     D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE,                                 \
                      name,                                                     \

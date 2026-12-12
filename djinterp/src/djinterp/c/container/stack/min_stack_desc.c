@@ -1110,7 +1110,7 @@ d_internal_min_stack_is_top(
 {
     static const char* const     parts[] = { "det", "of", NULL };
     static const char* const     dets[]  = { "the", NULL };
-    const struct dj_desc_term*   of;
+    const struct dj_desc_term*   of = NULL;
 
     of = d_desc_term_part(_session,
                           _term,
@@ -1192,9 +1192,9 @@ d_internal_min_stack_as_said(
 {
     static const char* const     now[]   = { "now", NULL };
     static const char* const     words[] = { "adv", "freq", NULL };
-    const struct dj_desc_term*   other;
-    const char*                  word;
-    char                         why[160];
+    const struct dj_desc_term*   other = NULL;
+    const char*                  word = NULL;
+    char                         why[160];  // filled before it is read
 
     other = d_internal_min_stack_other(_s->session,
                                        _clause,
@@ -1495,10 +1495,10 @@ d_internal_min_stack_push(
     static const char* const     parts[] = { "obj", "onto", "on", "to", "adv",
                                              NULL };
     struct dj_desc*              session = _s->session;
-    const struct dj_desc_term*   what;
-    size_t                       first;
-    size_t                       count;
-    int                          status;
+    const struct dj_desc_term*   what = NULL;
+    size_t                       first = 0u;
+    size_t                       count = 0u;
+    int                          status = 0;
 
     if (d_internal_min_stack_as_said(_s,
                                      _clause,
@@ -1658,8 +1658,8 @@ d_internal_min_stack_popped_as_said(
 {
     static const char* const     parts[] = { "obj", "from", "off", "adv",
                                              NULL };
-    const struct dj_desc_term*   from;
-    size_t                       i;
+    const struct dj_desc_term*   from = NULL;
+    size_t                       i = 0u;
 
     if (d_internal_min_stack_as_said(_s,
                                      _clause,
@@ -2211,7 +2211,7 @@ d_internal_min_stack_command(
     struct dj_desc*              session = _s->session;
     const struct dj_desc_term*   verb    = d_desc_term_item(_clause,
                                                             1);
-    const struct dj_desc_term* what;
+    const struct dj_desc_term* what = NULL;
 
     if (d_internal_min_stack_symbol(session,
                                     verb,
@@ -2727,7 +2727,7 @@ d_internal_min_stack_asked(
                                              "voice", "freq", NULL };
     const struct dj_desc_term* verb = d_desc_term_item(_clause,
                                                        1);
-    const struct dj_desc_term* other;
+    const struct dj_desc_term* other = NULL;
 
     if ( !d_internal_min_stack_symbol(_s->session,
                                       verb,

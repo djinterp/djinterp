@@ -11,7 +11,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
 *                                                            revised: 2026.12.11
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/desc/desc_object.h"  // its API
+#include "../../../../inc/djinterp/c/desc/desc_object.h"  // corresponding header
 
 
 //==============================================================================

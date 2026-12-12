@@ -120,14 +120,21 @@ d_example_total(
                             2u);
 }
 
-/*
-d_example_command
-  One command: "add 5" and "subtract 3", (clause add (obj 5)) with nothing
-else said, and "reset the tally". An add or a subtract that says more ("add
-5 twice", "add 5 to the list") is refused, never done as if the rest were
-not there (M2); any other clause is not the tally's. Nothing is done when
-_dry is not 0.
-*/
+/**
+ * @brief One command of the tally's: "add 5" and "subtract 3", (clause add (obj
+ *        5)) with nothing else said, and "reset the tally".
+ *
+ * @param[in,out] _tally    the tally.
+ * @param[in,out] _session  the session.
+ * @param[in]     _clause   the command's clause.
+ * @param[in]     _dry      0 to act; else only to answer whether it would.
+ * @param[out]    _reply    on a refusal, why.
+ * @return D_DESC_OK; D_DESC_REFUSED for an add or a subtract that says more;
+ *         D_DESC_NOT_MINE for any other clause.
+ *
+ * An add or a subtract that says more ("add 5 twice", "add 5 to the list") is
+ * refused, never done as if the rest were not there (M2).
+ */
 static int
 d_example_command(
     struct d_example_tally*    _tally,
@@ -187,15 +194,23 @@ d_example_command(
     return D_DESC_NOT_MINE;
 }
 
-/*
-d_example_accept
-  The tally's receiver: what it does with a meaning desc read. A command,
-or commands one after the other ("add 3, then subtract 2": (command (and C1
-C2))), all of them or none: each is checked before any is done. "what is
-the total?" is answered. Anything else is not the tally's. desc asks
-first whether it would (_dry 1), then tells it to (_dry 0); either way it
-answers with the total.
-*/
+/**
+ * @brief The tally's receiver: what it does with a meaning desc read.
+ *
+ * @param[in,out] _context  the tally.
+ * @param[in,out] _session  the session.
+ * @param[in]     _meaning  the reading's meaning.
+ * @param[in]     _dry      1 when desc asks whether it would; 0 when it tells
+ *                          it to.
+ * @param[out]    _reply    the total; on a refusal, why.
+ * @return D_DESC_OK; D_DESC_REFUSED when a command is refused; D_DESC_NOT_MINE
+ *         for anything not the tally's.
+ *
+ * A command, or commands one after the other ("add 3, then subtract 2":
+ * (command (and C1 C2))), all of them or none: each is checked before any is
+ * done. "what is the total?" is answered. desc asks first whether it would
+ * (_dry 1), then tells it to (_dry 0); either way it answers with the total.
+ */
 static int
 d_example_accept(
     void*                      _context,

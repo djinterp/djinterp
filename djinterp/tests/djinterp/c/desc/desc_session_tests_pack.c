@@ -98,10 +98,16 @@ static const char dj_internal_tests_desc_sled[] =
     "noun sled\n"
     "noun bank sense=snowbank\n";
 
-/*
-d_tests_desc_pack_read
-  Reads a sentence; its first reading's meaning, written, into _out; the status.
-*/
+/**
+ * @brief Reads a sentence: its first reading's meaning, written.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _text      the sentence.
+ * @param[out]    _out       the meaning.
+ * @param[in]     _capacity  _out's size, in bytes.
+ * @return D_DESC_OK for one reading, D_DESC_AMBIGUOUS for more; else the
+ *         reading's status.
+ */
 static int
 d_tests_desc_pack_read(
     struct dj_desc* _session,
@@ -130,10 +136,16 @@ d_tests_desc_pack_read(
     return (report.count == 1u) ? D_DESC_OK : D_DESC_AMBIGUOUS;
 }
 
-/*
-d_tests_desc_pack_put
-  Loads a pack's text; the status.
-*/
+/**
+ * @brief Loads a pack's text.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _text      the pack, NUL-ended.
+ * @param[out]    _pack      the pack loaded.
+ * @param[out]    _why       why it was refused.
+ * @param[in]     _capacity  _why's size, in bytes.
+ * @return d_desc_pack_load's status.
+ */
 static int
 d_tests_desc_pack_put(
     struct dj_desc*       _session,
@@ -618,10 +630,13 @@ d_tests_desc_pack_limits(
 // 4.  STAMPS AND CHECKS
 //==============================================================================
 
-/*
-d_tests_desc_pack_stamped
-  The lamp, stamped with a digest.
-*/
+/**
+ * @brief The lamp, stamped with a digest.
+ *
+ * @param[in]  _digest    the digest.
+ * @param[out] _out       the pack's text.
+ * @param[in]  _capacity  _out's size, in bytes.
+ */
 static void
 d_tests_desc_pack_stamped(
     uint64_t _digest,
@@ -743,8 +758,8 @@ d_tests_desc_pack_check(
         "dim the lamp => dim a lamp\n";
     struct dj_desc*        session = d_desc_new(&dj_desc_en);
     struct dj_desc*        other   = d_desc_new(&dj_desc_en);
-    struct dj_desc_pack*   pack;
-    char                   why[512];
+    struct dj_desc_pack*   pack = NULL;
+    char                   why[512] = { 0 };
 
     (void)d_test_suite_test(_suite,
                             "a pack's corpus, read by d_desc_check");
@@ -791,10 +806,16 @@ d_tests_desc_pack_check(
 // 5.  SCOPED SENSES
 //==============================================================================
 
-/*
-d_tests_desc_pack_take
-  A receiver that takes every meaning, and keeps it written.
-*/
+/**
+ * @brief A receiver that takes every meaning, and keeps it written.
+ *
+ * @param[out] _context  the meaning, written, in a buffer of 256 bytes.
+ * @param[in]  _session  the session.
+ * @param[in]  _meaning  the reading's meaning.
+ * @param[in]  _dry      unread.
+ * @param[out] _reply    unread.
+ * @return D_DESC_OK.
+ */
 static int
 d_tests_desc_pack_take(
     void*                      _context,

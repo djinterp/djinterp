@@ -885,6 +885,7 @@ d_desc_rules_form(
 )
 {
     struct dj_internal_desc_rules_out   o = { 0 };
+    // work: filled before it is read
     char                                work[D_INTERNAL_DESC_RULES_WORD];
     size_t                              start = 0u;
     size_t                              end = 0u;
@@ -992,6 +993,7 @@ d_desc_rules_lemma(
 )
 {
     struct dj_internal_desc_rules_out   o = { 0 };
+    // work: filled before it is read
     char                                work[D_INTERNAL_DESC_RULES_WORD];
     long                                got = 0;
     int                                 whole = 0;

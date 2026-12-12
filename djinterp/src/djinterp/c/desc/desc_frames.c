@@ -1050,7 +1050,7 @@ d_internal_desc_frames_map(
     const struct dj_internal_desc_clause* _c
 )
 {
-    // not zeroed: the role is written before it is read
+    // filled before it is read: the role, not zeroed
     char role[256];
 
     for (unsigned k = 0; k < _c->count; ++k)
@@ -1099,6 +1099,41 @@ d_internal_desc_frames_map(
 }
 
 /**
+ * @brief The clause's phrases a frame lists: bit k set where a mark of the
+ *        frame names phrase k's head.
+ *
+ * @param[in] _frame  the frame.
+ * @param[in] _c      the clause.
+ *
+ * @return the bits of the phrases listed.
+ */
+static uint16_t
+d_internal_desc_frames_listed(
+    const struct dj_desc_frame*           _frame,
+    const struct dj_internal_desc_clause* _c
+)
+{
+    uint16_t listed = 0u;
+
+    for (unsigned k = 0; k < _c->count; ++k)
+    {
+        for (unsigned m = 0; m < _frame->count; ++m)
+        {
+            if ( (_frame->marks[m].marker_size ==
+                  _c->phrases[k].head_size) &&
+                 (memcmp(_frame->marks[m].marker,
+                         _c->phrases[k].head,
+                         _c->phrases[k].head_size) == 0) )
+            {
+                listed |= (uint16_t)(1u << k);
+            }
+        }
+    }
+
+    return listed;
+}
+
+/**
  * @brief What is to blame when none of a verb's frames lets a clause be: a
  *        phrase none of them lists that is no adjunct there; else a
  *        complement said that none takes; else one each of them needs and
@@ -1133,24 +1168,10 @@ d_internal_desc_frames_blame(
                               size,
                               &frame) == 0)
         {
-            takes |= (unsigned)(frame.need | frame.may);
-            needs &= (unsigned)frame.need;
-
-            // each phrase a mark of this frame lists
-            for (unsigned k = 0; k < _c->count; ++k)
-            {
-                for (unsigned m = 0; m < frame.count; ++m)
-                {
-                    if ( (frame.marks[m].marker_size ==
-                          _c->phrases[k].head_size) &&
-                         (memcmp(frame.marks[m].marker,
-                                 _c->phrases[k].head,
-                                 _c->phrases[k].head_size) == 0) )
-                    {
-                        listed |= (uint16_t)(1u << k);
-                    }
-                }
-            }
+            takes  |= (unsigned)(frame.need | frame.may);
+            needs  &= (unsigned)frame.need;
+            listed |= d_internal_desc_frames_listed(&frame,
+                                                    _c);
         }
 
         at = (bar != NULL) ? bar + 1 : NULL;
@@ -1188,6 +1209,8 @@ did, but a relative clause's takes no phrase. Else its parts
 its phrases' roles written in (d_internal_desc_frames_map) and its cost
 added; where no frame fits, the part to blame
 (d_internal_desc_frames_blame).
+Long as it takes those steps in their order, each a call, with its check
+between.
 */
 int
 d_desc_frames_fit(

@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/c/desc/desc_elicit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -85,7 +85,6 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Kinds
 //------------------------------------------------------------------------------
-
 // D_DESC_ELICIT_JUDGE
 //   constant: a question answered yes or no.
 #define D_DESC_ELICIT_JUDGE   1u
@@ -104,7 +103,6 @@ D_EXTERN_C_BEGIN
 
 // 1.2    Limits
 //------------------------------------------------------------------------------
-
 // D_DESC_ELICIT_CHOICES
 //   constant: the most choices a question has.
 #define D_DESC_ELICIT_CHOICES 40u
@@ -148,7 +146,6 @@ struct dj_desc_elicit;
 
 // 2.1    Making and freeing
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes a form about a word, from a language's questions.
  *
@@ -189,7 +186,6 @@ d_desc_elicit_free(
 
 // 2.2    Asking and answering
 //------------------------------------------------------------------------------
-
 /**
  * @brief The next question: of those its answers so far leave to ask, the one
  *        whose answer is least foreseen from the words whose answers are
@@ -227,7 +223,6 @@ d_desc_elicit_answer(
 
 // 2.3    What it settled
 //------------------------------------------------------------------------------
-
 /**
  * @brief The word's lexicon line, as settled: the fields it had and the form
  *        did not ask about, kept.
@@ -279,7 +274,6 @@ d_desc_elicit_row(
 
 // 2.4    The questions and glosses alone
 //------------------------------------------------------------------------------
-
 /**
  * @brief Reads a language's questions as a form reads them, each line held to
  *        desc_elicit.abnf, without a word or a session: for a gate, or a

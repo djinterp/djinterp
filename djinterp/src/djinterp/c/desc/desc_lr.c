@@ -19,9 +19,9 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
 *                                                            revised: 2026.12.11
 *******************************************************************************/
-#include "./desc_internal.h"                               // the engine
-#include "../../../../inc/djinterp/c/desc/desc_lr.h"       // its API
+#include "../../../../inc/djinterp/c/desc/desc_lr.h"  // corresponding header
 // djinterp
+#include "./desc_internal.h"                                      // the engine
 #include "../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // sinks
 #include "../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // grammars
 #include "../../../../inc/djinterp/modules/parsegen/c/lower.h"    // BNF
@@ -1728,7 +1728,7 @@ d_internal_desc_lr_tables(
     {
         const char*   name = d_parsegen_tables_symbol_name(_lr->tables,
                                                            t);
-        size_t        k;
+        size_t        k    = 0u;
 
         for (k = 0;
              (k < _lr->terminal_count) &&

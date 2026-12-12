@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/desc/desc_units.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -194,12 +194,14 @@ D_EXTERN_C_BEGIN
 // unit table's row. desc.h's layers are enum constants, which #if cannot
 // read, so the names map to numbers here; a misspelt name is an undefined
 // macro, which -Wundef reports.
+// A macro, so that #if can read it.
 #define D_DESC_BUILT(ring, layer)                                              \
     D_INTERNAL_DESC_BUILT(D_INTERNAL_DESC_RING_##ring,                         \
                           D_INTERNAL_DESC_LAYER_##layer)
 
 // D_INTERNAL_DESC_BUILT
 //   macro: D_DESC_BUILT's test, on a ring's and a layer's numbers.
+// A macro, so that #if can read it.
 #define D_INTERNAL_DESC_BUILT(ring, layer)                                     \
     ( (D_CFG_DESC_ENABLED != 0) &&                                             \
       (D_CFG_DESC_UNITS != 0) &&                                               \
@@ -398,6 +400,7 @@ struct dj_desc_op
 // D_DESC_T, D_DESC_F, D_DESC_PL, D_DESC_WORDS, D_DESC_END
 //   macros: an op array's entries. An array ends with D_DESC_END, and units
 // that say the same thing share one.
+// A macro, so that it can stand in a static table's initialiser.
 
 // 2.1.3.1
 // D_DESC_T
@@ -449,6 +452,7 @@ struct dj_desc_unit
 // D_DESC_UNIT, D_DESC_UNIT_ARTICLE
 //   macros: a unit table's row, its article chosen by its first word, or
 // given.
+// A macro, so that it can stand in a static table's initialiser.
 
 // 2.1.5.1
 // D_DESC_UNIT
@@ -488,6 +492,7 @@ struct dj_desc_field
 // 2.2.2
 // D_DESC_FIELD
 //   macro: a field list's row.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_DESC_FIELD(key, label, layer, importance, truth)                     \
     { (key), (label), (uint8_t)(layer), (uint8_t)(importance),                 \
       (uint8_t)(truth), 0u }
@@ -534,6 +539,8 @@ struct dj_desc_type
 //   macros: a described type's dj_desc_type; and a table's pointer and
 // count for a dj_desc_type's initialiser, or null and 0 when the knobs leave
 // that engine out, so the table may sit inside #if D_CFG_DESC_UNITS.
+// A macro, so that it counts a static table's rows where the table is named,
+// and gives none where the knobs build none.
 
 // 2.3.4.1
 // D_DESC_OF

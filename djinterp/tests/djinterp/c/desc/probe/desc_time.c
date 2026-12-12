@@ -180,8 +180,8 @@ that passes is written as the new record.
 */
 int
 main(
-    int    argc,
-    char** argv
+    int    _argc,
+    char** _argv
 )
 {
     struct dj_desc*           s         = d_desc_new(&dj_desc_en);
@@ -195,17 +195,17 @@ main(
     int                       pass      = 0;
     int                       again     = 0;
 
-    for (int i = 1; i < argc; ++i)
+    for (int i = 1; i < _argc; ++i)
     {
         // the stack's words, or the record's path
-        if (strcmp(argv[i],
+        if (strcmp(_argv[i],
                    "--stack") == 0)
         {
             stack = d_min_stack_desc_new(s);
         }
         else
         {
-            path = argv[i];
+            path = _argv[i];
         }
     }
 

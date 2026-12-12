@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/c/desc/desc_book.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -86,7 +86,6 @@ struct dj_desc_tab;
 
 // 1.1    Opening, saving and freeing
 //------------------------------------------------------------------------------
-
 /**
  * @brief Opens a workbook from an .xlsx file's bytes.
  *
@@ -146,7 +145,6 @@ d_desc_book_free(
 
 // 2.1    Opening and adding a tab
 //------------------------------------------------------------------------------
-
 /**
  * @brief Opens a tab by its name, or gives it again where it is open.
  *
@@ -191,7 +189,6 @@ d_desc_book_add_tab(
 
 // 2.2    Reading
 //------------------------------------------------------------------------------
-
 /**
  * @brief How many rows the tab has: one past its last row with a cell.
  *
@@ -245,7 +242,6 @@ d_desc_tab_column(
 
 // 2.3    Writing
 //------------------------------------------------------------------------------
-
 /**
  * @brief Sets a cell's text, making the cell and its row where there are
  *        none; an empty text leaves the cell its style and no value.

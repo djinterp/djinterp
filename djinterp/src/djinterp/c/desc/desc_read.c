@@ -434,11 +434,11 @@ d_internal_desc_expect(
         D_DESC_CATEGORY_DET, D_DESC_CATEGORY_PREP, D_DESC_CATEGORY_CONJ
     };
     struct dj_desc_chart*           c = _r->chart;
-    const struct dj_desc_entry*     entry;
-    const char*                     text;
-    size_t                          i;
-    size_t                          l;
-    uint8_t                         word;
+    const struct dj_desc_entry*     entry = NULL;
+    const char*                     text = NULL;
+    size_t                          i = 0u;
+    size_t                          l = 0u;
+    uint8_t                         word = 0u;
 
     if (c->quiet)
     {
@@ -749,7 +749,7 @@ d_internal_desc_fill_list(
     const struct dj_desc_term* const* _slots
 )
 {
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     const struct dj_desc_term*    items[96];
     const struct dj_desc_term**   kept = NULL;
     const struct dj_desc_term*    filled = NULL;
@@ -1384,7 +1384,7 @@ d_desc_spot(
 )
 {
     struct dj_desc_spot*                spot = &_chart->spots[_at];
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     struct dj_desc_lexeme               found[D_INTERNAL_DESC_LEXEMES];
     struct dj_internal_desc_attaching   attaching;
 
@@ -2182,6 +2182,7 @@ d_internal_desc_lexeme_term(
  *       verb's other forms, a participle or a gerund, only when wanted. A
  *       noun or a name is the third person. A .framed slot takes a verb with
  *       frames only.
+ *       Long as it holds a lexeme to each of those in turn.
  *
  * @param[in,out] _r         the reading.
  * @param[in]     _e         the slot.

@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/desc/of/desc_of.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -100,6 +100,7 @@ struct dj_desc_of_layout
 // D_DESC_OF_LAYOUT_SIZE
 //   macro: the row of a layout table that checks a type's size against its
 // record's. Both are struct tags.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_DESC_OF_LAYOUT_SIZE(type_, record_)                                  \
     { #type_, NULL, sizeof(struct record_), sizeof(struct type_), 0u, 0u }
 
@@ -108,6 +109,7 @@ struct dj_desc_of_layout
 //   macro: the row of a layout table that checks one field a describer
 // reads: its offset and its width, in the record and in the type. The field
 // has the same name in both.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_DESC_OF_LAYOUT_FIELD(type_, record_, field_)                         \
     { #type_, #field_,                                                         \
       offsetof(struct record_,                                                 \

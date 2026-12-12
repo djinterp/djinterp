@@ -1794,6 +1794,7 @@ d_internal_desc_gen_key(
 /**
  * @brief Reads one of language.def's lines: by its key, or ordinals,
  *        contraction, space-before and space.
+ *        Long as it reads each key in turn.
  *
  * @param[in,out] _gen     the run.
  * @param[in]     _data    the dimensions.

@@ -48,12 +48,19 @@ static const char* const dj_internal_tests_desc_frames_words =
     "verb hide past=hid participle=hidden frame=obj refuses=\"by near\"\n"
     "noun shelf plural=shelves\n";
 
-/*
-d_tests_desc_frames_read
-  Reads a sentence: its first reading's meaning, written, into _out, and its
-penalty into *_penalty; where nothing reads, the report's message into _out.
-The status.
-*/
+/**
+ * @brief Reads a sentence: its first reading's meaning, written, and its
+ *        penalty.
+ *
+ * @param[in,out] _session   the session that reads it.
+ * @param[in]     _text      the sentence.
+ * @param[out]    _out       the meaning; where nothing reads, the report's
+ *                           message.
+ * @param[in]     _capacity  _out's size, in bytes.
+ * @param[out]    _penalty   the reading's penalty; 0 where nothing reads.
+ * @return D_DESC_OK; else the reading's status, D_DESC_NO_READING where it read
+ *         to nothing.
+ */
 static int
 d_tests_desc_frames_read(
     struct dj_desc* _session,
@@ -93,11 +100,15 @@ d_tests_desc_frames_read(
     return D_DESC_OK;
 }
 
-/*
-d_tests_desc_frames_back
-  Reads a sentence, says its first reading into _said, and reads that: 1 when
-both read to the same meaning, else 0.
-*/
+/**
+ * @brief Reads a sentence, says its first reading, and reads that.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _text      the sentence.
+ * @param[out]    _said      the first reading, said; "" when nothing reads.
+ * @param[in]     _capacity  _said's size, in bytes.
+ * @return 1 when both read to the same meaning; else 0.
+ */
 static int
 d_tests_desc_frames_back(
     struct dj_desc* _session,
@@ -145,12 +156,15 @@ d_tests_desc_frames_back(
                    again) == 0);
 }
 
-/*
-d_tests_desc_frames_session
-  A session of English that reads through a lexicon of the verbs with frames
-(dj_internal_tests_desc_frames_words), made in *_words; NULL when either could
-not be made.
-*/
+/**
+ * @brief A session of English that reads through a lexicon of the verbs with
+ *        frames (dj_internal_tests_desc_frames_words).
+ *
+ * @param[out] _words  the lexicon, which the caller frees after the session;
+ *                     NULL when either could not be made.
+ * @return the session, which the caller frees; NULL when either could not be
+ *         made.
+ */
 static struct dj_desc*
 d_tests_desc_frames_session(
     struct dj_desc_lexicon** _words

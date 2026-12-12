@@ -30,10 +30,14 @@
 // 1.  HELPERS
 //==============================================================================
 
-/*
-d_tests_desc_meaning
-  A reading's meaning as its s-expression, or "" when none.
-*/
+/**
+ * @brief A sentence's first reading: its meaning as its s-expression.
+ *
+ * @param[in,out] _session   the session that reads it.
+ * @param[in]     _sentence  the sentence.
+ * @return the meaning, in a static buffer the next call writes over; "" when
+ *         nothing reads.
+ */
 static const char*
 d_tests_desc_meaning(
     struct dj_desc* _session,
@@ -41,7 +45,7 @@ d_tests_desc_meaning(
 )
 {
     static char             text[1024];
-    struct dj_desc_report   report;
+    struct dj_desc_report   report = { 0 };
 
     text[0] = '\0';
 
@@ -194,7 +198,7 @@ d_tests_desc_articles(
         "unicorn", "university", "one", "European", "user", "utility",
         "uranium", "UTF-8", "1", "keeper", "rhombicosidodecahedron", NULL
     };
-    size_t i;
+    size_t i = 0u;
     int    all = 1;
 
     (void)d_test_suite_test(_suite,
@@ -229,10 +233,12 @@ d_tests_desc_articles(
     return;
 }
 
-/*
-d_tests_desc_utf8
-  Whether a text is UTF-8 throughout, by djinterp's own reading of it.
-*/
+/**
+ * @brief Whether a text is UTF-8 throughout, by djinterp's own reading of it.
+ *
+ * @param[in] _text  the text, NUL-ended.
+ * @return 1 when every character in it decodes; else 0.
+ */
 static int
 d_tests_desc_utf8(
     const char* _text
@@ -285,11 +291,11 @@ d_tests_desc_characters(
 {
     // a word whose first letter is the ligature oe
     static const char       oeuvre[] = "noun \xC5\x93uvre\n";
-    struct dj_desc*         session;
-    struct dj_desc_report   report;
-    char                    upper[64];
-    char                    message[64];
-    size_t                  i;
+    struct dj_desc*         session = NULL;
+    struct dj_desc_report   report = { 0 };
+    char                    upper[64] = { 0 };
+    char                    message[64] = { 0 };
+    size_t                  i = 0u;
     int                     all = 1;
 
     session = d_desc_new(&dj_desc_en);
@@ -403,13 +409,13 @@ d_tests_desc_lexicons(
         "noun box\nnoun party\nnoun leaf\nnoun sheep invariant\n"
         "noun \"goal box\"\nverb stop\nverb go s=goes past=went "
         "participle=gone\n";
-    struct dj_desc_lexicon* core;
-    struct dj_desc_lexicon* solids;
-    struct dj_desc_lexicon* both;
-    struct dj_desc_lexicon* back;
-    struct dj_desc_analysis found[4];
-    const struct dj_desc_entry* entry;
-    char                      form[64];
+    struct dj_desc_lexicon* core = NULL;
+    struct dj_desc_lexicon* solids = NULL;
+    struct dj_desc_lexicon* both = NULL;
+    struct dj_desc_lexicon* back = NULL;
+    struct dj_desc_analysis found[4] = { 0 };
+    const struct dj_desc_entry* entry = NULL;
+    char                      form[64] = { 0 };
 
     core   = d_desc_lexicon_new(&dj_desc_en,
                                 "core");
@@ -867,10 +873,10 @@ d_tests_desc_budget(
 )
 {
 #if (D_CFG_DESC_BUDGET != 0) && (D_CFG_DESC_BUDGET <= 262144)
-    struct dj_desc_report   report;
-    char                    many[1024];
+    struct dj_desc_report   report = { 0 };
+    char                    many[1024] = { 0 };
     size_t                  at = 6;
-    unsigned                k;
+    unsigned                k = 0u;
 
     (void)d_test_suite_test(_suite,
                             "a reading past its budget stops there, "
@@ -940,10 +946,10 @@ d_tests_desc_grammar(
     static const char* const  note = "S x.noted : zork \"zap\"  # a note\n"
                                      "    => (statement (say \"a # b\")) # a "
                                      "note\n";
-    struct dj_desc*           session;
-    struct dj_desc_lexicon*   words;
-    char                      why[256];
-    size_t                    i;
+    struct dj_desc*           session = NULL;
+    struct dj_desc_lexicon*   words = NULL;
+    char                      why[256] = { 0 };
+    size_t                    i = 0u;
 
     session = d_desc_new(&dj_desc_en);
 
@@ -1220,11 +1226,17 @@ static const char* const dj_internal_tests_desc_tie_grammar =
     "S zz.flat read rank=-1 : push {number}  => (statement (flat $1))\n"
     "S zz.zork read cost=1  : push the zork  => (statement (zork))\n";
 
-/*
-d_tests_desc_tie_first
-  What a session puts first with a chain, when the chain leaves one first; ""
-when it leaves a tie, or nothing reads.
-*/
+/**
+ * @brief What a session puts first with a chain of ties: its first reading's
+ *        meaning, when the chain leaves one first.
+ *
+ * @param[in,out] _session   the session; its ties become the chain.
+ * @param[in]     _rules     the chain, as text.
+ * @param[in]     _sentence  the sentence read.
+ * @param[out]    _report    the reading's report.
+ * @return the meaning, in a static buffer the next call writes over; "" when
+ *         the chain leaves a tie, or nothing reads.
+ */
 static const char*
 d_tests_desc_tie_first(
     struct dj_desc*        _session,
@@ -1261,10 +1273,13 @@ d_tests_desc_tie_first(
     return text;
 }
 
-/*
-d_tests_desc_tie_statement
-  Whether a meaning is a statement.
-*/
+/**
+ * @brief Whether a meaning is a statement.
+ *
+ * @param[in] _session  the session, which holds the symbols' text.
+ * @param[in] _meaning  the meaning; may be NULL.
+ * @return 1 when it is a list headed "statement"; else 0.
+ */
 static int
 d_tests_desc_tie_statement(
     const struct dj_desc*      _session,
@@ -1279,10 +1294,18 @@ d_tests_desc_tie_statement(
                    "statement") == 0);
 }
 
-/*
-d_tests_desc_tie_take
-  A receiver that accepts all; one that refuses a statement.
-*/
+/**
+ * @brief A receiver that accepts all; given a context, one that refuses a
+ *        statement.
+ *
+ * @param[in]  _context  non-null to refuse statements.
+ * @param[in]  _session  the session.
+ * @param[in]  _meaning  the reading's meaning.
+ * @param[in]  _dry      whether it is only asked; it acts on nothing either
+ *                       way.
+ * @param[out] _reply    on a refusal, why.
+ * @return D_DESC_REFUSED for a statement it refuses; else D_DESC_OK.
+ */
 static int
 d_tests_desc_tie_take(
     void*                      _context,
@@ -1308,10 +1331,17 @@ d_tests_desc_tie_take(
     return D_DESC_OK;
 }
 
-/*
-d_tests_desc_tie_machine
-  A machine that keeps the statements, or cannot tell (context non-null).
-*/
+/**
+ * @brief A machine rule that keeps the statements among the readings tied;
+ *        given a context, one that cannot tell them apart.
+ *
+ * @param[in]  _context  non-null to say it cannot tell.
+ * @param[in]  _session  the session.
+ * @param[in]  _tied     the readings still tied, in the order read.
+ * @param[in]  _count    how many.
+ * @param[out] _keep     1 for each statement, 0 for the rest.
+ * @return 1 when given a context, so that all are kept; else 0.
+ */
 static int
 d_tests_desc_tie_machine(
     void*                         _context,
@@ -1505,11 +1535,11 @@ d_tests_desc_tie_reading(
                              NULL,
                              &d_tests_desc_tie_take,
                              NULL);
-    struct dj_desc_report      report;
-    struct dj_desc_reply       reply;
+    struct dj_desc_report      report = { 0 };
+    struct dj_desc_reply       reply = { 0 };
     struct dj_desc_ties        ties = *d_desc_ties(_session);
-    const struct dj_desc_part* part;
-    size_t                     i;
+    const struct dj_desc_part* part = NULL;
+    size_t                     i = 0u;
     int                        nested = 1;
 
     (void)d_test_suite_test(_suite,
@@ -1671,9 +1701,9 @@ d_tests_desc_tie_rules(
                              &picky,
                              &d_tests_desc_tie_take,
                              NULL);
-    struct dj_desc_report      report;
-    struct dj_desc_reply       reply;
-    struct dj_desc_ties        ties;
+    struct dj_desc_report      report = { 0 };
+    struct dj_desc_reply       reply = { 0 };
+    struct dj_desc_ties        ties = { 0 };
 
     (void)d_test_suite_test(_suite,
                             "each rule keeps the readings it likes "
@@ -1802,10 +1832,13 @@ d_tests_desc_tie_rules(
     return;
 }
 
-/*
-d_tests_desc_tie_session
-  A session with the stack's words and the constructions made to tie.
-*/
+/**
+ * @brief A session of English with the stack's words and the constructions made
+ *        to tie.
+ *
+ * @param[in] _words  the stack's lexicon.
+ * @return the session, which the caller frees; NULL when it could not be made.
+ */
 static struct dj_desc*
 d_tests_desc_tie_session(
     const struct dj_desc_lexicon* _words

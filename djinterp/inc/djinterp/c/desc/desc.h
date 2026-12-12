@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/c/desc/desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -355,8 +355,6 @@ d_desc_emit(
     uint32_t                _truth
 )
 {
-    struct dj_desc_fact fact;  // filled below before it is read
-
     if (d_desc_wants(_sink,
                      _layer,
                      _importance) == 0)
@@ -370,13 +368,14 @@ d_desc_emit(
         return 0;
     }
 
-    fact.key        = _key;
-    fact.label      = _label;
-    fact.value      = _value;
-    fact.depth      = _sink->depth;
-    fact.layer      = (uint16_t)_layer;
-    fact.importance = (uint8_t)_importance;
-    fact.truth      = (uint8_t)_truth;
+    // the fact, its fields in the struct's order
+    struct dj_desc_fact fact = { _key,
+                                 _label,
+                                 _value,
+                                 _sink->depth,
+                                 (uint16_t)_layer,
+                                 (uint8_t)_importance,
+                                 (uint8_t)_truth };
 
     if (_sink->machine->fact(_sink->context,
                              &fact) != 0)

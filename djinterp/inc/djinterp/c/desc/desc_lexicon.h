@@ -79,12 +79,12 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
 // djinterp
-#include "../djinterp.h"     // framework root
+#include "../djinterp.h"    // framework root
 #include "./desc_layout.h"  // D_DESC_FEATURE_*, D_DESC_DIMENSION_*
 #include "./desc_object.h"  // the root
+// re_std
+#include "../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
 
 
 D_EXTERN_C_BEGIN
@@ -258,11 +258,15 @@ struct dj_desc_layout
 //   macro: every field at once: each field's high bit, set where the field is
 // not 0 (adding lo to a field's low bits carries into its high bit when any
 // is set, and never past it).
+// A macro, so that it is a constant expression on features of any language's
+// width.
 #define D_DESC_SAID(_v, _lo, _hi)                                           \
     ((((((_v) & (_lo)) + (_lo)) | (_v)) & (_hi)))
 
 // D_DESC_AGREE
 //   macro: 1 when two words of features agree: no field both say differs.
+// A macro, so that it is a constant expression on features of any language's
+// width.
 #define D_DESC_AGREE(_a, _b, _fields, _lo, _hi)                               \
     ( ( D_DESC_SAID(((_a) ^ (_b)) & (_fields), _lo, _hi) &                    \
         D_DESC_SAID((_a) & (_fields), _lo, _hi) &                             \
@@ -625,6 +629,7 @@ struct dj_desc_source
 // D_DESC_SOURCE_INIT
 //   macro: a source's initialiser: its root of dj_desc_source_meta, its
 // context and its entries' function.
+// A macro, so that it can initialise a static object.
 #define D_DESC_SOURCE_INIT(_context, _entry)                                   \
     { D_DESC_OBJECT_INIT(&dj_desc_source_meta), (_context), (_entry) }
 

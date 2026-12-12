@@ -45,11 +45,17 @@ static const char* const dj_internal_tests_desc_lr_grammar[] =
     NULL
 };
 
-/*
-d_tests_desc_lr_build
-  A session of English with the small grammar for its core, the expect
-lines given (or none), built; the build, its session in *_session.
-*/
+/**
+ * @brief A session of English with the small grammar for its core and the
+ *        expect lines given, built.
+ *
+ * @param[in]  _language  the language.
+ * @param[in]  _expect    the expect lines; NULL for none.
+ * @param[out] _session   the session, which the caller frees; NULL when it
+ *                        could not be made.
+ * @return the build; NULL when the expect lines could not be read or it could
+ *         not be built.
+ */
 static struct dj_desc_lr*
 d_tests_desc_lr_build(
     const struct dj_desc_language* _language,
@@ -80,10 +86,13 @@ d_tests_desc_lr_build(
     return lr;
 }
 
-/*
-d_tests_desc_lr_find
-  The finding of a kind, the first, or NULL.
-*/
+/**
+ * @brief A build's first finding of a kind.
+ *
+ * @param[in] _lr    the build; may be NULL.
+ * @param[in] _kind  the kind, D_DESC_LR_*.
+ * @return the finding; NULL when it has none of that kind.
+ */
 static const struct dj_desc_lr_finding*
 d_tests_desc_lr_find(
     const struct dj_desc_lr* _lr,
@@ -105,10 +114,12 @@ d_tests_desc_lr_find(
     return NULL;
 }
 
-/*
-d_tests_desc_lr_text
-  A finding's text, or "".
-*/
+/**
+ * @brief A finding's text, or "".
+ *
+ * @param[in] _text  the text; may be NULL.
+ * @return _text; "" for NULL.
+ */
 static const char*
 d_tests_desc_lr_text(
     const char* _text
@@ -247,10 +258,10 @@ d_tests_desc_lr_declared(
     static const char* const expect =
         "expect n.one shift on on # 5 on 6, or 5 then on 6\n"
         "expect [ very ] shift on very # very said, or left out\n";
-    const struct dj_desc_lr_finding*   f;
-    struct dj_desc*                    session;
-    struct dj_desc_lr*                 lr;
-    struct dj_desc_lr_counts           counts;
+    const struct dj_desc_lr_finding*   f = NULL;
+    struct dj_desc*                    session = NULL;
+    struct dj_desc_lr*                 lr = NULL;
+    struct dj_desc_lr_counts           counts = { 0 };
 
     lr = d_tests_desc_lr_build(_language,
                                expect,
@@ -325,9 +336,9 @@ d_tests_desc_lr_lines(
         "expect [very] shift on very # very said, or left out\n"
         "expect n.zz shift on on # no such construction\n"
         "expect {many PRE.pl} shift on on # no such piece\n";
-    const struct dj_desc_lr_finding*   f;
-    struct dj_desc*                    session;
-    struct dj_desc_lr*                 lr;
+    const struct dj_desc_lr_finding*   f = NULL;
+    struct dj_desc*                    session = NULL;
+    struct dj_desc_lr*                 lr = NULL;
 
     lr = d_tests_desc_lr_build(_language,
                                expect,

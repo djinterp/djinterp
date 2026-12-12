@@ -76,11 +76,11 @@ d_internal_desc_quote(
 )
 {
     static const char replacement[] = "\xEF\xBF\xBD";  // U+FFFD
-    const char*       piece;
+    const char*       piece = NULL;
     uint32_t          code = 0;
     size_t            i    = 0;
-    size_t            n;
-    size_t            m;
+    size_t            n = 0u;
+    size_t            m = 0u;
 
     while (i < _size)
     {
@@ -264,6 +264,7 @@ one. The session's names, its keep, its two budgeted scratches, its own lexicon
 and its core's, the knobs' ties and the GLR reader; symbol 0 the empty name, S
 and Q its first two categories; then the language's core lexicon and grammar
 loaded. Anything that fails frees what was made: `NULL`.
+Long as it makes each of those parts in turn, with its check.
 */
 struct dj_desc*
 d_desc_new(
@@ -1474,6 +1475,8 @@ d_internal_desc_unread(
 
 // D_INTERNAL_DESC_COST
 //   macro: a reading's cost: its penalty and the filler words it left out.
+// A macro, so that it reads the cost of any reading that has a penalty and a
+// left_out.
 #define D_INTERNAL_DESC_COST(_r) ((unsigned)(_r)->penalty + (_r)->left_out)
 
 /**

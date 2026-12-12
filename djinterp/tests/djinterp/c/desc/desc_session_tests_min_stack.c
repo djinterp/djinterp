@@ -246,10 +246,14 @@ struct dj_tests_desc_heard
     size_t size;
 };
 
-/*
-d_tests_desc_hear
-  A put that keeps each line, a newline between.
-*/
+/**
+ * @brief A put that keeps each line, a newline between.
+ *
+ * @param[in,out] _context  what was heard, a struct dj_tests_desc_heard.
+ * @param[in]     _text     the line.
+ * @param[in]     _size     its size, in bytes.
+ * @return 0: go on; 1 when the line does not fit.
+ */
 static int
 d_tests_desc_hear(
     void*       _context,
@@ -278,10 +282,16 @@ d_tests_desc_hear(
     return 0;
 }
 
-/*
-d_tests_desc_converse
-  A conversation with the minimum stack, each line as meant.
-*/
+/**
+ * @brief A conversation with the minimum stack, each line checked against what
+ *        it should be.
+ *
+ * @param[in,out] _suite      the suite the checks are counted in.
+ * @param[in]     _language   the language.
+ * @param[in]     _exchanges  each line said and its reply, until one said is
+ *                            NULL.
+ * @param[in]     _echo       1 to echo each reading; else 0.
+ */
 static void
 d_tests_desc_converse(
     struct dj_test_suite*                _suite,
@@ -346,10 +356,10 @@ d_tests_desc_cut(
 {
     static const char* const    said  = "call the stack \xC3\x89lan";
     static const char* const    whole = "I called the stack \xC3\x89lan.";
-    struct dj_desc*             session;
-    struct dj_min_stack_desc*   stack;
-    struct dj_desc_report       report;
-    struct dj_desc_reply        reply;
+    struct dj_desc*             session = NULL;
+    struct dj_min_stack_desc*   stack = NULL;
+    struct dj_desc_report       report = { 0 };
+    struct dj_desc_reply        reply = { 0 };
     char                        text[64] = "";
     size_t                      size     = 0;
 
@@ -434,14 +444,14 @@ d_tests_desc_read_back(
     struct dj_desc_report        report = { 0 };
     struct dj_desc_reply         reply = { 0 };
     const struct dj_desc_term*   kept[D_DESC_REPLY_TERMS] = { 0 };
-    char                         text[D_DESC_REPLY_TERMS][512];
-    size_t                       count;
-    size_t                       i;
-    size_t                       k;
-    size_t                       r;
+    char                         text[D_DESC_REPLY_TERMS][512] = { 0 };
+    size_t                       count = 0u;
+    size_t                       i = 0u;
+    size_t                       k = 0u;
+    size_t                       r = 0u;
     size_t                       terms = 0;
     size_t                       back  = 0;
-    int                          found;
+    int                          found = 0;
 
     (void)d_test_suite_test(_suite,
                             "every reply reads back to its term, in "

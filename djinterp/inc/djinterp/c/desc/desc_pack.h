@@ -87,11 +87,11 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t
+// djinterp
+#include "../djinterp.h"     // framework root
+#include "./desc_lexicon.h"  // lexicons
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint64_t
-// djinterp
-#include "../djinterp.h"        // framework root
-#include "./desc_lexicon.h"     // lexicons
 
 
 D_EXTERN_C_BEGIN

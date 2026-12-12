@@ -15,9 +15,10 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.12.11
 *******************************************************************************/
-#include "./desc_internal.h"                          // the engine's parts
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // corresponding header
-#include "./desc_en_data.h"                           // its words' tables
+// djinterp
+#include "./desc_internal.h"  // the engine's parts
+#include "./desc_en_data.h"   // its words' tables
 // std
 #include <stdlib.h>  // strtoul
 #include <string.h>  // memcmp, strlen
@@ -35,31 +36,37 @@
 
 // D_INTERNAL_DESC_EN_UNIT_WORD
 //   macro: a unit's word, zero to nineteen, by its value.
+// A macro, so that it reads the table in place, with no call.
 #define D_INTERNAL_DESC_EN_UNIT_WORD(_i)                                    \
     (dj_internal_desc_en_numbers_units[(_i)])
 
 // D_INTERNAL_DESC_EN_UNIT_ORDINAL
 //   macro: a unit's ordinal word, zeroth to nineteenth, by its value.
+// A macro, so that it reads the table in place, with no call.
 #define D_INTERNAL_DESC_EN_UNIT_ORDINAL(_i)                                 \
     (dj_internal_desc_en_numbers_unit_ordinals[(_i)])
 
 // D_INTERNAL_DESC_EN_TENS_WORD
 //   macro: a ten's word, twenty to ninety, by its digit, 2 to 9.
+// A macro, so that it reads the table in place, with no call.
 #define D_INTERNAL_DESC_EN_TENS_WORD(_i)                                    \
     (dj_internal_desc_en_numbers_tens[(_i) - 2u])
 
 // D_INTERNAL_DESC_EN_TENS_ORDINAL
 //   macro: a ten's ordinal word, twentieth to ninetieth, by its digit.
+// A macro, so that it reads the table in place, with no call.
 #define D_INTERNAL_DESC_EN_TENS_ORDINAL(_i)                                 \
     (dj_internal_desc_en_numbers_tens_ordinals[(_i) - 2u])
 
 // D_INTERNAL_DESC_EN_SCALE_WORD
 //   macro: a scale's word by its power of a thousand, 1 (thousand) to 6.
+// A macro, so that it reads the table in place, with no call.
 #define D_INTERNAL_DESC_EN_SCALE_WORD(_i)                                   \
     (dj_internal_desc_en_numbers_scales[(_i) - 1u])
 
 // D_INTERNAL_DESC_EN_SCALE_ORDINAL
 //   macro: a scale's ordinal word by its power of a thousand.
+// A macro, so that it reads the table in place, with no call.
 #define D_INTERNAL_DESC_EN_SCALE_ORDINAL(_i)                                \
     (dj_internal_desc_en_numbers_scale_ordinals[(_i) - 1u])
 
@@ -547,11 +554,11 @@ d_internal_desc_en_scales(
         1ull, 1000ull, 1000000ull, 1000000000ull, 1000000000000ull,
         1000000000000000ull, 1000000000000000000ull
     };
-    unsigned                groups[7];
-    uint64_t                left;
-    int                     top;
-    int                     last;
-    int                     i;
+    unsigned                groups[7] = { 0 };
+    uint64_t                left = 0u;
+    int                     top = 0;
+    int                     last = 0;
+    int                     i = 0;
     int                     wrote = 0;
 
     for (i = 0, left = _magnitude; i < 7; ++i)

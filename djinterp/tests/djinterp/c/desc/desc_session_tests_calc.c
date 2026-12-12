@@ -83,11 +83,15 @@ static const struct dj_tests_desc_calc_read
     { NULL, NULL }
 };
 
-/*
-d_tests_desc_calc_meanings
-  The meanings a session reads a sentence to, in order, joined by " | "; and the
-reading's status.
-*/
+/**
+ * @brief The meanings a session reads a sentence to, in order, joined by " | ".
+ *
+ * @param[in,out] _session  the session that reads it.
+ * @param[in]     _said     the sentence.
+ * @param[out]    _out      the meanings, as s-expressions; cut at _size.
+ * @param[in]     _size     _out's size, in bytes.
+ * @return the reading's status.
+ */
 static int
 d_tests_desc_calc_meanings(
     struct dj_desc* _session,
@@ -479,10 +483,13 @@ struct dj_tests_desc_calc_random
     uint32_t state;
 };
 
-/*
-d_tests_desc_calc_next
-  The next of a seeded generator's numbers, below _n.
-*/
+/**
+ * @brief The next of a seeded generator's numbers, below _n.
+ *
+ * @param[in,out] _r  the generator.
+ * @param[in]     _n  the bound; above 0.
+ * @return the number, from 0 to _n - 1.
+ */
 static unsigned
 d_tests_desc_calc_next(
     struct dj_tests_desc_calc_random* _r,
@@ -494,12 +501,17 @@ d_tests_desc_calc_next(
     return (unsigned)((_r->state >> 16) % _n);
 }
 
-/*
-d_tests_desc_calc_tree
-  A sum at most _depth operators deep, as its s-expression: + - * / % ^,
-+ and * of three now and then, a sign before a sum; numbers small, now and
-then a half or negative.
-*/
+/**
+ * @brief A sum at most _depth operators deep, as its s-expression.
+ *
+ * @param[in,out] _r      the generator the sum is made from.
+ * @param[out]    _out    the sum.
+ * @param[in]     _size   _out's size, in bytes.
+ * @param[in]     _depth  the most operators deep it goes.
+ *
+ * Its operators + - * / % ^, + and * of three now and then, a sign before a
+ * sum; its numbers small, now and then a half or negative.
+ */
 static void
 d_tests_desc_calc_tree(
     struct dj_tests_desc_calc_random* _r,
@@ -511,9 +523,9 @@ d_tests_desc_calc_tree(
     static const char* const   ops[] = { "+", "-", "*", "/", "%", "^",
                                          "neg" };
     size_t                     at = strlen(_out);
-    unsigned                   op;
-    unsigned                   count;
-    unsigned                   i;
+    unsigned                   op = 0u;
+    unsigned                   count = 0u;
+    unsigned                   i = 0u;
 
     if ( (_depth == 0u) ||
          (d_tests_desc_calc_next(_r,

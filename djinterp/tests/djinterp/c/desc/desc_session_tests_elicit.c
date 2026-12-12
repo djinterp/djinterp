@@ -51,14 +51,17 @@ struct dj_tests_desc_elicit_run
     int    last;
 };
 
-/*
-d_tests_desc_elicit_answer
-  The answer scripted for a question: the text after "NAME=" in the script,
-a NULL-ended list of such lines, the first whose name is the question's. A
-question with none is answered "no" (judge), "none" (pick) or by its first
-choice (one), and marked unscripted; a type question with none, the same and
-"none".
-*/
+/**
+ * @brief The answer scripted for a question: the text after "NAME=" in the
+ *        first of the script's lines whose name is the question's.
+ *
+ * @param[in]     _script  the script: "NAME=answer" lines, NULL-ended.
+ * @param[in]     _q       the question.
+ * @param[in,out] _run     what the form came to; marked unscripted when the
+ *                         script has no answer.
+ * @return the answer; for a question the script has none for, "no" (judge),
+ *         "1", its first choice (one), or "none" (pick, or a type question).
+ */
 static const char*
 d_tests_desc_elicit_answer(
     const char* const*                    _script,
@@ -86,12 +89,16 @@ d_tests_desc_elicit_answer(
                                              : "none";
 }
 
-/*
-d_tests_desc_elicit_drive
-  Asks a form every question it gives, answered as the script says
-(d_tests_desc_elicit_answer), until it is settled, it fails, or it has asked
-D_TESTS_DESC_ELICIT_STEPS questions; each question's name kept in order.
-*/
+/**
+ * @brief Asks a form every question it gives, answered as the script says
+ *        (d_tests_desc_elicit_answer), until it is settled, it fails, or it has
+ *        asked D_TESTS_DESC_ELICIT_STEPS questions.
+ *
+ * @param[in,out] _form    the form.
+ * @param[in]     _script  the script, "NAME=answer" lines, NULL-ended.
+ * @param[out]    _run     what the form came to: each question's name, in
+ *                         order, and the answers it refused.
+ */
 static void
 d_tests_desc_elicit_drive(
     struct dj_desc_elicit*           _form,
@@ -99,7 +106,7 @@ d_tests_desc_elicit_drive(
     struct dj_tests_desc_elicit_run* _run
 )
 {
-    struct dj_desc_elicit_question q;
+    struct dj_desc_elicit_question q        = { 0 };
     char                           why[256] = { 0 };
 
     memset(_run,
@@ -133,12 +140,19 @@ d_tests_desc_elicit_drive(
     return;
 }
 
-/*
-d_tests_desc_elicit_word
-  Makes a form on a word in a session, drives it by a script
-(d_tests_desc_elicit_drive), and writes its line into _line; the form,
-which the caller frees, or NULL where it could not be made.
-*/
+/**
+ * @brief Makes a form on a word in a session, drives it by a script
+ *        (d_tests_desc_elicit_drive), and writes its line.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _category  the word's category.
+ * @param[in]     _lemma     the word.
+ * @param[in]     _script    the script, "NAME=answer" lines, NULL-ended.
+ * @param[out]    _run       what the form came to.
+ * @param[out]    _line      the form's line; "" when it could not be made.
+ * @param[in]     _capacity  _line's size, in bytes.
+ * @return the form, which the caller frees; NULL where it could not be made.
+ */
 static struct dj_desc_elicit*
 d_tests_desc_elicit_word(
     struct dj_desc*                  _session,
@@ -176,11 +190,13 @@ d_tests_desc_elicit_word(
     return form;
 }
 
-/*
-d_tests_desc_elicit_settled
-  Whether a scripted form came to its end: settled (d_desc_elicit_next gave
-0), every answer taken, and every question scripted.
-*/
+/**
+ * @brief Whether a scripted form came to its end: settled (d_desc_elicit_next
+ *        gave 0), every answer taken, and every question scripted.
+ *
+ * @param[in] _run  what the form came to.
+ * @return 1 when it did; else 0.
+ */
 static int
 d_tests_desc_elicit_settled(
     const struct dj_tests_desc_elicit_run* _run
@@ -365,7 +381,7 @@ d_tests_desc_elicit_verb(
 )
 {
     struct dj_desc*                 session    = d_desc_new(&dj_desc_en);
-    struct dj_tests_desc_elicit_run run;
+    struct dj_tests_desc_elicit_run run        = { 0 };
     char                            line[1024] = { 0 };
     char                            out[4096]  = { 0 };
     struct dj_desc_elicit*          form       =
@@ -509,7 +525,7 @@ d_tests_desc_elicit_frames(
     for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
     {
         const char*                     script[16] = { NULL };
-        struct dj_tests_desc_elicit_run run;
+        struct dj_tests_desc_elicit_run run        = { 0 };
         char                            line[1024] = { 0 };
         size_t                          n          = 0u;
         struct dj_desc_elicit*          form       = NULL;
@@ -606,14 +622,14 @@ d_tests_desc_elicit_forms(
         "verb travel double frame=obj"
     };
     struct dj_desc*           session  = d_desc_new(&dj_desc_en);
-    struct dj_desc_elicit_question q;
+    struct dj_desc_elicit_question q = { 0 };
     char                      why[256] = { 0 };
     struct dj_desc_elicit*    form     = NULL;
 
     for (size_t w = 0; w < 3u; ++w)
     {
         const char*                     script[24] = { NULL };
-        struct dj_tests_desc_elicit_run run;
+        struct dj_tests_desc_elicit_run run        = { 0 };
         char                            line[1024] = { 0 };
         size_t                          n          = 0u;
 
@@ -741,7 +757,7 @@ d_tests_desc_elicit_roles(
         NULL
     };
     struct dj_desc*                 session    = d_desc_new(&dj_desc_en);
-    struct dj_tests_desc_elicit_run run;
+    struct dj_tests_desc_elicit_run run = { 0 };
     char                            line[1024] = { 0 };
     struct dj_desc_elicit*          form       =
         d_tests_desc_elicit_word(session,
@@ -841,7 +857,7 @@ d_tests_desc_elicit_nouns(
     for (size_t i = 0; i < sizeof(nouns) / sizeof(nouns[0]); ++i)
     {
         const char*                     script[16] = { NULL };
-        struct dj_tests_desc_elicit_run run;
+        struct dj_tests_desc_elicit_run run        = { 0 };
         char                            line[1024] = { 0 };
         char                            out[2048]  = { 0 };
         size_t                          n          = 0u;
@@ -916,7 +932,7 @@ d_tests_desc_elicit_sense(
     struct dj_desc*                 session    = d_desc_new(&dj_desc_en);
     struct dj_min_stack_desc*       stack      =
         (session != NULL) ? d_min_stack_desc_new(session) : NULL;
-    struct dj_tests_desc_elicit_run run;
+    struct dj_tests_desc_elicit_run run = { 0 };
     char                            line[1024] = { 0 };
     struct dj_desc_elicit*          form       =
         (stack != NULL)
@@ -991,11 +1007,11 @@ d_tests_desc_elicit_adj_adv(
         NULL
     };
     struct dj_desc*                 session    = d_desc_new(&dj_desc_en);
-    struct dj_tests_desc_elicit_run run;
+    struct dj_tests_desc_elicit_run run = { 0 };
     char                            line[1024] = { 0 };
     char                            out[2048]  = { 0 };
     char                            why[256]   = { 0 };
-    struct dj_desc_elicit_question  q;
+    struct dj_desc_elicit_question  q = { 0 };
     struct dj_desc_elicit*          form       = NULL;
 
     (void)d_test_suite_test(_suite,
@@ -1144,7 +1160,7 @@ d_tests_desc_elicit_answers(
                           "push",
                           NULL,
                           0u);
-    struct dj_desc_elicit_question q;
+    struct dj_desc_elicit_question q        = { 0 };
     char                           why[256] = { 0 };
     int                            judge    = 0;
     int                            pick     = 0;
@@ -1303,7 +1319,7 @@ d_tests_desc_elicit_names(
                                                        "box",
                                                        NULL,
                                                        0u);
-    char                   names[96][D_DESC_ELICIT_NAME];
+    char                   names[96][D_DESC_ELICIT_NAME] = { 0 };
     const size_t           count   = d_desc_elicit_names(verb,
                                                          names,
                                                          96u);
@@ -1392,7 +1408,7 @@ d_tests_desc_elicit_check(
 {
     struct dj_desc*                 session    = d_desc_new(&dj_desc_en);
     const char*                     script[24] = { NULL };
-    struct dj_tests_desc_elicit_run run;
+    struct dj_tests_desc_elicit_run run        = { 0 };
     char                            line[1024] = { 0 };
     size_t                          n          = 0u;
     struct dj_desc_elicit*          form       = NULL;
@@ -1426,7 +1442,7 @@ d_tests_desc_elicit_check(
 
     if (form != NULL)
     {
-        struct dj_desc_elicit_question q;
+        struct dj_desc_elicit_question q        = { 0 };
         char                           why[256] = { 0 };
         int                            again    = 0;
         int                            checked  = 0;

@@ -49,10 +49,12 @@
 // 1.  READINGS
 //==============================================================================
 
-// COST
+// D_INTERNAL_PROBE_COST
 //   macro: a reading's cost, by which readings are ranked: its penalty and
 // the filler words it left out (DS6 A).
-#define COST(_r) ((unsigned)(_r).penalty + (_r).left_out)
+// A macro, so that it reads the cost of any reading that has a penalty and a
+// left_out.
+#define D_INTERNAL_PROBE_COST(_r) ((unsigned)(_r).penalty + (_r).left_out)
 
 /**
  * @brief A sentence, its first letter lower case and its last mark gone.
@@ -115,13 +117,14 @@ meanings(
     char                         _first[2048]
 )
 {
-    char     seen[8][2048];
+    char     seen[8][2048] = { 0 };
     unsigned n = 0u;
 
     for (unsigned i = 0u; i < _r->count; ++i)
     {
         // past the best cost, or the first rank
-        if ( (COST(_r->readings[i]) != COST(_r->readings[0])) ||
+        if ( (D_INTERNAL_PROBE_COST(_r->readings[i]) !=
+              D_INTERNAL_PROBE_COST(_r->readings[0])) ||
              (_r->readings[i].rank != 0u) )
         {
             break;
@@ -224,7 +227,7 @@ look_at(
 
     for (unsigned k = 0u; k < r.count; ++k)
     {
-        char one[2048];
+        char one[2048] = { 0 };
 
         (void)d_desc_term_write(_s,
                                 r.readings[k].meaning,
@@ -355,7 +358,7 @@ readings(
 {
     for (unsigned k = 0u; k < _r->count; ++k)
     {
-        char again[2048];
+        char again[2048] = { 0 };
 
         (void)d_desc_term_write(_s,
                                 _r->readings[k].meaning,
@@ -401,7 +404,7 @@ not_english(
         return 1;
     }
 
-    char again[2048];
+    char again[2048] = { 0 };
 
     (void)d_desc_term_write(_s,
                             report.readings[0].meaning,
@@ -478,8 +481,8 @@ and the readers read every one alike, else 1.
 */
 int
 main(
-    int    argc,
-    char** argv
+    int    _argc,
+    char** _argv
 )
 {
     struct dj_desc*           s      = d_desc_new(&dj_desc_en);
@@ -494,30 +497,30 @@ main(
     struct tally              alike  = { 0 };
     char                      line[1024] = { 0 };
 
-    for (int i = 1; i < argc; ++i)
+    for (int i = 1; i < _argc; ++i)
     {
         // each option
-        if (strcmp(argv[i],
+        if (strcmp(_argv[i],
                    "--stack") == 0)
         {
             stack = d_min_stack_desc_new(s);
         }
 
-        if (strcmp(argv[i],
+        if (strcmp(_argv[i],
                    "--terms") == 0)
         {
             terms = 1;
         }
 
-        if ( (strcmp(argv[i],
+        if ( (strcmp(_argv[i],
                      "--uses") == 0) &&
-             (i + 1 < argc) )
+             (i + 1 < _argc) )
         {
-            uses = fopen(argv[++i],
+            uses = fopen(_argv[++i],
                          "w");
         }
 
-        if (strcmp(argv[i],
+        if (strcmp(_argv[i],
                    "--oracle") == 0)
         {
             check = 1;
@@ -529,8 +532,8 @@ main(
                  stdin) != NULL)
     {
         size_t len = strlen(line);
-        char   text[1024];
-        char   want[1024];
+        char   text[1024] = { 0 };
+        char   want[1024] = { 0 };
 
         // the line's end
         while ( (len != 0u) &&
@@ -622,7 +625,7 @@ main(
                        line);
         ++total;
 
-        struct dj_desc_report report;
+        struct dj_desc_report report = { 0 };
 
         if ( (d_desc_read(s,
                           text,
@@ -637,7 +640,7 @@ main(
             continue;
         }
 
-        char           term[2048];
+        char           term[2048] = { 0 };
         const unsigned n = meanings(s,
                                     &report,
                                     term);
@@ -661,7 +664,7 @@ main(
             continue;
         }
 
-        char                          said[1024];
+        char                          said[1024] = { 0 };
         const struct dj_desc_evidence seen = report.seen;
 
         (void)d_desc_say(s,
@@ -683,9 +686,9 @@ main(
                     text);
         }
 
-        char a[1024];
-        char b[1024];
-        char again[2048];
+        char a[1024]     = { 0 };
+        char b[1024]     = { 0 };
+        char again[2048] = { 0 };
 
         bare(said,
              a,

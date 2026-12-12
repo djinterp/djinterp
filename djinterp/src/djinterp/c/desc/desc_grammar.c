@@ -1022,9 +1022,9 @@ d_internal_desc_slot_braces(
     size_t                           _size
 )
 {
-    size_t                 words[3][2];
-    size_t                 n;
-    size_t                 s;
+    size_t                 words[3][2];  // filled before it is read
+    size_t                 n = 0u;
+    size_t                 s = 0u;
 
     n = d_internal_desc_braced_words(_text,
                                      _size,

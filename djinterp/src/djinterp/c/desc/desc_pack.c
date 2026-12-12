@@ -14,11 +14,11 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
 *                                                            revised: 2026.12.11
 *******************************************************************************/
-#include "./desc_internal.h"                               // the engine
-#include "../../../../inc/djinterp/c/desc/desc_pack.h"     // its API
-#include "./desc_specs_data.h"                             // the specs
-#include "../../../../inc/djinterp/c/desc/desc_lr.h"       // checking
+#include "../../../../inc/djinterp/c/desc/desc_pack.h"  // corresponding header
 // djinterp
+#include "./desc_internal.h"                                      // the engine
+#include "./desc_specs_data.h"                                    // the specs
+#include "../../../../inc/djinterp/c/desc/desc_lr.h"              // checking
 #include "../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // sinks
 #include "../../../../inc/djinterp/modules/parsegen/c/abnf.h"     // readers
 #include "../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // grammars
@@ -926,9 +926,9 @@ d_internal_desc_field(
         "checked", NULL
     };
     char*      value = _words;
-    char       where[32];
-    unsigned   bit;
-    size_t     k;
+    char       where[32];  // filled before it is read
+    unsigned   bit = 0u;
+    size_t     k = 0u;
 
     while ( (*value != '\0') &&
             (*value != ' ') &&

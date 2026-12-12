@@ -56,6 +56,7 @@ struct dj_tests_desc_book_part
 // D_TESTS_DESC_BOOK_WORKBOOK
 //   macro: a workbook part naming two sheets, Words and Verbs, by their
 // relationships' ids.
+// A macro, so that the part is one string literal.
 #define D_TESTS_DESC_BOOK_WORKBOOK(_words, _verbs)                             \
     "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"         \
     "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/"      \
@@ -197,6 +198,7 @@ static const struct dj_tests_desc_book_part dj_tests_desc_book_excel[] =
 
 // D_TESTS_DESC_BOOK_COUNT
 //   macro: how many parts a package has.
+// A macro, so that it counts the parts of any array.
 #define D_TESTS_DESC_BOOK_COUNT(_parts) (sizeof(_parts) / sizeof((_parts)[0]))
 
 
@@ -220,7 +222,7 @@ d_tests_desc_book_zip(
     size_t*                               _size
 )
 {
-    struct dj_archive_entry entries[8];
+    struct dj_archive_entry entries[8] = { 0 };
     void*                   out = NULL;
 
     for (size_t i = 0u; i < _count; ++i)

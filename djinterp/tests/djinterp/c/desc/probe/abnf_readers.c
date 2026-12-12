@@ -116,14 +116,14 @@ to that kind's reader; its answer is printed.
 */
 int
 main(
-    int    argc,
-    char** argv
+    int    _argc,
+    char** _argv
 )
 {
     char                      why[512] = { 0 };
     int                       line = 0;
 
-    if (argc != 2)
+    if (_argc != 2)
     {
         fprintf(stderr,
                 "usage: abnf_readers term|gram|lex|pack|corpus|elicit "
@@ -147,7 +147,7 @@ main(
         return 2;
     }
 
-    if (strcmp(argv[1],
+    if (strcmp(_argv[1],
                "term") == 0)
     {
         line = (d_desc_term_read(session,
@@ -156,7 +156,7 @@ main(
         strcpy(why,
                "not a term");
     }
-    else if (strcmp(argv[1],
+    else if (strcmp(_argv[1],
                     "gram") == 0)
     {
         line = d_desc_grammar(session,
@@ -165,7 +165,7 @@ main(
                               why,
                               sizeof(why));
     }
-    else if (strcmp(argv[1],
+    else if (strcmp(_argv[1],
                     "lex") == 0)
     {
         struct dj_desc_lexicon* words = d_desc_lexicon_new(&dj_desc_en,
@@ -177,7 +177,7 @@ main(
                                                            sizeof(why));
         d_desc_lexicon_free(words);
     }
-    else if (strcmp(argv[1],
+    else if (strcmp(_argv[1],
                     "pack") == 0)
     {
         line = d_internal_probe_pack(session,
@@ -186,7 +186,7 @@ main(
                                      why,
                                      sizeof(why));
     }
-    else if (strcmp(argv[1],
+    else if (strcmp(_argv[1],
                     "corpus") == 0)
     {
         size = (size_t)snprintf(whole,
@@ -201,7 +201,7 @@ main(
                                      why,
                                      sizeof(why));
     }
-    else if (strcmp(argv[1],
+    else if (strcmp(_argv[1],
                     "elicit") == 0)
     {
         line = d_internal_probe_elicit(text,
@@ -212,7 +212,7 @@ main(
     {
         fprintf(stderr,
                 "abnf_readers: no kind %s\n",
-                argv[1]);
+                _argv[1]);
         d_desc_free(session);
 
         return 2;

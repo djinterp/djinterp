@@ -224,6 +224,7 @@ struct dj_test_desc_module_record
 // D_TEST_DESC_ROW
 //   macro: the layout row of one field of a type and its record, the field
 // named once.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_TEST_DESC_ROW(type_, record_, field_)                                \
     D_DESC_OF_LAYOUT_FIELD(type_,                                              \
                            dj_test_desc_##record_##_record,                    \

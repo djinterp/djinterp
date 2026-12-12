@@ -22,8 +22,20 @@
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
 
 
+/**
+ * @brief A put that writes each line to standard output, indented.
+ *
+ * @param[in] _context  unread.
+ * @param[in] _text     the line.
+ * @param[in] _size     its size, in bytes.
+ * @return 0: go on.
+ */
 static int
-put(void* _context, const char* _text, size_t _size)
+put(
+    void*       _context,
+    const char* _text,
+    size_t      _size
+)
 {
     (void)_context;
     printf("   %.*s\n",
@@ -40,8 +52,8 @@ sentences to the stack, its replies written back indented.
 */
 int
 main(
-    int    argc,
-    char** argv
+    int    _argc,
+    char** _argv
 )
 {
     const struct dj_desc_language*   language = &dj_desc_en;
@@ -50,9 +62,9 @@ main(
     char                             line[512] = { 0 };
     int                              echo = 0;
 
-    for (int i = 1; i < argc; ++i)
+    for (int i = 1; i < _argc; ++i)
     {
-        if (strcmp(argv[i],
+        if (strcmp(_argv[i],
                    "--echo") == 0)
         {
             echo = 1;

@@ -388,7 +388,6 @@ d_desc_same_word(
 
 // 2.3    Distance and hashing
 //------------------------------------------------------------------------------
-
 /**
  * @brief The optimal string alignment distance of two words, over
  *        characters: insertions, deletions, substitutions and swaps of
@@ -432,7 +431,6 @@ d_desc_fnv(
 
 // 2.4    Numbers in digits
 //------------------------------------------------------------------------------
-
 /**
  * @brief Reads a number in digits whole into an exact number: "28",
  *        "1,234", "22.692", "-3", "0.5".
@@ -494,7 +492,6 @@ d_desc_number_integer(
 
 // 2.5    Lines
 //------------------------------------------------------------------------------
-
 /**
  * @brief Lines joined into one text, each ended by a newline.
  *
@@ -516,7 +513,6 @@ d_desc_join_lines(
 
 // 3.1    The index
 //------------------------------------------------------------------------------
-
 // dj_desc_index_item
 //   struct: one form of one entry, by its key: the form lower-cased.
 struct dj_desc_index_item
@@ -676,7 +672,6 @@ d_desc_entry_form(
 
 // 3.3    Categories
 //------------------------------------------------------------------------------
-
 /**
  * @brief A word category's .lex name.
  *
@@ -710,18 +705,21 @@ d_desc_category_find(
 
 // D_DESC_DIM
 //   macro: a dimension's bits in the language's features.
+// A macro, as it pastes the dimension's name onto D_DESC_DIMENSION_.
 #define D_DESC_DIM(_l, _d)                                                  \
     ((_l)->layout->dims[D_DESC_DIMENSION_##_d])
 
 // D_DESC_VAL
 //   macro: a value of a dimension there: 0 where the language has no such
 // dimension, so that a default the engine adds says nothing.
+// A macro, as it pastes the value's name onto D_DESC_FEATURE_.
 #define D_DESC_VAL(_l, _d, _v)                                              \
     (D_DESC_FEATURE_##_v & D_DESC_DIM(_l, _d))
 
 // D_DESC_IS
 //   macro: whether features say a value of a dimension: never, where the
 // language has no such dimension.
+// A macro, as it pastes the value's name onto D_DESC_FEATURE_.
 #define D_DESC_IS(_l, _f, _d, _v)                                             \
     ( (D_DESC_DIM(_l, _d) != 0u) &&                                           \
       (((_f) & D_DESC_DIM(_l, _d)) == D_DESC_FEATURE_##_v) )
@@ -890,7 +888,6 @@ struct dj_desc_elem
 
 // 4.2    Constructions
 //------------------------------------------------------------------------------
-
 // D_DESC_USE_BOTH
 //   constant: read and written.
 #define D_DESC_USE_BOTH    0u
@@ -945,7 +942,6 @@ struct dj_desc_construction
 
 // 4.3    Expect lines
 //------------------------------------------------------------------------------
-
 // dj_desc_expect
 //   struct: a conflict a grammar declares it expects (DS3 A): "expect A B on
 // W... # why", or "expect A shift on W...". A and B are each a construction's
@@ -965,7 +961,6 @@ struct dj_desc_expect
 
 // 4.4    The grammar
 //------------------------------------------------------------------------------
-
 struct dj_desc_adjunct;
 
 // dj_desc_grammar
@@ -1030,7 +1025,6 @@ d_desc_grammar_category(
 
 // 4.5    Terminals and pieces by name
 //------------------------------------------------------------------------------
-
 /**
  * @brief A terminal's name, as step 4's frontend and an expect line give it:
  *        a word or a mark, folded; the article "a"; a word slot
@@ -1416,7 +1410,6 @@ d_desc_frames_unmap(
 
 // 5.1    Terms in an arena
 //------------------------------------------------------------------------------
-
 /**
  * @brief A term of a kind, from an arena: no flags, no symbol, no items.
  *
@@ -1577,7 +1570,6 @@ d_desc_calc_free(
 
 // 5.3    A term's number
 //------------------------------------------------------------------------------
-
 /**
  * @brief A term's number, as agreement asks it.
  *
@@ -1660,7 +1652,6 @@ struct dj_desc_result
 
 // 6.2    The chart
 //------------------------------------------------------------------------------
-
 // dj_desc_lexeme
 //   struct: a lexical analysis at a token; analysis.words counts tokens.
 // Where the session's lexicons give the same word, in the same form, more
@@ -2122,7 +2113,6 @@ d_desc_read_run(
 
 // 6.6    Step 5's parser
 //------------------------------------------------------------------------------
-
 // dj_desc_stop
 //   struct: where step 5's parser stopped when nothing read, as the chart
 // reader keeps it for the message: the furthest token the parse was alive
@@ -2202,7 +2192,6 @@ d_desc_parsers_free(
 
 // 7.1    What a session holds
 //------------------------------------------------------------------------------
-
 // dj_desc_symbols
 //   struct: the symbols the engine itself uses, made once: each word's or
 // head's, by its name.
@@ -2318,7 +2307,6 @@ struct dj_desc
 
 // 7.2    Words through the layers
 //------------------------------------------------------------------------------
-
 /**
  * @brief The entry a word names in a category, through the layers in order:
  *        by lemma first, then by sense, so a writer finds "keeper" from its
@@ -2340,7 +2328,6 @@ d_desc_find_word(
 
 // 7.3    A reading's parts and rank
 //------------------------------------------------------------------------------
-
 /**
  * @brief The parts that read a result, from its trace, in the session's
  *        scratch: the whole first, each part after the one it is in.
@@ -2376,7 +2363,6 @@ d_desc_rank_readings(
 
 // 7.4    Composing
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes the session's grammar and layers again, of the core's, the
  *        program's and the packs'.
@@ -2471,7 +2457,6 @@ d_desc_packs_free(
 
 // 7.6    Writing
 //------------------------------------------------------------------------------
-
 /**
  * @brief The session's style when a caller gives none: the knobs', and the
  *        language's serial comma.

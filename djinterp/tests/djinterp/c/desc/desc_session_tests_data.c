@@ -28,10 +28,14 @@
 // 1.  THE LAYOUT
 //==============================================================================
 
-/*
-d_tests_desc_agree_by_hand
-  Two words agree by definition: every dimension both say is the same.
-*/
+/**
+ * @brief Whether two words agree by definition: every dimension both say is the
+ *        same.
+ *
+ * @param[in] _a  the one word's features.
+ * @param[in] _b  the other's.
+ * @return 1 when they agree; else 0.
+ */
 static int
 d_tests_desc_agree_by_hand(
     dj_desc_features _a,
@@ -499,10 +503,13 @@ struct dj_tests_desc_live
     int                    on;
 };
 
-/*
-d_tests_desc_live_entry
-  A live source's entry: its one word while it is on.
-*/
+/**
+ * @brief A live source's entry: its one word while it is on.
+ *
+ * @param[in] _context  the source's state, a struct dj_tests_desc_live.
+ * @param[in] _index    the entry's index.
+ * @return the word, at index 0 while the source is on; else NULL.
+ */
 static const struct dj_desc_entry*
 d_tests_desc_live_entry(
     void*  _context,
@@ -707,11 +714,11 @@ d_tests_desc_choice(
     static const char        dare_not[] =
         "CL cl.dare.not : {SUBJ} {=dare@1} not {verb.base} {OBJ} => "
         "(clause $2 (subj $1) (obj $3) (modal dare) (not))";
-    struct dj_desc*              session;
-    struct dj_desc_report        report;
-    const struct dj_desc_term*   term;
-    char                         text[128];
-    size_t                       i;
+    struct dj_desc*              session = NULL;
+    struct dj_desc_report        report = { 0 };
+    const struct dj_desc_term*   term = NULL;
+    char                         text[128] = { 0 };
+    size_t                       i = 0u;
 
     (void)d_test_suite_test(_suite,
                             "a form chosen among those a word has; a "

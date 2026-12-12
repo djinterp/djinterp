@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/c/desc/desc_term.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -55,10 +55,10 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, int64_t
 // djinterp
 #include "../djinterp.h"  // framework root
+// re_std
+#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, int64_t
 
 
 D_EXTERN_C_BEGIN

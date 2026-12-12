@@ -149,11 +149,13 @@ struct dj_desc_object
 
 // D_DESC_OBJECT_INIT
 //   macro: a root's initialiser: the class _meta points to.
+// A macro, so that it can initialise a static object.
 #define D_DESC_OBJECT_INIT(_meta)  { (_meta) }
 
 // D_DESC_ROOT
 //   macro: a pointer to any desc object with an identity, as a pointer to its
 // root, const. The object's root is its first member.
+// A macro, so that it takes the pointer of any desc object, whatever its type.
 #define D_DESC_ROOT(_object)                                                   \
     ((const struct dj_desc_object*)(const void*)(_object))
 

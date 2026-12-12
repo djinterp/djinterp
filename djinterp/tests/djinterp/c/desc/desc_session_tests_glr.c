@@ -67,10 +67,14 @@ struct dj_tests_desc_glr_look
     char                 read_as[D_DESC_REPORT_TEXT];
 };
 
-/*
-d_tests_desc_glr_look
-  What one reader reads a sentence to: status, meanings and costs.
-*/
+/**
+ * @brief What one reader reads a sentence to: its status, meanings and costs.
+ *
+ * @param[in,out] _session   the session; its reader becomes _reader.
+ * @param[in]     _reader    the reader, D_DESC_READER_*.
+ * @param[in]     _sentence  the sentence.
+ * @param[out]    _out       what it read to.
+ */
 static void
 d_tests_desc_glr_look(
     struct dj_desc*                _session,
@@ -409,9 +413,9 @@ d_tests_desc_glr_new(
         D_DESC_READER_GLR, D_DESC_READER_CHART
     };
     struct dj_desc*                 session = d_desc_new(_language);
-    struct dj_tests_desc_glr_look   look;
-    char                            said[D_DESC_REPORT_TEXT];
-    size_t                          r;
+    struct dj_tests_desc_glr_look   look = { 0 };
+    char                            said[D_DESC_REPORT_TEXT] = { 0 };
+    size_t                          r = 0u;
 
     (void)d_test_suite_test(_suite,
                             "a word the lexicon has as a filler is "
@@ -515,9 +519,9 @@ d_tests_desc_glr_empty(
         "WHEN w.now  : now          => (now)\n"
         "WHEN w.none : [then]       => (whenever)\n";
     struct dj_desc*                 session = d_desc_new(_language);
-    struct dj_tests_desc_glr_look   parser;
-    struct dj_tests_desc_glr_look   chart;
-    size_t                          i;
+    struct dj_tests_desc_glr_look   parser = { 0 };
+    struct dj_tests_desc_glr_look   chart = { 0 };
+    size_t                          i = 0u;
 
     (void)d_test_suite_test(_suite,
                             "a category that reads no words is read "
@@ -602,9 +606,9 @@ d_tests_desc_glr_left(
         "S g.runs : go {many WHEN} => (command (clause go $1...))\n";
     struct dj_desc*                 session = d_desc_new(_language);
     struct dj_desc*                 oracle  = d_desc_new(_language);
-    struct dj_tests_desc_glr_look   look;
-    struct dj_desc_report           report;
-    char                            why[256];
+    struct dj_tests_desc_glr_look   look = { 0 };
+    struct dj_desc_report           report = { 0 };
+    char                            why[256] = { 0 };
 
     (void)d_test_suite_test(_suite,
                             "a category may begin with itself: the "
@@ -696,10 +700,13 @@ d_tests_desc_glr_left(
     return;
 }
 
-/*
-d_tests_desc_glr_same_forms
-  Whether two messages name the same forms of "be" in the present.
-*/
+/**
+ * @brief Whether two messages name the same forms of "be" in the present.
+ *
+ * @param[in] _parser  the parser's message.
+ * @param[in] _chart   the chart reader's.
+ * @return 1 when each of 'am', 'is' and 'are' is in both or in neither; else 0.
+ */
 static int
 d_tests_desc_glr_same_forms(
     const char* _parser,
@@ -707,7 +714,7 @@ d_tests_desc_glr_same_forms(
 )
 {
     static const char* const forms[3] = { "'am'", "'is'", "'are'" };
-    size_t                   k;
+    size_t                   k = 0u;
 
     for (k = 0; k < 3u; ++k)
     {
@@ -750,9 +757,9 @@ d_tests_desc_glr_why_inside(
         { "the stack not quickly",  "'is'"  }
     };
     struct dj_desc*                 session = d_desc_new(_language);
-    struct dj_tests_desc_glr_look   parser;
-    struct dj_tests_desc_glr_look   chart;
-    size_t                          k;
+    struct dj_tests_desc_glr_look   parser = { 0 };
+    struct dj_tests_desc_glr_look   chart = { 0 };
+    size_t                          k = 0u;
 
     (void)d_test_suite_test(_suite,
                             "and inside an optional, and an optional "
@@ -828,10 +835,10 @@ d_tests_desc_glr_why(
         { "the stack ready",  "'is'"  }
     };
     struct dj_desc*                 session = d_desc_new(_language);
-    struct dj_tests_desc_glr_look   parser;
-    struct dj_tests_desc_glr_look   chart;
-    char                            said[128];
-    size_t                          k;
+    struct dj_tests_desc_glr_look   parser = { 0 };
+    struct dj_tests_desc_glr_look   chart = { 0 };
+    char                            said[128] = { 0 };
+    size_t                          k = 0u;
 
     (void)d_test_suite_test(_suite,
                             "where nothing reads, the parser says "
@@ -928,10 +935,16 @@ d_tests_desc_glr_why(
     return;
 }
 
-/*
-d_tests_desc_glr_take
-  A receiver that takes every reading and says nothing back.
-*/
+/**
+ * @brief A receiver that takes every reading and says nothing back.
+ *
+ * @param[in]  _context  unread.
+ * @param[in]  _session  unread.
+ * @param[in]  _meaning  unread.
+ * @param[in]  _dry      unread.
+ * @param[out] _reply    no terms.
+ * @return D_DESC_OK.
+ */
 static int
 d_tests_desc_glr_take(
     void*                      _context,
@@ -950,10 +963,15 @@ d_tests_desc_glr_take(
     return D_DESC_OK;
 }
 
-/*
-d_tests_desc_glr_put
-  Each line a conversation puts, one after another.
-*/
+/**
+ * @brief A put that keeps each line a conversation puts, one after another, a
+ *        "|" after each.
+ *
+ * @param[in,out] _context  the lines, in a buffer of 512 bytes.
+ * @param[in]     _text     the line.
+ * @param[in]     _size     its size, in bytes.
+ * @return 0: go on.
+ */
 static int
 d_tests_desc_glr_put(
     void*       _context,

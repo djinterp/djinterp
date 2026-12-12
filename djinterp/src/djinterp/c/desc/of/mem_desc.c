@@ -65,12 +65,13 @@ d_internal_mem_desc_index(
     return value;
 }
 
+#if (D_INTERNAL_MEM_SOURCE_NAMED == 1)
+
 /**
  * @brief A source's name.
  *
  * @param[in] _source  the source.
- * @return the name, static; null for an unset source, an unnamed one, or a
- *         build whose sources carry no names.
+ * @return the name, static; null for an unset source or an unnamed one.
  */
 static
 const char*
@@ -78,18 +79,34 @@ d_internal_mem_desc_source_name(
     const struct dj_mem_source* _source
 )
 {
-#if (D_INTERNAL_MEM_SOURCE_NAMED == 1)
     if (_source->vtable != NULL)
     {
         return _source->vtable->name;
     }
 
-#else
+    return NULL;
+}
+
+#else  // !(D_INTERNAL_MEM_SOURCE_NAMED == 1)
+
+/**
+ * @brief A source's name, which this build's sources do not carry.
+ *
+ * @param[in] _source  the source.
+ * @return null.
+ */
+static
+const char*
+d_internal_mem_desc_source_name(
+    const struct dj_mem_source* _source
+)
+{
     (void)_source;
-#endif
 
     return NULL;
 }
+
+#endif  // D_INTERNAL_MEM_SOURCE_NAMED == 1
 
 #if (D_INTERNAL_MEM_STATS == 1)
 /**
@@ -205,6 +222,57 @@ d_internal_mem_desc_stats_plan(
     return 0u;
 }
 
+#if (D_INTERNAL_MEM_STATS_PEAK == 1)
+
+/**
+ * @brief Reads one of the tally's peaks.
+ *
+ * @param[in] _stats  the tally.
+ * @param[in] _field  the field's index in the field list.
+ * @return the peak's value; none for a field that is not a peak.
+ */
+static
+struct dj_ostream_value
+d_internal_mem_desc_stats_peak(
+    const struct dj_mem_stats* _stats,
+    uint32_t                   _field
+)
+{
+    switch (_field)
+    {
+        case D_MEM_DESC_STATS_PEAK_BYTES:
+            return d_internal_mem_desc_size(_stats->peak_bytes_live);
+        case D_MEM_DESC_STATS_PEAK_COUNT:
+            return d_internal_mem_desc_size(_stats->peak_live_count);
+        default:
+            return d_ostream_value_none();
+    }
+}
+
+#else  // !(D_INTERNAL_MEM_STATS_PEAK == 1)
+
+/**
+ * @brief Reads one of the tally's peaks, which this build does not keep.
+ *
+ * @param[in] _stats  the tally.
+ * @param[in] _field  the field's index in the field list.
+ * @return none.
+ */
+static
+struct dj_ostream_value
+d_internal_mem_desc_stats_peak(
+    const struct dj_mem_stats* _stats,
+    uint32_t                   _field
+)
+{
+    (void)_stats;
+    (void)_field;
+
+    return d_ostream_value_none();
+}
+
+#endif  // D_INTERNAL_MEM_STATS_PEAK == 1
+
 /**
  * @brief Reads one of the tally's fields.
  *
@@ -244,14 +312,9 @@ d_internal_mem_desc_stats_read(
             return d_internal_mem_desc_size(stats->release_count);
         case D_MEM_DESC_STATS_UPSTREAM:
             return d_internal_mem_desc_size(stats->upstream_count);
-#if (D_INTERNAL_MEM_STATS_PEAK == 1)
-        case D_MEM_DESC_STATS_PEAK_BYTES:
-            return d_internal_mem_desc_size(stats->peak_bytes_live);
-        case D_MEM_DESC_STATS_PEAK_COUNT:
-            return d_internal_mem_desc_size(stats->peak_live_count);
-#endif
         default:
-            return d_ostream_value_none();
+            return d_internal_mem_desc_stats_peak(stats,
+                                                  _field);
     }
 }
 

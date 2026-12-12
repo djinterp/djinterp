@@ -115,12 +115,16 @@ add(
     return 0;
 }
 
-/*
-carried
-  A pack as a session loads it, from the pack kept in the tree: each line
-"lexicon|grammar|messages|corpus FILE" made "== what" and the file's lines,
-the file read from the pack's folder. NULL when a file cannot be read.
-*/
+/**
+ * @brief A pack as a session loads it, from the pack kept in the tree: each
+ *        line "lexicon|grammar|messages|corpus FILE" made "== what" and the
+ *        file's lines.
+ *
+ * @param[in]  _path    the pack's path; its files are read from its folder.
+ * @param[in]  _source  the pack's text.
+ * @param[out] _size    the size of the text made, in bytes.
+ * @return the text, which the caller frees; NULL when a file cannot be read.
+ */
 static char*
 carried(
     const char* _path,
@@ -133,15 +137,15 @@ carried(
         "lexicon ", "grammar ", "messages ", "corpus ", NULL
     };
     const char*   at = _source;
-    const char*   end;
+    const char*   end = NULL;
     const char*   slash = strrchr(_path,
                                   '/');
-    char          path[1024];
+    char          path[1024] = { 0 };
     char*         out = NULL;
-    char*         part;
-    size_t        n;
-    size_t        k;
-    int           i;
+    char*         part = NULL;
+    size_t        n = 0u;
+    size_t        k = 0u;
+    int           i = 0;
 
     *_size = 0;
 
@@ -227,12 +231,15 @@ carried(
     return out;
 }
 
-/*
-stamp
-  The pack kept in the tree written again with "checked DIGEST": in the
-place of its checked line, or after its ir line. 0, or -1 when it cannot be
-written.
-*/
+/**
+ * @brief Writes the pack kept in the tree again with "checked DIGEST": in the
+ *        place of its checked line, or after its ir line.
+ *
+ * @param[in] _path    the pack's path.
+ * @param[in] _source  the pack's text.
+ * @param[in] _digest  the digest.
+ * @return 0; -1 when it cannot be written.
+ */
 static int
 stamp(
     const char* _path,
@@ -435,23 +442,23 @@ the exit status is the worst of theirs.
 */
 int
 main(
-    int    argc,
-    char** argv
+    int    _argc,
+    char** _argv
 )
 {
     int   do_stamp = 0;
     int   worst    = 0;
 
-    for (int i = 1; i < argc; ++i)
+    for (int i = 1; i < _argc; ++i)
     {
-        if (strcmp(argv[i],
+        if (strcmp(_argv[i],
                    "--stamp") == 0)
         {
             do_stamp = 1;
             continue;
         }
 
-        const int r = one(argv[i],
+        const int r = one(_argv[i],
                           do_stamp);
         worst = (r > worst) ? r : worst;
     }

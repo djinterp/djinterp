@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/desc/desc_macro.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -118,16 +118,22 @@ TABLE OF CONTENTS
 
 // D_INTERNAL_DESC_MACRO_HAS
 //   macro: 1 when layer i is built.
+// A macro, as the preprocessor works it out for the macros that write a
+// description.
 #define D_INTERNAL_DESC_MACRO_HAS(i)                                           \
     (((D_INTERNAL_DESC_MACRO_BITS >> (i)) & 1) != 0)
 
 // D_INTERNAL_DESC_MACRO_BEFORE
 //   macro: 1 when a layer before layer i is built.
+// A macro, as the preprocessor works it out for the macros that write a
+// description.
 #define D_INTERNAL_DESC_MACRO_BEFORE(i)                                        \
     ((D_INTERNAL_DESC_MACRO_BITS & ((1 << (i)) - 1)) != 0)
 
 // D_INTERNAL_DESC_MACRO_AFTER
 //   macro: 1 when a layer after layer i is built.
+// A macro, as the preprocessor works it out for the macros that write a
+// description.
 #define D_INTERNAL_DESC_MACRO_AFTER(i)                                         \
     ((D_INTERNAL_DESC_MACRO_BITS >> ((i) + 1)) != 0)
 
@@ -350,12 +356,16 @@ TABLE OF CONTENTS
 // D_DESC_MACRO_WHEN
 //   macro: words when a bit, 0 or 1, is 1; else nothing. A bit a knob
 // decides is made with #if D_DESC_BUILT(ring, layer).
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_DESC_MACRO_WHEN(bit, words)  D_IIF(bit)(words, )
 
 // 2.1.3
 // D_DESC_MACRO_IS_ZERO, D_DESC_MACRO_IS_ONE
 //   macros: 1 when a plain number (64, not 64u) is 0, or 1; else 0. A probe
 // the number names gives 1; any other, 0.
+// A macro, as the preprocessor works it out for the macros that write a
+// description.
 
 // 2.1.3.1
 // D_DESC_MACRO_IS_ZERO
@@ -382,6 +392,8 @@ TABLE OF CONTENTS
 // 2.1.4
 // D_DESC_MACRO_PLURAL
 //   macro: the "s" a count of a plain number takes: "" for 1, "s" else.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_DESC_MACRO_PLURAL(n)                                                 \
     D_IIF(D_DESC_MACRO_IS_ONE(n))("", "s")
 
@@ -401,6 +413,8 @@ TABLE OF CONTENTS
 //                                      nothing
 //   An adjective part may hold several words, (a, "x")(a, "y"). The
 // determiner, "a" or "an", is the first word's own.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_DESC_MACRO_SENTENCE(condition,                                       \
                               size,                                            \
                               quality,                                         \
@@ -422,6 +436,8 @@ TABLE OF CONTENTS
 // D_DESC_MACRO_NAME
 //   macro: the name ring: the noun and what completes it, with no
 // determiner: "binary radix tree mapping uint32_t to int".
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_DESC_MACRO_NAME(noun, complements)                                   \
     D_INTERNAL_DESC_MACRO_TEXT noun                                            \
     D_INTERNAL_DESC_MACRO_COMPLEMENTS(complements)
@@ -429,6 +445,8 @@ TABLE OF CONTENTS
 // D_INTERNAL_DESC_MACRO_KIND
 //   macro: a kind's words, (a, "x")(a, "y"), each marked with what goes before
 // it: a space before the first, a comma before the others.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_KIND(words)                                      \
     D_CONCAT(D_INTERNAL_DESC_MACRO_KIND_HEAD words,                            \
              _END)
@@ -436,18 +454,24 @@ TABLE OF CONTENTS
 // D_INTERNAL_DESC_MACRO_KIND_HEAD
 //   macro: a kind's first word, marked with a space; it hands the next to
 // KIND_A.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_KIND_HEAD(art, text)                             \
     (space, art, text) D_INTERNAL_DESC_MACRO_KIND_A
 
 // D_INTERNAL_DESC_MACRO_KIND_A
 //   macro: a kind's next word, marked with a comma; it hands the next to
 // KIND_B.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_KIND_A(art, text)                                \
     (comma, art, text) D_INTERNAL_DESC_MACRO_KIND_B
 
 // D_INTERNAL_DESC_MACRO_KIND_B
 //   macro: as KIND_A, handing the next back to it, so that the words alternate
 // between the two.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_KIND_B(art, text)                                \
     (comma, art, text) D_INTERNAL_DESC_MACRO_KIND_A
 
@@ -465,15 +489,21 @@ TABLE OF CONTENTS
 
 // D_INTERNAL_DESC_MACRO_NOUN
 //   macro: the noun, marked with a space.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_NOUN(art, text)  (space, art, text)
 
 // D_INTERNAL_DESC_MACRO_TEXT
 //   macro: a word's text, without its article.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_TEXT(art, text)  text
 
 // D_INTERNAL_DESC_MACRO_JOIN
 //   macro: the marked words as text: the determiner, then each word after its
 // mark.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_JOIN(words)                                      \
     D_CONCAT(D_INTERNAL_DESC_MACRO_JOIN_HEAD words,                            \
              _END)
@@ -481,16 +511,22 @@ TABLE OF CONTENTS
 // D_INTERNAL_DESC_MACRO_JOIN_HEAD
 //   macro: the first word: its determiner, then its text; it hands the next to
 // JOIN_A.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_JOIN_HEAD(mark, art, text)                       \
     D_INTERNAL_DESC_MACRO_DETERMINER(art) text D_INTERNAL_DESC_MACRO_JOIN_A
 
 // D_INTERNAL_DESC_MACRO_JOIN_A
 //   macro: the next word: its mark, then its text; it hands the next to JOIN_B.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_JOIN_A(mark, art, text)                          \
     D_INTERNAL_DESC_MACRO_MARK_##mark text D_INTERNAL_DESC_MACRO_JOIN_B
 
 // D_INTERNAL_DESC_MACRO_JOIN_B
 //   macro: as JOIN_A, handing the next back to it.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_JOIN_B(mark, art, text)                          \
     D_INTERNAL_DESC_MACRO_MARK_##mark text D_INTERNAL_DESC_MACRO_JOIN_A
 
@@ -525,6 +561,8 @@ TABLE OF CONTENTS
 // D_INTERNAL_DESC_MACRO_DETERMINER
 //   macro: a word's article and a space, "a " or "an "; nothing when articles
 // are off.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #if D_CFG_DESC_ARTICLES
     #define D_INTERNAL_DESC_MACRO_DETERMINER(art)                              \
         D_CONCAT(D_INTERNAL_DESC_MACRO_ART_,                                   \
@@ -536,6 +574,8 @@ TABLE OF CONTENTS
 // D_INTERNAL_DESC_MACRO_COMPLEMENTS
 //   macro: the complements after the noun: a space before the first, a comma
 // before the others.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_COMPLEMENTS(texts)                               \
     D_CONCAT(D_INTERNAL_DESC_MACRO_COMPLEMENT_HEAD texts,                      \
              _END)
@@ -543,17 +583,23 @@ TABLE OF CONTENTS
 // D_INTERNAL_DESC_MACRO_COMPLEMENT_HEAD
 //   macro: the first complement, after a space; it hands the next to
 // COMPLEMENT_A.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_COMPLEMENT_HEAD(text)                            \
     " " text D_INTERNAL_DESC_MACRO_COMPLEMENT_A
 
 // D_INTERNAL_DESC_MACRO_COMPLEMENT_A
 //   macro: the next complement, after a comma; it hands the next to
 // COMPLEMENT_B.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_COMPLEMENT_A(text)                               \
     ", " text D_INTERNAL_DESC_MACRO_COMPLEMENT_B
 
 // D_INTERNAL_DESC_MACRO_COMPLEMENT_B
 //   macro: as COMPLEMENT_A, handing the next back to it.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_COMPLEMENT_B(text)                               \
     ", " text D_INTERNAL_DESC_MACRO_COMPLEMENT_A
 
@@ -571,6 +617,8 @@ TABLE OF CONTENTS
 
 // D_INTERNAL_DESC_MACRO_REMARKS
 //   macro: the remarks after the rest, each a sentence of its own.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_REMARKS(texts)                                   \
     D_CONCAT(D_INTERNAL_DESC_MACRO_REMARK_HEAD texts,                          \
              _END)
@@ -578,16 +626,22 @@ TABLE OF CONTENTS
 // D_INTERNAL_DESC_MACRO_REMARK_HEAD
 //   macro: the first remark, after ". ", which ends the sentence before it; it
 // hands the next to REMARK_A.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_REMARK_HEAD(text)                                \
     ". " text D_INTERNAL_DESC_MACRO_REMARK_A
 
 // D_INTERNAL_DESC_MACRO_REMARK_A
 //   macro: the next remark, after a space; it hands the next to REMARK_B.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_REMARK_A(text)                                   \
     " " text D_INTERNAL_DESC_MACRO_REMARK_B
 
 // D_INTERNAL_DESC_MACRO_REMARK_B
 //   macro: as REMARK_A, handing the next back to it.
+// A macro, so that the description is one string literal, written by the
+// preprocessor.
 #define D_INTERNAL_DESC_MACRO_REMARK_B(text)                                   \
     " " text D_INTERNAL_DESC_MACRO_REMARK_A
 

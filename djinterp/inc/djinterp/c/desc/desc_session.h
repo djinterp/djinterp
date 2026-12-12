@@ -304,6 +304,7 @@ struct dj_desc_receiver
 // D_DESC_RECEIVER_INIT
 //   macro: a receiver's initialiser: its root of dj_desc_receiver_meta, then
 // its name, context, operation and domain.
+// A macro, so that it can initialise a static object.
 #define D_DESC_RECEIVER_INIT(_name, _context, _accept, _domain)                \
     { D_DESC_OBJECT_INIT(&dj_desc_receiver_meta), (_name), (_context),         \
       (_accept), (_domain) }

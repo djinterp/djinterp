@@ -430,7 +430,7 @@ d_desc_fold(
     char*       _out
 )
 {
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     char     cased[4];
     uint32_t code = 0;
     size_t   i    = 0;
@@ -588,25 +588,25 @@ d_desc_distance(
     unsigned    _most
 )
 {
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     uint32_t  a[64];
     uint32_t  b[64];
     unsigned  rows[3][65];
-    unsigned* two;
-    unsigned* one;
-    unsigned* now;
-    unsigned* swap;
+    unsigned* two     = NULL;
+    unsigned* one     = NULL;
+    unsigned* now     = NULL;
+    unsigned* swap    = NULL;
     size_t    a_count = d_internal_desc_characters(_a,
                                                    _a_size,
                                                    a);
     size_t    b_count = d_internal_desc_characters(_b,
                                                    _b_size,
                                                    b);
-    size_t    i;
-    size_t    j;
-    unsigned  best;
-    unsigned  cost;
-    unsigned  v;
+    size_t    i       = 0u;
+    size_t    j       = 0u;
+    unsigned  best    = 0u;
+    unsigned  cost    = 0u;
+    unsigned  v       = 0u;
 
     if ( (a_count > 64u) ||
          (b_count > 64u) ||
@@ -2343,7 +2343,7 @@ d_internal_desc_fold(
     int    _word
 )
 {
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     char     cased[4];
     uint32_t code     = 0;
     size_t   letters  = 0;

@@ -127,7 +127,7 @@ d_probe_forms(
             continue;
         }
 
-        char text[256];
+        char text[256] = { 0 };
 
         if (d_desc_lexicon_form(_lexicon,
                                 _entry,
@@ -167,7 +167,7 @@ d_probe_dump(
                                    i)) != NULL;
          ++i)
     {
-        char flags[128];
+        char flags[128]   = { 0 };
         char features[64] = { 0 };
 
         d_probe_flags(e->flags,

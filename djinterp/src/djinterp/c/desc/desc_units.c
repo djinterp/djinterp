@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/desc/desc_units.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_units.h"  // corresponding header
 
@@ -358,8 +358,10 @@ d_internal_desc_find_lead(
     return;
 }
 
+#if D_CFG_DESC_ARTICLES
+
 /**
- * @brief Writes the article, from the line ring out, when articles are built.
+ * @brief Writes the article, from the line ring out.
  *
  * @param[in,out] _run  the run.
  */
@@ -369,8 +371,6 @@ d_internal_desc_lead(
     struct dj_internal_desc_run* _run
 )
 {
-#if D_CFG_DESC_ARTICLES
-
     if ( (_run->ring < D_DESC_RING_LINE) ||
          (_run->lead == NULL) )
     {
@@ -382,12 +382,29 @@ d_internal_desc_lead(
     d_internal_desc_put(_run,
                         article,
                         strlen(article));
-#else
-    (void)_run;
-#endif
 
     return;
 }
+
+#else  // !D_CFG_DESC_ARTICLES
+
+/**
+ * @brief Writes nothing: this build has no articles.
+ *
+ * @param[in,out] _run  the run.
+ */
+static
+void
+d_internal_desc_lead(
+    struct dj_internal_desc_run* _run
+)
+{
+    (void)_run;
+
+    return;
+}
+
+#endif  // D_CFG_DESC_ARTICLES
 
 /**
  * @brief Writes a value's text, and notes whether a number was 1, for the
@@ -740,12 +757,13 @@ d_desc_units_say(
 
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
+#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+
 /*
 d_desc_facts
   Emits the type's noun as its type fact, then each field the sink wants, read
 only then, so a field nobody wants is never read; then the contents describer's
-facts, a level down. It stops at the first emit the sink refuses. Without facts
-built, it says -1.
+facts, a level down. It stops at the first emit the sink refuses.
 */
 int
 d_desc_facts(
@@ -754,7 +772,6 @@ d_desc_facts(
     struct dj_desc_sink*       _sink
 )
 {
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
     const struct dj_desc_field* field = NULL;
 
     if ( (_type == NULL) ||
@@ -817,14 +834,29 @@ d_desc_facts(
     }
 
     return (_sink->stopped != 0u) ? 1 : 0;
-#else
+}
+
+#else  // !(D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS)
+
+/*
+d_desc_facts
+  Says -1: this build has no facts.
+*/
+int
+d_desc_facts(
+    const struct dj_desc_type* _type,
+    const void*                _object,
+    struct dj_desc_sink*       _sink
+)
+{
     (void)_type;
     (void)_object;
     (void)_sink;
 
     return -1;
-#endif
 }
+
+#endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
 /*
 d_desc_run_facts

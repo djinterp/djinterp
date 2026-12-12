@@ -85,7 +85,6 @@ D_EXTERN_C_BEGIN
 
 // 1.1    The command's names
 //------------------------------------------------------------------------------
-
 // D_DESC_DJIN_FORM
 //   constant: the form's command, `djinterp desc form`.
 #define D_DESC_DJIN_FORM "form"
@@ -122,7 +121,6 @@ D_EXTERN_C_BEGIN
 
 // 1.2    The record
 //------------------------------------------------------------------------------
-
 /**
  * @brief desc's djin record: its name, "desc"; its version and summary; its
  *        commands; and its settings, desc's frame (d_desc_djin).

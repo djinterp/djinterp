@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/c/desc/desc_machines.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -218,6 +218,7 @@ D_EXTERN_C_BEGIN
 // D_DESC_MACHINE_BUILT
 //   macro: whether this build has one of desc's machines, by its
 // D_DESC_FORMAT_* number.
+// A macro, so that #if can read it.
 #define D_DESC_MACHINE_BUILT(format)                                           \
     ( (D_CFG_DESC_ENABLED) &&                                                  \
       ((D_CFG_DESC_MACHINES >> (format)) & 1) )

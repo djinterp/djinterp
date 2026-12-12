@@ -287,6 +287,7 @@ struct dj_mem_desc_pool_record
 //   macro: the layout row of one field of a memory type and its describer's
 // record, the record named by its middle word: stats, block, vtable, source,
 // region, arena or pool.
+// A macro, so that it can stand in a static table's initialiser.
 #define D_INTERNAL_MEM_DESC_ROW(type_, record_, field_)                        \
     D_DESC_OF_LAYOUT_FIELD(type_,                                              \
                            dj_mem_desc_##record_##_record,                     \

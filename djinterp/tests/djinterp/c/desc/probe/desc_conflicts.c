@@ -203,31 +203,31 @@ option there is not or a build that fails.
 */
 int
 main(
-    int    argc,
-    char** argv
+    int    _argc,
+    char** _argv
 )
 {
     const char*   bnf      = NULL;
     unsigned      kind     = D_DESC_LR_IELR;
     int           declared = 0;
 
-    for (int i = 1; i < argc; ++i)
+    for (int i = 1; i < _argc; ++i)
     {
-        if (strcmp(argv[i],
+        if (strcmp(_argv[i],
                    "--lalr") == 0)
         {
             kind = D_DESC_LR_LALR;
         }
-        else if (strcmp(argv[i],
+        else if (strcmp(_argv[i],
                         "--declared") == 0)
         {
             declared = 1;
         }
-        else if ( (strcmp(argv[i],
+        else if ( (strcmp(_argv[i],
                           "--bnf") == 0) &&
-                  (i + 1 < argc) )
+                  (i + 1 < _argc) )
         {
-            bnf = argv[++i];
+            bnf = _argv[++i];
         }
         else
         {

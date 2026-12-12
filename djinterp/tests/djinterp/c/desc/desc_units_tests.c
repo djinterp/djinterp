@@ -1174,10 +1174,12 @@ d_tests_desc_units_options(
 }
 
 /*
-d_tests_desc_units_say_options
-  d_desc_units_say taking the options.
+d_tests_desc_units_tie_options
+  desc's djin holding a session's ties: ties, tie_rules and tie_offer.
   Tests the following:
-  - D_DESC_RING_OPTION and D_DESC_LAYERS_OPTION take what the djin says
+  - each the knob's by default
+  - each set, where options are built; a value it does not know refused, the
+    one before kept; cleared, the knobs' again
 */
 static
 void

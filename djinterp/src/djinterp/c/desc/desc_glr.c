@@ -1575,7 +1575,7 @@ d_internal_desc_glr_reduce(
 {
     struct dj_internal_desc_glr_parse*   parse =
         (struct dj_internal_desc_glr_parse*)_ctx;
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     const struct dj_desc_piece*          kids[D_INTERNAL_DESC_GLR_KIDS];
     struct dj_internal_desc_glr_piece*   made = NULL;
     unsigned                             cost = 0u;
@@ -1740,10 +1740,10 @@ d_internal_desc_glr_reads(
 )
 {
     struct dj_internal_desc_glr_piece*   made = NULL;
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     struct dj_internal_desc_glr_key      key;
     const struct dj_desc_result*         r = NULL;
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     struct dj_desc_piece                 lemmas[16];
 
     if (_e->type == D_DESC_ELEM_SLOT)
@@ -3779,13 +3779,13 @@ d_desc_glr_read(
     struct dj_desc_stop*        _stop
 )
 {
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     struct dj_internal_desc_glr_parse     parse;
     struct dj_internal_desc_glr_edges     edges;
     struct dj_desc_chart                  chart;
     struct dj_parsegen_lattice            lattice;
     struct dj_parsegen_parse_options      options = { 0 };
-    // not zeroed: written before it is read, on the reading path
+    // filled before it is read, on the reading path: not zeroed
     struct dj_parsegen_forest             forest;
 
     *_found = NULL;
