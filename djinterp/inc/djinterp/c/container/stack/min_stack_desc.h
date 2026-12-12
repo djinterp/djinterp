@@ -4,8 +4,9 @@
 *   min_stack in words: a desc receiver for a min_stack of numbers. It takes
 * commands (push 3, 8 and 13; pop; pop two numbers; clear the stack; describe
 * the stack), answers questions (what is on top? how many numbers are on the
-* stack? is the stack empty? is 4 on the stack?), and describes the stack ("The
-* stack holds three numbers: 13, 8 and 3; 13 is on top."). Every reply is a term
+* stack? is the stack empty? is 4 on the stack? is the top at least 5?), and
+* describes the stack ("The stack holds three numbers: 13, 8 and 3; 13 is on
+* top."). Every reply is a term
 * in desc's intermediate form, written by desc's grammar in the session's
 * style, so the same reply comes back in words or digits, with or without a
 * serial comma, or as the question was asked.
@@ -43,7 +44,7 @@
 * path:      /inc/djinterp/c/container/stack/min_stack_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*

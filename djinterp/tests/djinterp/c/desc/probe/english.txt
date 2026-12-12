@@ -21,3 +21,7 @@ pop -1 numbers
 clear the stack
 pop
 is the stack empty?
+is the top greater than 5?
+push 8
+is the top at least 5?
+is the top between 1 and 5?

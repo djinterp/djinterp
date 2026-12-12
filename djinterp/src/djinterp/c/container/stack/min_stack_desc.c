@@ -2960,6 +2960,323 @@ d_internal_min_stack_answer(
 }
 
 /**
+ * @brief How many decimal digits a magnitude has.
+ *
+ * @param[in] _m  the magnitude, above 0.
+ * @return its digits.
+ */
+static int
+d_internal_min_stack_places(
+    uint64_t _m
+)
+{
+    int places = 0;
+
+    // a digit at a time
+    for (; _m != 0u; _m /= 10u)
+    {
+        ++places;
+    }
+
+    return places;
+}
+
+/**
+ * @brief Compares two exact numbers, each its digits times a power of ten,
+ *        exactly: by sign, then by order of magnitude, then digit for digit,
+ *        written to the same power of ten (in 19 digits at most, which 64
+ *        bits hold).
+ *
+ * @param[in] _a  one number.
+ * @param[in] _b  the other.
+ * @return below 0 when _a is less, 0 when they are equal, above 0 when it is
+ *         greater.
+ */
+static int
+d_internal_min_stack_compare(
+    const struct dj_desc_number* _a,
+    const struct dj_desc_number* _b
+)
+{
+    const int sa    = (_a->digits > 0) - (_a->digits < 0);
+    const int sb    = (_b->digits > 0) - (_b->digits < 0);
+    uint64_t  ma    = (_a->digits < 0)
+                          ? (uint64_t)(-(_a->digits + 1)) + 1u
+                          : (uint64_t)_a->digits;
+    uint64_t  mb    = (_b->digits < 0)
+                          ? (uint64_t)(-(_b->digits + 1)) + 1u
+                          : (uint64_t)_b->digits;
+    int       ea    = _a->exponent;
+    int       eb    = _b->exponent;
+    int       order = 0;
+
+    // signs that differ, or both zero
+    if ( (sa != sb) ||
+         (sa == 0) )
+    {
+        return (sa > sb) - (sa < sb);
+    }
+
+    order = (d_internal_min_stack_places(ma) + ea) -
+            (d_internal_min_stack_places(mb) + eb);
+
+    // of one order: digit for digit, at the same power of ten
+    if (order == 0)
+    {
+        // the one with more places after its point, given as many
+        for (; ea > eb; --ea)
+        {
+            ma *= 10u;
+        }
+
+        // or the other
+        for (; eb > ea; --eb)
+        {
+            mb *= 10u;
+        }
+
+        order = (ma > mb) - (ma < mb);
+    }
+
+    return (sa > 0) ? ( (order > 0) - (order < 0) )
+                    : ( (order < 0) - (order > 0) );
+}
+
+/**
+ * @brief Whether a question asks how the top stands to a number or a sum:
+ *        (comp (rel OP X)), or (comp (rel between X Y)), of the top.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _subj     the clause's subject, or `NULL`.
+ * @param[in] _comp     its complement, or `NULL`.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_min_stack_asks_relation(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _subj,
+    const struct dj_desc_term* _comp
+)
+{
+    const struct dj_desc_term* op = d_desc_term_item(_comp,
+                                                     1);
+
+    return d_internal_min_stack_is_top(_session,
+                                       _subj) &&
+           d_desc_term_is(_session,
+                          _comp,
+                          "rel") &&
+           (op != NULL) &&
+           (op->kind == D_DESC_TERM_SYMBOL) &&
+           ( _comp->count ==
+             ( d_internal_min_stack_symbol(_session,
+                                           op,
+                                           "between") ? 4u : 3u ) );
+}
+
+/**
+ * @brief Whether the top stands so to the values asked: less than (<), at
+ *        most (<=), equal to (=), at least (>=) or greater than (>) the first,
+ *        or between the two, either way round and each end with it.
+ *
+ * @param[in] _op      the relation's index: <, <=, =, >=, >, between.
+ * @param[in] _first   the top compared with the first value.
+ * @param[in] _second  with the second, for between.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_min_stack_stands(
+    size_t _op,
+    int    _first,
+    int    _second
+)
+{
+    // each relation, by its index
+    switch (_op)
+    {
+        case 0u:
+            return _first < 0;
+
+        case 1u:
+            return _first <= 0;
+
+        case 2u:
+            return _first == 0;
+
+        case 3u:
+            return _first >= 0;
+
+        case 4u:
+            return _first > 0;
+
+        default:
+            return ( (_first >= 0) &&
+                     (_second <= 0) ) ||
+                   ( (_first <= 0) &&
+                     (_second >= 0) );
+    }
+}
+
+/**
+ * @brief The answer to how the top stands: "The stack is empty." where it is;
+ *        else "Yes, the top is greater than 5.", or "No, the top is not
+ *        between 1 and 9.", in the words it was asked in.
+ *
+ * @param[in,out] _s      the stack in words.
+ * @param[in]     _subj   the top, as asked.
+ * @param[in]     _comp   the relation, as asked.
+ * @param[in]     _holds  1 when the top stands so.
+ * @return the statement.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_compared(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _subj,
+    const struct dj_desc_term* _comp,
+    int                        _holds
+)
+{
+    struct dj_desc*            session = _s->session;
+    const struct dj_desc_term* said[5] = { NULL, NULL, NULL, NULL, NULL };
+
+    // an empty stack has no top: it says so
+    if (_s->count == 0u)
+    {
+        return d_internal_min_stack_make(session,
+                                         "statement",
+                                         d_internal_min_stack_top(_s),
+                                         NULL,
+                                         NULL);
+    }
+
+    said[0] = d_desc_term_symbol(session,
+                                 "clause");
+    said[1] = d_desc_term_symbol(session,
+                                 "be");
+    said[2] = d_internal_min_stack_make(session,
+                                        "subj",
+                                        _subj,
+                                        NULL,
+                                        NULL);
+    said[3] = d_internal_min_stack_make(session,
+                                        "comp",
+                                        _comp,
+                                        NULL,
+                                        NULL);
+    said[4] = d_internal_min_stack_read(session,
+                                        "(not)");
+
+    return d_internal_min_stack_make(session,
+                                     "statement",
+                                     d_desc_term_list(session,
+                                                      said,
+                                                      _holds ? 4u : 5u),
+                                     d_internal_min_stack_read(
+                                         session,
+                                         _holds ? "(yes)" : "(no)"),
+                                     NULL);
+}
+
+/**
+ * @brief Is the top greater than 5? at least 2 plus 3? between 1 and 9?
+ *        "Yes, the top is greater than 5.", "No, the top is not between 1
+ *        and 9." (DS64 A).
+ *
+ * @note An empty stack has no top, and says so: "The stack is empty.". A
+ *       value that is no number nor sum is refused as can-say, and a sum with
+ *       no exact value with why.
+ *
+ * @param[in,out] _s      the stack in words.
+ * @param[in]     _subj   the top, as asked.
+ * @param[in]     _comp   the relation, (rel OP X) or (rel between X Y).
+ * @param[in]     _dry    0 to answer, else to check it.
+ * @param[out]    _reply  the answer, or why it is refused.
+ * @return D_DESC_OK or D_DESC_REFUSED.
+ */
+static int
+d_internal_min_stack_relation(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _subj,
+    const struct dj_desc_term* _comp,
+    int                        _dry,
+    struct dj_desc_reply*      _reply
+)
+{
+    static const char* const   ops[]    = { "<", "<=", "=", ">=", ">",
+                                            "between", NULL };
+    struct dj_desc*            session  = _s->session;
+    struct dj_desc_number      value[2] = { { 0, 0, 0u, 0u },
+                                            { 0, 0, 0u, 0u } };
+    int                        cmp[2]   = { 0, 0 };
+    size_t                     k        = 0u;
+
+    // the relation, by its index; one the stack does not know is refused
+    while ( (ops[k] != NULL) &&
+            !d_internal_min_stack_symbol(session,
+                                         d_desc_term_item(_comp,
+                                                          1),
+                                         ops[k]) )
+    {
+        ++k;
+    }
+
+    // none known
+    if (ops[k] == NULL)
+    {
+        return d_internal_min_stack_no(_s,
+                                       _reply,
+                                       _comp,
+                                       NULL,
+                                       D_INTERNAL_MIN_STACK_SAY_CAN_SAY);
+    }
+
+    // each value, a number or a sum worked out exactly
+    for (size_t i = 0; i + 2u < _comp->count; ++i)
+    {
+        const struct dj_desc_term* x      = _comp->items[i + 2u];
+        const int                  status = d_desc_calc_value(session,
+                                                              x,
+                                                              &value[i]);
+
+        // no number, or a sum with no exact value: refused, with why
+        if (status != D_DESC_CALC_EXACT)
+        {
+            return d_internal_min_stack_no(
+                _s,
+                _reply,
+                x,
+                (status == D_DESC_CALC_NOT_A_SUM) ? NULL : x,
+                (status == D_DESC_CALC_NOT_A_SUM)
+                    ? D_INTERNAL_MIN_STACK_SAY_CAN_SAY
+                    : d_internal_min_stack_no_value(status));
+        }
+
+        // the top, compared with it
+        if (_s->count != 0u)
+        {
+            cmp[i] = d_internal_min_stack_compare(
+                (const struct dj_desc_number*)_s->stack->top->value,
+                &value[i]);
+        }
+    }
+
+    // answered, unless only checked
+    if (!_dry)
+    {
+        d_internal_min_stack_say(_reply,
+                                 d_internal_min_stack_compared(
+                                     _s,
+                                     _subj,
+                                     _comp,
+                                     d_internal_min_stack_stands(k,
+                                                                 cmp[0],
+                                                                 cmp[1])));
+    }
+
+    return D_DESC_OK;
+}
+
+/**
  * @brief A question's clause answered: is the stack empty (or not); else, as
  *        d_internal_min_stack_answer answers it.
  *
@@ -3023,6 +3340,19 @@ d_internal_min_stack_question(
             d_internal_min_stack_read(session,
                                       (empty != negated) ? "(yes)" : "(no)"),
             NULL);
+    }
+    // is the top greater than 5? between 1 and 9? (DS64 A)
+    else if ( !negated &&
+              (on == NULL) &&
+              d_internal_min_stack_asks_relation(session,
+                                                 subj,
+                                                 comp) )
+    {
+        return d_internal_min_stack_relation(_s,
+                                             subj,
+                                             comp,
+                                             _dry,
+                                             _reply);
     }
     // the rest asks nothing with "not": refused below, as can-say
     else if (!negated)

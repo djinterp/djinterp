@@ -47,3 +47,11 @@
    The stack is empty. There is nothing to pop.
 > is the stack empty?
    Yes, the stack is empty.
+> is the top greater than 5?
+   The stack is empty.
+> push 8
+   I pushed 8; 8 is on top.
+> is the top at least 5?
+   Yes, the top is at least 5.
+> is the top between 1 and 5?
+   No, the top is not between 1 and 5.

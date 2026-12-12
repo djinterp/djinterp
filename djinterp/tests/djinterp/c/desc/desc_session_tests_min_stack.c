@@ -171,8 +171,9 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_named[] =
 //   constant: what the stack says it can say, its answer to a question it
 // does not handle.
 #define D_TESTS_DESC_CAN_SAY   "I can say what is on top, how many numbers " \
-                               "are on the stack, whether it is empty, and " \
-                               "whether a number is on it."
+                               "are on the stack, whether it is empty, " \
+                               "whether a number is on it, and how its top " \
+                               "compares with a number."
 
 // D_TESTS_DESC_NOW
 //   constant: the stack's answer to a question of another time.
@@ -239,6 +240,49 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_probes[] =
     { "pop now",                  "I popped 5; 3 is on top." },
     { "pop a number from the stack",
                                   "I popped 3; the stack is empty." },
+    { NULL, NULL }
+};
+
+// the top compared with a number or a sum (DS64 A): yes or no, said back
+// in the words desc writes; an empty stack says so; a sum with no value, and
+// what is no number, refused
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_compared[] =
+{
+    { "is the top greater than 5?",
+                                  "The stack is empty." },
+    { "push 3, 8 and 13",         "I pushed 3, 8, and 13; 13 is on top." },
+    { "is the top greater than 5?",
+                                  "Yes, the top is greater than 5." },
+    { "is the top less than 5?",  "No, the top is not less than 5." },
+    { "is the top at least 13?",  "Yes, the top is at least 13." },
+    { "is the top at most 12?",   "No, the top is not at most 12." },
+    { "is the top equal to 13?",  "Yes, the top is equal to 13." },
+    { "is the top more than 20?", "No, the top is not greater than 20." },
+    { "is the top fewer than 20?",
+                                  "Yes, the top is less than 20." },
+    { "is the top between 10 and 20?",
+                                  "Yes, the top is between 10 and 20." },
+    { "is the top between 20 and 13?",
+                                  "Yes, the top is between 20 and 13." },
+    { "is the top between 1 and 5?",
+                                  "No, the top is not between 1 and 5." },
+    { "is the top greater than 2 plus 3?",
+                                  "Yes, the top is greater than 2 plus 3." },
+    { "is the top of the stack less than 13.5?",
+                                  "Yes, the top of the stack is less than "
+                                  "13.5." },
+    { "is the top at least 1 divided by 0?",
+                                  "1 divided by 0 has no value: it divides "
+                                  "by 0." },
+    { "is the top greater than the file?",
+                                  D_TESTS_DESC_CAN_SAY },
+    { "is the top bigger than 5?",
+                                  D_TESTS_DESC_CAN_SAY },
+    { "push minus 2.5",           "I pushed -2.5; -2.5 is on top." },
+    { "is the top less than minus 2.49?",
+                                  "Yes, the top is less than -2.49." },
+    { "is the top at least minus 2.5?",
+                                  "Yes, the top is at least -2.5." },
     { NULL, NULL }
 };
 
@@ -650,6 +694,7 @@ d_tests_desc_min_stack
   - a conversation, echoed
   - sums pushed as their values, refused where they have none it holds, asked
     about and counted
+  - the top compared with a number or a sum, yes or no (DS64 A)
   - the stack named, its name a live word
   - what it does not handle, refused and never done (T7)
 */
@@ -682,6 +727,14 @@ d_tests_desc_min_stack(
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
                           dj_internal_tests_desc_sums,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "the top compared with a number or a sum, "
+                            "yes or no (DS64 A)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_compared,
                           0);
 
     (void)d_test_suite_test(_suite,
