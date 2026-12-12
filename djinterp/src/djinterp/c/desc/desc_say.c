@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_say.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -43,6 +43,7 @@ d_desc_style_init(
     struct dj_desc_style* _style
 )
 {
+    // no style to set
     if (_style == NULL)
     {
         return;
@@ -79,6 +80,7 @@ d_desc_style_tone(
     unsigned              _tone
 )
 {
+    // the tone, where there is a style
     if (_style != NULL)
     {
         _style->tone = (uint8_t)_tone;
@@ -99,6 +101,7 @@ d_desc_style_numbers(
     int64_t               _words_upto
 )
 {
+    // the mode and its bound, where there is a style
     if (_style != NULL)
     {
         _style->numbers    = (uint8_t)_mode;
@@ -126,6 +129,7 @@ d_internal_desc_echo_tally(
     int64_t*                    _upto
 )
 {
+    // numbers seen only in words, or only in digits; else as they were
     if (_seen->forms == D_DESC_TALLY_WORDS)
     {
         *_mode = D_DESC_NUMBERS_WORDS;
@@ -158,6 +162,7 @@ d_desc_style_echo(
     const struct dj_desc_evidence* _seen
 )
 {
+    // no style, or nothing seen
     if ( (_style == NULL) ||
          (_seen == NULL) )
     {
@@ -167,12 +172,14 @@ d_desc_style_echo(
 #if D_CFG_DESC_ECHO
     _style->seen = _seen;
 
+    // a serial comma seen, or seen left out
     if (_seen->serial != 0u)
     {
         _style->serial = (_seen->serial == 2u) ? D_DESC_SERIAL_ON
                                                : D_DESC_SERIAL_OFF;
     }
 
+    // digits seen grouped, or not
     if (_seen->grouping != 0u)
     {
         _style->group = (_seen->grouping == 2u) ? 1u : 0u;
@@ -203,12 +210,14 @@ d_desc_evidence_fold(
 {
     size_t k = 0u;
 
+    // nothing to fold
     if ( (_into == NULL) ||
          (_from == NULL) )
     {
         return;
     }
 
+    // what the reading showed replaces what was kept
     if (_from->serial != 0u)
     {
         _into->serial = _from->serial;
@@ -238,6 +247,7 @@ d_desc_evidence_fold(
     // each construction's options, the latest last
     for (size_t i = 0; i < _from->used; ++i)
     {
+        // the construction kept before, if it was
         for (k = 0;
              (k < _into->used) &&
              (_into->names[k] != _from->names[i]);
@@ -245,6 +255,7 @@ d_desc_evidence_fold(
         {
         }
 
+        // kept: moved to the end
         if (k < _into->used)
         {
             for (; k + 1u < _into->used; ++k)
@@ -257,6 +268,7 @@ d_desc_evidence_fold(
         }
         else if (_into->used == D_DESC_EVIDENCE_USED)
         {
+            // else, with no room, the oldest dropped
             for (k = 0; k + 1u < _into->used; ++k)
             {
                 _into->names[k]   = _into->names[k + 1u];
@@ -287,6 +299,7 @@ d_desc_style_default(
 {
     d_desc_style_init(_style);
 
+    // the language's serial comma and grouping, where there is a session
     if (_session != NULL)
     {
         _style->serial = _session->language->profile.serial_comma
@@ -395,6 +408,7 @@ d_internal_desc_put(
     unsigned                        _flags
 )
 {
+    // no room for another token
     if (_w->count >= D_INTERNAL_DESC_SAY_TOKENS)
     {
         _w->full = 1;
@@ -406,6 +420,7 @@ d_internal_desc_put(
                                    _text,
                                    _size);
 
+    // no memory for its text
     if (copy == NULL)
     {
         _w->full = 1;
@@ -441,6 +456,7 @@ d_internal_desc_put_literal(
     size_t      size = strlen(text);
     unsigned    kind = D_INTERNAL_DESC_SAY_WORD;
 
+    // a mark that sticks to the word before it
     if ( (size == 1u) &&
          (strchr(",.:;?!)",
                  text[0]) != NULL) )
@@ -486,6 +502,7 @@ d_internal_desc_slot_elem(
     unsigned                           _slot
 )
 {
+    // the construction's elements, for the slot's
     for (size_t i = _x->lo; i < _x->hi; ++i)
     {
         if ( ( (_g->elems[i].type == D_DESC_ELEM_SLOT) ||
@@ -543,13 +560,16 @@ d_internal_desc_could_say(
     const struct dj_desc_grammar*   g = &_w->session->grammar;
     const struct dj_desc_term*      bound[D_CFG_DESC_SLOTS] = { 0 };
 
+    // a slot of no category takes the term as it is
     if (!(_take & D_DESC_TAKE_CATEGORY))
     {
         return 1;
     }
 
+    // each construction of the category that writes
     for (size_t i = 0; i < g->count; ++i)
     {
+        // another category's, or one that only reads
         if ( (g->constructions[i].category != (_take & 0xFFu)) ||
              (g->constructions[i].use == D_DESC_USE_READ) )
         {
@@ -560,6 +580,7 @@ d_internal_desc_could_say(
                0,
                sizeof(bound));
 
+        // one that could say the term
         if (d_internal_desc_fit(_w,
                                 &g->constructions[i],
                                 g->constructions[i].meaning,
@@ -596,12 +617,14 @@ d_internal_desc_items(
         _w->session->scratch,
         sizeof(*kept) * (_count + 1u));
 
+    // no memory for the list
     if ( (term == NULL) ||
          (kept == NULL) )
     {
         return NULL;
     }
 
+    // the items copied
     if (_count != 0u)
     {
         memcpy((void*)kept,
@@ -633,11 +656,13 @@ d_internal_desc_fit(
     size_t                       j = 0;
     unsigned                     k = 0u;
 
+    // no term: no fit
     if (_term == NULL)
     {
         return 0;
     }
 
+    // a slot binds the term, or must equal what it bound
     if (_meaning->kind == D_DESC_TERM_SLOT)
     {
         k = _meaning->symbol;
@@ -653,27 +678,32 @@ d_internal_desc_fit(
         return 1;
     }
 
+    // a meaning that is no list must equal the term
     if (_meaning->kind != D_DESC_TERM_LIST)
     {
         return d_desc_term_equal(_meaning,
                                  _term);
     }
 
+    // a list fits only a list
     if (_term->kind != D_DESC_TERM_LIST)
     {
         return 0;
     }
 
+    // each part of the meaning
     for (size_t i = 0; i < _meaning->count; ++i)
     {
         const struct dj_desc_term* part = _meaning->items[i];
 
+        // a splice takes a run of the term's items
         if ( (part->kind == D_DESC_TERM_SLOT) &&
              (part->flags & D_DESC_TERM_FLAG_SPLICE) )
         {
             k    = part->symbol;
             const size_t from = j;
 
+            // the last part takes the rest
             if (i + 1u == _meaning->count)
             {
                 j = _term->count;
@@ -684,6 +714,7 @@ d_internal_desc_fit(
                                               _x,
                                               k);
 
+                // else the items the slot could say
                 while ( (j < _term->count) &&
                         (e != NULL) &&
                         d_internal_desc_could_say(_w,
@@ -698,6 +729,7 @@ d_internal_desc_fit(
                                          _term->items + from,
                                          j - from);
 
+            // no memory, or a run unlike what the splice bound
             if ( (part == NULL) ||
                  ( (_bound[k] != NULL) &&
                    !d_desc_term_equal(_bound[k],
@@ -711,6 +743,7 @@ d_internal_desc_fit(
             continue;
         }
 
+        // an item missing, or one that does not fit
         if ( (j >= _term->count) ||
              !d_internal_desc_fit(_w,
                                   _x,
@@ -775,12 +808,14 @@ d_internal_desc_words(
     int64_t value = 0;
     int64_t bound = 0;
 
+    // a number that is not whole is written in digits
     if (d_desc_number_integer(_value,
                               &value) != 0)
     {
         return 0;
     }
 
+    // a count first in a sentence, where the style asks
     if (_first &&
         _count &&
         _style->start_words)
@@ -788,6 +823,7 @@ d_internal_desc_words(
         return 1;
     }
 
+    // else by the mode of counts or of values
     switch (_count ? _style->numbers : _style->values)
     {
         case D_DESC_NUMBERS_WORDS:
@@ -830,6 +866,7 @@ d_internal_desc_say_number(
     size_t                           size = 0u;
     unsigned                         flags = 0u;
 
+    // only a number is said as one
     if ( (_term == NULL) ||
          (_term->kind != D_DESC_TERM_NUMBER) )
     {
@@ -839,6 +876,7 @@ d_internal_desc_say_number(
     flags = (_w->style->number_flags == ~0u) ? language->number_flags
                                               : _w->style->number_flags;
 
+    // in words, or in digits
     if (d_internal_desc_words(_w->style,
                               &_term->number,
                               _w->count == 0u,
@@ -851,6 +889,7 @@ d_internal_desc_say_number(
                                       text,
                                       sizeof(text));
 
+        // a number said
         if ( (size != 0u) &&
              (size < sizeof(text)) )
         {
@@ -915,6 +954,7 @@ d_internal_desc_pronoun_features(
                                 &lexicon);
     dj_desc_features features = (entry != NULL) ? entry->features : 0u;
 
+    // a third-person pronoun with no gender takes its antecedent's
     if ( ( ((features & D_DESC_DIM(language,
                                    PERSON)) == 0u) ||
            D_DESC_IS(language,
@@ -994,6 +1034,7 @@ d_internal_desc_term_features(
     const struct dj_desc_lexicon*    lexicon  = NULL;
     const struct dj_desc_entry*      entry = NULL;
 
+    // no term: no features
     if (_term == NULL)
     {
         return 0u;
@@ -1044,6 +1085,7 @@ d_internal_desc_term_features(
     const char* head = d_desc_symbol_text(_w->session,
                                           d_desc_term_head(_term));
 
+    // a noun phrase's, by its noun
     if ( (strcmp(head,
                  "np") == 0) &&
          (_term->items[1]->kind == D_DESC_TERM_SYMBOL) )
@@ -1052,6 +1094,7 @@ d_internal_desc_term_features(
                                            _term);
     }
 
+    // a pronoun's, by its word
     if ( (strcmp(head,
                  "pronoun") == 0) &&
          (_term->items[1]->kind == D_DESC_TERM_SYMBOL) )
@@ -1060,6 +1103,7 @@ d_internal_desc_term_features(
                                                 _term->items[1]);
     }
 
+    // a choice's, by its first
     if (strcmp(head,
                "or") == 0)
     {
@@ -1105,6 +1149,7 @@ d_internal_desc_np_features(
                                                        _term,
                                                        "num");
 
+    // a count: plural unless it is one
     if ( (part != NULL) &&
          (part->count >= 2u) &&
          ( (part->items[1]->kind == D_DESC_TERM_NUMBER) ||
@@ -1121,6 +1166,7 @@ d_internal_desc_np_features(
                                             PL));
     }
 
+    // else the count's own number
     if ( (part != NULL) &&
          (part->count >= 2u) )
     {
@@ -1170,6 +1216,7 @@ d_internal_desc_slot_features(
                                   _x,
                                   _slot);
 
+    // no slot, or nothing bound to it
     if ( (e == NULL) ||
          (_bound[_slot] == NULL) )
     {
@@ -1240,6 +1287,7 @@ d_internal_desc_wanted(
     const struct dj_desc_language*   language = _w->session->language;
     dj_desc_features                 wanted   = _e->want;
 
+    // an agreeing word takes its slot's features
     if (_e->agree != 0u)
     {
         wanted = d_desc_features_merge(language,
@@ -1261,6 +1309,7 @@ d_internal_desc_wanted(
            (_category == D_DESC_CATEGORY_AUX) ) &&
          (_e->agree != 0u) )
     {
+        // an agreeing verb is present unless said otherwise
         if ((wanted & D_DESC_DIM(language,
                                  TENSE)) == 0u)
         {
@@ -1269,6 +1318,7 @@ d_internal_desc_wanted(
                                  PRESENT);
         }
 
+        // and indicative
         if ((wanted & D_DESC_DIM(language,
                                  MOOD)) == 0u)
         {
@@ -1306,18 +1356,21 @@ d_internal_desc_slot_plural(
                                   _x,
                                   _slot);
 
+    // no slot, or nothing bound: not known
     if ( (e == NULL) ||
          (_bound[_slot] == NULL) )
     {
         return 2u;
     }
 
+    // a number: plural unless it is one
     if (e->take == D_DESC_TAKE_NUMBER)
     {
         return d_internal_desc_one(_w,
                                    _bound[_slot]) ? 0u : 1u;
     }
 
+    // a noun said in the plural
     if ( (e->take == D_DESC_TAKE_NOUN) &&
          (e->mode & D_DESC_MODE_PLURAL) )
     {
@@ -1337,6 +1390,7 @@ d_internal_desc_take_category_of(
     unsigned _take
 )
 {
+    // the category a slot takes
     switch (_take)
     {
         case D_DESC_TAKE_NOUN:      return D_DESC_CATEGORY_NOUN;
@@ -1388,6 +1442,7 @@ d_internal_desc_word_form(
                                                      _category,
                                                      _bound);
 
+    // a third-person pronoun with no gender takes its antecedent's
     if ( (_category == D_DESC_CATEGORY_PRONOUN) &&
          _found &&
          ( ((_entry->features & D_DESC_DIM(language,
@@ -1411,6 +1466,7 @@ d_internal_desc_word_form(
                                                    _entry,
                                                    wanted);
 
+    // a noun is the next pronoun's antecedent
     if (_category == D_DESC_CATEGORY_NOUN)
     {
         _w->antecedent = d_desc_form_features(language,
@@ -1450,6 +1506,7 @@ d_internal_desc_word_text(
     size_t                                _capacity
 )
 {
+    // a word the lexicon has: its form
     if (_entry != NULL)
     {
         return d_desc_lexicon_form(_lexicon,
@@ -1459,6 +1516,7 @@ d_internal_desc_word_text(
                                    _capacity);
     }
 
+    // else only nouns, verbs and adjectives are made
     if ( (_made->category != D_DESC_CATEGORY_NOUN) &&
          (_made->category != D_DESC_CATEGORY_VERB) &&
          (_made->category != D_DESC_CATEGORY_ADJ) )
@@ -1466,6 +1524,7 @@ d_internal_desc_word_text(
         return 0;
     }
 
+    // an inflected form, by the language's rules
     if (_form != D_DESC_WORD_FORM_BASE)
     {
         return d_desc_inflect(_w->session->language,
@@ -1477,6 +1536,7 @@ d_internal_desc_word_text(
 
     const size_t size = strlen(_made->lemma);
 
+    // the base form as it was written
     if (size < _capacity)
     {
         memcpy(_text,
@@ -1519,6 +1579,7 @@ d_internal_desc_say_word(
     char                            text[256] = { 0 };
     unsigned                        form = 0u;
 
+    // only a word of a category is said as one
     if ( (_term == NULL) ||
          (_term->kind != D_DESC_TERM_SYMBOL) ||
          (category == 0u) )
@@ -1567,6 +1628,7 @@ d_internal_desc_say_word(
                                                   text,
                                                   sizeof(text));
 
+    // no form, or one too long
     if ( (size == 0u) ||
          (size >= sizeof(text)) )
     {
@@ -1602,6 +1664,7 @@ d_internal_desc_count_gender(
 {
     const struct dj_desc_grammar*   g = &_w->session->grammar;
 
+    // the construction's elements, for its counted noun
     for (size_t i = _x->lo; i < _x->hi; ++i)
     {
         if ( (g->elems[i].type == D_DESC_ELEM_SLOT) &&
@@ -1650,6 +1713,7 @@ d_internal_desc_say_lemma(
                                                          0u,
                                                          &lexicon);
 
+    // a lemma no lexicon has: its words as they are
     if (entry == NULL)
     {
         return d_internal_desc_put(_w,
@@ -1674,6 +1738,7 @@ d_internal_desc_say_lemma(
                                             text,
                                             sizeof(text));
 
+    // no form, or one too long
     if ( (size == 0u) ||
          (size >= sizeof(text)) )
     {
@@ -1705,6 +1770,7 @@ d_internal_desc_counts(
 {
     const struct dj_desc_grammar*   g = &_w->session->grammar;
 
+    // the construction's elements, for a counted noun
     for (size_t i = _x->lo; i < _x->hi; ++i)
     {
         if ( (g->elems[i].type == D_DESC_ELEM_SLOT) &&
@@ -1768,6 +1834,7 @@ d_internal_desc_sum_op(
     const struct dj_desc_term*            _t
 )
 {
+    // only a list is an operation
     if (_t->kind != D_DESC_TERM_LIST)
     {
         return NULL;
@@ -1924,6 +1991,7 @@ d_internal_desc_sum_open(
 
     form = (op != NULL) ? d_desc_calc_op(op->open) : NULL;
 
+    // no explicit form, a left operand, or one of another arity
     if ( (form == NULL) ||
          (_at == D_INTERNAL_DESC_SUM_LEFT) ||
          ( (form->arity != 0u) &&
@@ -1939,6 +2007,7 @@ d_internal_desc_sum_open(
                          ( (_w->style->serial == D_DESC_SERIAL_PACK) &&
                            _w->session->language->profile.serial_comma ) );
 
+    // each operand but the last, a comma or "and" after
     for (size_t i = 1; i + 1u < _t->count; ++i)
     {
         if ( !d_internal_desc_say_sum(_w,
@@ -1985,6 +2054,7 @@ d_internal_desc_sum_right(
                                                                       _t);
     size_t                          mark  = _w->count;
 
+    // as it is, where the reader groups it so
     if ( (op == NULL) ||
          (op->form == D_DESC_CALC_PREFIX) ||
          d_internal_desc_sum_power(_w,
@@ -2004,6 +2074,7 @@ d_internal_desc_sum_right(
         _w->count = mark;
     }
 
+    // else in its explicit form
     if (d_internal_desc_sum_open(_w,
                                  _t,
                                  _at))
@@ -2040,6 +2111,7 @@ d_internal_desc_sum_infix(
     const struct dj_desc_calc_op*   op = d_internal_desc_sum_op(_w,
                                                                 _t);
 
+    // no operation of two between its operands
     if ( (op == NULL) ||
          (op->form != D_DESC_CALC_INFIX) ||
          (_t->count != 3u) )
@@ -2054,6 +2126,7 @@ d_internal_desc_sum_infix(
                         !op->right &&
                         (_t->items[1]->count <= 3u) );
 
+    // a left operand that needs a group, where none is allowed
     if ( !as_is &&
          !_group )
     {
@@ -2092,6 +2165,7 @@ d_internal_desc_say_sum(
     struct dj_desc_term             negative = { 0 };
     size_t                          mark = _w->count;
 
+    // a number
     if (_t->kind == D_DESC_TERM_NUMBER)
     {
         return d_internal_desc_say_number(_w,
@@ -2099,14 +2173,17 @@ d_internal_desc_say_sum(
                                           0);
     }
 
+    // no operation
     if (op == NULL)
     {
         return 0;
     }
 
+    // a sign's part: by its number, its explicit form, or a group
     if ( (op->form == D_DESC_CALC_PREFIX) &&
          (_t->count == 2u) )
     {
+        // a number: said negative
         if (_t->items[1]->kind == D_DESC_TERM_NUMBER)
         {
             negative               = *_t->items[1];
@@ -2132,6 +2209,7 @@ d_internal_desc_say_sum(
                                          _t->items[1]);
     }
 
+    // an operation: between its operands
     if (d_internal_desc_sum_infix(_w,
                                   _t,
                                   _at,
@@ -2142,6 +2220,7 @@ d_internal_desc_say_sum(
 
     _w->count = mark;
 
+    // else in its explicit form
     if (d_internal_desc_sum_open(_w,
                                  _t,
                                  _at))
@@ -2151,6 +2230,7 @@ d_internal_desc_say_sum(
 
     _w->count = mark;
 
+    // else between them, its left grouped
     if (d_internal_desc_sum_infix(_w,
                                   _t,
                                   _at,
@@ -2186,6 +2266,7 @@ d_internal_desc_say_taken_number(
     const struct dj_desc_term* const*  _bound
 )
 {
+    // a sum
     if (d_desc_calc_is(_w->session,
                        _term))
     {
@@ -2239,6 +2320,7 @@ d_internal_desc_say_category(
 
     _w->context = _e->want;
 
+    // an agreeing word takes its slot's features
     if (_e->agree != 0u)
     {
         _w->context = d_desc_features_merge(_w->session->language,
@@ -2274,6 +2356,7 @@ d_internal_desc_say_quoted(
     const struct dj_desc_term*      _term
 )
 {
+    // only text is quoted
     if (_term->kind != D_DESC_TERM_TEXT)
     {
         return 0;
@@ -2285,6 +2368,7 @@ d_internal_desc_say_quoted(
     char* quoted = (char*)d_desc_arena_get(_w->session->scratch,
                                            size + 3u);
 
+    // no memory for it
     if (quoted == NULL)
     {
         return 0;
@@ -2327,11 +2411,13 @@ d_internal_desc_say_item(
 {
     const char* text = NULL;
 
+    // no term: nothing said
     if (_term == NULL)
     {
         return 0;
     }
 
+    // a category: a construction of it
     if (_e->take & D_DESC_TAKE_CATEGORY)
     {
         return d_internal_desc_say_category(_w,
@@ -2341,6 +2427,7 @@ d_internal_desc_say_item(
                                             _bound);
     }
 
+    // else by what the slot takes
     switch (_e->take)
     {
         case D_DESC_TAKE_NUMBER:
@@ -2355,6 +2442,7 @@ d_internal_desc_say_item(
                                               _term);
 
         case D_DESC_TAKE_WORD:
+            // a word must be a symbol
             if (_term->kind != D_DESC_TERM_SYMBOL)
             {
                 return 0;
@@ -2370,6 +2458,7 @@ d_internal_desc_say_item(
                                        0);
 
         case D_DESC_TAKE_NAME:
+            // a name must be a list of two or more
             if ( (_term->kind != D_DESC_TERM_LIST) ||
                  (_term->count < 2u) )
             {
@@ -2415,6 +2504,7 @@ d_internal_desc_say_list(
 {
     int    join = (_e->symbol == _e->separator);
 
+    // no list, or too few items
     if ( (_term == NULL) ||
          (_term->kind != D_DESC_TERM_LIST) ||
          (_term->count < ((_e->mode & D_DESC_MODE_ONE) ? 1u : 2u)) )
@@ -2422,6 +2512,7 @@ d_internal_desc_say_list(
         return 0;
     }
 
+    // each item, its separator or conjunction before
     for (size_t i = 0; i < _term->count; ++i)
     {
         if (i != 0u)
@@ -2437,6 +2528,7 @@ d_internal_desc_say_list(
             }
             else
             {
+                // a serial comma, where the style has one
                 if ( (_term->count > 2u) &&
                      ( (_w->style->serial == D_DESC_SERIAL_ON) ||
                        ( (_w->style->serial == D_DESC_SERIAL_PACK) &&
@@ -2455,6 +2547,7 @@ d_internal_desc_say_list(
             }
         }
 
+        // an item that cannot be said
         if (!d_internal_desc_say_item(_w,
                                       _x,
                                       _e,
@@ -2485,11 +2578,13 @@ d_internal_desc_echoed(
 {
     *_found = 0;
 
+    // nothing seen
     if (_style->seen == NULL)
     {
         return 0;
     }
 
+    // each construction seen, for this one
     for (size_t i = 0; i < _style->seen->used; ++i)
     {
         if (_style->seen->names[i] == _name)
@@ -2522,6 +2617,7 @@ d_internal_desc_say_elem(
     const struct dj_desc_term* const*  _bound
 )
 {
+    // a word, a mark, the article, a slot, a lemma, or a piece
     switch (_e->type)
     {
         case D_DESC_ELEM_LIT:
@@ -2565,6 +2661,7 @@ d_internal_desc_say_elem(
                                             _bound);
 
         case D_DESC_ELEM_MANY:
+            // each item bound to the slot
             for (size_t k = 0;
                  (_bound[_e->slot] != NULL) &&
                  (k < _bound[_e->slot]->count);
@@ -2610,6 +2707,7 @@ d_internal_desc_say_alternative(
     unsigned   alternative = 0;
     size_t     lo          = _e->lo;
 
+    // each word of the choice; an empty one ends an alternative
     for (size_t k = _e->lo; k <= _e->hi; ++k)
     {
         if ( (k < _e->hi) &&
@@ -2619,6 +2717,7 @@ d_internal_desc_say_alternative(
             continue;
         }
 
+        // the alternative wanted
         if (alternative == _want)
         {
             *_lo = lo;
@@ -2666,10 +2765,12 @@ d_internal_desc_say_pattern(
     size_t                          lo = 0u;
     size_t                          hi = 0u;
 
+    // each element of the pattern
     for (size_t i = _lo; i < _hi; ++i)
     {
         const struct dj_desc_elem* e = &g->elems[i];
 
+        // a word, a mark or a slot, said
         if ( (e->type != D_DESC_ELEM_OPT) &&
              (e->type != D_DESC_ELEM_ALT) )
         {
@@ -2688,6 +2789,7 @@ d_internal_desc_say_pattern(
         lo = e->lo;
         hi = ( (_choices & ((uint32_t)1u << e->bit)) != 0u ) ? e->hi : e->lo;
 
+        // a choice: the alternative chosen
         if (e->type == D_DESC_ELEM_ALT)
         {
             d_internal_desc_say_alternative(g,
@@ -2698,6 +2800,7 @@ d_internal_desc_say_pattern(
                                             &hi);
         }
 
+        // a [ ] said, or a choice's alternative
         if (!d_internal_desc_say_pattern(_w,
                                          _x,
                                          lo,
@@ -2737,6 +2840,7 @@ d_internal_desc_rank(
 
     int         unfixed = (255 - (int)_x->fixed) * 8;
 
+    // a construction the style prefers first
     if (_w->style->prefer != NULL)
     {
         for (size_t i = 0; _w->style->prefer[i] != NULL; ++i)
@@ -2753,11 +2857,13 @@ d_internal_desc_rank(
                                  _x->name,
                                  &found);
 
+    // then one seen in the conversation
     if (found)
     {
         return unfixed + 1;
     }
 
+    // then one of the style's tone
     if (_x->tone == _w->style->tone)
     {
         return unfixed + 2;
@@ -2791,6 +2897,7 @@ d_internal_desc_say_order(
     long                                 ranks[256] = { 0 };
     size_t                               count = 0;
 
+    // each construction of the category that writes, of this head or none
     for (size_t i = 0;
          (i < g->count) &&
          (count < 256u);
@@ -2798,6 +2905,7 @@ d_internal_desc_say_order(
     {
         x = &g->constructions[i];
 
+        // another category's, a reader's, or another head's
         if ( (x->category != _category) ||
              (x->use == D_DESC_USE_READ) ||
              ((x->head != 0u) &&
@@ -2812,6 +2920,7 @@ d_internal_desc_say_order(
                                                   x) * 65536L +
                        (long)x->rank;
 
+        // moved back past those that rank after it
         for (size_t k = count;
              (k > 0u) &&
              (ranks[k - 1u] > ranks[k]);
@@ -2850,6 +2959,7 @@ d_internal_desc_say(
     size_t                               order[256] = { 0 };
     int                                  found = 0;
 
+    // no term, or too deep
     if ( (_term == NULL) ||
          (++_w->depth > 48) )
     {
@@ -2863,6 +2973,7 @@ d_internal_desc_say(
                                                    d_desc_term_head(_term),
                                                    order);
 
+    // each construction, in order
     for (size_t i = 0; i < count; ++i)
     {
         x = &g->constructions[order[i]];
@@ -2876,6 +2987,7 @@ d_internal_desc_say(
                                   x,
                                   _term);
 
+        // no clause's roles, or a meaning that does not fit
         if ( (said == NULL) ||
              !d_internal_desc_fit(_w,
                                   x,
@@ -2891,6 +3003,7 @@ d_internal_desc_say(
                                                         x->name,
                                                         &found);
 
+        // the first said whole
         if (d_internal_desc_say_pattern(_w,
                                         x,
                                         x->lo,
@@ -2938,6 +3051,7 @@ d_internal_desc_out(
 {
     size_t i = 0;
 
+    // each character, while there is room
     while (i < _size)
     {
         const size_t n = d_desc_char_at(_text,
@@ -2985,6 +3099,7 @@ d_internal_desc_vowel_first(
     size_t                            _size
 )
 {
+    // a vowel in ASCII
     if ( (_size != 0u) &&
          (strchr("aeiouyAEIOUY",
                  _text[0]) != NULL) )
@@ -2992,6 +3107,7 @@ d_internal_desc_vowel_first(
         return 1;
     }
 
+    // else the language's vowels
     for (const char* const* v = _o->vowels;
          (v != NULL) &&
          (*v != NULL);
@@ -3044,12 +3160,14 @@ d_internal_desc_enclitic_said(
     size_t                            _size
 )
 {
+    // an enclitic is written after a hyphen
     if ( (_size <= 1u) ||
          (_text[0] != '-') )
     {
         return 0;
     }
 
+    // the language's enclitics
     for (const char* const* pair = _o->enclitics;
          (pair != NULL) &&
          (*pair != NULL);
@@ -3084,6 +3202,7 @@ d_internal_desc_meet_words(
     const struct dj_desc_language*         language = _w->session->language;
     const char*                            article = NULL;
 
+    // each token, as it is written
     for (size_t i = 0; i < _w->count; ++i)
     {
         const struct dj_internal_desc_said* s = &_w->said[i];
@@ -3096,6 +3215,7 @@ d_internal_desc_meet_words(
                                 (_w->said[i - 1u].kind ==
                                  D_INTERNAL_DESC_SAY_OPEN) ) ) ) ? 1u : 0u;
 
+        // the article, by the word after it
         if ( (s->kind == D_INTERNAL_DESC_SAY_ART) &&
              (language->article != NULL) )
         {
@@ -3109,6 +3229,7 @@ d_internal_desc_meet_words(
             _page->size[i] = strlen(article);
         }
 
+        // an enclitic, glued to the word before it
         if ( (i != 0u) &&
              d_internal_desc_enclitic_said(&language->orthography,
                                            s->text,
@@ -3141,8 +3262,10 @@ d_internal_desc_meet_elide(
         &_w->session->language->orthography;
     const char* const*                  pair = NULL;
 
+    // each pair of words, for one that elides
     for (size_t i = 0; i + 1u < _w->count; ++i)
     {
+        // not two words, an aspirate, or no vowel first
         if ( !d_internal_desc_wordlike(_w->said[i].kind) ||
              !d_internal_desc_wordlike(_w->said[i + 1u].kind) ||
              (_w->said[i + 1u].flags & D_DESC_FLAG_ASPIRATE) ||
@@ -3153,6 +3276,7 @@ d_internal_desc_meet_elide(
             continue;
         }
 
+        // the elision of the first word
         for (pair = o->elisions;
              (pair != NULL) &&
              (pair[0] != NULL) &&
@@ -3164,6 +3288,7 @@ d_internal_desc_meet_elide(
         {
         }
 
+        // found: the first word elided, glued to the second
         if ( (pair != NULL) &&
              (pair[0] != NULL) )
         {
@@ -3173,6 +3298,7 @@ d_internal_desc_meet_elide(
         }
     }
 
+    // a word ending in an apostrophe glues to the next
     for (size_t i = 0; i + 1u < _w->count; ++i)
     {
         if ( (_page->size[i] != 0u) &&
@@ -3203,6 +3329,7 @@ d_internal_desc_meet_contract(
     const char* const*                  pair = NULL;
     char                                both[128] = { 0 };
 
+    // each pair of words, for one that contracts
     for (size_t i = 0; i + 1u < _w->count; ++i)
     {
         if ( !d_internal_desc_wordlike(_w->said[i].kind) ||
@@ -3224,6 +3351,7 @@ d_internal_desc_meet_contract(
                _page->size[i + 1u]);
         both[n + 1u + _page->size[i + 1u]] = '\0';
 
+        // the contraction of the two
         for (pair = o->contractions;
              (pair != NULL) &&
              (pair[0] != NULL) &&
@@ -3233,6 +3361,7 @@ d_internal_desc_meet_contract(
         {
         }
 
+        // found: the first word stands for both
         if ( (pair != NULL) &&
              (pair[0] != NULL) )
         {
@@ -3303,6 +3432,7 @@ d_internal_desc_capital(
                                    &code);
     size_t   m    = 0;
 
+    // the first letter, in upper case
     if (n != 0u)
     {
         m = d_text_emoji_utf8_encode(d_desc_upper_code(code),
@@ -3364,13 +3494,16 @@ d_internal_desc_say_commas(
                  ( (_category == grammar->sentence) ||
                    (_category == grammar->question) );
 
+    // each token, from the end
     for (size_t i = _w->count; i-- > 0u; )
     {
+        // one dropped
         if (_page->size[i] == 0u)
         {
             continue;
         }
 
+        // a comma before the sentence's mark, or another mark, dropped
         if ( (_w->said[i].kind == D_INTERNAL_DESC_SAY_MARK) &&
              (_page->size[i] == 1u) &&
              (_page->text[i][0] == ',') &&
@@ -3420,15 +3553,18 @@ d_internal_desc_lay(
     const char*                           space =
         (o->space != NULL) ? o->space : " ";
 
+    // each token
     for (size_t i = 0; i < _w->count; ++i)
     {
         const struct dj_internal_desc_said* s = &_w->said[i];
 
+        // one dropped
         if (_page->size[i] == 0u)
         {
             continue;
         }
 
+        // a space between words
         if ( (*_at != 0u) &&
              !_page->glued[i] &&
              (s->kind != D_INTERNAL_DESC_SAY_MARK) )
@@ -3451,6 +3587,7 @@ d_internal_desc_lay(
                                 strlen(space));
         }
 
+        // the sentence's first word, capitalised where the style asks
         if ( (*_at == 0u) &&
              _w->style->capitals &&
              ( (s->kind == D_INTERNAL_DESC_SAY_WORD) ||
@@ -3502,6 +3639,7 @@ d_internal_desc_say_mark(
     const struct dj_desc_orthography*   o =
         &_w->session->language->orthography;
 
+    // no marks, nothing said, or not a sentence
     if ( !_w->style->marks ||
          (_w->count == 0u) ||
          ( (_category != _w->session->grammar.sentence) &&
@@ -3514,6 +3652,7 @@ d_internal_desc_say_mark(
                                                   d_desc_term_head(_term)),
                                "question") == 0) ? "?" : ".";
 
+    // a space before the mark, where the language puts one
     if ( (o->space_before != NULL) &&
          (strchr(o->space_before,
                  mark[0]) != NULL) )
@@ -3559,6 +3698,7 @@ d_desc_say_in(
     w = (struct dj_internal_desc_writer*)d_desc_arena_get(_session->scratch,
                                                           sizeof(*w));
 
+    // no memory for the writer, or no style
     if ( (w == NULL) ||
          (_style == NULL) )
     {
@@ -3568,11 +3708,13 @@ d_desc_say_in(
     w->session = _session;
     w->style   = _style;
 
+    // an empty text first
     if (_capacity != 0u)
     {
         _out[0] = '\0';
     }
 
+    // nothing said, too much, or a page that cannot be laid
     if ( !d_internal_desc_say(w,
                               _term,
                               _category) ||
@@ -3625,6 +3767,7 @@ d_desc_say(
 {
     struct dj_desc_style   style = { 0 };
 
+    // a session, a term, and a buffer where there is room
     if ( (_session == NULL) ||
          (_term == NULL) ||
          ((_out == NULL) &&
@@ -3633,6 +3776,7 @@ d_desc_say(
         return 0;
     }
 
+    // no style: the session's default
     if (_style == NULL)
     {
         d_desc_style_default(_session,
@@ -3643,6 +3787,7 @@ d_desc_say(
     const char* head = d_desc_symbol_text(_session,
                                           d_desc_term_head(_term));
 
+    // a statement or a command: a sentence
     if ( (strcmp(head,
                  "statement") == 0) ||
          (strcmp(head,
@@ -3656,6 +3801,7 @@ d_desc_say(
                              _capacity);
     }
 
+    // a question
     if (strcmp(head,
                "question") == 0)
     {
@@ -3667,6 +3813,7 @@ d_desc_say(
                              _capacity);
     }
 
+    // else each category, the first that says it
     for (size_t c = 0; c < _session->grammar.category_count; ++c)
     {
         const size_t size = d_desc_say_in(_session,
