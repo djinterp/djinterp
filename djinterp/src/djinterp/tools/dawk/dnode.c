@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/dnode.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dnode.h"  // corresponding header
 // std
@@ -355,8 +355,9 @@ d_node_tree_clear(
         _tree->id_count        = 0;
 
         // every bucket empty again
-        for (size_t at = 0; ( (_tree->buckets)           &&
-                              (at <= _tree->bucket_mask) );
+        for (size_t at = 0;
+             ( (_tree->buckets)           &&
+               (at <= _tree->bucket_mask) );
              ++at)
         {
             _tree->buckets[at] = D_DSS_NO_INDEX;

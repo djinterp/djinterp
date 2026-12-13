@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dmsvs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // corresponding header
 // std
@@ -253,8 +253,10 @@ d_internal_lower_guid(
                                        length);
 
     // each letter lowered, the rest as it is
-    for (size_t at = 0; ( (guid)        &&
-                          (at < length) ); ++at)
+    for (size_t at = 0;
+         ( (guid)        &&
+           (at < length) );
+         ++at)
     {
         guid[at] = ( (guid[at] >= 'A') &&
                      (guid[at] <= 'Z') )
@@ -1222,8 +1224,10 @@ d_internal_document_problem(
                                 ((at + follow) < (_length + 1u)) );
 
         // each continuation byte the lead byte calls for
-        for (size_t next = 1; ( (sound)          &&
-                                (next <= follow) ); ++next)
+        for (size_t next = 1;
+             ( (sound)          &&
+               (next <= follow) );
+             ++next)
         {
             sound = ( ( (at + next) < _length )                              &&
                       ( ((unsigned char)_text[at + next] & 0xC0u) == 0x80u ) );
@@ -2008,8 +2012,10 @@ d_internal_read_slnx(
     bool                  ok                = true;
 
     // every element, in document order
-    for (size_t at = 0; ( (ok)                       &&
-                          (at < msvs->element_count) ); ++at)
+    for (size_t at = 0;
+         ( (ok)                       &&
+           (at < msvs->element_count) );
+         ++at)
     {
         const struct dj_msvs_element* const element = &msvs->elements[at];
         const struct dj_msvs_element* const parent  =
@@ -2199,8 +2205,10 @@ d_internal_read_slnx(
     }
 
     // each build type on each platform, or alone when none is named
-    for (size_t type = 0; ( (ok)                &&
-                            (type < type_count) ); ++type)
+    for (size_t type = 0;
+         ( (ok)                &&
+           (type < type_count) );
+         ++type)
     {
         // each platform, or none when none is named
         for (size_t platform = 0;
@@ -2702,8 +2710,10 @@ d_internal_read_sln(
             bool   whole       = true;
 
             // the type, the name, the path and the id, each quoted
-            for (size_t part = 0; ( (whole)     &&
-                                    (part < 4u) ); ++part)
+            for (size_t part = 0;
+                 ( (whole)     &&
+                   (part < 4u) );
+                 ++part)
             {
                 whole = d_internal_quoted(text,
                                           length,
@@ -3032,8 +3042,10 @@ d_internal_read_sln(
     }
 
     // dependencies by id become dependencies by path, where the id is known
-    for (size_t which = 0; ( (ok)                             &&
-                             (which < msvs->dependency_count) ); ++which)
+    for (size_t which = 0;
+         ( (ok)                             &&
+           (which < msvs->dependency_count) );
+         ++which)
     {
         const char* path = ids[which];
 
@@ -3060,8 +3072,9 @@ d_internal_read_sln(
     }
 
     // each project's folder: the names of the folders holding it, outward
-    for (size_t project = 0; ( (ok)                            &&
-                               (project < msvs->project_count) );
+    for (size_t project = 0;
+         ( (ok)                            &&
+           (project < msvs->project_count) );
          ++project)
     {
         char path[512] = {0};
@@ -3094,8 +3107,10 @@ d_internal_read_sln(
     }
 
     // and each folder's path: the folders holding it, then its own name
-    for (size_t which = 0; ( (ok)                   &&
-                             (which < folder_count) ); ++which)
+    for (size_t which = 0;
+         ( (ok)                   &&
+           (which < folder_count) );
+         ++which)
     {
         char         path[512] = {0};
         char         own[600]  = {0};
@@ -3140,8 +3155,9 @@ d_internal_read_sln(
         free(nests[which].parent);
     }
 
-    for (size_t which = 0; ( (ids)                            &&
-                             (which < msvs->dependency_count) );
+    for (size_t which = 0;
+         ( (ids)                            &&
+           (which < msvs->dependency_count) );
          ++which)
     {
         free(ids[which]);
@@ -3830,7 +3846,8 @@ d_msvs_condition_of(
         const size_t      value_length    = (swap) ? left_length
                                                    : right_length;
 
-        for (size_t which = 0; which < (sizeof(sides) / sizeof(sides[0]));
+        for (size_t which = 0;
+             which < (sizeof(sides) / sizeof(sides[0]));
              ++which)
         {
             // one side the properties, the other no property at all
@@ -4385,8 +4402,10 @@ d_msvs_relative(
     char* const out  = (sound) ? malloc(length) : NULL;
     size_t      used = 0;
 
-    for (size_t at = common; ( (out)             &&
-                               (at < from.count) ); ++at)
+    for (size_t at = common;
+         ( (out)             &&
+           (at < from.count) );
+         ++at)
     {
         // each part of the directory past the common ones is climbed
         if (used > 0u)
@@ -4398,8 +4417,10 @@ d_msvs_relative(
         out[used++] = '.';
     }
 
-    for (size_t at = common; ( (out)           &&
-                               (at < to.count) ); ++at)
+    for (size_t at = common;
+         ( (out)           &&
+           (at < to.count) );
+         ++at)
     {
         if (used > 0u)
         {
@@ -4471,7 +4492,8 @@ d_msvs_escape(
         const char* reference = NULL;
 
         for (size_t which = 0;
-             which < (sizeof(references) / sizeof(references[0])); ++which)
+             which < (sizeof(references) / sizeof(references[0]));
+             ++which)
         {
             // a byte is escaped where it would not read back as itself
             if ( (references[which].byte == _text[at]) &&

@@ -33,7 +33,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_mediawiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 // std
 #include <stdio.h>   // snprintf
@@ -537,7 +537,8 @@ d_internal_protocol(
     };
 
     // each protocol MediaWiki links
-    for (size_t index = 0; index < (sizeof(protocols) / sizeof(protocols[0]));
+    for (size_t index = 0;
+         index < (sizeof(protocols) / sizeof(protocols[0]));
          ++index)
     {
         // a protocol the text begins with
@@ -1017,8 +1018,10 @@ d_internal_double_word(
     }
 
     // the two that close it, a word's length away at most
-    for (size_t close = _at + 2u; ( ((close + 1u) < _end) &&
-                                    ((close - _at) < 32u) ); ++close)
+    for (size_t close = _at + 2u;
+         ( ((close + 1u) < _end) &&
+           ((close - _at) < 32u) );
+         ++close)
     {
         // the first two after the open
         if ( (_text[close] == '_') &&
@@ -2140,7 +2143,8 @@ d_internal_one_line(
                                                     _start);
              ( (!within) &&
                (index < _mw->hidden_count) &&
-               (_mw->hidden[index].start < _end) ); ++index)
+               (_mw->hidden[index].start < _end) );
+             ++index)
         {
             within = ( (_mw->hidden[index].start <= at) &&
                        (at < _mw->hidden[index].end) );
@@ -2150,7 +2154,8 @@ d_internal_one_line(
         for (size_t index = wiki->template_count;
              ( (!within) &&
                (index > 0u) &&
-               (wiki->templates[index - 1u].start >= _start) ); --index)
+               (wiki->templates[index - 1u].start >= _start) );
+             --index)
         {
             within = ( (wiki->templates[index - 1u].start <= at) &&
                        (at < wiki->templates[index - 1u].end) );
@@ -5419,8 +5424,9 @@ d_internal_stream_links(
                           &opens);
 
     // each piece
-    for (size_t index = 0; ( (!_stream->failed)    &&
-                             (index < opens.count) );
+    for (size_t index = 0;
+         ( (!_stream->failed)    &&
+           (index < opens.count) );
          ++index)
     {
         const struct dj_internal_opens piece = { opens.at, opens.count, index };
@@ -5442,8 +5448,9 @@ d_internal_stream_links(
     }
 
     // within each image
-    for (size_t index = 0; ( (!_stream->failed) &&
-                             ((index + 1u) < _stream->image_count) );
+    for (size_t index = 0;
+         ( (!_stream->failed) &&
+           ((index + 1u) < _stream->image_count) );
          index += 2u)
     {
         d_internal_external_links(_stream,
@@ -6802,8 +6809,10 @@ d_internal_row_cells(
     }
 
     // each `||`, or `!!` among headers, that is no template's
-    for (size_t at = start + 1u; ( (!_mw->failed) &&
-                                   (at <= end) ); ++at)
+    for (size_t at = start + 1u;
+         ( (!_mw->failed) &&
+           (at <= end) );
+         ++at)
     {
         const bool split = ( ((at + 1u) < end)              &&
                              ( ( (text[at] == '|')      &&
@@ -6867,8 +6876,9 @@ d_internal_table_cells(
     struct dj_internal_offsets  found = { NULL, 0u, 0u };
 
     // each table
-    for (size_t index = 0; ( (!_mw->failed)              &&
-                             (index < wiki->block_count) );
+    for (size_t index = 0;
+         ( (!_mw->failed)              &&
+           (index < wiki->block_count) );
          ++index)
     {
         const struct dj_wiki_block* const block = &wiki->blocks[index];
@@ -7216,8 +7226,9 @@ d_internal_read_streams(
     d_internal_free_stream(&stream);
 
     // each element's content, and what <includeonly> holds
-    for (size_t index = 0; ( (!_mw->failed)              &&
-                             (index < _mw->hidden_count) );
+    for (size_t index = 0;
+         ( (!_mw->failed)              &&
+           (index < _mw->hidden_count) );
          ++index)
     {
         const struct dj_internal_hidden* const hidden = &_mw->hidden[index];
@@ -7484,8 +7495,9 @@ d_internal_labels(
           d_internal_compare_length);
 
     // the labels
-    for (size_t index = 0; ( (!_mw->failed)             &&
-                             (index < wiki->link_count) );
+    for (size_t index = 0;
+         ( (!_mw->failed)             &&
+           (index < wiki->link_count) );
          ++index)
     {
         // each, the shortest first
@@ -7547,8 +7559,9 @@ d_internal_titles(
     }
 
     // each heading's title
-    for (size_t index = 0; ( (!_mw->failed)                &&
-                             (index < wiki->heading_count) );
+    for (size_t index = 0;
+         ( (!_mw->failed)                &&
+           (index < wiki->heading_count) );
          ++index)
     {
         struct dj_wiki_heading* const heading = &wiki->headings[index];
@@ -8218,8 +8231,9 @@ d_internal_number(
     bool         ok    = (keys != NULL);
 
     // each heading, in order
-    for (size_t index = 0; ( (ok)                           &&
-                             (index < _wiki->heading_count) );
+    for (size_t index = 0;
+         ( (ok)                           &&
+           (index < _wiki->heading_count) );
          ++index)
     {
         struct dj_wiki_heading* const heading = &_wiki->headings[index];
@@ -8694,8 +8708,10 @@ d_internal_write_code(
     bool highlight = (_language != NULL);
 
     // <syntaxhighlight> holds its code as it is, so not its own close
-    for (const char* at = _code; ( (highlight)   &&
-                                   (*at != '\0') ); ++at)
+    for (const char* at = _code;
+         ( (highlight)   &&
+           (*at != '\0') );
+         ++at)
     {
         highlight = !( (at[0] == '<') &&
                        (at[1] == '/') &&
@@ -9164,8 +9180,10 @@ d_internal_write_option(
     }
 
     // a title's bytes
-    for (const char* at = _target; ( (scheme == 0u) &&
-                                     (*at != '\0') ); ++at)
+    for (const char* at = _target;
+         ( (scheme == 0u) &&
+           (*at != '\0') );
+         ++at)
     {
         // a byte no title may hold here
         if ( (!d_internal_is_title_byte(*at)) ||

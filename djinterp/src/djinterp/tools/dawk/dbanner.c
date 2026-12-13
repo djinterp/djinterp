@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/dbanner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dbanner.h"  // corresponding header
 // std
@@ -473,7 +473,8 @@ d_banner_file(
         const char* found = NULL;
 
         for (const char* at = strstr(relative,
-                                     "djinterp/"); at;
+                                     "djinterp/");
+             at;
              at = strstr(at + 1,
                          "djinterp/"))
         {

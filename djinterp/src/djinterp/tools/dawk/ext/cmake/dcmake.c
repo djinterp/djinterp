@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/ext/cmake/dcmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dcmake.h"  // corresponding header
 // std
@@ -1823,8 +1823,10 @@ d_internal_fence(
         bool found = false;
 
         // a closing of this many `=` anywhere in the value
-        for (size_t at = 0; ( (!found)                       &&
-                              ((at + equals + 1u) < _length) ); ++at)
+        for (size_t at = 0;
+             ( (!found)                       &&
+               ((at + equals + 1u) < _length) );
+             ++at)
         {
             size_t run = 0;
 
@@ -1880,8 +1882,10 @@ d_cmake_write(
                        (value[0] != '=') );
 
         // each byte, plain
-        for (size_t at = 0; ( (plain)     &&
-                              (at < span) ); ++at)
+        for (size_t at = 0;
+             ( (plain)     &&
+               (at < span) );
+             ++at)
         {
             plain = d_internal_plain(value[at]);
         }
@@ -1941,8 +1945,10 @@ d_cmake_write(
         bool         crlf   = false;
 
         // a CR LF in the value would read back as LF
-        for (size_t at = 0; ( (!crlf)            &&
-                              ((at + 1u) < span) ); ++at)
+        for (size_t at = 0;
+             ( (!crlf)            &&
+               ((at + 1u) < span) );
+             ++at)
         {
             crlf = ( (value[at] == '\r') &&
                      (value[at + 1u] == '\n') );

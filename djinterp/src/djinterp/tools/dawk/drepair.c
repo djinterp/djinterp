@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/drepair.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/drepair.h"  // corresponding header
 // std
@@ -2165,8 +2165,10 @@ d_internal_comment_lines(
     uint32_t          last = _node->line;
 
     // the lines it spans
-    for (size_t at = 0u; ( (text)             &&
-                           (text[at] != '\0') ); ++at)
+    for (size_t at = 0u;
+         ( (text)             &&
+           (text[at] != '\0') );
+         ++at)
     {
         last += (text[at] == '\n') ? 1u : 0u;
     }
@@ -2475,8 +2477,10 @@ d_internal_apply_shifts(
 
         // one that may not move holds back its siblings that were to move
         // as far
-        for (size_t other = 0u; ( (!held)         &&
-                                  (other < count) ); ++other)
+        for (size_t other = 0u;
+             ( (!held)         &&
+               (other < count) );
+             ++other)
         {
             held = ( (!moves[other].may)                        &&
                      (moves[other].group == moves[at].group)    &&
@@ -2778,8 +2782,10 @@ d_repair_plan_apply(
                 (_plan->edits[at - 1u].kind == edit->kind) ) );
 
         // a line rewritten this pass is measured again next pass
-        for (size_t which = 0u; ( (!skip)                  &&
-                                  (which < _touched_count) ); ++which)
+        for (size_t which = 0u;
+             ( (!skip)                  &&
+               (which < _touched_count) );
+             ++which)
         {
             skip = (_touched[which] == edit->line);
         }

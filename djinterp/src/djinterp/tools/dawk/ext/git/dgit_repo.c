@@ -977,8 +977,9 @@ d_internal_is_ceiling(
     const size_t      length   = strlen(_directory);
 
     // each of the list, apart by colons
-    for (const char* at = ceilings; ( (at)          &&
-                                      (*at != '\0') );)
+    for (const char* at = ceilings;
+         ( (at)          &&
+           (*at != '\0') );)
     {
         const char* const colon = strchr(at,
                                          ':');
@@ -1314,8 +1315,10 @@ d_internal_read_format(
                            sizeof(problem));
 
     // each setting
-    for (size_t at = 0u; ( (read)                     &&
-                           (at < records.entry_count) ); ++at)
+    for (size_t at = 0u;
+         ( (read)                     &&
+           (at < records.entry_count) );
+         ++at)
     {
         read = d_internal_format_entry(
                    _repo,
@@ -1982,8 +1985,10 @@ d_internal_read_urls(
     _loader->urls_read = (_loader->urls != NULL);
 
     // each remote.*.url
-    for (size_t at = 0u; ( (_loader->urls)   &&
-                           (at < pass.count) ); ++at)
+    for (size_t at = 0u;
+         ( (_loader->urls)   &&
+           (at < pass.count) );
+         ++at)
     {
         const char* const key  = pass.settings[at].key;
         const char* const last = strrchr(key,
@@ -2276,8 +2281,10 @@ d_internal_load_text(
     bool loaded = true;
 
     // each setting, then what it includes
-    for (size_t at = 0u; ( (loaded)                   &&
-                           (at < records.entry_count) ); ++at)
+    for (size_t at = 0u;
+         ( (loaded)                   &&
+           (at < records.entry_count) );
+         ++at)
     {
         const struct dj_git_text_entry* const entry = &records.entries[at];
         const char* const                     key   = d_git_text_string(
@@ -3653,9 +3660,10 @@ d_internal_packed_read(
     _repo->packed_read = true;
 
     // each line
-    for (size_t at = 0u; ( (text)        &&
-                           (read)        &&
-                           (at < length) );)
+    for (size_t at = 0u;
+         ( (text)        &&
+           (read)        &&
+           (at < length) );)
     {
         const char* const end  = memchr(&text[at],
                                         '\n',
@@ -3992,8 +4000,10 @@ d_internal_walk_refs(
     bool walked = true;
 
     // each name
-    for (size_t at = 0u; ( (walked)     &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (walked)     &&
+           (at < count) );
+         ++at)
     {
         char* const name  = d_git_path_join(_name,
                                             names[at]);
@@ -4228,8 +4238,10 @@ d_git_repo_refs(
                                                "refs/rewritten")) ) ) );
 
     // the packed refs besides
-    for (size_t at = 0u; ( (listed)                   &&
-                           (at < _repo->packed_count) ); ++at)
+    for (size_t at = 0u;
+         ( (listed)                   &&
+           (at < _repo->packed_count) );
+         ++at)
     {
         listed = d_internal_refs_add(_out,
                                      _repo->packed[at].name);
@@ -4240,8 +4252,10 @@ d_git_repo_refs(
     size_t kept = 0u;
 
     // those of the prefix that lead somewhere, peeled
-    for (size_t at = 0u; ( (listed)           &&
-                           (at < _out->count) ); ++at)
+    for (size_t at = 0u;
+         ( (listed)           &&
+           (at < _out->count) );
+         ++at)
     {
         struct dj_git_ref ref = _out->items[at];
 
@@ -4926,8 +4940,10 @@ d_internal_log_of(
     char* found = NULL;
 
     // each rule in order, until one has a log
-    for (size_t rule = 0u; ( (!found)    &&
-                             (rule < 6u) ); ++rule)
+    for (size_t rule = 0u;
+         ( (!found)    &&
+           (rule < 6u) );
+         ++rule)
     {
         struct dj_git_buffer full   = {0};
         struct dj_git_oid    oid    = {0};
@@ -5037,8 +5053,9 @@ d_internal_prior_checkout(
     }
 
     // newest first, each checkout
-    for (size_t at = log.count; ( (!branch)   &&
-                                  (at-- > 0u) );)
+    for (size_t at = log.count;
+         ( (!branch)   &&
+           (at-- > 0u) );)
     {
         const char* const message = log.entries[at].message;
         const char* const to      = strstr(message,
@@ -5359,8 +5376,10 @@ d_internal_at_mark(
            sizeof(word));
 
     // the mark's word, in lower case
-    for (size_t letter = 0u; ( (letter < length) &&
-                               (letter < 15u) ); ++letter)
+    for (size_t letter = 0u;
+         ( (letter < length) &&
+           (letter < 15u) );
+         ++letter)
     {
         word[letter] = ( (inner[letter] >= 'A') &&
                          (inner[letter] <= 'Z') )
@@ -6507,8 +6526,10 @@ d_internal_parse_node(
     bool          met     = (parents != NULL);
 
     // each parent met
-    for (size_t at = 0u; ( (met)        &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (met)        &&
+           (at < count) );
+         ++at)
     {
         parents[at] = d_internal_node_of(_walker,
                                          &commit.parents[at]);
@@ -7112,9 +7133,10 @@ d_internal_read_shallow(
     bool        read   = true;
 
     // each line
-    for (char* line = text; ( (line)          &&
-                              (read)          &&
-                              (*line != '\0') );)
+    for (char* line = text;
+         ( (line)          &&
+           (read)          &&
+           (*line != '\0') );)
     {
         char* const end = strchr(line,
                                  '\n');
@@ -7307,8 +7329,10 @@ d_internal_queue_starts(
     bool queued = true;
 
     // in that order
-    for (size_t at = 0u; ( (queued)              &&
-                           (at < _starts->count) ); ++at)
+    for (size_t at = 0u;
+         ( (queued)              &&
+           (at < _starts->count) );
+         ++at)
     {
         queued = d_internal_push(_walker,
                                  _starts->items[(size_t)keys[(at * 2u) + 1u]]);
@@ -7916,8 +7940,10 @@ d_git_repo_merge_base(
                                                &bases)) );
 
         // those not made stale after, in the order found
-        for (size_t at = 0u; ( (found)            &&
-                               (at < bases.count) ); ++at)
+        for (size_t at = 0u;
+             ( (found)            &&
+               (at < bases.count) );
+             ++at)
         {
             // one not stale
             if ((walker.nodes[bases.items[at]].flags & D_INTERNAL_STALE)

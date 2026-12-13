@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/dawk/dcheck.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
@@ -885,8 +885,10 @@ d_internal_insertion(
     }
 
     // else nothing but blanks may follow where it goes
-    for (size_t at = head; ( (!replaces)         &&
-                             (_line[at] != '\0') ); ++at)
+    for (size_t at = head;
+         ( (!replaces)         &&
+           (_line[at] != '\0') );
+         ++at)
     {
         if ( (_line[at] != ' ')  &&
              (_line[at] != '\t') )
@@ -2608,7 +2610,8 @@ main(
                 candidates,
                 rule_count);
 
-            for (size_t which_rule = 0; which_rule < candidate_count;
+            for (size_t which_rule = 0;
+                 which_rule < candidate_count;
                  ++which_rule)
             {
                 const uint32_t at = candidates[which_rule];

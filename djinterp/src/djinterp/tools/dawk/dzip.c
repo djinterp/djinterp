@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dzip.h"  // corresponding header
 // std
@@ -585,6 +585,9 @@ d_internal_decode(
  * @param[in]     _literals   the literal and length code.
  * @param[in]     _distances  the distance code.
  * @return true at the end of the block; false for a damaged stream.
+ *
+ * Long as the format's four tables, the lengths' and the distances' bases and
+ * extra bits, sit beside the loop that reads them.
  */
 static
 bool
@@ -675,8 +678,10 @@ d_internal_codes(
         }
 
         // a copy may overlap itself, which is how runs are written
-        for (size_t at = 0; ( (at < length) &&
-                              (!_s->failed) ); ++at)
+        for (size_t at = 0;
+             ( (at < length) &&
+               (!_s->failed) );
+             ++at)
         {
             d_internal_put(_s,
                            _s->out[_s->out_at - distance]);
@@ -720,8 +725,10 @@ d_internal_stored(
         return false;
     }
 
-    for (unsigned at = 0; ( (at < length) &&
-                            (!_s->failed) ); ++at)
+    for (unsigned at = 0;
+         ( (at < length) &&
+           (!_s->failed) );
+         ++at)
     {
         d_internal_put(_s,
                        _s->in[_s->in_at++]);
@@ -1047,8 +1054,10 @@ d_internal_find_end(
 
     // the last signature in the window is the record; a comment may hold
     // the signature's bytes, so the search starts from the end
-    for (long at = window - 22; ( (found)   &&
-                                  (at >= 0) ); --at)
+    for (long at = window - 22;
+         ( (found)   &&
+           (at >= 0) );
+         --at)
     {
         if (d_internal_le32(&tail[at]) == D_INTERNAL_ZIP_END)
         {
@@ -1136,8 +1145,10 @@ d_internal_read_directory(
     size_t at = 0;
     bool   ok = true;
 
-    for (unsigned index = 0; ( (ok)              &&
-                               (index < entries) ); ++index)
+    for (unsigned index = 0;
+         ( (ok)              &&
+           (index < entries) );
+         ++index)
     {
         // a record that runs past the directory is a damaged archive
         if ( ((at + 46u) > size)                                      ||
@@ -2043,8 +2054,10 @@ d_zip_save(
     bool        ok  = (out != NULL);
 
     // each entry, then the directory that lists them
-    for (size_t at = 0; ( (ok)               &&
-                          (at < _zip->count) ); ++at)
+    for (size_t at = 0;
+         ( (ok)               &&
+           (at < _zip->count) );
+         ++at)
     {
         ok = d_internal_write_entry(_zip,
                                     &_zip->entries[at],

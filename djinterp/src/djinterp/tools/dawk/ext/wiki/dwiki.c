@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -1900,8 +1900,9 @@ d_internal_name_anchors(
     bool ok = true;
 
     // each heading's anchor from its title
-    for (size_t index = 0; ( (ok)                           &&
-                             (index < _wiki->heading_count) );
+    for (size_t index = 0;
+         ( (ok)                           &&
+           (index < _wiki->heading_count) );
          ++index)
     {
         struct dj_wiki_buffer   base    = { NULL, 0u, 0u, false };
@@ -1924,8 +1925,9 @@ d_internal_name_anchors(
 
     // each heading after the first, numbered by those before it that share
     // its anchor, the latest first, as each is numbered in its turn
-    for (size_t index = _wiki->heading_count; ( (ok)         &&
-                                                (index > 0u) );
+    for (size_t index = _wiki->heading_count;
+         ( (ok)         &&
+           (index > 0u) );
          --index)
     {
         struct dj_wiki_heading* const heading = &_wiki->headings[index - 1u];
@@ -2718,8 +2720,10 @@ d_wiki_find_definition(
     }
 
     // the first definition of it
-    for (size_t index = 0; ( (found == D_WIKI_NONE) &&
-                             (index < _wiki->link_count) ); ++index)
+    for (size_t index = 0;
+         ( (found == D_WIKI_NONE) &&
+           (index < _wiki->link_count) );
+         ++index)
     {
         const struct dj_wiki_link* const link = &_wiki->links[index];
         struct dj_wiki_buffer            have = { NULL, 0u, 0u, false };
@@ -3004,8 +3008,10 @@ d_wiki_anchors(
            sizeof(page));
 
     // a heading for each line
-    for (const char* line = at; ( (ok)            &&
-                                  (*line != '\0') ); ++count)
+    for (const char* line = at;
+         ( (ok)            &&
+           (*line != '\0') );
+         ++count)
     {
         const char* const ending = strchr(line,
                                           '\n');
@@ -3020,8 +3026,10 @@ d_wiki_anchors(
                            (page.headings != NULL) );
 
     // each line's title
-    for (size_t index = 0; ( (ok)            &&
-                             (index < count) ); ++index)
+    for (size_t index = 0;
+         ( (ok)            &&
+           (index < count) );
+         ++index)
     {
         const char* const ending = strchr(at,
                                           '\n');
@@ -3039,8 +3047,10 @@ d_wiki_anchors(
                                     driver)) );
 
     // the anchors, one to a line
-    for (size_t index = 0; ( (ok)            &&
-                             (index < count) ); ++index)
+    for (size_t index = 0;
+         ( (ok)            &&
+           (index < count) );
+         ++index)
     {
         (void)d_wiki_buffer_add_text(_out,
                                      page.headings[index].anchor);
@@ -3049,8 +3059,10 @@ d_wiki_anchors(
     }
 
     // the titles and anchors go
-    for (size_t index = 0; ( (page.headings) &&
-                             (index < count) ); ++index)
+    for (size_t index = 0;
+         ( (page.headings) &&
+           (index < count) );
+         ++index)
     {
         free(page.headings[index].title);
         free(page.headings[index].anchor);

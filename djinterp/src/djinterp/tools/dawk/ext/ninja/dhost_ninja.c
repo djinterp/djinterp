@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dhost_ninja.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dhost_ninja.h"  // corresponding header
 // std
@@ -1411,8 +1411,10 @@ d_internal_names(
     bool found = false;
 
     // each path that names it
-    for (size_t at = 0; ( (!found)                      &&
-                          (at < _statement->path_count) ); ++at)
+    for (size_t at = 0;
+         ( (!found)                      &&
+           (at < _statement->path_count) );
+         ++at)
     {
         const struct dj_ninja_path* const path =
             &_ninja->paths[_statement->first_path + at];

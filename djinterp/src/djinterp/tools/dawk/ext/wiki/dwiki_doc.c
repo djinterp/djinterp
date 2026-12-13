@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki_doc.h"  // corresponding header
 // std
@@ -1583,8 +1583,7 @@ d_internal_try(
     }
 
     // every kind of record outside the splice as it was
-    for (size_t index = 0; index < (sizeof(kinds) / sizeof(kinds[0]));
-         ++index)
+    for (size_t index = 0; index < (sizeof(kinds) / sizeof(kinds[0])); ++index)
     {
         size_t line = 0;
 
@@ -2898,8 +2897,9 @@ d_internal_section_change(
         bool headed = !_heading;
 
         // a section that begins where the text begins
-        for (size_t index = 1u; ( (!headed) &&
-                                  (index < candidate.records.section_count) );
+        for (size_t index = 1u;
+             ( (!headed) &&
+               (index < candidate.records.section_count) );
              ++index)
         {
             headed = (candidate.records.sections[index].start == at);

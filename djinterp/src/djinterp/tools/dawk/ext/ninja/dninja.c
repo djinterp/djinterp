@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja.h"  // corresponding header
 // std
@@ -2869,8 +2869,10 @@ d_ninja_canonical(
     }
 
     // Windows' backslashes, as ninja keeps them apart and writes `/`
-    for (size_t at = 0; ( (_win32)   &&
-                          (at < dst) ); ++at)
+    for (size_t at = 0;
+         ( (_win32)   &&
+           (at < dst) );
+         ++at)
     {
         _out[at] = (_out[at] == '\\') ? '/' : _out[at];
     }

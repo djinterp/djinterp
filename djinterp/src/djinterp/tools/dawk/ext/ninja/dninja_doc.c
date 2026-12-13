@@ -3003,8 +3003,10 @@ d_internal_statements_change(
                   (candidate.new_after == (_first + made)) );
 
     // each made reads as written
-    for (size_t at = 0; ( (kept)      &&
-                          (at < made) ); ++at)
+    for (size_t at = 0;
+         ( (kept)      &&
+           (at < made) );
+         ++at)
     {
         kept = d_internal_alike(&candidate.records,
                                 _first + at,

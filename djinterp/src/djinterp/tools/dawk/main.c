@@ -657,8 +657,7 @@ d_internal_extension_named(
     };
 
     // each extension in turn
-    for (size_t at = 0; at < (sizeof(extensions) / sizeof(extensions[0]));
-         ++at)
+    for (size_t at = 0; at < (sizeof(extensions) / sizeof(extensions[0])); ++at)
     {
         // the extensions are named exactly
         if (strcmp(extensions[at].name,
@@ -1166,8 +1165,10 @@ d_internal_install(
         }
 
         // nor is a part of one also named, which installs it
-        for (size_t other = 0; ( (extension->part_of)                &&
-                                 (other < _options->extension_count) ); ++other)
+        for (size_t other = 0;
+             ( (extension->part_of)                &&
+               (other < _options->extension_count) );
+             ++other)
         {
             repeated = ( (repeated)                        ||
                          (strcmp(_options->extensions[other],

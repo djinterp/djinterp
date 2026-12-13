@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_articulate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_articulate.h"  // corresponding header
 // std
@@ -3016,8 +3016,9 @@ d_internal_caption_of(
     const char*                          _guid
 )
 {
-    for (size_t at = 0; ( (_guid[0] != '\0')           &&
-                          (at < _state->caption_count) );
+    for (size_t at = 0;
+         ( (_guid[0] != '\0')           &&
+           (at < _state->caption_count) );
          ++at)
     {
         // the caption's display text; empty when it has none
@@ -3339,8 +3340,10 @@ d_internal_build_layers(
     bool ok = ( (d_internal_read_assets(_state))  &&
                 (d_internal_digest_media(_state)) );
 
-    for (size_t slide = 0; ( (ok)                               &&
-                             (slide < _state->slide_part_count) ); ++slide)
+    for (size_t slide = 0;
+         ( (ok)                               &&
+           (slide < _state->slide_part_count) );
+         ++slide)
     {
         size_t      length = 0;
         char* const text   = d_internal_read_part(_state->zip,
@@ -3362,8 +3365,10 @@ d_internal_build_layers(
             continue;
         }
 
-        for (size_t layer = 0; ( (ok)                      &&
-                                 (layer < map.layer_count) ); ++layer)
+        for (size_t layer = 0;
+             ( (ok)                      &&
+               (layer < map.layer_count) );
+             ++layer)
         {
             const struct dj_internal_layer_map* const each =
                 &map.layers[layer];
@@ -3373,8 +3378,10 @@ d_internal_build_layers(
                                     each->name,
                                     each->length) != D_STORY_NONE);
 
-            for (size_t k = 0; ( (ok)                    &&
-                                 (k < each->timed_count) ); ++k)
+            for (size_t k = 0;
+                 ( (ok)                    &&
+                   (k < each->timed_count) );
+                 ++k)
             {
                 const struct dj_internal_timed* const timed = &each->timed[k];
 
@@ -4134,8 +4141,10 @@ d_internal_write_assets(
 {
     bool ok = true;
 
-    for (size_t index = 0; ( (ok)                               &&
-                             (index < d_zip_count(_state->zip)) ); ++index)
+    for (size_t index = 0;
+         ( (ok)                               &&
+           (index < d_zip_count(_state->zip)) );
+         ++index)
     {
         // only XML parts list assets
         if (!d_internal_ends_with(d_zip_name(_state->zip,
@@ -4452,8 +4461,10 @@ d_internal_write_assets(
         }
 
         // the added clips' assets, in a part that lists media
-        for (size_t at = 0; ( (has_list)                    &&
-                              (at < _state->addition_count) ); ++at)
+        for (size_t at = 0;
+             ( (has_list)                    &&
+               (at < _state->addition_count) );
+             ++at)
         {
             if (_state->additions[at].applied)
             {
@@ -4562,8 +4573,10 @@ d_internal_write_slide(
         {
             const struct dj_internal_timed* const timed = &each->timed[k];
 
-            for (size_t at = 0; ( (timed->sound) &&
-                                  (at < _count) ); ++at)
+            for (size_t at = 0;
+                 ( (timed->sound) &&
+                   (at < _count) );
+                 ++at)
             {
                 const struct dj_internal_change* const change =
                     &_state->changes[_changes[at]];
@@ -4745,8 +4758,10 @@ d_internal_write_relationships(
 {
     bool ok = true;
 
-    for (size_t at = 0; ( (ok)                          &&
-                          (at < _state->addition_count) ); ++at)
+    for (size_t at = 0;
+         ( (ok)                          &&
+           (at < _state->addition_count) );
+         ++at)
     {
         const struct dj_internal_addition* const addition =
             &_state->additions[at];
@@ -4994,8 +5009,9 @@ d_internal_write_sounds(
                                       &changes,
                                       &count);
 
-    for (size_t slide = 0; ( (ok)                               &&
-                             (slide < _state->slide_part_count) );
+    for (size_t slide = 0;
+         ( (ok)                               &&
+           (slide < _state->slide_part_count) );
          ++slide)
     {
         ok = d_internal_write_slide(_state,
@@ -5013,8 +5029,10 @@ d_internal_write_sounds(
     free(changes);
 
     // what was written is not written again
-    for (size_t at = 0; ( (ok)                          &&
-                          (at < _state->addition_count) ); ++at)
+    for (size_t at = 0;
+         ( (ok)                          &&
+           (at < _state->addition_count) );
+         ++at)
     {
         _state->additions[at].applied = true;
     }
@@ -5663,8 +5681,10 @@ d_internal_apply_checksums(
 
     bool ok = true;
 
-    for (size_t at = 0; ( (ok)                            &&
-                          (at < d_zip_count(_state->zip)) ); ++at)
+    for (size_t at = 0;
+         ( (ok)                            &&
+           (at < d_zip_count(_state->zip)) );
+         ++at)
     {
         // only XML parts record checksums
         if (!d_internal_ends_with(d_zip_name(_state->zip,
@@ -5685,8 +5705,9 @@ d_internal_apply_checksums(
                         _problem,
                         _capacity);
 
-        for (size_t which = 0; ( (ok)                           &&
-                                 (which < _state->change_count) );
+        for (size_t which = 0;
+             ( (ok)                           &&
+               (which < _state->change_count) );
              ++which)
         {
             // a change applied by an earlier save is not applied again
@@ -5715,8 +5736,10 @@ d_internal_apply_checksums(
         free(bytes);
     }
 
-    for (size_t which = 0; ( (ok)                           &&
-                             (which < _state->change_count) ); ++which)
+    for (size_t which = 0;
+         ( (ok)                           &&
+           (which < _state->change_count) );
+         ++which)
     {
         struct dj_internal_change* const change = &_state->changes[which];
 

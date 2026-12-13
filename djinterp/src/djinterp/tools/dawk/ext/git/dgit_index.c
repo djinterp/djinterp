@@ -555,8 +555,10 @@ d_internal_index_entries(
     _repo->index_names = d_git_buffer_take(&_index->names);
 
     // each path, now that none will move
-    for (size_t at = 0u; ( (_repo->index_names) &&
-                           (at < _count) ); ++at)
+    for (size_t at = 0u;
+         ( (_repo->index_names) &&
+           (at < _count) );
+         ++at)
     {
         _repo->entries[at].path = &_repo->index_names[_index->name_at[at]];
     }
@@ -1417,8 +1419,10 @@ d_internal_scope_directories(
            sizeof(base));
 
     // the top, then each directory down to the path's
-    for (size_t at = 0u; ( (added)         &&
-                           (at <= _length) ); ++at)
+    for (size_t at = 0u;
+         ( (added)         &&
+           (at <= _length) );
+         ++at)
     {
         // a directory ends where a `/` is, the top at the start
         if ( (at > 0u)              &&
@@ -3070,8 +3074,10 @@ d_internal_ignoring_of(
                                           "all" };
 
     // each name in turn
-    for (size_t at = 0u; ( (_value)  &&
-                           (at < 4u) ); ++at)
+    for (size_t at = 0u;
+         ( (_value)  &&
+           (at < 4u) );
+         ++at)
     {
         // the value's
         if (strcmp(_value,
@@ -3637,8 +3643,10 @@ d_internal_status_append(
     }
 
     // each line moved over
-    for (size_t at = 0u; ( (went)              &&
-                           (at < _more->count) ); ++at)
+    for (size_t at = 0u;
+         ( (went)              &&
+           (at < _more->count) );
+         ++at)
     {
         went = d_internal_status_add(_out,
                                      _more->items[at].index,
@@ -3914,8 +3922,10 @@ d_internal_scan_all(
     }
 
     // each name but .git
-    for (size_t at = 0u; ( (went)       &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (went)       &&
+           (at < count) );
+         ++at)
     {
         struct dj_internal_name name = {0};
 
@@ -4252,8 +4262,10 @@ d_internal_walk_tracked(
     }
 
     // each name but .git
-    for (size_t at = 0u; ( (went)       &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (went)       &&
+           (at < count) );
+         ++at)
     {
         struct dj_internal_name name = {0};
 

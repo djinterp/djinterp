@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/ext/cmake/dhost_cmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dhost_cmake.h"  // corresponding header
 // std
@@ -397,8 +397,10 @@ d_internal_lines(
 )
 {
     // each terminator between two items
-    for (size_t at = 0; ( (_count > 0u)       &&
-                          ((at + 1u) < _used) ); ++at)
+    for (size_t at = 0;
+         ( (_count > 0u)       &&
+           ((at + 1u) < _used) );
+         ++at)
     {
         // a line's end
         if (_items[at] == '\0')

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/dfs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dfs.h"  // corresponding header
 // std
@@ -566,8 +566,10 @@ d_fs_make_directory(
 
     bool ok = true;
 
-    for (size_t at = 1u; ( (ok)          &&
-                           (at < length) ); ++at)
+    for (size_t at = 1u;
+         ( (ok)          &&
+           (at < length) );
+         ++at)
     {
         const bool separates = ( (path[at] == '/')      ||
                                  ( (dj_internal_backslash) &&

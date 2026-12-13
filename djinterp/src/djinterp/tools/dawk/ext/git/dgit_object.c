@@ -426,9 +426,10 @@ d_internal_alternates(
     free(path);
 
     // each line
-    for (size_t at = 0u; ( (text)        &&
-                           (added)       &&
-                           (at < length) );)
+    for (size_t at = 0u;
+         ( (text)        &&
+           (added)       &&
+           (at < length) );)
     {
         const char* const end  = memchr(&text[at],
                                         '\n',
@@ -864,8 +865,10 @@ d_internal_packs(
     }
 
     // each index
-    for (size_t at = 0u; ( (loaded)     &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (loaded)     &&
+           (at < count) );
+         ++at)
     {
         const size_t length = strlen(names[at]);
 
@@ -3102,8 +3105,10 @@ d_internal_prefix_loose(
     }
 
     // each a name in hex, the rest of an object's
-    for (size_t at = 0u; ( (_prefix->found < 2u) &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (_prefix->found < 2u) &&
+           (at < count) );
+         ++at)
     {
         char              hex[(2u * D_GIT_OID_MOST) + 1u] = {0};
         struct dj_git_oid oid                             = {0};
@@ -3464,8 +3469,9 @@ d_internal_midx_chain(
     size_t      layers    = 0u;
 
     // each layer's name, a line each
-    for (char* line = text; ( (line)          &&
-                              (*line != '\0') ); )
+    for (char* line = text;
+         ( (line)          &&
+           (*line != '\0') );)
     {
         char* const end  = strchr(line,
                                   '\n');

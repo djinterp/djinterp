@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dhost_vcxproj.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_vcxproj.h"  // corresponding header
 // std
@@ -1423,8 +1423,10 @@ d_internal_vcxproj_find(
     }
 
     // each element within it, in order, from where the search goes on
-    for (size_t at = from; ( (at < records->element_count)       &&
-                             (records->elements[at].start < end) ); ++at)
+    for (size_t at = from;
+         ( (at < records->element_count)       &&
+           (records->elements[at].start < end) );
+         ++at)
     {
         // any element, for no name, or the one so named
         if ( (name[0] == '\0') ||
@@ -1728,7 +1730,8 @@ d_internal_applies(
     int applies = 1;
 
     // each element from this one out to the root
-    for (size_t at = _element; at != D_MSVS_NONE;
+    for (size_t at = _element;
+         at != D_MSVS_NONE;
          at = _records->elements[at].parent)
     {
         char                         tested[256] = {0};
@@ -1937,7 +1940,8 @@ d_internal_vcxproj_property(
 
     // every property group of the file, in order
     for (size_t group = records->elements[0].first_child;
-         group != D_MSVS_NONE; group = records->elements[group].next_sibling)
+         group != D_MSVS_NONE;
+         group = records->elements[group].next_sibling)
     {
         // only a property group sets properties
         if (!d_msvs_is(records,
@@ -2124,7 +2128,8 @@ d_internal_group_for(
     size_t                before  = D_MSVS_NONE;
 
     // the root's children: its imports and its item groups
-    for (size_t at = records->elements[0].first_child; at != D_MSVS_NONE;
+    for (size_t at = records->elements[0].first_child;
+         at != D_MSVS_NONE;
          at = records->elements[at].next_sibling)
     {
         const struct dj_msvs_element* const element = &records->elements[at];
@@ -2203,7 +2208,8 @@ d_internal_place_in(
 
     // the group's items of the type, in order
     for (size_t at = _records->elements[_group].first_child;
-         at != D_MSVS_NONE; at = _records->elements[at].next_sibling)
+         at != D_MSVS_NONE;
+         at = _records->elements[at].next_sibling)
     {
         // only items of the type are in the order
         if (!d_msvs_is(_records,
@@ -2266,8 +2272,10 @@ d_internal_add_filter(
 
     bool ok = true;
 
-    for (size_t end = 1u; ( (ok)            &&
-                            (end <= length) ); ++end)
+    for (size_t end = 1u;
+         ( (ok)            &&
+           (end <= length) );
+         ++end)
     {
         // a whole name, or the name of a filter holding it
         if ( (end < length) &&

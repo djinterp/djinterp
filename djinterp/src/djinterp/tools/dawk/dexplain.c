@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/dawk/dexplain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dexplain.h"  // corresponding header
 // std
@@ -666,8 +666,7 @@ d_internal_host_doc_of(
     const char* _name
 )
 {
-    for (size_t at = 0u; at < D_INTERNAL_COUNT_OF(dj_internal_host_docs);
-         ++at)
+    for (size_t at = 0u; at < D_INTERNAL_COUNT_OF(dj_internal_host_docs); ++at)
     {
         // host functions are matched by name exactly
         if (strcmp(dj_internal_host_docs[at].name,
@@ -1783,8 +1782,10 @@ d_internal_put_string(
         return;
     }
 
-    for (size_t at = 0u; ( (_length == 1u)                   &&
-                           (at < D_INTERNAL_COUNT_OF(names)) ); ++at)
+    for (size_t at = 0u;
+         ( (_length == 1u)                   &&
+           (at < D_INTERNAL_COUNT_OF(names)) );
+         ++at)
     {
         // a character with a name is said by it
         if (names[at].text[0] == _text[0])
@@ -6025,8 +6026,10 @@ d_internal_function_item(
                    "(");
 
     // the title names what a call gives it; its working names are said below
-    for (size_t at = 0u; ( (at < given)                  &&
-                           (at < _function->param_count) ); ++at)
+    for (size_t at = 0u;
+         ( (at < given)                  &&
+           (at < _function->param_count) );
+         ++at)
     {
         d_internal_put(&title,
                        (at > 0u) ? ", " : "");
@@ -6051,8 +6054,10 @@ d_internal_function_item(
         d_internal_put(&summary,
                        ", given ");
 
-        for (size_t at = 0u; ( (at < given)                  &&
-                               (at < _function->param_count) ); ++at)
+        for (size_t at = 0u;
+             ( (at < given)                  &&
+               (at < _function->param_count) );
+             ++at)
         {
             d_internal_put(&summary,
                            (at == 0u) ? ""
@@ -6243,7 +6248,8 @@ d_internal_node_at(
         return NULL;
     }
 
-    for (size_t up = _ex->items[_item].parent; up != D_AWK_EXPLAIN_NONE;
+    for (size_t up = _ex->items[_item].parent;
+         up != D_AWK_EXPLAIN_NONE;
          up = _ex->items[up].parent)
     {
         // the first item above made from a node
@@ -6282,8 +6288,10 @@ d_internal_function_of_group(
         &_ex->items[_ex->items[_item].group];
 
     // a function's group begins where the function does
-    for (size_t at = 0u; ( (group->stage == D_AWK_STAGE_HELPER) &&
-                           (at < _ex->program->function_count) ); ++at)
+    for (size_t at = 0u;
+         ( (group->stage == D_AWK_STAGE_HELPER) &&
+           (at < _ex->program->function_count) );
+         ++at)
     {
         if (_ex->program->functions[at].start == group->start)
         {
@@ -8654,9 +8662,10 @@ d_awk_explain_text(
         size_t parent = item->parent;
         size_t elses  = 0u;
 
-        for (size_t up = at; ( (up != D_AWK_EXPLAIN_NONE) &&
-                               (_explanation->items[up].level ==
-                                D_AWK_EXPLAIN_STATEMENT) );
+        for (size_t up = at;
+             ( (up != D_AWK_EXPLAIN_NONE) &&
+               (_explanation->items[up].level ==
+                D_AWK_EXPLAIN_STATEMENT) );
              up = _explanation->items[up].parent)
         {
             elses += (strcmp(_explanation->items[up].kind,
@@ -8690,10 +8699,11 @@ d_awk_explain_text(
         size_t path[64] = {0};
         size_t depth    = 0u;
 
-        for (size_t up = at; ( (up != D_AWK_EXPLAIN_NONE) &&
-                               (_explanation->items[up].level ==
-                                D_AWK_EXPLAIN_STATEMENT)  &&
-                               (depth < 64u) );
+        for (size_t up = at;
+             ( (up != D_AWK_EXPLAIN_NONE) &&
+               (_explanation->items[up].level ==
+                D_AWK_EXPLAIN_STATEMENT)  &&
+               (depth < 64u) );
              up = _explanation->items[up].parent)
         {
             // an else arm adds no number of its own

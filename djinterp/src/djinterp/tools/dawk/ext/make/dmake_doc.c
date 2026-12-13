@@ -948,8 +948,10 @@ d_internal_build(
     size_t       added  = 0;
 
     // the CRs a CR LF file adds to the text
-    for (size_t at = 0; ( (crlf)        &&
-                          (at < length) ); at++)
+    for (size_t at = 0;
+         ( (crlf)        &&
+           (at < length) );
+         at++)
     {
         added += ( (_text[at] == '\n') &&
                    ( (at == 0u) ||
@@ -2302,8 +2304,10 @@ d_internal_as_alone(
               _candidate->new_after - _candidate->before) );
 
     // each statement written, against its reading alone
-    for (size_t at = 0; ( (same)                       &&
-                          (at < alone.statement_count) ); at++)
+    for (size_t at = 0;
+         ( (same)                       &&
+           (at < alone.statement_count) );
+         at++)
     {
         const struct dj_make_statement* const a = &alone.statements[at];
         const struct dj_make_statement* const b =

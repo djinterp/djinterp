@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/dawk/dproperty.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dproperty.h"  // corresponding header
 // std
@@ -620,8 +620,10 @@ d_property_derive(
         };
 
         // the banner label for the meaning
-        for (size_t at = 0; ( (meaning) &&
-                              (at < 5u) ); ++at)
+        for (size_t at = 0;
+             ( (meaning) &&
+               (at < 5u) );
+             ++at)
         {
             if ( (strcmp(meaning,
                          labels[at].meaning) == 0) &&

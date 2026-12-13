@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dhost_git.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dhost_git.h"  // corresponding header
 // std
@@ -472,8 +472,10 @@ d_internal_add_path(
     bool plain = true;
 
     // each byte, for one that needs quotes
-    for (size_t at = 0u; ( (plain)        &&
-                           (at < _length) ); ++at)
+    for (size_t at = 0u;
+         ( (plain)        &&
+           (at < _length) );
+         ++at)
     {
         const unsigned char byte = (unsigned char)_path[at];
 
@@ -6460,8 +6462,9 @@ d_internal_words(
     *_out_count = 0u;
 
     // each word, its end made the text's
-    for (char* at = _text; ( (*_out)       &&
-                             (*at != '\0') );)
+    for (char* at = _text;
+         ( (*_out)       &&
+           (*at != '\0') );)
     {
         // blanks between
         while ( (*at == ' ')  ||
@@ -7312,8 +7315,10 @@ d_internal_git_attr(
     }
 
     // else each, a line
-    for (size_t at = 0u; ( (!name)             &&
-                           (at < values.count) ); ++at)
+    for (size_t at = 0u;
+         ( (!name)             &&
+           (at < values.count) );
+         ++at)
     {
         (void)d_git_buffer_add(&text,
                                values.items[at].name,
@@ -7363,8 +7368,10 @@ d_internal_status_options(
     _out->untracked = D_GIT_UNTRACKED_NORMAL;
 
     // each word, while each is one status takes
-    for (size_t at = 0u; ( (ok)         &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (ok)         &&
+           (at < count) );
+         ++at)
     {
         const char* const word = words[at];
         const char* const mode = (strncmp(word,

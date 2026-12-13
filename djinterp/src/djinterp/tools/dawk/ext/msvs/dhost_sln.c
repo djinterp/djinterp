@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dhost_sln.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_sln.h"  // corresponding header
 // std
@@ -679,8 +679,9 @@ d_internal_project_id(
                         NULL,
                         0u))
         {
-            for (size_t at = 0; ( (!found)                     &&
-                                  (at < records.element_count) );
+            for (size_t at = 0;
+                 ( (!found)                     &&
+                   (at < records.element_count) );
                  ++at)
             {
                 const struct dj_msvs_element* const element =
@@ -840,7 +841,8 @@ d_internal_slnx_place(
 
     // each child of the name, in order
     for (size_t at = _records->elements[_parent].first_child;
-         at != D_MSVS_NONE; at = _records->elements[at].next_sibling)
+         at != D_MSVS_NONE;
+         at = _records->elements[at].next_sibling)
     {
         const struct dj_msvs_element* const element = &_records->elements[at];
 
@@ -915,7 +917,8 @@ d_internal_slnx_named(
 {
     // each child of the name, until one has the value
     for (size_t at = _records->elements[_parent].first_child;
-         at != D_MSVS_NONE; at = _records->elements[at].next_sibling)
+         at != D_MSVS_NONE;
+         at = _records->elements[at].next_sibling)
     {
         size_t start                  = 0;
         size_t length                 = 0;
@@ -1092,8 +1095,10 @@ d_internal_slnx_remove_dependencies(
         size_t                      found   = D_MSVS_NONE;
 
         // the first, within the one project or any
-        for (size_t at = 0; ( (found == D_MSVS_NONE)        &&
-                              (at < records->project_count) ); ++at)
+        for (size_t at = 0;
+             ( (found == D_MSVS_NONE)        &&
+               (at < records->project_count) );
+             ++at)
         {
             const size_t project = records->projects[at].element;
 
@@ -1241,7 +1246,8 @@ d_internal_slnx_add_config(
 
         // the last of its kind, which the new one follows
         for (size_t at = records->elements[held].first_child;
-             at != D_MSVS_NONE; at = records->elements[at].next_sibling)
+             at != D_MSVS_NONE;
+             at = records->elements[at].next_sibling)
         {
             if (d_msvs_is(records,
                           &records->elements[at],
@@ -1812,7 +1818,8 @@ d_internal_lines_add_project(
     }
 
     // a line for each configuration the solution builds
-    for (size_t at = 0; at < d_msvs_doc_records(_doc)->configuration_count;
+    for (size_t at = 0;
+         at < d_msvs_doc_records(_doc)->configuration_count;
          ++at)
     {
         char config[D_INTERNAL_PATH] = {0};
@@ -1935,8 +1942,9 @@ d_internal_sln_pick(
     size_t count = _count;
 
     // each line of the span
-    for (size_t line = _start; ( (line < _close)     &&
-                                 (count < _capacity) );
+    for (size_t line = _start;
+         ( (line < _close)     &&
+           (count < _capacity) );
          line = d_internal_line_end(_records,
                                     line))
     {
@@ -2000,8 +2008,10 @@ d_internal_lines_tidy(
             "NestedProjects");
 
         // a section of dependencies with no line left in it
-        for (size_t at = 0; ( (span.end == 0u)              &&
-                              (at < records->project_count) ); ++at)
+        for (size_t at = 0;
+             ( (span.end == 0u)              &&
+               (at < records->project_count) );
+             ++at)
         {
             const struct dj_msvs_project* const project =
                 &records->projects[at];
@@ -2321,8 +2331,10 @@ d_internal_sln_remove_config(
     }
 
     // each of the solution's configurations the pattern matches
-    for (size_t at = 0; ( (solution != D_MSVS_NONE)           &&
-                          (at < records->configuration_count) ); ++at)
+    for (size_t at = 0;
+         ( (solution != D_MSVS_NONE)           &&
+           (at < records->configuration_count) );
+         ++at)
     {
         // each of the solution's configurations the pattern matches
         if (d_msvs_config_matches(_pattern,
@@ -4053,8 +4065,10 @@ d_internal_sln_add_config_fn(
                                    line);
 
     // every project builds the configuration, its two lines each
-    for (size_t at = 0; ( (kept)                                        &&
-                          (at < d_msvs_doc_records(doc)->project_count) ); ++at)
+    for (size_t at = 0;
+         ( (kept)                                        &&
+           (at < d_msvs_doc_records(doc)->project_count) );
+         ++at)
     {
         char id[37]                = {0};
         char path[D_INTERNAL_PATH] = {0};

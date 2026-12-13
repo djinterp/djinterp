@@ -34,7 +34,7 @@
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_bsd.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./dmake_internal.h"  // corresponding header
 // std
@@ -1445,8 +1445,10 @@ d_make_read_bsd(
     bool                              read  = true;
 
     // each logical line, while reading goes on
-    for (size_t index = 0; ( (read)                 &&
-                             (index < lines->count) ); index++)
+    for (size_t index = 0;
+         ( (read)                 &&
+           (index < lines->count) );
+         index++)
     {
         const struct dj_make_line* const line    = &lines->lines[index];
         const size_t                     first   = d_make_skip_blanks(

@@ -752,8 +752,10 @@ d_internal_heading(
     bool       same    = (at > 0u);
 
     // a marker all letters, or all digits
-    for (size_t k = 0u; ( (same)   &&
-                          (k < at) ); ++k)
+    for (size_t k = 0u;
+         ( (same)   &&
+           (k < at) );
+         ++k)
     {
         same = (letters) ? (isalpha((unsigned char)_text[k]) != 0)
                          : (isdigit((unsigned char)_text[k]) != 0);
@@ -1345,8 +1347,10 @@ d_internal_sub_values(
         }
 
         // the section's subsection markers
-        for (size_t k = 0u; ( (k < _doc->sub_count) &&
-                              (count < 256u) ); ++k)
+        for (size_t k = 0u;
+             ( (k < _doc->sub_count) &&
+               (count < 256u) );
+             ++k)
         {
             if (_doc->subs[k].section == s)
             {
@@ -1660,8 +1664,10 @@ d_internal_toc_children(
     size_t      found        = 0u;
 
     // the indented entries under one section's entry
-    for (size_t at = 0u; ( (at < _count)  &&
-                           (found < 256u) ); ++at)
+    for (size_t at = 0u;
+         ( (at < _count)  &&
+           (found < 256u) );
+         ++at)
     {
         const struct dj_internal_view* const line   = &_lines->items[_rest[at]];
         size_t                               marker = 0u;
@@ -1932,8 +1938,10 @@ d_internal_toc_convert(
     bool          ok       = ( (entries) &&
                                (rest) );
 
-    for (size_t at = _start + 3u; ( (ok)        &&
-                                    (at < _end) ); ++at)
+    for (size_t at = _start + 3u;
+         ( (ok)        &&
+           (at < _end) );
+         ++at)
     {
         const struct dj_internal_view* const line = &_lines->items[at];
         size_t                               m    = 0u;
@@ -1985,8 +1993,10 @@ d_internal_toc_convert(
     }
 
     // the table's three opening lines, as they were
-    for (size_t at = _start; ( (ok)               &&
-                               (at < _start + 3u) ); ++at)
+    for (size_t at = _start;
+         ( (ok)               &&
+           (at < _start + 3u) );
+         ++at)
     {
         ok = d_internal_lines_push(_out,
                                    _lines->items[at].text,
@@ -1994,8 +2004,10 @@ d_internal_toc_convert(
     }
 
     // each section's entry, written again
-    for (size_t e = 0u, s = 0u; ( (ok)        &&
-                                  (e < count) ); ++e, ++s)
+    for (size_t e = 0u, s = 0u;
+         ( (ok)        &&
+           (e < count) );
+         ++e, ++s)
     {
         const size_t stop  = (e + 1u < count) ? entries[e + 1u] : _end;
         size_t       under = 0u;
@@ -2199,8 +2211,10 @@ d_internal_write_body(
         if ( (_toc)            &&
              (k == _toc_start) )
         {
-            for (size_t at = 0u; ( (ok)               &&
-                                   (at < _toc->count) ); ++at)
+            for (size_t at = 0u;
+                 ( (ok)               &&
+                   (at < _toc->count) );
+                 ++at)
             {
                 ok = d_internal_lines_push(_out,
                                            _toc->items[at],
@@ -2355,8 +2369,10 @@ d_internal_write_entries(
     static const int indents[5] = { 0, 0, 4, 9, 14 };
     bool             ok         = true;
 
-    for (size_t k = _from; ( (ok)        &&
-                             (k < _stop) ); ++k)
+    for (size_t k = _from;
+         ( (ok)        &&
+           (k < _stop) );
+         ++k)
     {
         const struct dj_internal_view* const line       = &_lines->items[k];
         struct dj_internal_sub               sub        = {0};
@@ -2513,8 +2529,10 @@ d_internal_write_toc(
                 (d_internal_lines_printf(_toc,
                                          "=================")) );
 
-    for (size_t s = 0u; ( (ok)                      &&
-                          (s < _doc->section_count) ); ++s)
+    for (size_t s = 0u;
+         ( (ok)                      &&
+           (s < _doc->section_count) );
+         ++s)
     {
         const struct dj_internal_section* const section = &_doc->sections[s];
 
@@ -2690,14 +2708,18 @@ d_internal_add_toc(
                               &toc);
 
     // the lines again, the table after the header
-    for (size_t k = 0u; ( (ok)              &&
-                          (k < _out->count) ); ++k)
+    for (size_t k = 0u;
+         ( (ok)              &&
+           (k < _out->count) );
+         ++k)
     {
         // the table goes where the header ends
         if (k == at)
         {
-            for (size_t t = 0u; ( (ok)            &&
-                                  (t < toc.count) ); ++t)
+            for (size_t t = 0u;
+                 ( (ok)            &&
+                   (t < toc.count) );
+                 ++t)
             {
                 ok = d_internal_lines_push(&whole,
                                            toc.items[t],

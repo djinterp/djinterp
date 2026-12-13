@@ -1950,9 +1950,11 @@ d_internal_wiki_section(
         size_t count = 0;
 
         // those after it that begin before it ends
-        for (size_t at = index + 1u; ( (at < wiki->section_count) &&
-                                       (wiki->sections[at].start <
-                                            section->end) ); ++at)
+        for (size_t at = index + 1u;
+             ( (at < wiki->section_count) &&
+               (wiki->sections[at].start <
+                    section->end) );
+             ++at)
         {
             count++;
         }
@@ -2067,8 +2069,10 @@ d_internal_wiki_find_section(
     size_t                      found = 0;
 
     // each section after the one given, by title, anchor or path
-    for (size_t index = after + 1u; ( (found == 0u) &&
-                                      (index < wiki->section_count) ); ++index)
+    for (size_t index = after + 1u;
+         ( (found == 0u) &&
+           (index < wiki->section_count) );
+         ++index)
     {
         const struct dj_wiki_heading* const heading =
             &wiki->headings[wiki->sections[index].heading];
@@ -2398,8 +2402,10 @@ d_internal_wiki_find_link(
     size_t                      found = 0;
 
     // each link after the one given, to the page, or of the target
-    for (size_t index = after; ( (found == 0u) &&
-                                 (index < wiki->link_count) ); ++index)
+    for (size_t index = after;
+         ( (found == 0u) &&
+           (index < wiki->link_count) );
+         ++index)
     {
         const struct dj_wiki_link* const link = &wiki->links[index];
 
@@ -2591,8 +2597,10 @@ d_internal_wiki_find_template(
     size_t                      found = 0;
 
     // each template after the one given, its name as MediaWiki compares it
-    for (size_t index = after; ( (found == 0u) &&
-                                 (index < wiki->template_count) ); ++index)
+    for (size_t index = after;
+         ( (found == 0u) &&
+           (index < wiki->template_count) );
+         ++index)
     {
         // named as templates' names compare
         if (d_wiki_same_page(wiki->templates[index].name,

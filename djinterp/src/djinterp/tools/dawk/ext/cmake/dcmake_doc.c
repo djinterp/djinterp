@@ -3217,8 +3217,10 @@ d_cmake_doc_set_command(
                           (cmake.commands[0].end == span) );
 
     // no comment outside the command's own parentheses
-    for (size_t at = 0; ( (one)                      &&
-                          (at < cmake.comment_count) ); ++at)
+    for (size_t at = 0;
+         ( (one)                      &&
+           (at < cmake.comment_count) );
+         ++at)
     {
         one = (cmake.comments[at].within == 0u);
     }

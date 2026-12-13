@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/dtokens.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"  // corresponding header
 // std
@@ -407,8 +407,10 @@ d_internal_tokens_text(
     size_t            used   = 0u;
 
     // the token's text, its line splices taken out
-    for (size_t at = 0u; ( (at < length)       &&
-                           (used + 1u < _size) ); ++at)
+    for (size_t at = 0u;
+         ( (at < length)       &&
+           (used + 1u < _size) );
+         ++at)
     {
         // a backslash before a line end is a splice
         if (text[at] == '\\')
@@ -1842,9 +1844,11 @@ d_internal_tokens_same_files(
     }
 
     // signature by signature, until two differ
-    for (; ( (same)         &&
-             (at < a.count) &&
-             (at < b.count) ); ++at)
+    for (;
+         ( (same)         &&
+           (at < a.count) &&
+           (at < b.count) );
+         ++at)
     {
         same = d_internal_tokens_sig_equal(_before,
                                            &a.items[at],
@@ -2348,8 +2352,10 @@ d_internal_moved_structure(
                                               (_moved->label_end) &&
                                               (stack) );
 
-    for (size_t c = 0u; ( (ok)    &&
-                          (c < n) ); ++c)
+    for (size_t c = 0u;
+         ( (ok)    &&
+           (c < n) );
+         ++c)
     {
         _moved->opener[c] = D_INTERNAL_MOVED_NONE;
         _moved->frame[c]  = D_INTERNAL_MOVED_NONE;
@@ -2366,8 +2372,10 @@ d_internal_moved_structure(
         stack[0].label  = false;
     }
 
-    for (size_t c = 0u; ( (ok)                &&
-                          (c < _moved->count) ); ++c)
+    for (size_t c = 0u;
+         ( (ok)                &&
+           (c < _moved->count) );
+         ++c)
     {
         const struct dj_token* const token =
             d_internal_moved_token(&_moved->before,
@@ -3236,8 +3244,10 @@ d_internal_moved_comments(
         }
 
         // paired one to one when there are as many
-        for (size_t at = 0u; ( (eb - b == ea - a) &&
-                               (at < eb - b) ); ++at)
+        for (size_t at = 0u;
+             ( (eb - b == ea - a) &&
+               (at < eb - b) );
+             ++at)
         {
             map[b + at] = a + at;
         }

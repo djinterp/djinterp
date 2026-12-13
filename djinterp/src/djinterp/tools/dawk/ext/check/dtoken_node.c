@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dtoken_node.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dtoken_node.h"  // corresponding header
 // std
@@ -726,8 +726,10 @@ d_internal_comment_names(
     const size_t      size   = _build->tokens[_macro].span.length;
 
     // every place the name stands as a whole word
-    for (size_t at = 0u; ( (size > 0u)           &&
-                           (at + size <= length) ); ++at)
+    for (size_t at = 0u;
+         ( (size > 0u)           &&
+           (at + size <= length) );
+         ++at)
     {
         const bool bounded_before =
             ( (at == 0u) ||
@@ -1907,8 +1909,10 @@ d_internal_keyword_since(
     unsigned                           since   = 0u;
 
     // the dialect's keyword rows
-    for (size_t at = 0u; ( (dialect)                     &&
-                           (at < dialect->keyword_count) ); ++at)
+    for (size_t at = 0u;
+         ( (dialect)                     &&
+           (at < dialect->keyword_count) );
+         ++at)
     {
         const struct dj_lex_keyword* const row = &dialect->keywords[at];
 
@@ -2015,7 +2019,8 @@ d_internal_roman_value(
 
     // the usual spelling is the greedy one: each step as often as it fits,
     // largest first, and none more than three times
-    for (size_t which = 0u; which < (sizeof(values) / sizeof(values[0]));
+    for (size_t which = 0u;
+         which < (sizeof(values) / sizeof(values[0]));
          ++which)
     {
         const size_t length = strlen(letters[which]);

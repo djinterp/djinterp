@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dmatch.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
@@ -1040,8 +1040,10 @@ d_internal_unsupported_in(
                           _selector);
 
     // the head compound, then each step's
-    for (uint32_t part = 0; ( (selector)                     &&
-                              (part <= selector->step_count) ); ++part)
+    for (uint32_t part = 0;
+         ( (selector)                     &&
+           (part <= selector->step_count) );
+         ++part)
     {
         const uint32_t compound_index = (part == 0)
             ? selector->head
@@ -1175,8 +1177,10 @@ d_internal_subject_type(
                           subject);
 
     // the subject compound's type, if it names one
-    for (uint32_t at = 0u; ( (compound)                    &&
-                             (at < compound->simple_count) ); ++at)
+    for (uint32_t at = 0u;
+         ( (compound)                    &&
+           (at < compound->simple_count) );
+         ++at)
     {
         const struct dj_dss_simple* const simple =
             d_dss_simple_at(_sheet,
@@ -1422,8 +1426,10 @@ d_match_rule_specificity(
     bool     matched = false;
     uint32_t best    = 0u;
 
-    for (uint32_t at = 0u; ( (_rule)                      &&
-                             (at < _rule->selector_count) ); ++at)
+    for (uint32_t at = 0u;
+         ( (_rule)                      &&
+           (at < _rule->selector_count) );
+         ++at)
     {
         // every selector: the best of the matching ones is the rule's rank
         if (d_match_selector(_sheet,

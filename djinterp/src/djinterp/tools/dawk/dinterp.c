@@ -2431,8 +2431,10 @@ d_internal_format(
     size_t argument = 1;
     bool   ok       = true;
 
-    for (size_t at = 0; ( (at < fmt_length) &&
-                          (ok) ); ++at)
+    for (size_t at = 0;
+         ( (at < fmt_length) &&
+           (ok) );
+         ++at)
     {
         // anything outside a conversion is copied through unchanged, and %%
         // is one percent sign
@@ -3314,8 +3316,10 @@ d_internal_builtin(
     const size_t         count   = (_node->count < 4u) ? _node->count : 4u;
     bool                 ok      = true;
 
-    for (size_t at = 0; ( (at < count) &&
-                          (ok) ); ++at)
+    for (size_t at = 0;
+         ( (at < count) &&
+           (ok) );
+         ++at)
     {
         args[at] = d_internal_acquire(_in);
         ok       = ( (args[at])                  &&
@@ -3409,8 +3413,10 @@ d_internal_builtin(
         double            found      = 0.0;
 
         // an empty needle is found at the first position
-        for (size_t at = 0; ( (pin_length <= hay_length)      &&
-                              (at + pin_length <= hay_length) ); ++at)
+        for (size_t at = 0;
+             ( (pin_length <= hay_length)      &&
+               (at + pin_length <= hay_length) );
+             ++at)
         {
             if (memcmp(&hay[at],
                        pin,
@@ -3674,8 +3680,10 @@ d_internal_call_host(
     }
 
     // each argument is evaluated, in order, into a cell of its own
-    for (; ( (ok)                   &&
-             (taken < _node->count) ); ++taken)
+    for (;
+         ( (ok)                   &&
+           (taken < _node->count) );
+         ++taken)
     {
         args[taken] = d_internal_acquire(_in);
         ok          = ( (args[taken])                  &&
@@ -3846,8 +3854,10 @@ d_internal_call(
     bool ok = true;
 
     // arguments bind in the caller's scope, before the frame is pushed
-    for (size_t at = 0; ( (at < count) &&
-                          (ok) ); ++at)
+    for (size_t at = 0;
+         ( (at < count) &&
+           (ok) );
+         ++at)
     {
         // a parameter past the supplied arguments is an empty local
         if (at >= _node->count)

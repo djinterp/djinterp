@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // corresponding header
 // std
@@ -434,8 +434,10 @@ d_internal_same_folded(
 )
 {
     // compared byte by byte, letters folded
-    for (; ( (*_left)  &&
-             (*_right) ); ++_left, ++_right)
+    for (;
+         ( (*_left)  &&
+           (*_right) );
+         ++_left, ++_right)
     {
         const unsigned char left        = (unsigned char)*_left;
         const unsigned char right       = (unsigned char)*_right;
@@ -2689,8 +2691,10 @@ d_git_text_read(
     else if (read)
     {
         // each line, as its kind reads it
-        for (size_t line = 0u; ( (read)                    &&
-                                 (line < _out->line_count) ); ++line)
+        for (size_t line = 0u;
+             ( (read)                    &&
+               (line < _out->line_count) );
+             ++line)
         {
             read = (_kind == D_GIT_TEXT_IGNORE)
                    ? d_internal_read_ignore_line(_out,
@@ -3727,8 +3731,10 @@ d_internal_wild_match(
     const bool pathname = ((_wild->flags & D_GIT_TEXT_PATHNAME) != 0u);
 
     // a pattern byte at a time
-    for (; d_internal_at(_p,
-                         _wild->pattern_end) != 0u; ++_p, ++_t)
+    for (;
+         d_internal_at(_p,
+                       _wild->pattern_end) != 0u;
+         ++_p, ++_t)
     {
         unsigned char pc = *_p;
         unsigned char tc = d_internal_at(_t,

@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/dss.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dss.h"  // corresponding header
 // std
@@ -2300,8 +2300,10 @@ d_internal_specificity(
             d_dss_compound_at(_sheet,
                               compound_index);
 
-        for (uint32_t k = 0u; ( (compound)                   &&
-                                (k < compound->simple_count) ); ++k)
+        for (uint32_t k = 0u;
+             ( (compound)                   &&
+               (k < compound->simple_count) );
+             ++k)
         {
             const struct dj_dss_simple* const simple =
                 d_dss_simple_at(_sheet,

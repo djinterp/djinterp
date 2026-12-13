@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_story.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_story.h"  // corresponding header
 // std
@@ -256,8 +256,10 @@ d_internal_same_text(
 )
 {
     // the strings are walked together to the first difference
-    for (; ( (*_left != '\0')  &&
-             (*_right != '\0') ); ++_left, ++_right)
+    for (;
+         ( (*_left != '\0')  &&
+           (*_right != '\0') );
+         ++_left, ++_right)
     {
         const char left  = ( (*_left >= 'A') &&
                              (*_left <= 'Z') )
@@ -921,8 +923,10 @@ d_story_open(
 
     const struct dj_story_driver* driver = NULL;
 
-    for (size_t at = 0; ( (at < _count) &&
-                          (!driver) ); ++at)
+    for (size_t at = 0;
+         ( (at < _count) &&
+           (!driver) );
+         ++at)
     {
         // the first driver to claim the file is the one used
         if ( (_drivers[at]) &&
@@ -1372,8 +1376,10 @@ d_internal_audio(
                                                                    _slide);
     size_t                                seen  = 0;
 
-    for (size_t at = 0; ( (slide)                   &&
-                          (at < slide->media_count) ); ++at)
+    for (size_t at = 0;
+         ( (slide)                   &&
+           (at < slide->media_count) );
+         ++at)
     {
         const size_t index = slide->media[at];
 
@@ -1402,8 +1408,10 @@ d_story_audio_count(
                                                                    _slide);
     size_t                                count = 0;
 
-    for (size_t at = 0; ( (slide)                   &&
-                          (at < slide->media_count) ); ++at)
+    for (size_t at = 0;
+         ( (slide)                   &&
+           (at < slide->media_count) );
+         ++at)
     {
         count += (_story->media[slide->media[at]].kind == D_STORY_MEDIA_AUDIO)
                ? 1u

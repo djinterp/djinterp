@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja_eval.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_eval.h"  // corresponding header
 // std
@@ -1446,8 +1446,10 @@ d_internal_edge_evaluate(
     const struct dj_ninja_value* const value = &ninja->values[_value];
 
     // each piece: text, or a variable looked up in the edge's sense
-    for (size_t at = 0; ( (!_env->failed)           &&
-                          (at < value->piece_count) ); ++at)
+    for (size_t at = 0;
+         ( (!_env->failed)           &&
+           (at < value->piece_count) );
+         ++at)
     {
         const struct dj_ninja_piece* const piece =
             &ninja->pieces[value->first_piece + at];
@@ -1516,8 +1518,9 @@ d_internal_cycle(
                                    "cycle in rule variables: ");
 
     // each name from it, then the name again
-    for (size_t at = from; ( (at < _env->depth)             &&
-                             (used < sizeof(_env->problem)) );
+    for (size_t at = from;
+         ( (at < _env->depth)             &&
+           (used < sizeof(_env->problem)) );
          ++at)
     {
         used += (size_t)snprintf(&_env->problem[used],
