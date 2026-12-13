@@ -9,7 +9,10 @@ public:
      *
      * @param[in] _value  the value held.
      */
-    explicit d_holder(const Type& _value);
+    explicit
+    d_holder(
+        const Type& _value
+    );
     /**
      * @brief Negative: nor does a destructor.
      */
@@ -19,7 +22,9 @@ public:
      *
      * @param[in] _other  the holder compared with.
      */
-    bool same(const d_holder<Type>& _other) const;
+    bool same(
+        const d_holder<Type>& _other
+    ) const;
     /**
      * @brief Negative: a result is a value, whatever it holds.
      *
@@ -38,8 +43,10 @@ public:
      *
      * @param[in] _first  the pair.
      */
-    void take(const std::pair<int, Type>& _first,
-              int                         _second);
+    void take(
+        const std::pair<int, Type>& _first,
+        int                         _second
+    );
 
     D_STATIC_ASSERT(sizeof(Type) > 0, "Type is complete");
     D_STATIC_ASSERT(sizeof(Type) > 0);
@@ -54,6 +61,9 @@ private:
  * @param[in] _value  the value held.
  */
 template<typename Type>
-d_holder<Type>::d_holder(const Type& _value)
+d_holder<Type>::
+d_holder(
+    const Type& _value
+)
     : m_value(_value)
 {}

@@ -1,11 +1,11 @@
-/* size.c: the length tripwire of Function Size and Complexity, 75 lines
-   from the return type to the closing brace (decision 57) */
+/* size.c: the length tripwire of Function Size and Complexity, 100 lines
+   from the return type to the closing brace, the comment block apart */
 #include <stddef.h>  // size_t
 
 
 /*
 d_size_at_limit
-  negative: 75 lines, the limit itself, is not over it.
+  negative: 100 lines, the limit itself, is not over it.
 */
 int
 d_size_at_limit(
@@ -79,13 +79,38 @@ d_size_at_limit(
     x = x + 63;
     x = x + 64;
     x = x + 65;
+    x = x + 66;
+    x = x + 67;
+    x = x + 68;
+    x = x + 69;
+    x = x + 70;
+    x = x + 71;
+    x = x + 72;
+    x = x + 73;
+    x = x + 74;
+    x = x + 75;
+    x = x + 76;
+    x = x + 77;
+    x = x + 78;
+    x = x + 79;
+    x = x + 80;
+    x = x + 81;
+    x = x + 82;
+    x = x + 83;
+    x = x + 84;
+    x = x + 85;
+    x = x + 86;
+    x = x + 87;
+    x = x + 88;
+    x = x + 89;
+    x = x + 90;
 
     return x;
 }
 
 /*
 d_size_over_limit
-  positive: 76 lines is one over the limit.
+  positive: 101 lines is one over the limit.
 */
 int
 d_size_over_limit(
@@ -160,6 +185,31 @@ d_size_over_limit(
     x = x + 64;
     x = x + 65;
     x = x + 66;
+    x = x + 67;
+    x = x + 68;
+    x = x + 69;
+    x = x + 70;
+    x = x + 71;
+    x = x + 72;
+    x = x + 73;
+    x = x + 74;
+    x = x + 75;
+    x = x + 76;
+    x = x + 77;
+    x = x + 78;
+    x = x + 79;
+    x = x + 80;
+    x = x + 81;
+    x = x + 82;
+    x = x + 83;
+    x = x + 84;
+    x = x + 85;
+    x = x + 86;
+    x = x + 87;
+    x = x + 88;
+    x = x + 89;
+    x = x + 90;
+    x = x + 91;
 
     return x;
 }

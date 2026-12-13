@@ -7,9 +7,11 @@ struct d_layout
 
     int sum(int _a,
             int _b);
-    int detached(
+    int below(
         int _a,
-        int _b);
+        int _b
+    );
     int crooked(int _a,
                   int _b);
+    void clear();
 };

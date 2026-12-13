@@ -4,13 +4,19 @@
 
 extern "C"
 {
-    int d_block_indented(int _a);
+    int
+    d_block_indented(
+        int _a
+    );
     int d_block_indented_too;
 }
 
 extern "C"
 {
-int d_block_flush(int _a);
+int
+d_block_flush(
+    int _a
+);
 }
 
 #if D_ENV_LANG_USING_CPP

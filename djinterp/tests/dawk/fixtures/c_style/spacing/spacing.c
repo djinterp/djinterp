@@ -85,6 +85,24 @@ d_spacing_three(
     return uninitialized;
 }
 
+/*
+d_spacing_table
+  negative: the members of a struct the function defines for itself.
+*/
+int
+d_spacing_table(
+    void
+)
+{
+    static const struct
+    {
+        const char* name;
+        int         value;
+    } table[] = { { "a", 1 } };
+
+    return table[0].value;
+}
+
 int
 d_spacing_undocumented(
     void
@@ -93,9 +111,23 @@ d_spacing_undocumented(
     return 0;
 }
 
-// negative: a static definition waits on #84
+// positive: a static definition with neither its contract nor a comment
+// opening with its name above it
 static int
 d_spacing_static(
+    void
+)
+{
+    return 0;
+}
+
+/**
+ * @brief Negative: a static definition with its contract above it.
+ *
+ * @return zero.
+ */
+static int
+d_spacing_static_contract(
     void
 )
 {

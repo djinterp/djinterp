@@ -13,10 +13,15 @@ II.  ACCESS
 // =============================================================================
 
 // i.    allocation
-int d_roman_new(void);
+int
+d_roman_new(void);
 
 // II.   access
-int d_roman_get(int _index);
+int
+d_roman_get(
+    int _index
+);
 
 // I. e. the first of them: prose, one space after its period, no marker.
-int d_roman_first(void);
+int
+d_roman_first(void);

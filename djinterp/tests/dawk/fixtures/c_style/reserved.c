@@ -3,7 +3,7 @@
 #define _D_RESERVED_MACRO 1       // positive
 #define D_RESERVED__MACRO 1       // positive: a double underscore anywhere
 
-struct d_reserved
+struct dj_reserved
 {
     int __count;                  // positive
     int d_ok__not;                // positive

@@ -1,8 +1,8 @@
 /* naming.c: Naming Conventions, Typedefs, void functions */
 
-// d_good
+// dj_good
 //   struct: negative.
-struct d_good
+struct dj_good
 {
     int member;
 };
@@ -33,13 +33,18 @@ enum bad_enum
 //   macro: negative.
 #define D_GOOD_MACRO 1
 
+// DTEST_SPEC_MODE
+//   constant: negative -- a switch the test framework's header reads by
+//   this name.
+#define DTEST_SPEC_MODE
+
 // BAD_MACRO
 //   macro: positive -- no D_ prefix.
 #define BAD_MACRO 2
 
 // d_hidden
 //   type: positive -- hides a struct.
-typedef struct d_good d_hidden;
+typedef struct dj_good d_hidden;
 
 // d_callback
 //   type: negative -- a function pointer.
