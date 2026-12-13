@@ -33,7 +33,7 @@
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -1214,6 +1214,26 @@ d_internal_option_env_import_clash(
     return 0;
 }
 
+#else
+
+/**
+ * @brief Whether any scope the frame sees makes an environment name twice,
+ *        in a build without scoped imports, where no import can.
+ *
+ * @param[in] _env  the frame, unused.
+ * @return 0.
+ */
+static
+int
+d_internal_option_env_import_clash(
+    const struct dj_option_env* _env
+)
+{
+    (void)_env;
+
+    return 0;
+}
+
 #endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
 
 /**
@@ -1287,7 +1307,6 @@ d_option_env_declare(
 
     _env->vars[_env->var_count++] = _var;
 
-#if D_CFG_OPTION_ENV_SCOPED_IMPORT
     // a name a scope already makes, made again, is refused (decision 47)
     if (d_internal_option_env_import_clash(_env) != 0)
     {
@@ -1295,7 +1314,6 @@ d_option_env_declare(
 
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
-#endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
 
     ++_env->generation;
 
@@ -1430,13 +1448,11 @@ d_option_env_verify(
         }
     }
 
-#if D_CFG_OPTION_ENV_SCOPED_IMPORT
     // one environment name for two settings (decision 47)
     if (d_internal_option_env_import_clash(_env) != 0)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
-#endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
 
     return d_option_ok(0u);
 }
@@ -1468,7 +1484,6 @@ d_option_env_set_scopes(
     _env->scopes      = _names;
     _env->scope_count = _count;
 
-#if D_CFG_OPTION_ENV_SCOPED_IMPORT
     // one environment name for two settings is refused (decision 47)
     if (d_internal_option_env_import_clash(_env) != 0)
     {
@@ -1477,11 +1492,6 @@ d_option_env_set_scopes(
 
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
-#else
-
-    (void)before;
-    (void)before_count;
-#endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
 
     ++_env->generation;
 
@@ -5234,6 +5244,74 @@ d_internal_option_env_import_one(
     return;
 }
 
+#if D_CFG_OPTION_ENV_SCOPED_IMPORT
+
+/**
+ * @brief Reads each visible variable in each scope the frame sees, as the
+ *        global reads read it.
+ *
+ * @param[in,out] _import  the import under way.
+ */
+static
+void
+d_internal_option_env_import_scoped(
+    struct dj_internal_option_env_import* _import
+)
+{
+    struct dj_option_env* const env = _import->env;
+
+    // each frame from this one out, and each scope it sees
+    for (const struct dj_option_env* f = env; f != NULL; f = f->parent)
+    {
+        for (uint32_t i = 0u; i < f->scope_count; ++i)
+        {
+            const uint32_t scope = d_internal_option_env_scope_seen(env,
+                                                                    f,
+                                                                    i);
+
+            for (uint32_t k = 0u;
+                 ( (scope != D_OPTION_ENV_GLOBAL) &&
+                   (k < d_option_env_var_count(env)) );
+                 ++k)
+            {
+                const uint32_t var = d_option_env_var_id(env,
+                                                         k);
+
+                if (d_internal_option_env_visible(env,
+                                                  var) != 0)
+                {
+                    d_internal_option_env_import_one(_import,
+                                                     f->scopes[i],
+                                                     scope,
+                                                     var);
+                }
+            }
+        }
+    }
+
+    return;
+}
+
+#else
+
+/**
+ * @brief Reads nothing in scopes: scoped imports are not built.
+ *
+ * @param[in,out] _import  the import under way, unused.
+ */
+static
+void
+d_internal_option_env_import_scoped(
+    struct dj_internal_option_env_import* _import
+)
+{
+    (void)_import;
+
+    return;
+}
+
+#endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
+
 /*
 d_option_env_import_each
   One read per visible variable that its name reaches - a name an inner
@@ -5279,35 +5357,8 @@ d_option_env_import_each(
         }
     }
 
-#if D_CFG_OPTION_ENV_SCOPED_IMPORT
-    for (const struct dj_option_env* f = _env; f != NULL; f = f->parent)
-    {
-        for (uint32_t i = 0u; i < f->scope_count; ++i)
-        {
-            const uint32_t scope = d_internal_option_env_scope_seen(_env,
-                                                                    f,
-                                                                    i);
-
-            for (uint32_t k = 0u;
-                 ( (scope != D_OPTION_ENV_GLOBAL) &&
-                   (k < d_option_env_var_count(_env)) );
-                 ++k)
-            {
-                const uint32_t var = d_option_env_var_id(_env,
-                                                         k);
-
-                if (d_internal_option_env_visible(_env,
-                                                  var) != 0)
-                {
-                    d_internal_option_env_import_one(&import,
-                                                     f->scopes[i],
-                                                     scope,
-                                                     var);
-                }
-            }
-        }
-    }
-#endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
+    // with scoped imports, the same in each scope the frame sees
+    d_internal_option_env_import_scoped(&import);
 
     return import.failure.is_ok ? d_option_ok(import.count) : import.failure;
 }
