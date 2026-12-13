@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_wire.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // corresponding header
 // std
@@ -27,9 +27,9 @@
                                                              // SIZE_MAX
 
 
-// d_ssh_internal_empty
+// dj_ssh_internal_empty
 //   the view an empty or failed read stores, so that no view is ever NULL.
-D_STATIC const unsigned char d_ssh_internal_empty[1] = { 0 };
+D_STATIC const unsigned char dj_ssh_internal_empty[1] = { 0 };
 
 /*
 d_ssh_internal_fits32
@@ -77,7 +77,7 @@ d_ssh_internal_take(
 
     const unsigned char* const start =
         (_reader->data) ? (_reader->data + _reader->position)
-                        : d_ssh_internal_empty;
+                        : dj_ssh_internal_empty;
 
     _reader->position += _count;
 
@@ -263,7 +263,7 @@ d_ssh_read_string(
     // an empty string on any failure
     if (_data)
     {
-        *_data = d_ssh_internal_empty;
+        *_data = dj_ssh_internal_empty;
     }
 
     if (_size)
@@ -375,7 +375,7 @@ d_ssh_read_name_list(
 {
     if (_list)
     {
-        *_list = (const char*)d_ssh_internal_empty;
+        *_list = (const char*)dj_ssh_internal_empty;
     }
 
     if (_length)

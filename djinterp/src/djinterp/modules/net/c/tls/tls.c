@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/tls/tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // corresponding header
 // std
@@ -411,9 +411,9 @@ struct dj_internal_tls_alert_entry
     enum dj_tls_error status;
 };
 
-// d_internal_tls_alerts
+// dj_internal_tls_alerts
 //   table: every assigned alert, retired ones included, in value order.
-static const struct dj_internal_tls_alert_entry d_internal_tls_alerts[] =
+static const struct dj_internal_tls_alert_entry dj_internal_tls_alerts[] =
 {
     { D_TLS_ALERT_CLOSE_NOTIFY,             "close_notify",
       D_TLS_ERROR_CLOSED },
@@ -499,14 +499,14 @@ d_internal_tls_alert_find(
     int32_t _alert
 )
 {
-    const size_t count = sizeof(d_internal_tls_alerts) /
-                         sizeof(d_internal_tls_alerts[0]);
+    const size_t count = sizeof(dj_internal_tls_alerts) /
+                         sizeof(dj_internal_tls_alerts[0]);
 
     for (size_t i = 0; i < count; ++i)
     {
-        if (d_internal_tls_alerts[i].alert == _alert)
+        if (dj_internal_tls_alerts[i].alert == _alert)
         {
-            return &d_internal_tls_alerts[i];
+            return &dj_internal_tls_alerts[i];
         }
     }
 
@@ -775,10 +775,10 @@ struct dj_internal_tls_flag_entry
     const char* name;
 };
 
-// d_internal_tls_flags
+// dj_internal_tls_flags
 //   table: every assigned flag, in bit order, which is the order
 // d_tls_verify_describe lists them in.
-static const struct dj_internal_tls_flag_entry d_internal_tls_flags[] =
+static const struct dj_internal_tls_flag_entry dj_internal_tls_flags[] =
 {
     { D_TLS_VERIFY_FLAG_NOT_PERFORMED,     "not performed"     },
     { D_TLS_VERIFY_FLAG_NO_CERTIFICATE,    "no certificate"    },
@@ -795,9 +795,9 @@ static const struct dj_internal_tls_flag_entry d_internal_tls_flags[] =
 };
 
 // D_INTERNAL_TLS_FLAG_COUNT
-//   constant: the number of entries in d_internal_tls_flags.
+//   constant: the number of entries in dj_internal_tls_flags.
 #define D_INTERNAL_TLS_FLAG_COUNT                                              \
-    (sizeof(d_internal_tls_flags) / sizeof(d_internal_tls_flags[0]))
+    (sizeof(dj_internal_tls_flags) / sizeof(dj_internal_tls_flags[0]))
 
 /**
  * @brief The union of every flag bit assigned.
@@ -813,7 +813,7 @@ d_internal_tls_flags_known(void)
     // every flag this version knows
     for (size_t i = 0; i < D_INTERNAL_TLS_FLAG_COUNT; ++i)
     {
-        known |= d_internal_tls_flags[i].flag;
+        known |= dj_internal_tls_flags[i].flag;
     }
 
     return known;
@@ -849,9 +849,9 @@ d_tls_verify_flag_name(
 {
     for (size_t i = 0; i < D_INTERNAL_TLS_FLAG_COUNT; ++i)
     {
-        if (d_internal_tls_flags[i].flag == _flag)
+        if (dj_internal_tls_flags[i].flag == _flag)
         {
-            return d_internal_tls_flags[i].name;
+            return dj_internal_tls_flags[i].name;
         }
     }
 
@@ -876,7 +876,7 @@ d_internal_tls_verify_measure(
     // each phrase, and a separator before all but the first
     for (size_t i = 0; i < D_INTERNAL_TLS_FLAG_COUNT; ++i)
     {
-        if ((_flags & d_internal_tls_flags[i].flag) != 0)
+        if ((_flags & dj_internal_tls_flags[i].flag) != 0)
         {
             // a separator before each name but the first
             if (size > 0)
@@ -884,7 +884,7 @@ d_internal_tls_verify_measure(
                 size += 2;
             }
 
-            size += strlen(d_internal_tls_flags[i].name);
+            size += strlen(dj_internal_tls_flags[i].name);
         }
     }
 
@@ -919,7 +919,7 @@ d_internal_tls_verify_write(
     // each phrase, and a separator before all but the first
     for (size_t i = 0; i < D_INTERNAL_TLS_FLAG_COUNT; ++i)
     {
-        if ((_flags & d_internal_tls_flags[i].flag) != 0)
+        if ((_flags & dj_internal_tls_flags[i].flag) != 0)
         {
             if (pos > 0)
             {
@@ -931,8 +931,8 @@ d_internal_tls_verify_write(
 
             d_internal_tls_put(_out,
                                &pos,
-                               d_internal_tls_flags[i].name,
-                               strlen(d_internal_tls_flags[i].name));
+                               dj_internal_tls_flags[i].name,
+                               strlen(dj_internal_tls_flags[i].name));
         }
     }
 
@@ -2509,17 +2509,17 @@ d_tls_fingerprint_parse(
 // 11. TRUST STORES
 //==============================================================================
 
-// d_internal_tls_ca_files
+// dj_internal_tls_ca_files
 //   table: env_ssl.h's candidate CA bundle files, NULL-terminated.
-static const char* const d_internal_tls_ca_files[] =
+static const char* const dj_internal_tls_ca_files[] =
 {
     D_ENV_SSL_CA_FILES
     NULL
 };
 
-// d_internal_tls_ca_dirs
+// dj_internal_tls_ca_dirs
 //   table: env_ssl.h's candidate CA directories, NULL-terminated.
-static const char* const d_internal_tls_ca_dirs[] =
+static const char* const dj_internal_tls_ca_dirs[] =
 {
     D_ENV_SSL_CA_DIRS
     NULL
@@ -2536,11 +2536,11 @@ d_tls_ca_file_candidates(
 {
     if (_out_count != NULL)
     {
-        *_out_count = (sizeof(d_internal_tls_ca_files) /
-                       sizeof(d_internal_tls_ca_files[0])) - 1;
+        *_out_count = (sizeof(dj_internal_tls_ca_files) /
+                       sizeof(dj_internal_tls_ca_files[0])) - 1;
     }
 
-    return d_internal_tls_ca_files;
+    return dj_internal_tls_ca_files;
 }
 
 /*
@@ -2554,11 +2554,11 @@ d_tls_ca_dir_candidates(
 {
     if (_out_count != NULL)
     {
-        *_out_count = (sizeof(d_internal_tls_ca_dirs) /
-                       sizeof(d_internal_tls_ca_dirs[0])) - 1;
+        *_out_count = (sizeof(dj_internal_tls_ca_dirs) /
+                       sizeof(dj_internal_tls_ca_dirs[0])) - 1;
     }
 
-    return d_internal_tls_ca_dirs;
+    return dj_internal_tls_ca_dirs;
 }
 
 

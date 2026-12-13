@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/pop/pop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/pop/pop.h"  // corresponding header
 // std
@@ -449,14 +449,14 @@ d_internal_pop_emit(
 // 3.  STATUS
 //==============================================================================
 
-// d_internal_pop_status_names
+// dj_internal_pop_status_names
 //   the name of each status. Searched rather than indexed, because the values
 // are deliberately sparse.
 static const struct
 {
     enum dj_pop_error status;
     const char*      name;
-} d_internal_pop_status_names[] =
+} dj_internal_pop_status_names[] =
 {
     { D_POP_OK,                     "ok"                },
     { D_POP_ERROR_INVALID_ARGUMENT, "invalid argument"  },
@@ -482,15 +482,15 @@ d_pop_error_string(
     enum dj_pop_error _error
 )
 {
-    const size_t count = sizeof(d_internal_pop_status_names) /
-                         sizeof(d_internal_pop_status_names[0]);
+    const size_t count = sizeof(dj_internal_pop_status_names) /
+                         sizeof(dj_internal_pop_status_names[0]);
 
     // find the entry for this status
     for (size_t i = 0; i < count; ++i)
     {
-        if (d_internal_pop_status_names[i].status == _error)
+        if (dj_internal_pop_status_names[i].status == _error)
         {
-            return d_internal_pop_status_names[i].name;
+            return dj_internal_pop_status_names[i].name;
         }
     }
 
@@ -615,13 +615,13 @@ d_pop_error_from_net(
 //   constant: the transaction state's mask.
 #define D_INTERNAL_POP_IN_TRANS D_POP_STATE_BIT(D_POP_STATE_TRANSACTION)
 
-// d_internal_pop_commands
+// dj_internal_pop_commands
 //   the command table, indexed by dj_pop_command. This is the single statement
 // of which command is legal where, takes what, and answers with a body.
 // USER and PASS are gated on the USER capability (RFC 2449 section 6.6); APOP
 // has no capability and is discovered from the greeting.
 static const struct dj_pop_command_info
-d_internal_pop_commands[D_POP_COMMAND_COUNT] =
+dj_internal_pop_commands[D_POP_COMMAND_COUNT] =
 {
     { NULL,   0, 0, 0, 0, D_POP_BODY_NEVER, 0 },
     { "USER", D_INTERNAL_POP_IN_AUTH,
@@ -677,7 +677,7 @@ d_pop_command_info_of(
         return NULL;
     }
 
-    return &d_internal_pop_commands[_command];
+    return &dj_internal_pop_commands[_command];
 }
 
 /*
@@ -715,7 +715,7 @@ d_pop_command_from_keyword(
     for (int i = 1; i < D_POP_COMMAND_COUNT; ++i)
     {
         if (d_net_ascii_ieq_cstr(_keyword,
-                                 d_internal_pop_commands[i].keyword))
+                                 dj_internal_pop_commands[i].keyword))
         {
             return (enum dj_pop_command)i;
         }
@@ -846,9 +846,9 @@ d_pop_state_next(
 // 5.  EXTENSIONS
 //==============================================================================
 
-// d_internal_pop_resp_code_names
+// dj_internal_pop_resp_code_names
 //   the wire spelling of each response code, indexed by dj_pop_resp_code.
-static const char* const d_internal_pop_resp_code_names[] =
+static const char* const dj_internal_pop_resp_code_names[] =
 {
     NULL, NULL, "LOGIN-DELAY", "IN-USE", "SYS/TEMP", "SYS/PERM", "AUTH", "UTF8"
 };
@@ -862,8 +862,8 @@ d_pop_resp_code_name(
     enum dj_pop_resp_code _code
 )
 {
-    const int count = (int)(sizeof(d_internal_pop_resp_code_names) /
-                            sizeof(d_internal_pop_resp_code_names[0]));
+    const int count = (int)(sizeof(dj_internal_pop_resp_code_names) /
+                            sizeof(dj_internal_pop_resp_code_names[0]));
 
     // guard the index
     if ( ((int)_code < 0) ||
@@ -872,7 +872,7 @@ d_pop_resp_code_name(
         return NULL;
     }
 
-    return d_internal_pop_resp_code_names[_code];
+    return dj_internal_pop_resp_code_names[_code];
 }
 
 /*
@@ -899,7 +899,7 @@ d_pop_resp_code_from_text(
          ++i)
     {
         if (d_net_ascii_ieq_cstr(_text,
-                                 d_internal_pop_resp_code_names[i]))
+                                 dj_internal_pop_resp_code_names[i]))
         {
             return (enum dj_pop_resp_code)i;
         }
@@ -908,13 +908,13 @@ d_pop_resp_code_from_text(
     return D_POP_RESP_CODE_UNKNOWN;
 }
 
-// d_internal_pop_capability_names
+// dj_internal_pop_capability_names
 //   the CAPA keyword of each capability bit.
 static const struct
 {
     enum dj_pop_capability capability;
     const char*           keyword;
-} d_internal_pop_capability_names[] =
+} dj_internal_pop_capability_names[] =
 {
     { D_POP_CAPABILITY_TOP,            "TOP"            },
     { D_POP_CAPABILITY_USER,           "USER"           },
@@ -932,10 +932,10 @@ static const struct
 };
 
 // D_INTERNAL_POP_CAPABILITY_COUNT
-//   constant: the number of rows in d_internal_pop_capability_names.
+//   constant: the number of rows in dj_internal_pop_capability_names.
 #define D_INTERNAL_POP_CAPABILITY_COUNT                                        \
-    (sizeof(d_internal_pop_capability_names) /                                 \
-     sizeof(d_internal_pop_capability_names[0]))
+    (sizeof(dj_internal_pop_capability_names) /                                \
+     sizeof(dj_internal_pop_capability_names[0]))
 
 /*
 d_pop_capabilities_init
@@ -990,9 +990,9 @@ d_pop_capability_keyword(
     // find the single bit
     for (size_t i = 0; i < D_INTERNAL_POP_CAPABILITY_COUNT; ++i)
     {
-        if (d_internal_pop_capability_names[i].capability == _cap)
+        if (dj_internal_pop_capability_names[i].capability == _cap)
         {
-            return d_internal_pop_capability_names[i].keyword;
+            return dj_internal_pop_capability_names[i].keyword;
         }
     }
 
@@ -1015,9 +1015,9 @@ d_internal_pop_capability_lookup(
     for (size_t i = 0; i < D_INTERNAL_POP_CAPABILITY_COUNT; ++i)
     {
         if (d_net_ascii_ieq_cstr(_keyword,
-                                 d_internal_pop_capability_names[i].keyword))
+                                 dj_internal_pop_capability_names[i].keyword))
         {
-            return (uint32_t)d_internal_pop_capability_names[i].capability;
+            return (uint32_t)dj_internal_pop_capability_names[i].capability;
         }
     }
 

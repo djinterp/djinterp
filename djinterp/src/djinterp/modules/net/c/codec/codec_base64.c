@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/codec/codec_base64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // corresponding header
 // std
@@ -35,10 +35,10 @@
                     D_NET_BASE64_CANONICAL |                                   \
                     D_NET_BASE64_MODIFIED))
 
-// d_internal_net_base64_alphabet
+// dj_internal_net_base64_alphabet
 //   the standard alphabet (RFC 4648 section 4); the modified one differs only
 // in its last character.
-D_STATIC const char d_internal_net_base64_alphabet[] =
+D_STATIC const char dj_internal_net_base64_alphabet[] =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 // dj_internal_net_base64_scan
@@ -74,7 +74,7 @@ d_net_base64_digit(
         return ',';
     }
 
-    return d_internal_net_base64_alphabet[_sextet];
+    return dj_internal_net_base64_alphabet[_sextet];
 }
 
 /*

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/tcp/tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // corresponding header
 // std
@@ -999,11 +999,11 @@ d_tcp_os_host_name(
 //   type: the Winsock handle, a SOCKET.
 typedef SOCKET dj_tcp_native;
 
-// d_tcp_winsock_once, d_tcp_winsock_started
+// dj_tcp_winsock_once, dj_tcp_winsock_started
 //   state: Winsock is started once, on first use, and never stopped; the
 // process's exit releases it.
-static INIT_ONCE d_tcp_winsock_once    = INIT_ONCE_STATIC_INIT;
-static bool      d_tcp_winsock_started = false;
+static INIT_ONCE dj_tcp_winsock_once    = INIT_ONCE_STATIC_INIT;
+static bool      dj_tcp_winsock_started = false;
 
 /**
  * @brief Narrows a dj_tcp_socket to the SOCKET it holds.
@@ -1154,8 +1154,8 @@ d_tcp_winsock_start(
     (void)_once;
     (void)_parameter;
     (void)_context;
-    d_tcp_winsock_started = (WSAStartup(WINSOCK_VERSION,
-                                        &data) == 0);
+    dj_tcp_winsock_started = (WSAStartup(WINSOCK_VERSION,
+                                         &data) == 0);
 
     return TRUE;
 }
@@ -1171,12 +1171,12 @@ static
 bool
 d_tcp_os_startup(void)
 {
-    (void)InitOnceExecuteOnce(&d_tcp_winsock_once,
+    (void)InitOnceExecuteOnce(&dj_tcp_winsock_once,
                               d_tcp_winsock_start,
                               NULL,
                               NULL);
 
-    return d_tcp_winsock_started;
+    return dj_tcp_winsock_started;
 }
 
 /**
