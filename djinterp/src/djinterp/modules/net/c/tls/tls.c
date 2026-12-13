@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/tls/tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // corresponding header
 // std
@@ -483,6 +483,8 @@ static const struct dj_internal_tls_alert_entry dj_internal_tls_alerts[] =
       D_TLS_ERROR_HANDSHAKE },
     { D_TLS_ALERT_CERTIFICATE_REQUIRED,     "certificate_required",
       D_TLS_ERROR_VERIFY },
+    { D_TLS_ALERT_GENERAL_ERROR,            "general_error",
+      D_TLS_ERROR_PROTOCOL },
     { D_TLS_ALERT_NO_APPLICATION_PROTOCOL,  "no_application_protocol",
       D_TLS_ERROR_HANDSHAKE }
 };

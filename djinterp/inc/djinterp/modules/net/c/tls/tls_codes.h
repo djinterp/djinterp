@@ -75,7 +75,8 @@ TABLE OF CONTENTS
     31. D_TLS_ALERT_BAD_CERTIFICATE_HASH_VALUE_V
     32. D_TLS_ALERT_UNKNOWN_PSK_IDENTITY_V
     33. D_TLS_ALERT_CERTIFICATE_REQUIRED_V
-    34. D_TLS_ALERT_NO_APPLICATION_PROTOCOL_V
+    34. D_TLS_ALERT_GENERAL_ERROR_V
+    35. D_TLS_ALERT_NO_APPLICATION_PROTOCOL_V
 */
 
 #ifndef DJINTERP_C_NET_TLS_CODES_H
@@ -321,6 +322,12 @@ TABLE OF CONTENTS
 #define D_TLS_ALERT_CERTIFICATE_REQUIRED_V             116
 
 // 2.34
+// D_TLS_ALERT_GENERAL_ERROR_V
+//   value: general_error: an error no more specific alert covers, or one the
+// sender chooses not to name (RFC 9846, 6.2).
+#define D_TLS_ALERT_GENERAL_ERROR_V                    117
+
+// 2.35
 // D_TLS_ALERT_NO_APPLICATION_PROTOCOL_V
 //   value: no_application_protocol: the server supports none of the ALPN
 // protocols offered (RFC 7301; RFC 9846, 6.2).

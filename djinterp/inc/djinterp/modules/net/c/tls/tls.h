@@ -214,7 +214,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  PROTOCOL CONSTANTS
 //==============================================================================
-// numbers the specifications fix - RFC 8446 (TLS 1.3), RFC 5246 (TLS 1.2),
+// numbers the specifications fix - RFC 9846 (TLS 1.3), RFC 5246 (TLS 1.2),
 // RFC 1035 (host names), RFC 7301 (ALPN) - and the two sizes cfg_tls.h
 // chooses. None depends on a TLS library.
 
@@ -227,7 +227,7 @@ D_EXTERN_C_BEGIN
 
 // 1.1.2
 // D_TLS_RECORD_PLAINTEXT_MAX
-//   constant: the most plaintext one record carries, 2^14 (RFC 8446 section
+//   constant: the most plaintext one record carries, 2^14 (RFC 9846 section
 // 5.1).
 #define D_TLS_RECORD_PLAINTEXT_MAX    16384
 
@@ -493,7 +493,7 @@ enum dj_tls_backend
 //------------------------------------------------------------------------------
 // 3.3.1
 // dj_tls_content_type
-//   enum: the content type in a record header (RFC 8446 section 5.1).
+//   enum: the content type in a record header (RFC 9846 section 5.1).
 enum dj_tls_content_type
 {
     D_TLS_CONTENT_CHANGE_CIPHER_SPEC = 20,
@@ -505,7 +505,7 @@ enum dj_tls_content_type
 
 // 3.3.2
 // dj_tls_alert
-//   enum: alert descriptions (RFC 8446 section 6). Values retired by TLS 1.3
+//   enum: alert descriptions (RFC 9846 section 6). Values retired by TLS 1.3
 // are kept, since a TLS 1.2 peer may still send them; they are marked below.
 // Values: tls_codes.h, 2.
 enum dj_tls_alert
@@ -547,6 +547,7 @@ enum dj_tls_alert
         D_TLS_ALERT_BAD_CERTIFICATE_HASH_VALUE_V,
     D_TLS_ALERT_UNKNOWN_PSK_IDENTITY     = D_TLS_ALERT_UNKNOWN_PSK_IDENTITY_V,
     D_TLS_ALERT_CERTIFICATE_REQUIRED     = D_TLS_ALERT_CERTIFICATE_REQUIRED_V,
+    D_TLS_ALERT_GENERAL_ERROR            = D_TLS_ALERT_GENERAL_ERROR_V,
     D_TLS_ALERT_NO_APPLICATION_PROTOCOL  = D_TLS_ALERT_NO_APPLICATION_PROTOCOL_V
 };
 
@@ -2129,7 +2130,7 @@ d_tls_session_flush(
 /**
  * @brief Closes this end of a session: queues close_notify and flushes it.
  *
- * @note It does not wait for the peer's close_notify, which RFC 8446 section
+ * @note It does not wait for the peer's close_notify, which RFC 9846 section
  *       6.1 does not require, but reads remain possible until it arrives;
  *       the session is CLOSED once both have been seen. A session not yet
  *       established is simply marked CLOSED, sending nothing.
