@@ -33,6 +33,59 @@ d_source::bare() const
     return 1;
 }
 
+/*
+d_source::~d_source
+  negative: a destructor with its class and its tilde.
+*/
+d_source::~d_source()
+{}
+
+namespace
+{
+
+/**
+ * @brief Negative: a helper in an unnamed namespace carries its contract.
+ *
+ * @return one.
+ */
+int
+d_source_helper()
+{
+    return 1;
+}
+
+// positive: a helper in an unnamed namespace with neither its contract nor
+// its name above it
+int
+d_source_bare_helper()
+{
+    return 2;
+}
+
+// d_source_state
+//   struct: negative and positive, for members defined in their class.
+struct d_source_state
+{
+    /**
+     * @brief Negative: a member defined in its class carries its contract.
+     */
+    d_source_state()
+        : count(0)
+    {}
+
+    // positive: a member defined in its class with neither
+    void reset()
+    {
+        count = 0;
+
+        return;
+    }
+
+    int count;
+};
+
+}   // namespace
+
 
 #define D_SOURCE_BARE 1
 

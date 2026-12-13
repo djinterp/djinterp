@@ -822,7 +822,7 @@ d_internal_blank_attribute(
  *         else, or names a family the name belongs to (`PREFIX<...>`).
  *
  * Long as each way a comment may name its item - plainly, with its class, with
- * its operator, as a family - is tried in turn.
+ * its operator, as a destructor, as a family - is tried in turn.
  */
 static
 bool
@@ -891,6 +891,21 @@ d_internal_comment_line_is(
                      _length) == 0)  &&
              (text[last - _length - 1u] == ':')                    &&
              (text[last - _length - 2u] == ':') )
+        {
+            return true;
+        }
+
+        // a destructor with its tilde, `~integer_value`, and with its class,
+        // `integer_value::~integer_value`
+        if ( (last - first > _length)                    &&
+             (memcmp(text + last - _length,
+                     _name,
+                     _length) == 0)                      &&
+             (text[last - _length - 1u] == '~')          &&
+             ( (last - first == _length + 1u)          ||
+               ( (last - first > _length + 3u)       &&
+                 (text[last - _length - 2u] == ':')  &&
+                 (text[last - _length - 3u] == ':') ) ) )
         {
             return true;
         }

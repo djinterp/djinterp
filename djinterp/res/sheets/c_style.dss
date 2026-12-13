@@ -444,17 +444,21 @@ file directive[name=define]:not([documented]):not([guarded]):not(directive[name=
 
 #  "In the source, on the definition -- the mechanism": a comment that
 #  opens with the function's name.
-#  A file-local `static` function has no header for its contract, which
-#  "goes above the function's first declaration in the source file, in
-#  the same Doxygen form ... one block above it carries both" where the
-#  definition comes first (File-local functions).  So a `static`
-#  definition carries that block, or, with its contract on a declaration
-#  above, the comment opening with its name.
-file:is([path$=".c"], [path$=".cpp"]) fn-def:not([documented]):not(:has(> keyword[text=static])) {
+#  A file-local function has no header for its contract, which "goes
+#  above the function's first declaration in the source file, in the
+#  same Doxygen form ... one block above it carries both" where the
+#  definition comes first (File-local functions).  File-local is
+#  `static`, or D_STATIC, the macro a module's tests turn off; in C++,
+#  "either static or in an unnamed namespace, and the rule is the same
+#  for both".  A member defined in its class's body is its own
+#  declaration, and carries its contract there.  So each of these
+#  carries that block, or, with its contract on a declaration above,
+#  the comment opening with its name.
+file:is([path$=".c"], [path$=".cpp"]) fn-def:not([documented]):not(:has(> keyword[text=static])):not(:has(> identifier[text=D_STATIC])):not(keyword[text=namespace] + group fn-def):not(declaration fn-def) {
     violation: "a definition carries a comment opening with its name";
     severity:  warn;
 }
-file:is([path$=".c"], [path$=".cpp"]) fn-def:has(> keyword[text=static]):not([documented]):not([contract]) {
+file:is([path$=".c"], [path$=".cpp"]) fn-def:is(:has(> keyword[text=static]), :has(> identifier[text=D_STATIC]), keyword[text=namespace] + group fn-def, declaration fn-def):not([documented]):not([contract]) {
     violation: "a file-local definition carries its contract, or a comment opening with its name";
     severity:  warn;
 }

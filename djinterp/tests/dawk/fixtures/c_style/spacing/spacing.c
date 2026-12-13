@@ -133,3 +133,29 @@ d_spacing_static_contract(
 {
     return 0;
 }
+
+/**
+ * @brief Negative: a D_STATIC definition, file-local unless a module's tests
+ *        turn it off, with its contract above it.
+ *
+ * @return zero.
+ */
+D_STATIC
+int
+d_spacing_d_static(
+    void
+)
+{
+    return 0;
+}
+
+// positive: a D_STATIC definition with neither its contract nor a comment
+// opening with its name above it
+D_STATIC
+int
+d_spacing_d_static_bare(
+    void
+)
+{
+    return 0;
+}

@@ -6,3 +6,4 @@ tests/dawk/fixtures/c_style/spacing/spacing.c:80:9: a variable is initialized in
 tests/dawk/fixtures/c_style/spacing/spacing.c:83:5: two consecutive empty lines only after the last #include
 tests/dawk/fixtures/c_style/spacing/spacing.c:106:1: a definition carries a comment opening with its name
 tests/dawk/fixtures/c_style/spacing/spacing.c:116:1: a file-local definition carries its contract, or a comment opening with its name
+tests/dawk/fixtures/c_style/spacing/spacing.c:154:1: a file-local definition carries its contract, or a comment opening with its name
