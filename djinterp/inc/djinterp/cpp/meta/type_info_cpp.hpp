@@ -1,8 +1,9 @@
 /*******************************************************************************
 * djinterp [meta]                                              type_info_cpp.hpp
 *
-*  C++-specific extensions to the common type-information system.
-*  Covers bits 32-47 of dj_type_info64:
+* type_info.h's C++ bits: bits 32 to 47 of dj_type_info64.
+*   C++-specific extensions to the common type-information system.
+*   Covers bits 32-47 of dj_type_info64:
 *      bit 32: lvalue reference (&)             (C++98)
 *      bit 33: rvalue reference (&&)            (C++11)
 *      bit 34: mutable                          (C++98)
@@ -15,27 +16,52 @@
 *      bit 41: consteval                        (C++20)
 *      bit 42: constinit                        (C++20)
 *      bit 43: template                         (C++98)
+*   Bit definitions (shifts/masks) are always visible - they define the encoding
+* format. Set macros are gated behind env.h / env_cpp_features.h feature
+* detection, so that a modifier cannot be applied unless the compiler actually
+* supports the corresponding keyword.
+*   Bits 48-63 carry the user type ID when custom (bit 15) is set; see
+* type_info_common.h for the user type ID macros.
 *
-*  Bit definitions (shifts/masks) are always visible — they define the
-*  encoding format.  SET macros are gated behind env.h / env_cpp_features.h
-*  feature detection so that a modifier cannot be applied unless the
-*  compiler actually supports the corresponding keyword.
+* HOW TO USE
+* ----------
+*   Include it with type_info.h under C++ (no C header includes it), and set a
+* modifier with its D_TYPE_SET_* macro; the shifts and masks name the bits.
 *
-*  Bits 48-63 carry the user type ID when CUSTOM (bit 15) is set;
-*  see type_info_common.h for the user type ID macros.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it. The bit definitions are always visible;
+* each set macro needs the language level of its keyword.
 *
 *
 * path:      /inc/djinterp/cpp/meta/type_info_cpp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  BIT LAYOUT - C++ MODIFIERS (bits 32-47)
+    ---------------------------------------
+2.  MODIFIER MACROS - C++98
+    -----------------------
+3.  MODIFIER MACROS - C++11
+    -----------------------
+4.  MODIFIER MACROS - C++20
+    -----------------------
+*/
 
 #ifndef DJINTERP_META_TYPE_INFO_CPP_HPP
 #define DJINTERP_META_TYPE_INFO_CPP_HPP 1
 
 // djinterp
-#include "../../c/meta/type_info_common.h"    // the C type-info layout
+#include "../../c/meta/type_info_common.h"   // the C type-info layout
 #include "../../env/cpp/env_cpp_features.h"  // D_ENV_CPP_FEATURE_*
 
 
@@ -45,9 +71,10 @@
     #error "type_info_cpp.hpp is C++; C code includes c/meta/type_info.h"
 #endif
 
-/*============================================================================*
- *                  BIT LAYOUT — C++ MODIFIERS (bits 32-47)                   *
- *============================================================================*/
+
+//==============================================================================
+// 1.  BIT LAYOUT - C++ MODIFIERS (bits 32-47)
+//==============================================================================
 
 // D_TYPE_LVALREF_SHIFT / D_TYPE_LVALREF_BIT
 //   macro: bit 32 — lvalue reference qualifier (&).  (C++98)
@@ -110,58 +137,73 @@
 #define D_TYPE_TEMPLATE_SHIFT    43u
 #define D_TYPE_TEMPLATE_BIT      (1ull << D_TYPE_TEMPLATE_SHIFT)
 
-/*============================================================================*
- *                  MODIFIER MACROS — C++98                                   *
- *============================================================================*/
+
+//==============================================================================
+// 2.  MODIFIER MACROS - C++98
+//==============================================================================
 
 // D_TYPE_SET_LVALREF / D_TYPE_SET_MUTABLE / D_TYPE_SET_VIRTUAL /
 // D_TYPE_SET_EXPLICIT / D_TYPE_SET_TEMPLATE
 //   macro: modifiers available in any conforming C++ implementation.
-#define D_TYPE_SET_LVALREF(info)    ((dj_type_info64)((info) | D_TYPE_LVALREF_BIT))
-#define D_TYPE_SET_MUTABLE(info)    ((dj_type_info64)((info) | D_TYPE_MUTABLE_BIT))
-#define D_TYPE_SET_VIRTUAL(info)    ((dj_type_info64)((info) | D_TYPE_VIRTUAL_BIT))
-#define D_TYPE_SET_EXPLICIT(info)   ((dj_type_info64)((info) | D_TYPE_EXPLICIT_BIT))
-#define D_TYPE_SET_TEMPLATE(info)   ((dj_type_info64)((info) | D_TYPE_TEMPLATE_BIT))
+#define D_TYPE_SET_LVALREF(info)                                               \
+    ((dj_type_info64)((info) | D_TYPE_LVALREF_BIT))
+#define D_TYPE_SET_MUTABLE(info)                                               \
+    ((dj_type_info64)((info) | D_TYPE_MUTABLE_BIT))
+#define D_TYPE_SET_VIRTUAL(info)                                               \
+    ((dj_type_info64)((info) | D_TYPE_VIRTUAL_BIT))
+#define D_TYPE_SET_EXPLICIT(info)                                              \
+    ((dj_type_info64)((info) | D_TYPE_EXPLICIT_BIT))
+#define D_TYPE_SET_TEMPLATE(info)                                              \
+    ((dj_type_info64)((info) | D_TYPE_TEMPLATE_BIT))
 
-/*============================================================================*
- *                  MODIFIER MACROS — C++11                                   *
- *============================================================================*/
+
+//==============================================================================
+// 3.  MODIFIER MACROS - C++11
+//==============================================================================
 
 // D_TYPE_SET_RVALREF
 //   macro: requires rvalue reference support (__cpp_rvalue_references).
 #if D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES
-    #define D_TYPE_SET_RVALREF(info)    ((dj_type_info64)((info) | D_TYPE_RVALREF_BIT))
+    #define D_TYPE_SET_RVALREF(info)                                           \
+        ((dj_type_info64)((info) | D_TYPE_RVALREF_BIT))
 #endif
 
 // D_TYPE_SET_CONSTEXPR
 //   macro: requires constexpr support (__cpp_constexpr).
 #if D_ENV_CPP_FEATURE_LANG_CONSTEXPR
-    #define D_TYPE_SET_CONSTEXPR(info)  ((dj_type_info64)((info) | D_TYPE_CONSTEXPR_BIT))
+    #define D_TYPE_SET_CONSTEXPR(info)                                         \
+        ((dj_type_info64)((info) | D_TYPE_CONSTEXPR_BIT))
 #endif
 
 // D_TYPE_SET_NOEXCEPT / D_TYPE_SET_FINAL / D_TYPE_SET_OVERRIDE
 //   macro: C++11 core keywords with no individual __cpp_* feature macro;
 // gated on the detected C++ standard version.
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #define D_TYPE_SET_NOEXCEPT(info)   ((dj_type_info64)((info) | D_TYPE_NOEXCEPT_BIT))
-    #define D_TYPE_SET_FINAL(info)      ((dj_type_info64)((info) | D_TYPE_FINAL_BIT))
-    #define D_TYPE_SET_OVERRIDE(info)   ((dj_type_info64)((info) | D_TYPE_OVERRIDE_BIT))
+    #define D_TYPE_SET_NOEXCEPT(info)                                          \
+        ((dj_type_info64)((info) | D_TYPE_NOEXCEPT_BIT))
+    #define D_TYPE_SET_FINAL(info)                                             \
+        ((dj_type_info64)((info) | D_TYPE_FINAL_BIT))
+    #define D_TYPE_SET_OVERRIDE(info)                                          \
+        ((dj_type_info64)((info) | D_TYPE_OVERRIDE_BIT))
 #endif
 
-/*============================================================================*
- *                  MODIFIER MACROS — C++20                                   *
- *============================================================================*/
+
+//==============================================================================
+// 4.  MODIFIER MACROS - C++20
+//==============================================================================
 
 // D_TYPE_SET_CONSTEVAL
 //   macro: requires consteval support (__cpp_consteval).
 #if D_ENV_CPP_FEATURE_LANG_CONSTEVAL
-    #define D_TYPE_SET_CONSTEVAL(info)  ((dj_type_info64)((info) | D_TYPE_CONSTEVAL_BIT))
+    #define D_TYPE_SET_CONSTEVAL(info)                                         \
+        ((dj_type_info64)((info) | D_TYPE_CONSTEVAL_BIT))
 #endif
 
 // D_TYPE_SET_CONSTINIT
 //   macro: requires constinit support (__cpp_constinit).
 #if D_ENV_CPP_FEATURE_LANG_CONSTINIT
-    #define D_TYPE_SET_CONSTINIT(info)  ((dj_type_info64)((info) | D_TYPE_CONSTINIT_BIT))
+    #define D_TYPE_SET_CONSTINIT(info)                                         \
+        ((dj_type_info64)((info) | D_TYPE_CONSTINIT_BIT))
 #endif
 
 #endif  // DJINTERP_META_TYPE_INFO_CPP_HPP

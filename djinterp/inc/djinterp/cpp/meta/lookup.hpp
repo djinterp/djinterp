@@ -1,51 +1,77 @@
 /*******************************************************************************
 * djinterp [meta]                                                     lookup.hpp
 *
-* The C++ face of lookup.h: finding a record by a key whose position the record
-* declares, expressible as a typed compile-time scan or as a `dj_lookup_view`.
-*
-* WHAT C++ ADDS, AND WHY IT IS NOT JUST A WRAPPER
-* ===============================================
-*   lookup.h has to compare keys through a widened carrier, because a runtime
-* descriptor cannot name a type. That is why it has four find entry points -
-* unsigned, signed, string, bytes - and why a key that is none of those has
-* nowhere to go.
-*
-*   THE COMPILE-TIME FORM HAS NO SUCH LIMIT. `DTypedView` compares keys with
-* `operator<` and `operator==` on the member's own type, so a std::string key,
-* a user comparator, a fixed_string, or anything else with an ordering works
+* The C++ face of lookup.h: find a record by a key it declares.
+*   It finds a record by a key whose position the record declares, as a typed
+* compile-time scan or through a `dj_lookup_view`.
+*   What C++ adds, and why it is not just a wrapper. lookup.h has to compare
+* keys through a widened carrier, because a runtime descriptor cannot name a
+* type. That is why it has four find entry points - unsigned, signed, string,
+* bytes - and why a key that is none of those has nowhere to go.
+*   The compile-time form has no such limit. `DTypedView` compares keys with
+* `operator<` and `operator==` on the member's own type, so a std::string key, a
+* user comparator, a fixed_string, or anything else with an ordering works
 * without a fifth entry point and without a widening step. The C form remains
 * for the case it is for: bytes whose record type is not visible where the
 * search happens.
-*
-*   BOTH PRODUCE THE SAME ANSWER SHAPE. `DLookupResult` is the C struct's
-* contract - found, index, and ON A MISS THE INSERTION POINT rather than a
+*   Both produce the same answer shape. `DLookupResult` is the C struct's
+* contract - found, index, and on a miss the insertion point rather than a
 * sentinel - so a caller written against one reads the same from the other.
+*   The comparator is a type, not a flag. D_LOOKUP_FLAG_CASE_INSENSITIVE exists
+* in C because a comparator cannot be passed at zero cost through a struct. Here
+* it is a template parameter with a default, so `ascii_fold_less` is one
+* comparator among any number and the framework's own is not privileged.
+* `DCiLess` is provided because the ASCII fold is the one comparison the C side
+* had to get right for determinacy - std::tolower is locale-dependent, so a
+* registry keyed on it answers differently under different locales, and that
+* reasoning is unchanged here.
+*   Sortedness is still a claim. `sorted_tag` and `unsorted_tag` pick the scan
+* at compile time by overload rather than by branch, so the bisection and the
+* walk are separate functions and neither pays for the other. What they do not
+* do is verify the claim: asserting a view is ordered costs the scan the
+* bisection was avoiding. A wrong tag misses keys that are present, exactly as a
+* wrong flag does in C.
 *
-* THE COMPARATOR IS A TYPE, NOT A FLAG
-* ====================================
-*   D_LOOKUP_FLAG_CASE_INSENSITIVE exists in C because a comparator cannot be
-* passed at zero cost through a struct. Here it is a template parameter with a
-* default, so `ascii_fold_less` is one comparator among any number and the
-* framework's own is not privileged. `DCiLess` is provided because the ASCII
-* fold is the one comparison the C side had to get right for determinacy -
-* std::tolower is locale-dependent, so a registry keyed on it answers
-* differently under different locales, and that reasoning is unchanged here.
+* HOW TO USE
+* ----------
+*   Include it and view records through a DTypedView over a field, then
+* find(key, sorted_tag()) or find(key, unsorted_tag()) for a DLookupResult;
+* lower_view gives the C dj_lookup_view where the record type is not visible.
+* DCiLess compares ASCII-folded.
 *
-* SORTEDNESS IS STILL A CLAIM
-* ===========================
-*   `sorted_tag` and `unsorted_tag` pick the scan at compile time by overload
-* rather than by branch, so the bisection and the walk are separate functions
-* and neither pays for the other. What they do NOT do is verify the claim:
-* asserting a view is ordered costs the scan the bisection was avoiding. A
-* wrong tag misses keys that are present, exactly as a wrong flag does in C.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/lookup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.05
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  TRAITS
+    ------
+2.  ORDERING TAGS AND COMPARATORS
+    -----------------------------
+3.  THE RESULT
+    ----------
+4.  THE COMPILE-TIME VIEW
+    ---------------------
+5.  THE RUNTIME VIEW
+    ----------------
+6.  LOWERING
+    --------
+7.  LAYOUT ASSERTIONS
+    -----------------
+*/
 
 #ifndef DJINTERP_META_LOOKUP_HPP
 #define DJINTERP_META_LOOKUP_HPP 1
@@ -57,23 +83,28 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t, NULL
+#include <type_traits>  // std::enable_if, std::false_type, std::is_same
+#include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"
-#include "../../c/meta/lookup.h"
+#include "../djinterp.hpp"        // framework root
+#include "../../c/meta/lookup.h"  // D_LOOKUP_FLAG_*, dj_lookup_view
 #if (RE_STD_HAS_INT64) && (D_ENV_LANG_USING_CPP)
-    #include "./type_info_cpp.hpp"
+    #include "./type_info_cpp.hpp"  // D_TYPE_*: type_info.h's C++ bits
 #endif
-#include "./kv.hpp"
+#include "./kv.hpp"  // is_kv_addressable, is_kv_scalar, kv_void_t
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, uint16_t,
-                                                // uint32_t, uint64_t
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
+                                                    // uint16_t, uint32_t,
+                                                    // uint64_t
+
 
 NS_DJINTERP
 
-// I.     traits
+
+//==============================================================================
+// 1.  TRAITS
+//==============================================================================
 
 NS_INTERNAL
 
@@ -130,7 +161,10 @@ struct is_lowerable_key
     static D_CONSTEXPR bool value = is_kv_scalar<Type>::value;
 };
 
-// II.    ordering tags and comparators
+
+//==============================================================================
+// 2.  ORDERING TAGS AND COMPARATORS
+//==============================================================================
 
 // sorted_tag
 //   type: asserts the records are in ascending key order, selecting the
@@ -184,7 +218,10 @@ struct DCiLess
 // old name, until 0.9.0-rc.1
 using ci_less = DCiLess;
 
-// III.   the result
+
+//==============================================================================
+// 3.  THE RESULT
+//==============================================================================
 
 // DLookupResult
 //   struct: the outcome of a search. On a miss `index` is the INSERTION POINT
@@ -199,7 +236,8 @@ struct DLookupResult
 
     // operator bool
     //   function: the verdict, so a result may be tested directly.
-    D_CONSTEXPR explicit
+    D_CONSTEXPR
+    explicit
     operator bool() const D_NOEXCEPT
     {
         return m_found;
@@ -210,7 +248,10 @@ struct DLookupResult
 template<typename Record>
 using lookup_result = DLookupResult<Record>;
 
-// IV.    the compile-time view
+
+//==============================================================================
+// 4.  THE COMPILE-TIME VIEW
+//==============================================================================
 
 // DTypedView
 //   class: a contiguous array of records and the field their key sits in,
@@ -268,7 +309,9 @@ public:
 
     // at
     //   function: the record at an index, or null past the end.
-    const record_type* at(std::size_t _index) const D_NOEXCEPT
+    const record_type* at(
+        std::size_t _index
+    ) const D_NOEXCEPT
     {
         // an index past the end names no record
         if ( (empty()) ||
@@ -282,7 +325,9 @@ public:
 
     // key_at
     //   function: the key of the record at an index, by its own type.
-    const key_type& key_at(std::size_t _index) const D_NOEXCEPT
+    const key_type& key_at(
+        std::size_t _index
+    ) const D_NOEXCEPT
     {
         return Field::get(m_records[_index]);
     }
@@ -290,8 +335,7 @@ public:
     // find
     //   function: the linear scan, selected by tag rather than by branch, so
     // the two scans are separate functions and neither pays for the other.
-    result_type
-    find(
+    result_type find(
         const key_type& _key,
         unsorted_tag
     ) const D_NOEXCEPT
@@ -329,8 +373,7 @@ public:
     // the key is absent.
     //   THE MIDPOINT IS low + (high - low) / 2, for the reason lookup.h gives:
     // the obvious form overflows and nothing would report it.
-    result_type
-    find(
+    result_type find(
         const key_type& _key,
         sorted_tag
     ) const D_NOEXCEPT
@@ -382,14 +425,18 @@ public:
     //   function: the unsorted scan, for a caller that names no tag. THE SAFE
     // DEFAULT: a wrong sortedness claim misses keys that are present, and the
     // linear scan is never wrong, only slower.
-    result_type find(const key_type& _key) const D_NOEXCEPT
+    result_type find(
+        const key_type& _key
+    ) const D_NOEXCEPT
     {
         return find(_key, unsorted_tag());
     }
 
     // contains
     //   function: the verdict, for a caller that wants no record.
-    bool contains(const key_type& _key) const D_NOEXCEPT
+    bool contains(
+        const key_type& _key
+    ) const D_NOEXCEPT
     {
         return find(_key).m_found;
     }
@@ -418,11 +465,12 @@ using typed_view = DTypedView<Field, Compare>;
 // make_typed_view
 //   function: deduce a view from an array, so the record count is not written
 // out and cannot disagree with the array.
-template<typename Field,
-         typename Record,
+template<typename    Field,
+         typename    Record,
          std::size_t Count>
 D_INLINE
-DTypedView<Field> make_typed_view(
+DTypedView<Field>
+make_typed_view(
     const Record (&_records)[Count]
 ) D_NOEXCEPT
 {
@@ -433,7 +481,10 @@ DTypedView<Field> make_typed_view(
     return DTypedView<Field>(_records, Count);
 }
 
-// V.     the runtime view
+
+//==============================================================================
+// 5.  THE RUNTIME VIEW
+//==============================================================================
 
 // DLookupView
 //   class: the runtime form. PRIVATELY INHERITS THE C STRUCT AND ADDS NO DATA
@@ -486,8 +537,9 @@ public:
     // entry point by the key's type rather than by the caller.
     template<typename Key>
     typename std::enable_if<is_lowerable_key<Key>::value,
-                            DLookupResult<void>>::type
-    find(Key _key) const D_NOEXCEPT
+                            DLookupResult<void>>::type find(
+        Key _key
+    ) const D_NOEXCEPT
     {
         ::dj_lookup_result   raw;
         DLookupResult<void> result;
@@ -538,7 +590,10 @@ public:
 // old name, until 0.9.0-rc.1
 using lookup_view = DLookupView;
 
-// VI.    lowering
+
+//==============================================================================
+// 6.  LOWERING
+//==============================================================================
 
 // lower_view
 //   function: a compile-time view as a runtime one, for handing to C.
@@ -581,7 +636,10 @@ lower_view(
                           : 0u)));
 }
 
-// VII.   layout assertions
+
+//==============================================================================
+// 7.  LAYOUT ASSERTIONS
+//==============================================================================
 
 static_assert((sizeof(DLookupView) == sizeof(::dj_lookup_view)),
               "lookup_view must add no storage to dj_lookup_view.");

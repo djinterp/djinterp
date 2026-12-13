@@ -1,59 +1,79 @@
 /*******************************************************************************
 * djinterp [meta]                                                         kv.hpp
 *
-* The C++ face of kv.h: a field named by a pointer-to-member, read with its own
-* type at no cost, and passed across to C as the two constants it already is.
-*
-* THE LOWERING IS GONE BECAUSE THERE IS NOTHING LEFT TO LOWER
-* ===========================================================
-*   An earlier form of this header carried a `kv_field` class - private
-* inheritance from the C struct, named accessors, four layout assertions
-* proving it added no storage - and a `lower_field<Field>()` that turned a
-* compile-time descriptor into a runtime one.
-*
-*   ALL OF THAT EXISTED ONLY BECAUSE dj_kv_field EXISTED. With the C side taking
-* an offset and a width directly, `Field::offset` and `Field::size` ARE the
+* The C++ face of kv.h: a record field named by a pointer-to-member.
+*   A field named by a pointer-to-member is read with its own type at no cost,
+* and passed across to C as the two constants it already is.
+*   The lowering is gone because there is nothing left to lower. An earlier form
+* of this header carried a `kv_field` class - private inheritance from the C
+* struct, named accessors, four layout assertions proving it added no storage -
+* and a `lower_field<Field>()` that turned a compile-time descriptor into a
+* runtime one.
+*   All of that existed only because dj_kv_field existed. With the C side taking
+* an offset and a width directly, `Field::offset` and `Field::size` are the
 * arguments; there is no conversion, no wrapper, and no layout to assert. The
 * bridge did not get simpler - it stopped being a bridge and became a pair of
 * integral constants the compiler already had.
-*
-* THE SFINAE GATE SURVIVES, ATTACHED TO THE OPERATION
-* ===================================================
-*   It was worth keeping and it moved. A pointer-to-member CANNOT YIELD ITS
-* OFFSET in a constant expression: the familiar null-object subtraction is
-* undefined however universally it works, and offsetof needs the member's NAME,
-* so only a macro at the declaration site can supply it.
-*
+*   The SFINAE gate survives, attached to the operation. It was worth keeping
+* and it moved. A pointer-to-member cannot yield its offset in a constant
+* expression: the familiar null-object subtraction is undefined however
+* universally it works, and offsetof needs the member's name, so only a macro at
+* the declaration site can supply it.
 *   `DMemberField` therefore carries the offset as an optional non-type
 * parameter defaulting to `kv_offset_unknown`, and the functions that hand a
-* field to C - section V - are enable_if'd on it being known. A field built
-* by hand from a bare pointer-to-member is a perfectly good compile-time field
-* and simply cannot address bytes through C; a field built by
-* D_KV_MEMBER_FIELD supplies offsetof and can. THE COMPILER REPORTS THE
-* DIFFERENCE INSTEAD OF THE PROGRAMMER REMEMBERING IT.
-*
+* field to C - section 5 - are enable_if'd on it being known. A field built by
+* hand from a bare pointer-to-member is a perfectly good compile-time field and
+* simply cannot address bytes through C; a field built by D_KV_MEMBER_FIELD
+* supplies offsetof and can. The compiler reports the difference instead of the
+* programmer remembering it.
 *   Previously that gate sat on `lower_field()`. It now sits on
-* `kv_load_field()` and its siblings, which is a better place: the constraint
-* is not "can this become a descriptor" but "can this address bytes at all",
-* and the second is the question a call site is actually asking.
+* `kv_load_field()` and its siblings, which is a better place: the constraint is
+* not "can this become a descriptor" but "can this address bytes at all", and
+* the second is the question a call site is actually asking.
+*   Why both forms still exist. `DMemberField::get()` is `record.*pointer` - the
+* member's own type, its own alignment, no bounds check, because the type system
+* already did the checking a bounds check would repeat. Nothing in section 5
+* should be reached for when the record type is visible.
+*   Section 5 is for what the compile-time form cannot serve: bytes whose record
+* type is not visible where the read happens - a mapped file, a row reached
+* through a void*, a width read from a table at run time.
 *
-* WHY BOTH FORMS STILL EXIST
-* ==========================
-*   `DMemberField::get()` is `record.*pointer` - the member's own type, its
-* own alignment, no bounds check, because the type system already did the
-* checking a bounds check would repeat. Nothing in section V should be reached
-* for when the record type is visible.
+* HOW TO USE
+* ----------
+*   Include it and name a field with D_KV_MEMBER_FIELD(Record, member), then
+* read it with Field::get(record), or pass it to kv_load_field and
+* kv_store_field to address bytes through C. is_kv_pair and its siblings detect
+* the key/value contract.
 *
-*   Section V is for what the compile-time form cannot serve: bytes whose
-* record type is not visible where the read happens - a mapped file, a row
-* reached through a void*, a width read from a table at run time.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/kv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.06
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  DETECTION HELPERS
+    -----------------
+2.  STRUCTURAL TRAITS
+    -----------------
+3.  THE COMPILE-TIME FIELD
+    ----------------------
+4.  RUNTIME TYPED ACCESS
+    --------------------
+5.  CROSSING TO C
+    -------------
+*/
 
 #ifndef DJINTERP_META_KV_HPP
 #define DJINTERP_META_KV_HPP 1
@@ -65,23 +85,26 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <cstring>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t, offsetof
+#include <type_traits>  // std::enable_if, std::is_signed, std::decay
+#include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"
-#include "../../c/meta/kv.h"
+#include "../djinterp.hpp"    // framework root
+#include "../../c/meta/kv.h"  // d_kv_disjoint, d_kv_fits, d_kv_load_signed
 #if (RE_STD_HAS_INT64) && (D_ENV_LANG_USING_CPP)
-    #include "./type_info_cpp.hpp"
+    #include "./type_info_cpp.hpp"  // D_TYPE_*: type_info.h's C++ bits
 #endif
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, uint32_t,
-                                                // uint64_t
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
+                                                    // uint32_t, uint64_t
+
 
 NS_DJINTERP
 
-// I.     detection helpers
+
+//==============================================================================
+// 1.  DETECTION HELPERS
+//==============================================================================
 
 NS_INTERNAL
 
@@ -120,7 +143,10 @@ NS_END  // internal
 template<typename... Types>
 using kv_void_t = typename internal::kv_void_helper<Types...>::type;
 
-// II.    structural traits
+
+//==============================================================================
+// 2.  STRUCTURAL TRAITS
+//==============================================================================
 
 // has_kv_key
 //   trait: whether `Type` has a readable `.key` member (failure case).
@@ -204,13 +230,16 @@ struct is_kv_scalar
           (sizeof(Type) <= 8u) );
 };
 
-// III.   the compile-time field
+
+//==============================================================================
+// 3.  THE COMPILE-TIME FIELD
+//==============================================================================
 
 // kv_offset_unknown
 //   constant: the offset of a field built from a pointer-to-member alone. A
 // pointer-to-member cannot yield its offset in a constant expression, and the
 // null-object subtraction that appears to is undefined - so the absence is
-// named rather than guessed, and section V is gated on it.
+// named rather than guessed, and section 5 is gated on it.
 D_CONSTEXPR_INLINE_VAR std::size_t kv_offset_unknown =
     static_cast<std::size_t>(-1);
 
@@ -221,10 +250,10 @@ D_CONSTEXPR_INLINE_VAR std::size_t kv_offset_unknown =
 // the checking a bounds check would repeat.
 //   `offset` AND `size` ARE THE C ARGUMENTS, not the ingredients of a
 // descriptor. Nothing converts them; a call into kv.h passes them straight.
-template<typename           Record,
-         typename           Member,
+template<typename         Record,
+         typename         Member,
          Member Record::* Pointer,
-         std::size_t        Offset = kv_offset_unknown>
+         std::size_t      Offset = kv_offset_unknown>
 struct DMemberField
 {
     using record_type = Record;
@@ -242,8 +271,9 @@ struct DMemberField
 
     // get
     //   function: the field of a record, by reference and by its own type.
-    static D_CONSTEXPR const Member&
-    get(
+    static
+    D_CONSTEXPR
+    const Member& get(
         const Record& _record
     ) D_NOEXCEPT
     {
@@ -252,8 +282,8 @@ struct DMemberField
 
     // set
     //   function: assign the field of a record.
-    static void
-    set(
+    static
+    void set(
         Record&       _record,
         const Member& _value
     ) D_NOEXCEPT
@@ -265,10 +295,10 @@ struct DMemberField
 };
 
 // old name, until 0.9.0-rc.1
-template<typename           Record,
-         typename           Member,
+template<typename         Record,
+         typename         Member,
          Member Record::* Pointer,
-         std::size_t        Offset = kv_offset_unknown>
+         std::size_t      Offset = kv_offset_unknown>
 using member_field = DMemberField<Record, Member, Pointer, Offset>;
 
 // D_KV_MEMBER_TYPE
@@ -291,13 +321,16 @@ using member_field = DMemberField<Record, Member, Pointer, Offset>;
 // D_KV_MEMBER_FIELD_NO_OFFSET
 //   macro: the same without offsetof, for a record that is not standard-layout
 // and therefore has no offsets to speak of. Usable everywhere in C++ and
-// nowhere across the boundary, which section V enforces rather than documents.
+// nowhere across the boundary, which section 5 enforces rather than documents.
 #define D_KV_MEMBER_FIELD_NO_OFFSET(record, member)                            \
     ::djinterp::DMemberField<record,                                           \
                              D_KV_MEMBER_TYPE(record, member),                 \
                              &record::member>
 
-// IV.    runtime typed access
+
+//==============================================================================
+// 4.  RUNTIME TYPED ACCESS
+//==============================================================================
 //   The C primitives with the widening and narrowing spelled by the type
 // system. For bytes whose record type is not visible where the read happens.
 
@@ -310,7 +343,8 @@ using member_field = DMemberField<Record, Member, Pointer, Offset>;
 // being read into.
 template<typename Type>
 D_INLINE
-typename std::enable_if<is_kv_scalar<Type>::value, Type>::type kv_load(
+typename std::enable_if<is_kv_scalar<Type>::value, Type>::type
+kv_load(
     const void*      _base,
     re_std::uint32_t _offset,
     re_std::uint32_t _size,
@@ -337,7 +371,8 @@ typename std::enable_if<is_kv_scalar<Type>::value, Type>::type kv_load(
 // not fit the slot, which is a refusal and not a truncation.
 template<typename Type>
 D_INLINE
-typename std::enable_if<is_kv_scalar<Type>::value, bool>::type kv_store(
+typename std::enable_if<is_kv_scalar<Type>::value, bool>::type
+kv_store(
     void*            _base,
     re_std::uint32_t _offset,
     re_std::uint32_t _size,
@@ -368,7 +403,8 @@ typename std::enable_if<is_kv_scalar<Type>::value, bool>::type kv_store(
 // and the trivially-copyable requirement is asserted rather than hoped for.
 template<typename Type>
 D_INLINE
-bool kv_read(
+bool
+kv_read(
     const void*      _base,
     re_std::uint32_t _offset,
     re_std::uint32_t _capacity,
@@ -387,7 +423,10 @@ bool kv_read(
                        sizeof(Type));
 }
 
-// V.     crossing to C
+
+//==============================================================================
+// 5.  CROSSING TO C
+//==============================================================================
 //   The compile-time field's constants handed to the C primitives. THESE ARE
 // THE GATED ENTRY POINTS: each is enabled only when the field carries an
 // offset, because a field built from a bare pointer-to-member has none to
@@ -446,7 +485,8 @@ kv_store_field(
 // bounds check rather than a repeat of it here.
 template<typename Field>
 D_INLINE
-typename std::enable_if<Field::has_offset, bool>::type kv_field_fits(
+typename std::enable_if<Field::has_offset, bool>::type
+kv_field_fits(
     re_std::uint32_t _capacity
 ) D_NOEXCEPT
 {

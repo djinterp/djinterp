@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                 concepts_tests_fundamental.cpp
 *
-*   Tests for concepts.hpp section II.1: fundamental type concepts.
+*   Tests for concepts.hpp section 3.1: fundamental type concepts.
 * Covers: is_void_c, is_null_pointer_c, nonvoid, is_array_c,
 * bounded_array, unbounded_array, is_enum_c, scoped_enum, unscoped_enum,
 * is_pointer_c, is_member_pointer_c, is_lvalue_reference_c,
@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_fundamental.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // djinterp
@@ -47,7 +47,7 @@ bool concepts_tests_fundamental()
     using fixtures::pointee_class;
 
     // -------------------------------------------------------------------
-    // II.1.a  Void and null concepts
+    // Void and null concepts
     // -------------------------------------------------------------------
 
     // is_void_c - documented as "(cv-qualified) void"
@@ -73,7 +73,7 @@ bool concepts_tests_fundamental()
     DT_CONCEPT    (nonvoid<trivial_class>);
 
     // -------------------------------------------------------------------
-    // II.1.b  Array concepts
+    // Array concepts
     // -------------------------------------------------------------------
 
     // is_array_c - both bounded and unbounded
@@ -103,7 +103,7 @@ bool concepts_tests_fundamental()
     DT_NOT_CONCEPT(bounded_array<int[5]> && unbounded_array<int[5]>);
 
     // -------------------------------------------------------------------
-    // II.1.c  Enum concepts
+    // Enum concepts
     // -------------------------------------------------------------------
 
     // is_enum_c - both scoped and unscoped
@@ -129,7 +129,7 @@ bool concepts_tests_fundamental()
     DT_NOT_CONCEPT(scoped_enum<scoped_enum_t>   && unscoped_enum<scoped_enum_t>);
 
     // -------------------------------------------------------------------
-    // II.1.d  Pointer and reference concepts
+    // Pointer and reference concepts
     // -------------------------------------------------------------------
 
     // is_pointer_c
@@ -172,7 +172,7 @@ bool concepts_tests_fundamental()
     DT_NOT_CONCEPT(is_lvalue_reference_c<int&>      && is_rvalue_reference_c<int&>);
 
     // -------------------------------------------------------------------
-    // II.1.e  Class and function concepts
+    // Class and function concepts
     // -------------------------------------------------------------------
 
     // is_class_c - structs and classes both qualify

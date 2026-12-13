@@ -1,25 +1,25 @@
 /*******************************************************************************
 * djinterp [meta]                                                  byte_size.hpp
 *
+* A container's byte footprint: its own object, and what it acquired.
 *   The byte footprint of a container, split as the model splits its storage
-* (Storage axis): a STATIC part - the container object itself, whose inline cells
-* and bookkeeping sit within its own footprint - and a DYNAMIC part - the cells
-* an allocator sites out of line on the heap.  For nested element containers the
-* dynamic part recurses, so a vector<vector<int>> counts the inner buffers too.
-*
-*   Grounding.  Per Storage, a container's cells are sited statically (inline,
+* (Storage axis): a static part - the container object itself, whose inline
+* cells and bookkeeping sit within its own footprint - and a dynamic part - the
+* cells an allocator sites out of line on the heap. For nested element
+* containers the dynamic part recurses, so a vector<vector<int>> counts the
+* inner buffers too.
+*   Grounding. Per Storage, a container's cells are sited statically (inline,
 * never acquired, no allocator) or dynamically (out of line, through an
-* allocator named by a handle).  The static footprint is therefore exact -
-* sizeof of the object - while the dynamic footprint is the size of the acquired
-* region.  Its cell count is read from the container's own public surface: a
-* contiguous buffer from capacity() (Boundedness: the current allocation, not the
-* type-level kappa), a node-based store from size().  Siting itself is inferred
-* from the same signals the Storage-axis traits use - an allocator_type or a
-* reserve() marks dynamic storage; their absence, static (0 dynamic bytes).
-*
-*   HONESTY.  The static part is EXACT.  The dynamic part is an ESTIMATE:
+* allocator named by a handle). The static footprint is therefore exact - sizeof
+* of the object - while the dynamic footprint is the size of the acquired
+* region. Its cell count is read from the container's own public surface: a
+* contiguous buffer from capacity() (Boundedness: the current allocation, not
+* the type-level kappa), a node-based store from size(). Siting itself is
+* inferred from the same signals the Storage-axis traits use - an allocator_type
+* or a reserve() marks dynamic storage; their absence, static (0 dynamic bytes).
+*   Honesty. The static part is exact. The dynamic part is an estimate:
 *     - it counts capacity() * sizeof(cell) for a contiguous store and
-*       size() * sizeof(cell) for a node store, and so EXCLUDES per-node
+*       size() * sizeof(cell) for a node store, and so excludes per-node
 *       allocator bookkeeping (link pointers, colour bits, control blocks),
 *       which is implementation-defined and not legible from the surface;
 *     - it cannot see small-buffer optimisation (hybrid siting is not legible
@@ -30,31 +30,44 @@
 *       payload is not descended into.
 *   The estimate is deliberately simple and surface-derived; where an exact
 * figure is wanted the allocator must be asked, which this module does not do.
+*   Portability. C++11 baseline. static_byte_size is a compile-time trait;
+* dynamic_byte_size and total_byte_size are runtime function templates (they
+* read capacity()/size() and walk the container), not constexpr, matching
+* content_equality.hpp.
 *
-*   PORTABILITY:
-*   C++11 baseline.  static_byte_size is a compile-time trait; dynamic_byte_size
-* and total_byte_size are runtime function templates (they read capacity()/size()
-* and walk the container), not constexpr, matching content_equality.hpp.
+* HOW TO USE
+* ----------
+*   Include it and read static_byte_size<C>::value for the object itself, or
+* call dynamic_byte_size(c) and total_byte_size(c) on an instance for the
+* acquired region (an estimate, as the description says) and the sum.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/byte_size.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Static footprint (exact)
+1.  STATIC FOOTPRINT (exact)
     ------------------------
-2.  Storage-shape signals
+2.  STORAGE-SHAPE SIGNALS
     ---------------------
-3.  Own dynamic footprint (this level's acquired region)
+3.  OWN DYNAMIC FOOTPRINT (this level's acquired region)
     ----------------------------------------------------
-4.  Recursive dynamic descent
+4.  RECURSIVE DYNAMIC DESCENT
     -------------------------
-5.  Public footprint functions
+5.  PUBLIC FOOTPRINT FUNCTIONS
     --------------------------
 */
 
@@ -68,24 +81,24 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <iterator>     // std::begin, std::distance, std::end
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"                          // NS_*, feature macros
-#include "./type_utility.hpp"                          // clean_t
-#include "trait_detect.hpp"                         // D_VOID_T, D_TYPE_TRAIT_*
-#include "../container/traits/element_relation_traits.hpp"     // element_type_of_t (the cell type)
-#include "../container/traits/iterable_container_traits.hpp"    // is_iterable_container (descent gate)
-#include "../container/iterator/iterator_category_traits.hpp"    // has_data_accessor (contiguous mark)
+#include "../djinterp.hpp"     // framework root
+#include "./type_utility.hpp"  // clean_t
+#include "trait_detect.hpp"    // D_VOID_T, D_TYPE_TRAIT_*
+#include "../container/traits/element_relation_traits.hpp"  // element_type_of_t
+#include "../container/traits/iterable_container_traits.hpp"  // descent gate
+#include "../container/iterator/iterator_category_traits.hpp"  // contiguity
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Static footprint (exact)
+// 1.  STATIC FOOTPRINT (exact)
 //==============================================================================
 
 // static_byte_size
@@ -112,7 +125,7 @@ struct static_byte_size
 
 
 //==============================================================================
-// 2.  Storage-shape signals
+// 2.  STORAGE-SHAPE SIGNALS
 //==============================================================================
 //   The surface probes that decide a container's dynamic footprint.  Kept as
 // local `_helper` detectors so byte-sizing carries its own siting evidence: the
@@ -220,7 +233,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 3.  Own dynamic footprint (this level's acquired region)
+// 3.  OWN DYNAMIC FOOTPRINT (this level's acquired region)
 //==============================================================================
 //   The heap bytes of ONE container level, before descending into elements.
 // Dispatched on a compile-time shape so the hazardous sizeof(cell) is never
@@ -249,7 +262,8 @@ NS_INTERNAL
     // sited store is treated as node-based; everything else is static-sited.
     template<typename Container>
     constexpr
-    byte_shape::value byte_shape_of()
+    byte_shape::value
+    byte_shape_of()
     {
         return
             ( byte_is_dynamically_sited_helper<Container>::value
@@ -270,7 +284,8 @@ NS_INTERNAL
     //   function: the element count of a node store - size() when present, else
     // the iterator distance (the forward_list case, which has no size()).
     template<typename Container>
-    std::size_t byte_node_count(
+    std::size_t
+    byte_node_count(
         const Container& _container,
         std::true_type
     )
@@ -279,7 +294,8 @@ NS_INTERNAL
     }
 
     template<typename Container>
-    std::size_t byte_node_count(
+    std::size_t
+    byte_node_count(
         const Container& _container,
         std::false_type
     )
@@ -290,7 +306,8 @@ NS_INTERNAL
 
     // byte_own_dynamic - contiguous: capacity() cells of the element type.
     template<typename Container>
-    std::size_t byte_own_dynamic(
+    std::size_t
+    byte_own_dynamic(
         const Container& _container,
         byte_shape_tag<byte_shape::contiguous_dynamic>
     )
@@ -302,7 +319,8 @@ NS_INTERNAL
     // byte_own_dynamic - node: element-count cells of the element type (the
     // per-node bookkeeping is excluded, see the file header).
     template<typename Container>
-    std::size_t byte_own_dynamic(
+    std::size_t
+    byte_own_dynamic(
         const Container& _container,
         byte_shape_tag<byte_shape::node_dynamic>
     )
@@ -314,7 +332,8 @@ NS_INTERNAL
 
     // byte_own_dynamic - static-sited: cells are inline, so no heap region.
     template<typename Container>
-    std::size_t byte_own_dynamic(
+    std::size_t
+    byte_own_dynamic(
         const Container&,
         byte_shape_tag<byte_shape::static_sited>
     )
@@ -326,7 +345,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 4.  Recursive dynamic descent
+// 4.  RECURSIVE DYNAMIC DESCENT
 //==============================================================================
 
 NS_INTERNAL
@@ -337,12 +356,14 @@ NS_INTERNAL
     // every element.  The primary stops at the own region; the recursing
     // specialization sums the elements.
     template<typename Container,
-             bool Recurse =
-                 byte_recurse_into_element_helper<
-                     element_type_of_t<Container>>::value>
+             bool     Recurse = byte_recurse_into_element_helper<
+                                    element_type_of_t<Container>>::value>
     struct byte_dynamic_helper
     {
-        static std::size_t compute(const Container& _container)
+        static
+        std::size_t compute(
+            const Container& _container
+        )
         {
             return byte_own_dynamic(_container,
                 byte_shape_tag<byte_shape_of<Container>()>{});
@@ -374,7 +395,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 5.  Public footprint functions
+// 5.  PUBLIC FOOTPRINT FUNCTIONS
 //==============================================================================
 
 // dynamic_byte_size
@@ -383,7 +404,8 @@ NS_END  // internal
 // size()*sizeof(cell) for a node store, summed recursively over nested element
 // containers.  An estimate (see the file header); the static part is exact.
 template<typename Container>
-std::size_t dynamic_byte_size(
+std::size_t
+dynamic_byte_size(
     const Container& _container
 )
 {
@@ -395,7 +417,8 @@ std::size_t dynamic_byte_size(
 //   function: the whole footprint of a container - its exact static object
 // size plus its (estimated, recursive) dynamic bytes.
 template<typename Container>
-std::size_t total_byte_size(
+std::size_t
+total_byte_size(
     const Container& _container
 )
 {

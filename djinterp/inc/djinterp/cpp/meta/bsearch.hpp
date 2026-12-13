@@ -1,53 +1,61 @@
 /*******************************************************************************
 * djinterp [meta]                                                    bsearch.hpp
 *
-*   A single compile-time binary-search ENGINE over a typename pack,
-* agnostic to what the entries are and how they are ordered.  The
-* caller injects the ordering as two template-template PREDICATES with
-* the search target ("needle") baked in:
+* A compile-time binary search over a typename pack.
+*   A single compile-time binary-search engine over a typename pack, agnostic to
+* what the entries are and how they are ordered. The caller injects the ordering
+* as two template-template predicates with the search target ("needle") baked
+* in:
+*     Below<Entry>  : true iff Entry sorts before the needle
+*     Above<Entry>  : true iff Entry sorts after  the needle
+*   and a hit is simply (!Below && !Above). Because the needle never appears as
+* an engine parameter - only inside the predicates the caller forms - one engine
+* serves an NTTP needle and a type needle equally. The predicate shape matches
+* find_by_pred (lookup.hpp): a template<typename> class exposing `static
+* constexpr bool ::value`.
+*   This header is deliberately key-convention-agnostic: it knows nothing about
+* ::key or ::key_type. The convention-specific shorthands (DFindByKeyBsearch /
+* DFindByTypeKeyBsearch) live in lookup.hpp, which owns those conventions; they
+* are thin adapters that form the predicates and call DBsearchBy here.
+*   Precondition for any search: the pack is sorted ascending under the same
+* order the predicates encode. Misses yield lookup_npos / DLookupNotFound (both
+* from lookup_sentinels.hpp, shared with lookup.hpp so the engine and the search
+* families agree on miss values without a cyclic include).
+*   Complexity: O(log N) recursion depth. As with any compile-time search the
+* instantiation count is not strictly log N (each index probe is itself an
+* O(index) pack walk via pack_element); the win is bounded depth, which matters
+* mainly for large N against -ftemplate-depth. For small N a linear find_by_* is
+* usually cheaper to compile.
 *
-*     Below<Entry>  : true iff Entry sorts BEFORE the needle
-*     Above<Entry>  : true iff Entry sorts AFTER  the needle
+* HOW TO USE
+* ----------
+*   Include it and form the two predicates for your needle, then read
+* DBsearchBy<Below, Above, Entries...>::index and ::found, and bsearch_by_t for
+* the entry (DLookupNotFound on a miss). lookup.hpp's DFindByKeyBsearch and
+* DFindByTypeKeyBsearch form the predicates for the ::key conventions.
 *
-* and a hit is simply (!Below && !Above).  Because the needle never
-* appears as an engine parameter - only inside the predicates the
-* caller forms - one engine serves an NTTP needle and a type needle
-* equally.  The predicate shape matches find_by_pred (lookup.hpp): a
-* template<typename> class exposing `static constexpr bool ::value`.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   This header is deliberately key-CONVENTION-agnostic: it knows
-* nothing about ::key or ::key_type.  The convention-specific
-* shorthands (DFindByKeyBsearch / DFindByTypeKeyBsearch) live in
-* lookup.hpp, which owns those conventions; they are thin adapters
-* that form the predicates and call DBsearchBy here.
-*
-*   Precondition for any search: the pack is sorted ascending under the
-* SAME order the predicates encode.  Misses yield lookup_npos /
-* DLookupNotFound (both from lookup_sentinels.hpp, shared with
-* lookup.hpp so the engine and the search families agree on miss
-* values without a cyclic include).
-*
-*   Complexity: O(log N) recursion DEPTH.  As with any compile-time
-* search the instantiation COUNT is not strictly log N (each index
-* probe is itself an O(index) pack walk via pack_element); the win is
-* bounded depth, which matters mainly for large N against
-* -ftemplate-depth.  For small N a linear find_by_* is usually cheaper
-* to compile.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/bsearch.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.03
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  pack_element_or          (bounds-guarded indexed access)
-    --------------------------------------------------------
-2.  DBsearchBy               (the engine)
-    -------------------------------------
+1.  pack_element_or
+    ---------------
+2.  DBsearchBy
+    ----------
 */
 
 #ifndef DJINTERP_META_BSEARCH_HPP
@@ -60,10 +68,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>  // std::size_t
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"                      // framework root
 #include "./pack_element.hpp"                   // pack_element_t
 #include "../util/lookup/lookup_sentinels.hpp"  // DLookupNotFound, lookup_npos
 
@@ -95,9 +102,9 @@ struct pack_element_or
     using type = Fallback;
 };
 
-template<std::size_t  Index,
-         typename      Fallback,
-         typename...   Pack>
+template<std::size_t Index,
+         typename    Fallback,
+         typename... Pack>
 struct pack_element_or<true, Index, Fallback, Pack...>
 {
     using type = pack_element_t<Index, Pack...>;

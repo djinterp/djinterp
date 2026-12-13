@@ -1,29 +1,40 @@
 /*******************************************************************************
 * djinterp [meta]                                               pack_element.hpp
 *
+* The type at an index of a typename pack, without std::tuple.
 *   Direct positional access into a typename parameter pack, without routing
-* through std::tuple.  This is the primitive that pack-walking utilities
-* (binary search, sorted lookup, get-like access) build on, so the "recurse
-* over the index, peel one head per step" pattern lives in exactly one place.
-*
+* through std::tuple. This is the primitive that pack-walking utilities (binary
+* search, sorted lookup, get-like access) build on, so the "recurse over the
+* index, peel one head per step" pattern lives in exactly one place.
 *   Factored into its own leaf header so consumers that need only positional
-* access - most notably bsearch.hpp - depend on this rather than dragging in
-* the whole of type_traits.hpp for one alias.  Mirrors the role lookup_sentinels.hpp
+* access - most notably bsearch.hpp - depend on this rather than dragging in the
+* whole of type_traits.hpp for one alias. Mirrors the role lookup_sentinels.hpp
 * plays for the lookup family: a tiny, dependency-light component shared by two
-* or more modules.  Nothing else belongs here.
+* or more modules. Nothing else belongs here.
+*   Relationship to DTupleTypeAt (dtuple.hpp): DTupleTypeAt is the tuple-facing
+* accessor - it normalizes its input via to_tuple_t (accepting either a pack or
+* a single std::tuple) and additionally exposes a runtime `value(tuple)` getter.
+* pack_element is the leaner pack-facing core: no tuple normalization, no
+* runtime getter, just the type at an index. DTupleTypeAt may be expressed in
+* terms of pack_element; pack_element never depends on DTupleTypeAt.
 *
-*   Relationship to DTupleTypeAt (dtuple.hpp): DTupleTypeAt is the TUPLE-facing
-* accessor - it normalizes its input via to_tuple_t (accepting either a pack or a
-* single std::tuple) and additionally exposes a runtime `value(tuple)` getter.
-* pack_element is the leaner PACK-facing core: no tuple normalization, no runtime
-* getter, just the type at an index.  DTupleTypeAt may be expressed in terms of
-* pack_element; pack_element never depends on DTupleTypeAt.
+* HOW TO USE
+* ----------
+*   Include it and name pack_element_t<I, Ts...>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/pack_element.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_META_PACK_ELEMENT_HPP
@@ -36,9 +47,9 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // std::size_t
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP

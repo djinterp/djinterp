@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                        concepts_tests_pack.cpp
 *
-*   Tests for concepts.hpp section II.11: parameter pack concepts.
+*   Tests for concepts.hpp section 3.11: parameter pack concepts.
 * Covers: single_type, empty_pack, nonempty_pack, all_same,
 * all_convertible_to, all_derived_from, single_type_arg,
 * single_tuple_arg, nonvoid_pack.
@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_pack.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // djinterp

@@ -1,91 +1,99 @@
 /*******************************************************************************
 * djinterp [meta]                                                    storage.hpp
 *
-*   The framework's foundational STORAGE vocabulary - the static / dynamic
-* classification of WHERE a container sites its cells, factored out so every
-* subsystem draws its "inline, or out of line?" answer from one place.  This is
-* the C++ embodiment of the Storage axis: the siting of a container's cells,
-* and the lattice those sitings form.  It is the spatial complement of
-* meta/lifetime.hpp (WHEN data are fixed) - storage answers WHERE they reside.
-*
-*   THE MODEL (two sitings, aligned with the two Lifetime stages):
+* The storage vocabulary: where a container's cells are sited.
+*   The framework's foundational storage vocabulary - the static / dynamic
+* classification of where a container sites its cells, factored out so every
+* subsystem draws its "inline, or out of line?" answer from one place. This is
+* the C++ embodiment of the Storage axis: the siting of a container's cells, and
+* the lattice those sitings form. It is the spatial complement of
+* meta/lifetime.hpp (when data are fixed) - storage answers where they reside.
+*   The model (two sitings, aligned with the two Lifetime stages):
 *   A container's cells are sited in one of two ways:
-*       static  (stat)   reserved INLINE, within the container object's own
+*       static  (stat)   reserved inline, within the container object's own
 *                        footprint, fixed before execution, never separately
 *                        acquired or released - an in-object array;
-*       dynamic (dyn)    sited OUT OF LINE, in a region acquired during
+*       dynamic (dyn)    sited out of line, in a region acquired during
 *                        execution through an allocator and named by a handle -
 *                        a heap-backed vector, list, or map.
-*   The two combine: a SMALL-STORAGE (SBO) container reserves an inline buffer
-* for up to k cells and SPILLS to dynamic storage beyond k, and so is BOTH.
+*   The two combine: a small-storage (SBO) container reserves an inline buffer
+* for up to k cells and spills to dynamic storage beyond k, and so is both.
 * Encoding one bit per siting, a container's storage is one of:
 *       storage_duration::static_storage    inline only           (stat);
 *       storage_duration::dynamic_storage   out of line only      (dyn);
 *       storage_duration::hybrid_storage    both (small-storage / SBO);
 *       storage_duration::unknown           siting undetermined   (bottom).
-*
-*   COMPOSITION (join == union of sitings):
-*   Where a composite's LIFETIME is the MEET of its parts (constexpr only if
-* EVERY part is), its STORAGE is the JOIN of the sitings present: a container
+*   Composition (join == union of sitings):
+*   Where a composite's lifetime is the meet of its parts (constexpr only if
+* every part is), its storage is the join of the sitings present: a container
 * has the static bit if any cells are inline and the dynamic bit if any cells
-* are out of line.  storage_join is therefore the canonical combiner here - the
-* DUAL of lifetime_meet on the lifetime lattice.
-*
-*   THE ENTAILMENT (the one link to Lifetime):
+* are out of line. storage_join is therefore the canonical combiner here - the
+* dual of lifetime_meet on the lifetime lattice.
+*   The entailment (the one link to Lifetime):
 *   Storage and Lifetime are distinct axes (where versus when), and a
-* statically-lived value may be held in dynamic storage.  The ONLY entailment
-* runs one way: inline (static) storage forces a compile-time-expressible SIZE,
-*       site(c) = stat  =>  stage(|c|) = c        (but NOT conversely),
-* because an inline footprint fixed before execution cannot hold a runtime-
-* chosen number of cells.  This header expresses that bridge at the value level
-* (storage_forces_compile_time_size / storage_lifetime_consistent); the
+* statically-lived value may be held in dynamic storage. The only entailment
+* runs one way: inline (static) storage forces a compile-time-expressible size,
+*       site(c) = stat  =>  stage(|c|) = c        (but not conversely),
+*   because an inline footprint fixed before execution cannot hold a
+* runtime-chosen number of cells. This header expresses that bridge at the value
+* level (storage_forces_compile_time_size / storage_lifetime_consistent); the
 * per-type check, which needs a container's size lifetime, lives with the
 * container storage traits.
+*   Storage is not the allocator, nor growability. The allocator a container
+* draws upon, and the disciplines it implements, are the subject of the Memory
+* Strategies layer; this axis fixes only the siting. In particular a
+* runtime-fixed, non-growable out-of-line buffer is still dynamic siting (its
+* cells are out of line) - growability is a Boundedness concern, orthogonal to
+* where the cells live. The memory layer's richer DStorageKind (which splits
+* dynamic into fixed / growable) projects onto this siting axis; unifying the
+* two is the business of that layer, not this one.
+*   Container-agnostic. This header owns only the siting vocabulary, its
+* algebra, a carrier, the cross-axis bridge, an opt-in classifier, and derived
+* predicates. It performs no shape inference: deciding a container's siting from
+* an extent, an allocator, or a reserve() is container-domain and lives with the
+* container storage traits, which express their finding as a storage_duration.
+*   Portability. C++11 baseline. The `_v` companions degrade with the language
+* (inline variable on C++17+, plain variable template on C++14, absent on C++11
+* - where the `::value` member is always present).
 *
-*   STORAGE IS NOT THE ALLOCATOR, NOR GROWABILITY:
-*   The allocator a container draws upon, and the disciplines it implements, are
-* the subject of the Memory Strategies layer; this axis fixes only the siting.
-* In particular a runtime-FIXED, non-growable out-of-line buffer is still
-* DYNAMIC siting (its cells are out of line) - growability is a Boundedness
-* concern, orthogonal to where the cells live.  The memory layer's richer
-* DStorageKind (which splits dynamic into fixed / growable) PROJECTS onto this
-* siting axis; unifying the two is the business of that layer, not this one.
+* HOW TO USE
+* ----------
+*   Include it and read storage_of<T>::value, or is_static_storage_type,
+* is_dynamic_storage_type and is_hybrid_storage_type; combine sitings with
+* storage_join. A type states its own with a static storage_duration_category
+* member.
 *
-*   CONTAINER-AGNOSTIC:
-*   This header owns only the siting vocabulary, its algebra, a carrier, the
-* cross-axis bridge, an opt-in classifier, and derived predicates.  It performs
-* NO shape inference: deciding a container's siting from an extent, an
-* allocator, or a reserve() is container-domain and lives with the container
-* storage traits, which express their finding AS a storage_duration.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   PORTABILITY:
-*   C++11 baseline.  The `_v` companions degrade with the language (inline
-* variable on C++17+, plain variable template on C++14, absent on C++11 - where
-* the `::value` member is always present).
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/storage.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  The storage-duration lattice
+1.  THE STORAGE-DURATION LATTICE
     ----------------------------
-2.  Storage-duration algebra
+2.  STORAGE-DURATION ALGEBRA
     ------------------------
-3.  Type-level carrier
+3.  TYPE-LEVEL CARRIER
     ------------------
-4.  Cross-axis bridge to Lifetime
+4.  CROSS-AXIS BRIDGE TO LIFETIME
     -----------------------------
-5.  Opt-in detection
+5.  OPT-IN DETECTION
     ----------------
-6.  Classification umbrella
+6.  CLASSIFICATION UMBRELLA
     -----------------------
-7.  Derived siting predicates
+7.  DERIVED SITING PREDICATES
     -------------------------
 */
 
@@ -99,19 +107,19 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::integral_constant
 // djinterp
-#include "../djinterp.hpp"      // NS_*, D_ENV_* feature macros
-#include "./type_utility.hpp"      // clean_t
-#include "./trait_detect.hpp"   // D_VOID_T, D_TYPE_TRAIT_* detection macros
-#include "./lifetime.hpp"       // lifetime, is_compile_time (cross-axis bridge)
+#include "../djinterp.hpp"     // framework root
+#include "./type_utility.hpp"  // clean_t
+#include "./trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_* detection macros
+#include "./lifetime.hpp"      // lifetime, is_compile_time (cross-axis bridge)
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  The storage-duration lattice
+// 1.  THE STORAGE-DURATION LATTICE
 //==============================================================================
 
 // DStorageDuration
@@ -123,10 +131,14 @@ struct DStorageDuration
 {
     enum value
     {
-        unknown         = 0u,                                 // siting undetermined (bottom)
-        static_storage  = (1u << 0),                          // inline / in-object (formal stat)
-        dynamic_storage = (1u << 1),                          // out of line / allocated (formal dyn)
-        hybrid_storage  = (static_storage | dynamic_storage)  // both: small-storage / SBO (top)
+        // siting undetermined (bottom)
+        unknown         = 0u,
+        // inline / in-object (formal stat)
+        static_storage  = (1u << 0),
+        // out of line / allocated (formal dyn)
+        dynamic_storage = (1u << 1),
+        // both: small-storage / SBO (top)
+        hybrid_storage  = (static_storage | dynamic_storage)
     };
 };
 
@@ -135,7 +147,7 @@ using storage_duration = DStorageDuration;
 
 
 //==============================================================================
-// 2.  Storage-duration algebra
+// 2.  STORAGE-DURATION ALGEBRA
 //==============================================================================
 //   join/meet over the lattice, the siting predicates, and a builder.  Plain
 // `constexpr` (not D_CONSTEXPR) so the algebra is always usable in constant
@@ -150,7 +162,8 @@ using storage_duration = DStorageDuration;
 // part yields hybrid.  This is the canonical COMPOSITION operator for storage,
 // the DUAL of lifetime_meet.
 constexpr
-DStorageDuration::value storage_join(
+DStorageDuration::value
+storage_join(
     DStorageDuration::value _a,
     DStorageDuration::value _b
 ) noexcept
@@ -164,7 +177,8 @@ DStorageDuration::value storage_join(
 // completeness and cross-axis intersection; storage composition itself uses the
 // join.
 constexpr
-DStorageDuration::value storage_meet(
+DStorageDuration::value
+storage_meet(
     DStorageDuration::value _a,
     DStorageDuration::value _b
 ) noexcept
@@ -178,45 +192,55 @@ DStorageDuration::value storage_meet(
 // the container site any cells inline? any cells out of line?).  Both true
 // yields hybrid; neither yields unknown.
 constexpr
-DStorageDuration::value make_storage_duration(
+DStorageDuration::value
+make_storage_duration(
     bool _has_static_cells,
     bool _has_dynamic_cells
 ) noexcept
 {
     return static_cast<DStorageDuration::value>(
-        ( _has_static_cells  ? static_cast<unsigned>(DStorageDuration::static_storage)  : 0u ) |
-        ( _has_dynamic_cells ? static_cast<unsigned>(DStorageDuration::dynamic_storage) : 0u ) );
+        ( _has_static_cells
+              ? static_cast<unsigned>(DStorageDuration::static_storage)
+              : 0u ) |
+        ( _has_dynamic_cells
+              ? static_cast<unsigned>(DStorageDuration::dynamic_storage)
+              : 0u ) );
 }
 
 // has_static_storage_component
 //   function: true iff the siting includes the static (inline) bit - i.e. some
 // cells are inline (static_storage or hybrid_storage).
 constexpr
-bool has_static_storage_component(
+bool
+has_static_storage_component(
     DStorageDuration::value _dur
 ) noexcept
 {
     return ( ( static_cast<unsigned>(_dur) &
-               static_cast<unsigned>(DStorageDuration::static_storage) ) != 0u );
+               static_cast<unsigned>(DStorageDuration::static_storage) ) !=
+             0u );
 }
 
 // has_dynamic_storage_component
 //   function: true iff the siting includes the dynamic (out-of-line) bit
 // (dynamic_storage or hybrid_storage).
 constexpr
-bool has_dynamic_storage_component(
+bool
+has_dynamic_storage_component(
     DStorageDuration::value _dur
 ) noexcept
 {
     return ( ( static_cast<unsigned>(_dur) &
-               static_cast<unsigned>(DStorageDuration::dynamic_storage) ) != 0u );
+               static_cast<unsigned>(DStorageDuration::dynamic_storage) ) !=
+             0u );
 }
 
 // is_static_storage
 //   function: true iff the siting is static (inline) EXCLUSIVELY - the cells
 // are wholly in-object.
 constexpr
-bool is_static_storage(
+bool
+is_static_storage(
     DStorageDuration::value _dur
 ) noexcept
 {
@@ -227,7 +251,8 @@ bool is_static_storage(
 //   function: true iff the siting is dynamic (out of line) EXCLUSIVELY - the
 // cells wholly live in an acquired region.
 constexpr
-bool is_dynamic_storage(
+bool
+is_dynamic_storage(
     DStorageDuration::value _dur
 ) noexcept
 {
@@ -238,7 +263,8 @@ bool is_dynamic_storage(
 //   function: true iff the siting spans both - an inline buffer that spills to
 // an out-of-line region (small-storage / SBO).
 constexpr
-bool is_hybrid_storage(
+bool
+is_hybrid_storage(
     DStorageDuration::value _dur
 ) noexcept
 {
@@ -248,7 +274,8 @@ bool is_hybrid_storage(
 // is_unknown_storage
 //   function: true iff the siting could not be determined (the bottom).
 constexpr
-bool is_unknown_storage(
+bool
+is_unknown_storage(
     DStorageDuration::value _dur
 ) noexcept
 {
@@ -259,7 +286,8 @@ bool is_unknown_storage(
 //   function: a stable human-readable spelling of a storage_duration, for
 // diagnostics and agent-facing summaries.
 constexpr
-const char* storage_duration_name(
+const char*
+storage_duration_name(
     DStorageDuration::value _dur
 ) noexcept
 {
@@ -271,7 +299,7 @@ const char* storage_duration_name(
 
 
 //==============================================================================
-// 3.  Type-level carrier
+// 3.  TYPE-LEVEL CARRIER
 //==============================================================================
 //   Lets a storage_duration travel through templates as a type and serve as
 // the `::type` of the classifier below.
@@ -285,14 +313,18 @@ using DStorageDurationConstant =
 
 // DUnknownStorageDuration / DStaticStorageDuration / ...
 //   type: named carriers for the four lattice values, for tag dispatch.
-using DUnknownStorageDuration = DStorageDurationConstant<DStorageDuration::unknown>;
-using DStaticStorageDuration  = DStorageDurationConstant<DStorageDuration::static_storage>;
-using DDynamicStorageDuration = DStorageDurationConstant<DStorageDuration::dynamic_storage>;
-using DHybridStorageDuration  = DStorageDurationConstant<DStorageDuration::hybrid_storage>;
+using DUnknownStorageDuration =
+    DStorageDurationConstant<DStorageDuration::unknown>;
+using DStaticStorageDuration =
+    DStorageDurationConstant<DStorageDuration::static_storage>;
+using DDynamicStorageDuration =
+    DStorageDurationConstant<DStorageDuration::dynamic_storage>;
+using DHybridStorageDuration =
+    DStorageDurationConstant<DStorageDuration::hybrid_storage>;
 
 
 //==============================================================================
-// 4.  Cross-axis bridge to Lifetime
+// 4.  CROSS-AXIS BRIDGE TO LIFETIME
 //==============================================================================
 //   The two intrinsic axes are distinct, and meet only in a single one-way
 // entailment: static siting forces a compile-time-expressible size.  These
@@ -304,7 +336,8 @@ using DHybridStorageDuration  = DStorageDurationConstant<DStorageDuration::hybri
 // has a static (inline) component, which an inline footprint requires its size
 // be fixed at compile time.
 constexpr
-bool storage_forces_compile_time_size(
+bool
+storage_forces_compile_time_size(
     DStorageDuration::value _dur
 ) noexcept
 {
@@ -317,9 +350,10 @@ bool storage_forces_compile_time_size(
 // static siting paired with a runtime-only size violates the axis and yields
 // false; every other combination is consistent.
 constexpr
-bool storage_lifetime_consistent(
+bool
+storage_lifetime_consistent(
     DStorageDuration::value _dur,
-    DLifetime::value         _size_life
+    DLifetime::value        _size_life
 ) noexcept
 {
     return ( ( !storage_forces_compile_time_size(_dur) ) ||
@@ -328,7 +362,7 @@ bool storage_lifetime_consistent(
 
 
 //==============================================================================
-// 5.  Opt-in detection
+// 5.  OPT-IN DETECTION
 //==============================================================================
 //   A type declares its own siting by exposing a static member
 //       static constexpr djinterp::storage_duration::value
@@ -346,8 +380,8 @@ D_TYPE_TRAIT_TRUE(has_storage_duration_category,
 NS_INTERNAL
 
     // storage_duration_category_member
-    //   trait: yields the opt-in `storage_duration_category` when declared, else
-    // storage_duration::unknown (primary template - member absent).  The
+    //   trait: yields the opt-in `storage_duration_category` when declared,
+    // else storage_duration::unknown (primary template - member absent).  The
     // fallback is observed only when has_storage_duration_category is false,
     // where the classifier discards it.
     template<typename Type,
@@ -372,7 +406,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 6.  Classification umbrella
+// 6.  CLASSIFICATION UMBRELLA
 //==============================================================================
 
 // storage_of
@@ -417,7 +451,7 @@ using storage_of_t = typename storage_of<Type>::type;
 
 
 //==============================================================================
-// 7.  Derived siting predicates
+// 7.  DERIVED SITING PREDICATES
 //==============================================================================
 //   Boolean trait projections of storage_of, for SFINAE branches and
 // requires-clauses.  At this container-agnostic layer they fire only for types

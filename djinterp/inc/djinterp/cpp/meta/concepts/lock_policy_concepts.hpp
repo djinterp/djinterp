@@ -1,46 +1,68 @@
 /*******************************************************************************
 * djinterp [meta]                                       lock_policy_concepts.hpp
 *
-*   C++20 concepts for the LOCK-POLICY contract - the `requires`-facing view of
-* {traits}.
-*
-*   THE CONCEPTS ADD NO POLICY.  Each is exactly its trait, spelled so it can
-* constrain a template instead of gating one through enable_if.  The trait stays
-* the single source of truth.
-*
-*   NAMES.  meta/concepts.hpp already owns the general type-level concepts (the
+* C++20 concepts for the lock-policy contract.
+*   The contract is what sync/lock_policy.hpp's policies expose: a policy names
+* its mutex_type, read_lock_type and write_lock_type, so the RAII guards can
+* dispatch without naming a concrete mutex, and carries three bits - is_shared,
+* is_timed and is_threadsafe. LockPolicy checks the three names;
+* SharedLockPolicy, TimedLockPolicy and SynchronizingLockPolicy refine it by one
+* bit each. The null policy is a LockPolicy but not a SynchronizingLockPolicy,
+* which is what lets the same code compile with locking switched off.
+*   Names. meta/concepts.hpp already owns the general type-level concepts (the
 * `_c` family), and constexpr_iterator_concepts.hpp the constexpr-iteration
-* ones; neither is duplicated here.  Where an obvious name is otherwise taken,
+* ones; neither is duplicated here. Where an obvious name is otherwise taken,
 * the concept takes a form that cannot collide - a concept and a class of one
 * name in one namespace is a hard redeclaration.
+*   Portability. Gated on C++20 + concepts. Below that the header declares
+* nothing.
 *
-*   PORTABILITY:
-*   Gated on C++20 + concepts.  Below that the header is empty and callers use
-* the `::value` / `_v` forms directly.
+* HOW TO USE
+* ----------
+*   Include it and constrain a template on LockPolicy<P>, or on
+* SharedLockPolicy<P>, TimedLockPolicy<P> or SynchronizingLockPolicy<P> where it
+* needs that bit.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20, or without concepts, it
+* declares nothing.
 *
 *
 * path:      /inc/djinterp/cpp/meta/concepts/lock_policy_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  THE POLICY CONTRACT
+    -------------------
+*/
 
 #ifndef DJINTERP_META_CONCEPTS_LOCK_POLICY_CONCEPTS_HPP
 #define DJINTERP_META_CONCEPTS_LOCK_POLICY_CONCEPTS_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"
-#include "../type_utility.hpp"  // clean_t
-#include "../../sync/lock_policy.hpp"
+#include "../../djinterp.hpp"          // framework root
+#include "../type_utility.hpp"         // clean_t
+#include "../../sync/lock_policy.hpp"  // the policies these concepts describe
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
 NS_DJINTERP
 
-// ==========================================================================
-//  THE POLICY CONTRACT
-// ==========================================================================
+
+//==============================================================================
+// 1.  THE POLICY CONTRACT
+//==============================================================================
 
 // LockPolicy
 // concept: a well-formed lock policy: it names its mutex_type, read_lock_type

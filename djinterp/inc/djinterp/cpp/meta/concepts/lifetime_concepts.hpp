@@ -1,29 +1,48 @@
 /*******************************************************************************
 * djinterp [meta]                                          lifetime_concepts.hpp
 *
-*   C++20 concepts for the LIFETIME vocabulary - the `requires`-facing view of
-* {traits}.
-*
-*   THE CONCEPTS ADD NO POLICY.  Each is exactly its trait, spelled so it can
-* constrain a template instead of gating one through enable_if.  The trait stays
-* the single source of truth.
-*
-*   NAMES.  meta/concepts.hpp already owns the general type-level concepts (the
+* C++20 concepts over lifetime.hpp's traits, for requires clauses.
+*   The concepts add no policy. Each is exactly one of lifetime.hpp's lifetime
+* traits, spelled so it can constrain a template instead of gating one through
+* enable_if. The trait stays the single source of truth.
+*   Names. meta/concepts.hpp already owns the general type-level concepts (the
 * `_c` family), and constexpr_iterator_concepts.hpp the constexpr-iteration
-* ones; neither is duplicated here.  Where an obvious name is otherwise taken,
+* ones; neither is duplicated here. Where an obvious name is otherwise taken,
 * the concept takes a form that cannot collide - a concept and a class of one
 * name in one namespace is a hard redeclaration.
+*   Portability. Gated on C++20 + concepts. Below that the header declares no
+* concept, and callers use the traits' `::value` / `_v` forms directly.
 *
-*   PORTABILITY:
-*   Gated on C++20 + concepts.  Below that the header is empty and callers use
-* the `::value` / `_v` forms directly.
+* HOW TO USE
+* ----------
+*   Include it and constrain a template with ConstexprLifetimeTyped<T>,
+* RuntimeOnlyLifetimeTyped<T>, DualLifetimeTyped<T>, LiteralTyped<T> or
+* DeclaresLifetimeCategory<T>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it. Below C++11 it is empty, and below C++20 or
+* without concepts it declares no concept.
 *
 *
 * path:      /inc/djinterp/cpp/meta/concepts/lifetime_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  WHEN A VALUE IS FIXED
+    ---------------------
+2.  SIGNALS
+    -------
+*/
 
 #ifndef DJINTERP_META_CONCEPTS_LIFETIME_CONCEPTS_HPP
 #define DJINTERP_META_CONCEPTS_LIFETIME_CONCEPTS_HPP 1
@@ -35,18 +54,19 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"   // framework root
 #include "../type_utility.hpp"  // clean_t
-#include "../lifetime.hpp"
+#include "../lifetime.hpp"      // is_*_lifetime_v, has_lifetime_category_v
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
 NS_DJINTERP
 
-// ==========================================================================
-//  WHEN A VALUE IS FIXED
-// ==========================================================================
+
+//==============================================================================
+// 1.  WHEN A VALUE IS FIXED
+//==============================================================================
 
 // ConstexprLifetimeTyped
 // concept: constexpr-capable - its lifetime includes the compile-time stage.
@@ -69,9 +89,10 @@ template<typename Type>
 concept DualLifetimeTyped =
     is_dual_lifetime_v<clean_t<Type>>;
 
-// ==========================================================================
-//  SIGNALS
-// ==========================================================================
+
+//==============================================================================
+// 2.  SIGNALS
+//==============================================================================
 
 // LiteralTyped
 // concept: a literal type by the portable probe - the general structural

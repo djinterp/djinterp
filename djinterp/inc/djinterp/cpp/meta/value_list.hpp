@@ -1,54 +1,65 @@
 /*******************************************************************************
 * djinterp [meta]                                                 value_list.hpp
 *
-* DValueList - the NTTP sequence (value-domain counterpart of the type list):
+* DValueList: a compile-time sequence of non-type values.
 *   dtuple.hpp treats std::tuple<typename...> as the framework's compile-time
-* TYPE sequence and gives it type-level ops (tuple_join, DTupleTypeAt,
-* tuple_apply_all, DTupleSplit, ...).  DValueList is the missing parallel for
-* the VALUE domain: a heterogeneous pack of non-type template parameters
-* (`DValueList<auto...>`) with the same ops expressed once over values.  It is
+* type sequence and gives it type-level ops (tuple_join, DTupleTypeAt,
+* tuple_apply_all, DTupleSplit, ...). DValueList is the missing parallel for the
+* value domain: a heterogeneous pack of non-type template parameters
+* (`DValueList<auto...>`) with the same ops expressed once over values. It is
 * the second half of the dual-domain substrate begun in carrier.hpp - where a
 * carrier lifts a single type/value into the object domain, DValueList is the
 * object-domain *sequence* a compile-time driver materializes into.
+*   Design (mirrors section 10.3 of the dual-domain roadmap):
+*     - The list itself is an empty struct - the values live in the type, so a
+*       DValueList is passed by value and ops are constexpr free functions that
+*       deduce the pack from the argument (no class-type NTTP needed;
+*       C++17-clean).
+*     - Growth/transform/fold take value carriers (val_t) and carrier-callable
+*       leaves, exactly the leaf shape compose and the transducer spine use, so
+*       a leaf written once works here and in the runtime/type domains.
+*     - Element access and size additionally expose trait faces (value_list_at,
+*       value_list_size) mirroring DTupleTypeAt / std::tuple_size.
+*   Tier. DValueList is inherently an auto-NTTP facility, so the whole module is
+* gated to the C++17 lifted-functional floor; at the C++11 detection floor this
+* header is empty (it introduces no new trait-floor surface). The concept face
+* is gated further to C++20.
+*   Ops provided  (all constexpr):
+*     DValueList<auto...>          the sequence; `.size()` member.
+*     is_value_list<T> (+_v, +ValueList)
+*                                  structural detector (+ concept face).
+*     value_list_size<L> (+_v)     element count as integral_constant.
+*     value_list_at<I,L> (+_v)     the I-th value (trait face).
+*     at<I>(list)                  the I-th value as a val_t carrier.
+*     append(list, val_t<W>)       list with W appended.
+*     prepend(val_t<W>, list)      list with W prepended.
+*     concat(a, b, ...)            concatenation of any number of lists.
+*     transform(list, op)          map a unary carrier-callable over the list.
+*     fold(list, seed, op)         left fold with a binary carrier-callable.
+*   Relation to reduce.hpp. `fold` is the value-domain driver that the unified
+* reduce_ct (core/functional/reduce.hpp, a later task) builds on for its
+* DValueList overload; it lives here so DValueList is self-contained.
 *
-*   Design (mirrors §10.3 of the dual-domain roadmap):
-*   - The list itself is an empty struct - the values live in the type, so a
-*     DValueList is passed by value and ops are constexpr FREE FUNCTIONS that
-*     deduce the pack from the argument (no class-type NTTP needed; C++17-clean).
-*   - Growth/transform/fold take value carriers (val_t) and carrier-callable
-*     leaves, exactly the leaf shape compose and the transducer spine use, so a
-*     leaf written once works here and in the runtime/type domains.
-*   - Element access and size additionally expose trait faces (value_list_at,
-*     value_list_size) mirroring DTupleTypeAt / std::tuple_size.
+* HOW TO USE
+* ----------
+*   Include it, make a DValueList<1, 2, 3>{}, and work on it with append,
+* prepend, concat, transform and fold, or read value_list_size and
+* value_list_at.
 *
-* TIER
-*   DValueList is inherently an auto-NTTP facility, so the whole module is gated
-* to the C++17 lifted-functional floor; at the C++11 detection floor this header
-* is empty (it introduces no new trait-floor surface).  The concept face is
-* gated further to C++20.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* OPS PROVIDED  (all constexpr)
-*   DValueList<auto...>          the sequence; `.size()` member.
-*   is_value_list<T> (+_v,+ValueList)   structural detector (+ concept face).
-*   value_list_size<L> (+_v)     element count as integral_constant.
-*   value_list_at<I,L> (+_v)     the I-th value (trait face).
-*   at<I>(list)                  the I-th value as a val_t carrier.
-*   append(list, val_t<W>)       list with W appended.
-*   prepend(val_t<W>, list)      list with W prepended.
-*   concat(a, b, ...)            concatenation of any number of lists.
-*   transform(list, op)          map a unary carrier-callable over the list.
-*   fold(list, seed, op)         left fold with a binary carrier-callable.
-*
-* RELATION TO reduce.hpp
-*   `fold` is the value-domain driver that the unified reduce_ct
-* (core/functional/reduce.hpp, a later task) builds on for its DValueList
-* overload; it lives here so DValueList is self-contained.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it. Below C++17 it is empty; the concept face
+* needs concepts.
 *
 *
 * path:      /inc/djinterp/cpp/meta/value_list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,19 +67,19 @@ TABLE OF CONTENTS
 =================
 1.  DValueList
     ----------
-2.  detection  (is_value_list)
+2.  DETECTION  (is_value_list)
     --------------------------
-3.  size  (value_list_size)
+3.  SIZE  (value_list_size)
     -----------------------
-4.  element access  (value_list_at / at)
+4.  ELEMENT ACCESS  (value_list_at / at)
     ------------------------------------
-5.  growth  (append / prepend / concat)
+5.  GROWTH  (append / prepend / concat)
     -----------------------------------
-6.  transformation  (transform)
+6.  TRANSFORMATION  (transform)
     ---------------------------
-7.  reduction  (fold)
+7.  REDUCTION  (fold)
     -----------------
-8.  concept face
+8.  CONCEPT FACE
     ------------
 */
 
@@ -82,14 +93,14 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::false_type, std::integral_constant
+#include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"     // framework root
 #include "./type_utility.hpp"  // clean_t
-#include "./trait_detect.hpp"   // D_TYPE_TRAIT_VALUE_BOOL
-#include "./carrier.hpp"        // val_t / val (value carriers)
+#include "./trait_detect.hpp"  // D_TYPE_TRAIT_VALUE_BOOL
+#include "./carrier.hpp"       // val_t / val (value carriers)
 
 
 NS_DJINTERP
@@ -114,7 +125,8 @@ struct DValueList
 {
     // size
     //   function: the number of elements in the list.
-    static constexpr
+    static
+    constexpr
     std::size_t size() noexcept
     {
         return sizeof...(Values);
@@ -123,7 +135,7 @@ struct DValueList
 
 
 //==============================================================================
-// 2.  detection  (is_value_list)
+// 2.  DETECTION  (is_value_list)
 //==============================================================================
 //   Hand-rolled rather than via D_TYPE_TRAIT_IS_SPECIALIZATION_OF because that
 // macro matches only typename-kind template parameters; DValueList's pack is
@@ -158,7 +170,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_value_list)
 
 
 //==============================================================================
-// 3.  size  (value_list_size)
+// 3.  SIZE  (value_list_size)
 //==============================================================================
 
 // value_list_size
@@ -182,7 +194,7 @@ inline constexpr std::size_t value_list_size_v =
 
 
 //==============================================================================
-// 4.  element access  (value_list_at / at)
+// 4.  ELEMENT ACCESS  (value_list_at / at)
 //==============================================================================
 
 NS_INTERNAL
@@ -191,8 +203,8 @@ NS_INTERNAL
     //   trait: primary template; peels one head per index step (mirrors
     // pack_element over an NTTP pack).
     template<std::size_t Index,
-             auto         Head,
-             auto...      Tail>
+             auto        Head,
+             auto...     Tail>
     struct value_list_at_helper
     {
         static constexpr auto value =
@@ -215,13 +227,13 @@ NS_END  // internal
 // Out-of-range Index is a hard error guarded by a static_assert, mirroring
 // DTupleTypeAt.
 template<std::size_t Index,
-         typename     List>
+         typename    List>
 struct value_list_at;
 
 // value_list_at<Index, DValueList<...>>
 //   trait: the populated specialization with bounds checking.
 template<std::size_t Index,
-         auto...      Values>
+         auto...     Values>
 struct value_list_at<Index, DValueList<Values...>>
 {
 private:
@@ -245,9 +257,10 @@ inline constexpr auto value_list_at_v =
 //   function: the Index-th element of a DValueList instance, returned as a
 // value carrier (val_t) so it slots straight back into the carrier pipeline.
 template<std::size_t Index,
-         auto...      Values>
+         auto...     Values>
 constexpr
-auto at(
+auto
+at(
     DValueList<Values...>
 )
 {
@@ -256,16 +269,17 @@ auto at(
 
 
 //==============================================================================
-// 5.  growth  (append / prepend / concat)
+// 5.  GROWTH  (append / prepend / concat)
 //==============================================================================
 
 // append
-//   function: the list with Value appended at the end (the §10.3 collect
+//   function: the list with Value appended at the end (the section 10.3 collect
 // step).  The new element is supplied as a value carrier.
 template<auto... Values,
          auto    Value>
 constexpr
-DValueList<Values..., Value> append(
+DValueList<Values..., Value>
+append(
     DValueList<Values...>,
     val_t<Value>
 )
@@ -278,7 +292,8 @@ DValueList<Values..., Value> append(
 template<auto    Value,
          auto... Values>
 constexpr
-DValueList<Value, Values...> prepend(
+DValueList<Value, Values...>
+prepend(
     val_t<Value>,
     DValueList<Values...>
 )
@@ -289,7 +304,8 @@ DValueList<Value, Values...> prepend(
 // concat
 //   function: concatenation of nothing - the empty list.
 constexpr
-DValueList<> concat()
+DValueList<>
+concat()
 {
     return {};
 }
@@ -298,7 +314,8 @@ DValueList<> concat()
 //   function: a single list concatenates to itself (identity).
 template<auto... Values>
 constexpr
-DValueList<Values...> concat(
+DValueList<Values...>
+concat(
     DValueList<Values...> _list
 )
 {
@@ -310,7 +327,8 @@ DValueList<Values...> concat(
 template<auto... As,
          auto... Bs>
 constexpr
-DValueList<As..., Bs...> concat(
+DValueList<As..., Bs...>
+concat(
     DValueList<As...>,
     DValueList<Bs...>
 )
@@ -326,7 +344,8 @@ template<typename    First,
          typename    Third,
          typename... Rest>
 constexpr
-auto concat(
+auto
+concat(
     First   _first,
     Second  _second,
     Third   _third,
@@ -338,7 +357,7 @@ auto concat(
 
 
 //==============================================================================
-// 6.  transformation  (transform)
+// 6.  TRANSFORMATION  (transform)
 //==============================================================================
 
 // transform
@@ -348,10 +367,11 @@ auto concat(
 // leaf shape compose and the transducer spine use.  Only Op's result type is
 // needed, so the op is taken unnamed and probed in an unevaluated context; the
 // value-domain analog of dtuple's tuple_apply_all.
-template<auto... Values,
+template<auto...  Values,
          typename Op>
 constexpr
-auto transform(
+auto
+transform(
     DValueList<Values...>,
     Op
 )
@@ -363,7 +383,7 @@ auto transform(
 
 
 //==============================================================================
-// 7.  reduction  (fold)
+// 7.  REDUCTION  (fold)
 //==============================================================================
 
 NS_INTERNAL
@@ -373,7 +393,8 @@ NS_INTERNAL
     template<typename Acc,
              typename Op>
     constexpr
-    Acc value_list_fold_impl(
+    Acc
+    value_list_fold_impl(
         Acc _acc,
         Op,
         DValueList<>
@@ -389,7 +410,8 @@ NS_INTERNAL
              auto     Head,
              auto...  Tail>
     constexpr
-    auto value_list_fold_impl(
+    auto
+    value_list_fold_impl(
         Acc _acc,
         Op  _op,
         DValueList<Head, Tail...>
@@ -407,11 +429,12 @@ NS_END  // internal
 // reducer (acc, val_t<V>) -> acc and `_seed` is the initial accumulator (any
 // object, typically a carrier or another DValueList).  This is the value-domain
 // driver reduce_ct (core/functional/reduce.hpp) builds on.
-template<auto... Values,
+template<auto...  Values,
          typename Acc,
          typename Op>
 constexpr
-auto fold(
+auto
+fold(
     DValueList<Values...> _list,
     Acc                   _seed,
     Op                    _op
@@ -422,15 +445,14 @@ auto fold(
 
 
 //==============================================================================
-// 8.  concept face
+// 8.  CONCEPT FACE
 //==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
     // ValueList
     //   concept: satisfied by any DValueList specialization.  PascalCase
-    // per the project's concept naming convention, paralleling
-    // is_value_list_v.
+    // per the project's concept naming convention, paralleling is_value_list_v.
     template<typename Type>
     concept ValueList = is_value_list<Type>::value;
 

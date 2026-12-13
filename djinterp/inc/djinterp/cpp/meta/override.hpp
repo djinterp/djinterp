@@ -1,63 +1,69 @@
 /*******************************************************************************
 * djinterp [meta]                                                   override.hpp
 *
-*   Foundational, container-agnostic override-policy module.  An "override
-* policy" is the abstract notion of "given a BASE element and a DELTA
-* element keyed at the same position, what survives in the result?".
-* This module defines:
-*
+* Override policies: what survives when a delta meets a base.
+*   Foundational, container-agnostic override-policy module. An "override
+* policy" is the abstract notion of "given a base element and a delta element
+* keyed at the same position, what survives in the result?". This module
+* defines:
 *     1. The `dropped` sentinel a policy returns to mean "produce nothing".
 *     2. The `OverridePolicy` concept (the policy shape contract).
 *     3. Atomic primitives: keep_base, DKeepDelta, DDropExtras,
 *        DStrictSubset, DDropUnmatchedBase.
 *     4. Higher-order combinators: DWithOnBoth, DWithOnBaseOnly,
 *        DWithOnDeltaOnly - for composing new policies from old.
-*
-*   This module makes NO assumptions about the elements it operates on or
-* the container that hosts them.  It is the greatest-common-subset
-* foundation; downstream modules (option_override.hpp, env_override.hpp,
-* attr_override.hpp, ...) provide the engine that walks their own
-* container shape and the element-aware policies that look inside.
-*
+*   This module makes no assumptions about the elements it operates on or the
+* container that hosts them. It is the greatest-common-subset foundation;
+* downstream modules (option_override.hpp, env_override.hpp, attr_override.hpp,
+* ...) provide the engine that walks their own container shape and the
+* element-aware policies that look inside.
 *   Policy contract:
 *     A policy is any struct exposing three nested template aliases:
-*
 *       template<typename B> using on_base_only  = ...;
 *       template<typename D> using on_delta_only = ...;
 *       template<typename B, typename D>
 *       using on_both = ...;
+*   Each alias yields either an element-shaped result or the `dropped` sentinel
+* (meaning "filter this position out of the result"). Strict policies are
+* allowed to make on_delta_only ill-formed for unwanted delta types - the engine
+* is expected to detect on_delta_only via SFINAE and to invoke it lazily (only
+* when a delta-only key actually appears), so concept probes do not trigger
+* strict failures.
 *
-*   Each alias yields either an element-shaped result OR the `dropped`
-* sentinel (meaning "filter this position out of the result").  Strict
-* policies are allowed to make on_delta_only ill-formed for unwanted
-* delta types - the engine is expected to detect on_delta_only via SFINAE
-* and to invoke it lazily (only when a delta-only key actually appears),
-* so concept probes do not trigger strict failures.
+* HOW TO USE
+* ----------
+*   Include it and pick a policy (DKeepDelta, DDropExtras, DStrictSubset and the
+* rest), or compose one with DWithOnBoth, DWithOnBaseOnly and DWithOnDeltaOnly;
+* an engine reads its three aliases.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/override.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    dropped sentinel
-      ----------------
-
-II.   OverridePolicy concept
-      ----------------------
-
-III.  atomic primitives
-      -----------------
-
-IV.   combinators
-      -----------
-
-V.    misc helpers (identity_t, always_drop, always_keep_left, ...)
-      -------------------------------------------------------------
+1.  DROPPED SENTINEL
+    ----------------
+2.  OverridePolicy CONCEPT
+    ----------------------
+3.  ATOMIC PRIMITIVES
+    -----------------
+4.  COMBINATORS
+    -----------
+5.  MISC HELPERS
+    ------------
 */
 
 #ifndef DJINTERP_META_OVERRIDE_HPP
@@ -78,17 +84,18 @@ V.    misc helpers (identity_t, always_drop, always_keep_left, ...)
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::false_type, std::is_same, std::true_type
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"     // framework root
 #include "./type_utility.hpp"  // void_t, clean_t
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   dropped sentinel
-// ===========================================================================
+
+//==============================================================================
+// 1.  DROPPED SENTINEL
+//==============================================================================
 
 // DDropped
 //   type: returned by a policy hook to signal "this position does not
@@ -109,13 +116,14 @@ struct is_dropped : std::is_same<Type, DDropped>
 template<typename Type>
 D_CONSTEXPR bool is_dropped_v = is_dropped<Type>::value;
 
-// ===========================================================================
-// II.  OverridePolicy concept
-// ===========================================================================
+
+//==============================================================================
+// 2.  OverridePolicy CONCEPT
+//==============================================================================
 
 //   THE POLICY CONTRACT, in both faces.
 //
-//   Section I's traits and section III's primitives need nothing above C++14.
+//   Section 1's traits and section 3's primitives need nothing above C++14.
 // The contract below was previously expressed ONLY as a bare C++20 concept,
 // with no trait behind it - the one concept in this framework that is not the
 // PascalCase face of a trait (is_passthrough / Passthrough, is_functor /
@@ -171,9 +179,10 @@ struct is_override_policy
 
 #endif
 
-// ===========================================================================
-// III. atomic primitives
-// ===========================================================================
+
+//==============================================================================
+// 3.  ATOMIC PRIMITIVES
+//==============================================================================
 
 // DKeepBase
 //   primitive: on_both = base; on_base_only = base; on_delta_only = drop.
@@ -186,7 +195,8 @@ struct DKeepBase
     template<typename D>
     using on_delta_only = DDropped;
 
-    template<typename B, typename D>
+    template<typename B,
+             typename D>
     using on_both = B;
 };
 
@@ -204,7 +214,8 @@ struct DKeepDelta
     template<typename D>
     using on_delta_only = D;
 
-    template<typename B, typename D>
+    template<typename B,
+             typename D>
     using on_both = D;
 };
 
@@ -220,7 +231,8 @@ struct DDropExtras
     template<typename D>
     using on_delta_only = DDropped;
 
-    template<typename B, typename D>
+    template<typename B,
+             typename D>
     using on_both = D;
 };
 
@@ -234,7 +246,8 @@ struct DStrictSubset
     template<typename B>
     using on_base_only = B;
 
-    template<typename B, typename D>
+    template<typename B,
+             typename D>
     using on_both = D;
 
     // assert_extension
@@ -269,13 +282,15 @@ struct DDropUnmatchedBase
     template<typename D>
     using on_delta_only = D;
 
-    template<typename B, typename D>
+    template<typename B,
+             typename D>
     using on_both = D;
 };
 
-// ===========================================================================
-// IV.  combinators
-// ===========================================================================
+
+//==============================================================================
+// 4.  COMBINATORS
+//==============================================================================
 
 // DWithOnBoth
 //   combinator: takes a base policy and a binary metafunction F,
@@ -288,7 +303,8 @@ template<typename                           Base,
          template<typename, typename> class F>
 struct DWithOnBoth : Base
 {
-    template<typename B, typename D>
+    template<typename B,
+             typename D>
     using on_both = typename F<B, D>::type;
 };
 
@@ -314,9 +330,10 @@ struct DWithOnDeltaOnly : Base
     using on_delta_only = typename F<D>::type;
 };
 
-// ===========================================================================
-// V.   misc helpers
-// ===========================================================================
+
+//==============================================================================
+// 5.  MISC HELPERS
+//==============================================================================
 
 // identity_t
 //   metafn: yields its argument unchanged.  Useful as a no-op slot
@@ -337,7 +354,8 @@ struct always_drop
 
 // always_keep_left
 //   metafn: binary metafn that always yields its first argument.
-template<typename L, typename>
+template<typename L,
+         typename>
 struct always_keep_left
 {
     using type = L;
@@ -345,7 +363,8 @@ struct always_keep_left
 
 // always_keep_right
 //   metafn: binary metafn that always yields its second argument.
-template<typename, typename R>
+template<typename,
+         typename R>
 struct always_keep_right
 {
     using type = R;

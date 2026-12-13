@@ -1,95 +1,104 @@
 /*******************************************************************************
 * djinterp [meta]                                                cpp_named11.hpp
 *
-* C++11 named requirement type traits:
+* The C++11 named-requirement traits.
 *   Provides precise compile-time detection of fundamental named requirements
-* using the C++11 <type_traits> header. This supersedes the sizeof-based
-* SFINAE approach from cpp_named98.hpp with compiler-intrinsic-backed traits
-* that correctly handle private/deleted special members.
-*
+* using the C++11 <type_traits> header. This supersedes the sizeof-based SFINAE
+* approach from cpp_named98.hpp with compiler-intrinsic-backed traits that
+* correctly handle private/deleted special members.
 *   C++11 introduces rvalue references, enabling MoveConstructible and
-* MoveAssignable detection for the first time. All six core named
-* requirements are now available, along with nothrow variants.
+* MoveAssignable detection for the first time. All six core named requirements
+* are now available, along with nothrow variants.
+*   Supported requirements:
+*     - DefaultConstructible  (is_default_constructible)
+*     - MoveConstructible     (is_move_constructible)        [new in C++11]
+*     - CopyConstructible     (is_copy_constructible)
+*     - MoveAssignable        (is_move_assignable)           [new in C++11]
+*     - CopyAssignable        (is_copy_assignable)
+*     - Destructible          (is_destructible)
+*     - nothrow variants of all of the above                 [new in C++11]
+*     - ScalarType            (is_scalar)                    [new in C++11]
+*     - TriviallyCopyable     (is_trivially_copyable)        [new in C++11]
+*     - TrivialType           (is_trivial)                   [new in C++11]
+*     - StandardLayoutType    (is_standard_layout)           [new in C++11]
+*     - PODType               (is_pod)                       [new in C++11]
+*     - BooleanTestable       (is_boolean_testable)          [new in C++11]
+*     - EqualityComparable    (is_equality_comparable)       [new in C++11]
+*     - LessThanComparable    (is_less_than_comparable)      [new in C++11]
+*     - Swappable             (is_swappable)                 [new in C++11]
+*     - ValueSwappable        (is_value_swappable)           [new in C++11]
+*     - NullablePointer       (is_nullable_pointer)          [new in C++11]
+*     - Hash                  (is_hashable)                  [new in C++11]
+*     - Allocator             (is_allocator)                 [new in C++11]
+*     - FunctionObject        (is_function_object)           [new in C++11]
+*     - Callable              (is_callable)                  [new in C++11]
+*     - Predicate             (is_predicate)                 [new in C++11]
+*     - BinaryPredicate       (is_binary_predicate)          [new in C++11]
+*     - Compare               (is_compare)                   [new in C++11]
+*     - Container             (is_container)                 [new in C++11]
+*     - ReversibleContainer   (is_reversible_container)      [new in C++11]
+*     - AllocatorAwareContainer (is_allocator_aware_container) [new in C++11]
+*     - SequenceContainer     (is_sequence_container)        [new in C++11]
+*     - AssociativeContainer  (is_associative_container)     [new in C++11]
+*     - UnorderedAssociativeContainer
+*                             (is_unordered_associative_container) [new]
+*     - DefaultInsertable     (is_default_insertable)        [new in C++11]
+*     - CopyInsertable        (is_copy_insertable)           [new in C++11]
+*     - MoveInsertable        (is_move_insertable)           [new in C++11]
+*     - EmplaceConstructible  (is_emplace_constructible)     [new in C++11]
+*     - Erasable              (is_erasable)                  [new in C++11]
+*     - LegacyIterator        (is_legacy_iterator)           [new in C++11]
+*     - LegacyInputIterator   (is_legacy_input_iterator)     [new in C++11]
+*     - LegacyOutputIterator  (is_legacy_output_iterator)    [new in C++11]
+*     - LegacyForwardIterator (is_legacy_forward_iterator)   [new in C++11]
+*     - LegacyBidirectionalIterator
+*                             (is_legacy_bidirectional_iterator) [new]
+*     - LegacyRandomAccessIterator
+*                             (is_legacy_random_access_iterator) [new]
+*     - Stream I/O traits     (is_unformatted_input_stream, etc.) [new]
+*     - SeedSequence          (is_seed_sequence)                 [new in C++11]
+*     - UniformRandomBitGenerator (is_uniform_random_bit_generator) [new]
+*     - RandomNumberEngine    (is_random_number_engine)          [new in C++11]
+*     - RandomNumberEngineAdaptor
+*                             (is_random_number_engine_adaptor)  [new]
+*     - RandomNumberDistribution
+*                             (is_random_number_distribution)    [new]
+*     - BasicLockable through SharedTimedMutex                   [new in C++11]
+*     - UnaryTypeTrait         (is_unary_type_trait)             [new in C++11]
+*     - BinaryTypeTrait        (is_binary_type_trait)            [new in C++11]
+*     - TransformationTrait    (is_transformation_trait)         [new in C++11]
+*     - Clock                  (is_clock)                        [new in C++11]
+*     - TrivialClock           (is_trivial_clock)                [new in C++11]
+*     - CharTraits             (is_char_traits)                  [new in C++11]
+*     - BitmaskType            (is_bitmask_type)                 [new in C++11]
+*     - NumericType            (is_numeric_type)                 [new in C++11]
+*     - RegexTraits            (is_regex_traits)                 [new in C++11]
+*     - LiteralType            (is_literal_type_)                [new in C++11]
+*   Feature dependencies:
+*     D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES  - move trait availability
+*   Naming conventions:
+*     djinterp::re_std::is_default_constructible<T>::value
+*     djinterp::re_std::is_nothrow_move_constructible<T>::value
+*     (and so on)
 *
-* SUPPORTED REQUIREMENTS:
-*   - DefaultConstructible  (is_default_constructible)
-*   - MoveConstructible     (is_move_constructible)        [NEW in C++11]
-*   - CopyConstructible     (is_copy_constructible)
-*   - MoveAssignable        (is_move_assignable)           [NEW in C++11]
-*   - CopyAssignable        (is_copy_assignable)
-*   - Destructible          (is_destructible)
-*   - nothrow variants of all of the above                 [NEW in C++11]
-*   - ScalarType            (is_scalar)                    [NEW in C++11]
-*   - TriviallyCopyable     (is_trivially_copyable)        [NEW in C++11]
-*   - TrivialType           (is_trivial)                   [NEW in C++11]
-*   - StandardLayoutType    (is_standard_layout)           [NEW in C++11]
-*   - PODType               (is_pod)                       [NEW in C++11]
-*   - BooleanTestable       (is_boolean_testable)          [NEW in C++11]
-*   - EqualityComparable    (is_equality_comparable)       [NEW in C++11]
-*   - LessThanComparable    (is_less_than_comparable)      [NEW in C++11]
-*   - Swappable             (is_swappable)                 [NEW in C++11]
-*   - ValueSwappable        (is_value_swappable)           [NEW in C++11]
-*   - NullablePointer       (is_nullable_pointer)          [NEW in C++11]
-*   - Hash                  (is_hashable)                  [NEW in C++11]
-*   - Allocator             (is_allocator)                 [NEW in C++11]
-*   - FunctionObject        (is_function_object)           [NEW in C++11]
-*   - Callable              (is_callable)                  [NEW in C++11]
-*   - Predicate             (is_predicate)                 [NEW in C++11]
-*   - BinaryPredicate       (is_binary_predicate)          [NEW in C++11]
-*   - Compare               (is_compare)                   [NEW in C++11]
-*   - Container             (is_container)                 [NEW in C++11]
-*   - ReversibleContainer   (is_reversible_container)      [NEW in C++11]
-*   - AllocatorAwareContainer (is_allocator_aware_container) [NEW in C++11]
-*   - SequenceContainer     (is_sequence_container)        [NEW in C++11]
-*   - AssociativeContainer  (is_associative_container)     [NEW in C++11]
-*   - UnorderedAssociativeContainer
-*                           (is_unordered_associative_container) [NEW]
-*   - DefaultInsertable     (is_default_insertable)        [NEW in C++11]
-*   - CopyInsertable        (is_copy_insertable)           [NEW in C++11]
-*   - MoveInsertable        (is_move_insertable)           [NEW in C++11]
-*   - EmplaceConstructible  (is_emplace_constructible)     [NEW in C++11]
-*   - Erasable              (is_erasable)                  [NEW in C++11]
-*   - LegacyIterator        (is_legacy_iterator)           [NEW in C++11]
-*   - LegacyInputIterator   (is_legacy_input_iterator)     [NEW in C++11]
-*   - LegacyOutputIterator  (is_legacy_output_iterator)    [NEW in C++11]
-*   - LegacyForwardIterator (is_legacy_forward_iterator)   [NEW in C++11]
-*   - LegacyBidirectionalIterator
-*                           (is_legacy_bidirectional_iterator) [NEW]
-*   - LegacyRandomAccessIterator
-*                           (is_legacy_random_access_iterator) [NEW]
-*   - Stream I/O traits     (is_unformatted_input_stream, etc.) [NEW]
-*   - SeedSequence          (is_seed_sequence)                 [NEW in C++11]
-*   - UniformRandomBitGenerator (is_uniform_random_bit_generator) [NEW]
-*   - RandomNumberEngine    (is_random_number_engine)          [NEW in C++11]
-*   - RandomNumberEngineAdaptor
-*                           (is_random_number_engine_adaptor)  [NEW]
-*   - RandomNumberDistribution
-*                           (is_random_number_distribution)    [NEW]
-*   - BasicLockable through SharedTimedMutex                   [NEW in C++11]
-*   - UnaryTypeTrait         (is_unary_type_trait)             [NEW in C++11]
-*   - BinaryTypeTrait        (is_binary_type_trait)            [NEW in C++11]
-*   - TransformationTrait    (is_transformation_trait)         [NEW in C++11]
-*   - Clock                  (is_clock)                        [NEW in C++11]
-*   - TrivialClock           (is_trivial_clock)                [NEW in C++11]
-*   - CharTraits             (is_char_traits)                  [NEW in C++11]
-*   - BitmaskType            (is_bitmask_type)                 [NEW in C++11]
-*   - NumericType            (is_numeric_type)                 [NEW in C++11]
-*   - RegexTraits            (is_regex_traits)                 [NEW in C++11]
-*   - LiteralType            (is_literal_type_)                [NEW in C++11]
+* HOW TO USE
+* ----------
+*   Include it and read the trait for a requirement,
+* re_std::is_move_constructible<T>::value and the rest the description lists.
 *
-* FEATURE DEPENDENCIES:
-*   D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES  - move trait availability
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* NAMING CONVENTIONS:
-*   djinterp::re_std::is_default_constructible<T>::value
-*   djinterp::re_std::is_nothrow_move_constructible<T>::value
-*   (etc.)
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named11.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -144,23 +153,23 @@ TABLE OF CONTENTS
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named11.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // include C++98/03 layer (active only when C++11 is not available)
-#include "cpp_named03.hpp"
+#include "cpp_named03.hpp"  // the C++03 layer, which this one extends
 
 // C++11 trait definitions are active for C++11 and all later standards
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <chrono>
-#include <functional>
-#include <ios>
-#include <iterator>
-#include <memory>
-#include <random>
-#include <type_traits>
-#include <utility>
+#include <chrono>       // std::chrono
+#include <functional>   // std::hash
+#include <ios>          // std::streamsize
+#include <iterator>     // std::iterator_traits, std::bidirectional_iterator_tag
+#include <memory>       // std::allocator, std::allocator_traits
+#include <random>       // std::mt19937
+#include <type_traits>  // std::enable_if, std::is_copy_constructible
+#include <utility>      // std::declval, std::swap
 
 NS_DJINTERP
 D_NAMESPACE(stl)
@@ -201,8 +210,7 @@ struct is_copy_assignable
 };
 
 // is_destructible
-//   trait: evaluates to true if T has an accessible, non-deleted
-// destructor.
+//   trait: evaluates to true if T has an accessible, non-deleted destructor.
 // backed by compiler intrinsics via std::is_destructible.
 template<typename T>
 struct is_destructible
@@ -276,8 +284,7 @@ struct is_nothrow_copy_assignable
 };
 
 // is_nothrow_destructible
-//   trait: evaluates to true if T is destructible without throwing
-// exceptions.
+//   trait: evaluates to true if T is destructible without throwing exceptions.
 template<typename T>
 struct is_nothrow_destructible
 {
@@ -403,8 +410,7 @@ NS_INTERNAL
     };
 
     // equality_comparable_helper
-    //   trait: detects if T supports == and != with bool-convertible
-    // results.
+    //   trait: detects if T supports == and != with bool-convertible results.
     template<typename T,
              typename = void>
     struct equality_comparable_helper
@@ -465,15 +471,15 @@ NS_INTERNAL
 
     // callable_helper
     //   trait: detects if F is callable with Args... .
-    template<typename Void,
-             typename F,
+    template<typename    Void,
+             typename    F,
              typename... Args>
     struct callable_helper
     {
         static constexpr bool value = false;
     };
 
-    template<typename F,
+    template<typename    F,
              typename... Args>
     struct callable_helper<
         decltype(static_cast<void>(
@@ -488,15 +494,15 @@ NS_INTERNAL
     // callable_returns_bool_helper
     //   trait: detects if F(Args...) is well-formed and returns a
     // type contextually convertible to bool.
-    template<typename Void,
-             typename F,
+    template<typename    Void,
+             typename    F,
              typename... Args>
     struct callable_returns_bool_helper
     {
         static constexpr bool value = false;
     };
 
-    template<typename F,
+    template<typename    F,
              typename... Args>
     struct callable_returns_bool_helper<
         decltype(static_cast<void>(
@@ -716,7 +722,7 @@ struct is_function_object
 //   trait: evaluates to true if F is invocable with Args... using
 // INVOKE semantics (handles pointer-to-member, etc.).
 // backed by std::is_invocable (supersedes C++11 direct-call detection).
-template<typename F,
+template<typename    F,
          typename... Args>
 struct is_callable
 {
@@ -770,7 +776,7 @@ struct is_compare
 // note: tests direct invocation `F(Args...)` only. Does not account
 // for std::invoke semantics (pointer-to-member, etc.). See
 // cpp_named17.hpp for std::is_invocable-backed version.
-template<typename F,
+template<typename    F,
          typename... Args>
 struct is_callable
 {
@@ -1095,17 +1101,17 @@ NS_INTERNAL
     // can_alloc_construct
     //   trait: detects if allocator_traits<A>::construct(a, p, args...)
     // is well-formed.
-    template<typename Void,
-             typename T,
-             typename A,
+    template<typename    Void,
+             typename    T,
+             typename    A,
              typename... Args>
     struct can_alloc_construct
     {
         static constexpr bool value = false;
     };
 
-    template<typename T,
-             typename A,
+    template<typename    T,
+             typename    A,
              typename... Args>
     struct can_alloc_construct<
         decltype(static_cast<void>(
@@ -1122,8 +1128,7 @@ NS_INTERNAL
     };
 
     // can_alloc_destroy
-    //   trait: detects if allocator_traits<A>::destroy(a, p) is
-    // well-formed.
+    //   trait: detects if allocator_traits<A>::destroy(a, p) is well-formed.
     template<typename T,
              typename A,
              typename = void>
@@ -1195,8 +1200,8 @@ struct is_move_insertable
 // container using allocator A from Args... (i.e.,
 // allocator_traits<A>::construct(a, p, args...) is well-formed).
 // default: A = std::allocator<T>.
-template<typename T,
-         typename A,
+template<typename    T,
+         typename    A,
          typename... Args>
 struct is_emplace_constructible
 {
@@ -1502,7 +1507,7 @@ struct is_legacy_random_access_iterator
 
 
 //==============================================================================
-// 10. STREAM I/O TRAITS (C++11)
+// 10.  STREAM I/O TRAITS (C++11)
 //==============================================================================
 //   These traits detect whether a type supports the stream interfaces
 // associated with the stream I/O function named requirements. The
@@ -1610,8 +1615,7 @@ struct is_unformatted_input_stream
 
 // is_formatted_input_stream
 //   trait: evaluates to true if S supports formatted input via
-// operator>> as required by the FormattedInputFunction named
-// requirement.
+// operator>> as required by the FormattedInputFunction named requirement.
 template<typename S>
 struct is_formatted_input_stream
 {
@@ -1632,8 +1636,7 @@ struct is_unformatted_output_stream
 
 // is_formatted_output_stream
 //   trait: evaluates to true if S supports formatted output via
-// operator<< as required by the FormattedOutputFunction named
-// requirement.
+// operator<< as required by the FormattedOutputFunction named requirement.
 template<typename S>
 struct is_formatted_output_stream
 {
@@ -1643,7 +1646,7 @@ struct is_formatted_output_stream
 
 
 //==============================================================================
-// 11. RANDOM NUMBER GENERATION TRAITS (C++11)
+// 11.  RANDOM NUMBER GENERATION TRAITS (C++11)
 //==============================================================================
 
 NS_INTERNAL
@@ -1675,8 +1678,7 @@ NS_INTERNAL
 
     // has_urbg_ops
     //   trait: detects UniformRandomBitGenerator members: result_type,
-    // operator(), min(), max(). Verifies result_type is unsigned
-    // integral.
+    // operator(), min(), max(). Verifies result_type is unsigned integral.
     template<typename G,
              typename = void>
     struct has_urbg_ops
@@ -1831,7 +1833,7 @@ struct is_random_number_distribution
 
 
 //==============================================================================
-// 12. CONCURRENCY TRAITS (C++11)
+// 12.  CONCURRENCY TRAITS (C++11)
 //==============================================================================
 
 NS_INTERNAL
@@ -2058,7 +2060,7 @@ struct is_shared_timed_mutex
 
 
 //==============================================================================
-// 13. TYPE TRAIT META-TRAITS (C++11)
+// 13.  TYPE TRAIT META-TRAITS (C++11)
 //==============================================================================
 
 NS_INTERNAL
@@ -2170,7 +2172,7 @@ struct is_transformation_trait
 
 
 //==============================================================================
-// 14. CLOCK AND TRIVIALCLOCK TRAITS (C++11)
+// 14.  CLOCK AND TRIVIALCLOCK TRAITS (C++11)
 //==============================================================================
 
 NS_INTERNAL
@@ -2246,7 +2248,7 @@ struct is_trivial_clock
 
 
 //==============================================================================
-// 15. CHARTRAITS TRAIT (C++11)
+// 15.  CHARTRAITS TRAIT (C++11)
 //==============================================================================
 
 NS_INTERNAL
@@ -2254,8 +2256,7 @@ NS_INTERNAL
     // has_char_traits_ops
     //   trait: detects CharTraits members: char_type, int_type,
     // off_type, pos_type, state_type, eq(), lt(), length(), move(),
-    // copy(), assign(), not_eof(), to_char_type(), to_int_type(),
-    // eof().
+    // copy(), assign(), not_eof(), to_char_type(), to_int_type(), eof().
     template<typename Tr,
              typename = void>
     struct has_char_traits_ops
@@ -2306,7 +2307,7 @@ struct is_char_traits
 
 
 //==============================================================================
-// 16. BITMASKTYPE TRAIT (C++11)
+// 16.  BITMASKTYPE TRAIT (C++11)
 //==============================================================================
 
 NS_INTERNAL
@@ -2350,7 +2351,7 @@ struct is_bitmask_type
 
 
 //==============================================================================
-// 17. NUMERICTYPE TRAIT (C++11)
+// 17.  NUMERICTYPE TRAIT (C++11)
 //==============================================================================
 
 // is_numeric_type
@@ -2371,7 +2372,7 @@ struct is_numeric_type
 
 
 //==============================================================================
-// 18. REGEXTRAITS TRAIT (C++11)
+// 18.  REGEXTRAITS TRAIT (C++11)
 //==============================================================================
 
 NS_INTERNAL
@@ -2425,7 +2426,7 @@ struct is_regex_traits
 
 
 //==============================================================================
-// 19. LITERALTYPE TRAIT (C++11)
+// 19.  LITERALTYPE TRAIT (C++11)
 //==============================================================================
 
 // is_literal_type_v_

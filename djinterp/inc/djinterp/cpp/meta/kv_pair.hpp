@@ -1,11 +1,30 @@
 /*******************************************************************************
 * djinterp [meta]                                                    kv_pair.hpp
 *
+* A minimal key-value pair that meets the .key/.value contract.
+*   DKvPair holds a key and a value under the names the key/value contract
+* reads, .key and .value, so meta/kv.hpp's is_kv_pair recognises it and the
+* option readers take it as an entry. Equality and ordering compare the key
+* alone, which is what a sorted DOptionSet needs; make_kv deduces both types.
+*
+* HOW TO USE
+* ----------
+*   Include it and use DKvPair<Key, Value> as an DOptionSet entry or a table
+* row, or build one with make_kv(key, value).
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*
 *
 * path:      /inc/djinterp/cpp/meta/kv_pair.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -25,10 +44,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::decay
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
@@ -42,7 +60,7 @@ NS_DJINTERP
 //   struct: a minimal key-value pair satisfying the key/value structural
 // contract (.key + .value) that meta/kv.hpp's is_kv_pair detects and
 // option/'s entries are read through. Usable as the value_type of an
-// option_set, as a CLI string table entry, or as a building block for richer
+// DOptionSet, as a CLI string table entry, or as a building block for richer
 // option entry types.
 //   The members are public and named by the contract, not by the m_ rule,
 // as std::pair keeps first and second: a pair is read through them. (They
@@ -63,15 +81,21 @@ struct DKvPair
     DKvPair() = default;
 
     // construct from key + value
-    constexpr DKvPair(const Key&   _k,
-                      const Value& _v)
+    constexpr
+    DKvPair(
+        const Key&   _k,
+        const Value& _v
+    )
         : key(_k),
           value(_v)
     {}
 
     // construct from moved key + value
-    constexpr DKvPair(Key&&   _k,
-                      Value&& _v)
+    constexpr
+    DKvPair(
+        Key&&   _k,
+        Value&& _v
+    )
         : key(static_cast<Key&&>(_k)),
           value(static_cast<Value&&>(_v))
     {}

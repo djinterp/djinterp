@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/c/meta/type_info_c.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -219,8 +219,7 @@ static const dj_type_info16 D_TYPE_C_CUSTOM   = D_TYPE_CUSTOM_();
 // 4.1
 // D_TYPE_OF_EXPR
 //   macro: use C11 _Generic to map an expression's type to the matching
-// dj_type_info16 constant at compile time.  Returns 0 for unrecognised
-// types.
+// dj_type_info16 constant at compile time.  Returns 0 for unrecognised types.
 #define D_TYPE_OF_EXPR(x) _Generic((x),                                        \
     _Bool:              D_TYPE_C_BOOL,                                         \
     char:               D_TYPE_C_CHAR,                                         \

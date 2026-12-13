@@ -101,7 +101,7 @@
 * path:      /inc/djinterp/c/meta/kv.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -785,10 +785,11 @@ d_kv_write(
 #define D_KV_GET(record, member, ptr, out)                                     \
     do                                                                         \
     {                                                                          \
-        const unsigned char* d_internal_kv_base = (const unsigned char*)(ptr); \
+        const unsigned char* dj_internal_kv_base =                             \
+            (const unsigned char*)(ptr);                                       \
                                                                                \
         memcpy(&(out),                                                         \
-               d_internal_kv_base + D_KV_OFFSET(record, member, size_t),       \
+               dj_internal_kv_base + D_KV_OFFSET(record, member, size_t),      \
                D_KV_WIDTH(record, member, size_t));                            \
     } while (0)
 
@@ -814,13 +815,15 @@ d_kv_write(
 #define D_KV_BOTH_OF(record, key_member, value_member, ptr, out)               \
     do                                                                         \
     {                                                                          \
-        const unsigned char* d_internal_kv_base = (const unsigned char*)(ptr); \
+        const unsigned char* dj_internal_kv_base =                             \
+            (const unsigned char*)(ptr);                                       \
                                                                                \
         memcpy(&((out).key),                                                   \
-               d_internal_kv_base + D_KV_OFFSET(record, key_member, size_t),   \
+               dj_internal_kv_base + D_KV_OFFSET(record, key_member, size_t),  \
                D_KV_WIDTH(record, key_member, size_t));                        \
         memcpy(&((out).value),                                                 \
-               d_internal_kv_base + D_KV_OFFSET(record, value_member, size_t), \
+               dj_internal_kv_base +                                           \
+                   D_KV_OFFSET(record, value_member, size_t),                  \
                D_KV_WIDTH(record, value_member, size_t));                      \
     } while (0)
 
@@ -841,10 +844,11 @@ d_kv_write(
 #define D_KV_AT(type, ptr, offset, out)                                        \
     do                                                                         \
     {                                                                          \
-        const unsigned char* d_internal_kv_base = (const unsigned char*)(ptr); \
+        const unsigned char* dj_internal_kv_base =                             \
+            (const unsigned char*)(ptr);                                       \
                                                                                \
         memcpy(&(out),                                                         \
-               d_internal_kv_base + (size_t)(offset),                          \
+               dj_internal_kv_base + (size_t)(offset),                         \
                sizeof(type));                                                  \
     } while (0)
 
@@ -854,10 +858,11 @@ d_kv_write(
 #define D_KV_AT_SIZE(ptr, offset, size, out)                                   \
     do                                                                         \
     {                                                                          \
-        const unsigned char* d_internal_kv_base = (const unsigned char*)(ptr); \
+        const unsigned char* dj_internal_kv_base =                             \
+            (const unsigned char*)(ptr);                                       \
                                                                                \
         memcpy(&(out),                                                         \
-               d_internal_kv_base + (size_t)(offset),                          \
+               dj_internal_kv_base + (size_t)(offset),                         \
                (size_t)(size));                                                \
     } while (0)
 
@@ -875,13 +880,14 @@ d_kv_write(
 #define D_KV_BOTH_PACKED(key_type, value_type, ptr, out)                       \
     do                                                                         \
     {                                                                          \
-        const unsigned char* d_internal_kv_base = (const unsigned char*)(ptr); \
+        const unsigned char* dj_internal_kv_base =                             \
+            (const unsigned char*)(ptr);                                       \
                                                                                \
         memcpy(&((out).key),                                                   \
-               d_internal_kv_base,                                             \
+               dj_internal_kv_base,                                            \
                sizeof(key_type));                                              \
         memcpy(&((out).value),                                                 \
-               d_internal_kv_base + sizeof(key_type),                          \
+               dj_internal_kv_base + sizeof(key_type),                         \
                sizeof(value_type));                                            \
     } while (0)
 

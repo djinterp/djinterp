@@ -1,50 +1,111 @@
 /*******************************************************************************
 * djinterp [meta]                                                cpp_named23.hpp
 *
-* C++23 named requirement type traits:
+* The C++23 named-requirement concepts and diagnostic macros.
 *   Extends the C++20 named requirement traits with C++23 refinements:
-*   - Expression-based concept definitions using `requires` expressions
-*     for direct semantic validation (not just type trait wrappers)
-*   - Nothrow compound concepts
-*   - Static assertion diagnostic helpers
+*     - Expression-based concept definitions using `requires` expressions
+*       for direct semantic validation (not just type trait wrappers)
+*     - Nothrow compound concepts
+*     - Static assertion diagnostic helpers
+*   Additions over C++20:
+*     - concepts::explicit_default_constructible  (requires-expression based)
+*     - concepts::explicit_copy_constructible     (requires-expression based)
+*     - concepts::explicit_move_constructible     (requires-expression based)
+*     - concepts::explicit_copy_assignable        (requires-expression based)
+*     - concepts::explicit_move_assignable        (requires-expression based)
+*     - concepts::explicit_destructible           (requires-expression based)
+*     - concepts::nothrow_fully_copyable          (compound nothrow)
+*     - concepts::nothrow_fully_movable           (compound nothrow)
+*     - concepts::nothrow_value_type              (compound nothrow)
+*     - D_STATIC_ASSERT_VALUE_TYPE(T) diagnostic macro
+*     - ImplicitLifetimeType        (is_implicit_lifetime)
+*     - concepts::implicit_lifetime_type
+*     - D_STATIC_ASSERT_TRIVIALLY_COPYABLE, D_STATIC_ASSERT_STANDARD_LAYOUT,
+*       D_STATIC_ASSERT_POD diagnostic macros
+*     - LayoutMapping              (is_layout_mapping)        [gated
+*       __cpp_lib_mdspan]
+*     - LayoutMappingPolicy        (is_layout_mapping_policy) [gated
+*       __cpp_lib_mdspan]
+*     - AccessorPolicy             (is_accessor_policy)       [gated
+*       __cpp_lib_mdspan]
+*     - Range expression-based concepts                       [gated
+*       __cpp_lib_ranges]
+*     - Concurrency expression-based concepts
+*   Note on explicit concepts. The `explicit_*` concepts use `requires`
+* expressions to test the syntactic operations directly, rather than delegating
+* to std::is_*_v traits. This can catch subtle cases where trait intrinsics
+* disagree with actual expression validity, and it gives a clearer subsumption
+* ordering.
+*   Feature dependencies:
+*     D_ENV_CPP_FEATURE_LANG_CONCEPTS             - concept availability
+*     D_ENV_CPP_FEATURE_LANG_IF_CONSTEVAL         - if consteval
 *
-* ADDITIONS OVER C++20:
-*   - concepts::explicit_default_constructible  (requires-expression based)
-*   - concepts::explicit_copy_constructible     (requires-expression based)
-*   - concepts::explicit_move_constructible     (requires-expression based)
-*   - concepts::explicit_copy_assignable        (requires-expression based)
-*   - concepts::explicit_move_assignable        (requires-expression based)
-*   - concepts::explicit_destructible           (requires-expression based)
-*   - concepts::nothrow_fully_copyable          (compound nothrow)
-*   - concepts::nothrow_fully_movable           (compound nothrow)
-*   - concepts::nothrow_value_type              (compound nothrow)
-*   - D_STATIC_ASSERT_VALUE_TYPE(T) diagnostic macro
-*   - ImplicitLifetimeType        (is_implicit_lifetime)
-*   - concepts::implicit_lifetime_type
-*   - D_STATIC_ASSERT_TRIVIALLY_COPYABLE, D_STATIC_ASSERT_STANDARD_LAYOUT,
-*     D_STATIC_ASSERT_POD diagnostic macros
-*   - LayoutMapping              (is_layout_mapping)        [gated __cpp_lib_mdspan]
-*   - LayoutMappingPolicy        (is_layout_mapping_policy) [gated __cpp_lib_mdspan]
-*   - AccessorPolicy             (is_accessor_policy)       [gated __cpp_lib_mdspan]
-*   - Range expression-based concepts                       [gated __cpp_lib_ranges]
-*   - Concurrency expression-based concepts
+* HOW TO USE
+* ----------
+*   Include it and constrain with the explicit_* concepts, or assert a type with
+* D_STATIC_ASSERT_VALUE_TYPE(T) for a readable diagnostic.
 *
-* NOTE ON EXPLICIT CONCEPTS:
-*   The `explicit_*` concepts use `requires` expressions to directly test
-*   the syntactic operations, rather than delegating to std::is_*_v traits.
-*   This can catch subtle cases where trait intrinsics disagree with actual
-*   expression validity and provides clearer subsumption ordering.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* FEATURE DEPENDENCIES:
-*   D_ENV_CPP_FEATURE_LANG_CONCEPTS             - concept availability
-*   D_ENV_CPP_FEATURE_LANG_IF_CONSTEVAL         - if consteval
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++23 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named23.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  EXPRESSION-BASED CONCEPTS (C++23)
+    ---------------------------------
+2.  NOTHROW COMPOUND CONCEPTS (C++23)
+    ---------------------------------
+3.  EXPRESSION-BASED COMPARISON CONCEPTS (C++23)
+    --------------------------------------------
+4.  STATIC ASSERTION DIAGNOSTIC HELPERS (C++23)
+    -------------------------------------------
+5.  IMPLICIT LIFETIME TYPE TRAIT (C++23)
+    ------------------------------------
+6.  TYPE CLASSIFICATION STATIC ASSERTION MACROS (C++23)
+    ---------------------------------------------------
+7.  CONTAINER EXPRESSION-BASED CONCEPTS (C++23)
+    -------------------------------------------
+8.  CONTAINER STATIC ASSERTION MACROS (C++23)
+    -----------------------------------------
+9.  CONTAINER ELEMENT EXPRESSION-BASED CONCEPTS (C++23)
+    ---------------------------------------------------
+10. CONTAINER ELEMENT STATIC ASSERTION MACROS (C++23)
+    -------------------------------------------------
+11. ITERATOR CONCEPTS (C++23)
+    -------------------------
+12. ITERATOR STATIC ASSERTION MACROS (C++23)
+    ----------------------------------------
+13. STREAM I/O AND RANDOM EXPRESSION-BASED CONCEPTS (C++23)
+    -------------------------------------------------------
+14. STREAM I/O AND RANDOM STATIC ASSERTION MACROS (C++23)
+    -----------------------------------------------------
+15. CONCURRENCY EXPRESSION-BASED CONCEPTS (C++23)
+    ---------------------------------------------
+16. CONCURRENCY STATIC ASSERTION MACROS (C++23)
+    -------------------------------------------
+17. RANGE EXPRESSION-BASED CONCEPTS (C++23)
+    ---------------------------------------
+18. MULTIDIMENSIONAL VIEW CUSTOMIZATION TRAITS (C++23)
+    --------------------------------------------------
+19. MDSPAN STATIC ASSERTION MACROS (C++23)
+    --------------------------------------
+20. MISCELLANEOUS EXPRESSION-BASED CONCEPTS (C++23)
+    -----------------------------------------------
+21. MISCELLANEOUS STATIC ASSERTION MACROS (C++23)
+    ---------------------------------------------
+*/
 
 #ifndef DJINTERP_META_STL_CPP_NAMED23_HPP
 #define DJINTERP_META_STL_CPP_NAMED23_HPP 1
@@ -55,33 +116,34 @@
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named23.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // include C++20 layer
-#include "cpp_named20.hpp"
+#include "cpp_named20.hpp"  // the C++20 layer, which this one extends
 
 // C++23 additions are active for C++23 and all later standards
 #if D_ENV_LANG_IS_CPP23_OR_HIGHER
 
 // std
-#include <chrono>
-#include <concepts>
-#include <ios>
-#include <iterator>
-#include <random>
-#include <type_traits>
+#include <chrono>       // std::chrono
+#include <concepts>     // std::convertible_to, std::same_as
+#include <ios>          // std::streamsize
+#include <iterator>     // std::iterator_traits, std::input_or_output_iterator
+#include <random>       // std::mt19937
+#include <type_traits>  // std::is_copy_assignable, std::is_copy_constructible
 // the feature-tested header, at file scope: a standard header inside a
 // namespace declares the library in it
 #if D_ENV_CPP_FEATURE_STL_MDSPAN
-    #include <mdspan>
+    #include <mdspan>  // std::extents
 #endif  // D_ENV_CPP_FEATURE_STL_MDSPAN
 
 NS_DJINTERP
 D_NAMESPACE(stl)
 
-// =========================================================================
-// I.   EXPRESSION-BASED CONCEPTS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 1.  EXPRESSION-BASED CONCEPTS (C++23)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -143,9 +205,9 @@ D_NAMESPACE(concepts)
         { _dst = std::declval<T&&>() } -> std::same_as<T&>;
     };
 
-    // =====================================================================
-    // II.  NOTHROW COMPOUND CONCEPTS (C++23)
-    // =====================================================================
+    //==========================================================================
+    // 2.  NOTHROW COMPOUND CONCEPTS (C++23)
+    //==========================================================================
 
     // nothrow_fully_copyable
     //   concept: constrains T to types satisfying both
@@ -175,9 +237,9 @@ D_NAMESPACE(concepts)
           nothrow_move_assignable<T>       &&
           nothrow_destructible<T> );
 
-    // =====================================================================
-    // III. EXPRESSION-BASED COMPARISON CONCEPTS (C++23)
-    // =====================================================================
+    //==========================================================================
+    // 3.  EXPRESSION-BASED COMPARISON CONCEPTS (C++23)
+    //==========================================================================
 
     // explicit_equality_comparable
     //   concept: constrains T using requires-expressions to directly
@@ -225,9 +287,10 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// III. STATIC ASSERTION DIAGNOSTIC HELPERS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 4.  STATIC ASSERTION DIAGNOSTIC HELPERS (C++23)
+//==============================================================================
 
 // D_STATIC_ASSERT_DEFAULT_CONSTRUCTIBLE
 //   macro: static_assert that T is default-constructible with a
@@ -279,8 +342,7 @@ NS_END  // concepts
 
 // D_STATIC_ASSERT_VALUE_TYPE
 //   macro: static_assert that T satisfies all six core named
-// requirements. Produces individual error messages for each failed
-// requirement.
+// requirements. Produces individual error messages for each failed requirement.
 #define D_STATIC_ASSERT_VALUE_TYPE(T)                                     \
     D_STATIC_ASSERT_DEFAULT_CONSTRUCTIBLE(T);                             \
     D_STATIC_ASSERT_COPY_CONSTRUCTIBLE(T);                                \
@@ -289,9 +351,10 @@ NS_END  // concepts
     D_STATIC_ASSERT_MOVE_ASSIGNABLE(T);                                   \
     D_STATIC_ASSERT_DESTRUCTIBLE(T)
 
-// =========================================================================
-// IV.  IMPLICIT LIFETIME TYPE TRAIT (C++23)
-// =========================================================================
+
+//==============================================================================
+// 5.  IMPLICIT LIFETIME TYPE TRAIT (C++23)
+//==============================================================================
 
 // is_implicit_lifetime
 //   trait: evaluates to true if T is an implicit-lifetime type (a type
@@ -343,9 +406,10 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// V.   TYPE CLASSIFICATION STATIC ASSERTION MACROS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 6.  TYPE CLASSIFICATION STATIC ASSERTION MACROS (C++23)
+//==============================================================================
 
 // D_STATIC_ASSERT_TRIVIALLY_COPYABLE
 //   macro: static_assert that T is trivially copyable with a
@@ -364,8 +428,7 @@ NS_END  // concepts
         "Type " #T " does not satisfy StandardLayoutType")
 
 // D_STATIC_ASSERT_POD
-//   macro: static_assert that T is a POD type with a descriptive
-// error message.
+//   macro: static_assert that T is a POD type with a descriptive error message.
 // note: PODType is deprecated in C++20.
 #define D_STATIC_ASSERT_POD(T)                                            \
     D_STATIC_ASSERT_TRIVIALLY_COPYABLE(T);                                \
@@ -374,9 +437,10 @@ NS_END  // concepts
         std::is_trivial_v<T>,                                             \
         "Type " #T " does not satisfy TrivialType (required for POD)")
 
-// =========================================================================
-// VI.  CONTAINER EXPRESSION-BASED CONCEPTS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 7.  CONTAINER EXPRESSION-BASED CONCEPTS (C++23)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -488,13 +552,13 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// VII. CONTAINER STATIC ASSERTION MACROS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 8.  CONTAINER STATIC ASSERTION MACROS (C++23)
+//==============================================================================
 
 // D_STATIC_ASSERT_CONTAINER
-//   macro: static_assert that C satisfies the Container named
-// requirement.
+//   macro: static_assert that C satisfies the Container named requirement.
 #define D_STATIC_ASSERT_CONTAINER(C)                                      \
     static_assert(                                                         \
         djinterp::re_std::is_container_v<C>,                              \
@@ -536,9 +600,10 @@ NS_END  // concepts
         djinterp::re_std::is_unordered_associative_container_v<C>,        \
         "Type " #C " does not satisfy UnorderedAssociativeContainer")
 
-// =========================================================================
-// VIII. CONTAINER ELEMENT EXPRESSION-BASED CONCEPTS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 9.  CONTAINER ELEMENT EXPRESSION-BASED CONCEPTS (C++23)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -595,9 +660,10 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// IX.  CONTAINER ELEMENT STATIC ASSERTION MACROS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 10.  CONTAINER ELEMENT STATIC ASSERTION MACROS (C++23)
+//==============================================================================
 
 D_ENV_PP_VARIADIC_QUIET_BEGIN
 
@@ -639,9 +705,10 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 
 D_ENV_PP_VARIADIC_QUIET_END
 
-// =========================================================================
-// X.   ITERATOR CONCEPTS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 11.  ITERATOR CONCEPTS (C++23)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -731,13 +798,13 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// XI.  ITERATOR STATIC ASSERTION MACROS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 12.  ITERATOR STATIC ASSERTION MACROS (C++23)
+//==============================================================================
 
 // D_STATIC_ASSERT_LEGACY_ITERATOR
-//   macro: static_assert that I satisfies the LegacyIterator
-// named requirement.
+//   macro: static_assert that I satisfies the LegacyIterator named requirement.
 #define D_STATIC_ASSERT_LEGACY_ITERATOR(I)                                \
     static_assert(                                                         \
         djinterp::re_std::is_legacy_iterator_v<I>,                        \
@@ -779,9 +846,10 @@ NS_END  // concepts
         djinterp::re_std::is_legacy_random_access_iterator_v<I>,          \
         "Type " #I " does not satisfy LegacyRandomAccessIterator")
 
-// =========================================================================
-// XII. STREAM I/O AND RANDOM EXPRESSION-BASED CONCEPTS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 13.  STREAM I/O AND RANDOM EXPRESSION-BASED CONCEPTS (C++23)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -817,8 +885,7 @@ D_NAMESPACE(concepts)
 
     // explicit_uniform_random_bit_generator
     //   concept: constrains G using requires-expressions to directly
-    // test UniformRandomBitGenerator operations with return type
-    // constraints.
+    // test UniformRandomBitGenerator operations with return type constraints.
     template<typename G>
     concept explicit_uniform_random_bit_generator =
         ( std::unsigned_integral<typename G::result_type> &&
@@ -866,9 +933,10 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// XIII. STREAM I/O AND RANDOM STATIC ASSERTION MACROS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 14.  STREAM I/O AND RANDOM STATIC ASSERTION MACROS (C++23)
+//==============================================================================
 
 // D_STATIC_ASSERT_UNFORMATTED_INPUT_STREAM
 //   macro: static_assert that S supports unformatted input.
@@ -922,9 +990,10 @@ NS_END  // concepts
         djinterp::re_std::is_random_number_distribution_v<D>,             \
         "Type " #D " does not satisfy RandomNumberDistribution")
 
-// =========================================================================
-// XIV. CONCURRENCY EXPRESSION-BASED CONCEPTS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 15.  CONCURRENCY EXPRESSION-BASED CONCEPTS (C++23)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -996,9 +1065,10 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// XV.  CONCURRENCY STATIC ASSERTION MACROS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 16.  CONCURRENCY STATIC ASSERTION MACROS (C++23)
+//==============================================================================
 
 // D_STATIC_ASSERT_BASIC_LOCKABLE
 //   macro: static_assert that M satisfies BasicLockable.
@@ -1039,9 +1109,10 @@ NS_END  // concepts
         djinterp::re_std::is_shared_mutex_v<M>,                           \
         "Type " #M " does not satisfy SharedMutex")
 
-// =========================================================================
-// XVI. RANGE EXPRESSION-BASED CONCEPTS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 17.  RANGE EXPRESSION-BASED CONCEPTS (C++23)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #if D_ENV_CPP_FEATURE_STL_RANGES
@@ -1074,9 +1145,10 @@ NS_END  // concepts
 #endif  // D_ENV_CPP_FEATURE_STL_RANGES
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// XVII. MULTIDIMENSIONAL VIEW CUSTOMIZATION TRAITS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 18.  MULTIDIMENSIONAL VIEW CUSTOMIZATION TRAITS (C++23)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_STL_MDSPAN
 
@@ -1135,8 +1207,7 @@ NS_INTERNAL
 
     // has_accessor_policy_ops
     //   trait: detects AccessorPolicy members: element_type,
-    // reference (nested types), data_handle_type, offset(h, i),
-    // access(h, i).
+    // reference (nested types), data_handle_type, offset(h, i), access(h, i).
     template<typename A,
              typename = void>
     struct has_accessor_policy_ops
@@ -1273,26 +1344,28 @@ D_NAMESPACE(concepts)
     //   concept: constrains A using requires-expressions to directly
     // test AccessorPolicy operations with type constraints.
     template<typename A>
-    concept explicit_accessor_policy = requires(const A               _a,
-                                                typename A::data_handle_type _h,
-                                                std::size_t                   _i)
-    {
-        typename A::element_type;
-        typename A::reference;
-        typename A::data_handle_type;
-        { _a.offset(_h, _i) }
-            -> std::same_as<typename A::data_handle_type>;
-        { _a.access(_h, _i) }
-            -> std::same_as<typename A::reference>;
-    };
+    concept explicit_accessor_policy =
+        requires(const A                      _a,
+                 typename A::data_handle_type _h,
+                 std::size_t                  _i)
+        {
+            typename A::element_type;
+            typename A::reference;
+            typename A::data_handle_type;
+            { _a.offset(_h, _i) }
+                -> std::same_as<typename A::data_handle_type>;
+            { _a.access(_h, _i) }
+                -> std::same_as<typename A::reference>;
+        };
 
 NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// XVIII. MDSPAN STATIC ASSERTION MACROS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 19.  MDSPAN STATIC ASSERTION MACROS (C++23)
+//==============================================================================
 
 // D_STATIC_ASSERT_LAYOUT_MAPPING
 //   macro: static_assert that M satisfies LayoutMapping.
@@ -1317,9 +1390,10 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_STL_MDSPAN
 
-// =========================================================================
-// XIX. MISCELLANEOUS EXPRESSION-BASED CONCEPTS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 20.  MISCELLANEOUS EXPRESSION-BASED CONCEPTS (C++23)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -1381,9 +1455,10 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// XX.  MISCELLANEOUS STATIC ASSERTION MACROS (C++23)
-// =========================================================================
+
+//==============================================================================
+// 21.  MISCELLANEOUS STATIC ASSERTION MACROS (C++23)
+//==============================================================================
 
 // D_STATIC_ASSERT_CLOCK
 //   macro: static_assert that C satisfies Clock.

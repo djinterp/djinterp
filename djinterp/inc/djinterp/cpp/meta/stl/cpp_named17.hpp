@@ -1,35 +1,46 @@
 /*******************************************************************************
 * djinterp [meta]                                                cpp_named17.hpp
 *
-* C++17 named requirement type traits:
+* The C++17 named-requirement traits: trivial and compound ones.
 *   Extends the C++14 named requirement traits with:
-*   - inline constexpr variable templates (ODR-safe across translation units)
-*   - Compound requirement traits using std::conjunction / std::disjunction
-*   - Trivially-qualified variants (is_trivially_*)
+*     - inline constexpr variable templates (ODR-safe across translation units)
+*     - Compound requirement traits using std::conjunction / std::disjunction
+*     - Trivially-qualified variants (is_trivially_*)
+*   Additions over C++14:
+*     - inline constexpr _v helpers (ODR-safe)
+*     - is_trivially_default_constructible<T>
+*     - is_trivially_copy_constructible<T>
+*     - is_trivially_move_constructible<T>
+*     - is_trivially_copy_assignable<T>
+*     - is_trivially_move_assignable<T>
+*     - is_trivially_destructible<T>
+*     - is_fully_constructible<T>     (compound: default + copy + move)
+*     - is_fully_assignable<T>        (compound: copy + move)
+*     - is_fully_copyable<T>          (compound: copy construct + copy assign)
+*     - is_fully_movable<T>           (compound: move construct + move assign)
+*     - is_value_type<T>              (compound: all six named requirements)
+*   Feature dependencies:
+*     D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES   - inline constexpr
+*     D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES  - move trait availability
 *
-* ADDITIONS OVER C++14:
-*   - inline constexpr _v helpers (ODR-safe)
-*   - is_trivially_default_constructible<T>
-*   - is_trivially_copy_constructible<T>
-*   - is_trivially_move_constructible<T>
-*   - is_trivially_copy_assignable<T>
-*   - is_trivially_move_assignable<T>
-*   - is_trivially_destructible<T>
-*   - is_fully_constructible<T>     (compound: default + copy + move)
-*   - is_fully_assignable<T>        (compound: copy + move)
-*   - is_fully_copyable<T>          (compound: copy construct + copy assign)
-*   - is_fully_movable<T>           (compound: move construct + move assign)
-*   - is_value_type<T>              (compound: all six named requirements)
+* HOW TO USE
+* ----------
+*   Include it and read is_trivially_copy_constructible<T>, is_value_type<T> and
+* the rest, through ::value or the inline _v forms.
 *
-* FEATURE DEPENDENCIES:
-*   D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES  - inline constexpr
-*   D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES - move trait availability
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named17.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -60,16 +71,16 @@ TABLE OF CONTENTS
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named17.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // include C++14 layer
-#include "cpp_named14.hpp"
+#include "cpp_named14.hpp"  // the C++14 layer, which this one extends
 
 // C++17 additions are active for C++17 and all later standards
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_copy_assignable, std::is_copy_constructible
 
 NS_DJINTERP
 D_NAMESPACE(stl)
@@ -301,8 +312,7 @@ inline constexpr bool is_value_type_v =
 //==============================================================================
 
 // is_nothrow_swappable
-//   trait: evaluates to true if T is swappable without throwing
-// exceptions.
+//   trait: evaluates to true if T is swappable without throwing exceptions.
 template<typename T>
 struct is_nothrow_swappable
 {
@@ -380,8 +390,7 @@ NS_END  // internal
 // is_contiguous_container
 //   trait: evaluates to true if C satisfies the structural
 // requirements of the ContiguousContainer named requirement: is a
-// Container with a data() member returning a pointer to contiguous
-// storage.
+// Container with a data() member returning a pointer to contiguous storage.
 // note: introduced in C++17. Does not verify contiguous_iterator
 // concept on iterators (that requires C++20 concepts).
 template<typename C>
@@ -417,8 +426,7 @@ NS_INTERNAL
     //   trait: detects if iterator_traits<I>::iterator_category is
     // or derives from contiguous_iterator_tag. Since
     // std::contiguous_iterator_tag is formally C++20, this SFINAE
-    // check gracefully returns false on implementations that do not
-    // provide it.
+    // check gracefully returns false on implementations that do not provide it.
     template<typename I,
              typename = void>
     struct is_contiguous_iterator_tag

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                   concepts_tests_composite.cpp
 *
-*   Tests for concepts.hpp section II.2: composite type concepts.
+*   Tests for concepts.hpp section 3.2: composite type concepts.
 * Covers: is_arithmetic_c, is_fundamental_c, is_scalar_c, is_object_c,
 * is_compound_c.
 *
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_composite.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // djinterp

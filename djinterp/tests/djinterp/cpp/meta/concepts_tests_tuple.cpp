@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                       concepts_tests_tuple.cpp
 *
-*   Tests for concepts.hpp section II.4: tuple concepts.
+*   Tests for concepts.hpp section 3.4: tuple concepts.
 * Covers: is_tuple_c, tuple_like, homogeneous_tuple, empty_tuple,
 * nonempty_tuple, single_element_tuple.
 *
@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_tuple.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // std
@@ -96,7 +96,7 @@ bool concepts_tests_tuple()
     DT_NOT_CONCEPT(homogeneous_tuple<heterogeneous_tuple_t>);
     //   empty tuple is intentionally NOT classified as homogeneous -
     // the trait's "all same" predicate requires at least one type to
-    // sample from.  See the helper in concepts.hpp section II.4 -
+    // sample from.  See the helper in concepts.hpp section 3.4 -
     // is_tuple_homogeneous_impl only inherits true_type for the
     // single-element and N-element-same specializations, leaving
     // empty as the primary false_type.

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                     concepts_tests_logical.cpp
 *
-*   Tests for concepts.hpp section II.8: logical concepts.
+*   Tests for concepts.hpp section 3.8: logical concepts.
 * Covers: all_of, any_of, none_of, exactly_one_of, xor_of.
 *
 *   These concepts take type predicates - types that expose a `::value`
@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_logical.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // djinterp

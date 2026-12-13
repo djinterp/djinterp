@@ -1,14 +1,14 @@
 /*******************************************************************************
 * djinterp [meta]                                   concepts_tests_invocable.cpp
 *
-*   Tests for concepts.hpp section II.9: invocable concepts.
+*   Tests for concepts.hpp section 3.9: invocable concepts.
 * Covers: invocable_r, nothrow_invocable, nothrow_invocable_r.
 *
 *   Key semantic notes:
 *     - invocable_r short-circuits on void: if `_Ret` is void, the
 *       return-type convertibility check is skipped (so any invocable
 *       expression qualifies regardless of its return type).  This is
-*       documented behaviour - see concepts.hpp section II.9.
+*       documented behaviour - see concepts.hpp section 3.9.
 *     - nothrow_invocable / nothrow_invocable_r distinguish callables
 *       declared `noexcept` from those that may throw.  The returns_int
 *       fixture is NOT noexcept; returns_int_noexcept is.  These two
@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_invocable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // djinterp

@@ -1,102 +1,89 @@
 /*******************************************************************************
 * djinterp [meta]                                            tuple_partition.hpp
 *
-* djinterp tuple partitioning module:
-*   Slicing a flat parameter pack or tuple into a sequence of sub-tuples
-* of specified sizes, with optional remainder.  Three orthogonal axes:
-*
-*   1. SIZING
-*        sized        — uniform chunk size N.
-*        unsuffixed   — variable sizes via `DSizes<N1, N2, ...>` wrapper.
-*
-*   2. LEVEL
-*        type-level   — traits producing tuple types from type packs.
-*        value-level  — constexpr functions producing tuple instances.
-*
-*   3. VALUE-LEVEL OWNERSHIP
-*        copy_*       — non-destructive.  Reads from `const T&` input;
+* Slicing a pack or tuple into sub-tuples of given sizes.
+*   Slicing a flat parameter pack or tuple into a sequence of sub-tuples of
+* specified sizes, with optional remainder. Three orthogonal axes:
+*   1. Sizing
+*        sized        - uniform chunk size N.
+*        unsuffixed   - variable sizes via `DSizes<N1, N2, ...>` wrapper.
+*   2. Level
+*        type-level   - traits producing tuple types from type packs.
+*        value-level  - constexpr functions producing tuple instances.
+*   3. Value-level ownership
+*        copy_*       - non-destructive.  Reads from `const T&` input;
 *                       result is a fresh tuple of (copies of) the
 *                       sliced elements.  Original is untouched.
-*        partition_*  — destructive.  Reads from `T&&` input; elements
-*                       are MOVED into the result.  Original is left
+*        partition_*  - destructive.  Reads from `T&&` input; elements
+*                       are moved into the result.  Original is left
 *                       in a moved-from state.
-*
-*   At the type level there is only one direction (a trait can't
-* mutate a type), so the type-level surface is just `partition_tuples`
-* and `partition_tuples_sized`.  The `copy_*` naming applies only to
-* the value-level functions.
-*
-*   SOURCE FORM:
-*   Every trait and every function accepts the source as either a
-* `std::tuple<Ts...>` or a bare `Ts...` variadic pack.  Partial
-* specializations on `std::tuple` route to the underlying pack form.
-*
-*   REMAINDER:
-*   When the sizes consume fewer elements than the source, the leftover
-* elements form a final remainder tuple appended to the result.  The
-* remainder tuple is ALWAYS emitted, including as an empty `std::tuple<>`
-* when sizes consume the source exactly.  This guarantees a uniform
-* output shape: `partition_tuples_sized_t<2, A,B,C,D>` produces
-* `tuple<tuple<A,B>, tuple<C,D>, tuple<>>` — three tuples regardless of
-* whether the partition is "exact" or "leaves leftover."
-*
-*   STATIC ASSERTS:
-*   Every form static_asserts that the sum of requested sizes does not
-* exceed the source size, so over-partitioning fails at the declaration
+*   At the type level there is only one direction (a trait can't mutate a type),
+* so the type-level surface is just `partition_tuples` and
+* `partition_tuples_sized`. The `copy_*` naming applies only to the value-level
+* functions.
+*   Source form. Every trait and every function accepts the source as either a
+* `std::tuple<Ts...>` or a bare `Ts...` variadic pack. Partial specializations
+* on `std::tuple` route to the underlying pack form.
+*   Remainder. When the sizes consume fewer elements than the source, the
+* leftover elements form a final remainder tuple appended to the result. The
+* remainder tuple is always emitted, including as an empty `std::tuple<>` when
+* sizes consume the source exactly. This guarantees a uniform output shape:
+* `partition_tuples_sized_t<2, A,B,C,D>` produces `tuple<tuple<A,B>, tuple<C,D>,
+* tuple<>>` - three tuples regardless of whether the partition is "exact" or
+* "leaves leftover."
+*   Static asserts. Every form static_asserts that the sum of requested sizes
+* does not exceed the source size, so over-partitioning fails at the declaration
 * site rather than producing nonsense.
-*
-*   HISTORY:
-*   This header supersedes `dtuple_chunks.hpp`.  The replacements are:
+*   History. This header supersedes `dtuple_chunks.hpp`. The replacements are:
 *       tuple_chunks<N, Ts...>       -> partition_tuples_sized<N, Ts...>
 *       chunks<N>(args...)            -> copy_tuples_sized<N>(args...)
 *       pack_chunks<N, Vs...>         -> DPartitionPackSized<N, Vs...>
 *       DNttpChunk                     -> DNttpChunk (unchanged)
-*
 *   For variable chunk sizes, the new `DSizes<...>` and corresponding
-* `partition_tuples`, `copy_tuples`, `partition_tuples` (value-level),
-* and `partition_pack` traits/functions have no prior equivalent.
+* `partition_tuples`, `copy_tuples`, `partition_tuples` (value-level), and
+* `partition_pack` traits/functions have no prior equivalent.
+*
+* HOW TO USE
+* ----------
+*   Include it and name partition_tuples_sized_t<N, Ts...> or
+* partition_tuples_t<DSizes<...>, Ts...> for types, or call copy_tuples_sized
+* and partition_tuples_sized on values; the remainder is always the last tuple.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/tuple_partition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  sizes wrapper
+1.  SIZES WRAPPER
     -------------
-2.  Type-level partitioning — variable sizes
+2.  TYPE-LEVEL PARTITIONING - VARIABLE SIZES
     ----------------------------------------
-    1.    partition_tuples<Sizes, Source...>
-    2.    partition_tuples_t
-3.  Type-level partitioning — uniform size
+3.  TYPE-LEVEL PARTITIONING - UNIFORM SIZE
     --------------------------------------
-    1.    partition_tuples_sized<N, Source...>
-    2.    partition_tuples_sized_t
-4.  Value-level copy — uniform size
+4.  VALUE-LEVEL COPY - UNIFORM SIZE
     -------------------------------
-    1.    copy_tuples_sized<N>(args...)            (pack)
-    2.    copy_tuples_sized<N>(tuple)              (tuple)
-5.  Value-level copy — variable sizes
+    1.  Uniform-size copy driver
+5.  VALUE-LEVEL COPY - VARIABLE SIZES
     ---------------------------------
-    1.    copy_tuples<sizes>(args...)               (pack)
-    2.    copy_tuples<sizes>(tuple)                 (tuple)
-6.  Value-level partition — uniform size
+6.  VALUE-LEVEL PARTITION - UNIFORM SIZE
     ------------------------------------
-    1.    partition_tuples_sized<N>(args&&...)     (pack)
-    2.    partition_tuples_sized<N>(tuple&&)       (tuple)
-7.  Value-level partition — variable sizes
+7.  VALUE-LEVEL PARTITION - VARIABLE SIZES
     --------------------------------------
-    1.    partition_tuples<sizes>(args&&...)        (pack)
-    2.    partition_tuples<sizes>(tuple&&)          (tuple)
-8.  Auto-NTTP forms (C++20)
+8.  AUTO-NTTP FORMS (C++20)
     -----------------------
-    1.    DNttpChunk<Vs...>
-    2.    DPartitionPackSized<N, Vs...>
-    3.    partition_pack<Sizes, Vs...>
 */
 
 #ifndef DJINTERP_META_TUPLE_PARTITION_HPP
@@ -110,19 +97,19 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple, std::make_tuple, std::get, std::tuple_cat
+#include <type_traits>  // std::integral_constant
+#include <utility>      // std::index_sequence, std::make_index_sequence
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  sizes wrapper
+// 1.  SIZES WRAPPER
 //==============================================================================
 
 // DSizes
@@ -139,7 +126,7 @@ using sizes = DSizes<Ns...>;
 
 
 //==============================================================================
-// 2.  Type-level partitioning — variable sizes
+// 2.  TYPE-LEVEL PARTITIONING - VARIABLE SIZES
 //==============================================================================
 
 NS_INTERNAL
@@ -159,7 +146,7 @@ NS_INTERNAL
              typename    Seq>
     struct shift_seq;
 
-    template<std::size_t Offset,
+    template<std::size_t    Offset,
              std::size_t... Is>
     struct shift_seq<Offset, std::index_sequence<Is...>>
     {
@@ -177,7 +164,7 @@ NS_INTERNAL
              typename Seq>
     struct project_tuple;
 
-    template<typename... Ts,
+    template<typename...    Ts,
              std::size_t... Is>
     struct project_tuple<std::tuple<Ts...>,
                          std::index_sequence<Is...>>
@@ -237,7 +224,7 @@ NS_INTERNAL
     };
 
     // step: peel one size off, slice source, recurse
-    template<std::size_t N,
+    template<std::size_t    N,
              std::size_t... RestSizes,
              typename...    AccTuples,
              typename...    SourceRemaining>
@@ -287,7 +274,7 @@ NS_INTERNAL
         : std::integral_constant<std::size_t, 0>
     {};
 
-    template<std::size_t First,
+    template<std::size_t    First,
              std::size_t... Rest>
     struct sum_sizes<First, Rest...>
         : std::integral_constant<std::size_t,
@@ -311,7 +298,7 @@ NS_END  // internal
 //              std::tuple<H>>            // remainder
 //
 // Static-asserts the sum of sizes does not exceed the source length.
-template<typename Sizes,
+template<typename    Sizes,
          typename... Source>
 struct partition_tuples_trait;
 
@@ -333,21 +320,21 @@ struct partition_tuples_trait<DSizes<Ns...>, Source...>
 
 // tuple form: routes to the pack form by unwrapping std::tuple
 template<std::size_t... Ns,
-         typename... Inner>
+         typename...    Inner>
 struct partition_tuples_trait<DSizes<Ns...>, std::tuple<Inner...>>
     : partition_tuples_trait<DSizes<Ns...>, Inner...>
 {};
 
 // partition_tuples_t
 //   alias: shorthand for partition_tuples<...>::type.
-template<typename Sizes,
+template<typename    Sizes,
          typename... Source>
 using partition_tuples_t =
     typename partition_tuples_trait<Sizes, Source...>::type;
 
 
 //==============================================================================
-// 3.  Type-level partitioning — uniform size
+// 3.  TYPE-LEVEL PARTITIONING - UNIFORM SIZE
 //==============================================================================
 
 NS_INTERNAL
@@ -362,7 +349,7 @@ NS_INTERNAL
              std::size_t    Remaining>
     struct make_uniform_sizes_impl;
 
-    template<std::size_t N,
+    template<std::size_t    N,
              std::size_t... Acc>
     struct make_uniform_sizes_impl<N,
                                    std::index_sequence<Acc...>,
@@ -371,7 +358,7 @@ NS_INTERNAL
         using type = std::index_sequence<Acc...>;
     };
 
-    template<std::size_t N,
+    template<std::size_t    N,
              std::size_t... Acc,
              std::size_t    Remaining>
     struct make_uniform_sizes_impl<N,
@@ -393,8 +380,7 @@ NS_END  // internal
 
 // partition_tuples_sized
 //   trait: like `partition_tuples` but every chunk is the same size
-// `N`.  Lowers onto `partition_tuples<sizes<N, N, ..., N>, ...>`
-// internally.
+// `N`.  Lowers onto `partition_tuples<sizes<N, N, ..., N>, ...>` internally.
 //
 // Source forms:
 //   partition_tuples_sized<3, A, B, C, D, E, F, G>
@@ -445,7 +431,7 @@ using partition_tuples_sized_t =
 
 
 //==============================================================================
-// 4.  Value-level copy — uniform size
+// 4.  VALUE-LEVEL COPY - UNIFORM SIZE
 //==============================================================================
 //   Reads from a const-reference source, produces a fresh tuple-of-
 // tuples.  The source is untouched.  Decayed types are used in the
@@ -460,7 +446,8 @@ NS_INTERNAL
              typename       SourceTuple,
              std::size_t... Is>
     D_CONSTEXPR
-    auto slice_copy_at(
+    auto
+    slice_copy_at(
         const SourceTuple& _src,
         std::index_sequence<Is...>
     )
@@ -468,16 +455,15 @@ NS_INTERNAL
         return std::make_tuple(std::get<Base + Is>(_src)...);
     }
 
-    // ---------------------------------------------------------------
-    //  uniform-size copy driver
-    // ---------------------------------------------------------------
-
+    // 4.1    Uniform-size copy driver
+    //--------------------------------------------------------------------------
     template<std::size_t    N,
              std::size_t    Total,
              typename       SourceTuple,
              std::size_t... OuterIs>
     D_CONSTEXPR
-    auto copy_uniform_outer(
+    auto
+    copy_uniform_outer(
         const SourceTuple& _src,
         std::index_sequence<OuterIs...>
     )
@@ -510,7 +496,8 @@ NS_END  // internal
 template<std::size_t N,
          typename... Args>
 D_CONSTEXPR
-auto copy_tuples_sized(
+auto
+copy_tuples_sized(
     const Args&... _args
 )
 {
@@ -535,7 +522,8 @@ auto copy_tuples_sized(
 template<std::size_t N,
          typename... Inner>
 D_CONSTEXPR
-auto copy_tuples_sized(
+auto
+copy_tuples_sized(
     const std::tuple<Inner...>& _tuple
 )
 {
@@ -552,7 +540,7 @@ auto copy_tuples_sized(
 
 
 //==============================================================================
-// 5.  Value-level copy — variable sizes
+// 5.  VALUE-LEVEL COPY - VARIABLE SIZES
 //==============================================================================
 
 NS_INTERNAL
@@ -576,21 +564,21 @@ NS_INTERNAL
     // the base case and the recursive case so partial ordering is
     // unambiguous when N == 0 with a non-empty pack.
 
-    template<bool IsZero,
-             std::size_t N,
+    template<bool           IsZero,
+             std::size_t    N,
              std::size_t... Ns>
     struct sum_first_n_dispatch;
 
     // base case: take 0 elements -> sum is 0 regardless of pack
-    template<std::size_t N,
+    template<std::size_t    N,
              std::size_t... Ns>
     struct sum_first_n_dispatch<true, N, Ns...>
         : std::integral_constant<std::size_t, 0>
     {};
 
     // recursive case: take N > 0 elements
-    template<std::size_t N,
-             std::size_t First,
+    template<std::size_t    N,
+             std::size_t    First,
              std::size_t... Rest>
     struct sum_first_n_dispatch<false, N, First, Rest...>
         : std::integral_constant<std::size_t,
@@ -599,20 +587,20 @@ NS_INTERNAL
                                            Rest...>::value>
     {};
 
-    template<std::size_t N,
+    template<std::size_t    N,
              std::size_t... Ns>
     using DSumFirstN = sum_first_n_dispatch<(N == 0), N, Ns...>;
 
     // DNthSize
     //   trait: the `I`-th element of a size pack.
-    template<std::size_t I,
-             std::size_t First,
+    template<std::size_t    I,
+             std::size_t    First,
              std::size_t... Rest>
     struct DNthSize
         : DNthSize<I - 1, Rest...>
     {};
 
-    template<std::size_t First,
+    template<std::size_t    First,
              std::size_t... Rest>
     struct DNthSize<0, First, Rest...>
         : std::integral_constant<std::size_t, First>
@@ -626,7 +614,8 @@ NS_INTERNAL
              typename       SourceTuple,
              std::size_t... Is>
     D_CONSTEXPR
-    auto copy_var_one(
+    auto
+    copy_var_one(
         const SourceTuple& _src,
         std::index_sequence<Is...>
     )
@@ -639,11 +628,12 @@ NS_INTERNAL
     //   helper: extracts the `ChunkIndex`-th chunk for the given
     // sizes pack.  Wraps copy_var_one with the offset/length
     // resolution done at the type level.
-    template<std::size_t ChunkIndex,
-             typename    SourceTuple,
+    template<std::size_t    ChunkIndex,
+             typename       SourceTuple,
              std::size_t... Ns>
     D_CONSTEXPR
-    auto copy_var_one_chunk(
+    auto
+    copy_var_one_chunk(
         const SourceTuple& _src,
         std::index_sequence<Ns...>
     )
@@ -667,7 +657,8 @@ NS_INTERNAL
              std::size_t... Ns,
              std::size_t... Is>
     D_CONSTEXPR
-    auto copy_var_outer(
+    auto
+    copy_var_outer(
         const SourceTuple&         _src,
         std::index_sequence<Ns...> _sz,
         std::index_sequence<Is...>
@@ -698,9 +689,10 @@ NS_END  // internal
 //            tuple<F, G>,
 //            tuple<H>>                    // remainder
 template<std::size_t... Ns,
-         typename... Args>
+         typename...    Args>
 D_CONSTEXPR
-auto copy_tuples(
+auto
+copy_tuples(
     DSizes<Ns...>,
     const Args&... _args
 )
@@ -719,9 +711,10 @@ auto copy_tuples(
 
 // copy_tuples (tuple form)
 template<std::size_t... Ns,
-         typename... Inner>
+         typename...    Inner>
 D_CONSTEXPR
-auto copy_tuples(
+auto
+copy_tuples(
     DSizes<Ns...>,
     const std::tuple<Inner...>& _tuple
 )
@@ -738,7 +731,7 @@ auto copy_tuples(
 
 
 //==============================================================================
-// 6.  Value-level partition — uniform size
+// 6.  VALUE-LEVEL PARTITION - UNIFORM SIZE
 //==============================================================================
 //   Destructive overloads: rvalue-reference input, elements are MOVED
 // into the result.  Same shapes as the copy_* counterparts.
@@ -752,7 +745,8 @@ NS_INTERNAL
              typename       SourceTuple,
              std::size_t... Is>
     D_CONSTEXPR
-    auto slice_move_at(
+    auto
+    slice_move_at(
         SourceTuple&& _src,
         std::index_sequence<Is...>
     )
@@ -767,7 +761,8 @@ NS_INTERNAL
              typename       SourceTuple,
              std::size_t... OuterIs>
     D_CONSTEXPR
-    auto move_uniform_outer(
+    auto
+    move_uniform_outer(
         SourceTuple&& _src,
         std::index_sequence<OuterIs...>
     )
@@ -799,7 +794,8 @@ NS_END  // internal
 template<std::size_t N,
          typename... Args>
 D_CONSTEXPR
-auto partition_tuples_sized(
+auto
+partition_tuples_sized(
     Args&&... _args
 )
 {
@@ -824,7 +820,8 @@ auto partition_tuples_sized(
 template<std::size_t N,
          typename... Inner>
 D_CONSTEXPR
-auto partition_tuples_sized(
+auto
+partition_tuples_sized(
     std::tuple<Inner...>&& _tuple
 )
 {
@@ -841,7 +838,7 @@ auto partition_tuples_sized(
 
 
 //==============================================================================
-// 7.  Value-level partition — variable sizes
+// 7.  VALUE-LEVEL PARTITION - VARIABLE SIZES
 //==============================================================================
 
 NS_INTERNAL
@@ -854,7 +851,8 @@ NS_INTERNAL
              typename       SourceTuple,
              std::size_t... Is>
     D_CONSTEXPR
-    auto move_var_one(
+    auto
+    move_var_one(
         SourceTuple&& _src,
         std::index_sequence<Is...>
     )
@@ -868,11 +866,12 @@ NS_INTERNAL
     //   helper: extracts the `ChunkIndex`-th chunk (destructively)
     // for the given sizes pack.  Uses the type-level offset helpers
     // defined above (DSumFirstN, DNthSize) shared with copy_*.
-    template<std::size_t ChunkIndex,
-             typename    SourceTuple,
+    template<std::size_t    ChunkIndex,
+             typename       SourceTuple,
              std::size_t... Ns>
     D_CONSTEXPR
-    auto move_var_one_chunk(
+    auto
+    move_var_one_chunk(
         SourceTuple&& _src,
         std::index_sequence<Ns...>
     )
@@ -892,7 +891,8 @@ NS_INTERNAL
              std::size_t... Ns,
              std::size_t... Is>
     D_CONSTEXPR
-    auto move_var_outer(
+    auto
+    move_var_outer(
         SourceTuple&&              _src,
         std::index_sequence<Ns...> _sz,
         std::index_sequence<Is...>
@@ -918,9 +918,10 @@ NS_END  // internal
 //   function (pack form): MOVES a runtime parameter pack into a
 // tuple-of-tuples with chunks of the requested variable sizes.
 template<std::size_t... Ns,
-         typename... Args>
+         typename...    Args>
 D_CONSTEXPR
-auto partition_tuples(
+auto
+partition_tuples(
     DSizes<Ns...>,
     Args&&... _args
 )
@@ -941,9 +942,10 @@ auto partition_tuples(
 
 // partition_tuples (tuple form)
 template<std::size_t... Ns,
-         typename... Inner>
+         typename...    Inner>
 D_CONSTEXPR
-auto partition_tuples(
+auto
+partition_tuples(
     DSizes<Ns...>,
     std::tuple<Inner...>&& _tuple
 )
@@ -960,7 +962,7 @@ auto partition_tuples(
 
 
 //==============================================================================
-// 8.  Auto-NTTP forms (C++20)
+// 8.  AUTO-NTTP FORMS (C++20)
 //==============================================================================
 //   The auto-NTTP analogue of the variable / uniform forms.  Source
 // is a flat `auto... Vs` pack; each chunk becomes an `DNttpChunk<...>`
@@ -977,7 +979,8 @@ auto partition_tuples(
         static constexpr std::size_t size = sizeof...(Vs);
 
         template<std::size_t I>
-        static constexpr
+        static
+        constexpr
         auto get() noexcept
         {
             return std::get<I>(std::tuple{Vs...});
@@ -1058,7 +1061,7 @@ auto partition_tuples(
         };
 
         // step: peel one chunk
-        template<std::size_t N,
+        template<std::size_t    N,
                  std::size_t... RestSizes,
                  typename...    AccChunks,
                  auto...        PackRemaining>

@@ -1,28 +1,28 @@
 /*******************************************************************************
 * djinterp [meta]                                            math_vocabulary.hpp
 *
-* Math Vocabulary:
+* The enums and small types that name mathematical properties.
 *   Enums and small types that describe a property of a set, a relation or a
 * function: arity and degree, parity, sign and handedness, cardinality,
-* self-loops, directionality and orientation, the closure of an interval,
-* order strength and strictness, a relation's properties and kind, algebraic
+* self-loops, directionality and orientation, the closure of an interval, order
+* strength and strictness, a relation's properties and kind, algebraic
 * structures, compile-time pairs and triples, and two sentinels. Nothing here
-* knows what a container or a graph is; a container labels its axes with
-* these, and math classifies expressions and morphisms with them.
-*   Each enum is an enum class with an explicit underlying type, and each has
-* an unknown member at 0, so that a default is "not classified". Every
-* property is also detectable structurally; the enums only name it.
+* knows what a container or a graph is; a container labels its axes with these,
+* and math classifies expressions and morphisms with them.
+*   Each enum is an enum class with an explicit underlying type, and each has an
+* unknown member at 0, so that a default is "not classified". Every property is
+* also detectable structurally; the enums only name it.
 *   Until 2026.11.25 this vocabulary was graph's math_common.hpp, in
 * djinterp::math. Its names are in djinterp now; math's ordering enum is
-* DOrderStrength, beside container's DOrderingKind; and each old name stays
-* in djinterp::math until 0.9.0-rc.1 (section XI).
+* DOrderStrength, beside container's DOrderingKind; and each old name stays in
+* djinterp::math until 0.9.0-rc.1 (section 11).
 *
 * HOW TO USE
 * ----------
 *   Include it and name a property: DDirectionality::directed,
 * DCardinality::countable_infinite, is_finite_cardinality<C>::value.
-* DRelationProperty is a bitmask: combine
-* with |, test with has_relation_property(set, property).
+* DRelationProperty is a bitmask: combine with |, test with
+* has_relation_property(set, property).
 *
 * OPTIONS
 * -------
@@ -36,58 +36,34 @@
 * path:      /inc/djinterp/cpp/meta/math_vocabulary.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Numeric Vocabulary Types
-      ------------------------
-      1.    arity_t, degree_t
-      2.    parity, sign
-      3.    handedness
-
-II.   Cardinality
-      -----------
-      1.    cardinality enum
-      2.    is_finite_cardinality / is_countable_cardinality
-
-III.  Self-Loops
-      ----------
-      1.    DSelfLoopPolicy enum
-
-IV.   Directionality
-      --------------
-      1.    directionality enum
-      2.    orientation enum (per-edge, finer than graph-wide)
-
-V.    Closure (interval boundary kinds)
-      ---------------------------------
-
-VI.   Order Strength
-      --------------
-      1.    DOrderStrength enum (unordered / sequenced / partial / total /
-            well-ordered)
-      2.    DStrictness enum (strict / non_strict)
-
-VII.  Relation Properties
-      -------------------
-      1.    relation_property bitmask
-      2.    relation_kind enum (equivalence / partial_order / etc.)
-
-VIII. Algebraic Structure Tags
-      ------------------------
-      1.    magma / semigroup / monoid / group / abelian / ring / field
-
-IX.   Small Compile-Time Pair / Triple Helpers
-      ----------------------------------------
-
-X.    Sentinel / Null Helpers
-      -----------------------
-
-XI.   The Old Names, in djinterp::math
-      ---------------------------------
+1.  NUMERIC VOCABULARY TYPES
+    ------------------------
+2.  CARDINALITY
+    -----------
+3.  SELF-LOOPS
+    ----------
+4.  DIRECTIONALITY
+    --------------
+5.  CLOSURE
+    -------
+6.  ORDER STRENGTH
+    --------------
+7.  RELATION PROPERTIES
+    -------------------
+8.  ALGEBRAIC STRUCTURE TAGS
+    ------------------------
+9.  COMPILE-TIME PAIR / TRIPLE HELPERS
+    ----------------------------------
+10. SENTINEL / NULL HELPERS
+    -----------------------
+11. THE OLD NAMES, IN djinterp::math
+    --------------------------------
 */
 
 #ifndef DJINTERP_META_MATH_VOCABULARY_HPP
@@ -110,9 +86,10 @@ XI.   The Old Names, in djinterp::math
 
 NS_DJINTERP
 
-// =============================================================================
-// I.    NUMERIC VOCABULARY TYPES
-// =============================================================================
+
+//==============================================================================
+// 1.  NUMERIC VOCABULARY TYPES
+//==============================================================================
 
 // arity_t
 //   type: number of inputs accepted by a function or relation. 0 = nullary, 1
@@ -159,9 +136,10 @@ enum class DHandedness : re_std::uint8_t
     neither = 3       // achiral
 };
 
-// =============================================================================
-// II.   CARDINALITY
-// =============================================================================
+
+//==============================================================================
+// 2.  CARDINALITY
+//==============================================================================
 
 // DCardinality
 //   enum: the size class of a set. Used by both interval/range types in `math`
@@ -199,8 +177,7 @@ struct is_finite_cardinality
 };
 
 // is_countable_cardinality
-//   trait: true if the cardinality is countable (finite or countably
-// infinite).
+//   trait: true if the cardinality is countable (finite or countably infinite).
 template<DCardinality C>
 struct is_countable_cardinality
 {
@@ -209,9 +186,10 @@ struct is_countable_cardinality
           (C == DCardinality::countable_infinite) );
 };
 
-// =============================================================================
-// III.  SELF-LOOPS
-// =============================================================================
+
+//==============================================================================
+// 3.  SELF-LOOPS
+//==============================================================================
 
 // DSelfLoopPolicy
 //   enum: whether a relation may relate an element to itself. Equivalent to
@@ -231,9 +209,10 @@ enum class DSelfLoopPolicy : re_std::uint8_t
     require    = 3
 };
 
-// =============================================================================
-// IV.   DIRECTIONALITY
-// =============================================================================
+
+//==============================================================================
+// 4.  DIRECTIONALITY
+//==============================================================================
 
 // DDirectionality
 //   enum: whether an edge / morphism / arrow has a sense of direction. Used by
@@ -278,9 +257,10 @@ enum class DOrientation : re_std::uint8_t
     self_loop  = 4     // edge starts and ends at this vertex
 };
 
-// =============================================================================
-// V.    CLOSURE
-// =============================================================================
+
+//==============================================================================
+// 5.  CLOSURE
+//==============================================================================
 
 // DClosure
 //   enum: which endpoints of an interval are included. Used by math::interval,
@@ -318,9 +298,10 @@ struct closure_includes_right
           (C == DClosure::left_open) );
 };
 
-// =============================================================================
-// VI.   ORDER STRENGTH
-// =============================================================================
+
+//==============================================================================
+// 6.  ORDER STRENGTH
+//==============================================================================
 
 // DOrderStrength
 //   enum: how strong an order relation is, a ladder from no order to a
@@ -360,9 +341,10 @@ enum class DStrictness : re_std::uint8_t
     non_strict = 2     // <= or >= ; reflexive
 };
 
-// =============================================================================
-// VII.  RELATION PROPERTIES
-// =============================================================================
+
+//==============================================================================
+// 7.  RELATION PROPERTIES
+//==============================================================================
 
 // DRelationProperty
 //   enum: bitmask of properties a binary relation R on a set X may satisfy.
@@ -418,7 +400,8 @@ enum class DRelationProperty : re_std::uint16_t
 // operator| / operator& / operator^ / operator~ for relation_property
 //   convenience: bitwise composition of relation properties.
 D_CONSTEXPR_INLINE
-DRelationProperty operator|(
+DRelationProperty
+operator|(
     DRelationProperty _a,
     DRelationProperty _b
 ) noexcept
@@ -429,7 +412,8 @@ DRelationProperty operator|(
 }
 
 D_CONSTEXPR_INLINE
-DRelationProperty operator&(
+DRelationProperty
+operator&(
     DRelationProperty _a,
     DRelationProperty _b
 ) noexcept
@@ -440,7 +424,8 @@ DRelationProperty operator&(
 }
 
 D_CONSTEXPR_INLINE
-DRelationProperty operator^(
+DRelationProperty
+operator^(
     DRelationProperty _a,
     DRelationProperty _b
 ) noexcept
@@ -451,7 +436,8 @@ DRelationProperty operator^(
 }
 
 D_CONSTEXPR_INLINE
-DRelationProperty operator~(
+DRelationProperty
+operator~(
     DRelationProperty _a
 ) noexcept
 {
@@ -463,7 +449,8 @@ DRelationProperty operator~(
 //   function: true if `_set` contains `_query` (bitwise AND == _query).
 // Designed for use in `if constexpr` chains.
 D_CONSTEXPR_INLINE
-bool has_relation_property(
+bool
+has_relation_property(
     DRelationProperty _set,
     DRelationProperty _query
 ) noexcept
@@ -521,14 +508,14 @@ enum class DRelationKind : re_std::uint8_t
     function         = 13
 };
 
-// =============================================================================
-// VIII. ALGEBRAIC STRUCTURE TAGS
-// =============================================================================
+
+//==============================================================================
+// 8.  ALGEBRAIC STRUCTURE TAGS
+//==============================================================================
 // Tag types and an enum classifying a binary operation `op: S x S
 // -> S` plus an optional identity / inverse.  These are useful to
 // container modules whose elements are fed through reductions
-// (fold, accumulate) and to math modules building expression
-// trees.
+// (fold, accumulate) and to math modules building expression trees.
 
 // DAlgebraicStructure
 //   enum: classification of (S, op, ?id, ?inv). Each level strictly extends
@@ -602,9 +589,10 @@ struct is_commutative_structure
           (S == DAlgebraicStructure::ordered_field) );
 };
 
-// =============================================================================
-// IX.   COMPILE-TIME PAIR / TRIPLE HELPERS
-// =============================================================================
+
+//==============================================================================
+// 9.  COMPILE-TIME PAIR / TRIPLE HELPERS
+//==============================================================================
 // Pure-value pair / triple structs.  Carry
 // no semantics beyond grouping; both math and container modules
 // use them to express bounds, edge endpoints, and indexed values
@@ -663,9 +651,10 @@ struct DIndexedValue
     static D_CONSTEXPR value_type  value = Value;
 };
 
-// =============================================================================
-// X.    SENTINEL / NULL HELPERS
-// =============================================================================
+
+//==============================================================================
+// 10.  SENTINEL / NULL HELPERS
+//==============================================================================
 
 // kInvalidSize
 //   constant: sentinel for "no valid size" (used in size_t fields).
@@ -677,12 +666,14 @@ static D_CONSTEXPR std::size_t kInvalidSize =
 static D_CONSTEXPR std::size_t kInvalidIndex =
     static_cast<std::size_t>(-1);
 
-// (depth_t, unknown_depth, invalid_id and is_invalid_id are graph's alone,
-// in graph_common.hpp, in djinterp::container.)
+// (depth_t, unknown_depth, invalid_id and is_invalid_id, graph's alone, went
+// with its first draft: a DGraph names its own handles, and its kinds by name
+// with what each refuses, DDag and DForest among them, in graph.hpp.)
 
-// =============================================================================
-// XI.   THE OLD NAMES, IN djinterp::math
-// =============================================================================
+
+//==============================================================================
+// 11.  THE OLD NAMES, IN djinterp::math
+//==============================================================================
 //   Until 2026.11.25 this vocabulary was in djinterp::math, in
 // container/graph/math_common.hpp. Each name it had there stays there, an
 // alias of its name here, until 0.9.0-rc.1; each line says so, so that the
@@ -691,6 +682,7 @@ static D_CONSTEXPR std::size_t kInvalidIndex =
 // (multiplicity.hpp) is djinterp's multiplicity vocabulary, and draws the
 // distinction this enum blurs, a sequence's "no cap" from a multiset's. The
 // enum stays in djinterp::math alone, under its two old names, until rc.1.
+
 NS_MATH
 
 // DMultiplicity

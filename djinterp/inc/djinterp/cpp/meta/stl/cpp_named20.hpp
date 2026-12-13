@@ -1,47 +1,96 @@
 /*******************************************************************************
 * djinterp [meta]                                                cpp_named20.hpp
 *
-* C++20 named requirement concepts:
-*   Extends the C++17 named requirement traits with first-class C++20
-* concept definitions. Concepts provide superior constraint checking with
-* cleaner syntax, better error messages, and subsumption support for
-* overload resolution.
-*
-* ADDITIONS OVER C++17:
-*   - Concept versions of all six core named requirements
-*   - Concept versions of nothrow variants
-*   - Concept versions of trivially-qualified variants
-*   - Concept versions of compound requirement traits
-*   - scalar_type concept
-*   - trivially_copyable concept
-*   - trivial_type concept        (deprecated in C++26)
-*   - standard_layout_type concept
-*   - pod_type concept            (deprecated in C++20)
-*   - Range traits and concepts   (gated on __cpp_lib_ranges)
-*   - RangeAdaptorObject traits
-*   - RangeAdaptorClosureObject traits
-*   - std::ranges:: concept wrappers (sized, borrowed, viewable, etc.)
-*   - BasicFormatter / Formatter traits (gated on __cpp_lib_format)
-*   - Concurrency concepts (BasicLockable through SharedTimedMutex)
-*
-* CONCEPT NAMING CONVENTION:
-*   Concepts use the same snake_case names as the struct traits without the
-*   `is_` prefix, in a dedicated `concepts` sub-namespace:
+* The C++20 named-requirement concepts.
+*   Extends the C++17 named requirement traits with first-class C++20 concept
+* definitions. Concepts provide superior constraint checking with cleaner
+* syntax, better error messages, and subsumption support for overload
+* resolution.
+*   Additions over C++17:
+*     - Concept versions of all six core named requirements
+*     - Concept versions of nothrow variants
+*     - Concept versions of trivially-qualified variants
+*     - Concept versions of compound requirement traits
+*     - scalar_type concept
+*     - trivially_copyable concept
+*     - trivial_type concept        (deprecated in C++26)
+*     - standard_layout_type concept
+*     - pod_type concept            (deprecated in C++20)
+*     - Range traits and concepts   (gated on __cpp_lib_ranges)
+*     - RangeAdaptorObject traits
+*     - RangeAdaptorClosureObject traits
+*     - std::ranges:: concept wrappers (sized, borrowed, viewable, etc.)
+*     - BasicFormatter / Formatter traits (gated on __cpp_lib_format)
+*     - Concurrency concepts (BasicLockable through SharedTimedMutex)
+*   Concept naming convention. Concepts use the same snake_case names as the
+* struct traits without the `is_` prefix, in a dedicated `concepts`
+* sub-namespace:
 *     djinterp::re_std::concepts::default_constructible<T>
 *     djinterp::re_std::concepts::move_constructible<T>
 *     djinterp::re_std::concepts::value_type<T>
-*   (etc.)
+*     (and so on)
+*   Feature dependencies:
+*     D_ENV_CPP_FEATURE_LANG_CONCEPTS             - concept availability
+*     D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES    - move trait availability
 *
-* FEATURE DEPENDENCIES:
-*   D_ENV_CPP_FEATURE_LANG_CONCEPTS             - concept availability
-*   D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES    - move trait availability
+* HOW TO USE
+* ----------
+*   Include it and constrain with re_std::concepts::copy_constructible<T>,
+* re_std::concepts::value_type<T> and the rest.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named20.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CORE NAMED REQUIREMENT CONCEPTS (C++20)
+    ---------------------------------------
+2.  NOTHROW CONCEPTS (C++20)
+    ------------------------
+3.  TRIVIALLY-QUALIFIED CONCEPTS (C++20)
+    ------------------------------------
+4.  COMPOUND REQUIREMENT CONCEPTS (C++20)
+    -------------------------------------
+5.  TYPE CLASSIFICATION CONCEPTS (C++20)
+    ------------------------------------
+6.  COMPARISON AND BOOLEAN CONCEPTS (C++20)
+    ---------------------------------------
+7.  CALLABLE AND PREDICATE CONCEPTS (C++20)
+    ---------------------------------------
+8.  CONTAINER CONCEPTS (C++20)
+    --------------------------
+9.  CONTAINER ELEMENT CONCEPTS (C++20)
+    ----------------------------------
+10. ITERATOR CONCEPTS (C++20)
+    -------------------------
+11. STREAM I/O CONCEPTS (C++20)
+    ---------------------------
+12. RANDOM NUMBER GENERATION CONCEPTS (C++20)
+    -----------------------------------------
+13. FORMATTER TRAITS (C++20)
+    ------------------------
+14. CONCURRENCY CONCEPTS (C++20)
+    ----------------------------
+15. TYPE TRAIT META-TRAIT CONCEPTS (C++20)
+    --------------------------------------
+16. CLOCK, CHARTRAITS, MISC CONCEPTS (C++20)
+    ----------------------------------------
+17. RANGE TRAITS (C++20)
+    --------------------
+*/
 
 #ifndef DJINTERP_META_STL_CPP_NAMED20_HPP
 #define DJINTERP_META_STL_CPP_NAMED20_HPP 1
@@ -52,34 +101,35 @@
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named20.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // include C++17 layer
-#include "cpp_named17.hpp"
+#include "cpp_named17.hpp"  // the C++17 layer, which this one extends
 
 // C++20 additions are active for C++20 and all later standards
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 // std
-#include <concepts>
-#include <iterator>
-#include <random>
-#include <type_traits>
+#include <concepts>     // std::predicate, std::swappable
+#include <iterator>     // std::bidirectional_iterator, std::contiguous_iterator
+#include <random>       // std::uniform_random_bit_generator
+#include <type_traits>  // std::is_copy_assignable, std::is_copy_constructible
 // the feature-tested headers, at file scope: a standard header inside a
 // namespace declares the library in it
 #if D_ENV_CPP_FEATURE_STL_FORMAT
-    #include <format>
+    #include <format>  // std::formatter, std::basic_format_context
 #endif  // D_ENV_CPP_FEATURE_STL_FORMAT
 #if D_ENV_CPP_FEATURE_STL_RANGES
-    #include <ranges>
+    #include <ranges>  // std::ranges
 #endif  // D_ENV_CPP_FEATURE_STL_RANGES
 
 NS_DJINTERP
 D_NAMESPACE(stl)
 
-// =========================================================================
-// I.   CORE NAMED REQUIREMENT CONCEPTS (C++20)
-// =========================================================================
+
+//==============================================================================
+// 1.  CORE NAMED REQUIREMENT CONCEPTS (C++20)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -113,22 +163,20 @@ D_NAMESPACE(concepts)
         std::is_destructible_v<T>;
 
     // move_constructible
-    //   concept: constrains T to types that are move-constructible
-    // from T&&.
+    //   concept: constrains T to types that are move-constructible from T&&.
     template<typename T>
     concept move_constructible =
         std::is_move_constructible_v<T>;
 
     // move_assignable
-    //   concept: constrains T to types that are move-assignable
-    // from T&&.
+    //   concept: constrains T to types that are move-assignable from T&&.
     template<typename T>
     concept move_assignable =
         std::is_move_assignable_v<T>;
 
-    // =====================================================================
-    // II.  NOTHROW CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 2.  NOTHROW CONCEPTS (C++20)
+    //==========================================================================
 
     // nothrow_default_constructible
     //   concept: constrains T to types that are default-constructible
@@ -172,9 +220,9 @@ D_NAMESPACE(concepts)
     concept nothrow_move_assignable =
         std::is_nothrow_move_assignable_v<T>;
 
-    // =====================================================================
-    // III. TRIVIALLY-QUALIFIED CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 3.  TRIVIALLY-QUALIFIED CONCEPTS (C++20)
+    //==========================================================================
 
     // trivially_default_constructible
     //   concept: constrains T to types that are trivially
@@ -217,9 +265,9 @@ D_NAMESPACE(concepts)
     concept trivially_move_assignable =
         std::is_trivially_move_assignable_v<T>;
 
-    // =====================================================================
-    // IV.  COMPOUND REQUIREMENT CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 4.  COMPOUND REQUIREMENT CONCEPTS (C++20)
+    //==========================================================================
 
     // fully_copyable
     //   concept: constrains T to types satisfying both
@@ -268,9 +316,9 @@ D_NAMESPACE(concepts)
           move_assignable<T>       &&
           destructible<T> );
 
-    // =====================================================================
-    // V.   TYPE CLASSIFICATION CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 5.  TYPE CLASSIFICATION CONCEPTS (C++20)
+    //==========================================================================
 
     // scalar_type
     //   concept: constrains T to scalar types (arithmetic, enumeration,
@@ -310,9 +358,9 @@ D_NAMESPACE(concepts)
         ( trivial_type<T> &&
           standard_layout_type<T> );
 
-    // =====================================================================
-    // VI.  COMPARISON AND BOOLEAN CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 6.  COMPARISON AND BOOLEAN CONCEPTS (C++20)
+    //==========================================================================
 
     // boolean_testable
     //   concept: constrains T to types that are contextually
@@ -382,9 +430,9 @@ D_NAMESPACE(concepts)
     concept allocator =
         is_allocator_v<A>;
 
-    // =====================================================================
-    // VII. CALLABLE AND PREDICATE CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 7.  CALLABLE AND PREDICATE CONCEPTS (C++20)
+    //==========================================================================
 
     // callable
     //   concept: constrains F to types invocable with Args... using
@@ -413,8 +461,7 @@ D_NAMESPACE(concepts)
 
     // compare
     //   concept: constrains F to types satisfying Compare for T
-    // (BinaryPredicate on const T&, const T&, implying strict weak
-    // ordering).
+    // (BinaryPredicate on const T&, const T&, implying strict weak ordering).
     // note: std::strict_weak_order provides the semantic contract;
     // this concept checks the structural requirement only.
     template<typename F,
@@ -422,9 +469,9 @@ D_NAMESPACE(concepts)
     concept compare =
         binary_predicate<F, const T&, const T&>;
 
-    // =====================================================================
-    // VIII. CONTAINER CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 8.  CONTAINER CONCEPTS (C++20)
+    //==========================================================================
 
     // container
     //   concept: constrains C to types satisfying the structural
@@ -475,9 +522,9 @@ D_NAMESPACE(concepts)
     concept unordered_associative_container =
         is_unordered_associative_container_v<C>;
 
-    // =====================================================================
-    // IX.  CONTAINER ELEMENT CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 9.  CONTAINER ELEMENT CONCEPTS (C++20)
+    //==========================================================================
 
     // default_insertable
     //   concept: constrains T to types that are DefaultInsertable
@@ -533,9 +580,9 @@ D_NAMESPACE(concepts)
           move_insertable<T, A>    &&
           erasable<T, A> );
 
-    // =====================================================================
-    // X.   ITERATOR CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 10.  ITERATOR CONCEPTS (C++20)
+    //==========================================================================
 
     // legacy_iterator
     //   concept: constrains I to types satisfying the
@@ -592,9 +639,9 @@ D_NAMESPACE(concepts)
     concept legacy_contiguous_iterator =
         std::contiguous_iterator<I>;
 
-    // =====================================================================
-    // XI.  STREAM I/O CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 11.  STREAM I/O CONCEPTS (C++20)
+    //==========================================================================
 
     // unformatted_input_stream
     //   concept: constrains S to types supporting unformatted input
@@ -640,9 +687,9 @@ D_NAMESPACE(concepts)
         ( unformatted_output_stream<S> &&
           formatted_output_stream<S> );
 
-    // =====================================================================
-    // XII. RANDOM NUMBER GENERATION CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 12.  RANDOM NUMBER GENERATION CONCEPTS (C++20)
+    //==========================================================================
 
     // seed_sequence
     //   concept: constrains S to types satisfying the SeedSequence
@@ -684,9 +731,10 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// XIII. FORMATTER TRAITS (C++20)
-// =========================================================================
+
+//==============================================================================
+// 13.  FORMATTER TRAITS (C++20)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_STL_FORMAT
 
@@ -789,8 +837,7 @@ D_NAMESPACE(concepts)
 
     // formatter
     //   concept: constrains T to types for which
-    // std::formatter<T, CharT> satisfies the full Formatter
-    // named requirement.
+    // std::formatter<T, CharT> satisfies the full Formatter named requirement.
     template<typename T,
              typename CharT = char>
     concept formatter =
@@ -809,9 +856,10 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_STL_FORMAT
 
-// =========================================================================
-// XIV. CONCURRENCY CONCEPTS (C++20)
-// =========================================================================
+
+//==============================================================================
+// 14.  CONCURRENCY CONCEPTS (C++20)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -853,8 +901,7 @@ D_NAMESPACE(concepts)
         is_shared_timed_lockable_v<M>;
 
     // mutex_type
-    //   concept: constrains M to types satisfying the Mutex named
-    // requirement.
+    //   concept: constrains M to types satisfying the Mutex named requirement.
     template<typename M>
     concept mutex_type =
         is_mutex_v<M>;
@@ -880,9 +927,9 @@ D_NAMESPACE(concepts)
     concept shared_timed_mutex_type =
         is_shared_timed_mutex_v<M>;
 
-    // =====================================================================
-    // XV.  TYPE TRAIT META-TRAIT CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 15.  TYPE TRAIT META-TRAIT CONCEPTS (C++20)
+    //==========================================================================
 
     // unary_type_trait
     //   concept: constrains T to types satisfying the
@@ -905,15 +952,13 @@ D_NAMESPACE(concepts)
     concept transformation_trait =
         is_transformation_trait_v<T>;
 
-    // =====================================================================
-    // XVI. CLOCK, CHARTRAITS, MISC CONCEPTS (C++20)
-    // =====================================================================
+    //==========================================================================
+    // 16.  CLOCK, CHARTRAITS, MISC CONCEPTS (C++20)
+    //==========================================================================
 
     // clock_type
-    //   concept: constrains C to types satisfying the Clock named
-    // requirement.
-    // note: named clock_type to avoid collision with std::chrono
-    // identifiers.
+    //   concept: constrains C to types satisfying the Clock named requirement.
+    // note: named clock_type to avoid collision with std::chrono identifiers.
     template<typename C>
     concept clock_type =
         is_clock_v<C>;
@@ -966,9 +1011,10 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// XVII. RANGE TRAITS (C++20)
-// =========================================================================
+
+//==============================================================================
+// 17.  RANGE TRAITS (C++20)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_STL_RANGES
 
@@ -1120,8 +1166,7 @@ D_NAMESPACE(concepts)
         std::ranges::borrowed_range<R>;
 
     // viewable_range
-    //   concept: constrains R to ranges that can be converted to
-    // a view.
+    //   concept: constrains R to ranges that can be converted to a view.
     template<typename R>
     concept viewable_range =
         std::ranges::viewable_range<R>;
