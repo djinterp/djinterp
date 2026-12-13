@@ -5,9 +5,10 @@
 * test_counter.h, and the C++ face's test_counter.hpp): the defaults every
 * test counter and tally starts from.
 *
-*   targets:  modules/test/c/test_counter.h  -> D_INTERNAL_TEST_TALLY_*,
-*                                               D_INTERNAL_TEST_COUNTER_*
-*             modules/test/cpp/test_counter.hpp (the counter defaults)
+*   targets:  modules/test/c/util/counter/test_counter.h
+*               -> D_INTERNAL_TEST_TALLY_*, D_INTERNAL_TEST_COUNTER_*
+*             modules/test/cpp/util/counter/test_counter.hpp
+*               (the counter defaults)
 *   requires: cfg_common.h (helpers)
 *
 *   A knob here is the build's default. The run time can override it per tally

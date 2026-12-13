@@ -2413,8 +2413,8 @@ the generic counter of <code>c/util/counter</code> or
 timer of <code>c/util/timer</code> or <code>cpp/util/timer</code>.
 Neither knows about events: both are used by hand, and events reach them
 only through the tie-in modules below.</p>
-<p><strong>C</strong> (<code>modules/test/c/test_counter.h</code>,
-<code>test_timer.h</code>):</p>
+<p><strong>C</strong> (<code>modules/test/c/util/counter/test_counter.h</code>,
+<code>util/timer/test_timer.h</code>):</p>
 <ul>
 <li><code>struct dj_test_counter</code> is
 <code>{ counter, step }</code>: a
@@ -2437,8 +2437,8 @@ zero) and what one occurrence moves it by.
 <code>struct dj_timer_ns64</code>, with the timer's operations, their
 <code>_at</code> forms, and <code>d_test_timer_elapsed_ms</code>.</li>
 </ul>
-<p><strong>C++</strong> (<code>modules/test/cpp/test_counter.hpp</code>,
-C++17 and up; <code>test_timer.hpp</code>, C++11 and up):</p>
+<p><strong>C++</strong> (<code>modules/test/cpp/util/counter/test_counter.hpp</code>,
+C++17 and up; <code>util/timer/test_timer.hpp</code>, C++11 and up):</p>
 <ul>
 <li><code>DTestCounter&lt;V&gt;</code> is a
 <code>djinterp::DCounter&lt;V&gt;</code> plus a step and
@@ -2483,21 +2483,21 @@ type</td>
 <td><code>DTimerHandler&lt;Timer&gt;</code>, for any timer type</td>
 </tr>
 <tr class="odd">
-<td><code>modules/test/c/test_counter_event.h</code></td>
+<td><code>modules/test/c/util/counter/test_counter_event.h</code></td>
 <td>a step recording a tally key; a test counter's
 <code>counter_event.h</code> binding</td>
 </tr>
 <tr class="even">
-<td><code>modules/test/c/test_timer_event.h</code></td>
+<td><code>modules/test/c/util/timer/test_timer_event.h</code></td>
 <td>a start and a stop binding on a test timer</td>
 </tr>
 <tr class="odd">
-<td><code>modules/test/cpp/test_counter_event.hpp</code></td>
+<td><code>modules/test/cpp/util/counter/test_counter_event.hpp</code></td>
 <td><code>DTallyHandler&lt;Key, Tally&gt;</code>; a test counter's
 <code>DCounterHandler</code></td>
 </tr>
 <tr class="even">
-<td><code>modules/test/cpp/test_timer_event.hpp</code></td>
+<td><code>modules/test/cpp/util/timer/test_timer_event.hpp</code></td>
 <td>a start and a stop <code>DTimerHandler</code> on a test timer</td>
 </tr>
 </tbody>

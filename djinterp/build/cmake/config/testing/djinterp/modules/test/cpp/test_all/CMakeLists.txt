@@ -10,9 +10,15 @@ set(_out_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/test/cpp/output")
 set(_util_dir      "${DJINTERP_SRC_ROOT}/djinterp/cpp/util")
 
 set(_all_src "")
-foreach(_s test_common test_kind test_object test_tree test_session test_timer
-           test_counter test_event test_traits test_defaults)
+foreach(_s test_common test_kind test_object test_tree test_session
+           test_event test_traits test_defaults)
     file(GLOB _g CONFIGURE_DEPENDS "${_tests_dir}/${_s}_tests_*.cpp")
+    list(APPEND _all_src ${_g})
+endforeach()
+# DTest's counter and timer, in the test module's util/
+foreach(_s counter timer)
+    file(GLOB _g CONFIGURE_DEPENDS
+         "${_tests_dir}/util/${_s}/test_${_s}_tests_*.cpp")
     list(APPEND _all_src ${_g})
 endforeach()
 foreach(_s test_report)
@@ -33,4 +39,6 @@ djinterp_add_test_executable(djinterp_tests_all
         "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp"
         "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp/output"
         "${_tests_dir}"
+        "${_tests_dir}/util/counter"
+        "${_tests_dir}/util/timer"
         "${_out_tests_dir}")

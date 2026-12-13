@@ -71,7 +71,6 @@ build/cmake/config/testing/djinterp/modules/test/cpp/test_compress/test_compress
 build/cmake/config/testing/djinterp/modules/test/cpp/test_compress_options/test_compress_options_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/test_container/test_container_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/test_context/test_context_tests_runner.cpp	B	1
-build/cmake/config/testing/djinterp/modules/test/cpp/test_counter/test_counter_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/test_defaults/test_defaults_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/test_event/test_event_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/test_handler/test_handler_tests_runner.cpp	B	1
@@ -81,9 +80,10 @@ build/cmake/config/testing/djinterp/modules/test/cpp/test_options/test_options_t
 build/cmake/config/testing/djinterp/modules/test/cpp/test_pack/test_pack_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/test_runner/test_runner_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/test_session/test_session_tests_runner.cpp	B	1
-build/cmake/config/testing/djinterp/modules/test/cpp/test_timer/test_timer_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/test_traits/test_traits_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/test_tree/test_tree_tests_runner.cpp	B	1
+build/cmake/config/testing/djinterp/modules/test/cpp/util/counter/test_counter/test_counter_tests_runner.cpp	B	1
+build/cmake/config/testing/djinterp/modules/test/cpp/util/timer/test_timer/test_timer_tests_runner.cpp	B	1
 build/cmake/config/testing/re_std/cpp/move_family_tests_runner.cpp	B	1
 inc/djinterp/c/util/macro/for_each1024.h	B	1
 inc/djinterp/c/util/macro/for_each1024.h	H	1

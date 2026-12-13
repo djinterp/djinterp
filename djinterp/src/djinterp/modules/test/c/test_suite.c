@@ -61,7 +61,7 @@
     #include "../../../../../inc/djinterp/c/option/option_common.h"  // d_option_fail
     #include "../../../../../inc/djinterp/c/option/option_env.h"  // dj_option_env
     #include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // the registry
-    #include "../../../../../inc/djinterp/modules/test/c/test_counter.h"  // the counters' rows
+    #include "../../../../../inc/djinterp/modules/test/c/util/counter/test_counter.h"  // the counters' rows
 #endif
 #if D_TEST_SUITE_HAS_WATCHDOG
     // std
