@@ -1442,12 +1442,11 @@ d_internal_set_field(
 )
 {
     size_t            length = 0;
-    const char* const text   = d_awk_value_text(
-                                   _value,
-                                   d_internal_special(_in,
-                                                      "CONVFMT",
-                                                      "%.6g"),
-                                   &length);
+    const char* const text   = d_awk_value_text(_value,
+                                                d_internal_special(_in,
+                                                                   "CONVFMT",
+                                                                   "%.6g"),
+                                                &length);
 
     // assigning the whole record discards the previous division
     if (_index == 0)
@@ -1659,12 +1658,11 @@ d_internal_subscript(
             return false;
         }
 
-        parts[at] = d_awk_value_text(
-                        cells[at],
-                        d_internal_special(_in,
-                                           "CONVFMT",
-                                           "%.6g"),
-                        &lengths[at]);
+        parts[at] = d_awk_value_text(cells[at],
+                                     d_internal_special(_in,
+                                                        "CONVFMT",
+                                                        "%.6g"),
+                                     &lengths[at]);
     }
 
     const char* const subsep = d_internal_special(_in,
@@ -3550,11 +3548,10 @@ d_internal_builtin(
     {
         d_awk_value_set_number(
             _out,
-            (double)d_internal_stream_close(
-                _in,
-                d_awk_value_text(args[0],
-                                 NULL,
-                                 NULL)));
+            (double)d_internal_stream_close(_in,
+                                            d_awk_value_text(args[0],
+                                                             NULL,
+                                                             NULL)));
     }
     else if (strcmp(name,
                     "fflush") == 0)
@@ -4304,10 +4301,9 @@ d_internal_eval(
                                                                     "%.6g");
                 size_t            left_length  = 0;
                 size_t            right_length = 0;
-                const char* const left_text    = d_awk_value_text(
-                                                     left,
-                                                     convfmt,
-                                                     &left_length);
+                const char* const left_text    = d_awk_value_text(left,
+                                                                  convfmt,
+                                                                  &left_length);
 
                 char* joined = malloc(left_length + 1u);
 
@@ -6246,11 +6242,10 @@ d_internal_read_regex(
         {
             _ahead->at = end;
 
-            return d_internal_hold_record(
-                       _in,
-                       &_ahead->bytes[_ahead->context],
-                       match.start - _ahead->context,
-                       _out_length);
+            return d_internal_hold_record(_in,
+                                          &_ahead->bytes[_ahead->context],
+                                          match.start - _ahead->context,
+                                          _out_length);
         }
 
         // at the end, what is left is the last record, and nothing left none
@@ -6904,12 +6899,11 @@ d_internal_getline(
                                                     NULL,
                                                     &length);
 
-        stream = d_internal_stream_open(
-                     _in,
-                     text,
-                     (_node->op == D_AWK_TOK_LT)
-                         ? D_INTERNAL_STREAM_IN_FILE
-                         : D_INTERNAL_STREAM_IN_PIPE);
+        stream = d_internal_stream_open(_in,
+                                        text,
+                                        (_node->op == D_AWK_TOK_LT)
+                                            ? D_INTERNAL_STREAM_IN_FILE
+                                            : D_INTERNAL_STREAM_IN_PIPE);
         d_internal_release(_in,
                            name);
 

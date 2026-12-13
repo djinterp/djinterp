@@ -1603,10 +1603,9 @@ d_internal_attribute_source(
 
     const char* const env   = getenv("GIT_ATTR_SOURCE");
     bool              set   = false;
-    const char* const value = d_git_repo_config(
-        _repo,
-        "attr.tree",
-        &set);
+    const char* const value = d_git_repo_config(_repo,
+                                                "attr.tree",
+                                                &set);
     const char* const name  = (env) ? env
                             : ( (set)   &&
                                 (value) )

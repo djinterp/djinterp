@@ -2131,9 +2131,8 @@ d_internal_lines_remove_project(
              (project->depends != D_MSVS_NONE) )
         {
             count = d_internal_sln_pick(records,
-                                        d_internal_line_end(
-                                            records,
-                                            project->depends),
+                                        d_internal_line_end(records,
+                                                            project->depends),
                                         project->depends_close,
                                         id,
                                         false,
@@ -3268,9 +3267,8 @@ d_internal_sln_dependency(
     size_t                _capacity
 )
 {
-    const struct dj_msvs_doc* const     doc     = d_internal_solution(
-        _user,
-        _args[0]);
+    const struct dj_msvs_doc* const     doc     = d_internal_solution(_user,
+                                                                      _args[0]);
     const struct dj_msvs_project* const project = d_internal_project_of(
         doc,
         _args[1]);

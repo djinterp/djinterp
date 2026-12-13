@@ -4777,10 +4777,9 @@ d_internal_render(
                 // an empty one has no text to point into
                 if (node->length > 0u)
                 {
-                    (void)d_wiki_buffer_add(
-                        _out,
-                        &_line->decoded.text[node->decoded],
-                        node->length);
+                    (void)d_wiki_buffer_add(_out,
+                                            &_line->decoded.text[node->decoded],
+                                            node->length);
                 }
 
                 break;

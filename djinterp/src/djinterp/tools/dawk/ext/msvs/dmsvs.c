@@ -2783,17 +2783,16 @@ d_internal_read_sln(
             else
             {
                 struct dj_msvs_project* const project =
-                    d_internal_add_project(
-                        _reader,
-                        d_internal_copy(&text[parts[1][0]],
-                                        parts[1][1]),
-                        d_internal_copy(&text[parts[2][0]],
-                                        parts[2][1]),
-                        type,
-                        id,
-                        d_internal_copy("",
-                                        0u),
-                        line);
+                    d_internal_add_project(_reader,
+                                           d_internal_copy(&text[parts[1][0]],
+                                                           parts[1][1]),
+                                           d_internal_copy(&text[parts[2][0]],
+                                                           parts[2][1]),
+                                           type,
+                                           id,
+                                           d_internal_copy("",
+                                                           0u),
+                                           line);
 
                 ok = (project != NULL);
 

@@ -5326,12 +5326,11 @@ d_internal_bare_links(
             continue;
         }
 
-        const size_t end = d_internal_url_trail(
-            text,
-            at + scheme,
-            d_internal_url_end(_stream,
-                               at + scheme,
-                               true));
+        const size_t end = d_internal_url_trail(text,
+                                                at + scheme,
+                                                d_internal_url_end(_stream,
+                                                                   at + scheme,
+                                                                   true));
 
         // a URL that is only its protocol is no link
         if (end == (at + scheme))
@@ -6367,12 +6366,11 @@ d_internal_add_heading(
     heading.block       = _block;
     heading.level       = _found->level;
     heading.start       = _found->start;
-    heading.end         = d_internal_line_after(
-        _mw->wiki,
-        d_wiki_line_of(_mw->wiki,
-                       _found->end,
-                       NULL) -
-        1u);
+    heading.end         = d_internal_line_after(_mw->wiki,
+                                                d_wiki_line_of(_mw->wiki,
+                                                               _found->end,
+                                                               NULL) -
+                                                1u);
     heading.title_start = _found->title_start;
     heading.title_end   = _found->title_end;
     heading.top         = _top;

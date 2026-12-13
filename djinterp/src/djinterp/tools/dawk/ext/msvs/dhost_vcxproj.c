@@ -2518,12 +2518,11 @@ d_internal_vcxproj_add_item(
              ? D_MSVS_NONE
              : d_msvs_doc_insert(at.doc,
                                  group,
-                                 d_internal_place_in(
-                                     host,
-                                     d_msvs_doc_records(at.doc),
-                                     group,
-                                     type,
-                                     include),
+                                 d_internal_place_in(host,
+                                                     d_msvs_doc_records(at.doc),
+                                                     group,
+                                                     type,
+                                                     include),
                                  &made);
         ok   = (item != D_MSVS_NONE);
     }

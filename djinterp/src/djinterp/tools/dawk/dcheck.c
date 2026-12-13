@@ -3357,9 +3357,8 @@ main(
                                            at)->name,
                          d_settings_value_at(settings,
                                              at),
-                         d_settings_source_name(
-                             d_settings_source_at(settings,
-                                                  at)));
+                         d_settings_source_name(d_settings_source_at(settings,
+                                                                     at)));
         }
     }
 

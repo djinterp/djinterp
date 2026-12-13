@@ -2245,10 +2245,9 @@ d_internal_link_reads_back(
                                 _candidate->new_end -
                                 _candidate->old_end)
                              : link->start;
-    const size_t found = d_internal_find_link_at(
-                             now,
-                             moved,
-                             link->form);
+    const size_t found = d_internal_find_link_at(now,
+                                                 moved,
+                                                 link->form);
 
     // the link, and as many as there were
     if ( (found == D_WIKI_NONE) ||

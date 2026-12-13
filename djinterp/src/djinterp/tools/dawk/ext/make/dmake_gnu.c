@@ -1381,10 +1381,9 @@ d_make_read_gnu(
     if ( (read) &&
          (gnu.define != D_MAKE_NONE) )
     {
-        read = d_make_reader_fail(
-                   _reader,
-                   _reader->make->statements[gnu.define].line,
-                   "missing 'endef', unterminated 'define'");
+        read = d_make_reader_fail(_reader,
+                                  _reader->make->statements[gnu.define].line,
+                                  "missing 'endef', unterminated 'define'");
     }
     else if ( (read) &&
               (gnu.open_count > 0u) )

@@ -1325,9 +1325,8 @@ d_internal_settle(
     {
         case D_AWK_N_VAR:
         {
-            struct dj_internal_symbol* const symbol = d_internal_name_of(
-                _ex,
-                _node);
+            struct dj_internal_symbol* const symbol = d_internal_name_of(_ex,
+                                                                         _node);
 
             // each use counted, the first remembered
             if (symbol)
@@ -6005,9 +6004,8 @@ d_internal_function_item(
 
     for (size_t at = 0u; at < program->function_count; ++at)
     {
-        const size_t found = d_internal_most_given(
-                                 program->functions[at].body,
-                                 _function->name);
+        const size_t found = d_internal_most_given(program->functions[at].body,
+                                                   _function->name);
 
         given = (found > given) ? found : given;
     }

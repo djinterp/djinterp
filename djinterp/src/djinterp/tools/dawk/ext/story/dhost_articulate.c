@@ -5461,8 +5461,7 @@ d_internal_replace(
                                                index,
                                                _bytes,
                                                _length)) );
-        char* const display = d_internal_copy_text(d_internal_base_name(
-                                                       named));
+        char* const display = d_internal_copy_text(d_internal_base_name(named));
         char* const source  = d_internal_copy_text(named);
 
         free(full);

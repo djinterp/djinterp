@@ -3246,15 +3246,14 @@ d_ninja_doc_remove_statements(
         return false;
     }
 
-    return d_internal_statements_change(
-        _doc,
-        _first,
-        (_last - _first) + 1u,
-        NULL,
-        _doc->records.statements[_first].start,
-        _doc->records.statements[_last].end,
-        "",
-        0u);
+    return d_internal_statements_change(_doc,
+                                        _first,
+                                        (_last - _first) + 1u,
+                                        NULL,
+                                        _doc->records.statements[_first].start,
+                                        _doc->records.statements[_last].end,
+                                        "",
+                                        0u);
 }
 
 

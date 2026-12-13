@@ -1626,9 +1626,8 @@ d_internal_git_problem(
         case 0:  return d_internal_set_number(_out,
                                               (double)(problem->line + 1u));
         case 1:  return d_internal_set_text(_out,
-                                            d_git_text_string(
-                                                text,
-                                                problem->what));
+                                            d_git_text_string(text,
+                                                              problem->what));
         default: return d_internal_unknown_field(host,
                                                  _out,
                                                  field);
@@ -1735,12 +1734,11 @@ d_internal_git_line(
                                            "section", "entry" };
     struct dj_host_git* const host     = _user;
     size_t                    index    = 0u;
-    const struct dj_git_doc*  doc      = d_internal_record(
-                                             host,
-                                             _args[0],
-                                             _args[1],
-                                             d_internal_lines_of,
-                                             &index);
+    const struct dj_git_doc*  doc      = d_internal_record(host,
+                                                           _args[0],
+                                                           _args[1],
+                                                           d_internal_lines_of,
+                                                           &index);
 
     (void)_count;
     (void)_problem;
@@ -2576,10 +2574,9 @@ d_internal_git_match(
     }
 
     return d_internal_set_index(_out,
-                                d_internal_file_match(
-                                    doc,
-                                    d_internal_text(_args[1]),
-                                    &ignored));
+                                d_internal_file_match(doc,
+                                                      d_internal_text(_args[1]),
+                                                      &ignored));
 }
 
 
@@ -2813,17 +2810,15 @@ d_internal_git_entry(
                              9u))
     {
         case 0:  return d_internal_set_text(_out,
-                                            d_git_text_string(
-                                                text,
-                                                entry->key));
+                                            d_git_text_string(text,
+                                                              entry->key));
         case 1:  return d_internal_set_span(_out,
                                             doc,
                                             entry->name_start,
                                             entry->name_end);
         case 2:  return d_internal_set_text(_out,
-                                            d_git_text_string(
-                                                text,
-                                                entry->value));
+                                            d_git_text_string(text,
+                                                              entry->value));
         case 3:  return d_internal_set_flag(_out,
                                             (entry->value != D_GIT_TEXT_NONE));
         case 4:  return d_internal_set_span(_out,
@@ -3111,8 +3106,7 @@ d_internal_change_config(
             ok = d_git_doc_unset(doc,
                                  name,
                                  ( (_count > 2u) &&
-                                   (d_awk_value_is_true(
-                                        _args[2])) ));
+                                   (d_awk_value_is_true(_args[2])) ));
             break;
         case D_INTERNAL_CONFIG_RENAME:
             ok = d_git_doc_rename_section(doc,
@@ -3567,9 +3561,8 @@ d_internal_values_of(
                                     at))
     {
         d_internal_values_add(_out,
-                              d_git_text_string(
-                                  text,
-                                  text->entries[at].value));
+                              d_git_text_string(text,
+                                                text->entries[at].value));
     }
 
     // a repository's settings of the key
@@ -4355,13 +4348,12 @@ d_internal_git_repo(
                                "out of memory");
     }
 
-    struct dj_git_repo* const repo = d_git_repo_open(
-        ( (path)            &&
-          (path[0] != '\0') )
-        ? path
-        : ".",
-        why,
-        sizeof(why));
+    struct dj_git_repo* const repo = d_git_repo_open(( (path)            &&
+                                                       (path[0] != '\0') )
+                                                     ? path
+                                                     : ".",
+                                                     why,
+                                                     sizeof(why));
 
     free(path);
 
@@ -4673,10 +4665,9 @@ d_internal_config_path(
 {
     bool              set      = false;
     bool              worktree = false;
-    const char* const value    = d_git_repo_config(
-        _repo,
-        "extensions.worktreeconfig",
-        &set);
+    const char* const value    = d_git_repo_config(_repo,
+                                                   "extensions.worktreeconfig",
+                                                   &set);
     const char* const system   = getenv("GIT_CONFIG_SYSTEM");
 
     // a table of the scopes
@@ -7222,8 +7213,7 @@ d_internal_add_state(
     else
     {
         (void)d_git_buffer_add_text(_text,
-                                    d_internal_state_name(
-                                        _value->state));
+                                    d_internal_state_name(_value->state));
     }
 
     return;

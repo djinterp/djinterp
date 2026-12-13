@@ -1690,8 +1690,7 @@ d_internal_wiki_block(
                         "kind"))
     {
         return d_internal_set_text(_out,
-                                   d_internal_block_kind_name(
-                                       block->kind));
+                                   d_internal_block_kind_name(block->kind));
     }
 
     // the line it begins on

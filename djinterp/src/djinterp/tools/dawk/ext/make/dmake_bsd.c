@@ -1084,11 +1084,10 @@ d_internal_dot(
     struct dj_make_span              word = {0};
     enum dj_make_kind                kind = D_MAKE_DIRECTIVE;
 
-    const int which = d_internal_conditional_word(
-                          text,
-                          at,
-                          _comment,
-                          &word);
+    const int which = d_internal_conditional_word(text,
+                                                  at,
+                                                  _comment,
+                                                  &word);
     const int loop  = d_internal_loop_line(text,
                                            line);
 
