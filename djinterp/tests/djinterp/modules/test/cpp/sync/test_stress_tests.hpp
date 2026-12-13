@@ -61,7 +61,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_stress_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_STRESS_TESTS_
@@ -96,6 +96,18 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 // D_HS_CHECK - unique two-letter suffix (hS = stress).
+// hs_failures
+//   the failed checks of the test running now, counted from any thread: a
+// check is a statement that goes on past its failure, so the count is what
+// fails the test (hs_run).
+inline
+std::atomic<int>& hs_failures()
+{
+    static std::atomic<int> count(0);
+
+    return count;
+}
+
 inline
 bool hs_check(
     bool        _cond,
@@ -107,9 +119,25 @@ bool hs_check(
     if (!_cond)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+
+        (void)hs_failures().fetch_add(1, std::memory_order_relaxed);
     }
 
     return _cond;
+}
+
+// hs_run
+//   runs a test as its spec row names it: it fails when the test returns
+// `false` or any of its checks failed, on its thread or on another.
+template<bool (*Test)()>
+bool hs_run()
+{
+    hs_failures().store(0, std::memory_order_relaxed);
+
+    const bool returned = Test();
+
+    return ( (returned) &&
+             (hs_failures().load(std::memory_order_relaxed) == 0) );
 }
 
 #define D_HS_CHECK(...)                                                        \
@@ -303,26 +331,26 @@ dt::DModuleSpec stress_spec()
                     { "tests_sreport_defaults",
                       "a default stress report has zero ops, empty vectors, "
                       "and zero wall clock.",
-                      &tests_sreport_defaults },
+                      &hs_run<&tests_sreport_defaults> },
                     { "tests_sreport_success_follows_underlying",
                       "success() mirrors the underlying concurrent run report.",
-                      &tests_sreport_success_follows_underlying },
+                      &hs_run<&tests_sreport_success_follows_underlying> },
                     { "tests_sreport_ops_per_second_zero_wall",
                       "ops_per_second is zero when no wall-clock time elapsed.",
-                      &tests_sreport_ops_per_second_zero_wall },
+                      &hs_run<&tests_sreport_ops_per_second_zero_wall> },
                     { "tests_sreport_ops_per_second_computed",
                       "ops_per_second divides total ops by elapsed seconds.",
-                      &tests_sreport_ops_per_second_computed },
+                      &hs_run<&tests_sreport_ops_per_second_computed> },
                     { "tests_sreport_to_test_object_success",
                       "a successful report lowers to a passing test object.",
-                      &tests_sreport_to_test_object_success },
+                      &hs_run<&tests_sreport_to_test_object_success> },
                     { "tests_sreport_to_test_object_failure",
                       "a failed underlying run lowers to a failing "
                       "test object.",
-                      &tests_sreport_to_test_object_failure },
+                      &hs_run<&tests_sreport_to_test_object_failure> },
                     { "tests_sreport_to_test_object_custom_name",
                       "the supplied name reaches the object's metadata.",
-                      &tests_sreport_to_test_object_custom_name },
+                      &hs_run<&tests_sreport_to_test_object_custom_name> },
                 }
             },
             dt::DBlockSpec{
@@ -332,47 +360,47 @@ dt::DModuleSpec stress_spec()
                     { "tests_srunner_defaults",
                       "a fresh runner defaults to one thread, 1000 iterations, "
                       "no timeout.",
-                      &tests_srunner_defaults },
+                      &hs_run<&tests_srunner_defaults> },
                     { "tests_srunner_setters",
                       "thread count, iterations, and join timeout round-trip.",
-                      &tests_srunner_setters },
+                      &hs_run<&tests_srunner_setters> },
                     { "tests_srunner_run_zero_threads",
                       "running with zero threads does no work.",
-                      &tests_srunner_run_zero_threads },
+                      &hs_run<&tests_srunner_run_zero_threads> },
                     { "tests_srunner_run_zero_iterations",
                       "running with zero iterations does no work.",
-                      &tests_srunner_run_zero_iterations },
+                      &hs_run<&tests_srunner_run_zero_iterations> },
                     { "tests_srunner_run_without_operation",
                       "running without an operation does no work.",
-                      &tests_srunner_run_without_operation },
+                      &hs_run<&tests_srunner_run_without_operation> },
                     { "tests_srunner_run_total_ops",
                       "total_ops equals threads times iterations.",
-                      &tests_srunner_run_total_ops },
+                      &hs_run<&tests_srunner_run_total_ops> },
                     { "tests_srunner_run_ops_per_thread",
                       "every thread records exactly the configured iteration "
                       "count.",
-                      &tests_srunner_run_ops_per_thread },
+                      &hs_run<&tests_srunner_run_ops_per_thread> },
                     { "tests_srunner_run_iteration_indices",
                       "each thread sees iteration indices 0..n-1 exactly once.",
-                      &tests_srunner_run_iteration_indices },
+                      &hs_run<&tests_srunner_run_iteration_indices> },
                     { "tests_srunner_run_thread_ids",
                       "the operation receives every thread id in range.",
-                      &tests_srunner_run_thread_ids },
+                      &hs_run<&tests_srunner_run_thread_ids> },
                     { "tests_srunner_run_success_outcome",
                       "a clean run reports success through the underlying "
                       "report.",
-                      &tests_srunner_run_success_outcome },
+                      &hs_run<&tests_srunner_run_success_outcome> },
                     { "tests_srunner_run_operation_throws",
                       "a throwing operation surfaces as a failed underlying "
                       "run.",
-                      &tests_srunner_run_operation_throws },
+                      &hs_run<&tests_srunner_run_operation_throws> },
                     { "tests_srunner_run_wall_clock",
                       "the report carries a non-negative wall clock.",
-                      &tests_srunner_run_wall_clock },
+                      &hs_run<&tests_srunner_run_wall_clock> },
                     { "tests_srunner_run_repeatable",
                       "a runner can be run more than once with the same "
                       "configuration.",
-                      &tests_srunner_run_repeatable },
+                      &hs_run<&tests_srunner_run_repeatable> },
                 }
             },
             dt::DBlockSpec{
@@ -381,26 +409,26 @@ dt::DModuleSpec stress_spec()
                 {
                     { "tests_stimed_run_zero_threads",
                       "running with zero threads does no work.",
-                      &tests_stimed_run_zero_threads },
+                      &hs_run<&tests_stimed_run_zero_threads> },
                     { "tests_stimed_run_without_operation",
                       "running without an operation does no work.",
-                      &tests_stimed_run_without_operation },
+                      &hs_run<&tests_stimed_run_without_operation> },
                     { "tests_stimed_run_performs_work",
                       "the operation runs repeatedly for the "
                       "configured window.",
-                      &tests_stimed_run_performs_work },
+                      &hs_run<&tests_stimed_run_performs_work> },
                     { "tests_stimed_run_respects_duration",
                       "the run lasts at least the configured duration.",
-                      &tests_stimed_run_respects_duration },
+                      &hs_run<&tests_stimed_run_respects_duration> },
                     { "tests_stimed_run_ops_per_thread_sizes",
                       "one per-thread counter is reported per thread.",
-                      &tests_stimed_run_ops_per_thread_sizes },
+                      &hs_run<&tests_stimed_run_ops_per_thread_sizes> },
                     { "tests_stimed_run_success_outcome",
                       "a clean timed run reports success.",
-                      &tests_stimed_run_success_outcome },
+                      &hs_run<&tests_stimed_run_success_outcome> },
                     { "tests_stimed_run_join_grace",
                       "a join grace period still permits a clean run.",
-                      &tests_stimed_run_join_grace },
+                      &hs_run<&tests_stimed_run_join_grace> },
                 }
             },
             dt::DBlockSpec{
@@ -410,16 +438,16 @@ dt::DModuleSpec stress_spec()
                     { "tests_sop_default_construct",
                       "a default op has an empty name, weight 1, "
                       "and no action.",
-                      &tests_sop_default_construct },
+                      &hs_run<&tests_sop_default_construct> },
                     { "tests_sop_value_construct",
                       "the value ctor records name, weight, and action.",
-                      &tests_sop_value_construct },
+                      &hs_run<&tests_sop_value_construct> },
                     { "tests_sop_action_invocable",
                       "the stored action is invocable with (tid, iter).",
-                      &tests_sop_action_invocable },
+                      &hs_run<&tests_sop_action_invocable> },
                     { "tests_sop_assignable",
                       "op fields are independently assignable.",
-                      &tests_sop_assignable },
+                      &hs_run<&tests_sop_assignable> },
                 }
             },
             dt::DBlockSpec{
@@ -428,43 +456,43 @@ dt::DModuleSpec stress_spec()
                 {
                     { "tests_schaos_defaults",
                       "a fresh chaos runner has an empty op menu.",
-                      &tests_schaos_defaults },
+                      &hs_run<&tests_schaos_defaults> },
                     { "tests_schaos_add_op_named",
                       "the named add_op overload appends with the "
                       "given weight.",
-                      &tests_schaos_add_op_named },
+                      &hs_run<&tests_schaos_add_op_named> },
                     { "tests_schaos_add_op_anonymous",
                       "the anonymous add_op overload appends a default-named "
                       "op.",
-                      &tests_schaos_add_op_anonymous },
+                      &hs_run<&tests_schaos_add_op_anonymous> },
                     { "tests_schaos_run_without_ops",
                       "running with an empty menu does no work.",
-                      &tests_schaos_run_without_ops },
+                      &hs_run<&tests_schaos_run_without_ops> },
                     { "tests_schaos_run_zero_threads",
                       "running with zero threads does no work.",
-                      &tests_schaos_run_zero_threads },
+                      &hs_run<&tests_schaos_run_zero_threads> },
                     { "tests_schaos_run_total_ops",
                       "total_ops equals threads times iterations.",
-                      &tests_schaos_run_total_ops },
+                      &hs_run<&tests_schaos_run_total_ops> },
                     { "tests_schaos_run_op_names_reported",
                       "the report lists one name per registered op, in order.",
-                      &tests_schaos_run_op_names_reported },
+                      &hs_run<&tests_schaos_run_op_names_reported> },
                     { "tests_schaos_run_kind_counts_sum",
                       "per-kind counts sum to the total op count.",
-                      &tests_schaos_run_kind_counts_sum },
+                      &hs_run<&tests_schaos_run_kind_counts_sum> },
                     { "tests_schaos_run_weight_bias",
                       "a heavily weighted op is selected far more often than a "
                       "light one.",
-                      &tests_schaos_run_weight_bias },
+                      &hs_run<&tests_schaos_run_weight_bias> },
                     { "tests_schaos_run_zero_weight_treated_as_one",
                       "a zero-weight op still participates in the draw.",
-                      &tests_schaos_run_zero_weight_treated_as_one },
+                      &hs_run<&tests_schaos_run_zero_weight_treated_as_one> },
                     { "tests_schaos_seed_determinism",
                       "the same seed reproduces the same op-mix.",
-                      &tests_schaos_seed_determinism },
+                      &hs_run<&tests_schaos_seed_determinism> },
                     { "tests_schaos_seed_changes_mix",
                       "the seed is actually consumed by the selection draw.",
-                      &tests_schaos_seed_changes_mix },
+                      &hs_run<&tests_schaos_seed_changes_mix> },
                 }
             },
 #if D_HS_FACTORY_RETURNABLE
@@ -476,15 +504,15 @@ dt::DModuleSpec stress_spec()
                     { "tests_sfactory_make_stress",
                       "make_stress returns a runner configured with the given "
                       "threads and iterations.",
-                      &tests_sfactory_make_stress },
+                      &hs_run<&tests_sfactory_make_stress> },
                     { "tests_sfactory_make_stress_runs",
                       "a factory-built stress runner performs the expected "
                       "work.",
-                      &tests_sfactory_make_stress_runs },
+                      &hs_run<&tests_sfactory_make_stress_runs> },
                     { "tests_sfactory_make_timed_stress",
                       "make_timed_stress returns a runnable duration-bounded "
                       "runner.",
-                      &tests_sfactory_make_timed_stress },
+                      &hs_run<&tests_sfactory_make_timed_stress> },
                 }
             },
 #endif  // D_HS_FACTORY_RETURNABLE

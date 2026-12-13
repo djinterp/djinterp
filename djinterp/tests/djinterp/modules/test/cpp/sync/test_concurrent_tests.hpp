@@ -57,7 +57,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_concurrent_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_CONCURRENT_TESTS_
@@ -95,6 +95,18 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 // D_HC_CHECK - unique two-letter suffix (hC = concurrent).
+// hc_failures
+//   the failed checks of the test running now, counted from any thread: a
+// check is a statement that goes on past its failure, so the count is what
+// fails the test (hc_run).
+inline
+std::atomic<int>& hc_failures()
+{
+    static std::atomic<int> count(0);
+
+    return count;
+}
+
 inline
 bool hc_check(
     bool        _cond,
@@ -106,9 +118,25 @@ bool hc_check(
     if (!_cond)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+
+        (void)hc_failures().fetch_add(1, std::memory_order_relaxed);
     }
 
     return _cond;
+}
+
+// hc_run
+//   runs a test as its spec row names it: it fails when the test returns
+// `false` or any of its checks failed, on its thread or on another.
+template<bool (*Test)()>
+bool hc_run()
+{
+    hc_failures().store(0, std::memory_order_relaxed);
+
+    const bool returned = Test();
+
+    return ( (returned) &&
+             (hc_failures().load(std::memory_order_relaxed) == 0) );
 }
 
 #define D_HC_CHECK(...)                                                        \
@@ -304,39 +332,39 @@ dt::DModuleSpec concurrent_spec()
                     { "tests_creport_outcome_enum_values",
                       "concurrent_run_outcome enumerators are the five "
                       "distinct documented values.",
-                      &tests_creport_outcome_enum_values },
+                      &hc_run<&tests_creport_outcome_enum_values> },
                     { "tests_creport_thread_report_defaults",
                       "a default thread_report is idle, unfailed, "
                       "zero-elapsed, with empty strings.",
-                      &tests_creport_thread_report_defaults },
+                      &hc_run<&tests_creport_thread_report_defaults> },
                     { "tests_creport_thread_report_fields",
                       "thread_report fields are plain and independently "
                       "assignable.",
-                      &tests_creport_thread_report_fields },
+                      &hc_run<&tests_creport_thread_report_fields> },
                     { "tests_creport_run_report_defaults",
                       "a default run report is not_started with zero counts "
                       "and no captured exception.",
-                      &tests_creport_run_report_defaults },
+                      &hc_run<&tests_creport_run_report_defaults> },
                     { "tests_creport_success_predicate",
                       "success() is true only for the success outcome.",
-                      &tests_creport_success_predicate },
+                      &hc_run<&tests_creport_success_predicate> },
                     { "tests_creport_to_test_object_success",
                       "a success report lowers to a passing test object.",
-                      &tests_creport_to_test_object_success },
+                      &hc_run<&tests_creport_to_test_object_success> },
                     { "tests_creport_to_test_object_thread_threw",
                       "a thread_threw report lowers to a failing object naming "
                       "the throw.",
-                      &tests_creport_to_test_object_thread_threw },
+                      &hc_run<&tests_creport_to_test_object_thread_threw> },
                     { "tests_creport_to_test_object_timed_out",
                       "a timed_out report lowers to a failing object naming "
                       "the timeout.",
-                      &tests_creport_to_test_object_timed_out },
+                      &hc_run<&tests_creport_to_test_object_timed_out> },
                     { "tests_creport_to_test_object_not_started",
                       "a not_started report lowers to a failing object.",
-                      &tests_creport_to_test_object_not_started },
+                      &hc_run<&tests_creport_to_test_object_not_started> },
                     { "tests_creport_to_test_object_custom_name",
                       "the name argument is stored in the object's metadata.",
-                      &tests_creport_to_test_object_custom_name },
+                      &hc_run<&tests_creport_to_test_object_custom_name> },
                 }
             },
             dt::DBlockSpec{
@@ -346,66 +374,66 @@ dt::DModuleSpec concurrent_spec()
                 {
                     { "tests_crunner_default_construct",
                       "a default runner has zero threads and no join timeout.",
-                      &tests_crunner_default_construct },
+                      &hc_run<&tests_crunner_default_construct> },
                     { "tests_crunner_explicit_construct",
                       "the sized ctor records the thread count.",
-                      &tests_crunner_explicit_construct },
+                      &hc_run<&tests_crunner_explicit_construct> },
                     { "tests_crunner_set_thread_count",
                       "set_thread_count replaces the configured count.",
-                      &tests_crunner_set_thread_count },
+                      &hc_run<&tests_crunner_set_thread_count> },
                     { "tests_crunner_thread_count_from_heterogeneous",
                       "added per-thread workers override the configured count.",
-                      &tests_crunner_thread_count_from_heterogeneous },
+                      &hc_run<&tests_crunner_thread_count_from_heterogeneous> },
                     { "tests_crunner_clear_workers",
                       "clear_workers drops both worker faces and restores the "
                       "configured count.",
-                      &tests_crunner_clear_workers },
+                      &hc_run<&tests_crunner_clear_workers> },
                     { "tests_crunner_join_timeout_accessors",
                       "the join timeout defaults to zero and round-trips.",
-                      &tests_crunner_join_timeout_accessors },
+                      &hc_run<&tests_crunner_join_timeout_accessors> },
                     { "tests_crunner_run_zero_threads_not_started",
                       "running with zero threads yields not_started.",
-                      &tests_crunner_run_zero_threads_not_started },
+                      &hc_run<&tests_crunner_run_zero_threads_not_started> },
                     { "tests_crunner_run_without_worker_not_started",
                       "running without a bound worker yields not_started.",
-                      &tests_crunner_run_without_worker_not_started },
+                      &hc_run<&tests_crunner_run_without_worker_not_started> },
                     { "tests_crunner_run_homogeneous_success",
                       "a clean homogeneous run reports success with every "
                       "thread completed.",
-                      &tests_crunner_run_homogeneous_success },
+                      &hc_run<&tests_crunner_run_homogeneous_success> },
                     { "tests_crunner_run_invokes_each_thread_once",
                       "the homogeneous worker runs exactly once per thread.",
-                      &tests_crunner_run_invokes_each_thread_once },
+                      &hc_run<&tests_crunner_run_invokes_each_thread_once> },
                     { "tests_crunner_run_thread_ids_unique",
                       "each thread is handed a distinct sequential id.",
-                      &tests_crunner_run_thread_ids_unique },
+                      &hc_run<&tests_crunner_run_thread_ids_unique> },
                     { "tests_crunner_run_heterogeneous",
                       "per-thread workers each run on their own thread.",
-                      &tests_crunner_run_heterogeneous },
+                      &hc_run<&tests_crunner_run_heterogeneous> },
                     { "tests_crunner_run_per_thread_reports",
                       "the report carries one entry per thread with matching "
                       "ids and states.",
-                      &tests_crunner_run_per_thread_reports },
+                      &hc_run<&tests_crunner_run_per_thread_reports> },
                     { "tests_crunner_run_thread_threw",
                       "a throwing worker yields the thread_threw outcome.",
-                      &tests_crunner_run_thread_threw },
+                      &hc_run<&tests_crunner_run_thread_threw> },
                     { "tests_crunner_run_first_exception",
                       "the report captures the first thrown exception.",
-                      &tests_crunner_run_first_exception },
+                      &hc_run<&tests_crunner_run_first_exception> },
                     { "tests_crunner_run_partial_failure_counts",
                       "completed and failed counts split correctly on a mixed "
                       "run.",
-                      &tests_crunner_run_partial_failure_counts },
+                      &hc_run<&tests_crunner_run_partial_failure_counts> },
                     { "tests_crunner_run_timeout_outcome",
                       "a join timeout shorter than the work yields timed_out.",
-                      &tests_crunner_run_timeout_outcome },
+                      &hc_run<&tests_crunner_run_timeout_outcome> },
                     { "tests_crunner_simultaneous_start",
                       "a run with the simultaneous-start handshake still "
                       "completes cleanly.",
-                      &tests_crunner_simultaneous_start },
+                      &hc_run<&tests_crunner_simultaneous_start> },
                     { "tests_crunner_wall_clock_nonnegative",
                       "the reported wall clock is non-negative.",
-                      &tests_crunner_wall_clock_nonnegative },
+                      &hc_run<&tests_crunner_wall_clock_nonnegative> },
                 }
             },
             dt::DBlockSpec{
@@ -415,29 +443,29 @@ dt::DModuleSpec concurrent_spec()
                     { "tests_cpatterns_run_simultaneous",
                       "run_simultaneous runs the worker on every thread and "
                       "succeeds.",
-                      &tests_cpatterns_run_simultaneous },
+                      &hc_run<&tests_cpatterns_run_simultaneous> },
                     { "tests_cpatterns_run_simultaneous_reports",
                       "run_simultaneous reports one thread entry per thread.",
-                      &tests_cpatterns_run_simultaneous_reports },
+                      &hc_run<&tests_cpatterns_run_simultaneous_reports> },
                     { "tests_cpatterns_run_simultaneous_failure",
                       "a throwing worker surfaces as thread_threw through the "
                       "pattern.",
-                      &tests_cpatterns_run_simultaneous_failure },
+                      &hc_run<&tests_cpatterns_run_simultaneous_failure> },
                     { "tests_cpatterns_with_timeout_success",
                       "run_simultaneous_with_timeout succeeds when the work "
                       "fits the window.",
-                      &tests_cpatterns_with_timeout_success },
+                      &hc_run<&tests_cpatterns_with_timeout_success> },
                     { "tests_cpatterns_with_timeout_expires",
                       "run_simultaneous_with_timeout reports timed_out when "
                       "the work overruns.",
-                      &tests_cpatterns_with_timeout_expires },
+                      &hc_run<&tests_cpatterns_with_timeout_expires> },
                     { "tests_cpatterns_reader_writer_counts",
                       "run_reader_writer spawns readers plus writers threads.",
-                      &tests_cpatterns_reader_writer_counts },
+                      &hc_run<&tests_cpatterns_reader_writer_counts> },
                     { "tests_cpatterns_reader_writer_id_split",
                       "readers take the low id range and writers the high "
                       "range.",
-                      &tests_cpatterns_reader_writer_id_split },
+                      &hc_run<&tests_cpatterns_reader_writer_id_split> },
                 }
             },
             dt::DBlockSpec{
@@ -447,23 +475,23 @@ dt::DModuleSpec concurrent_spec()
                 {
                     { "tests_cpipeline_construct",
                       "a fresh pipeline has no phases.",
-                      &tests_cpipeline_construct },
+                      &hc_run<&tests_cpipeline_construct> },
                     { "tests_cpipeline_add_phase",
                       "add_phase appends and phase_count tracks it.",
-                      &tests_cpipeline_add_phase },
+                      &hc_run<&tests_cpipeline_add_phase> },
                     { "tests_cpipeline_run_no_phases",
                       "running with no phases still completes every thread.",
-                      &tests_cpipeline_run_no_phases },
+                      &hc_run<&tests_cpipeline_run_no_phases> },
                     { "tests_cpipeline_run_all_phases",
                       "every phase runs once on every thread.",
-                      &tests_cpipeline_run_all_phases },
+                      &hc_run<&tests_cpipeline_run_all_phases> },
                     { "tests_cpipeline_phase_indices",
                       "each phase callable receives its own phase index.",
-                      &tests_cpipeline_phase_indices },
+                      &hc_run<&tests_cpipeline_phase_indices> },
                     { "tests_cpipeline_barrier_ordering",
                       "no thread enters a phase before every thread has left "
                       "the previous one.",
-                      &tests_cpipeline_barrier_ordering },
+                      &hc_run<&tests_cpipeline_barrier_ordering> },
                 }
             },
 #if D_HC_FACTORY_RETURNABLE
@@ -475,10 +503,10 @@ dt::DModuleSpec concurrent_spec()
                     { "tests_cfactory_make_concurrent_runner",
                       "the factory returns a runner configured with the given "
                       "thread count.",
-                      &tests_cfactory_make_concurrent_runner },
+                      &hc_run<&tests_cfactory_make_concurrent_runner> },
                     { "tests_cfactory_make_and_run",
                       "a factory-built runner runs its worker on every thread.",
-                      &tests_cfactory_make_and_run },
+                      &hc_run<&tests_cfactory_make_and_run> },
                 }
             },
 #endif  // D_HC_FACTORY_RETURNABLE

@@ -87,7 +87,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_deadlock_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_DEADLOCK_TESTS_
@@ -122,6 +122,18 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 // D_HD_CHECK - unique two-letter suffix (hD = deadlock).
+// hd_failures
+//   the failed checks of the test running now, counted from any thread: a
+// check is a statement that goes on past its failure, so the count is what
+// fails the test (hd_run).
+inline
+std::atomic<int>& hd_failures()
+{
+    static std::atomic<int> count(0);
+
+    return count;
+}
+
 inline
 bool hd_check(
     bool        _cond,
@@ -133,9 +145,25 @@ bool hd_check(
     if (!_cond)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+
+        (void)hd_failures().fetch_add(1, std::memory_order_relaxed);
     }
 
     return _cond;
+}
+
+// hd_run
+//   runs a test as its spec row names it: it fails when the test returns
+// `false` or any of its checks failed, on its thread or on another.
+template<bool (*Test)()>
+bool hd_run()
+{
+    hd_failures().store(0, std::memory_order_relaxed);
+
+    const bool returned = Test();
+
+    return ( (returned) &&
+             (hd_failures().load(std::memory_order_relaxed) == 0) );
 }
 
 #define D_HD_CHECK(...)                                                        \
@@ -303,37 +331,37 @@ dt::DModuleSpec deadlock_spec()
                     { "tests_dreport_event_kind_values",
                       "deadlock_event_kind enumerators are the four distinct "
                       "documented values.",
-                      &tests_dreport_event_kind_values },
+                      &hd_run<&tests_dreport_event_kind_values> },
                     { "tests_dreport_event_defaults",
                       "a default event is user_reported with empty description "
                       "and zeroed ids.",
-                      &tests_dreport_event_defaults },
+                      &hd_run<&tests_dreport_event_defaults> },
                     { "tests_dreport_event_fields",
                       "event fields are plain and independently assignable.",
-                      &tests_dreport_event_fields },
+                      &hd_run<&tests_dreport_event_fields> },
                     { "tests_dreport_defaults",
                       "a default report is unfired with zero counts and no "
                       "events.",
-                      &tests_dreport_defaults },
+                      &hd_run<&tests_dreport_defaults> },
                     { "tests_dreport_ok_predicate",
                       "ok() is true only for an unfired, zero-count report.",
-                      &tests_dreport_ok_predicate },
+                      &hd_run<&tests_dreport_ok_predicate> },
                     { "tests_dreport_ok_requires_all_clear",
                       "any one of fired, a timeout, or a cycle is enough to "
                       "fail ok().",
-                      &tests_dreport_ok_requires_all_clear },
+                      &hd_run<&tests_dreport_ok_requires_all_clear> },
                     { "tests_dreport_event_count",
                       "event_count reflects the number of recorded events.",
-                      &tests_dreport_event_count },
+                      &hd_run<&tests_dreport_event_count> },
                     { "tests_dreport_to_test_object_pass",
                       "a clean report lowers to a passing test object.",
-                      &tests_dreport_to_test_object_pass },
+                      &hd_run<&tests_dreport_to_test_object_pass> },
                     { "tests_dreport_to_test_object_fail",
                       "a fired report lowers to a failing test object.",
-                      &tests_dreport_to_test_object_fail },
+                      &hd_run<&tests_dreport_to_test_object_fail> },
                     { "tests_dreport_to_test_object_custom_name",
                       "the supplied kind and name reach the test object.",
-                      &tests_dreport_to_test_object_custom_name },
+                      &hd_run<&tests_dreport_to_test_object_custom_name> },
                 }
             },
             dt::DBlockSpec{
@@ -344,69 +372,69 @@ dt::DModuleSpec deadlock_spec()
                     { "tests_dwatchdog_default_construct",
                       "a fresh watchdog is unarmed, unfired, and not "
                       "requesting stop.",
-                      &tests_dwatchdog_default_construct },
+                      &hd_run<&tests_dwatchdog_default_construct> },
                     { "tests_dwatchdog_set_timeout_records",
                       "set_timeout is echoed into the report's configured "
                       "timeout.",
-                      &tests_dwatchdog_set_timeout_records },
+                      &hd_run<&tests_dwatchdog_set_timeout_records> },
                     { "tests_dwatchdog_set_fatal_flag_accepted",
                       "the fatal-on-fire flag can be set and cleared without "
                       "arming.",
-                      &tests_dwatchdog_set_fatal_flag_accepted },
+                      &hd_run<&tests_dwatchdog_set_fatal_flag_accepted> },
                     { "tests_dwatchdog_arm_disarm_no_fire",
                       "a watchdog disarmed well inside its deadline never "
                       "fires.",
-                      &tests_dwatchdog_arm_disarm_no_fire },
+                      &hd_run<&tests_dwatchdog_arm_disarm_no_fire> },
                     { "tests_dwatchdog_arm_twice",
                       "a second arm while armed has no effect.",
-                      &tests_dwatchdog_arm_twice },
+                      &hd_run<&tests_dwatchdog_arm_twice> },
                     { "tests_dwatchdog_disarm_without_arm",
                       "disarm on a never-armed watchdog is a safe no-op.",
-                      &tests_dwatchdog_disarm_without_arm },
+                      &hd_run<&tests_dwatchdog_disarm_without_arm> },
                     { "tests_dwatchdog_disarm_twice",
                       "a second disarm is a safe no-op.",
-                      &tests_dwatchdog_disarm_twice },
+                      &hd_run<&tests_dwatchdog_disarm_twice> },
                     { "tests_dwatchdog_fires_on_timeout",
                       "a watchdog left armed past its deadline fires.",
-                      &tests_dwatchdog_fires_on_timeout },
+                      &hd_run<&tests_dwatchdog_fires_on_timeout> },
                     { "tests_dwatchdog_fire_records_event",
                       "firing records exactly one timeout event and bumps the "
                       "timeout count.",
-                      &tests_dwatchdog_fire_records_event },
+                      &hd_run<&tests_dwatchdog_fire_records_event> },
                     { "tests_dwatchdog_fire_sets_stop_requested",
                       "firing raises the stop-requested flag for the system "
                       "under test.",
-                      &tests_dwatchdog_fire_sets_stop_requested },
+                      &hd_run<&tests_dwatchdog_fire_sets_stop_requested> },
                     { "tests_dwatchdog_fire_invokes_callback",
                       "the on-fire callback runs exactly once when the "
                       "watchdog fires.",
-                      &tests_dwatchdog_fire_invokes_callback },
+                      &hd_run<&tests_dwatchdog_fire_invokes_callback> },
                     { "tests_dwatchdog_description_in_event",
                       "a configured description is carried into "
                       "the fire event.",
-                      &tests_dwatchdog_description_in_event },
+                      &hd_run<&tests_dwatchdog_description_in_event> },
                     { "tests_dwatchdog_long_description",
                       "a description of any length survives whole, as set "
                       "before the arming.",
-                      &tests_dwatchdog_long_description },
+                      &hd_run<&tests_dwatchdog_long_description> },
                     { "tests_dwatchdog_default_description",
                       "with no description set the event carries a non-empty "
                       "default.",
-                      &tests_dwatchdog_default_description },
+                      &hd_run<&tests_dwatchdog_default_description> },
                     { "tests_dwatchdog_reset_clears_report",
                       "reset clears the report and the stop flag while "
                       "preserving the configured timeout.",
-                      &tests_dwatchdog_reset_clears_report },
+                      &hd_run<&tests_dwatchdog_reset_clears_report> },
                     { "tests_dwatchdog_reset_ignored_while_armed",
                       "reset is refused while the watchdog is armed.",
-                      &tests_dwatchdog_reset_ignored_while_armed },
+                      &hd_run<&tests_dwatchdog_reset_ignored_while_armed> },
                     { "tests_dwatchdog_rearm_after_fire",
                       "a fired watchdog can be reset and armed again without "
                       "firing.",
-                      &tests_dwatchdog_rearm_after_fire },
+                      &hd_run<&tests_dwatchdog_rearm_after_fire> },
                     { "tests_dwatchdog_destructor_disarms",
                       "destroying an armed watchdog joins its watcher cleanly.",
-                      &tests_dwatchdog_destructor_disarms },
+                      &hd_run<&tests_dwatchdog_destructor_disarms> },
                 }
             },
             dt::DBlockSpec{
@@ -416,58 +444,58 @@ dt::DModuleSpec deadlock_spec()
                 {
                     { "tests_dorder_empty",
                       "a fresh tracker has no edges and a clean report.",
-                      &tests_dorder_empty },
+                      &hd_run<&tests_dorder_empty> },
                     { "tests_dorder_single_acquire_no_edge",
                       "acquiring one lock with nothing held records no edge.",
-                      &tests_dorder_single_acquire_no_edge },
+                      &hd_run<&tests_dorder_single_acquire_no_edge> },
                     { "tests_dorder_nested_acquire_adds_edge",
                       "acquiring B while holding A records the ordering edge "
                       "A->B.",
-                      &tests_dorder_nested_acquire_adds_edge },
+                      &hd_run<&tests_dorder_nested_acquire_adds_edge> },
                     { "tests_dorder_edges_deduplicated",
                       "repeating the same acquisition order does not duplicate "
                       "the edge.",
-                      &tests_dorder_edges_deduplicated },
+                      &hd_run<&tests_dorder_edges_deduplicated> },
                     { "tests_dorder_release_pops_held",
                       "releasing a lock removes it from the thread's held set.",
-                      &tests_dorder_release_pops_held },
+                      &hd_run<&tests_dorder_release_pops_held> },
                     { "tests_dorder_release_unknown_thread",
                       "releasing on an unseen thread is a safe no-op.",
-                      &tests_dorder_release_unknown_thread },
+                      &hd_run<&tests_dorder_release_unknown_thread> },
                     { "tests_dorder_sequential_no_edge",
                       "locks taken and released one at a time create no "
                       "ordering edge.",
-                      &tests_dorder_sequential_no_edge },
+                      &hd_run<&tests_dorder_sequential_no_edge> },
                     { "tests_dorder_consistent_order_no_cycle",
                       "two threads taking locks in the same order raise no "
                       "cycle.",
-                      &tests_dorder_consistent_order_no_cycle },
+                      &hd_run<&tests_dorder_consistent_order_no_cycle> },
                     { "tests_dorder_ab_ba_detected",
                       "two threads taking the same pair in opposite orders "
                       "raise a cycle immediately.",
-                      &tests_dorder_ab_ba_detected },
+                      &hd_run<&tests_dorder_ab_ba_detected> },
                     { "tests_dorder_ab_ba_event_fields",
                       "the AB-BA event names the offending thread and both "
                       "locks.",
-                      &tests_dorder_ab_ba_event_fields },
+                      &hd_run<&tests_dorder_ab_ba_event_fields> },
                     { "tests_dorder_analyze_clean_graph",
                       "analysing an acyclic graph reports no cycle.",
-                      &tests_dorder_analyze_clean_graph },
+                      &hd_run<&tests_dorder_analyze_clean_graph> },
                     { "tests_dorder_analyze_finds_long_cycle",
                       "analyse detects a three-lock cycle that no single "
                       "acquisition revealed.",
-                      &tests_dorder_analyze_finds_long_cycle },
+                      &hd_run<&tests_dorder_analyze_finds_long_cycle> },
                     { "tests_dorder_analyze_preserves_prior",
                       "analyse keeps cycles already recorded during "
                       "acquisition.",
-                      &tests_dorder_analyze_preserves_prior },
+                      &hd_run<&tests_dorder_analyze_preserves_prior> },
                     { "tests_dorder_reset",
                       "reset clears edges, thread stacks, and the report.",
-                      &tests_dorder_reset },
+                      &hd_run<&tests_dorder_reset> },
                     { "tests_dorder_concurrent_recording_mt",
                       "concurrent recording from many threads stays "
                       "self-consistent.",
-                      &tests_dorder_concurrent_recording_mt },
+                      &hd_run<&tests_dorder_concurrent_recording_mt> },
                 }
             },
             dt::DBlockSpec{
@@ -476,18 +504,18 @@ dt::DModuleSpec deadlock_spec()
                 {
                     { "tests_dscoped_arms_and_disarms",
                       "the scope arms on entry and disarms on exit.",
-                      &tests_dscoped_arms_and_disarms },
+                      &hd_run<&tests_dscoped_arms_and_disarms> },
                     { "tests_dscoped_no_fire_when_prompt",
                       "a scope that closes inside its deadline leaves the "
                       "watchdog unfired.",
-                      &tests_dscoped_no_fire_when_prompt },
+                      &hd_run<&tests_dscoped_no_fire_when_prompt> },
                     { "tests_dscoped_sets_timeout",
                       "the scope's timeout argument is applied to "
                       "the watchdog.",
-                      &tests_dscoped_sets_timeout },
+                      &hd_run<&tests_dscoped_sets_timeout> },
                     { "tests_dscoped_fire_inside_scope",
                       "a scope that outlives its deadline records a fire.",
-                      &tests_dscoped_fire_inside_scope },
+                      &hd_run<&tests_dscoped_fire_inside_scope> },
                 }
             },
 #if D_HD_FACTORY_RETURNABLE
@@ -499,11 +527,11 @@ dt::DModuleSpec deadlock_spec()
                     { "tests_dfactory_make_deadlock_watchdog",
                       "the factory returns an unarmed watchdog carrying the "
                       "given timeout.",
-                      &tests_dfactory_make_deadlock_watchdog },
+                      &hd_run<&tests_dfactory_make_deadlock_watchdog> },
                     { "tests_dfactory_make_with_description",
                       "the factory's description reaches a "
                       "recorded fire event.",
-                      &tests_dfactory_make_with_description },
+                      &hd_run<&tests_dfactory_make_with_description> },
                 }
             },
 #endif  // D_HD_FACTORY_RETURNABLE

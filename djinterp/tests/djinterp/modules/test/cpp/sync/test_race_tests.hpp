@@ -63,7 +63,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_race_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_RACE_TESTS_
@@ -98,6 +98,18 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 // D_HR_CHECK - unique two-letter suffix (hR = race).
+// hr_failures
+//   the failed checks of the test running now, counted from any thread: a
+// check is a statement that goes on past its failure, so the count is what
+// fails the test (hr_run).
+inline
+std::atomic<int>& hr_failures()
+{
+    static std::atomic<int> count(0);
+
+    return count;
+}
+
 inline
 bool hr_check(
     bool        _cond,
@@ -109,9 +121,25 @@ bool hr_check(
     if (!_cond)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+
+        (void)hr_failures().fetch_add(1, std::memory_order_relaxed);
     }
 
     return _cond;
+}
+
+// hr_run
+//   runs a test as its spec row names it: it fails when the test returns
+// `false` or any of its checks failed, on its thread or on another.
+template<bool (*Test)()>
+bool hr_run()
+{
+    hr_failures().store(0, std::memory_order_relaxed);
+
+    const bool returned = Test();
+
+    return ( (returned) &&
+             (hr_failures().load(std::memory_order_relaxed) == 0) );
 }
 
 #define D_HR_CHECK(...)                                                        \
@@ -297,65 +325,65 @@ dt::DModuleSpec race_spec()
                 {
                     { "tests_rprobe_report_defaults",
                       "a default probe report has zero runs and no evidence.",
-                      &tests_rprobe_report_defaults },
+                      &hr_run<&tests_rprobe_report_defaults> },
                     { "tests_rprobe_report_probability_zero_runs",
                       "probability_estimate is zero when no run was performed.",
-                      &tests_rprobe_report_probability_zero_runs },
+                      &hr_run<&tests_rprobe_report_probability_zero_runs> },
                     { "tests_rprobe_report_probability_estimate",
                       "probability_estimate is evidence runs over total runs.",
-                      &tests_rprobe_report_probability_estimate },
+                      &hr_run<&tests_rprobe_report_probability_estimate> },
                     { "tests_rprobe_report_success_predicate",
                       "success() is true exactly when no evidence was seen.",
-                      &tests_rprobe_report_success_predicate },
+                      &hr_run<&tests_rprobe_report_success_predicate> },
                     { "tests_rprobe_report_to_test_object",
                       "the report lowers to a test object reflecting its "
                       "verdict.",
-                      &tests_rprobe_report_to_test_object },
+                      &hr_run<&tests_rprobe_report_to_test_object> },
                     { "tests_rprobe_run_zero_threads",
                       "running with zero threads performs no run.",
-                      &tests_rprobe_run_zero_threads },
+                      &hr_run<&tests_rprobe_run_zero_threads> },
                     { "tests_rprobe_run_zero_iterations",
                       "running with zero iterations performs no run.",
-                      &tests_rprobe_run_zero_iterations },
+                      &hr_run<&tests_rprobe_run_zero_iterations> },
                     { "tests_rprobe_run_zero_runs",
                       "running with zero repetitions performs no run.",
-                      &tests_rprobe_run_zero_runs },
+                      &hr_run<&tests_rprobe_run_zero_runs> },
                     { "tests_rprobe_run_without_operation",
                       "running without an operation performs no run.",
-                      &tests_rprobe_run_without_operation },
+                      &hr_run<&tests_rprobe_run_without_operation> },
                     { "tests_rprobe_run_without_invariant",
                       "running without an invariant performs no run.",
-                      &tests_rprobe_run_without_invariant },
+                      &hr_run<&tests_rprobe_run_without_invariant> },
                     { "tests_rprobe_run_clean_workload",
                       "a correctly synchronised workload yields no race "
                       "evidence.",
-                      &tests_rprobe_run_clean_workload },
+                      &hr_run<&tests_rprobe_run_clean_workload> },
                     { "tests_rprobe_run_counts_runs",
                       "runs_performed equals the configured repetition count.",
-                      &tests_rprobe_run_counts_runs },
+                      &hr_run<&tests_rprobe_run_counts_runs> },
                     { "tests_rprobe_run_total_iterations",
                       "total_thread_iterations equals runs times threads times "
                       "iterations.",
-                      &tests_rprobe_run_total_iterations },
+                      &hr_run<&tests_rprobe_run_total_iterations> },
                     { "tests_rprobe_run_setup_per_run",
                       "the setup callable runs once before every repetition.",
-                      &tests_rprobe_run_setup_per_run },
+                      &hr_run<&tests_rprobe_run_setup_per_run> },
                     { "tests_rprobe_run_failing_invariant",
                       "an invariant that always fails marks every run as "
                       "evidence.",
-                      &tests_rprobe_run_failing_invariant },
+                      &hr_run<&tests_rprobe_run_failing_invariant> },
                     { "tests_rprobe_run_throwing_operation",
                       "a throwing operation counts as race evidence for that "
                       "run.",
-                      &tests_rprobe_run_throwing_operation },
+                      &hr_run<&tests_rprobe_run_throwing_operation> },
                     { "tests_rprobe_run_throwing_invariant",
                       "an invariant that throws is treated as a failed "
                       "invariant.",
-                      &tests_rprobe_run_throwing_invariant },
+                      &hr_run<&tests_rprobe_run_throwing_invariant> },
                     { "tests_rprobe_run_throwing_setup",
                       "a setup that throws ends the probe, and run() throws "
                       "it.",
-                      &tests_rprobe_run_throwing_setup },
+                      &hr_run<&tests_rprobe_run_throwing_setup> },
                 }
             },
             dt::DBlockSpec{
@@ -365,45 +393,45 @@ dt::DModuleSpec race_spec()
                     { "tests_ratomicity_report_defaults",
                       "a default observer report has zero observations and "
                       "passes.",
-                      &tests_ratomicity_report_defaults },
+                      &hr_run<&tests_ratomicity_report_defaults> },
                     { "tests_ratomicity_report_success_predicate",
                       "success() is false as soon as a forbidden state is "
                       "counted.",
-                      &tests_ratomicity_report_success_predicate },
+                      &hr_run<&tests_ratomicity_report_success_predicate> },
                     { "tests_ratomicity_report_to_test_object",
                       "the report lowers to a test object reflecting its "
                       "verdict.",
-                      &tests_ratomicity_report_to_test_object },
+                      &hr_run<&tests_ratomicity_report_to_test_object> },
                     { "tests_ratomicity_run_zero_observers",
                       "running with zero observers observes nothing.",
-                      &tests_ratomicity_run_zero_observers },
+                      &hr_run<&tests_ratomicity_run_zero_observers> },
                     { "tests_ratomicity_run_zero_observations",
                       "running with a zero observation count observes nothing.",
-                      &tests_ratomicity_run_zero_observations },
+                      &hr_run<&tests_ratomicity_run_zero_observations> },
                     { "tests_ratomicity_run_without_reader",
                       "running without a reader observes nothing.",
-                      &tests_ratomicity_run_without_reader },
+                      &hr_run<&tests_ratomicity_run_without_reader> },
                     { "tests_ratomicity_run_without_allowed",
                       "running without a classifier observes nothing.",
-                      &tests_ratomicity_run_without_allowed },
+                      &hr_run<&tests_ratomicity_run_without_allowed> },
                     { "tests_ratomicity_run_all_allowed",
                       "a classifier that accepts everything yields no "
                       "forbidden observations.",
-                      &tests_ratomicity_run_all_allowed },
+                      &hr_run<&tests_ratomicity_run_all_allowed> },
                     { "tests_ratomicity_run_all_forbidden",
                       "a classifier that rejects everything fails the run.",
-                      &tests_ratomicity_run_all_forbidden },
+                      &hr_run<&tests_ratomicity_run_all_forbidden> },
                     { "tests_ratomicity_run_counts_partition",
                       "allowed plus forbidden always equals the total "
                       "observations.",
-                      &tests_ratomicity_run_counts_partition },
+                      &hr_run<&tests_ratomicity_run_counts_partition> },
                     { "tests_ratomicity_run_reader_invoked",
                       "the reader is invoked once per observation "
                       "per observer.",
-                      &tests_ratomicity_run_reader_invoked },
+                      &hr_run<&tests_ratomicity_run_reader_invoked> },
                     { "tests_ratomicity_run_throwing_reader",
                       "a reader that throws counts as a forbidden state.",
-                      &tests_ratomicity_run_throwing_reader },
+                      &hr_run<&tests_ratomicity_run_throwing_reader> },
                 }
             },
             dt::DBlockSpec{
@@ -413,41 +441,41 @@ dt::DModuleSpec race_spec()
                 {
                     { "tests_rlog_event_defaults",
                       "a default event has zero thread id and empty strings.",
-                      &tests_rlog_event_defaults },
+                      &hr_run<&tests_rlog_event_defaults> },
                     { "tests_rlog_empty",
                       "a fresh log is empty and snapshots to nothing.",
-                      &tests_rlog_empty },
+                      &hr_run<&tests_rlog_empty> },
                     { "tests_rlog_record_event",
                       "record_event appends one instantaneous event.",
-                      &tests_rlog_record_event },
+                      &hr_run<&tests_rlog_record_event> },
                     { "tests_rlog_begin_end_event",
                       "begin_event then end_event records a closed interval "
                       "with a result.",
-                      &tests_rlog_begin_end_event },
+                      &hr_run<&tests_rlog_begin_end_event> },
                     { "tests_rlog_begin_without_end",
                       "an unclosed event keeps its default completion stamp.",
-                      &tests_rlog_begin_without_end },
+                      &hr_run<&tests_rlog_begin_without_end> },
                     { "tests_rlog_event_fields",
                       "thread id, op name, and args survive into the log.",
-                      &tests_rlog_event_fields },
+                      &hr_run<&tests_rlog_event_fields> },
                     { "tests_rlog_snapshot_is_copy",
                       "snapshot returns a copy that does not alias the log.",
-                      &tests_rlog_snapshot_is_copy },
+                      &hr_run<&tests_rlog_snapshot_is_copy> },
                     { "tests_rlog_clear",
                       "clear empties the log.",
-                      &tests_rlog_clear },
+                      &hr_run<&tests_rlog_clear> },
                     { "tests_rlog_ordering_preserved",
                       "events appear in the order they were begun.",
-                      &tests_rlog_ordering_preserved },
+                      &hr_run<&tests_rlog_ordering_preserved> },
                     { "tests_rlog_concurrent_append_mt",
                       "concurrent appends from many threads lose no events.",
-                      &tests_rlog_concurrent_append_mt },
+                      &hr_run<&tests_rlog_concurrent_append_mt> },
                     { "tests_rlog_snapshot_times_stable",
                       "two snapshots give each event the same times.",
-                      &tests_rlog_snapshot_times_stable },
+                      &hr_run<&tests_rlog_snapshot_times_stable> },
                     { "tests_rlog_strings_keep_nul",
                       "a string with a NUL among its bytes comes back whole.",
-                      &tests_rlog_strings_keep_nul },
+                      &hr_run<&tests_rlog_strings_keep_nul> },
                 }
             },
             dt::DBlockSpec{
@@ -456,31 +484,31 @@ dt::DModuleSpec race_spec()
                 {
                     { "tests_rconsistency_report_defaults",
                       "a default report is consistent with no violations.",
-                      &tests_rconsistency_report_defaults },
+                      &hr_run<&tests_rconsistency_report_defaults> },
                     { "tests_rconsistency_report_to_test_object",
                       "the report lowers to a test object reflecting its "
                       "verdict.",
-                      &tests_rconsistency_report_to_test_object },
+                      &hr_run<&tests_rconsistency_report_to_test_object> },
                     { "tests_rconsistency_empty_log",
                       "an empty log is trivially consistent.",
-                      &tests_rconsistency_empty_log },
+                      &hr_run<&tests_rconsistency_empty_log> },
                     { "tests_rconsistency_well_formed_log",
                       "a log of ordered instantaneous events is consistent.",
-                      &tests_rconsistency_well_formed_log },
+                      &hr_run<&tests_rconsistency_well_formed_log> },
                     { "tests_rconsistency_counts_events",
                       "events_examined equals the number of logged events.",
-                      &tests_rconsistency_counts_events },
+                      &hr_run<&tests_rconsistency_counts_events> },
                     { "tests_rconsistency_interval_violation",
                       "an event completing before it was invoked is an "
                       "interval violation.",
-                      &tests_rconsistency_interval_violation },
+                      &hr_run<&tests_rconsistency_interval_violation> },
                     { "tests_rconsistency_ordering_violation",
                       "overlapping operations on one thread are an ordering "
                       "violation.",
-                      &tests_rconsistency_ordering_violation },
+                      &hr_run<&tests_rconsistency_ordering_violation> },
                     { "tests_rconsistency_threads_independent",
                       "overlap between different threads is not a violation.",
-                      &tests_rconsistency_threads_independent },
+                      &hr_run<&tests_rconsistency_threads_independent> },
                 }
             },
 #if D_HR_FACTORY_RETURNABLE
@@ -492,10 +520,10 @@ dt::DModuleSpec race_spec()
                     { "tests_rfactory_make_race_probe",
                       "the factory returns a probe configured with the given "
                       "counts.",
-                      &tests_rfactory_make_race_probe },
+                      &hr_run<&tests_rfactory_make_race_probe> },
                     { "tests_rfactory_make_and_run",
                       "a factory-built probe runs its workload.",
-                      &tests_rfactory_make_and_run },
+                      &hr_run<&tests_rfactory_make_and_run> },
                 }
             },
 #endif  // D_HR_FACTORY_RETURNABLE

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_sync_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_SYNC_TESTS_
@@ -47,6 +47,18 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 // D_HY_CHECK - unique two-letter suffix (sYnc).  Variadic routed helper.
+// hy_failures
+//   the failed checks of the test running now, counted from any thread: a
+// check is a statement that goes on past its failure, so the count is what
+// fails the test (hy_run).
+inline
+std::atomic<int>& hy_failures()
+{
+    static std::atomic<int> count(0);
+
+    return count;
+}
+
 inline
 bool hy_check(
     bool        _cond,
@@ -58,9 +70,25 @@ bool hy_check(
     if (!_cond)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+
+        (void)hy_failures().fetch_add(1, std::memory_order_relaxed);
     }
 
     return _cond;
+}
+
+// hy_run
+//   runs a test as its spec row names it: it fails when the test returns
+// `false` or any of its checks failed, on its thread or on another.
+template<bool (*Test)()>
+bool hy_run()
+{
+    hy_failures().store(0, std::memory_order_relaxed);
+
+    const bool returned = Test();
+
+    return ( (returned) &&
+             (hy_failures().load(std::memory_order_relaxed) == 0) );
 }
 
 #define D_HY_CHECK(...)                                                        \
@@ -196,48 +224,48 @@ dt::DModuleSpec sync_spec()
                 {
                     { "tests_latch_construct",
                       "a fresh latch reports its initial count and is closed.",
-                      &tests_latch_construct },
+                      &hy_run<&tests_latch_construct> },
                     { "tests_latch_count_down_single",
                       "count_down() reduces remaining by one and records an "
                       "arrival.",
-                      &tests_latch_count_down_single },
+                      &hy_run<&tests_latch_count_down_single> },
                     { "tests_latch_count_down_amount",
                       "count_down(n) reduces remaining by n.",
-                      &tests_latch_count_down_amount },
+                      &hy_run<&tests_latch_count_down_amount> },
                     { "tests_latch_reaches_zero_opens",
                       "reaching zero opens the latch (try_wait/is_open true).",
-                      &tests_latch_reaches_zero_opens },
+                      &hy_run<&tests_latch_reaches_zero_opens> },
                     { "tests_latch_count_down_clamped",
                       "count_down past the remaining count is clamped, not "
                       "wrapped.",
-                      &tests_latch_count_down_clamped },
+                      &hy_run<&tests_latch_count_down_clamped> },
                     { "tests_latch_wait_returns_when_open",
                       "wait() returns immediately on an already-open latch.",
-                      &tests_latch_wait_returns_when_open },
+                      &hy_run<&tests_latch_wait_returns_when_open> },
                     { "tests_latch_wait_for_timeout",
                       "wait_for returns false when the latch stays closed.",
-                      &tests_latch_wait_for_timeout },
+                      &hy_run<&tests_latch_wait_for_timeout> },
                     { "tests_latch_wait_for_success",
                       "wait_for returns true once the latch is open.",
-                      &tests_latch_wait_for_success },
+                      &hy_run<&tests_latch_wait_for_success> },
                     { "tests_latch_arrival_count_tracks",
                       "arrival_count accumulates across count_down calls.",
-                      &tests_latch_arrival_count_tracks },
+                      &hy_run<&tests_latch_arrival_count_tracks> },
                     { "tests_latch_arrive_and_wait_single",
                       "arrive_and_wait on a 1-count latch opens it and does "
                       "not block.",
-                      &tests_latch_arrive_and_wait_single },
+                      &hy_run<&tests_latch_arrive_and_wait_single> },
                     { "tests_latch_is_open_alias",
                       "is_open mirrors try_wait.",
-                      &tests_latch_is_open_alias },
+                      &hy_run<&tests_latch_is_open_alias> },
                     { "tests_latch_blocks_until_zero_mt",
                       "a waiter blocks until another thread counts the latch "
                       "to zero.",
-                      &tests_latch_blocks_until_zero_mt },
+                      &hy_run<&tests_latch_blocks_until_zero_mt> },
                     { "tests_latch_arrive_and_wait_mt",
                       "N threads arrive_and_wait on an N-count latch and all "
                       "proceed.",
-                      &tests_latch_arrive_and_wait_mt },
+                      &hy_run<&tests_latch_arrive_and_wait_mt> },
                 }
             },
             dt::DBlockSpec{
@@ -248,32 +276,32 @@ dt::DModuleSpec sync_spec()
                     { "tests_barrier_construct",
                       "a fresh barrier reports its expected count, zero "
                       "arrived, phase 0.",
-                      &tests_barrier_construct },
+                      &hy_run<&tests_barrier_construct> },
                     { "tests_barrier_single_way_advances",
                       "a 1-way barrier releases immediately and advances the "
                       "phase.",
-                      &tests_barrier_single_way_advances },
+                      &hy_run<&tests_barrier_single_way_advances> },
                     { "tests_barrier_reusable",
                       "the barrier is reusable across phases.",
-                      &tests_barrier_reusable },
+                      &hy_run<&tests_barrier_reusable> },
                     { "tests_barrier_completion_runs",
                       "the completion callable runs when the barrier trips.",
-                      &tests_barrier_completion_runs },
+                      &hy_run<&tests_barrier_completion_runs> },
                     { "tests_barrier_arrive_returns_phase",
                       "arrive_and_wait returns the phase the "
                       "caller arrived in.",
-                      &tests_barrier_arrive_returns_phase },
+                      &hy_run<&tests_barrier_arrive_returns_phase> },
                     { "tests_barrier_nway_mt",
                       "N threads meet at an N-way barrier and the phase "
                       "advances once.",
-                      &tests_barrier_nway_mt },
+                      &hy_run<&tests_barrier_nway_mt> },
                     { "tests_barrier_completion_once_per_phase_mt",
                       "the completion runs exactly once per tripped phase.",
-                      &tests_barrier_completion_once_per_phase_mt },
+                      &hy_run<&tests_barrier_completion_once_per_phase_mt> },
                     { "tests_barrier_arrive_and_drop_mt",
                       "arrive_and_drop releases the round and lowers the "
                       "expected count.",
-                      &tests_barrier_arrive_and_drop_mt },
+                      &hy_run<&tests_barrier_arrive_and_drop_mt> },
                 }
             },
             dt::DBlockSpec{
@@ -283,31 +311,31 @@ dt::DModuleSpec sync_spec()
                 {
                     { "tests_gate_starts_closed",
                       "a fresh gate is closed with pass_count 0.",
-                      &tests_gate_starts_closed },
+                      &hy_run<&tests_gate_starts_closed> },
                     { "tests_gate_open_close",
                       "open and close toggle is_open.",
-                      &tests_gate_open_close },
+                      &hy_run<&tests_gate_open_close> },
                     { "tests_gate_wait_when_open",
                       "wait() passes an open gate and bumps pass_count.",
-                      &tests_gate_wait_when_open },
+                      &hy_run<&tests_gate_wait_when_open> },
                     { "tests_gate_wait_for_timeout",
                       "wait_for returns false on a closed gate.",
-                      &tests_gate_wait_for_timeout },
+                      &hy_run<&tests_gate_wait_for_timeout> },
                     { "tests_gate_wait_for_success",
                       "wait_for returns true on an open gate.",
-                      &tests_gate_wait_for_success },
+                      &hy_run<&tests_gate_wait_for_success> },
                     { "tests_gate_pass_count_accumulates",
                       "each passage increments pass_count.",
-                      &tests_gate_pass_count_accumulates },
+                      &hy_run<&tests_gate_pass_count_accumulates> },
                     { "tests_gate_wait_for_no_increment_on_timeout",
                       "a timed-out wait_for does not increment pass_count.",
-                      &tests_gate_wait_for_no_increment_on_timeout },
+                      &hy_run<&tests_gate_wait_for_no_increment_on_timeout> },
                     { "tests_gate_reclose",
                       "a re-closed gate blocks passage again.",
-                      &tests_gate_reclose },
+                      &hy_run<&tests_gate_reclose> },
                     { "tests_gate_blocks_until_open_mt",
                       "a waiter blocks on a closed gate until it is opened.",
-                      &tests_gate_blocks_until_open_mt },
+                      &hy_run<&tests_gate_blocks_until_open_mt> },
                 }
             },
             dt::DBlockSpec{
@@ -318,29 +346,29 @@ dt::DModuleSpec sync_spec()
                     { "tests_rendezvous_try_receive_empty",
                       "try_receive on an empty rendezvous returns false and "
                       "leaves the out slot untouched.",
-                      &tests_rendezvous_try_receive_empty },
+                      &hy_run<&tests_rendezvous_try_receive_empty> },
                     { "tests_rendezvous_try_receive_null_empty",
                       "try_receive tolerates a null out pointer when empty.",
-                      &tests_rendezvous_try_receive_null_empty },
+                      &hy_run<&tests_rendezvous_try_receive_null_empty> },
                     { "tests_rendezvous_send_receive_mt",
                       "a sent value is delivered to a receiver on another "
                       "thread.",
-                      &tests_rendezvous_send_receive_mt },
+                      &hy_run<&tests_rendezvous_send_receive_mt> },
                     { "tests_rendezvous_receive_first_mt",
                       "a receiver that arrives first blocks until a value is "
                       "sent.",
-                      &tests_rendezvous_receive_first_mt },
+                      &hy_run<&tests_rendezvous_receive_first_mt> },
                     { "tests_rendezvous_try_receive_after_send_mt",
                       "try_receive observes a pending sent value.",
-                      &tests_rendezvous_try_receive_after_send_mt },
+                      &hy_run<&tests_rendezvous_try_receive_after_send_mt> },
                     { "tests_rendezvous_payload_string_mt",
                       "a non-trivial payload transfers by value across the "
                       "rendezvous.",
-                      &tests_rendezvous_payload_string_mt },
+                      &hy_run<&tests_rendezvous_payload_string_mt> },
                     { "tests_rendezvous_multiple_exchanges_mt",
                       "successive sends are consumed in order by successive "
                       "receives.",
-                      &tests_rendezvous_multiple_exchanges_mt },
+                      &hy_run<&tests_rendezvous_multiple_exchanges_mt> },
                 }
             },
             dt::DBlockSpec{
@@ -351,35 +379,36 @@ dt::DModuleSpec sync_spec()
                     { "tests_simultaneous_construct",
                       "a fresh helper reports its expected count, zero ready, "
                       "not fired.",
-                      &tests_simultaneous_construct },
+                      &hy_run<&tests_simultaneous_construct> },
                     { "tests_simultaneous_ready_increments",
                       "ready() increments the ready count.",
-                      &tests_simultaneous_ready_increments },
+                      &hy_run<&tests_simultaneous_ready_increments> },
                     { "tests_simultaneous_wait_until_ready_immediate",
                       "wait_until_ready returns once enough threads are ready.",
-                      &tests_simultaneous_wait_until_ready_immediate },
+                      &hy_run<&tests_simultaneous_wait_until_ready_immediate> },
                     { "tests_simultaneous_wait_until_ready_for_timeout",
                       "wait_until_ready_for returns false before the quorum is "
                       "reached.",
-                      &tests_simultaneous_wait_until_ready_for_timeout },
+                      &hy_run<
+                          &tests_simultaneous_wait_until_ready_for_timeout> },
                     { "tests_simultaneous_signal_sets_fired",
                       "signal sets the fired flag.",
-                      &tests_simultaneous_signal_sets_fired },
+                      &hy_run<&tests_simultaneous_signal_sets_fired> },
                     { "tests_simultaneous_go_after_signal",
                       "go returns immediately once signalled.",
-                      &tests_simultaneous_go_after_signal },
+                      &hy_run<&tests_simultaneous_go_after_signal> },
                     { "tests_simultaneous_ready_and_go_after_signal",
                       "ready_and_go records readiness and returns when already "
                       "signalled.",
-                      &tests_simultaneous_ready_and_go_after_signal },
+                      &hy_run<&tests_simultaneous_ready_and_go_after_signal> },
                     { "tests_simultaneous_full_cycle_mt",
                       "N workers wait at go until the coordinator signals, "
                       "then all proceed.",
-                      &tests_simultaneous_full_cycle_mt },
+                      &hy_run<&tests_simultaneous_full_cycle_mt> },
                     { "tests_simultaneous_wait_then_signal_mt",
                       "wait_then_signal blocks for the quorum before releasing "
                       "the workers.",
-                      &tests_simultaneous_wait_then_signal_mt },
+                      &hy_run<&tests_simultaneous_wait_then_signal_mt> },
                 }
             },
         }
