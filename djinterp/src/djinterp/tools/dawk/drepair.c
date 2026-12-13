@@ -410,13 +410,12 @@ d_internal_apply_comment(
     claim.head  = length;
     claim.value = after + length;
 
-#ifndef D_AUDIT_DISABLED
-
     // a repair the audit does not pass is refused
-    if (!d_audit_verify(before,
-                        after,
-                        &claim,
-                        &why))
+    if ( (D_AUDIT_ENABLED)        &&
+         (!d_audit_verify(before,
+                          after,
+                          &claim,
+                          &why)) )
     {
         d_internal_refused(_refused,
                            _path,
@@ -426,12 +425,6 @@ d_internal_apply_comment(
 
         return 0u;
     }
-
-#else
-    (void)claim;
-    (void)why;
-    (void)_refused;
-#endif
 
     return d_edit_rewrite_line(_path,
                                _line,

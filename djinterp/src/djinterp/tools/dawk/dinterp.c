@@ -50,7 +50,7 @@
 
 
 //==============================================================================
-// 1.  INTERNAL TYPES
+// 1.  INTERNAL TYPES AND CONSTANTS
 //==============================================================================
 
 // 1.1    Control flow
@@ -273,6 +273,21 @@ struct dj_internal_place
     bool                 is_nf;
     size_t               field;
 };
+
+// 1.6    Constants
+//------------------------------------------------------------------------------
+// 1.6.1
+// D_INTERNAL_RS_REGEX
+//   constant: 1 where an RS of more than one character is a regular
+//   expression, as gawk, mawk and the one true awk take it; 0 under
+//   D_AWK_STRICT_POSIX, which keeps POSIX's first character. Tested at run
+//   time, so that d_internal_read_one is the same, and compiles, in both
+//   builds.
+#ifndef D_AWK_STRICT_POSIX
+    #define D_INTERNAL_RS_REGEX 1
+#else
+    #define D_INTERNAL_RS_REGEX 0
+#endif  // D_AWK_STRICT_POSIX
 
 /**
  * @brief Evaluates an expression.
@@ -3723,6 +3738,57 @@ d_internal_call_host(
     return ok;
 }
 
+#ifdef UINTPTR_MAX
+/**
+ * @brief Tells whether this run has used more stack than its budget.
+ *
+ * @param[in] _in  the interpreter.
+ * @return true when the run has used more than its stack budget; false
+ *         otherwise, and when the run set no marker.
+ *
+ * The distance from the marker set when the run began to a local of this
+ * call is how much stack the run has consumed, whichever way the stack
+ * grows.
+ */
+static
+bool
+d_internal_stack_spent(
+    const struct dj_awk_interp* _in
+)
+{
+    volatile char   marker = 0;
+    const uintptr_t here   = (uintptr_t)&marker;
+    const uintptr_t used   = (here < _in->stack_base)
+                           ? (_in->stack_base - here)
+                           : (here - _in->stack_base);
+
+    return ( (_in->stack_base != 0)     &&
+             (used > _in->stack_budget) );
+}
+
+#else
+
+/**
+ * @brief Tells whether this run has used more stack than its budget: never,
+ *        where the platform has no uintptr_t to measure the stack with; the
+ *        call count alone then bounds it.
+ *
+ * @param[in] _in  the interpreter.
+ * @return false.
+ */
+static
+bool
+d_internal_stack_spent(
+    const struct dj_awk_interp* _in
+)
+{
+    (void)_in;
+
+    return false;
+}
+
+#endif  // UINTPTR_MAX
+
 /**
  * @brief Calls a user-defined function.
  *
@@ -3775,27 +3841,14 @@ d_internal_call(
                                "(setting interp.call-depth)");
     }
 
-#ifdef UINTPTR_MAX
-    // the count alone does not bound the stack: measure it.  The distance
-    // from the marker set when the run began is how much stack this run has
-    // consumed, whichever way the stack grows.
+    // the count alone does not bound the stack: measure it
+    if (d_internal_stack_spent(_in))
     {
-        volatile char   marker = 0;
-        const uintptr_t here   = (uintptr_t)&marker;
-        const uintptr_t used   = (here < _in->stack_base)
-                               ? (_in->stack_base - here)
-                               : (here - _in->stack_base);
-
-        if ( (_in->stack_base != 0)     &&
-             (used > _in->stack_budget) )
-        {
-            return d_internal_fail(_in,
-                                   "function call nesting would exhaust "
-                                   "the stack (setting "
-                                   "interp.stack-budget)");
-        }
+        return d_internal_fail(_in,
+                               "function call nesting would exhaust "
+                               "the stack (setting "
+                               "interp.stack-budget)");
     }
-#endif
 
     // grow the frame stack when it is full
     if (_in->frame_count == _in->frame_capacity)
@@ -6531,9 +6584,9 @@ d_internal_read_one(
                                               "RS",
                                               "\n");
 
-#ifndef D_AWK_STRICT_POSIX
     // an RS of more than one character is a regular expression
-    if ( (rs[0] != '\0') &&
+    if ( (D_INTERNAL_RS_REGEX) &&
+         (rs[0] != '\0')       &&
          (rs[1] != '\0') )
     {
         return d_internal_read_rs(_in,
@@ -6542,8 +6595,6 @@ d_internal_read_one(
                                   rs,
                                   _out_length);
     }
-
-#endif  // D_AWK_STRICT_POSIX
 
     return d_internal_read_chars(_in,
                                  _stream,

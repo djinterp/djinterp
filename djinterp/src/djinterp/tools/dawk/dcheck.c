@@ -3028,11 +3028,11 @@ main(
                                 }
                             }
 
-#ifndef D_AUDIT_DISABLED
-                            if (!d_audit_verify(line_text,
-                                                repaired,
-                                                &audit,
-                                                &why))
+                            if ( (D_AUDIT_ENABLED)           &&
+                                 (!d_audit_verify(line_text,
+                                                  repaired,
+                                                  &audit,
+                                                  &why)) )
                             {
                                 d_internal_refuse(&refused,
                                                   shown,
@@ -3042,10 +3042,6 @@ main(
                                                   why);
                                 continue;
                             }
-
-#else
-                            (void)why;
-#endif
 
                             if (d_edit_rewrite_line(record,
                                                     target->line,
@@ -3152,11 +3148,11 @@ main(
                                     continue;
                                 }
 
-#ifndef D_AUDIT_DISABLED
-                                if (!d_audit_verify(line_text,
-                                                    repaired,
-                                                    &audit,
-                                                    &why))
+                                if ( (D_AUDIT_ENABLED)           &&
+                                     (!d_audit_verify(line_text,
+                                                      repaired,
+                                                      &audit,
+                                                      &why)) )
                                 {
                                     d_internal_refuse(&refused,
                                                       shown,
@@ -3166,10 +3162,6 @@ main(
                                                       why);
                                     continue;
                                 }
-
-#else
-                                (void)why;
-#endif
 
                                 if (d_edit_rewrite_line(record,
                                                         target->line,
@@ -3207,11 +3199,11 @@ main(
                                              derived_or_null,
                                              &audit);
 
-#ifndef D_AUDIT_DISABLED
-                        if (!d_audit_verify(line_text,
-                                            repaired,
-                                            &audit,
-                                            &why))
+                        if ( (D_AUDIT_ENABLED)           &&
+                             (!d_audit_verify(line_text,
+                                              repaired,
+                                              &audit,
+                                              &why)) )
                         {
                             d_internal_refuse(&refused,
                                               shown,
@@ -3221,10 +3213,6 @@ main(
                                               why);
                             continue;
                         }
-
-#else
-                        (void)why;
-#endif
 
                         if (d_edit_rewrite_line(record,
                                                 target->line,
