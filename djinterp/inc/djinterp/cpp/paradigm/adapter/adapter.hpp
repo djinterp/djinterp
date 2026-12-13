@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/paradigm/adapter/adapter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -134,8 +134,7 @@ TABLE OF CONTENTS
 #include "../../meta/type_utility.hpp"  // clean_t
 #include "../../meta/type_traits.hpp"   // D_VOID_T, through trait_detect.hpp
 // re_std
-#include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
-                                                                 // make_index_sequence
+#include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std's index sequences
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std

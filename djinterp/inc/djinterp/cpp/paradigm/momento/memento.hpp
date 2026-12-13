@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/paradigm/momento/memento.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -261,8 +261,7 @@ NS_INTERNAL
     {};
 
     // has_diff_method
-    //   trait: detects Type::diff(other) producing a delta between two
-    // states.
+    //   trait: detects Type::diff(other) producing a delta between two states.
     template<typename Type,
              typename = void>
     struct has_diff_method : std::false_type
@@ -418,8 +417,7 @@ using memento_capability = DMementoCapability<Type>;
 // 3.  SNAPSHOT STRATEGIES (POLICIES)
 //==============================================================================
 
-// Each snapshot strategy is a stateless policy class with two static
-// methods:
+// Each snapshot strategy is a stateless policy class with two static methods:
 //   static auto capture(const State& s) -> snapshot_type;
 //   static void restore(State& s, const snapshot_type& snap);
 //

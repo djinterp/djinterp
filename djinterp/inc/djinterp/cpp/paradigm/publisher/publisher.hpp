@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/cpp/paradigm/publisher/publisher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -1179,8 +1179,7 @@ using subscriber_registry = DSubscriberRegistry<Topic, Handler>;
 // DBroker
 //   class: generic CRTP base for every publish-subscribe broker.  Owns
 // the subscriber registry and implements the full subscribe / publish /
-// unsubscribe surface, leaving only the delivery policy to the derived
-// type.
+// unsubscribe surface, leaving only the delivery policy to the derived type.
 //
 //   The type triad (Topic, Payload, Handler) is supplied as template
 // parameters; the derived class inherits the resulting typedefs rather

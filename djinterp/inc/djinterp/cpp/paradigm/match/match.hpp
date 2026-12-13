@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/paradigm/match/match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -119,8 +119,7 @@ NS_DJINTERP
 
 // DMatchStatus
 //   typedef: classifies the outcome of a match operation.  Mirrors
-// DPatternStatus / DParseStatus so the three status vocabularies read
-// alike.
+// DPatternStatus / DParseStatus so the three status vocabularies read alike.
 typedef re_std::int32_t DMatchStatus;
 
 // old name, until 0.9.0-rc.1

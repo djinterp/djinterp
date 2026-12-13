@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/paradigm/mediator/mediator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -1798,8 +1798,7 @@ unsubscribe_all(
 
 // mediator_for
 //   concept: constrains a type that can mediate events for a set
-// of colleague types. Must accept re_std::any via receive() or
-// notify().
+// of colleague types. Must accept re_std::any via receive() or notify().
 template<typename Mediator>
 concept mediator_for = requires(Mediator& _m,
                                 const re_std::any& _e)

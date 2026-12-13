@@ -83,7 +83,7 @@
 * path:      /inc/djinterp/cpp/paradigm/path/path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_PARADIGM_PATH_HPP
@@ -587,10 +587,9 @@ path_normalize(
 )
 {
     // an ABSOLUTE path is anchored at a root, and an address cannot ascend
-    // above
-    // its root: k <= |addr(base)|.  A RELATIVE path has no root to be stopped
-    // by,
-    // so its leading ".." are part of the (k, v) address and must survive.
+    // above its root: k <= |addr(base)|. A RELATIVE path has no root to be
+    // stopped by, so its leading ".." are part of the (k, v) address and must
+    // survive.
     const bool absolute =
         ( (!_path.empty()) &&
           (path_is_separator(_path[0])) );

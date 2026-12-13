@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/paradigm/visitor/visitor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -106,8 +106,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // void_t
 // re_std
-#include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
-                                                                 // make_index_sequence
+#include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std's index sequences
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
@@ -753,8 +752,7 @@ using static_visitable = DStaticVisitable<Derived>;
 
 // DOverloaded
 //   class: aggregates multiple callable objects (typically lambdas) into
-// a single overload set. Uses C++17 variadic inheritance and fold
-// expressions.
+// a single overload set. Uses C++17 variadic inheritance and fold expressions.
 //
 // Usage:
 //   auto vis = overloaded {

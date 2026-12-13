@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/paradigm/sequence/sequence.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_PARADIGM_SEQUENCE_HPP
@@ -99,12 +99,10 @@ NS_END  // internal
 //   A sequence represents the abstract concept of a linear
 // ordering of elements.  In the path context, consecutive
 // elements are interpreted as parent->child relationships.
-// Outside the path context, a sequence is simply an ordered
-// collection.
+// Outside the path context, a sequence is simply an ordered collection.
 //
 //   The type parameter Type must be copy-constructible.
-// Equality comparison of sequences requires Type to support
-// operator==.
+// Equality comparison of sequences requires Type to support operator==.
 template<typename Type>
 class DSequence
 {
