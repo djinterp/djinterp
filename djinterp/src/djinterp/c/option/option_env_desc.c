@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/option/option_env_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env_desc.h"  // corresponding header
 
@@ -81,6 +81,7 @@ d_internal_option_env_desc_name_of(
     int64_t                         _integer
 )
 {
+    // the name a value is known by, where it has one
     for (uint32_t i = 0u;
          ( (_decl->names != NULL) &&
            (i < _decl->name_count) );
@@ -157,6 +158,7 @@ d_internal_option_env_desc_value(
                 return (_sink->stopped != 0u) ? 1 : 0;
             }
 
+            // each named flag the value holds
             for (uint32_t i = 0u;
                  ( (stopped == 0) &&
                    (i < _decl->name_count) );
@@ -238,6 +240,7 @@ d_internal_option_env_desc_refuses(
 {
     int     stopped = 0;
 
+    // no refusals, or nobody wants them at this importance
     if ( (_decl->refused == 0u) ||
          (d_desc_wants(_sink,
                        D_DESC_LAYER_POLICY,
@@ -249,6 +252,7 @@ d_internal_option_env_desc_refuses(
         return (_sink->stopped != 0u) ? 1 : 0;
     }
 
+    // each source the setting refuses
     for (int32_t source = 0;
          ( (stopped == 0) &&
            (source < (int32_t)D_OPTION_ENV_SOURCES) );
@@ -293,6 +297,7 @@ d_internal_option_env_desc_names(
 {
     int      stopped = 0;
 
+    // no names, or nobody wants them at this importance
     if ( (_count == 0u) ||
          (_names == NULL) ||
          (d_desc_wants(_sink,
@@ -305,6 +310,7 @@ d_internal_option_env_desc_names(
         return (_sink->stopped != 0u) ? 1 : 0;
     }
 
+    // each name, while the sink takes them
     for (uint32_t i = 0u;
          ( (stopped == 0) &&
            (i < _count) );
@@ -341,6 +347,7 @@ d_internal_option_env_desc_accepts(
 {
     int stopped = 0;
 
+    // an int setting gives its range
     if (_decl->kind == D_OPTION_ENV_KIND_INT)
     {
         stopped = d_desc_emit(_sink,
@@ -410,6 +417,7 @@ d_internal_option_env_desc_layers(
                                        layers,
                                        (size_t)D_OPTION_ENV_DESC_LAYERS_MAX);
 
+    // no layers to show, or nobody wants them
     if ( (count == (size_t)-1) ||
          (d_desc_wants(_sink,
                        D_DESC_LAYER_PROVENANCE,
@@ -424,6 +432,7 @@ d_internal_option_env_desc_layers(
     count = (count < (size_t)D_OPTION_ENV_DESC_LAYERS_MAX)
                 ? count : (size_t)D_OPTION_ENV_DESC_LAYERS_MAX;
 
+    // each layer the value passed through, a level down
     for (size_t i = 0u;
          ( (stopped == 0) &&
            (i < count) );
@@ -569,6 +578,7 @@ d_internal_option_env_desc_setting(
                                                                      _var);
     struct dj_option_env_value            value = { 0 };
 
+    // a setting with no declaration or no value is not described
     if ( (decl == NULL) ||
          (!d_option_env_get(_env,
                             _scope,
@@ -602,6 +612,7 @@ d_internal_option_env_desc_setting(
                               D_DESC_TRUTH_BUILD);
     }
 
+    // its help, where it has some
     if ( (stopped == 0) &&
          (decl->help != NULL) )
     {
@@ -618,6 +629,7 @@ d_internal_option_env_desc_setting(
                              : d_internal_option_env_desc_refuses(_sink,
                                                                   decl);
 
+    // what it accepts, where the flags ask
     if ( (stopped == 0) &&
          ((_flags & D_OPTION_ENV_DESC_ACCEPTS) != 0u) )
     {
@@ -625,6 +637,7 @@ d_internal_option_env_desc_setting(
                                                      decl);
     }
 
+    // the layers its value came through, where the flags ask
     if ( (stopped == 0) &&
          ((_flags & D_OPTION_ENV_DESC_LAYERS) != 0u) )
     {
@@ -666,18 +679,18 @@ d_internal_option_env_desc_scope(
     const uint32_t count = d_option_env_var_count(_env);
     int            stopped = 0;
 
+    // each setting of the scope, while the sink takes them
     for (uint32_t k = 0u;
          ( (stopped == 0) &&
            (k < count) );
          ++k)
     {
-        stopped = d_internal_option_env_desc_setting(
-                      _env,
-                      _sink,
-                      _scope,
-                      d_option_env_var_id(_env,
-                                          k),
-                      _flags);
+        stopped = d_internal_option_env_desc_setting(_env,
+                                                     _sink,
+                                                     _scope,
+                                                     d_option_env_var_id(_env,
+                                                                         k),
+                                                     _flags);
     }
 
     return stopped;
@@ -706,11 +719,13 @@ d_option_env_describe(
                                                    D_OPTION_ENV_GLOBAL,
                                                    _flags);
 
+    // the scopes only where the flags ask
     if ((_flags & D_OPTION_ENV_DESC_SCOPES) == 0u)
     {
         return stopped;
     }
 
+    // each scope each frame sees, from this frame out
     for (const struct dj_option_env* frame = _env;
          ( (stopped == 0) &&
            (frame != NULL) );

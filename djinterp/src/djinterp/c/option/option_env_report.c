@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/option/option_env_report.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -62,6 +62,7 @@ d_internal_option_env_report_text(
 {
     static const char HEX[] = "0123456789ABCDEF";
 
+    // each byte, control characters escaped
     for (size_t i = 0u;
          ( (_text != NULL) &&
            (i < _size) );
@@ -69,6 +70,7 @@ d_internal_option_env_report_text(
     {
         const unsigned char c = (unsigned char)_text[i];
 
+        // a control character, or DEL, written as an escape
         if ( (c < 0x20u) ||
              (c == 0x7Fu) )
         {
@@ -133,6 +135,7 @@ d_internal_option_env_report_djin(
                                                     '.') : NULL;
     const size_t size = (dot != NULL) ? (size_t)(dot - _setting) : 0u;
 
+    // no first part, or one too long to be a djin's: the stock words
     if ( (size == 0u) ||
          (size > D_INTERNAL_OPTION_ENV_REPORT_HEAD_MAX) )
     {
@@ -169,6 +172,7 @@ d_internal_option_env_report_names(
     const char*                     _next
 )
 {
+    // each name, separated
     for (uint32_t i = 0u; i < _decl->name_count; ++i)
     {
         (void)d_ostream_write_cstr(_os,
@@ -318,6 +322,7 @@ d_option_env_report_write(
     struct dj_ostream         console_os = { 0 };
     struct dj_ostream_console console = { 0 };
 
+    // a report too short for its own size is not written
     if ( (_report == NULL) ||
          (_report->size < (uint32_t)sizeof(struct dj_option_env_report)) )
     {

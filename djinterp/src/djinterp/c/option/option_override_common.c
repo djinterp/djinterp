@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/option/option_override_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_override_common.h"  // corresponding header
 
@@ -49,6 +49,7 @@ elect(
     // so a hook must not carry the source's.
     _out->value_offset = 0u;
 
+    // the slot, when asked for
     if (_out_bytes != NULL)
     {
         *_out_bytes = d_option_slot_const(_from,
@@ -225,6 +226,7 @@ d_option_policy_is_valid(
     const struct dj_option_policy* _policy
 )
 {
+    // no policy is not valid
     if (_policy == NULL)
     {
         return false;
@@ -336,6 +338,7 @@ d_option_merge_mode_policy(
     int32_t _mode
 )
 {
+    // overwrite takes the delta's value
     if (_mode == D_OPTION_MERGE_OVERWRITE)
     {
         return d_option_policy_replace();
@@ -421,11 +424,13 @@ emit(
     const void*             _bytes
 )
 {
+    // an error verdict fails the override
     if (D_OPTION_VERDICT_IS_ERROR(_verdict))
     {
         return d_option_fail(D_OPTION_VERDICT_STATUS(_verdict));
     }
 
+    // a drop writes nothing
     if (_verdict == D_OPTION_DROP)
     {
         return d_option_ok(0u);
@@ -504,6 +509,7 @@ d_option_set_override(
 {
     struct dj_option scratch = { 0 };
 
+    // the output and both sets are needed
     if ( (_out == NULL) ||
          (_base == NULL) ||
          (_delta == NULL) )
@@ -519,6 +525,7 @@ d_option_set_override(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // a policy must be valid
     if (!d_option_policy_is_valid(_policy))
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -542,6 +549,7 @@ d_option_set_override(
                                                &scratch,
                                                bytes);
 
+        // a key that would not write fails the override
         if (!written.is_ok)
         {
             return written;
@@ -553,12 +561,14 @@ d_option_set_override(
     // C++ engine needs its SFINAE laziness wrapper and C needs nothing.
     for (uint32_t i = 0u; i < _delta->count; ++i)
     {
+        // keys the base holds were handled above
         if (d_option_set_contains(_base,
                                   _delta->options[i].key))
         {
             continue;
         }
 
+        // a policy with no rule for delta-only keys drops them
         if (_policy->on_delta_only == NULL)
         {
             continue;
@@ -576,6 +586,7 @@ d_option_set_override(
                                                &scratch,
                                                bytes);
 
+        // a key that would not write fails the override
         if (!written.is_ok)
         {
             return written;
@@ -599,6 +610,7 @@ d_option_set_merge(
 {
     uint32_t j = 0u;
 
+    // a target and a delta, not the same set, are needed
     if ( (_target == NULL) ||
          (_delta == NULL) ||
          (_target == _delta) )
@@ -608,6 +620,7 @@ d_option_set_merge(
 
     uint32_t touched = 0u;
 
+    // each delta key into the target, by the mode
     for (uint32_t i = 0u; i < _delta->count; ++i)
     {
         const struct dj_option* incoming = &_delta->options[i];
@@ -625,6 +638,7 @@ d_option_set_merge(
             const void* slot = d_option_slot_const(incoming,
                                                    _delta->values);
 
+            // a key with a slot takes the delta's value
             if (slot != NULL)
             {
                 struct dj_option_result written =
@@ -681,6 +695,7 @@ d_option_set_compose(
     const struct dj_option_policy* _policy
 )
 {
+    // the output, scratch and base are all needed
     if ( (_out == NULL) ||
          (_scratch == NULL) ||
          (_base == NULL) )
@@ -688,6 +703,7 @@ d_option_set_compose(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // deltas counted must be given
     if ( (_count > 0u) &&
          (_deltas == NULL) )
     {
@@ -713,8 +729,10 @@ d_option_set_compose(
         }
     }
 
+    // apply each delta in turn
     for (uint32_t i = 0u; i < _count; ++i)
     {
+        // a missing delta is skipped
         if (_deltas[i] == NULL)
         {
             continue;

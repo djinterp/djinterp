@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/option/option_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_common.h"  // corresponding header
 // std
@@ -63,6 +63,7 @@ d_option_result_status(
     const struct dj_option_result* _result
 )
 {
+    // no result to read
     if (_result == NULL)
     {
         return (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
@@ -209,6 +210,7 @@ d_option_is_valid(
     const struct dj_option* _option
 )
 {
+    // no option is not valid
     if (_option == NULL)
     {
         return false;
@@ -303,6 +305,7 @@ d_option_key_less(
     const struct dj_option* lhs = (const struct dj_option*)_lhs;
     const struct dj_option* rhs = (const struct dj_option*)_rhs;
 
+    // no key sorts before another
     if ( (lhs == NULL) ||
          (rhs == NULL) )
     {
@@ -329,6 +332,7 @@ d_option_key_eq(
     const struct dj_option* _rhs
 )
 {
+    // no key equals another
     if ( (_lhs == NULL) ||
          (_rhs == NULL) )
     {
@@ -397,6 +401,7 @@ d_option_carrier_eq(
     void*                           _context
 )
 {
+    // no carrier equals another
     if ( (_lhs == NULL) ||
          (_rhs == NULL) )
     {
@@ -418,6 +423,7 @@ d_option_carrier_eq(
         return false;
     }
 
+    // a comparator, where given, decides
     if (_compare != NULL)
     {
         return _compare(_lhs->data,
@@ -486,6 +492,7 @@ d_option_eq(
     void*                   _context
 )
 {
+    // options with different keys differ
     if (!d_option_key_eq(_lhs,
                          _rhs))
     {
@@ -517,6 +524,7 @@ d_option_slot(
     unsigned char*          _values
 )
 {
+    // no option, no values, or no value size: no slot
     if ( (_option == NULL) ||
          (_values == NULL) ||
          (_option->value_size == 0u) )
@@ -537,6 +545,7 @@ d_option_slot_const(
     const unsigned char*    _values
 )
 {
+    // no option, no values, or no value size: no slot
     if ( (_option == NULL) ||
          (_values == NULL) ||
          (_option->value_size == 0u) )
@@ -560,12 +569,14 @@ d_option_read(
     size_t                  _out_size
 )
 {
+    // the option and the output are both needed
     if ( (_option == NULL) ||
          (_out == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // a unary option has no value to read
     if ((_option->flags & D_OPTION_FLAG_UNARY) != 0u)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_NO_VALUE);
@@ -606,17 +617,20 @@ d_option_write(
     size_t            _value_size
 )
 {
+    // the option and the value are both needed
     if ( (_option == NULL) ||
          (_value == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // a unary option has no value to write
     if ((_option->flags & D_OPTION_FLAG_UNARY) != 0u)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_NO_VALUE);
     }
 
+    // the value must be the slot's size
     if ((size_t)_option->value_size != _value_size)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_VALUE_TYPE_MISMATCH);

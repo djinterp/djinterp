@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/option/option_env_registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env_registry.h"  // corresponding header
 // std
@@ -100,6 +100,7 @@ d_option_env_registry_init(
     const char*                    _name
 )
 {
+    // a registry is needed
     if (_registry == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -144,6 +145,7 @@ d_option_env_registry_add(
     struct dj_option_env*          _djin
 )
 {
+    // a named djin, not the registry's own frame, is needed
     if ( (_registry == NULL)     ||
          (_djin == NULL)         ||
          (_djin->name == NULL)   ||
@@ -152,6 +154,7 @@ d_option_env_registry_add(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // two djins may not share a name
     if (d_option_env_registry_find(_registry,
                                    _djin->name,
                                    strlen(_djin->name)) != NULL)
@@ -159,6 +162,7 @@ d_option_env_registry_add(
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
 
+    // no room for another djin
     if (_registry->djin_count >= D_CFG_OPTION_ENV_REGISTRY_DJINS)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_CAPACITY);
@@ -188,18 +192,21 @@ d_option_env_registry_remove(
     struct dj_option_env*          _djin
 )
 {
+    // a registry and a djin are both needed
     if ( (_registry == NULL) ||
          (_djin == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // the djin's place among the registered
     for (uint32_t i = 0u; i < _registry->djin_count; ++i)
     {
         if (_registry->djins[i] == _djin)
         {
             d_option_env_detach(_djin);
 
+            // close the gap it leaves
             for (uint32_t j = i + 1u; j < _registry->djin_count; ++j)
             {
                 _registry->djins[j - 1u] = _registry->djins[j];
@@ -252,12 +259,14 @@ d_option_env_registry_find(
     size_t                               _size
 )
 {
+    // a registry and a name are both needed
     if ( (_registry == NULL) ||
          (_name == NULL) )
     {
         return NULL;
     }
 
+    // the djin with the name, among the registered
     for (uint32_t i = 0u; i < _registry->djin_count; ++i)
     {
         const char* const name = _registry->djins[i]->name;
@@ -286,6 +295,7 @@ d_option_env_registry_target(
     size_t                         _size
 )
 {
+    // a registry and a name are both needed
     if ( (_registry == NULL) ||
          (_name == NULL) )
     {
@@ -296,6 +306,7 @@ d_option_env_registry_target(
                                                 '.',
                                                 _size);
 
+    // a dotted name may start with a djin's name
     if (dot != NULL)
     {
         struct dj_option_env* const djin =
@@ -337,6 +348,7 @@ d_internal_option_env_registry_route(
 {
     size_t at = 0u;
 
+    // skip the blanks and dashes before the name
     while ( (at < _size) &&
             ( (_text[at] == ' ')  ||
               (_text[at] == '\t') ||
@@ -347,6 +359,7 @@ d_internal_option_env_registry_route(
 
     const size_t start = at;
 
+    // the name runs over letters, digits, '_' and '.'
     while ( (at < _size) &&
             ( ( (_text[at] >= 'a') &&
                 (_text[at] <= 'z') ) ||
@@ -384,6 +397,7 @@ d_option_env_registry_assign(
                                      _name,
                                      _name_size);
 
+    // a name no djin or scope answers to is refused
     if (target == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -420,6 +434,7 @@ d_internal_option_env_registry_no_djin(
     const char* const own  = _registry->frame.name;
     const size_t      head = (dot != NULL) ? (size_t)(dot - _name) : 0u;
 
+    // no first part, or one a djin has, is not a missing djin
     if ( (head == 0u) ||
          (d_option_env_registry_find(_registry,
                                      _name,
@@ -428,6 +443,7 @@ d_internal_option_env_registry_no_djin(
         return false;
     }
 
+    // nor is the registry's own name
     if ( (own != NULL) &&
          (strlen(own) == head) &&
          (memcmp(own,
@@ -546,6 +562,7 @@ d_option_env_registry_put(
     int32_t                        _source
 )
 {
+    // a registry and a statement are both needed
     if ( (_registry == NULL) ||
          (_statement == NULL) )
     {
@@ -579,12 +596,14 @@ d_option_env_registry_load(
     size_t   at    = 0u;
     uint32_t count = 0u;
 
+    // a registry and a script are both needed
     if ( (_registry == NULL) ||
          (_script == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // one statement a line, to the script's end
     while (_script[at] != '\0')
     {
         const size_t start = at;
@@ -595,6 +614,7 @@ d_option_env_registry_load(
         // a statement of nothing but space is skipped
         size_t first = start;
 
+        // skip the line's leading blanks
         while ( (first < at) &&
                 ( (_script[first] == ' ')  ||
                   (_script[first] == '\t') ||
@@ -603,19 +623,20 @@ d_option_env_registry_load(
             ++first;
         }
 
+        // a line with anything on it is put
         if (first < at)
         {
             const struct dj_option_result result = d_option_env_put_n_from(
-                d_internal_option_env_registry_route(
-                    _registry,
-                    _script + first,
-                    at - first),
+                d_internal_option_env_registry_route(_registry,
+                                                     _script + first,
+                                                     at - first),
                 _script + first,
                 at - first,
                 _source);
 
             if (!result.is_ok)
             {
+                // where the failing statement starts, when asked
                 if (_error_offset != NULL)
                 {
                     *_error_offset = first;
@@ -630,6 +651,7 @@ d_option_env_registry_load(
         // a comment runs to its line's end
         if (_script[at] == '#')
         {
+            // on to the line's end
             while ( (_script[at] != '\0') &&
                     (_script[at] != '\n') )
             {
@@ -637,6 +659,7 @@ d_option_env_registry_load(
             }
         }
 
+        // and past it
         if (_script[at] != '\0')
         {
             ++at;
@@ -665,6 +688,7 @@ d_option_env_registry_import_each(
     const char* const base   = (_prefix != NULL) ? _prefix : "";
     const size_t      length = strlen(base);
 
+    // a registry is needed
     if (_registry == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -680,11 +704,13 @@ d_option_env_registry_import_each(
 
     failure = result.is_ok ? failure : result;
 
+    // each djin's variables, under its own prefix
     for (uint32_t i = 0u; i < _registry->djin_count; ++i)
     {
         const char* const name = _registry->djins[i]->name;
         const size_t      size = strlen(name);
 
+        // a prefix too long for the buffer is skipped
         if (length + size + 1u >= sizeof(prefix))
         {
             continue;
@@ -694,6 +720,7 @@ d_option_env_registry_import_each(
                base,
                length);
 
+        // the djin's name in upper case, '.' made '_'
         for (size_t c = 0u; c < size; ++c)
         {
             prefix[length + c] = ( (name[c] >= 'a') &&
@@ -710,6 +737,7 @@ d_option_env_registry_import_each(
                                           _context);
         count += result.is_ok ? result.payload.value : 0u;
 
+        // the first failure is the one reported
         if ( (!result.is_ok) &&
              (failure.is_ok) )
         {
@@ -731,6 +759,7 @@ d_option_env_registry_set_getenv(
     void*                          _context
 )
 {
+    // a registry is needed
     if (_registry == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -784,6 +813,7 @@ d_internal_option_env_registry_is_bool(
     struct dj_option_env_value  value = { 0 };
     uint32_t                    scope = D_OPTION_ENV_GLOBAL;
 
+    // a name no djin answers to is not known as bool
     if (target == NULL)
     {
         return -1;
@@ -846,6 +876,7 @@ d_option_env_registry_take_option(
     if (strcmp(_argv[*_at],
                "--set") == 0)
     {
+        // no next argument, or one without an =, is refused
         if ( (*_at + 1 >= _argc) ||
              (strchr(_argv[*_at + 1],
                      '=') == NULL) )
@@ -864,10 +895,12 @@ d_option_env_registry_take_option(
     const char* const equals = strchr(body,
                                       '=');
 
+    // --name=value carries its value
     if (equals != NULL)
     {
         value = equals + 1;
     }
+    // --no-name sets a bool false
     else if (strncmp(body,
                      "no-",
                      3u) == 0)
@@ -879,6 +912,7 @@ d_option_env_registry_take_option(
     const size_t size = (equals != NULL) ? (size_t)(equals - body)
                                          : strlen(body);
 
+    // a bare name that is not a bool needs a value
     if ( (equals == NULL) &&
          (d_internal_option_env_registry_is_bool(_registry,
                                                  body,
@@ -926,6 +960,7 @@ d_internal_option_env_registry_append(
     size_t      _size
 )
 {
+    // copy what fits, leaving room for the terminator
     for (size_t i = 0u; i < _size; ++i)
     {
         if (*_length + 1u < _capacity)
@@ -960,6 +995,7 @@ d_internal_option_env_registry_nearest(
     struct dj_option_env* best  = NULL;
     uint32_t              most  = limit + 1u;
 
+    // the djin whose name is nearest, by edit distance
     for (uint32_t i = 0u; i < _registry->djin_count; ++i)
     {
         const uint32_t distance =
@@ -1007,6 +1043,7 @@ d_internal_option_env_registry_within(
                                                  '.',
                                                  _size);
 
+    // no name near enough
     if (near == NULL)
     {
         return 0;
@@ -1032,6 +1069,7 @@ d_internal_option_env_registry_within(
         return 1;
     }
 
+    // a scoped name keeps its scope in the suggestion
     if (dot != NULL)
     {
         d_internal_option_env_registry_append(_buffer,
@@ -1066,6 +1104,7 @@ d_option_env_registry_suggest(
 {
     size_t length = 0u;
 
+    // a registry and a name are needed, and a buffer where room is given
     if ( (_registry == NULL) ||
          (_name == NULL)     ||
          ( (_buffer == NULL) &&
@@ -1084,6 +1123,7 @@ d_option_env_registry_suggest(
                                                    head)
                       : NULL;
 
+    // a head neither a djin nor a scope answers to may be a misspelt djin
     if ( (dot != NULL) &&
          (djin == NULL) &&
          (!d_option_env_find_scope(&_registry->frame,
@@ -1095,6 +1135,7 @@ d_option_env_registry_suggest(
                                                       head);
     }
 
+    // a djin found suggests within it, its name first
     if (djin != NULL)
     {
         const char* const rest = dot + 1;
@@ -1145,6 +1186,7 @@ d_option_env_registry_suggest(
         length = 0u;
     }
 
+    // the suggestion is terminated, cut where it must be
     if (_capacity != 0u)
     {
         _buffer[(length < _capacity) ? length : (_capacity - 1u)] = '\0';
