@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -1719,42 +1719,30 @@ static const struct
     { "wsp",    "SP / HTAB"                                          }
 };
 
-/*
-d_parsegen_abnf_internal_core
-  The core rules are kept as ABNF text: the name's text is read as a rule of
-source "abnf-core", in bytes, and the current source is put back after.
-*/
-int
-d_parsegen_abnf_internal_core(
+#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
+
+/**
+ * @brief Reads a core rule's body and defines the rule under the source
+ *        "abnf-core", putting the grammar's current source back after.
+ *
+ * @param[in,out] _grammar  the grammar.
+ * @param[in]     _name     the rule's name, in lower case.
+ * @param[in]     _index    the rule's place in the core's table.
+ * @param[in,out] _diag     the sink.
+ * @return 1 if it was defined; -1 on failure.
+ */
+static int
+d_parsegen_abnf_internal_core_define(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name,
+    uint32_t                    _index,
     struct dj_parse_diag_sink*  _diag
 )
 {
-    const uint32_t count =
-        (uint32_t)(sizeof(dj_parsegen_abnf_internal_core_rules) /
-                   sizeof(dj_parsegen_abnf_internal_core_rules[0]));
-    uint32_t       index = 0u;
-
-    // the core rule of the name, if there is one
-    while ( (index < count)                                              &&
-            (strcmp(dj_parsegen_abnf_internal_core_rules[index].name,
-                    _name) != 0)                                         )
-    {
-        index++;
-    }
-
-    // a name the core does not have adds nothing
-    if (index == count)
-    {
-        return 0;
-    }
-
-#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
     struct dj_parsegen_internal_abnf abnf    = {0};
     struct dj_parsegen_abnf_options  options = {0};
     const char* const                body    =
-        dj_parsegen_abnf_internal_core_rules[index].body;
+        dj_parsegen_abnf_internal_core_rules[_index].body;
     const uint32_t                   source  = _grammar->source;
     int32_t                          node    = D_PARSEGEN_NO_NODE;
     int                              result  = -1;
@@ -1764,6 +1752,7 @@ d_parsegen_abnf_internal_core(
            sizeof(options));
     options.flags = D_PARSEGEN_ABNF_BYTES;
 
+    // the core's rules go into their own source
     if (d_parsegen_abnf_internal_select(_grammar,
                                         "abnf-core") != 0)
     {
@@ -1795,22 +1784,94 @@ d_parsegen_abnf_internal_core(
                                         source);
 
     return result;
+}
+
 #else
+
+/**
+ * @brief Refuses to define a core rule: without the grammar's heap there is
+ *        no reader to read its body.
+ *
+ * @param[in,out] _grammar  the grammar.
+ * @param[in]     _name     the rule's name, in lower case.
+ * @param[in]     _index    the rule's place in the core's table.
+ * @param[in,out] _diag     the sink.
+ * @return -1.
+ */
+static int
+d_parsegen_abnf_internal_core_define(
+    struct dj_parsegen_grammar* _grammar,
+    const char*                 _name,
+    uint32_t                    _index,
+    struct dj_parse_diag_sink*  _diag
+)
+{
     (void)_grammar;
+    (void)_name;
+    (void)_index;
     (void)_diag;
 
     return -1;
-#endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
 }
 
+#endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
+
 /*
-d_parsegen_abnf_read
-  Selects the source, then reads rule after rule by recursive descent; a syntax
-error is reported and reading goes on from the next rule. Its working storage is
-freed before it returns. A build with no heap reports that it reads no ABNF.
+d_parsegen_abnf_internal_core
+  The core rules are kept as ABNF text: the name's text is read as a rule of
+source "abnf-core", in bytes, and the current source is put back after. A
+build with no heap fails on a core rule's name.
 */
 int
-d_parsegen_abnf_read(
+d_parsegen_abnf_internal_core(
+    struct dj_parsegen_grammar* _grammar,
+    const char*                 _name,
+    struct dj_parse_diag_sink*  _diag
+)
+{
+    const uint32_t count =
+        (uint32_t)(sizeof(dj_parsegen_abnf_internal_core_rules) /
+                   sizeof(dj_parsegen_abnf_internal_core_rules[0]));
+    uint32_t       index = 0u;
+
+    // the core rule of the name, if there is one
+    while ( (index < count)                                              &&
+            (strcmp(dj_parsegen_abnf_internal_core_rules[index].name,
+                    _name) != 0)                                         )
+    {
+        index++;
+    }
+
+    // a name the core does not have adds nothing
+    if (index == count)
+    {
+        return 0;
+    }
+
+    // read and defined, where the build has the heap to read with
+    return d_parsegen_abnf_internal_core_define(_grammar,
+                                                _name,
+                                                index,
+                                                _diag);
+}
+
+#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
+
+/**
+ * @brief Reads a spec's rules into its own source, the reader's working
+ *        storage freed before it returns.
+ *
+ * @param[in,out] _grammar  the grammar the rules go into.
+ * @param[in]     _text     the spec's text.
+ * @param[in]     _length   its length in bytes.
+ * @param[in]     _source   the source its rules are attributed to.
+ * @param[in]     _options  the reader's options; may be NULL.
+ * @param[in,out] _diag     the sink.
+ * @return 0 when every rule read; -1 when the source could not be selected or
+ *         a rule did not read.
+ */
+static int
+d_parsegen_abnf_internal_read(
     struct dj_parsegen_grammar*            _grammar,
     const char*                            _text,
     size_t                                 _length,
@@ -1819,14 +1880,6 @@ d_parsegen_abnf_read(
     struct dj_parse_diag_sink*             _diag
 )
 {
-    if ( (!_grammar) ||
-         ( (!_text) &&
-           (_length > 0u) ) )
-    {
-        return -1;
-    }
-
-#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
     struct dj_parsegen_internal_abnf abnf  = {0};
     int                              first = (_grammar->rule_count == 0u);
 
@@ -1852,7 +1905,35 @@ d_parsegen_abnf_read(
     _grammar->origin_length = 0u;
 
     return (abnf.failed) ? -1 : 0;
+}
+
 #else
+
+/**
+ * @brief Reports that this build reads no ABNF: without the grammar's heap
+ *        the reader has no working storage.
+ *
+ * @param[in,out] _grammar  the grammar the rules go into.
+ * @param[in]     _text     the spec's text.
+ * @param[in]     _length   its length in bytes.
+ * @param[in]     _source   the source its rules are attributed to.
+ * @param[in]     _options  the reader's options; may be NULL.
+ * @param[in,out] _diag     the sink.
+ * @return -1, D_PARSEGEN_DIAG_ABNF_NO_MEMORY reported.
+ */
+static int
+d_parsegen_abnf_internal_read(
+    struct dj_parsegen_grammar*            _grammar,
+    const char*                            _text,
+    size_t                                 _length,
+    const char*                            _source,
+    const struct dj_parsegen_abnf_options* _options,
+    struct dj_parse_diag_sink*             _diag
+)
+{
+    (void)_grammar;
+    (void)_text;
+    (void)_length;
     (void)_source;
     (void)_options;
 
@@ -1867,5 +1948,38 @@ d_parsegen_abnf_read(
                                     "heap");
 
     return -1;
+}
+
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
+
+/*
+d_parsegen_abnf_read
+  Selects the source, then reads rule after rule by recursive descent; a syntax
+error is reported and reading goes on from the next rule. Its working storage is
+freed before it returns. A build with no heap reports that it reads no ABNF.
+*/
+int
+d_parsegen_abnf_read(
+    struct dj_parsegen_grammar*            _grammar,
+    const char*                            _text,
+    size_t                                 _length,
+    const char*                            _source,
+    const struct dj_parsegen_abnf_options* _options,
+    struct dj_parse_diag_sink*             _diag
+)
+{
+    if ( (!_grammar) ||
+         ( (!_text) &&
+           (_length > 0u) ) )
+    {
+        return -1;
+    }
+
+    // read, where the build has the heap to read with
+    return d_parsegen_abnf_internal_read(_grammar,
+                                         _text,
+                                         _length,
+                                         _source,
+                                         _options,
+                                         _diag);
 }

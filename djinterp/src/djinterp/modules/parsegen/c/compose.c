@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parsegen/c/compose.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // corresponding header
 // std
@@ -24,6 +24,8 @@
 // D_INTERNAL_COMPOSE_MESSAGE
 //   macro: the size of the buffer a diagnostic is composed in.
 #define D_INTERNAL_COMPOSE_MESSAGE  224u
+
+#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
 
 /**
  * @brief Makes room in one of a grammar's side tables.
@@ -56,7 +58,6 @@ d_parsegen_compose_internal_grow(
         return _data;
     }
 
-#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
     const int owned =
         ( ((_grammar->flags & D_PARSEGEN_GRAMMAR_OWNS_TABLES) != 0u) ||
           ( (_grammar->terminals == NULL) &&
@@ -76,14 +77,37 @@ d_parsegen_compose_internal_grow(
     }
 
     return grown;
+}
+
 #else
+
+/**
+ * @brief Makes room in one of a grammar's side tables: without the grammar's
+ *        heap, only the room it has.
+ *
+ * @param[in] _grammar   the grammar.
+ * @param[in] _data      the table's storage.
+ * @param[in] _capacity  its capacity.
+ * @param[in] _needed    the entries it must hold.
+ * @param[in] _stride    the size of one entry.
+ * @return The storage, or NULL when the table cannot hold _needed entries.
+ */
+static void*
+d_parsegen_compose_internal_grow(
+    struct dj_parsegen_grammar* _grammar,
+    void*                       _data,
+    uint32_t*                   _capacity,
+    uint32_t                    _needed,
+    uint32_t                    _stride
+)
+{
     (void)_grammar;
-    (void)_data;
     (void)_stride;
 
-    return NULL;
-#endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
+    return (*_capacity >= _needed) ? _data : NULL;
 }
+
+#endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
 
 /**
  * @brief Emits one composition diagnostic at a node's span, naming a rule.

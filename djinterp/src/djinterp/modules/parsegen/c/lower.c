@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lower.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lower.h"  // corresponding header
 // std
@@ -1878,32 +1878,24 @@ d_parsegen_lower_internal_run(
     return 1;
 }
 
-#endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
-
-/*
-d_parsegen_lower
-  Takes the options' limits, then runs the pass over the rules with its two
-stacks, the symbols of the production being built and the productions of the
-rule; helpers it makes are found again by their expression hash, so one
-construct used twice makes one helper. A build with no heap reports that it
-cannot lower.
-*/
-int
-d_parsegen_lower(
+/**
+ * @brief Takes the options' limits and runs the pass, its working storage
+ *        freed before it returns.
+ *
+ * @param[in]     _in       the grammar to lower.
+ * @param[in,out] _out      the grammar the lowered rules go into.
+ * @param[in]     _options  the limits; may be NULL for the defaults.
+ * @param[in,out] _diag     the sink.
+ * @return 0 when the grammar lowered; -1 when the pass failed.
+ */
+static int
+d_parsegen_lower_internal_start(
     const struct dj_parsegen_grammar*       _in,
     struct dj_parsegen_grammar*             _out,
     const struct dj_parsegen_lower_options* _options,
     struct dj_parse_diag_sink*              _diag
 )
 {
-    if ( (!_in)                                                 ||
-         (!_out)                                                ||
-         ((const struct dj_parsegen_grammar*)_out == _in)       )
-    {
-        return -1;
-    }
-
-#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
     struct dj_parsegen_internal_lower lower = {0};
 
     memset(&lower,
@@ -1933,7 +1925,30 @@ d_parsegen_lower(
     free(lower.helper_name);
 
     return ok ? 0 : -1;
+}
+
 #else
+
+/**
+ * @brief Reports that this build cannot lower: without the grammar's heap
+ *        the pass has no working storage.
+ *
+ * @param[in]     _in       the grammar to lower.
+ * @param[in]     _out      the grammar the lowered rules go into.
+ * @param[in]     _options  the limits; may be NULL for the defaults.
+ * @param[in,out] _diag     the sink.
+ * @return -1, D_PARSEGEN_DIAG_PASS_NO_STORAGE reported.
+ */
+static int
+d_parsegen_lower_internal_start(
+    const struct dj_parsegen_grammar*       _in,
+    struct dj_parsegen_grammar*             _out,
+    const struct dj_parsegen_lower_options* _options,
+    struct dj_parse_diag_sink*              _diag
+)
+{
+    (void)_in;
+    (void)_out;
     (void)_options;
 
     (void)d_parse_diag_emit(_diag,
@@ -1944,7 +1959,38 @@ d_parsegen_lower(
                             "lowering needs a heap, and this build has none");
 
     return -1;
+}
+
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
+
+/*
+d_parsegen_lower
+  Takes the options' limits, then runs the pass over the rules with its two
+stacks, the symbols of the production being built and the productions of the
+rule; helpers it makes are found again by their expression hash, so one
+construct used twice makes one helper. A build with no heap reports that it
+cannot lower.
+*/
+int
+d_parsegen_lower(
+    const struct dj_parsegen_grammar*       _in,
+    struct dj_parsegen_grammar*             _out,
+    const struct dj_parsegen_lower_options* _options,
+    struct dj_parse_diag_sink*              _diag
+)
+{
+    if ( (!_in)                                                 ||
+         (!_out)                                                ||
+         ((const struct dj_parsegen_grammar*)_out == _in)       )
+    {
+        return -1;
+    }
+
+    // lowered, where the build has the heap to lower with
+    return d_parsegen_lower_internal_start(_in,
+                                           _out,
+                                           _options,
+                                           _diag);
 }
 
 /*
