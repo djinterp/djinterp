@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/cpp/container/table/fixed_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -65,6 +65,7 @@ TABLE OF CONTENTS
 #include <utility>
 // djinterp
 #include "../../djinterp.hpp"                     // NS_*, D_CONSTEXPR, clean_t
+#include "../container_failure.hpp"                // internal::container_fail
 #include "./table_base.hpp"                        // table_base, row/column views
 #include "../container_options.hpp"                // axis enums, options base
 #include "../traits/mutable_container_traits.hpp"  // mutability grade
@@ -345,7 +346,7 @@ public:
         // reject an index outside the rectangular domain I_T
         if (!this->contains(_r, _c))
         {
-            throw std::out_of_range("fixed_table::at");
+            internal::container_fail<std::out_of_range>("fixed_table::at");
         }
 
         return m_cells[(_r * Cols) + _c];

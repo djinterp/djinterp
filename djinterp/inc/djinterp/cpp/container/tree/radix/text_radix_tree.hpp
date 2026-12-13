@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/text_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TREE_RADIX_TEXT_RADIX_TREE_HPP
@@ -87,6 +87,7 @@
 #include <vector>
 // djinterp
 #include "../../../meta/hierarchical.hpp"   // the structure_category tag
+#include "../../container_failure.hpp"      // internal::container_fail
 #include "./radix_tree_common.hpp"
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
@@ -808,7 +809,8 @@ public:
 
         if (p == nullptr)
         {
-            throw std::out_of_range("text_radix_tree::at: key not found");
+            internal::container_fail<std::out_of_range>(
+                "text_radix_tree::at: key not found");
         }
 
         return *p;
@@ -825,7 +827,8 @@ public:
 
         if (p == nullptr)
         {
-            throw std::out_of_range("text_radix_tree::at: key not found");
+            internal::container_fail<std::out_of_range>(
+                "text_radix_tree::at: key not found");
         }
 
         return *p;
@@ -1379,7 +1382,7 @@ private:
             }
         }
 
-        throw std::bad_alloc();
+        internal::container_fail_alloc();
     }
 
     node_type*
@@ -1756,6 +1759,7 @@ private:
             m_allocate_node(lower_edge, _node->m_is_terminal);
         node_type* branch = nullptr;
 
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
         try
         {
             if (!_remaining_key.empty())
@@ -1776,6 +1780,14 @@ private:
 
             throw;
         }
+#else
+        if (!_remaining_key.empty())
+        {
+            branch = m_allocate_node(_remaining_key, true);
+        }
+
+        lower->m_terminal = _node->m_terminal;
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
 
         lower->parent = _node;
 
@@ -1876,6 +1888,7 @@ private:
                 // one compressed edge. This is compression, on the way in.
                 node_type* leaf = m_allocate_node(rest, true);
 
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
                 try
                 {
                     leaf->m_terminal.m_value = static_cast<FwdValue&&>(_value);
@@ -1886,6 +1899,9 @@ private:
 
                     throw;
                 }
+#else
+                leaf->m_terminal.m_value = static_cast<FwdValue&&>(_value);
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
 
                 leaf->m_terminal.m_present = true;
                 leaf->parent               = n;

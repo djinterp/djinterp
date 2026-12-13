@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/container/registry/hierarchical_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -103,14 +103,18 @@ III.  hkey_registry (kv-leaf convenience alias)
 #include <functional>        // std::less
 #include <initializer_list>
 #include <memory>            // std::unique_ptr
-#include <stdexcept>
 #include <type_traits>
 #include <utility>           // std::move, std::swap
 #include <vector>
 // djinterp
 #include "../../djinterp.hpp"                 // NS_*, D_NODISCARD, clean_t
+#include "../container_failure.hpp"           // internal::container_fail
 #include "../container_options.hpp"           // axis enums
 #include "../../meta/hierarchical.hpp"      // hierarchical structure tag
+#include "../../../c/container/container_codes.h"  // dj_container_status
+// re_std
+#include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
+#include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 
 
 NS_DJINTERP
@@ -415,10 +419,16 @@ public:
         return true;
     }
 
+    // node_result
+    //   type: what make_node returns: the child node, never null, or
+    // D_CONTAINER_STATUS_DUPLICATE when the key holds a leaf.
+    using node_result =
+        re_std::expected<DHierarchicalRegistry*, dj_container_status>;
+
     // make_node - ensure a child node at _k and return it. Returns the
-    // existing child if _k is already a node; throws std::logic_error if _k
-    // holds a leaf (convert only through an explicit erase).
-    DHierarchicalRegistry& make_node(const Key& _k)
+    // existing child if _k is already a node; D_CONTAINER_STATUS_DUPLICATE if
+    // _k holds a leaf (convert only through an explicit erase).
+    D_NODISCARD node_result make_node(const Key& _k)
     {
         auto it = m_lb(_k);
 
@@ -426,11 +436,11 @@ public:
         {
             if (it->m_kind == cell_kind::node)
             {
-                return *it->m_child;
+                return it->m_child.get();
             }
 
-            throw std::logic_error(
-                "hierarchical_registry::make_node: key already holds a leaf.");
+            return re_std::unexpected<dj_container_status>(
+                D_CONTAINER_STATUS_DUPLICATE);
         }
 
         entry ne;
@@ -439,7 +449,7 @@ public:
         ne.m_child.reset(new DHierarchicalRegistry(m_cmp));
 
         auto ins = m_entries.insert(it, std::move(ne));
-        return *ins->m_child;
+        return ins->m_child.get();
     }
 
     // local_erase - remove the cell at _k (a leaf, or a whole subtree);
@@ -523,7 +533,8 @@ private:
                 {
                     return nullptr;   // a leaf blocks the descent
                 }
-                child = &cur->make_node(*it);
+                // the key holds nothing, so make_node cannot fail here
+                child = *cur->make_node(*it);
             }
             cur = child;
             it  = nxt;
@@ -583,7 +594,7 @@ public:
         const Value* p = get(_first, _last);
         if (p == nullptr)
         {
-            throw std::out_of_range(
+            internal::container_fail<std::out_of_range>(
                 "hierarchical_registry::at: no leaf at the given path.");
         }
         return *p;

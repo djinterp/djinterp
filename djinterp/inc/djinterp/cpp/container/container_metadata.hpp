@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/container_metadata.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -79,6 +79,7 @@ TABLE OF CONTENTS
 #include <vector>
 // djinterp
 #include "../djinterp.hpp"   // NS_*, D_NODISCARD, clean_t
+#include "./container_failure.hpp"  // internal::container_fail
 
 
 NS_DJINTERP
@@ -178,7 +179,8 @@ public:
         // an absent metadata key is a lookup error, not a blank value
         if (_p == nullptr)
         {
-            throw std::out_of_range("container_metadata::at: no such key.");
+            internal::container_fail<std::out_of_range>(
+                "container_metadata::at: no such key.");
         }
 
         return *_p;

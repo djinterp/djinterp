@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_base.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -86,6 +86,7 @@ TABLE OF CONTENTS
 #include <type_traits>
 // djinterp
 #include "../../djinterp.hpp"   // framework root
+#include "../container_failure.hpp"  // internal::container_fail
 // djinterp - axis detection traits (the classifiers the tables answer to)
 #include "../traits/iterable_container_traits.hpp"       // Iterability
 #include "../iterator/iterator_category_traits.hpp"        // iterator-category (needed below)
@@ -174,7 +175,8 @@ NS_INTERNAL
             // reject a column index outside this row
             if (_c >= m_size)
             {
-                throw std::out_of_range("basic_row_view::at");
+                internal::container_fail<std::out_of_range>(
+                    "basic_row_view::at");
             }
 
             return m_data[_c];
@@ -445,7 +447,8 @@ NS_INTERNAL
             // reject a row index outside this column
             if (_r >= m_count)
             {
-                throw std::out_of_range("basic_column_view::at");
+                internal::container_fail<std::out_of_range>(
+                    "basic_column_view::at");
             }
 
             return (*this)[_r];
@@ -840,7 +843,7 @@ public:
         // reject an index outside the rectangular domain I_T
         if (!contains(_r, _c))
         {
-            throw std::out_of_range("table_base::at");
+            internal::container_fail<std::out_of_range>("table_base::at");
         }
 
         return m_self().data()[(_r * m_self().cols()) + _c];
@@ -873,7 +876,7 @@ public:
         // reject a row index outside the table
         if (_r >= m_self().rows())
         {
-            throw std::out_of_range("table_base::row_at");
+            internal::container_fail<std::out_of_range>("table_base::row_at");
         }
 
         return row(_r);
@@ -898,7 +901,8 @@ public:
         // reject a column index outside the table
         if (_c >= m_self().cols())
         {
-            throw std::out_of_range("table_base::column_at");
+            internal::container_fail<std::out_of_range>(
+                "table_base::column_at");
         }
 
         return column(_c);

@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/container/table/sorted_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -87,11 +87,11 @@ TABLE OF CONTENTS
 #include <cstddef>
 #include <functional>
 #include <initializer_list>
-#include <stdexcept>         // std::invalid_argument
 #include <type_traits>
 // djinterp
 #include "../../djinterp.hpp"                     // framework root
 #include "./table.hpp"                             // table backing (+ hierarchical tag)
+#include "../container_failure.hpp"                // internal::container_fail
 #include "../container_options.hpp"                // axis enums, options base
 
 
@@ -165,6 +165,13 @@ class DSortedTable
 private:
     using backing_type = DTable<Type, DifferenceType, SizeType>;
 
+    // void_result, index_result
+    //   type: what a mutator that can fail returns: nothing, or the index a
+    // row took, on success; on failure, a dj_table_status, as the backing
+    // table's do.
+    using void_result  = typename backing_type::void_result;
+    using index_result = re_std::expected<SizeType, dj_table_status>;
+
 public:
     // --- 1. member types and overlay / axis markers ---
 
@@ -234,7 +241,14 @@ public:
         // insert row by row; each insert restores varsigma
         for (const std::initializer_list<Type>& r : _rows)
         {
-            insert(r);
+            // a row that cannot be placed is a broken precondition here,
+            // where no value can be handed back
+            if (!insert(r))
+            {
+                internal::container_fail<std::invalid_argument>(
+                    "sorted_table: each row must reach the key column and "
+                    "share the first row's width.");
+            }
         }
     }
 
@@ -441,22 +455,21 @@ public:
     // mu_1^{E_key}) is preserved.
     // A row is checked before anything moves, so a refused row leaves the
     // table as it was: it must reach the key column, and it must match the
-    // width (which an empty table adopts from its first row).
-    size_type insert(std::initializer_list<Type> _row)
+    // width (which an empty table adopts from its first row); either failure
+    // is D_TABLE_STATUS_SHAPE.
+    D_NODISCARD index_result insert(std::initializer_list<Type> _row)
     {
         // a row without the key column has no key to place it by
         if (static_cast<size_type>(_row.size()) <= key_column)
         {
-            throw std::invalid_argument(
-                "sorted_table::insert: the row has no key column.");
+            return re_std::unexpected<dj_table_status>(D_TABLE_STATUS_SHAPE);
         }
 
         if ( ( (m_base.rows() != 0) ||
                (m_base.cols() != 0) ) &&
              (static_cast<size_type>(_row.size()) != m_base.cols()) )
         {
-            throw std::invalid_argument(
-                "sorted_table::insert: row width must equal the table width.");
+            return re_std::unexpected<dj_table_status>(D_TABLE_STATUS_SHAPE);
         }
 
         // the key value governs placement; copy it before the buffer moves
@@ -478,17 +491,22 @@ public:
             return pos;
         }
 
-        m_base.insert_row(pos, _row);
+        // the row was checked above, and pos is a position the table has
+        const void_result inserted = m_base.insert_row(pos, _row);
+
+        if (!inserted)
+        {
+            return re_std::unexpected<dj_table_status>(inserted.error());
+        }
 
         return pos;
     }
 
-    // erase_at - remove the row at index _r.
-    void erase_at(size_type _r)
+    // erase_at - remove the row at index _r, or fail with
+    // D_TABLE_STATUS_DOMAIN when there is none.
+    D_NODISCARD void_result erase_at(size_type _r)
     {
-        m_base.erase_row(_r);
-
-        return;
+        return m_base.erase_row(_r);
     }
 
     // erase_key - remove every row whose key is equivalent to _key; returns
@@ -502,7 +520,8 @@ public:
         // the equivalent keys occupy the contiguous run [lo, hi)
         for (size_type i = 0; i < n; ++i)
         {
-            m_base.erase_row(lo);
+            // row lo is there while the run lasts, so this cannot fail
+            static_cast<void>(m_base.erase_row(lo));
         }
 
         return n;

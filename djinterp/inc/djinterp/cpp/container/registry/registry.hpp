@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/container/registry/registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -102,6 +102,7 @@ TABLE OF CONTENTS
 #include <vector>
 // djinterp
 #include "../../djinterp.hpp"           // framework root
+#include "../container_failure.hpp"     // internal::container_fail
 #include "./registry_update.hpp"        // update_at, rekey strategies, sorted-key kernel
 #include "../container_options.hpp"     // axis enums, options_container_base
 #include "../../meta/kv_pair.hpp"       // DKvPair (kv_registry)
@@ -389,7 +390,7 @@ public:
 
         if (pos == npos)
         {
-            throw std::out_of_range(
+            internal::container_fail<std::out_of_range>(
                 "registry::at: no entry for the given key.");
         }
 
@@ -418,7 +419,7 @@ public:
 
         if (pos == npos)
         {
-            throw std::out_of_range(
+            internal::container_fail<std::out_of_range>(
                 "registry::at: no entry for the given key.");
         }
 

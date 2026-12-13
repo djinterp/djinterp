@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/container/table/constrained_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -85,7 +85,6 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>
 #include <initializer_list>
-#include <stdexcept>
 #include <type_traits>
 // djinterp
 #include "../../djinterp.hpp"                     // NS_*, D_CONSTEXPR, clean_t
@@ -157,6 +156,11 @@ class DConstrainedTable
 {
 private:
     using backing_type = DTable<Type, DifferenceType, SizeType>;
+
+    // void_result
+    //   type: what a mutator that can fail returns: on failure, a
+    // dj_table_status, as the backing table's do.
+    using void_result = typename backing_type::void_result;
 
 public:
     // --- 1. member types and overlay / axis markers ---
@@ -395,20 +399,21 @@ public:
             }
         }
 
-        m_base.push_row(_row);
-
-        return true;
+        // a row of another width is refused by the backing table
+        return static_cast<bool>(m_base.push_row(_row));
     }
 
-    // push_row - append _row, throwing when a restriction would be broken
-    // (std::length_error past the cap, std::out_of_range outside the domain).
-    void push_row(std::initializer_list<Type> _row)
+    // push_row - append _row, or fail where a restriction would be broken:
+    // D_TABLE_STATUS_CAPACITY past the cap, D_TABLE_STATUS_DOMAIN for a cell
+    // outside the domain, D_TABLE_STATUS_SHAPE for a row of another width.
+    // A refused row changes nothing.
+    D_NODISCARD void_result push_row(std::initializer_list<Type> _row)
     {
         // gamma_kappa
         if (full())
         {
-            throw std::length_error(
-                "constrained_table::push_row: capacity (max_rows) reached.");
+            return re_std::unexpected<dj_table_status>(
+                D_TABLE_STATUS_CAPACITY);
         }
 
         // delta_I
@@ -418,24 +423,20 @@ public:
             {
                 if (!in_domain(cell))
                 {
-                    throw std::out_of_range(
-                        "constrained_table::push_row: cell outside the domain.");
+                    return re_std::unexpected<dj_table_status>(
+                        D_TABLE_STATUS_DOMAIN);
                 }
             }
         }
 
-        m_base.push_row(_row);
-
-        return;
+        return m_base.push_row(_row);
     }
 
     // erase_row - remove the row at index _r (removal keeps both
-    // restrictions).
-    void erase_row(size_type _r)
+    // restrictions), or fail with D_TABLE_STATUS_DOMAIN when there is none.
+    D_NODISCARD void_result erase_row(size_type _r)
     {
-        m_base.erase_row(_r);
-
-        return;
+        return m_base.erase_row(_r);
     }
 
     // pop_row - remove the last row.

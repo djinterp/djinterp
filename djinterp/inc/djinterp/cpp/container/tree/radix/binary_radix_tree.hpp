@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/binary_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TREE_RADIX_BINARY_RADIX_TREE_HPP
@@ -78,6 +78,7 @@
 #include <vector>
 // djinterp
 #include "../../../meta/hierarchical.hpp"   // the structure_category tag
+#include "../../container_failure.hpp"      // internal::container_fail
 #include "./radix_tree_common.hpp"
 #include "./text_radix_tree.hpp"   // radix_storage_signals
 // re_std
@@ -431,7 +432,8 @@ public:
 
         if (p == nullptr)
         {
-            throw std::out_of_range("binary_radix_tree::at: key not found");
+            internal::container_fail<std::out_of_range>(
+                "binary_radix_tree::at: key not found");
         }
 
         return *p;
@@ -446,7 +448,8 @@ public:
 
         if (p == nullptr)
         {
-            throw std::out_of_range("binary_radix_tree::at: key not found");
+            internal::container_fail<std::out_of_range>(
+                "binary_radix_tree::at: key not found");
         }
 
         return *p;
@@ -834,7 +837,7 @@ private:
             }
         }
 
-        throw std::bad_alloc();
+        internal::container_fail_alloc();
     }
 
     node_type*
@@ -1105,6 +1108,7 @@ private:
                 // becomes ONE edge. Compression, on the way in.
                 node_type* leaf = m_allocate_node(k_key_bits, _key);
 
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
                 try
                 {
                     leaf->m_terminal.m_value = static_cast<FwdValue&&>(_value);
@@ -1115,6 +1119,9 @@ private:
 
                     throw;
                 }
+#else
+                leaf->m_terminal.m_value = static_cast<FwdValue&&>(_value);
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
 
                 leaf->m_terminal.m_present = true;
                 leaf->m_is_terminal        = true;
@@ -1153,6 +1160,7 @@ private:
             node_type* mid  = m_allocate_node(m, child->m_key);
             node_type* leaf = nullptr;
 
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
             try
             {
                 leaf = m_allocate_node(k_key_bits, _key);
@@ -1169,6 +1177,10 @@ private:
 
                 throw;
             }
+#else
+            leaf = m_allocate_node(k_key_bits, _key);
+            leaf->m_terminal.m_value = static_cast<FwdValue&&>(_value);
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
 
             mid->parent    = n;
             n->children[b] = mid;

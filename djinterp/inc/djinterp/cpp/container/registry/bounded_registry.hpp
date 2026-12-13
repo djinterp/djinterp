@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/container/registry/bounded_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -83,11 +83,14 @@ TABLE OF CONTENTS
 #include <cstddef>
 #include <functional>
 #include <initializer_list>
-#include <stdexcept>
 #include <type_traits>
 // djinterp
 #include "../../djinterp.hpp"        // NS_*, D_NODISCARD, clean_t
 #include "./registry.hpp"            // registry (base), DKvPair, rekey policies
+#include "../../../c/container/container_codes.h"  // dj_container_status
+// re_std
+#include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
+#include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 
 
 NS_DJINTERP
@@ -297,7 +300,8 @@ public:
 
     // --- 5. structural mutation (capacity-guarded insert) ---
     //   base::insert is deliberately NOT re-exported; these shadow it with a
-    // pre-growth capacity check. A refused insert throws and mutates nothing.
+    // pre-growth capacity check. A refused insert returns
+    // D_CONTAINER_STATUS_FULL and changes nothing.
 
     // would_grow - whether inserting a record of key _k adds a position.
     D_NODISCARD bool would_grow(const key_type& _k) const
@@ -305,15 +309,21 @@ public:
         return (!UniqueKeys) || (!this->contains(_k));
     }
 
+    // insert_result
+    //   type: what insert returns: the position the record took, or
+    // D_CONTAINER_STATUS_FULL when it would have grown the registry past its
+    // capacity.
+    using insert_result = re_std::expected<size_type, dj_container_status>;
+
     // insert (record) - place _rec at its sorted key position, refusing a
     // capacity-exceeding growth.
-    size_type insert(Record _rec)
+    D_NODISCARD insert_result insert(Record _rec)
     {
         if (would_grow(this->key_of(_rec)) &&
             this->size() >= static_cast<size_type>(Capacity))
         {
-            throw std::length_error(
-                "bounded_registry::insert: capacity exceeded.");
+            return re_std::unexpected<dj_container_status>(
+                D_CONTAINER_STATUS_FULL);
         }
 
         return base::insert(static_cast<Record&&>(_rec));
@@ -325,7 +335,7 @@ public:
              typename V = mapped_type,
              typename std::enable_if<
                  std::is_constructible<Record, K, V>::value, int>::type = 0>
-    size_type insert(
+    D_NODISCARD insert_result insert(
         K _k,
         V _v
     )
@@ -333,8 +343,8 @@ public:
         if (would_grow(_k) &&
             this->size() >= static_cast<size_type>(Capacity))
         {
-            throw std::length_error(
-                "bounded_registry::insert: capacity exceeded.");
+            return re_std::unexpected<dj_container_status>(
+                D_CONTAINER_STATUS_FULL);
         }
 
         return base::insert(static_cast<K&&>(_k), static_cast<V&&>(_v));

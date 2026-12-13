@@ -129,7 +129,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -186,6 +186,7 @@ V.    file_tree_core
 #include <vector>
 // djinterp
 #include "../../../djinterp.hpp"
+#include "../../container_failure.hpp"  // internal::container_fail_alloc
 #include "../../../../config/cpp/container/tree/file/cfg_filesys.h"
 #include "./fs_os.hpp"
 #include "../../../memory/pool.hpp"               // DPool, DRawPool: the node pool
@@ -1621,7 +1622,7 @@ private:
 
         if (slot == nullptr)
         {
-            throw std::bad_alloc();
+            internal::container_fail_alloc();
         }
 
         DFileNodeId n = ::new (slot) DFileNode();

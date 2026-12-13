@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_table.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -52,10 +52,12 @@ tests_table_construction
   every way to make a table, and the shapes each refuses
   Tests the following:
   - default 0 x 0; sized and value-initialised; sized and filled
-  - nested lists; a ragged list throws std::invalid_argument
-  - from_flat adopts a buffer; a size mismatch throws std::invalid_argument
-  - a shape whose cell count overflows std::size_t throws std::length_error,
-    from the constructors and from from_flat
+  - nested lists; a ragged list throws std::invalid_argument; from_rows
+    makes the same table, and refuses a ragged list with
+    D_TABLE_STATUS_SHAPE
+  - from_flat adopts a buffer; a size mismatch is D_TABLE_STATUS_SHAPE
+  - a shape whose cell count overflows std::size_t throws std::length_error
+    from the constructors, and is D_TABLE_STATUS_OVERFLOW from from_flat
 */
 bool tests_table_construction()
 {
@@ -85,13 +87,21 @@ bool tests_table_construction()
         (void)ragged;
     }));
 
-    tb_int_table flat = tb_int_table::from_flat({ 1, 2, 3, 4, 5, 6 }, 3, 2);
+    const tb_int_table::table_result rows_made =
+        tb_int_table::from_rows({ { 1, 2, 3 }, { 4, 5, 6 } });
+    D_TBL_CHECK(tbl_ok(rows_made));
+    D_TBL_CHECK((*rows_made)(1, 2) == 6);
+    D_TBL_CHECK(tbl_fails(tb_int_table::from_rows({ { 1, 2 }, { 3 } }),
+                          D_TABLE_STATUS_SHAPE));
+
+    const tb_int_table::table_result flat_made =
+        tb_int_table::from_flat({ 1, 2, 3, 4, 5, 6 }, 3, 2);
+    D_TBL_CHECK(tbl_ok(flat_made));
+    const tb_int_table& flat = *flat_made;
     D_TBL_CHECK(flat.rows() == 3);
     D_TBL_CHECK(flat(2, 1) == 6);
-    D_TBL_CHECK(tbl_throws<std::invalid_argument>([]
-    {
-        (void)tb_int_table::from_flat({ 1, 2, 3 }, 2, 2);
-    }));
+    D_TBL_CHECK(tbl_fails(tb_int_table::from_flat({ 1, 2, 3 }, 2, 2),
+                          D_TABLE_STATUS_SHAPE));
 
     D_TBL_CHECK(tbl_throws<std::length_error>([]
     {
@@ -103,10 +113,8 @@ bool tests_table_construction()
         tb_int_table t(tb_big, tb_big, 1);
         (void)t;
     }));
-    D_TBL_CHECK(tbl_throws<std::length_error>([]
-    {
-        (void)tb_int_table::from_flat({}, tb_big, tb_big);
-    }));
+    D_TBL_CHECK(tbl_fails(tb_int_table::from_flat({}, tb_big, tb_big),
+                          D_TABLE_STATUS_OVERFLOW));
 
     return true;
 }
@@ -191,36 +199,38 @@ bool tests_table_access()
 tests_table_row_operations
   rows: append, insert, erase, pop
   Tests the following:
-  - the first row of an empty table sets the width; later rows must match
-    (std::invalid_argument)
+  - the first row of an empty table sets the width; a later row of another
+    width is D_TABLE_STATUS_SHAPE, and changes nothing
   - push_row from a range
-  - insert_row at the front, the middle and the end; past the end throws
-  - erase_row; past the end throws; pop_row on an empty table does nothing
+  - insert_row at the front, the middle and the end; past the end is
+    D_TABLE_STATUS_DOMAIN
+  - erase_row; past the end is D_TABLE_STATUS_DOMAIN; pop_row on an empty
+    table does nothing
 */
 bool tests_table_row_operations()
 {
     tb_int_table t;
-    t.push_row({ 1, 2 });
+    D_TBL_CHECK(tbl_ok(t.push_row({ 1, 2 })));
     D_TBL_CHECK(t.rows() == 1);
     D_TBL_CHECK(t.cols() == 2);
-    D_TBL_CHECK(tbl_throws<std::invalid_argument>([&t] { t.push_row({ 1, 2,
-                3 }); }));
+    D_TBL_CHECK(tbl_fails(t.push_row({ 1, 2, 3 }), D_TABLE_STATUS_SHAPE));
     D_TBL_CHECK(t.rows() == 1);
 
     const std::vector<int> more = { 5, 6 };
-    t.push_row(more.begin(), more.end());
-    t.insert_row(0, { -1, 0 });
-    t.insert_row(2, { 3, 4 });
-    t.insert_row(4, { 7, 8 });
+    D_TBL_CHECK(tbl_ok(t.push_row(more.begin(), more.end())));
+    D_TBL_CHECK(tbl_ok(t.insert_row(0, { -1, 0 })));
+    D_TBL_CHECK(tbl_ok(t.insert_row(2, { 3, 4 })));
+    D_TBL_CHECK(tbl_ok(t.insert_row(4, { 7, 8 })));
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ -1, 0, 1, 2, 3, 4, 5, 6, 7,
                 8 }));
-    D_TBL_CHECK(tbl_throws<std::out_of_range>([&t] { t.insert_row(6, { 0,
-                0 }); }));
+    D_TBL_CHECK(tbl_fails(t.insert_row(6, { 0, 0 }), D_TABLE_STATUS_DOMAIN));
+    D_TBL_CHECK(tbl_fails(t.insert_row(0, { 0 }), D_TABLE_STATUS_SHAPE));
+    D_TBL_CHECK(t.rows() == 5);
 
-    t.erase_row(1);
+    D_TBL_CHECK(tbl_ok(t.erase_row(1)));
     D_TBL_CHECK(t.rows() == 4);
     D_TBL_CHECK(t(1, 0) == 3);
-    D_TBL_CHECK(tbl_throws<std::out_of_range>([&t] { t.erase_row(4); }));
+    D_TBL_CHECK(tbl_fails(t.erase_row(4), D_TABLE_STATUS_DOMAIN));
 
     t.pop_row();
     D_TBL_CHECK(t.rows() == 3);
@@ -238,46 +248,48 @@ tests_table_column_operations
   columns: insert, push, erase, pop
   Tests the following:
   - insert_column at the front, the middle and the end rebuilds each row
-  - a column whose height is not the row count throws
-    std::invalid_argument - on a table with no rows too, where an empty
-    column widens the table and a non-empty one is refused, never dropped
-  - insert_column past the end and erase_column past the end throw
+  - a column whose height is not the row count is D_TABLE_STATUS_SHAPE -
+    on a table with no rows too, where an empty column widens the table and
+    a non-empty one is refused, never dropped
+  - insert_column past the end and erase_column past the end are
+    D_TABLE_STATUS_DOMAIN
   - erase_column and pop_column; pop_column with no columns does nothing
 */
 bool tests_table_column_operations()
 {
     tb_int_table t{ { 1, 3 }, { 4, 6 } };
 
-    t.insert_column(1, { 2, 5 });
-    t.insert_column(0, { 0, 3 });
-    t.push_column({ 9, 9 });
+    D_TBL_CHECK(tbl_ok(t.insert_column(1, { 2, 5 })));
+    D_TBL_CHECK(tbl_ok(t.insert_column(0, { 0, 3 })));
+    D_TBL_CHECK(tbl_ok(t.push_column({ 9, 9 })));
     D_TBL_CHECK(t.cols() == 5);
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 0, 1, 2, 3, 9, 3, 4, 5, 6,
                 9 }));
 
-    D_TBL_CHECK(tbl_throws<std::invalid_argument>([&t] { t.push_column({ 1 }); }));
-    D_TBL_CHECK(tbl_throws<std::out_of_range>([&t] { t.insert_column(6, { 1,
-                1 }); }));
+    D_TBL_CHECK(tbl_fails(t.push_column({ 1 }), D_TABLE_STATUS_SHAPE));
+    D_TBL_CHECK(tbl_fails(t.insert_column(6, { 1, 1 }),
+                          D_TABLE_STATUS_DOMAIN));
     D_TBL_CHECK(t.cols() == 5);
 
-    t.erase_column(0);
+    D_TBL_CHECK(tbl_ok(t.erase_column(0)));
     t.pop_column();
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 2, 3, 4, 5, 6 }));
-    D_TBL_CHECK(tbl_throws<std::out_of_range>([&t] { t.erase_column(3); }));
+    D_TBL_CHECK(tbl_fails(t.erase_column(3), D_TABLE_STATUS_DOMAIN));
 
     // a table with no rows: an empty column widens it ...
     tb_int_table bare;
-    bare.push_column({});
-    bare.push_column({});
+    D_TBL_CHECK(tbl_ok(bare.push_column({})));
+    D_TBL_CHECK(tbl_ok(bare.push_column({})));
     D_TBL_CHECK(bare.rows() == 0);
     D_TBL_CHECK(bare.cols() == 2);
 
     // ... and a column with cells is refused, leaving the table as it was
-    D_TBL_CHECK(tbl_throws<std::invalid_argument>([&bare] { bare.push_column({ 1, 2, 3 }); }));
+    D_TBL_CHECK(tbl_fails(bare.push_column({ 1, 2, 3 }),
+                          D_TABLE_STATUS_SHAPE));
     D_TBL_CHECK(bare.rows() == 0);
     D_TBL_CHECK(bare.cols() == 2);
 
-    bare.erase_column(0);
+    D_TBL_CHECK(tbl_ok(bare.erase_column(0)));
     D_TBL_CHECK(bare.cols() == 1);
     bare.pop_column();
     bare.pop_column();
@@ -292,6 +304,8 @@ tests_table_resize_and_capacity
   Tests the following:
   - resize keeps the overlapping top-left block and fills the rest
   - resize to the same shape changes nothing
+  - a resize or a reserve_rows whose cell count overflows std::size_t is
+    D_TABLE_STATUS_OVERFLOW, and changes nothing
   - reserve and reserve_rows grow capacity; reserve_rows needs a width
   - row_capacity is 0 with no width; max_size is positive
   - fill sets every cell; clear returns to 0 x 0; shrink_to_fit keeps cells
@@ -300,26 +314,30 @@ bool tests_table_resize_and_capacity()
 {
     tb_int_table t{ { 1, 2 }, { 3, 4 } };
 
-    t.resize(3, 3, 9);
+    D_TBL_CHECK(tbl_ok(t.resize(3, 3, 9)));
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 2, 9, 3, 4, 9, 9, 9, 9 }));
-    t.resize(1, 2);
+    D_TBL_CHECK(tbl_ok(t.resize(1, 2)));
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 2 }));
-    t.resize(1, 2, 7);
+    D_TBL_CHECK(tbl_ok(t.resize(1, 2, 7)));
+    D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 2 }));
+    D_TBL_CHECK(tbl_fails(t.resize(tb_big, tb_big), D_TABLE_STATUS_OVERFLOW));
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 2 }));
 
     tb_int_table none;
     D_TBL_CHECK(none.row_capacity() == 0);
-    none.reserve_rows(10);
+    D_TBL_CHECK(tbl_ok(none.reserve_rows(10)));
     D_TBL_CHECK(none.capacity() == 0);
     none.reserve(12);
     D_TBL_CHECK(none.capacity() >= 12);
     D_TBL_CHECK(none.max_size() > 0);
 
-    t.reserve_rows(8);
+    D_TBL_CHECK(tbl_ok(t.reserve_rows(8)));
     D_TBL_CHECK(t.capacity() >= 16);
     D_TBL_CHECK(t.row_capacity() >= 8);
+    D_TBL_CHECK(tbl_fails(t.reserve_rows(static_cast<std::size_t>(-1)),
+                          D_TABLE_STATUS_OVERFLOW));
 
-    t.resize(2, 2);
+    D_TBL_CHECK(tbl_ok(t.resize(2, 2)));
     t.fill(5);
     D_TBL_CHECK(t.count(5) == 4);
 
@@ -330,7 +348,7 @@ bool tests_table_resize_and_capacity()
     t.clear();
     D_TBL_CHECK(t.rows() == 0);
     D_TBL_CHECK(t.cols() == 0);
-    t.push_row({ 1, 2, 3 });
+    D_TBL_CHECK(tbl_ok(t.push_row({ 1, 2, 3 })));
     D_TBL_CHECK(t.cols() == 3);
 
     return true;
