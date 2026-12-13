@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/number_to_string_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_djin.h"  // corresponding header
 
@@ -19,7 +19,7 @@
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "../../../../inc/djinterp/c/option/option_env.h"  // rows, reads
+#include "../../../../inc/djinterp/c/option/option_env.h"         // rows, reads
 #include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // nts_*
 #include "../../../../inc/djinterp/c/text/number_to_string_es.h"  // nts_es_*
 #include "../../../../inc/djinterp/c/text/number_to_string_fr.h"  // nts_fr_*

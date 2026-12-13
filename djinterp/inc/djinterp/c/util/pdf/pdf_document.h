@@ -62,9 +62,9 @@
 * d_pdf_document_path and d_pdf_document_image; fill the information dictionary
 * with d_pdf_document_set_metadata; say how its streams are written with
 * d_pdf_document_set_compression and d_pdf_document_set_compression_level;
-* then d_pdf_document_save or
-* d_pdf_document_save_to, and d_pdf_document_dispose. A call that returns 0
-* leaves its reason in d_pdf_document_last_status.
+* then d_pdf_document_save or d_pdf_document_save_to, and
+* d_pdf_document_dispose. A call that returns 0 leaves its reason in
+* d_pdf_document_last_status.
 *
 * OPTIONS
 * -------
@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/c/util/pdf/pdf_document.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -155,20 +155,21 @@ struct dj_pdf_backend
                          const struct dj_pdf_color* _color);
 
     // vector graphics
-    int32_t (*draw_line)(void*                     _context,
+    int32_t (*draw_line)(void*                      _context,
                          struct dj_pdf_point        _from,
                          struct dj_pdf_point        _to,
                          const struct dj_pdf_paint* _paint);
-    int32_t (*draw_rect)(void*                     _context,
+    int32_t (*draw_rect)(void*                      _context,
                          struct dj_pdf_rect         _rect,
                          const struct dj_pdf_paint* _paint);
 
     // metadata
-    int32_t (*set_metadata)(void* _context, const char* _key,
+    int32_t (*set_metadata)(void*       _context,
+                            const char* _key,
                             const char* _value);
 
     // capabilities and output
-    int32_t (*capabilities)(void* _context,
+    int32_t (*capabilities)(void*                       _context,
                             struct dj_pdf_capabilities* _out);
     int32_t (*save)(void* _context, const char* _path);
 

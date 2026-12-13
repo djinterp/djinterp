@@ -97,7 +97,7 @@
 * path:      /inc/djinterp/c/util/archive/archive_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -139,8 +139,9 @@ TABLE OF CONTENTS
 // c
 #include <stddef.h>  // size_t, offsetof
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "../compress/compress_common.h"  // status, sink, dj_compress_options
+#include "../../djinterp.h"                              // framework root
+#include "../compress/compress_common.h"                 // status, sink,
+                                                         // dj_compress_options
 #include "../../../config/c/util/archive/cfg_archive.h"  // D_INTERNAL_ARCHIVE_*
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint32_t

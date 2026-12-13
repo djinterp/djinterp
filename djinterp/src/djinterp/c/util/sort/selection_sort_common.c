@@ -7,12 +7,12 @@
 * path:      /src/djinterp/c/util/sort/selection_sort_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/selection_sort_common.h"  // corresponding header
 // djinterp
 #include "../../../../../inc/djinterp/c/util/sort/sort_common.h"  // dj_sort_comparator
-#include "../../../../../inc/djinterp/c/util/swap.h"              // d_memswap
+#include "../../../../../inc/djinterp/c/util/swap.h"  // d_memswap
 
 
 /*

@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/text/symbol/emoji/emoji.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -82,9 +82,11 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"  // framework root
-#include "../../unicode/unicode.h"  // D_UNICODE_ZWJ, D_UNICODE_VS16
-#include "./emoji_flags.h"  // the flag sequences, for this header's users
+#include "../../../djinterp.h"                        // framework root
+#include "../../unicode/unicode.h"                    // D_UNICODE_ZWJ,
+                                                      // D_UNICODE_VS16
+#include "./emoji_flags.h"                            // the flag sequences,
+                                                      // for this header's users
 #include "../../../../env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL_*
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t

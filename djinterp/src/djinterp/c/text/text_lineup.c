@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/text/text_lineup.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.17
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_lineup.h"  // corresponding header
 // std
@@ -23,7 +23,7 @@
 #include <stdlib.h>  // malloc, calloc, realloc, free
 #include <string.h>  // memset, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
+#include "../../../../inc/djinterp/c/dckdint.h"    // d_ckd_add, d_ckd_mul
 #include "../../../../inc/djinterp/c/string_fn.h"  // d_strdup, d_strcpy_s
 #include "../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer
 #include "../../../../inc/djinterp/c/container/container_codes.h"  // d_container_ok

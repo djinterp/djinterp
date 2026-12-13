@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream_console.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // corresponding header
 // std
@@ -39,7 +39,7 @@
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // D_OSTREAM_BINARY
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
 #include "../../../../../inc/djinterp/config/c/util/ostream/cfg_ostream.h"  // D_INTERNAL_OSTREAM_CONSOLE
-#include "../../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON
+#include "../../../../../inc/djinterp/config/cfg_common.h"   // D_CFG_IS_ON
 #include "../../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_WIN32
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t

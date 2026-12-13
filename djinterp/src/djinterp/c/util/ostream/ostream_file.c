@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream_file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // corresponding header
 // std
@@ -23,10 +23,11 @@
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
 #include "../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_open, d_file_close_fd, O_*
-#include "../../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_write_fd, ssize_t
+#include "../../../../../inc/djinterp/c/filesys/file_io.h"   // d_file_write_fd,
+                                                             // ssize_t
 #include "../../../../../inc/djinterp/config/c/filesys/cfg_file_io.h"  // D_CFG_FILE_WRITE_CREATE_MODE
 #include "../../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_POSIX
-#include "../../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON
+#include "../../../../../inc/djinterp/config/cfg_common.h"   // D_CFG_IS_ON
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 // platform

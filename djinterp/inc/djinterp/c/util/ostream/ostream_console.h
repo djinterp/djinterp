@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/c/util/ostream/ostream_console.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -75,8 +75,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_UTIL_OSTREAM_CONSOLE_H 1
 
 // djinterp
-#include "../../djinterp.h"                              // framework root
-#include "./ostream.h"                                   // struct dj_ostream
+#include "../../djinterp.h"  // framework root
+#include "./ostream.h"       // struct dj_ostream
 #include "../../../config/c/util/ostream/cfg_ostream.h"  // D_CFG_OSTREAM_CONSOLE_*
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t

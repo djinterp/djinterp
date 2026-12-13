@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/text/text_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_source.h"  // corresponding header
 // std
@@ -20,7 +20,7 @@
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memcpy, memchr, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/dckdint.h"            // d_ckd_add, d_ckd_mul
+#include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
 #include "../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 
 

@@ -7,11 +7,11 @@
 * path:      /src/djinterp/c/util/sort/bubble_sort.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/bubble_sort.h"  // corresponding header
 // djinterp
-#include "../../../../../inc/djinterp/c/util/sort/sort_common.h"         // dj_sort_status
+#include "../../../../../inc/djinterp/c/util/sort/sort_common.h"  // dj_sort_status
 #include "../../../../../inc/djinterp/c/util/sort/bubble_sort_common.h"  // d_bubble_pass
 
 

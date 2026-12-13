@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_builtin_backend.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_backend.h"  // corresponding header
 // std
@@ -25,7 +25,7 @@
 #include <time.h>    // time, localtime, gmtime, strftime
 // djinterp
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream
-#include "../../../../../inc/djinterp/c/text/ostream_format.h"  // dj_ostream
+#include "../../../../../inc/djinterp/c/text/ostream_format.h"   // dj_ostream
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // dj_pdf_color
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t

@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/c/text/text_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t, NULL
 // djinterp
-#include "../djinterp.h"   // framework root
+#include "../djinterp.h"                            // framework root
 #include "./str_interp.h"  // struct dj_str_interp_context
 #include "../../config/c/text/cfg_text_template.h"  // D_CFG_TEXT_TEMPLATE_*
 
@@ -187,8 +187,8 @@ enum dj_text_template_error
 //
 // Return:
 //   D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
-typedef enum dj_text_template_error(*dj_text_template_fn)(void*  _context,
-                                                        char** _out_result);
+typedef enum dj_text_template_error (*dj_text_template_fn)(void*  _context,
+                                                           char** _out_result);
 
 // struct dj_text_template
 //   forward declaration: the list callback below takes a pointer to one,

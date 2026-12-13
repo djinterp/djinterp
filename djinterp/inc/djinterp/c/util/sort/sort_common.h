@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/c/util/sort/sort_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -76,7 +76,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.h"  // framework root
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // fixed-width types, for users
+#include "../../../../re_std/c/cstdint/dstdint.h"  // fixed-width types,
+                                                   // for users
 
 
 D_EXTERN_C_BEGIN

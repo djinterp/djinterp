@@ -15,18 +15,19 @@
 * path:      /src/djinterp/c/util/timer/timer_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/timer/timer_atomic.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "../../../../../inc/djinterp/c/util/timer/timer.h"      // dj_timer_ref
-#include "../../../../../inc/djinterp/env/c/env_long_long.h"     // D_ENV_HAS_LONG_LONG
+#include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ref
+#include "../../../../../inc/djinterp/env/c/env_long_long.h"  // D_ENV_HAS_LONG_LONG
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_type
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, UINT32_MAX
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t,
+                                                          // UINT32_MAX
 
 
 //==============================================================================

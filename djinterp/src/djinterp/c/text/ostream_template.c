@@ -23,7 +23,7 @@
 * path:      /src/djinterp/c/text/ostream_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_template.h"  // corresponding header
 // std
@@ -35,10 +35,10 @@
 #include <stdlib.h>  // strtod
 #include <string.h>  // memcmp, memcpy, strchr, strcspn, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/util/ostream/ostream.h"              // d_ostream_*
-#include "../../../../inc/djinterp/c/text/ostream_format.h"               // doubles
+#include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_*
+#include "../../../../inc/djinterp/c/text/ostream_format.h"   // doubles
 #include "../../../../inc/djinterp/config/c/text/cfg_ostream_template.h"  // D_CFG_OSTREAM_TEMPLATE_DEPTH, D_CFG_OSTREAM_TEMPLATE_UTF8
-#include "../../../../inc/djinterp/config/cfg_common.h"                   // D_CFG_NORM
+#include "../../../../inc/djinterp/config/cfg_common.h"       // D_CFG_NORM
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                        // uint16_t, uint8_t

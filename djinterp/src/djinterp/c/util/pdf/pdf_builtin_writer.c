@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_builtin_writer.c
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_writer.h"  // corresponding header
@@ -20,7 +20,8 @@
 #include <stdlib.h>  // malloc, calloc, realloc, free
 #include <string.h>  // memcpy, memset, strcmp, strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
+#include "../../../../../inc/djinterp/c/dckdint.h"               // d_ckd_add,
+                                                                 // d_ckd_mul
 #include "../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, _close_stream
 #include "../../../../../inc/djinterp/c/util/compress/compress.h"  // dj_compress_options
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/number_to_string_la.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_la.h"  // corresponding header
 // std
@@ -1464,8 +1464,9 @@ nts_la_put_roman(
 {
     unsigned i;
 
-    for (i = 0u; i < (unsigned)(sizeof(ROMAN) /
-                                sizeof(ROMAN[0])); ++i)
+    for (i = 0u;
+         i < (unsigned)(sizeof(ROMAN) / sizeof(ROMAN[0]));
+         ++i)
     {
         while (_mag >= ROMAN[i].value)
         {
@@ -1533,8 +1534,9 @@ nts_la_put_thousands(
 
     if (_form == D_NTS_LA_LARGE_APOSTROPHUS)
     {
-        for (i = 0u; i < (unsigned)(sizeof(APOSTROPHUS) /
-                                    sizeof(APOSTROPHUS[0])); ++i)
+        for (i = 0u;
+             i < (unsigned)(sizeof(APOSTROPHUS) / sizeof(APOSTROPHUS[0]));
+             ++i)
         {
             while (_thousands >= APOSTROPHUS[i].thousands)
             {

@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_document.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_document.h"  // corresponding header
 // std
@@ -23,7 +23,7 @@
 #include <string.h>  // memset
 // djinterp
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // dj_pdf_size
-#include "../../../../../inc/djinterp/c/util/pdf/pdf_backend.h"     // dj_pdf_capabilities
+#include "../../../../../inc/djinterp/c/util/pdf/pdf_backend.h"  // dj_pdf_capabilities
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 

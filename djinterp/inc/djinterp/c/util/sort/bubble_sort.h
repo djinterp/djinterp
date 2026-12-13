@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/c/util/sort/bubble_sort.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.07
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -69,8 +69,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "./sort_common.h"  // dj_sort_status, dj_sort_comparator, dj_sort_order
+#include "../../djinterp.h"        // framework root
+#include "./sort_common.h"         // dj_sort_status, dj_sort_comparator,
+                                   // dj_sort_order
 #include "./bubble_sort_common.h"  // dj_sort_comparator, dj_sort_order
 
 
