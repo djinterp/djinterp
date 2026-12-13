@@ -86,8 +86,10 @@ file fn-def[returns=void][ends!=return] {
 }
 
 #  A typedef may name a function-pointer type, a portability alias or
-#  a scalar abstraction; it may not hide a struct, union or enum.
-file typedef[hides] {
+#  a scalar abstraction; it may not hide a struct, union or enum.  A
+#  function-pointer type whose function returns an enum or a struct,
+#  its two groups of parentheses side by side, hides neither.
+file typedef[hides]:not(:has(> group[open="("] + group[open="("])) {
     violation: "a typedef may not hide a struct, union or enum";
     severity:  warn;
 }
@@ -105,14 +107,17 @@ file param[misaligned] {
 #  type on the name's line, its parameters below it as at namespace
 #  scope.  `aligned` marks a function whose first parameter shares the
 #  `(`'s line, `(void)` among them, so a function without parameters is
-#  let be.  A class's D_STATIC_ASSERT reads as a declaration without a
-#  return type, and is no function.  Once per function, not once per
+#  let be.  Two kinds of declaration are no function's: a macro's use,
+#  D_STATIC_ASSERT(...) or D_DELETED_FN(...), its name in capitals; and
+#  a function pointer whose type is a typedef's name, `size_t
+#  (*count)(...)`, which reads as a function named `size_t`, its two
+#  groups of parentheses side by side.  Once per function, not once per
 #  parameter.
-file fn-decl[aligned]:not([params=0]):not([returns=none]:has(> identifier[text^="D_"])) {
+file fn-decl[aligned]:not([params=0]):not(:has(> identifier[declarator][case=upper])):not(:has(> group[open="("] + group[open="("])) {
     violation: "a declaration puts each parameter on its own line";
     severity:  warn;
 }
-file fn-def[aligned]:not([params=0]) {
+file fn-def[aligned]:not([params=0]):not(:has(> identifier[declarator][case=upper])) {
     violation: "a definition puts each parameter on its own line";
     severity:  warn;
     repair:    one-per-line;
@@ -341,9 +346,13 @@ file statement[kind=if]:not(:is(statement[kind=if]:not([end-line-start]):has(+ s
 #  ── variable declarations ─────────────────────────────────────────
 #  "Initialize a variable in its declaration; do not declare it
 #  uninitialized and assign to it later."  `initialized` marks a
-#  declared name a top-level `=` follows.  A member of a struct or union
-#  a function defines for itself is no variable, and is let be.
-file fn-def declaration > identifier[declarator]:not([initialized]):not(declaration > group declaration > identifier) {
+#  declared name a top-level `=` follows, or in C++ a `(` or `{` right
+#  after the name.  A member of a struct or union a function defines for
+#  itself is no variable, and is let be.  So, by ruling #111, are a
+#  static local, which the language zero-initializes, and a buffer
+#  filled before it is read, which says so: "// filled before it is
+#  read" after it, or a line opening so above it.
+file fn-def declaration > identifier[declarator]:not([initialized]):not(declaration > group declaration > identifier):not(declaration:has(> keyword[text=static]) > *):not(declaration:has(+ comment[text^="// filled before it is read"]:not([line-start])) > *):not(comment[text^="// filled before it is read"] + declaration > *) {
     violation: "a variable is initialized in its declaration";
     severity:  warn;
 }
@@ -376,8 +385,9 @@ file:is([path$=".h"], [path$=".hpp"]) fn-decl + comment[line-start]:not([blank-b
 #  conditionals that choose among them and the category comments that
 #  head their groups -- a line comment directly above a directive -- so
 #  what follows the last of those is judged.  An #endif directly after
-#  an #include closes the includes' own conditional, and what follows it
-#  is judged the same way.  An include's comment may go on in line
+#  an #include closes the includes' own conditional, and a second one
+#  the conditional around it, and what follows them is judged the same
+#  way.  An include's comment may go on in line
 #  comments under it, the guides' "additional-line" form: a line comment
 #  directly below, with no directive after it, continues the include,
 #  up to three of them, and what follows the last is judged.
@@ -401,7 +411,7 @@ file:is([path$=".c"], [path$=".cpp"]) > directive[name=include] + comment[form=l
     severity:  warn;
     repair:    blank-before 2;
 }
-file:is([path$=".c"], [path$=".cpp"]) > directive[name=include] + directive[name=endif] + :not(directive):not(comment[form=line]:has(+ directive)):not([blank-before=2]) {
+file:is([path$=".c"], [path$=".cpp"]) > :is(directive[name=include] + directive[name=endif], directive[name=include] + directive[name=endif] + directive[name=endif]) + :not(directive):not(comment[form=line]:has(+ directive)):not([blank-before=2]) {
     violation: "exactly two empty lines follow the last #include";
     severity:  warn;
     repair:    blank-before 2;
@@ -409,7 +419,7 @@ file:is([path$=".c"], [path$=".cpp"]) > directive[name=include] + directive[name
 #  Advice until ruled: the tree puts two empty lines between function
 #  definitions about 1,200 times, recently converted files included,
 #  against the guide's letter.
-file:is([path$=".c"], [path$=".cpp"]) *[blank-before>=2]:not(directive[name=include] + *):not(directive[name=include] + directive[name=endif] + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *) {
+file:is([path$=".c"], [path$=".cpp"]) *[blank-before>=2]:not(directive[name=include] + *):not(directive[name=include] + directive[name=endif] + *):not(directive[name=include] + directive[name=endif] + directive[name=endif] + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *) {
     violation: "two consecutive empty lines only after the last #include";
     severity:  advise;
 }
@@ -467,8 +477,9 @@ file:is([path$=".c"], [path$=".cpp"]) fn-def:is(:has(> keyword[text=static]), :h
 #  rule 2, in both guides).  `(void)` and `...` have no name to give;
 #  an upper-case name is a macro's call that reads as a declaration --
 #  `D_STATIC_ASSERT(cond, "message");` -- and its arguments are no
-#  parameters.
-file fn-decl:not(:has(> identifier[declarator][case=upper])) > group > param:not([name]):not([void]):not([variadic]) {
+#  parameters; nor are a function pointer's `(*name)`, when its type is
+#  a typedef's name.
+file fn-decl:not(:has(> identifier[declarator][case=upper])):not(:has(> group[open="("] + group[open="("])) > group > param:not([name]):not([void]):not([variadic]) {
     violation: "a declaration names its parameters";
     severity:  warn;
 }

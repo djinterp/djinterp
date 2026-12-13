@@ -86,6 +86,26 @@ d_spacing_three(
 }
 
 /*
+d_spacing_filled
+  negative: a static local, and a buffer filled before it is read, said so
+after it and above it (#111).
+*/
+size_t
+d_spacing_filled(
+    char* _out
+)
+{
+    static size_t calls;
+    char          line[8];  // filled before it is read
+    // filled before it is read, so left uninitialized (#111)
+    char          name[8];
+
+    line[0] = name[0] = _out[0];
+
+    return ++calls + (size_t)line[0];
+}
+
+/*
 d_spacing_table
   negative: the members of a struct the function defines for itself.
 */

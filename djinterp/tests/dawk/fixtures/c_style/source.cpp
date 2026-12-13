@@ -2,6 +2,9 @@
 #include "./source.hpp"
 // std
 #include <cstddef>  // std::size_t
+// djinterp
+#include "./c/source.h"  // negative: the C face, its stem the same, is not
+                         // the corresponding header
 
 NS_DJINTERP
 
@@ -30,7 +33,10 @@ d_source::operator+(
 int
 d_source::bare() const
 {
-    return 1;
+    const d_source copy(*this);
+    const d_source braced{*this};
+
+    return copy.value() + braced.value();
 }
 
 /*

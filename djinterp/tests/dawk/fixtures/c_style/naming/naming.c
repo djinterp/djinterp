@@ -33,6 +33,13 @@ enum bad_enum
 //   macro: negative.
 #define D_GOOD_MACRO 1
 
+// D_GOOD_LOW / D_GOOD_HIGH
+//   constant: negative -- a pair named on one line.
+#define D_GOOD_LOW  1
+// D_GOOD_HIGH
+//   constant: the upper one.
+#define D_GOOD_HIGH 2
+
 // DTEST_SPEC_MODE
 //   constant: negative -- a switch the test framework's header reads by
 //   this name.

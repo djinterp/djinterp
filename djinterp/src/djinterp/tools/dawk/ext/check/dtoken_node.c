@@ -25,7 +25,7 @@
 #include <stddef.h>   // size_t, NULL
 #include <stdio.h>    // snprintf
 #include <stdlib.h>   // malloc, free
-#include <string.h>   // memcpy, memset, strlen
+#include <string.h>   // memcpy, memset, strcmp, strlen, strrchr
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"  // grouping
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"  // items
@@ -149,6 +149,7 @@ struct dj_internal_build
     uint8_t*                   cond_else;   // per open conditional: whether
                                             // its #else or an #elif is passed
     uint32_t                   cond_depth;  // open conditionals
+    bool                       corresponding;  // its header is included
 };
 
 // 1.2.2
@@ -819,10 +820,12 @@ d_internal_blank_attribute(
  * @param[in] _name    the name.
  * @param[in] _length  its length.
  * @return `true` if some line of the comment holds the name and nothing
- *         else, or names a family the name belongs to (`PREFIX<...>`).
+ *         else, names it among others (`D_MIN / D_MAX`), or names a family
+ *         the name belongs to (`PREFIX<...>`).
  *
- * Long as each way a comment may name its item - plainly, with its class, with
- * its operator, as a destructor, as a family - is tried in turn.
+ * Long as each way a comment may name its item - plainly, among others, with
+ * its class, with its operator, as a destructor, as a family - is tried in
+ * turn.
  */
 static
 bool
@@ -880,6 +883,35 @@ d_internal_comment_line_is(
                      _length) == 0) )
         {
             return true;
+        }
+
+        // a pair or a run named on one line, `D_MIN / D_MAX`: each name
+        // between the slashes
+        for (size_t piece = first; piece < last; )
+        {
+            size_t stop = piece;
+
+            // to the next ` / `, or the line's end
+            while ( (stop < last)                        &&
+                    ( (stop + 3u > last)               ||
+                      (memcmp(text + stop,
+                              " / ",
+                              3u) != 0) ) )
+            {
+                ++stop;
+            }
+
+            // a piece that is the name, on a line with more than one
+            if ( (stop - piece == _length)       &&
+                 (stop - first != last - first)  &&
+                 (memcmp(text + piece,
+                         _name,
+                         _length) == 0) )
+            {
+                return true;
+            }
+
+            piece = stop + 3u;
         }
 
         // a member defined outside its class is named with its class,
@@ -1010,10 +1042,13 @@ d_internal_documented(
  *
  * @note Groups within the declarator (`[3]`, a parameter list) are passed
  *       over whole; a top-level `,` or `;`, or a closer, ends the declarator.
+ *       In C++ a `(` or `{` right after the name initializes it too:
+ *       `const DClient c(_key);`, `DSpan s{data, size};`.
  *
  * @param[in] _build  the build.
  * @param[in] _at     the declared name's token.
- * @return `true` if a top-level `=` follows before the declarator ends.
+ * @return `true` if a top-level `=` follows before the declarator ends, or,
+ *         in C++, a group opens right after the name.
  */
 static
 bool
@@ -1022,6 +1057,8 @@ d_internal_initialized(
     uint32_t                        _at
 )
 {
+    bool first = true;
+
     for (uint32_t at = _at + 1u; at < (uint32_t)_build->count; ++at)
     {
         const struct dj_token* const token   = &_build->tokens[at];
@@ -1039,6 +1076,20 @@ d_internal_initialized(
         {
             return false;
         }
+
+        // in C++, parentheses or a brace right after the name initialize it
+        if ( (first)                            &&
+             (spelled)                          &&
+             ( (strcmp(spelled,
+                       "(") == 0) ||
+               (strcmp(spelled,
+                       "{") == 0) )             &&
+             (d_internal_is_cpp(_build)) )
+        {
+            return true;
+        }
+
+        first = false;
 
         // a nested group is part of the declarator
         if ( (d_syntax_is_opener(token->kind)) &&
@@ -1111,6 +1162,37 @@ d_internal_stem(
     *_out_length = end - start;
 
     return _path + start;
+}
+
+/**
+ * @brief Reports whether a path names a header: .h, .hh, .hpp or .hxx.
+ *
+ * @param[in] _path  the path, terminated.
+ * @return true for a header's name; false for any other.
+ */
+static
+bool
+d_internal_is_header_name(
+    const char* _path
+)
+{
+    const char* const dot = strrchr(_path,
+                                    '.');
+
+    // no extension, no header
+    if (!dot)
+    {
+        return false;
+    }
+
+    return ( (strcmp(dot,
+                     ".h") == 0)   ||
+             (strcmp(dot,
+                     ".hh") == 0)  ||
+             (strcmp(dot,
+                     ".hpp") == 0) ||
+             (strcmp(dot,
+                     ".hxx") == 0) );
 }
 
 /**
@@ -1345,11 +1427,15 @@ d_internal_emit_directive(
                                   &file_stem_length)
                 : NULL;
 
-            // a project header, in quotes, sharing the file's stem
-            if ( (!angle)                                  &&
-                 (file_stem)                               &&
-                 (header_stem_length == file_stem_length)  &&
-                 (header_stem_length > 0u)                 &&
+            // a project header, in quotes, sharing the file's stem: the
+            // first such in a source, since smtp.cpp's smtp.hpp is its own
+            // and the C kernel's smtp.h after it is not; a header has none
+            if ( (!angle)                                           &&
+                 (file_stem)                                        &&
+                 (!_build->corresponding)                           &&
+                 (!d_internal_is_header_name(_build->source->name)) &&
+                 (header_stem_length == file_stem_length)           &&
+                 (header_stem_length > 0u)                          &&
                  (memcmp(header_stem,
                          file_stem,
                          file_stem_length) == 0) )
@@ -1358,6 +1444,7 @@ d_internal_emit_directive(
                                            node,
                                            "corresponding",
                                            NULL);
+                _build->corresponding = true;
             }
         }
     }
