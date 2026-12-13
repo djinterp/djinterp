@@ -4,7 +4,7 @@
 * The toolkit for testing traits.
 *   These are the shorthands and idioms a unit test needs to question a SFINAE
 * or detection trait, as against the machinery that writes one.
-* trait_detect.hpp makes traits, and type_traits.hpp section 0.2 gives the
+* trait_detect.hpp makes traits, and type_traits.hpp section 1.2 gives the
 * detection idiom they are built from; this header is the third corner: the
 * words to ask whether the trait a suite tests behaves like a trait.
 *
@@ -28,7 +28,7 @@
 *
 *   It uses, and does not spell again. The detection idiom exists already:
 * is_detected, is_detected_exact, is_detected_convertible, detected_t,
-* detected_or_t and nonesuch, all in type_traits.hpp section 0.2, all reached
+* detected_or_t and nonesuch, all in type_traits.hpp section 1.2, all reached
 * unqualified from djinterp::test. Nothing here renames them: a suite asking
 * whether an expression is valid says is_detected, and one asking whether it
 * yields exactly X says is_detected_exact. What is added is only what those
@@ -46,7 +46,7 @@
 * no report at all.
 *
 *   C++17 or later; below it this header is empty. The floor is the detection
-* idiom's, not this header's: type_traits.hpp section 0.2 spells its template
+* idiom's, not this header's: type_traits.hpp section 1.2 spells its template
 * template parameters `template<typename...> typename Op`, which is C++17
 * (P0522), whatever its own comment says of C++11. Past the floor, the `_v`
 * companions need variable templates (C++14), is_valid's spelling in line
@@ -363,7 +363,7 @@ D_ENV_PP_VARIADIC_QUIET_END
 //==============================================================================
 // 2.  READING A PROBE
 //==============================================================================
-//   the plain readings are spelled already, in type_traits.hpp section 0.2,
+//   the plain readings are spelled already, in type_traits.hpp section 1.2,
 // and are used from here as they are: is_detected<P, T...> (is the probe
 // well-formed?), is_detected_exact<X, P, T...> (and is its result exactly
 // X?), is_detected_convertible<X, P, T...> (and does its result convert to
