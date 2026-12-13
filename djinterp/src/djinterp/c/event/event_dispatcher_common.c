@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/event/event_dispatcher_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // corresponding header
 // std
@@ -420,16 +420,17 @@ d_event_queue_enqueue(
             break;
         }
 
-#if (D_INTERNAL_EVENT_QUEUE_OVERFLOW == D_EVENT_QUEUE_OVERFLOW_DROP_OLDEST)
-        // drop the oldest to make room, unless it is in flight
-        if ( (_queue->count > 0u) &&
+        // where the overflow policy drops the oldest, drop it to make room,
+        // unless it is in flight
+        if ( (D_INTERNAL_EVENT_QUEUE_OVERFLOW ==
+              D_EVENT_QUEUE_OVERFLOW_DROP_OLDEST) &&
+             (_queue->count > 0u) &&
              ((_queue->flags & D_INTERNAL_EVENT_QUEUE_FLAG_PROCESSING) == 0u) )
         {
             d_internal_event_queue_release_head(_queue);
 
             continue;
         }
-#endif  // D_INTERNAL_EVENT_QUEUE_OVERFLOW
 
         return D_EVENT_ERR_CAPACITY;
     }
@@ -725,6 +726,84 @@ d_event_dispatcher_init_fixed(
 
 #if (D_INTERNAL_EVENT_TABLE_ALLOC == 1)
 
+#if (D_INTERNAL_EVENT_QUEUE == 1) && (D_INTERNAL_EVENT_QUEUE_ALLOC == 1)
+
+/**
+ * @brief Gives the dispatcher's queue its storage.
+ *
+ * @param[in,out] _dispatcher      the dispatcher.
+ * @param[in]     _queue_capacity  the queue's slots.
+ * @param[in]     _queue_bytes     the queue's payload bytes.
+ * @return D_EVENT_OK, or the queue's error.
+ */
+static
+int
+d_internal_event_dispatcher_queue_init(
+    struct dj_event_dispatcher* _dispatcher,
+    size_t                      _queue_capacity,
+    size_t                      _queue_bytes
+)
+{
+    return d_event_queue_init(&_dispatcher->queue,
+                              _queue_capacity,
+                              _queue_bytes);
+}
+
+#elif (D_INTERNAL_EVENT_QUEUE == 1)
+
+/**
+ * @brief Leaves the dispatcher's queue empty: with queue allocation compiled
+ *        out it cannot have storage.
+ *
+ * @param[in,out] _dispatcher      the dispatcher.
+ * @param[in]     _queue_capacity  the queue's slots, unused.
+ * @param[in]     _queue_bytes     the queue's payload bytes, unused.
+ * @return D_EVENT_ERR_STATE.
+ */
+static
+int
+d_internal_event_dispatcher_queue_init(
+    struct dj_event_dispatcher* _dispatcher,
+    size_t                      _queue_capacity,
+    size_t                      _queue_bytes
+)
+{
+    (void)_queue_capacity;
+    (void)_queue_bytes;
+    memset(&_dispatcher->queue,
+           0,
+           sizeof(_dispatcher->queue));
+
+    return D_EVENT_ERR_STATE;
+}
+
+#else
+
+/**
+ * @brief Gives no queue storage: deferral is compiled out.
+ *
+ * @param[in,out] _dispatcher      the dispatcher, unused.
+ * @param[in]     _queue_capacity  the queue's slots, unused.
+ * @param[in]     _queue_bytes     the queue's payload bytes, unused.
+ * @return D_EVENT_OK.
+ */
+static
+int
+d_internal_event_dispatcher_queue_init(
+    struct dj_event_dispatcher* _dispatcher,
+    size_t                      _queue_capacity,
+    size_t                      _queue_bytes
+)
+{
+    (void)_dispatcher;
+    (void)_queue_capacity;
+    (void)_queue_bytes;
+
+    return D_EVENT_OK;
+}
+
+#endif  // D_INTERNAL_EVENT_QUEUE
+
 /*
 d_event_dispatcher_init
   With deferral compiled in but queue allocation compiled out there is no
@@ -757,30 +836,15 @@ d_event_dispatcher_init(
         return status;
     }
 
-#if (D_INTERNAL_EVENT_QUEUE == 1)
-#if (D_INTERNAL_EVENT_QUEUE_ALLOC == 1)
-    status = d_event_queue_init(&_dispatcher->queue,
-                                _queue_capacity,
-                                _queue_bytes);
-#else
-    (void)_queue_capacity;
-    (void)_queue_bytes;
-    memset(&_dispatcher->queue,
-           0,
-           sizeof(_dispatcher->queue));
-    status = D_EVENT_ERR_STATE;
-#endif  // D_INTERNAL_EVENT_QUEUE_ALLOC
+    status = d_internal_event_dispatcher_queue_init(_dispatcher,
+                                                    _queue_capacity,
+                                                    _queue_bytes);
 
     // leave nothing half-initialized
     if (status != D_EVENT_OK)
     {
         d_event_registry_dispose(&_dispatcher->registry);
     }
-#else
-
-    (void)_queue_capacity;
-    (void)_queue_bytes;
-#endif  // D_INTERNAL_EVENT_QUEUE
 
     return status;
 }
