@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/expr_internal.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -25,8 +25,8 @@ TABLE OF CONTENTS
     3.  d_internal_expr_decide
 */
 
-#ifndef DJINTERP_C_PARSE_EXPR_EXPR_INTERNAL_H
-#define DJINTERP_C_PARSE_EXPR_EXPR_INTERNAL_H 1
+#ifndef DJINTERP_C_PARSE_EXPR_INTERNAL_H
+#define DJINTERP_C_PARSE_EXPR_INTERNAL_H 1
 
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/signature.h"  // dj_parse_expr_op
@@ -106,4 +106,4 @@ d_internal_expr_decide(
     bool                           _postfix
 );
 
-#endif  // DJINTERP_C_PARSE_EXPR_EXPR_INTERNAL_H
+#endif  // DJINTERP_C_PARSE_EXPR_INTERNAL_H

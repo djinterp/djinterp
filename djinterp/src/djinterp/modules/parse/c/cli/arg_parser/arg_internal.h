@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -226,8 +226,8 @@ TABLE OF CONTENTS
          4.  d_arg_internal_complete_bash and kin
 */
 
-#ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_INTERNAL_H
-#define DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_INTERNAL_H 1
+#ifndef DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_INTERNAL_H
+#define DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_INTERNAL_H 1
 
 // std
 #include <stdarg.h>  // va_list
@@ -4342,4 +4342,4 @@ d_arg_internal_complete_pwsh(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_INTERNAL_H
+#endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_INTERNAL_H
