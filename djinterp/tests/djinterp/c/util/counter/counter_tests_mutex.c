@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -353,10 +353,10 @@ d_tests_counter_mutex_merge(void)
     return true;
 }
 
-// d_tests_counter_mutex_shared
+// dj_tests_counter_mutex_shared
 //   struct: what the threads share: the counters, and a tally of the steps
 // that applied whole.
-struct d_tests_counter_mutex_shared
+struct dj_tests_counter_mutex_shared
 {
     struct dj_counter_mutex_i64         sum;
     struct dj_counter_mutex_u8          small;
@@ -368,7 +368,7 @@ struct d_tests_counter_mutex_shared
 /**
  * @brief A thread's work: D_TESTS_COUNTER_STEPS steps on each counter.
  *
- * @param[in,out] _shared  the struct d_tests_counter_mutex_shared.
+ * @param[in,out] _shared  the struct dj_tests_counter_mutex_shared.
  * @return D_THREAD_SUCCESS.
  */
 static
@@ -377,8 +377,8 @@ d_tests_counter_mutex_worker(
     void* _shared
 )
 {
-    struct d_tests_counter_mutex_shared* shared =
-        (struct d_tests_counter_mutex_shared*)_shared;
+    struct dj_tests_counter_mutex_shared* shared =
+        (struct dj_tests_counter_mutex_shared*)_shared;
     int i;
 
     for (i = 0; i < D_TESTS_COUNTER_STEPS; ++i)
@@ -416,8 +416,8 @@ d_tests_counter_mutex_threads
 bool
 d_tests_counter_mutex_threads(void)
 {
-    static struct d_tests_counter_mutex_shared shared;
-    bool                                       ok;
+    static struct dj_tests_counter_mutex_shared shared;
+    bool                                        ok;
 
     D_TEST_REQUIRE(d_counter_mutex_i64_init(&shared.sum,
                                             0));

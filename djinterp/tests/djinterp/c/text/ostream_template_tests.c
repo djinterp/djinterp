@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "./ostream_template_tests.h"  // corresponding header
 // std
@@ -43,9 +43,9 @@
 //   constant: the operations a test template may compile to.
 #define D_TESTS_TEMPLATE_OPS  64u
 
-// d_tests_template_suite
+// dj_tests_template_suite
 //   the suite being built, for the checks; set by d_tests_template_all.
-struct dj_test_suite* d_tests_template_suite = NULL;
+struct dj_test_suite* dj_tests_template_suite = NULL;
 static uint64_t dj_tests_template_state = 0x9E3779B97F4A7C15u;
 
 /*
@@ -61,7 +61,7 @@ d_tests_template_check(
     int         _line
 )
 {
-    return d_test_suite_check(d_tests_template_suite,
+    return d_test_suite_check(dj_tests_template_suite,
                               (_ok != 0),
                               _expression,
                               _file,
@@ -78,9 +78,9 @@ d_tests_template_open(
     const char* _descriptor
 )
 {
-    (void)d_test_suite_test(d_tests_template_suite,
+    (void)d_test_suite_test(dj_tests_template_suite,
                             _name);
-    (void)d_test_suite_describe(d_tests_template_suite,
+    (void)d_test_suite_describe(dj_tests_template_suite,
                                 _descriptor);
 
     return;
@@ -158,7 +158,7 @@ d_tests_template_is(
     if (strcmp(got,
                _expected) != 0)
     {
-        (void)d_test_suite_note(d_tests_template_suite,
+        (void)d_test_suite_note(dj_tests_template_suite,
                                 "\"%s\" with \"%s\": got [%s], expected [%s]",
                                 (_value.kind == D_OSTREAM_VALUE_TEXT)
                                     ? _value.text
@@ -648,7 +648,7 @@ d_tests_template_random_integers(void)
         {
             if (++failed <= 5u)
             {
-                (void)d_test_suite_note(d_tests_template_suite,
+                (void)d_test_suite_note(dj_tests_template_suite,
                                         "spec %s: [%s] snprintf %s: [%s]",
                                         spec,
                                         mine,
@@ -731,7 +731,7 @@ d_tests_template_random_reals(void)
         {
             if (++failed <= 5u)
             {
-                (void)d_test_suite_note(d_tests_template_suite,
+                (void)d_test_suite_note(dj_tests_template_suite,
                                         "spec %s: [%s] snprintf %s: [%s]",
                                         spec,
                                         mine,
@@ -921,7 +921,7 @@ d_tests_template_renders(
     if (strcmp(got,
                _expected) != 0)
     {
-        (void)d_test_suite_note(d_tests_template_suite,
+        (void)d_test_suite_note(dj_tests_template_suite,
                                 "[%s] flag %d: got [%s], expected [%s]",
                                 _source,
                                 _flag,
@@ -966,7 +966,7 @@ d_tests_template_fails(
          (error.offset != _offset) ||
          (compiled.count != 0u) )
     {
-        (void)d_test_suite_note(d_tests_template_suite,
+        (void)d_test_suite_note(dj_tests_template_suite,
                                 "[%s]: got %s at %lu, expected %s at %lu",
                                 _source,
                                 d_ostream_template_status_name(error.status),
@@ -1244,7 +1244,7 @@ d_tests_template_all(
     struct dj_test_suite* _suite
 )
 {
-    d_tests_template_suite = _suite;
+    dj_tests_template_suite = _suite;
 
     (void)d_test_suite_module(_suite,
                               "ostream_template");
@@ -1275,7 +1275,7 @@ d_tests_template_all(
     d_tests_template_errors();
     d_tests_template_limits();
 
-    d_tests_template_suite = NULL;
+    dj_tests_template_suite = NULL;
 
     return;
 }

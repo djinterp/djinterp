@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -414,9 +414,9 @@ d_tests_timer_ref_none(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_timer_timer_rows
+// dj_internal_tests_timer_timer_rows
 //   constant: the timers block's rows.
-static const struct dj_test_case_spec d_tests_timer_timer_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_timer_timer_rows[] =
 {
     { "d_tests_timer_zero",
       "a zero-filled timer of either width is stopped at zero, and runs",
@@ -441,9 +441,9 @@ static const struct dj_test_case_spec d_tests_timer_timer_rows[] =
       d_tests_timer_null }
 };
 
-// d_tests_timer_limited_rows
+// dj_internal_tests_timer_limited_rows
 //   constant: the limited timers block's rows.
-static const struct dj_test_case_spec d_tests_timer_limited_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_timer_limited_rows[] =
 {
     { "d_tests_timer_limited_zero",
       "a zero-filled limited timer's limit is the width's maximum",
@@ -459,9 +459,9 @@ static const struct dj_test_case_spec d_tests_timer_limited_rows[] =
       d_tests_timer_limited_null }
 };
 
-// d_tests_timer_atomic_rows
+// dj_internal_tests_timer_atomic_rows
 //   constant: the atomic block's rows.
-static const struct dj_test_case_spec d_tests_timer_atomic_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_timer_atomic_rows[] =
 {
     { "d_tests_timer_atomic_init",
       "init stops it at zero; static zero is a stopped timer",
@@ -489,9 +489,9 @@ static const struct dj_test_case_spec d_tests_timer_atomic_rows[] =
       d_tests_timer_atomic_null }
 };
 
-// d_tests_timer_mutex_rows
+// dj_internal_tests_timer_mutex_rows
 //   constant: the guarded block's rows.
-static const struct dj_test_case_spec d_tests_timer_mutex_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_timer_mutex_rows[] =
 {
     { "d_tests_timer_mutex_lifetime",
       "init makes it ready; destroy and a zero-filled one are inert",
@@ -513,9 +513,9 @@ static const struct dj_test_case_spec d_tests_timer_mutex_rows[] =
       d_tests_timer_mutex_null }
 };
 
-// d_tests_timer_event_rows
+// dj_internal_tests_timer_event_rows
 //   constant: the events block's rows.
-static const struct dj_test_case_spec d_tests_timer_event_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_timer_event_rows[] =
 {
     { "d_tests_timer_event_init",
       "init aims one binding type at a timer of either width and any kind",
@@ -534,9 +534,9 @@ static const struct dj_test_case_spec d_tests_timer_event_rows[] =
       d_tests_timer_event_null }
 };
 
-// d_tests_timer_ref_rows
+// dj_internal_tests_timer_ref_rows
 //   constant: the any-timer block's rows.
-static const struct dj_test_case_spec d_tests_timer_ref_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_timer_ref_rows[] =
 {
     { "d_tests_timer_ref_make",
       "each kind's _ref carries its table, the timer and its width",
@@ -555,50 +555,51 @@ static const struct dj_test_case_spec d_tests_timer_ref_rows[] =
       d_tests_timer_ref_none }
 };
 
-// d_tests_timer_blocks
+// dj_internal_tests_timer_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_timer_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_timer_blocks[] =
 {
     { "timer",
       "timer.h's two timers",
-      d_tests_timer_timer_rows,
-      sizeof(d_tests_timer_timer_rows) /
-          sizeof(d_tests_timer_timer_rows[0]) },
+      dj_internal_tests_timer_timer_rows,
+      sizeof(dj_internal_tests_timer_timer_rows) /
+          sizeof(dj_internal_tests_timer_timer_rows[0]) },
     { "limited",
       "timer.h's limited timers",
-      d_tests_timer_limited_rows,
-      sizeof(d_tests_timer_limited_rows) /
-          sizeof(d_tests_timer_limited_rows[0]) },
+      dj_internal_tests_timer_limited_rows,
+      sizeof(dj_internal_tests_timer_limited_rows) /
+          sizeof(dj_internal_tests_timer_limited_rows[0]) },
     { "atomic",
       "timer_atomic.h's lock-free timers",
-      d_tests_timer_atomic_rows,
-      sizeof(d_tests_timer_atomic_rows) /
-          sizeof(d_tests_timer_atomic_rows[0]) },
+      dj_internal_tests_timer_atomic_rows,
+      sizeof(dj_internal_tests_timer_atomic_rows) /
+          sizeof(dj_internal_tests_timer_atomic_rows[0]) },
     { "mutex",
       "timer_mutex.h's guarded timers",
-      d_tests_timer_mutex_rows,
-      sizeof(d_tests_timer_mutex_rows) /
-          sizeof(d_tests_timer_mutex_rows[0]) },
+      dj_internal_tests_timer_mutex_rows,
+      sizeof(dj_internal_tests_timer_mutex_rows) /
+          sizeof(dj_internal_tests_timer_mutex_rows[0]) },
     { "event",
       "timer_event.h's handlers, bound on the event core",
-      d_tests_timer_event_rows,
-      sizeof(d_tests_timer_event_rows) /
-          sizeof(d_tests_timer_event_rows[0]) },
+      dj_internal_tests_timer_event_rows,
+      sizeof(dj_internal_tests_timer_event_rows) /
+          sizeof(dj_internal_tests_timer_event_rows[0]) },
     { "ref",
       "timer.h's interface over any timer",
-      d_tests_timer_ref_rows,
-      sizeof(d_tests_timer_ref_rows) /
-          sizeof(d_tests_timer_ref_rows[0]) }
+      dj_internal_tests_timer_ref_rows,
+      sizeof(dj_internal_tests_timer_ref_rows) /
+          sizeof(dj_internal_tests_timer_ref_rows[0]) }
 };
 
-// d_tests_timer_module
+// dj_internal_tests_timer_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_timer_module =
+static const struct dj_test_module_spec dj_internal_tests_timer_module =
 {
     "timer",
     "c/util/timer: the two timers, limited, atomic, guarded, by event and ref",
-    d_tests_timer_blocks,
-    sizeof(d_tests_timer_blocks) / sizeof(d_tests_timer_blocks[0])
+    dj_internal_tests_timer_blocks,
+    sizeof(dj_internal_tests_timer_blocks) /
+    sizeof(dj_internal_tests_timer_blocks[0])
 };
 
 /**
@@ -610,7 +611,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_timer_spec(void)
 {
-    return &d_tests_timer_module;
+    return &dj_internal_tests_timer_module;
 }
 
 #endif  // DTEST_SPEC_MODE

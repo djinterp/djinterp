@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -370,9 +370,10 @@ d_tests_number_to_string_djin(void);
 // 3.1    The provider
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
-// d_tests_number_to_string_en_rows
+// dj_internal_tests_number_to_string_en_rows
 //   constant: the English block's rows.
-static const struct dj_test_case_spec d_tests_number_to_string_en_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_number_to_string_en_rows[] =
 {
     D_TEST_CASE(d_tests_number_to_string_en_cardinal,
                 "zero to INT64_MIN; hyphens, commas and \"and\" by flag"),
@@ -382,9 +383,10 @@ static const struct dj_test_case_spec d_tests_number_to_string_en_rows[] =
                 "1st, 21st, 101st and 1,234th; the sign kept")
 };
 
-// d_tests_number_to_string_es_rows
+// dj_internal_tests_number_to_string_es_rows
 //   constant: the Spanish block's rows.
-static const struct dj_test_case_spec d_tests_number_to_string_es_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_number_to_string_es_rows[] =
 {
     D_TEST_CASE(d_tests_number_to_string_es_cardinal,
                 "veintiuno, veintiún mil, dos mil millones: the long scale"),
@@ -394,9 +396,10 @@ static const struct dj_test_case_spec d_tests_number_to_string_es_rows[] =
                 "1.º, and 1.234.º grouped by dots")
 };
 
-// d_tests_number_to_string_fr_rows
+// dj_internal_tests_number_to_string_fr_rows
 //   constant: the French block's rows.
-static const struct dj_test_case_spec d_tests_number_to_string_fr_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_number_to_string_fr_rows[] =
 {
     D_TEST_CASE(d_tests_number_to_string_fr_cardinal,
                 "et un, quatre-vingts, deux cents; the long scale"),
@@ -406,9 +409,10 @@ static const struct dj_test_case_spec d_tests_number_to_string_fr_rows[] =
                 "1er and 2e; 1,234e with commas")
 };
 
-// d_tests_number_to_string_it_rows
+// dj_internal_tests_number_to_string_it_rows
 //   constant: the Italian block's rows.
-static const struct dj_test_case_spec d_tests_number_to_string_it_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_number_to_string_it_rows[] =
 {
     D_TEST_CASE(d_tests_number_to_string_it_cardinal,
                 "ventuno, ventotto, centottanta; un milione uno"),
@@ -418,9 +422,10 @@ static const struct dj_test_case_spec d_tests_number_to_string_it_rows[] =
                 "1°, and 1.234° grouped by dots; meno for a minus")
 };
 
-// d_tests_number_to_string_la_rows
+// dj_internal_tests_number_to_string_la_rows
 //   constant: the Latin block's rows.
-static const struct dj_test_case_spec d_tests_number_to_string_la_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_number_to_string_la_rows[] =
 {
     D_TEST_CASE(d_tests_number_to_string_la_cardinal,
                 "nihil; viginti (et) unus by flag; thousands as milia"),
@@ -430,9 +435,10 @@ static const struct dj_test_case_spec d_tests_number_to_string_la_rows[] =
                 "Roman numerals to MMMCMXCIX.; digits past it, and for 0")
 };
 
-// d_tests_number_to_string_pt_rows
+// dj_internal_tests_number_to_string_pt_rows
 //   constant: the Portuguese block's rows.
-static const struct dj_test_case_spec d_tests_number_to_string_pt_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_number_to_string_pt_rows[] =
 {
     D_TEST_CASE(d_tests_number_to_string_pt_cardinal,
                 "cem, cento e um, mil e cem, um milhão e mil, um bilhão"),
@@ -442,9 +448,10 @@ static const struct dj_test_case_spec d_tests_number_to_string_pt_rows[] =
                 "1.º, and 1.234.º grouped by dots; menos for a minus")
 };
 
-// d_tests_number_to_string_buffer_rows
+// dj_internal_tests_number_to_string_buffer_rows
 //   constant: the buffer block's rows.
-static const struct dj_test_case_spec d_tests_number_to_string_buffer_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_number_to_string_buffer_rows[] =
 {
     D_TEST_CASE(d_tests_number_to_string_measure,
                 "every function, given no room, writes nothing and gives "
@@ -456,9 +463,10 @@ static const struct dj_test_case_spec d_tests_number_to_string_buffer_rows[] =
                 "a short buffer never ends inside a character")
 };
 
-// d_tests_number_to_string_program_rows
+// dj_internal_tests_number_to_string_program_rows
 //   constant: the program block's rows.
-static const struct dj_test_case_spec d_tests_number_to_string_program_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_number_to_string_program_rows[] =
 {
     D_TEST_CASE(d_tests_number_to_string_knobs,
                 "each default is its knob, today's; the program starts there"),
@@ -466,9 +474,10 @@ static const struct dj_test_case_spec d_tests_number_to_string_program_rows[] =
                 "FLAGS_PROGRAM writes as the program's flags, every set")
 };
 
-// d_tests_number_to_string_la_large_rows
+// dj_internal_tests_number_to_string_la_large_rows
 //   constant: the la_large block's rows.
-static const struct dj_test_case_spec d_tests_number_to_string_la_large_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_number_to_string_la_large_rows[] =
 {
     D_TEST_CASE(d_tests_number_to_string_la_large_forms,
                 "digits, vinculum, apostrophus, repeat and refuse by flag"),
@@ -478,9 +487,10 @@ static const struct dj_test_case_spec d_tests_number_to_string_la_large_rows[] =
                 "the record over the flags over the program")
 };
 
-// d_tests_number_to_string_djin_rows
+// dj_internal_tests_number_to_string_djin_rows
 //   constant: the djin block's rows.
-static const struct dj_test_case_spec d_tests_number_to_string_djin_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_number_to_string_djin_rows[] =
 {
     D_TEST_CASE(d_tests_number_to_string_djin,
                 "nts_en to nts_la by full name, applied to the modules")
@@ -491,53 +501,58 @@ static const struct dj_test_case_spec d_tests_number_to_string_djin_rows[] =
 #define D_TESTS_NUMBER_TO_STRING_BLOCK(_name, _description, _rows)           \
     { (_name), (_description), (_rows), sizeof(_rows) / sizeof((_rows)[0]) }
 
-// d_tests_number_to_string_blocks
+// dj_internal_tests_number_to_string_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_number_to_string_blocks[] =
+static const struct dj_test_block_spec
+dj_internal_tests_number_to_string_blocks[] =
 {
     D_TESTS_NUMBER_TO_STRING_BLOCK("en",
                                    "English",
-                                   d_tests_number_to_string_en_rows),
+                                   dj_internal_tests_number_to_string_en_rows),
     D_TESTS_NUMBER_TO_STRING_BLOCK("es",
                                    "Spanish",
-                                   d_tests_number_to_string_es_rows),
+                                   dj_internal_tests_number_to_string_es_rows),
     D_TESTS_NUMBER_TO_STRING_BLOCK("fr",
                                    "French",
-                                   d_tests_number_to_string_fr_rows),
+                                   dj_internal_tests_number_to_string_fr_rows),
     D_TESTS_NUMBER_TO_STRING_BLOCK("it",
                                    "Italian",
-                                   d_tests_number_to_string_it_rows),
+                                   dj_internal_tests_number_to_string_it_rows),
     D_TESTS_NUMBER_TO_STRING_BLOCK("la",
                                    "Latin",
-                                   d_tests_number_to_string_la_rows),
+                                   dj_internal_tests_number_to_string_la_rows),
     D_TESTS_NUMBER_TO_STRING_BLOCK("pt",
                                    "Portuguese",
-                                   d_tests_number_to_string_pt_rows),
-    D_TESTS_NUMBER_TO_STRING_BLOCK("buffer",
-                                   "every function, as snprintf takes a "
-                                   "buffer",
-                                   d_tests_number_to_string_buffer_rows),
-    D_TESTS_NUMBER_TO_STRING_BLOCK("program",
-                                   "each module's knob and the program's "
-                                   "flags",
-                                   d_tests_number_to_string_program_rows),
-    D_TESTS_NUMBER_TO_STRING_BLOCK("la_large",
-                                   "Latin past 3999",
-                                   d_tests_number_to_string_la_large_rows),
+                                   dj_internal_tests_number_to_string_pt_rows),
+    D_TESTS_NUMBER_TO_STRING_BLOCK(
+        "buffer",
+        "every function, as snprintf takes a "
+        "buffer",
+        dj_internal_tests_number_to_string_buffer_rows),
+    D_TESTS_NUMBER_TO_STRING_BLOCK(
+        "program",
+        "each module's knob and the program's "
+        "flags",
+        dj_internal_tests_number_to_string_program_rows),
+    D_TESTS_NUMBER_TO_STRING_BLOCK(
+        "la_large",
+        "Latin past 3999",
+        dj_internal_tests_number_to_string_la_large_rows),
     D_TESTS_NUMBER_TO_STRING_BLOCK("djin",
                                    "the six djins",
-                                   d_tests_number_to_string_djin_rows)
+                                   dj_internal_tests_number_to_string_djin_rows)
 };
 
-// d_tests_number_to_string_module
+// dj_internal_tests_number_to_string_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_number_to_string_module =
+static const struct dj_test_module_spec
+dj_internal_tests_number_to_string_module =
 {
     "number_to_string",
     "c/text: numbers in words, in six languages",
-    d_tests_number_to_string_blocks,
-    sizeof(d_tests_number_to_string_blocks) /
-        sizeof(d_tests_number_to_string_blocks[0])
+    dj_internal_tests_number_to_string_blocks,
+    sizeof(dj_internal_tests_number_to_string_blocks) /
+        sizeof(dj_internal_tests_number_to_string_blocks[0])
 };
 
 /**
@@ -549,7 +564,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_number_to_string_spec(void)
 {
-    return &d_tests_number_to_string_module;
+    return &dj_internal_tests_number_to_string_module;
 }
 
 #endif  // DTEST_SPEC_MODE

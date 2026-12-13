@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -77,9 +77,9 @@ d_tests_template_all(
                            __FILE__,                                           \
                            __LINE__)
 
-// d_tests_template_suite
+// dj_tests_template_suite
 //   the suite being built; set by d_tests_template_all.
-extern struct dj_test_suite* d_tests_template_suite;
+extern struct dj_test_suite* dj_tests_template_suite;
 
 /**
  * @brief Records one check against the open test, at the file and line of the

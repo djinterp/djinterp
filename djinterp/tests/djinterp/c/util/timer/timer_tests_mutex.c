@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -335,9 +335,9 @@ d_tests_timer_mutex_limited(void)
     return true;
 }
 
-// d_tests_timer_mutex_shared
+// dj_tests_timer_mutex_shared
 //   struct: what the threads share.
-struct d_tests_timer_mutex_shared
+struct dj_tests_timer_mutex_shared
 {
     struct dj_timer_mutex_ns64   sum;
     struct dj_timer_mutex_ns64   toggled;
@@ -349,7 +349,7 @@ struct d_tests_timer_mutex_shared
  * @brief A thread's work: D_TESTS_TIMER_STEPS adds, and as many tries at a
  *        start and a stop.
  *
- * @param[in,out] _shared  the struct d_tests_timer_mutex_shared.
+ * @param[in,out] _shared  the struct dj_tests_timer_mutex_shared.
  * @return D_THREAD_SUCCESS.
  */
 static
@@ -358,8 +358,8 @@ d_tests_timer_mutex_worker(
     void* _shared
 )
 {
-    struct d_tests_timer_mutex_shared* shared =
-        (struct d_tests_timer_mutex_shared*)_shared;
+    struct dj_tests_timer_mutex_shared* shared =
+        (struct dj_tests_timer_mutex_shared*)_shared;
     int i;
 
     for (i = 0; i < D_TESTS_TIMER_STEPS; ++i)
@@ -396,9 +396,9 @@ d_tests_timer_mutex_threads
 bool
 d_tests_timer_mutex_threads(void)
 {
-    static struct d_tests_timer_mutex_shared shared;
-    uint32_t                                 starts;
-    uint32_t                                 stops;
+    static struct dj_tests_timer_mutex_shared shared;
+    uint32_t                                  starts;
+    uint32_t                                  stops;
 
     D_TEST_REQUIRE(d_timer_mutex_ns64_init(&shared.sum));
     D_TEST_REQUIRE(d_timer_mutex_ns64_init(&shared.toggled));

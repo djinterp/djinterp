@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/util/pdf/pdf_stream_tests_writer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #include "./pdf_stream_tests.h"  // the suite's entry points, DTest's C face
@@ -47,7 +47,7 @@
 // D_TESTS_PDF_W_CHECK
 //   macro: one check, recorded against the test open in the suite.
 #define D_TESTS_PDF_W_CHECK(expr)                                              \
-    (void)d_test_suite_check(d_tests_pdf_w_suite,                              \
+    (void)d_test_suite_check(dj_internal_tests_pdf_w_suite,                    \
                              ((expr) ? 1 : 0),                                 \
                              #expr,                                            \
                              __FILE__,                                         \
@@ -64,23 +64,23 @@
 //   constant: the raw file's CRC-32, its creation date masked.
 #define D_TESTS_PDF_W_RAW_CRC     0x48F6EB12ul
 
-// d_tests_pdf_w_suite
+// dj_internal_tests_pdf_w_suite
 //   the suite being built, for the checks; set by d_tests_pdf_writer_block.
-static struct dj_test_suite* d_tests_pdf_w_suite;
+static struct dj_test_suite* dj_internal_tests_pdf_w_suite;
 
-// d_tests_pdf_w_images
+// dj_tests_pdf_w_images
 //   struct: the scene's three images' samples: gray 5 x 3, an RGB gradient
 // 16 x 8, a noisy RGBA 7 x 5.
-struct d_tests_pdf_w_images
+struct dj_tests_pdf_w_images
 {
     uint8_t gray[5 * 3];
     uint8_t ramp[16 * 8 * 3];
     uint8_t noise[7 * 5 * 4];
 };
 
-// d_tests_pdf_w_stream
+// dj_tests_pdf_w_stream
 //   struct: one stream of a written file: its dictionary and its bytes.
-struct d_tests_pdf_w_stream
+struct dj_tests_pdf_w_stream
 {
     const char* dictionary;
     size_t      dictionary_length;
@@ -101,9 +101,9 @@ d_tests_pdf_w_open(
     const char* _descriptor
 )
 {
-    (void)d_test_suite_test(d_tests_pdf_w_suite,
+    (void)d_test_suite_test(dj_internal_tests_pdf_w_suite,
                             _name);
-    (void)d_test_suite_describe(d_tests_pdf_w_suite,
+    (void)d_test_suite_describe(dj_internal_tests_pdf_w_suite,
                                 _descriptor);
 
     return;
@@ -152,7 +152,7 @@ d_tests_pdf_w_find(
 static
 void
 d_tests_pdf_w_fill(
-    struct d_tests_pdf_w_images* _images
+    struct dj_tests_pdf_w_images* _images
 )
 {
     unsigned seed = 2026u;
@@ -248,8 +248,8 @@ d_tests_pdf_w_circle(
 static
 void
 d_tests_pdf_w_scene(
-    struct dj_pdf_document*            _doc,
-    const struct d_tests_pdf_w_images* _images
+    struct dj_pdf_document*             _doc,
+    const struct dj_tests_pdf_w_images* _images
 )
 {
     const struct dj_pdf_font  plain = d_pdf_font_init();
@@ -416,7 +416,7 @@ d_tests_pdf_w_write(
     size_t* _length
 )
 {
-    struct d_tests_pdf_w_images   images;
+    struct dj_tests_pdf_w_images  images;
     struct dj_pdf_backend         backend;
     struct dj_pdf_builtin         context;
     struct dj_pdf_builtin_options options = d_pdf_builtin_options_init();
@@ -469,10 +469,10 @@ d_tests_pdf_w_write(
 static
 size_t
 d_tests_pdf_w_streams(
-    const char*                  _pdf,
-    size_t                       _length,
-    struct d_tests_pdf_w_stream* _out,
-    size_t                       _max
+    const char*                   _pdf,
+    size_t                        _length,
+    struct dj_tests_pdf_w_stream* _out,
+    size_t                        _max
 )
 {
     const char* at    = _pdf;
@@ -551,8 +551,8 @@ d_tests_pdf_w_streams(
 static
 size_t
 d_tests_pdf_w_number(
-    const struct d_tests_pdf_w_stream* _stream,
-    const char*                        _key
+    const struct dj_tests_pdf_w_stream* _stream,
+    const char*                         _key
 )
 {
     const char* at = d_tests_pdf_w_find(_stream->dictionary,
@@ -575,9 +575,9 @@ d_tests_pdf_w_number(
 static
 size_t
 d_tests_pdf_w_inflate(
-    const struct d_tests_pdf_w_stream* _stream,
-    uint8_t*                           _out,
-    size_t                             _capacity
+    const struct dj_tests_pdf_w_stream* _stream,
+    uint8_t*                            _out,
+    size_t                              _capacity
 )
 {
     size_t size = 0u;
@@ -962,11 +962,11 @@ d_tests_pdf_writer_raw(void)
 
     // the same scene to a stream; its date masked as the bytes' was
     {
-        struct d_tests_pdf_w_images images;
-        struct dj_pdf_document      doc;
-        struct dj_ostream           os;
-        struct dj_ostream_fixed     fixed;
-        static char                 sink[8192];
+        struct dj_tests_pdf_w_images images;
+        struct dj_pdf_document       doc;
+        struct dj_ostream            os;
+        struct dj_ostream_fixed      fixed;
+        static char                  sink[8192];
 
         d_tests_pdf_w_fill(&images);
         (void)d_pdf_document_init(&doc,
@@ -1011,27 +1011,27 @@ static
 void
 d_tests_pdf_writer_flate(void)
 {
-    const int32_t               none       =
-                                    (int32_t)D_PDF_COMPRESSION_NONE;
-    const int32_t               flate      =
-                                    (int32_t)D_PDF_COMPRESSION_FLATE;
-    size_t                      raw_length = 0u;
-    size_t                      z_length   = 0u;
-    char*                       raw        = d_tests_pdf_w_write(none,
-                                                                 &raw_length);
-    char*                       z          = d_tests_pdf_w_write(flate,
-                                                                 &z_length);
-    struct dj_pdf_backend       backend;
-    struct dj_pdf_builtin       context;
-    struct dj_pdf_capabilities  caps;
-    struct d_tests_pdf_w_stream raw_s[16];
-    struct d_tests_pdf_w_stream z_s[16];
-    static uint8_t              inflated[65536];
-    static uint8_t              samples[65536];
-    size_t                      raw_n;
-    size_t                      z_n;
-    size_t                      i;
-    int                         all = 1;
+    const int32_t                none       =
+                                     (int32_t)D_PDF_COMPRESSION_NONE;
+    const int32_t                flate      =
+                                     (int32_t)D_PDF_COMPRESSION_FLATE;
+    size_t                       raw_length = 0u;
+    size_t                       z_length   = 0u;
+    char*                        raw        = d_tests_pdf_w_write(none,
+                                                                  &raw_length);
+    char*                        z          = d_tests_pdf_w_write(flate,
+                                                                  &z_length);
+    struct dj_pdf_backend        backend;
+    struct dj_pdf_builtin        context;
+    struct dj_pdf_capabilities   caps;
+    struct dj_tests_pdf_w_stream raw_s[16];
+    struct dj_tests_pdf_w_stream z_s[16];
+    static uint8_t               inflated[65536];
+    static uint8_t               samples[65536];
+    size_t                       raw_n;
+    size_t                       z_n;
+    size_t                       i;
+    int                          all = 1;
 
     d_tests_pdf_w_open("flate",
                        "every stream FlateDecode; each inflates, and each "
@@ -1513,7 +1513,7 @@ d_tests_pdf_writer_block(
     struct dj_test_suite* _suite
 )
 {
-    d_tests_pdf_w_suite = _suite;
+    dj_internal_tests_pdf_w_suite = _suite;
 
     (void)d_test_suite_block(_suite,
                              "pdf_builtin_writer.h");
@@ -1539,7 +1539,7 @@ d_tests_pdf_writer_block(
     d_tests_pdf_writer_refusals();
     d_tests_pdf_writer_output();
 
-    d_tests_pdf_w_suite = NULL;
+    dj_internal_tests_pdf_w_suite = NULL;
 
     return;
 }

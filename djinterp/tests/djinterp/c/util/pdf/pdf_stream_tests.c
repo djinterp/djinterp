@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/util/pdf/pdf_stream_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "./pdf_stream_tests.h"  // corresponding header
 // std
@@ -46,9 +46,9 @@
                       #expr,                                                   \
                       __LINE__)
 
-// d_tests_pdf_suite
+// dj_internal_tests_pdf_suite
 //   the suite being built, for the checks; set by d_tests_pdf_all.
-static struct dj_test_suite* d_tests_pdf_suite;
+static struct dj_test_suite* dj_internal_tests_pdf_suite;
 
 // what the toy backend's save_to writes, and how it answers
 struct dj_tests_pdf_toy
@@ -72,7 +72,7 @@ d_tests_pdf_check(
     int         _line
 )
 {
-    (void)d_test_suite_check(d_tests_pdf_suite,
+    (void)d_test_suite_check(dj_internal_tests_pdf_suite,
                              (_passed != 0),
                              _expression,
                              __FILE__,
@@ -94,9 +94,9 @@ d_tests_pdf_open(
     const char* _descriptor
 )
 {
-    (void)d_test_suite_test(d_tests_pdf_suite,
+    (void)d_test_suite_test(dj_internal_tests_pdf_suite,
                             _name);
-    (void)d_test_suite_describe(d_tests_pdf_suite,
+    (void)d_test_suite_describe(dj_internal_tests_pdf_suite,
                                 _descriptor);
 
     return;
@@ -223,7 +223,7 @@ d_tests_pdf_numbers(void)
         if (strcmp(ours,
                    theirs) != 0)
         {
-            (void)d_test_suite_note(d_tests_pdf_suite,
+            (void)d_test_suite_note(dj_internal_tests_pdf_suite,
                                     "%s against %s",
                                     ours,
                                     theirs);
@@ -326,7 +326,7 @@ d_tests_pdf_locales(void)
         if (setlocale(LC_ALL,
                       locales[i]) == NULL)
         {
-            (void)d_test_suite_note(d_tests_pdf_suite,
+            (void)d_test_suite_note(dj_internal_tests_pdf_suite,
                                     "left out: locale %s not installed",
                                     locales[i]);
 
@@ -351,7 +351,7 @@ d_tests_pdf_locales(void)
 
     if (ran == 0u)
     {
-        (void)d_test_suite_skip(d_tests_pdf_suite,
+        (void)d_test_suite_skip(dj_internal_tests_pdf_suite,
                                 "neither de_DE.UTF-8 nor ps_AF.UTF-8 is "
                                 "installed");
     }
@@ -526,7 +526,7 @@ d_tests_pdf_all(
     struct dj_test_suite* _suite
 )
 {
-    d_tests_pdf_suite = _suite;
+    dj_internal_tests_pdf_suite = _suite;
 
     (void)d_test_suite_module(_suite,
                               "pdf_stream");
@@ -541,7 +541,7 @@ d_tests_pdf_all(
     d_tests_pdf_locales();
     d_tests_pdf_save_to();
 
-    d_tests_pdf_suite = NULL;
+    dj_internal_tests_pdf_suite = NULL;
 
     d_tests_pdf_writer_block(_suite);
 

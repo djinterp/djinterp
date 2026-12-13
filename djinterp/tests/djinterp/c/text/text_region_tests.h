@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/text_region_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -103,9 +103,10 @@ d_tests_text_region_write_refused(void);
 // 2.1    The provider
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
-// d_tests_text_region_name_rows
+// dj_internal_tests_text_region_name_rows
 //   constant: the names block's rows.
-static const struct dj_test_case_spec d_tests_text_region_name_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_text_region_name_rows[] =
 {
     D_TEST_CASE(d_tests_text_region_names,
                 "one word of any other bytes is a name, `-` but last"),
@@ -114,9 +115,10 @@ static const struct dj_test_case_spec d_tests_text_region_name_rows[] =
                 "NUL, `--` and a `-` last are refused, one each")
 };
 
-// d_tests_text_region_marker_rows
+// dj_internal_tests_text_region_marker_rows
 //   constant: the markers block's rows.
-static const struct dj_test_case_spec d_tests_text_region_marker_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_text_region_marker_rows[] =
 {
     D_TEST_CASE(d_tests_text_region_markers,
                 "each marker byte for byte, with its line ending"),
@@ -125,9 +127,10 @@ static const struct dj_test_case_spec d_tests_text_region_marker_rows[] =
                 "and 0 for a bad name, nothing written")
 };
 
-// d_tests_text_region_write_rows
+// dj_internal_tests_text_region_write_rows
 //   constant: the regions block's rows.
-static const struct dj_test_case_spec d_tests_text_region_write_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_text_region_write_rows[] =
 {
     D_TEST_CASE(d_tests_text_region_write,
                 "markers about the text, a line ending added only where it "
@@ -136,36 +139,36 @@ static const struct dj_test_case_spec d_tests_text_region_write_rows[] =
                 "a bad name, or text missing, gives NULL and length 0")
 };
 
-// d_tests_text_region_blocks
+// dj_internal_tests_text_region_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_text_region_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_text_region_blocks[] =
 {
     { "names",
       "the rule a region's name keeps",
-      d_tests_text_region_name_rows,
-      sizeof(d_tests_text_region_name_rows) /
-          sizeof(d_tests_text_region_name_rows[0]) },
+      dj_internal_tests_text_region_name_rows,
+      sizeof(dj_internal_tests_text_region_name_rows) /
+          sizeof(dj_internal_tests_text_region_name_rows[0]) },
     { "markers",
       "a begin and an end marker, alone",
-      d_tests_text_region_marker_rows,
-      sizeof(d_tests_text_region_marker_rows) /
-          sizeof(d_tests_text_region_marker_rows[0]) },
+      dj_internal_tests_text_region_marker_rows,
+      sizeof(dj_internal_tests_text_region_marker_rows) /
+          sizeof(dj_internal_tests_text_region_marker_rows[0]) },
     { "regions",
       "a whole region, its markers about its text",
-      d_tests_text_region_write_rows,
-      sizeof(d_tests_text_region_write_rows) /
-          sizeof(d_tests_text_region_write_rows[0]) }
+      dj_internal_tests_text_region_write_rows,
+      sizeof(dj_internal_tests_text_region_write_rows) /
+          sizeof(dj_internal_tests_text_region_write_rows[0]) }
 };
 
-// d_tests_text_region_module
+// dj_internal_tests_text_region_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_text_region_module =
+static const struct dj_test_module_spec dj_internal_tests_text_region_module =
 {
     "text_region",
     "c/text: the parts of a text a program keeps, between two markers",
-    d_tests_text_region_blocks,
-    sizeof(d_tests_text_region_blocks) /
-        sizeof(d_tests_text_region_blocks[0])
+    dj_internal_tests_text_region_blocks,
+    sizeof(dj_internal_tests_text_region_blocks) /
+        sizeof(dj_internal_tests_text_region_blocks[0])
 };
 
 /**
@@ -177,7 +180,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_text_region_spec(void)
 {
-    return &d_tests_text_region_module;
+    return &dj_internal_tests_text_region_module;
 }
 
 #endif  // DTEST_SPEC_MODE

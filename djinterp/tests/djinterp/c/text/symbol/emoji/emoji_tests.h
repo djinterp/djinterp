@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/text/symbol/emoji/emoji_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -85,9 +85,9 @@ d_tests_emoji_concatenate(void);
 // 2.1    The provider
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
-// d_tests_emoji_rows
+// dj_internal_tests_emoji_rows
 //   constant: the block's rows.
-static const struct dj_test_case_spec d_tests_emoji_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_emoji_rows[] =
 {
     D_TEST_CASE(d_tests_emoji_encode,
                 "each UTF-8 length's ends; surrogates and past U+10FFFF "
@@ -104,24 +104,26 @@ static const struct dj_test_case_spec d_tests_emoji_rows[] =
                 "a flag and a keycap concatenate with other literals")
 };
 
-// d_tests_emoji_blocks
+// dj_internal_tests_emoji_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_emoji_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_emoji_blocks[] =
 {
     { "utf8",
       "code points and sequences written as UTF-8",
-      d_tests_emoji_rows,
-      sizeof(d_tests_emoji_rows) / sizeof(d_tests_emoji_rows[0]) }
+      dj_internal_tests_emoji_rows,
+      sizeof(dj_internal_tests_emoji_rows) /
+      sizeof(dj_internal_tests_emoji_rows[0]) }
 };
 
-// d_tests_emoji_module
+// dj_internal_tests_emoji_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_emoji_module =
+static const struct dj_test_module_spec dj_internal_tests_emoji_module =
 {
     "emoji",
     "c/text/symbol/emoji: emoji as UTF-8",
-    d_tests_emoji_blocks,
-    sizeof(d_tests_emoji_blocks) / sizeof(d_tests_emoji_blocks[0])
+    dj_internal_tests_emoji_blocks,
+    sizeof(dj_internal_tests_emoji_blocks) /
+    sizeof(dj_internal_tests_emoji_blocks[0])
 };
 
 /**
@@ -133,7 +135,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_emoji_spec(void)
 {
-    return &d_tests_emoji_module;
+    return &dj_internal_tests_emoji_module;
 }
 
 #endif  // DTEST_SPEC_MODE

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/text/ostream_format_null_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #include "./ostream_format_null_tests.h"  // corresponding header
@@ -53,9 +53,9 @@
 //   constant: the destination's capacity, and the window's.
 #define D_TESTS_FORMAT_NULL_CAPACITY  2048u
 
-// d_tests_format_null_suite
+// dj_internal_tests_format_null_suite
 //   the suite being built, for the checks; set by d_tests_format_null_all.
-static struct dj_test_suite* d_tests_format_null_suite;
+static struct dj_test_suite* dj_internal_tests_format_null_suite;
 
 /**
  * @brief Records one check against the open test.
@@ -73,7 +73,7 @@ d_tests_format_null_check(
     int         _line
 )
 {
-    return d_test_suite_check(d_tests_format_null_suite,
+    return d_test_suite_check(dj_internal_tests_format_null_suite,
                               (_ok != 0),
                               _expression,
                               __FILE__,
@@ -93,9 +93,9 @@ d_tests_format_null_open(
     const char* _descriptor
 )
 {
-    (void)d_test_suite_test(d_tests_format_null_suite,
+    (void)d_test_suite_test(dj_internal_tests_format_null_suite,
                             _name);
-    (void)d_test_suite_describe(d_tests_format_null_suite,
+    (void)d_test_suite_describe(dj_internal_tests_format_null_suite,
                                 _descriptor);
 
     return;
@@ -266,7 +266,7 @@ d_tests_format_null_all(
     struct dj_test_suite* _suite
 )
 {
-    d_tests_format_null_suite = _suite;
+    dj_internal_tests_format_null_suite = _suite;
 
     (void)d_test_suite_module(_suite,
                               "ostream_format_null");
@@ -280,7 +280,7 @@ d_tests_format_null_all(
     d_tests_format_null_long();
     d_tests_format_null_no_heap();
 
-    d_tests_format_null_suite = NULL;
+    dj_internal_tests_format_null_suite = NULL;
 
     return;
 }

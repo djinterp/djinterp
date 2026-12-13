@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 
@@ -35,10 +35,10 @@ struct dj_tests_number_to_string_writer
     dj_tests_number_to_string_fn fn;    // the function
 };
 
-// d_tests_number_to_string_writers
+// dj_internal_tests_number_to_string_writers
 //   constant: every function the six headers declare.
 static const struct dj_tests_number_to_string_writer
-d_tests_number_to_string_writers[] =
+dj_internal_tests_number_to_string_writers[] =
 {
     { "nts_cardinal_i64",          &nts_cardinal_i64          },
     { "nts_ordinal_i64",           &nts_ordinal_i64           },
@@ -63,8 +63,8 @@ d_tests_number_to_string_writers[] =
 // D_TESTS_NUMBER_TO_STRING_WRITERS
 //   constant: how many functions there are.
 #define D_TESTS_NUMBER_TO_STRING_WRITERS                                      \
-    (sizeof(d_tests_number_to_string_writers) /                               \
-         sizeof(d_tests_number_to_string_writers[0]))
+    (sizeof(dj_internal_tests_number_to_string_writers) /                     \
+         sizeof(dj_internal_tests_number_to_string_writers[0]))
 
 /*
 d_tests_number_to_string_rows
@@ -130,7 +130,7 @@ d_tests_number_to_string_measure(void)
     for (i = 0u; i < D_TESTS_NUMBER_TO_STRING_WRITERS; ++i)
     {
         const struct dj_tests_number_to_string_writer* w =
-            &d_tests_number_to_string_writers[i];
+            &dj_internal_tests_number_to_string_writers[i];
 
         for (j = 0u; j < (sizeof(values) / sizeof(values[0])); ++j)
         {
@@ -184,7 +184,7 @@ d_tests_number_to_string_cut(void)
     for (i = 0u; i < D_TESTS_NUMBER_TO_STRING_WRITERS; ++i)
     {
         const struct dj_tests_number_to_string_writer* w =
-            &d_tests_number_to_string_writers[i];
+            &dj_internal_tests_number_to_string_writers[i];
         const size_t full = w->fn(text,
                                   sizeof(text),
                                   1234,

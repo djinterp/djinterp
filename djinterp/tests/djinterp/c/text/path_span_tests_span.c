@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/path_span_tests_span.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "./path_span_tests.h"  // corresponding header
 
@@ -136,15 +136,16 @@ d_tests_path_span_url_anchor(
 }
 
 // the four grammars, as a caller would write them
-static const struct dj_path_grammar d_tests_path_span_posix =
+static const struct dj_path_grammar dj_internal_tests_path_span_posix =
     { "/", '/', NULL, NULL, D_PATH_GRAMMAR_DOT_LABELS };
-static const struct dj_path_grammar d_tests_path_span_windows_grammar =
+static const struct dj_path_grammar
+dj_internal_tests_path_span_windows_grammar =
     { "\\/", '\\', NULL, &d_tests_path_span_file_anchor,
       D_PATH_GRAMMAR_DOT_LABELS | D_PATH_GRAMMAR_FOLD_CASE };
-static const struct dj_path_grammar d_tests_path_span_url_grammar =
+static const struct dj_path_grammar dj_internal_tests_path_span_url_grammar =
     { "/", '/', "?#", &d_tests_path_span_url_anchor,
       D_PATH_GRAMMAR_DOT_LABELS };
-static const struct dj_path_grammar d_tests_path_span_tree_grammar =
+static const struct dj_path_grammar dj_internal_tests_path_span_tree_grammar =
     { ".", '.', NULL, NULL, 0u };
 
 /**
@@ -261,7 +262,7 @@ d_tests_path_span_read(void)
 {
     struct dj_path_span  p      = d_tests_path_span_of(
                                       "/usr//local/./lib/../bin",
-                                      &d_tests_path_span_posix);
+                                      &dj_internal_tests_path_span_posix);
     struct dj_path_label label;
     size_t               cursor = 0u;
     bool                 ok     = true;
@@ -304,8 +305,9 @@ d_tests_path_span_fold
 bool
 d_tests_path_span_fold(void)
 {
-    struct dj_path_span p = d_tests_path_span_of("/usr//local/./lib/../bin",
-                                                 &d_tests_path_span_posix);
+    struct dj_path_span p =
+        d_tests_path_span_of("/usr//local/./lib/../bin",
+                             &dj_internal_tests_path_span_posix);
     struct dj_path_span q = d_path_span_parent(&p);
     bool                ok = true;
 
@@ -318,7 +320,7 @@ d_tests_path_span_fold(void)
 
     q  = d_path_span_of("/a/b/c",
                         4u,
-                        &d_tests_path_span_posix);
+                        &dj_internal_tests_path_span_posix);
     ok = ( (D_TEST_EXPECT(d_path_span_level(&q) == 2u)) &&
            (ok) );
     ok = ( (d_tests_path_span_renders(&q,
@@ -326,13 +328,13 @@ d_tests_path_span_fold(void)
            (ok) );
 
     q  = d_tests_path_span_of("a/../../b",
-                              &d_tests_path_span_posix);
+                              &dj_internal_tests_path_span_posix);
     ok = ( (d_tests_path_span_renders(&q,
                                       "../b")) &&
            (ok) );
 
     q  = d_tests_path_span_of("/a/../../b",
-                              &d_tests_path_span_posix);
+                              &dj_internal_tests_path_span_posix);
     ok = ( (d_tests_path_span_renders(&q,
                                       "/b")) &&
            (ok) );
@@ -351,12 +353,15 @@ d_tests_path_span_order
 bool
 d_tests_path_span_order(void)
 {
-    struct dj_path_span p = d_tests_path_span_of("/usr//local/./lib/../bin",
-                                                 &d_tests_path_span_posix);
-    struct dj_path_span q = d_tests_path_span_of("/usr/local/lib",
-                                                 &d_tests_path_span_posix);
-    struct dj_path_span r = d_tests_path_span_of("usr/local",
-                                                 &d_tests_path_span_posix);
+    struct dj_path_span p =
+        d_tests_path_span_of("/usr//local/./lib/../bin",
+                             &dj_internal_tests_path_span_posix);
+    struct dj_path_span q =
+        d_tests_path_span_of("/usr/local/lib",
+                             &dj_internal_tests_path_span_posix);
+    struct dj_path_span r =
+        d_tests_path_span_of("usr/local",
+                             &dj_internal_tests_path_span_posix);
     bool                ok = true;
 
     ok = ( (D_TEST_EXPECT(d_path_span_meet(&p,
@@ -367,13 +372,13 @@ d_tests_path_span_order(void)
            (ok) );
 
     r  = d_tests_path_span_of("/usr/local",
-                              &d_tests_path_span_posix);
+                              &dj_internal_tests_path_span_posix);
     ok = ( (D_TEST_EXPECT(d_path_span_starts_with(&q,
                                                   &r))) &&
            (ok) );
 
     r  = d_tests_path_span_of("/usr/loc",
-                              &d_tests_path_span_posix);
+                              &dj_internal_tests_path_span_posix);
     ok = ( (D_TEST_EXPECT(!d_path_span_starts_with(&q,
                                                    &r))) &&
            (ok) );
@@ -392,10 +397,12 @@ d_tests_path_span_join
 bool
 d_tests_path_span_join(void)
 {
-    struct dj_path_span base = d_tests_path_span_of("/a/b",
-                                                    &d_tests_path_span_posix);
-    struct dj_path_span ref  = d_tests_path_span_of("../c",
-                                                    &d_tests_path_span_posix);
+    struct dj_path_span base =
+        d_tests_path_span_of("/a/b",
+                             &dj_internal_tests_path_span_posix);
+    struct dj_path_span ref  =
+        d_tests_path_span_of("../c",
+                             &dj_internal_tests_path_span_posix);
     bool                ok   = true;
 
     ok = ( (d_tests_path_span_joins(&base,
@@ -404,16 +411,16 @@ d_tests_path_span_join(void)
            (ok) );
 
     ref = d_tests_path_span_of("/x",
-                               &d_tests_path_span_posix);
+                               &dj_internal_tests_path_span_posix);
     ok  = ( (d_tests_path_span_joins(&base,
                                      &ref,
                                      "/x")) &&
             (ok) );
 
     base = d_tests_path_span_of("a",
-                                &d_tests_path_span_posix);
+                                &dj_internal_tests_path_span_posix);
     ref  = d_tests_path_span_of("b",
-                                &d_tests_path_span_posix);
+                                &dj_internal_tests_path_span_posix);
     ok   = ( (d_tests_path_span_joins(&base,
                                       &ref,
                                       "a/b")) &&
@@ -432,8 +439,9 @@ d_tests_path_span_render
 bool
 d_tests_path_span_render(void)
 {
-    struct dj_path_span p = d_tests_path_span_of("/usr//local/./lib/../bin",
-                                                 &d_tests_path_span_posix);
+    struct dj_path_span p =
+        d_tests_path_span_of("/usr//local/./lib/../bin",
+                             &dj_internal_tests_path_span_posix);
     char                eight[8];
     bool                ok = true;
 
@@ -466,10 +474,10 @@ d_tests_path_span_windows(void)
 {
     struct dj_path_span q = d_tests_path_span_of(
                                 "C:\\Users\\Me\\x",
-                                &d_tests_path_span_windows_grammar);
+                                &dj_internal_tests_path_span_windows_grammar);
     struct dj_path_span r = d_tests_path_span_of(
                                 "c:/users/me/y",
-                                &d_tests_path_span_windows_grammar);
+                                &dj_internal_tests_path_span_windows_grammar);
     bool                ok = true;
 
     ok = ( (D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_anchor(&q),
@@ -501,10 +509,10 @@ d_tests_path_span_url(void)
 {
     struct dj_path_span q = d_tests_path_span_of(
                                 "https://example.com/a/b/../c?q=1#f",
-                                &d_tests_path_span_url_grammar);
+                                &dj_internal_tests_path_span_url_grammar);
     struct dj_path_span r = d_tests_path_span_of(
                                 "../d",
-                                &d_tests_path_span_url_grammar);
+                                &dj_internal_tests_path_span_url_grammar);
     bool                ok = true;
 
     ok = ( (D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_anchor(&q),
@@ -527,7 +535,7 @@ d_tests_path_span_url(void)
            (ok) );
 
     r  = d_tests_path_span_of("https://example.com",
-                              &d_tests_path_span_url_grammar);
+                              &dj_internal_tests_path_span_url_grammar);
     ok = ( (D_TEST_EXPECT(d_path_span_level(&r) == 0u)) &&
            (ok) );
     ok = ( (D_TEST_EXPECT(d_path_span_starts_with(&q,
@@ -550,10 +558,10 @@ d_tests_path_span_tree(void)
 {
     struct dj_path_span q = d_tests_path_span_of(
                                 "0.3.1",
-                                &d_tests_path_span_tree_grammar);
+                                &dj_internal_tests_path_span_tree_grammar);
     struct dj_path_span r = d_tests_path_span_of(
                                 "0.3.2",
-                                &d_tests_path_span_tree_grammar);
+                                &dj_internal_tests_path_span_tree_grammar);
     struct dj_path_span parent;
     bool                ok = true;
 
@@ -572,7 +580,7 @@ d_tests_path_span_tree(void)
                (ok) );
 
     r  = d_tests_path_span_of(".0.3",
-                              &d_tests_path_span_tree_grammar);
+                              &dj_internal_tests_path_span_tree_grammar);
     ok = ( (D_TEST_EXPECT(d_path_span_meet(&q,
                                            &r) == D_PATH_SPAN_NO_MEET)) &&
            (ok) );
@@ -592,7 +600,7 @@ d_tests_path_span_empty(void)
 {
     struct dj_path_span e = d_path_span_of(NULL,
                                            0u,
-                                           &d_tests_path_span_posix);
+                                           &dj_internal_tests_path_span_posix);
     char                text[8] = { 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x' };
     bool                ok      = true;
 

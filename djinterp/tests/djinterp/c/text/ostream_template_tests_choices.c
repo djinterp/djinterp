@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests_choices.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "./ostream_template_tests.h"  // the suite's helpers, DTest's C face
 // std
@@ -497,7 +497,7 @@ d_tests_template_l_is(
     if (strcmp(buffer,
                _expected) != 0)
     {
-        (void)d_test_suite_note(d_tests_template_suite,
+        (void)d_test_suite_note(dj_tests_template_suite,
                                 "\"%s\": got [%s], expected [%s]",
                                 _spec,
                                 buffer,
@@ -566,7 +566,7 @@ d_tests_template_utf8_is(
 
     if (ok == 0)
     {
-        (void)d_test_suite_note(d_tests_template_suite,
+        (void)d_test_suite_note(dj_tests_template_suite,
                                 "policy %d, \"%s\": status %d, wrote [%s]",
                                 (int)_policy,
                                 _spec,
@@ -1265,7 +1265,7 @@ d_tests_template_grouping_record(void)
 
     if (d_ostream_locale_named() == 0)
     {
-        (void)d_test_suite_note(d_tests_template_suite,
+        (void)d_test_suite_note(dj_tests_template_suite,
                                 "named locales: not in this build");
 
         return;
@@ -1281,7 +1281,7 @@ d_tests_template_grouping_record(void)
     }
     else
     {
-        (void)d_test_suite_note(d_tests_template_suite,
+        (void)d_test_suite_note(dj_tests_template_suite,
                                 "de_DE.UTF-8: not installed");
     }
 
@@ -1443,7 +1443,7 @@ d_tests_template_table_ok(
                                          (void*)_rows[i].facts,
                                          &error) != D_OSTREAM_TEMPLATE_OK) )
         {
-            (void)d_test_suite_note(d_tests_template_suite,
+            (void)d_test_suite_note(dj_tests_template_suite,
                                     "%s: status %d at %u",
                                     _rows[i].name,
                                     (int)error.status,

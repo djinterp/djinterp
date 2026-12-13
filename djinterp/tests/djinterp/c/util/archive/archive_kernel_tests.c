@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std
@@ -24,9 +24,9 @@
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_pack_status
 
 
-// d_tests_ak_suite
+// dj_internal_tests_ak_suite
 //   the suite being built, for the checks; set by d_tests_archive_kernel_all.
-static struct dj_test_suite* d_tests_ak_suite;
+static struct dj_test_suite* dj_internal_tests_ak_suite;
 
 /*
 d_tests_ak_check
@@ -40,7 +40,7 @@ d_tests_ak_check(
     int         _line
 )
 {
-    (void)d_test_suite_check(d_tests_ak_suite,
+    (void)d_test_suite_check(dj_internal_tests_ak_suite,
                              (_passed != 0),
                              _expression,
                              _file,
@@ -59,9 +59,9 @@ d_tests_ak_open(
     const char* _descriptor
 )
 {
-    (void)d_test_suite_test(d_tests_ak_suite,
+    (void)d_test_suite_test(dj_internal_tests_ak_suite,
                             _name);
-    (void)d_test_suite_describe(d_tests_ak_suite,
+    (void)d_test_suite_describe(dj_internal_tests_ak_suite,
                                 _descriptor);
 
     return;
@@ -369,14 +369,14 @@ d_tests_ak_need_gzip(
 
     if (_part == NULL)
     {
-        (void)d_test_suite_skip(d_tests_ak_suite,
+        (void)d_test_suite_skip(dj_internal_tests_ak_suite,
                                 "needs the gzip codec, which this build was "
                                 "compiled without");
     }
     else
     {
         (void)d_test_suite_note(
-                  d_tests_ak_suite,
+                  dj_internal_tests_ak_suite,
                   "not run, as this build was compiled without "
                   "the gzip codec: %s",
                   _part);
@@ -394,7 +394,7 @@ d_tests_archive_kernel_all(
     struct dj_test_suite* _suite
 )
 {
-    d_tests_ak_suite = _suite;
+    dj_internal_tests_ak_suite = _suite;
 
     (void)d_test_suite_module(_suite,
                               "archive_kernel");
@@ -410,7 +410,7 @@ d_tests_archive_kernel_all(
     d_tests_ak_zip();
     d_tests_ak_gzip();
 
-    d_tests_ak_suite = NULL;
+    dj_internal_tests_ak_suite = NULL;
 
     return;
 }
