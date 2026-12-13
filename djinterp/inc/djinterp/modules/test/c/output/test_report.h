@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/test/c/output/test_report.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -94,9 +94,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../c/djinterp.h"  // framework root
 #include "../../../../c/dstring.h"   // dj_string
-#include "../test_common.h"          // dj_test_status
+#include "../test_common.h"          // dj_test_status, dj_test_int
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 D_EXTERN_C_BEGIN
@@ -378,7 +378,7 @@ struct dj_test_report_unit
     size_t                       check_count;     // how many
     size_t                       check_capacity;  // the room for them
     int32_t                      verdict;         // derived, or pinned
-    int64_t                      elapsed_ns;      // its time, in nanoseconds
+    dj_test_int                  elapsed_ns;      // its time, in nanoseconds
     bool                         pinned;          // whether the verdict was
                                                   // pinned
 };

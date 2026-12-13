@@ -137,7 +137,7 @@
 * path:      /inc/djinterp/modules/test/c/test_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -176,7 +176,7 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_event.h"  // D_CFG_TEST_EVENT_*
 #include "./test_common.h"               // dj_test_status, is_valid
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, RE_STD_HAS_INT64
 
 
 //   the framework root above is load-bearing, not conventional. This header
@@ -213,6 +213,15 @@ D_EXTERN_C_BEGIN
 // is gone. It renamed one macro to another and put the answer in a third
 // file; nothing read it except this typedef.
 
+// D_INTERNAL_TEST_EVENT_ID_DEFAULT
+//   macro: the knob's default, settled here, where the unit's integers are
+// known: uint64_t, or uint32_t where the unit has no 64-bit integer.
+#if RE_STD_HAS_INT64
+    #define D_INTERNAL_TEST_EVENT_ID_DEFAULT uint64_t
+#else
+    #define D_INTERNAL_TEST_EVENT_ID_DEFAULT uint32_t
+#endif  // RE_STD_HAS_INT64
+
 // dj_test_event_id
 //   type: a lightweight numeric identifier for a lifecycle event.
 //
@@ -221,7 +230,8 @@ D_EXTERN_C_BEGIN
 // dconfig 6.2 forbids, inside a struct two forks must agree on byte for byte.
 // It is now D_CFG_TEST_EVENT_ID_TYPE, defaulting to uint64_t: identical on the
 // common target, a stated choice on the others. On a 32-bit target this widens
-// the field; set uint32_t to keep the old size.
+// the field; set uint32_t to keep the old size. A unit with no 64-bit integer
+// defaults to uint32_t (D_INTERNAL_TEST_EVENT_ID_DEFAULT, above).
 //
 //   Code names dj_test_event_id, never the underlying type. Writing uint64_t
 // where this is meant compiles today and breaks silently the moment the knob

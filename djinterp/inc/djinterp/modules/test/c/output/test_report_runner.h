@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/modules/test/c/output/test_report_runner.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -90,9 +90,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../c/djinterp.h"  // framework root
 #include "../test_suite.h"           // dj_test_suite_options, fn_test_case
+#include "../test_common.h"          // dj_test_int, dj_test_uint
 #include "./test_report.h"           // dj_test_report
-
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 
 
 D_EXTERN_C_BEGIN
@@ -493,7 +492,8 @@ d_test_report_run_named_tests(
 
 /**
  * @brief Records "_expression == expected" for signed integers, their values
- *        in decimal: D_TEST_REPORT_CHECK_INT's body.
+ *        in decimal: D_TEST_REPORT_CHECK_INT's body. dj_test_int is the
+ *        widest signed integer the unit has (test_common.h).
  *
  * @warning Allocates.
  *
@@ -507,8 +507,8 @@ bool
 d_test_report_builder_check_int(
     struct dj_test_report_builder* _builder,
     const char*                    _expression,
-    int64_t                        _expected,
-    int64_t                        _actual
+    dj_test_int                    _expected,
+    dj_test_int                    _actual
 );
 
 /**
@@ -527,8 +527,8 @@ bool
 d_test_report_builder_check_uint(
     struct dj_test_report_builder* _builder,
     const char*                    _expression,
-    uint64_t                       _expected,
-    uint64_t                       _actual
+    dj_test_uint                   _expected,
+    dj_test_uint                   _actual
 );
 
 /**
@@ -575,23 +575,24 @@ d_test_report_builder_check_str(
 //   macro: records `_expr == _expected` against the builder `_builder`, as
 // the C++ face's D_CHECK_EQ does: the expression as text, then the two
 // values, each evaluated once, in an order C leaves open. _INT compares as
-// int64_t, _UINT as uint64_t, _BOOL as truth values and _STR as C strings.
+// dj_test_int, _UINT as dj_test_uint (int64_t and uint64_t where the unit has
+// them), _BOOL as truth values and _STR as C strings.
 // Each gives whether they were equal.
 //
 //     D_TEST_REPORT_CHECK_UINT(&rb, token_count(&tokens), 4u);
 #define D_TEST_REPORT_CHECK_INT(_builder, _expr, _expected)                    \
     d_test_report_builder_check_int((_builder),                                \
                                     #_expr,                                    \
-                                    (int64_t)(_expected),                      \
-                                    (int64_t)(_expr))
+                                    (dj_test_int)(_expected),                  \
+                                    (dj_test_int)(_expr))
 
 // D_TEST_REPORT_CHECK_UINT
 //   macro: D_TEST_REPORT_CHECK_INT for unsigned values.
 #define D_TEST_REPORT_CHECK_UINT(_builder, _expr, _expected)                   \
     d_test_report_builder_check_uint((_builder),                               \
                                      #_expr,                                   \
-                                     (uint64_t)(_expected),                    \
-                                     (uint64_t)(_expr))
+                                     (dj_test_uint)(_expected),                \
+                                     (dj_test_uint)(_expr))
 
 // D_TEST_REPORT_CHECK_BOOL
 //   macro: D_TEST_REPORT_CHECK_INT for truth values.

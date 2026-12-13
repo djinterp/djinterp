@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/modules/test/c/test_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -78,6 +78,9 @@ TABLE OF CONTENTS
     3.  Callable handle
          1.  dj_test_callable_id
          2.  D_TEST_NO_CALLABLE
+    4.  The widest integers
+         1.  dj_test_int
+         2.  dj_test_uint
 3.  OPERATIONS
     ----------
     1.  Classification
@@ -91,7 +94,7 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"          // framework root
 #include "../config/c/cfg_test_object.h"  // D_CFG_TEST_*
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint32_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, RE_STD_HAS_INT64
 
 
 //==============================================================================
@@ -275,6 +278,39 @@ D_STATIC_ASSERT(( (sizeof(dj_test_callable_id) == 1) ||
 //   the C++ alias `DTestCallableId` and `k_no_callable` are in
 // test_common.hpp, not here: the same split as the enum above.
 
+// 2.4    The widest integers
+//------------------------------------------------------------------------------
+//   where DTest's C needs the widest integer a unit has, it names these, never
+// int64_t: a unit with no 64-bit integer (ISO strict C++98 on MinGW-w64,
+// where RE_STD_HAS_INT64 is 0 and re_std declares no int64_t) must still
+// build. There they are long and unsigned long, at least 32 bits; everywhere
+// else they are int64_t and uint64_t, so a unit that has a 64-bit integer
+// sees no change.
+
+// 2.4.1
+// dj_test_int
+//   type: the widest signed integer DTest's C names: int64_t, or long where
+// the unit has no 64-bit integer.
+#if RE_STD_HAS_INT64
+    typedef int64_t dj_test_int;
+#else
+    typedef long dj_test_int;
+#endif  // RE_STD_HAS_INT64
+
+// 2.4.2
+// dj_test_uint
+//   type: the widest unsigned integer DTest's C names: uint64_t, or unsigned
+// long where the unit has no 64-bit integer.
+#if RE_STD_HAS_INT64
+    typedef uint64_t dj_test_uint;
+#else
+    typedef unsigned long dj_test_uint;
+#endif  // RE_STD_HAS_INT64
+
+D_STATIC_ASSERT(sizeof(dj_test_status) <= sizeof(dj_test_int),
+                "dj_test_status: D_CFG_TEST_STATUS_TYPE must be no wider than "
+                "dj_test_int, the widest integer this unit has");
+
 
 //==============================================================================
 // 3.  OPERATIONS
@@ -305,13 +341,14 @@ D_STATIC_ASSERT(( (sizeof(dj_test_callable_id) == 1) ||
 // they do not sit at file scope in every translation unit that includes this
 // header and cannot warn as unused in one that calls neither function.
 //
-//   The arguments are int64_t, the one place the rule above bends. What these
-// take is a value that may not be a status at all (test_event.h's record
-// carries one as int32_t), and a parameter of dj_test_status would narrow it
-// before it is checked: at int8_t, 257 would arrive as 1 and pass. int64_t is
-// the widest width the assertions in section 2 allow, so no configured width or
-// caller's type is narrowed on the way in. What they return is a status, so
-// that is dj_test_status.
+//   The arguments are dj_test_int, the one place the rule above bends. What
+// these take is a value that may not be a status at all (test_event.h's
+// record carries one as int32_t), and a parameter of dj_test_status would
+// narrow it before it is checked: at int8_t, 257 would arrive as 1 and pass.
+// dj_test_int is the widest integer the unit has, at least as wide as any
+// width section 2 allows it, so no configured width or caller's type is
+// narrowed on the way in. What they return is a status, so that is
+// dj_test_status.
 
 // 3.1    Classification
 //------------------------------------------------------------------------------
@@ -324,7 +361,7 @@ D_STATIC_ASSERT(( (sizeof(dj_test_callable_id) == 1) ||
 D_STATIC_INLINE
 int
 d_test_status_is_valid(
-    int64_t _status
+    dj_test_int _status
 )
 {
     return ( (_status >= 0) &&
@@ -350,7 +387,7 @@ d_test_status_is_valid(
 D_STATIC_INLINE
 dj_test_status
 d_test_status_or_error(
-    int64_t _status
+    dj_test_int _status
 )
 {
     return d_test_status_is_valid(_status)
@@ -373,7 +410,7 @@ d_test_status_or_error(
 D_STATIC_INLINE
 int
 d_test_status_is_terminal(
-    int64_t _status
+    dj_test_int _status
 )
 {
     if (!d_test_status_is_valid(_status))
@@ -399,7 +436,7 @@ d_test_status_is_terminal(
 D_STATIC_INLINE
 const char*
 d_test_status_name(
-    int64_t _status
+    dj_test_int _status
 )
 {
     static const char* const k_status[D_TEST_STATUS_COUNT] =
@@ -447,8 +484,8 @@ d_test_status_name(
 D_STATIC_INLINE
 dj_test_status
 d_test_status_worse_of(
-    int64_t _a,
-    int64_t _b
+    dj_test_int _a,
+    dj_test_int _b
 )
 {
     // severity rank, indexed by status value; higher is worse

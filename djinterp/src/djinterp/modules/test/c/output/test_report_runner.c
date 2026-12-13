@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/test/c/output/test_report_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_runner.h"  // corresponding header
@@ -1162,15 +1162,16 @@ d_internal_test_report_builder_assessment(
  *
  * @param[in]  _value     the value.
  * @param[in]  _negative  whether a minus sign leads it.
- * @param[out] _text      receives it; at least 22 bytes.
+ * @param[out] _text      receives it; at least 22 bytes, as the widest
+ *                        integer has at most 20 digits.
  * @return _text.
  */
 static
 const char*
 d_internal_test_report_builder_decimal(
-    uint64_t _value,
-    bool     _negative,
-    char*    _text
+    dj_test_uint _value,
+    bool         _negative,
+    char*        _text
 )
 {
     char   digits[21] = {0};
@@ -1212,13 +1213,14 @@ d_internal_test_report_builder_decimal(
 static
 const char*
 d_internal_test_report_builder_signed(
-    int64_t _value,
-    char*   _text
+    dj_test_int _value,
+    char*       _text
 )
 {
     // its magnitude, which wraps rightly even for the most negative
-    const uint64_t magnitude = (_value < 0) ? ((uint64_t)0 - (uint64_t)_value)
-                                            : (uint64_t)_value;
+    const dj_test_uint magnitude =
+        (_value < 0) ? ((dj_test_uint)0 - (dj_test_uint)_value)
+                     : (dj_test_uint)_value;
 
     return d_internal_test_report_builder_decimal(magnitude,
                                                   (_value < 0),
@@ -2073,8 +2075,8 @@ bool
 d_test_report_builder_check_int(
     struct dj_test_report_builder* _builder,
     const char*                    _expression,
-    int64_t                        _expected,
-    int64_t                        _actual
+    dj_test_int                    _expected,
+    dj_test_int                    _actual
 )
 {
     char       expected[24] = {0};
@@ -2101,8 +2103,8 @@ bool
 d_test_report_builder_check_uint(
     struct dj_test_report_builder* _builder,
     const char*                    _expression,
-    uint64_t                       _expected,
-    uint64_t                       _actual
+    dj_test_uint                   _expected,
+    dj_test_uint                   _actual
 )
 {
     char       expected[24] = {0};
