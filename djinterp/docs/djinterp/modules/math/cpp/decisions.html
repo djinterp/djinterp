@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s615">djinterp math: the
-lane's decisions, S1 to S615</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s620">djinterp math: the
+lane's decisions, S1 to S620</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S612 stand, his own rulings of 2026.10.27 on complex numbers and
+to S615 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -281,10 +281,13 @@ first phase in pairs of doubles, as S579 proposed, their bits the same,
 which stand by his rulings of 2026.12.11 at 08:10, each as recommended.
 S613 to S615 are chunk 82's, the double sine's, cosine's and tangent's
 first phase cheaper on [-pi/4, pi/4], as S589 proposed, their bits the
-same, open. His word of 2026.11.14 on the language's names, which kept
-them flat in <code>djinterp::math</code>, is S397's. Where a later
-decision changes an earlier one, the later one says so; the earlier one
-stays here as it was taken.</p>
+same, which stand by his rulings of 2026.12.11 at 10:16, each as
+recommended. S616 to S620 are chunk 83's, the double exp2 correctly
+rounded on exp's phases, the next of S523's groups, and the plain double
+exp2 ours, as ruling 12 has it, open. His word of 2026.11.14 on the
+language's names, which kept them flat in <code>djinterp::math</code>,
+is S397's. Where a later decision changes an earlier one, the later one
+says so; the earlier one stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -339,14 +342,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk82_2026.12.11/tools/decisions_c82.py</code>.</p>
+<code>_handoffs/math98_chunk83_2026.12.11/tools/decisions_c83.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
 <p>The 27 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c82.md</code>'s, in chunk 82's record.</p>
+<code>decisions_outstanding_c83.md</code>'s, in chunk 83's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -519,12 +522,14 @@ P3, step 45.</li>
 <li>S523. When: from step 55 on, each group with the step that touches
 it: the double sine and cosine and the far reduction done in chunk 71
 (S525 to S527), the double tangent in chunk 78 (S581 to S588), the fixed
-point's carries and 2/pi's limbs in chunk 80 (S602, S603). A plan, begun
-in chunk 71, the double sine and cosine and the far reduction (S525 to
-S527); each group done with its step. Recommended: the plan, in its
-order. The double tangent done in chunk 78 (S581 to S588); the fixed
-point's carries and 2/pi's limbs in chunk 80 (S602, S603), as S568
-proposed, the fifth group's 32-bit limbs not taken.</li>
+point's carries and 2/pi's limbs in chunk 80 (S602, S603), the double
+exp2 in chunk 83 (S616 to S619). A plan, begun in chunk 71, the double
+sine and cosine and the far reduction (S525 to S527); each group done
+with its step. Recommended: the plan, in its order. The double tangent
+done in chunk 78 (S581 to S588); the fixed point's carries and 2/pi's
+limbs in chunk 80 (S602, S603), as S568 proposed, the fifth group's
+32-bit limbs not taken; the double exp2 in chunk 83 (S616 to S619), the
+first of exp's and log's kin.</li>
 </ul>
 <h3 id="17-the-generator-and-the-trees-passes">1.7 The generator and the
 tree's passes</h3>
@@ -14989,10 +14994,11 @@ the <code>_c</code> forms left slow, for constant evaluation; the C
 library in C; <code>std::is_constant_evaluated()</code>. Recommended:
 the plan, in its order. The double tangent done in chunk 78 (S581 to
 S588); the fixed point's carries and 2/pi's limbs in chunk 80 (S602,
-S603), as S568 proposed, the fifth group's 32-bit limbs not taken.
-<strong>Flag:</strong> a plan, begun in chunk 71, the double sine and
-cosine and the far reduction (S525 to S527); each group done with its
-step.</p>
+S603), as S568 proposed, the fifth group's 32-bit limbs not taken; the
+double exp2 in chunk 83 (S616 to S619), the first of exp's and log's
+kin. <strong>Flag:</strong> a plan, begun in chunk 71, the double sine
+and cosine and the far reduction (S525 to S527); each group done with
+its step.</p>
 </blockquote>
 <h3 id="s524-to-s538-chunk-71-20261127">S524 to S538: chunk 71,
 2026.11.27</h3>
@@ -18035,8 +18041,8 @@ within 9 and 5 in 100 of the C library's sine and cosine, correctly
 rounded. Against: a second pair in the header, 30 lines, whose text must
 follow the first's. The alternatives: a polynomial in doubles, the last
 phase far more often; the table's parts split ahead of time, a second
-table; Ziv's test, a second test to prove. Recommended: as taken.
-Taken.</p>
+table; Ziv's test, a second test to prove. Recommended: as taken. Taken.
+Ruled 2026.12.11 (10:16): A, as recommended.</p>
 </blockquote>
 <p><strong>S614. How the chunk proves itself:
 <code>proofs/sincos_small.py</code> derives the small pair's body from
@@ -18069,8 +18075,8 @@ the small path's pair is the general pair.</li>
 general one by a script, the values' equality argued, and both checked
 against chunk 81's bits at 200,000,000 arguments in three builds and in
 the tests. Against: none of note. The alternative: the references alone,
-fewer arguments and no check of the pair. Recommended: as taken.
-Taken.</p>
+fewer arguments and no check of the pair. Recommended: as taken. Taken.
+Ruled 2026.12.11 (10:16): A, as recommended.</p>
 </blockquote>
 <p><strong>S615. The delivery: chunk 82's zip, cut on chunk 81's tip,
 for the window after the interfaces' freeze, with chunk 80's and chunk
@@ -18090,7 +18096,197 @@ window lost; the zips share <code>split.py</code> and the pages, which
 <blockquote>
 <p><strong>Review.</strong> Taken: for, S589 in the window it was ruled
 for, no interface changed; against, a zip that needs two before it. The
-alternative: waiting for them to land. Recommended: as taken. Taken.</p>
+alternative: waiting for them to land. Recommended: as taken. Taken.
+Ruled 2026.12.11 (10:16): A, as recommended.</p>
+</blockquote>
+<h3 id="s616-to-s620-chunk-83-20261211">S616 to S620: chunk 83,
+2026.12.11</h3>
+<p>The record:
+<code>_handoffs/math98_chunk83_2026.12.11/README.md</code>.</p>
+<p>Chunk 83's decisions, S616 to S620: the double exp2 correctly rounded
+in double arithmetic, on exp's phases, the first of exp's and log's kin
+in S523's order, and the plain double exp2 ours, as ruling 12 has it,
+after the interfaces' freeze of 2026.12.11 and before the features' of
+2026.12.18. His rulings of 2026.12.11 at 10:16, each of chunk 82's three
+decisions as recommended, accept S613 to S615; they are recorded here,
+in the reviews. The chunk is cut on chunk 82's tip, which his main does
+not hold yet, nor chunk 80's or 81's. Nothing here rests on a decision
+still open.</p>
+<p><strong>S616. <code>exp2_pure</code> for double in double arithmetic,
+on exp's phases: x = k/128 + d, k = 128 e + j the integer nearest 128 x,
+d exact, |d| &lt;= 1/256; then 2^x = 2^e 2^(j/128) e^r, r = d ln2 taken
+as a pair r1 + r2 - d H exactly by dd.h's product, d L rounded, ln2 = H
++ L but for 2^-110.4 - within 2^-114.5 of r, the argument exp's phases
+take (<code>d_internal_math_exp2_arg_of_dbl</code>). The first phase is
+exp's estimate, rounded where 2^-63 of its high part either side allows
+at every k: exp's tighter bound where k is 0 assumes r2 = 0, which d ln2
+does not give. The second is exp's. The third computes |d| ln2 in fixed
+point and takes exp's series, table product and rounding (S617). The
+common path, 2^-54 &lt;= |x| &lt;= 1021, told by x^2 rounded, rounds the
+first phase's value and scales it by 2^e exactly, the rest out of line;
+below 2^-54 2^x rounds to 1, from 1024 to +inf, at or below -1075 to +0;
+near the ends the first phase's own rounding, the subnormals' among it.
+Where double is evaluated wider than double, a 32-bit x87,
+<code>exp2_pure</code> keeps the long double kernel's body.</strong>
+Instructions a call (<code>raw/count_before.txt</code>,
+<code>raw/count_after.txt</code>), by gcc 13 at -O2 for x86-64: uniform
+on [-1022, 1023], 631.1 to 103.0; on [-1, 1], 510.9 to 103.0; by binades
+from 2^-50 to 2^9, 515.3 to 103.4; near the ends, [-1074, -1022] and
+[1023, 1024), 625.6 to 146.7. At -march=x86-64-v3, with fused
+multiply-adds: 626.1 to 67.2, 505.9 to 67.0, 510.3 to 67.2 and 620.6 to
+106.1. The C library's exp2 at the same arguments: 58.5, 52.0, 52.0 and
+89.6. The first phase leaves about 1.4 arguments in 1,000 to the second,
+which decides every one of 20,000,000 random arguments; the third takes
+only arguments within about 2^-100 of a rounding midpoint, such as the
+54 hard references. The long double body agreed at 4,000,000 random
+arguments and at 2,424 of the 2,425 references; it rounded Lefevre and
+Muller's hardest argument, 0x1.e4596526bf94dp-10, the wrong way.</p>
+<ul>
+<li>Alternative: 2^d by a polynomial in d of its own, as glibc's exp2
+does, no product by ln2: some 20 instructions fewer without fused
+multiply-adds, a handful with them, for a new polynomial in each of the
+three phases and its proof.</li>
+<li>Alternative: the long double body kept: five to six times the work,
+and not correctly rounded at the hardest argument.</li>
+<li>Alternative: exp of x ln2 rounded: the rounding of x ln2, up to |x
+ln2| 2^-53, becomes 2^x's relative error, hundreds of ulps near the top
+of the range.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, exp2 correctly rounded and
+proven at a sixth of the long double body's work, 103 instructions a
+call against 631, 1.15 to 1.29 times the C library's built with fused
+multiply-adds; its first two phases exp's own, so no new polynomial and
+no new proof of one; the long double body's wrong rounding of the
+hardest argument known made right. Against: the product by ln2, Dekker's
+without fused multiply-adds, some 20 instructions of the 103. The
+alternatives: 2^d by a polynomial of its own, a new polynomial and proof
+in each phase for those 20 instructions; the long double body kept, five
+to six times the work and not correctly rounded; exp of x ln2 rounded,
+hundreds of ulps off. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S617. Exp's third phase split: its tail - e^r's series, the
+table value's product and the rounding at 53 bits or the least subnormal
+- is a function of its own,
+<code>d_internal_math_exp_phase3_from_dbl</code>, which
+<code>d_internal_math_exp_phase3_dbl</code> and exp2's third phase both
+call, each with its own r; it sits in <code>exponential_dbl.h</code>
+before exp's third phase. Exp's bits the same.</strong>
+<code>tools/check_c83.c</code> hashes exp's results on chunk 82's tree
+and chunk 83's at 40,000,000 arguments in each of five regions, built
+plain, with fused multiply-adds and as C++17, and exp's third phase
+alone at 2,000,000 in each, plain and with fused multiply-adds: every
+hash the same. Exp's common path takes 101.3 instructions a call where
+it took 103.3, and 81.4 where 80.4 with fused multiply-adds: the code's
+layout, not its operations.</p>
+<ul>
+<li>Alternative: exp2's own copy of the 30 lines: two texts to keep
+alike.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one text for exp's and exp2's
+third phase, exp's bits shown the same at 200,000,000 arguments in three
+builds and its third phase alone at 10,000,000 in two. Against: none of
+note. The alternative: a copy, two texts to keep alike. Recommended: as
+taken. Taken.</p>
+</blockquote>
+<p><strong>S618. The plain double exp2 is <code>exp2_pure</code>, as
+ruling 12 has it for a function within about twice the C library's time:
+1.76 times glibc's instructions over the whole range, 1.98 on [-1, 1],
+1.64 near its ends; built with fused multiply-adds, 1.15, 1.29 and 1.18.
+Where double is evaluated wider than double, a 32-bit x87, it is the C
+library's from C++11, as exp is (S479), and before C++11, which has no
+exp2, <code>exp2_pure</code>; under <code>D_CFG_MATH_LIBRARY</code> 1,
+the C library's (S536). <code>math_common.h</code>'s knob names the
+double functions ours by ruling 12: sin, cos, tan, exp, exp2 and log,
+tan among them since chunk 78 (S586), which its text left out.</strong>
+At 50,000,000 random arguments in five regions
+(<code>raw/lib_counts.txt</code>), glibc's exp2 differs from
+<code>exp2_pure</code> at 27,887, about 1 in 1,800, each by one ulp, and
+at every one <code>exp2_pure</code> lies nearer 2^x, by mpmath at 300
+bits.</p>
+<ul>
+<li>Alternative: the C library's kept: some 40 in 100 fewer
+instructions, not correctly rounded, the bits the platform's.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the plain exp2 correctly
+rounded, the same bits wherever double is evaluated in double, within
+ruling 12's factor of two: 1.64 to 1.98 times the C library's
+instructions plain, 1.15 to 1.29 with fused multiply-adds; the library's
+misrounds about 1 argument in 1,800. Against: on [-1, 1], built without
+fused multiply-adds, at the edge of ruling 12's factor, 1.98. The
+alternative: the library's kept, some 40 in 100 fewer instructions, not
+correctly rounded, the platform's bits. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S619. How the chunk proves itself:
+<code>proofs/exp2_phases.py</code>, in exact rationals, checks that
+exp2's argument meets the hypotheses chunk 51's proofs of exp's phases
+rest on - |r1| &lt;= 0.0027077, below 0.00271; |r2| &lt;= 2^-61.5, below
+2^-61; r1 + r2 within 2^-114.58 of d ln2, below exp's 2^-113.9; the
+second phase's pair within its bounds; e and j within exp's - so those
+proofs hold for 2^x; and the common path's test, its e from -1021 to
+1021, and the ends. It reruns chunk 51's count of the third phase with
+|d| ln2's error, below 1.004 units of 2^-224 where exp's r's is 3.1:
+within 47.2 units of the exact value, 2^-218.4 of it. Lefevre and
+Muller's six hardest arguments of 2^x, their search of every double but
+the integers, measured at 400 bits: the nearest image lies 2^-112.54
+from a test number at 53 bits - a double or a midpoint, so the
+subnormals' coarser boundaries too - 105.9 bits above the third phase's
+bound.</strong> <code>math_tests_exp2_refs.h</code>, by
+<code>tools/refs_exp2_c83.py</code> at 400 bits: 2,425 arguments, 2,048
+random, 256 within 2^-66 of a midpoint, 32 of them with subnormal
+results, 54 within 2^-102 - the one of the six whose image lies near a
+midpoint, and 53 of the 116 that <code>tools/hard_exp2_c83.c</code>'s
+window search screened in five binades of each sign - and 67 edges, the
+other five of the six among them. <code>t_exponential.c</code> checks
+<code>exp2_pure</code> exactly at each, each phase alone where its
+phases run, the second and third each reached; the common path against
+the phases at 10,000,000 random arguments and about its ends; the plain
+exp2 <code>exp2_pure</code> there; and, from C++14, four constants
+through the second and third phases with the run time's bits.
+<code>tools/check_c83.c</code> runs the phases alone against
+<code>exp2_pure</code> at 20,000,000 arguments, plain and with fused
+multiply-adds: none differs.</p>
+<ul>
+<li>Alternative: Gappa proofs anew for exp2's phases: the same
+inequalities, the phases' code unchanged.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, exp2's argument checked in exact
+rationals against the hypotheses chunk 51's proofs rest on, so those
+proofs carry over; the third phase's bound counted again; the published
+worst cases measured at 400 bits; every phase checked alone at 2,425
+references, the common path at 10,000,000 arguments, and the phases
+against each other at 20,000,000 in two builds. Against: the proof a
+script of inequalities, not a machine-checked one, resting on Lefevre
+and Muller's search for the worst cases. The alternative: Gappa anew,
+the same inequalities over unchanged code. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S620. The delivery: chunk 83's zip, cut on chunk 82's tip,
+for the window after the interfaces' freeze, with chunk 80's, 81's and
+82's zips before it: the window's <code>--base-of</code> names chunk
+83's zip, <code>ccf716e09</code> and those three zips, in order. No
+interface changes: the public names and signatures are as they were, and
+the new functions are internal; the plain exp2's results are now
+correctly rounded.</strong> Its files: <code>exponential_dbl.h</code>,
+<code>exponential_dbl_log.h</code> and <code>math_common.h</code>; the
+generator's <code>exp_d.py</code>, <code>exponential.py</code>,
+<code>self_test.py</code> and <code>split.py</code>;
+<code>t_exponential.c</code> and the new
+<code>math_tests_exp2_refs.h</code>; and the module's three pages.</p>
+<ul>
+<li>Alternative: waiting for chunks 80 to 82 to land: days of the window
+lost; the zips share <code>split.py</code> and the pages, which
+<code>--base-of</code> orders.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the double exp2 in the window,
+no interface changed; against, a zip that needs three before it. The
+alternative: waiting for them to land, days of the window lost.
+Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>

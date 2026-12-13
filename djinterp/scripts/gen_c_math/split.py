@@ -240,6 +240,7 @@ SPLITS = {
          "and fast exp among them",
          {"also": [r"^// dj_internal_math_exp_arg_dbl$",
                    r"^// d_internal_math_exp_side_dbl$",
+                   r"^// d_internal_math_exp_phase3_from_dbl$",
                    r"^// d_internal_math_exp_phase3_dbl$"]}),
         ("exponential_dbl_log.h", r"^// 3\.3    Natural logarithm",
          "the double family's logarithms, its correctly rounded and fast log "
@@ -260,8 +261,10 @@ SPLIT_DATE = "2026.11.28"
 SPLIT_REVISED = {}
 # a part revised since PART_DATE: its own date
 PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.10",
-                "exponential_dbl.h": "2026.12.11", "sin_table.h": "2026.12.11",
-                "sin_cos_dbl.h": "2026.12.11", "tan_dbl.h": "2026.12.11"}
+                "exponential_dbl.h": "2026.12.11",
+                "exponential_dbl_log.h": "2026.12.11",
+                "sin_table.h": "2026.12.11", "sin_cos_dbl.h": "2026.12.11",
+                "tan_dbl.h": "2026.12.11"}
 
 
 def strip_c_comments(text):

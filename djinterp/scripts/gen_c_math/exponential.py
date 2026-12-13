@@ -3,7 +3,7 @@
 One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (FAMILIES, banner, instantiate, overload_section)
-from .self_test import (exp_d_swap)
+from .self_test import (exp2_d_swap, exp_d_swap)
 from .log_d import (log_d_swap)
 
 
@@ -1151,7 +1151,7 @@ def exponential():
         body = body.replace("@CEXPM1@", {"float": "expm1f", "double": "expm1", "long double": "expm1l"}[ctype])
         family = instantiate(body, suffix, ctype, prefix, prose)
         if suffix == "d":
-            family = log_d_swap(exp_d_swap(family))
+            family = log_d_swap(exp2_d_swap(exp_d_swap(family)))
         text += family
     text += overload_section("5.  ONE NAME FOR EVERY FAMILY (C++)", EXPONENTIAL_OVERLOADS)
     text += EXPONENTIAL_TAIL

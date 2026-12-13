@@ -1081,13 +1081,50 @@ d_internal_math_exp_phase2_dbl(
 // exponential misses a rounding boundary, relatively, so the computed value
 // rounds as the exact one does.
 
+// d_internal_math_exp_phase3_from_dbl
+//   2^_e 2^(_j/128) e^r rounded, r = _r 2^-224 of sign _negative, |r| <
+// 2^-8, in fixed point: e^r by its series; times the table value; then
+// rounded at 53 bits, or at the least subnormal, as the exact value is. The
+// third phases of exp and exp2 (S617) share it, each with its own r.
+D_MATH_FN double
+d_internal_math_exp_phase3_from_dbl(
+    struct dj_internal_math_exp_fixed_dbl _r,
+    bool                                  _negative,
+    int                                   _j,
+    int                                   _e
+)
+{
+    const struct dj_internal_math_exp_fixed_dbl s =
+        d_internal_math_exp_series_dbl(_r, _negative);
+    const struct dj_internal_math_exp_fixed_dbl y =
+        d_internal_math_exp_fixed_mul_dbl(
+            d_internal_math_exp_fixed_read_dbl(60 + (57 * _j), 57, 0), s);
+    int place = d_internal_math_exp_fixed_bits_dbl(y) - 53;
+
+    // the least subnormal's place, where the result is below 2^-1022
+    if ( (_e + ((d_internal_math_exp_fixed_bits_dbl(y) - 1) - 224)) < -1022 )
+    {
+        place = 224 - 1074 - _e;
+    }
+
+    {
+        const double m = d_internal_math_exp_fixed_round_dbl(y, place);
+        // m 2^(place - 224 + e), in two steps within the normal range
+        const int e = (place - 224) + _e;
+
+        return (e < -1022)
+            ? ((m * d_internal_math_exp_pow2_dbl(e + 1022)) *
+               d_internal_math_exp_pow2_dbl(-1022))
+            : d_internal_math_exp_times_pow2_dbl(m, e);
+    }
+}
+
 // d_internal_math_exp_phase3_dbl
 //   exp(x) from _x and _a in fixed point, correctly rounded: r = x - k ln2/128
-// from x exactly and k ln2/128 truncated, both of x's sign; e^r by its
-// series; times the table value, within 51.4 units of 2^-224 of the exact
-// value; then rounded at 53 bits, or at the least subnormal, as the exact
-// value is: no rounding boundary is known to lie so close (section 3.2's
-// note).
+// from x exactly and k ln2/128 truncated, both of x's sign; then
+// d_internal_math_exp_phase3_from_dbl, within 51.4 units of 2^-224 of the
+// exact value; rounded as the exact value is: no rounding boundary is known
+// to lie so close (section 3.2's note).
 D_MATH_FN double
 d_internal_math_exp_phase3_dbl(
     double                              _x,
@@ -1102,29 +1139,9 @@ d_internal_math_exp_phase3_dbl(
     const struct dj_internal_math_exp_fixed_dbl r =
         below ? d_internal_math_exp_fixed_sub_dbl(c, x)
               : d_internal_math_exp_fixed_sub_dbl(x, c);
-    const struct dj_internal_math_exp_fixed_dbl s =
-        d_internal_math_exp_series_dbl(r, (_x < 0.0) != below);
-    const struct dj_internal_math_exp_fixed_dbl y =
-        d_internal_math_exp_fixed_mul_dbl(
-            d_internal_math_exp_fixed_read_dbl(60 + (57 * _a.j), 57, 0), s);
-    int place = d_internal_math_exp_fixed_bits_dbl(y) - 53;
 
-    // the least subnormal's place, where the result is below 2^-1022
-    if ( (_a.e + ((d_internal_math_exp_fixed_bits_dbl(y) - 1) - 224)) < -1022 )
-    {
-        place = 224 - 1074 - _a.e;
-    }
-
-    {
-        const double m = d_internal_math_exp_fixed_round_dbl(y, place);
-        // m 2^(place - 224 + e), in two steps within the normal range
-        const int e = (place - 224) + _a.e;
-
-        return (e < -1022)
-            ? ((m * d_internal_math_exp_pow2_dbl(e + 1022)) *
-               d_internal_math_exp_pow2_dbl(-1022))
-            : d_internal_math_exp_times_pow2_dbl(m, e);
-    }
+    return d_internal_math_exp_phase3_from_dbl(r, (_x < 0.0) != below,
+                                               _a.j, _a.e);
 }
 
 // d_internal_math_exp_slow_dbl

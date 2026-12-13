@@ -4,8 +4,8 @@ One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (banner)
 from .exp_d import (EXP_D_P1, EXP_D_P2, EXP_D_SECTION, EXP_D_SECTION_3,
-                    exp_d_constants, exp_d_digits_literal, exp_d_hex_literal,
-                    exp_d_phase3_digits, exp_d_table_macro)
+                    exp2_d_section, exp_d_constants, exp_d_digits_literal,
+                    exp_d_hex_literal, exp_d_phase3_digits, exp_d_table_macro)
 
 
 # -----------------------------------------------------------------------------
@@ -269,6 +269,13 @@ def exp_d_section():
                 lines.append(line)
         third = third.replace(key, "\n".join(lines))
     return text + third
+
+
+def exp2_d_swap(text):
+    """the double family's text with its base-2 exponential replaced (S616)."""
+    a = text.index("// 3.4    Base-2 exponential\n")
+    b = text.index("// 3.5    Base-2 and base-10 logarithms\n")
+    return text[:a] + exp2_d_section() + "\n" + text[b:]
 
 
 def exp_d_swap(text):
