@@ -301,10 +301,9 @@ d_ftp_time_to_unix(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    const int64_t days = d_ftp_internal_days_from_civil(
-                             (int64_t)_time->year,
-                             _time->month,
-                             _time->day);
+    const int64_t days = d_ftp_internal_days_from_civil((int64_t)_time->year,
+                                                        _time->month,
+                                                        _time->day);
 
     *_out_seconds = (days * SECONDS_PER_DAY)          +
                     ((int64_t)_time->hour * 3600)     +

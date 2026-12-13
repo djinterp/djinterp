@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/net/cpp/curl/curl.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -712,11 +712,10 @@ NS_INTERNAL
     {
         try
         {
-            _state.headers->push_back(
-                DHeaderField(std::string(_name.data,
-                                         _name.length),
-                             std::string(_value.data,
-                                         _value.length)));
+            _state.headers->push_back(DHeaderField(std::string(_name.data,
+                                                               _name.length),
+                                                   std::string(_value.data,
+                                                               _value.length)));
 
             return true;
         }
@@ -784,11 +783,10 @@ NS_INTERNAL
         const dj_pack_text& _value
     ) D_NOEXCEPT
     {
-        _state.headers->push_back(
-            DHeaderField(std::string(_name.data,
-                                     _name.length),
-                         std::string(_value.data,
-                                     _value.length)));
+        _state.headers->push_back(DHeaderField(std::string(_name.data,
+                                                           _name.length),
+                                               std::string(_value.data,
+                                                           _value.length)));
 
         return true;
     }

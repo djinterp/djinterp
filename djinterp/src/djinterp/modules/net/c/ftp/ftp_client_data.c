@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_client_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // corresponding header
 // std
@@ -893,11 +893,10 @@ d_ftp_internal_client_receive(
         // included
         if (io != D_FTP_IO_OK)
         {
-            return d_ftp_internal_client_failure(
-                       _client,
-                       &_client->data,
-                       io,
-                       D_FTP_ERROR_DATA_CONNECTION);
+            return d_ftp_internal_client_failure(_client,
+                                                 &_client->data,
+                                                 io,
+                                                 D_FTP_ERROR_DATA_CONNECTION);
         }
 
         const enum dj_ftp_error error =

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/net_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -807,14 +807,13 @@ d_net_url_take_rest(
     const size_t          path_end = d_net_url_find(_text,
                                                     _pos,
                                                     "?#");
-    enum dj_net_url_error result   = d_net_url_scan(
-                                         d_net_url_view(_text,
-                                                        _pos,
-                                                        path_end),
-                                         _pos,
-                                         d_net_url_allows_path,
-                                         D_NET_URL_ERROR_PATH,
-                                         _error_at);
+    enum dj_net_url_error result   = d_net_url_scan(d_net_url_view(_text,
+                                                                   _pos,
+                                                                   path_end),
+                                                    _pos,
+                                                    d_net_url_allows_path,
+                                                    D_NET_URL_ERROR_PATH,
+                                                    _error_at);
     size_t                next     = path_end;
 
     _out->path = d_net_url_view(_text,

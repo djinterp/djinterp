@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/net/cpp/sftp/sftp_client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -748,11 +748,10 @@ public:
         const Walker& _walker
     ) D_NOEXCEPT
     {
-        return from_c(::d_sftp_client_list(
-                            &m_client,
-                            _path,
-                            &internal::entry_call<const Walker>,
-                            internal::context_of(_walker)));
+        return from_c(::d_sftp_client_list(&m_client,
+                                           _path,
+                                           &internal::entry_call<const Walker>,
+                                           internal::context_of(_walker)));
     }
 
     /**
@@ -971,12 +970,11 @@ public:
         const DAttributes* _attributes = NULL
     ) D_NOEXCEPT
     {
-        return from_c(::d_sftp_client_put(
-                            &m_client,
-                            _path,
-                            _attributes,
-                            &internal::source_call<const Source>,
-                            internal::context_of(_source)));
+        return from_c(::d_sftp_client_put(&m_client,
+                                          _path,
+                                          _attributes,
+                                          &internal::source_call<const Source>,
+                                          internal::context_of(_source)));
     }
 
     /**

@@ -568,10 +568,9 @@ d_http1_check_host(
                                                             name,
                                                             0u);
     const size_t              second = (first < count)
-                                           ? d_http1_fields_index(
-                                                 &_out->fields,
-                                                 name,
-                                                 first + 1u)
+                                           ? d_http1_fields_index(&_out->fields,
+                                                                  name,
+                                                                  first + 1u)
                                            : count;
     struct dj_net_url         url    = { .port = 0u };
 

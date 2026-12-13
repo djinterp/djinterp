@@ -847,13 +847,11 @@ d_sftp_internal_client_limits(
     }
 
     _client->read_size  = d_sftp_internal_chunk(
-                              d_sftp_internal_packet_cap(
-                                  limits.read_length,
-                                  limits.packet_length));
+                              d_sftp_internal_packet_cap(limits.read_length,
+                                                         limits.packet_length));
     _client->write_size = d_sftp_internal_chunk(
-                              d_sftp_internal_packet_cap(
-                                  limits.write_length,
-                                  limits.packet_length));
+                              d_sftp_internal_packet_cap(limits.write_length,
+                                                         limits.packet_length));
 
     return D_SFTP_OK;
 }
@@ -1161,11 +1159,10 @@ d_sftp_client_realpath(
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_single_name(
-                                      _client,
-                                      id,
-                                      _out,
-                                      _capacity);
+                                : d_sftp_internal_client_single_name(_client,
+                                                                     id,
+                                                                     _out,
+                                                                     _capacity);
 }
 
 /*
@@ -1381,11 +1378,10 @@ d_sftp_client_readlink(
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_single_name(
-                                      _client,
-                                      id,
-                                      _out,
-                                      _capacity);
+                                : d_sftp_internal_client_single_name(_client,
+                                                                     id,
+                                                                     _out,
+                                                                     _capacity);
 }
 
 /*

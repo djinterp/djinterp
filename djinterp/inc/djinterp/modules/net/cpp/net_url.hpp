@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/net/cpp/net_url.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -1710,10 +1710,9 @@ parse_query(
 
             if (eq == std::string::npos)
             {
-                result.push_back(
-                    DQueryParam(percent_decode(token,
-                                               true),
-                                std::string()));
+                result.push_back(DQueryParam(percent_decode(token,
+                                                            true),
+                                             std::string()));
             }
             else
             {

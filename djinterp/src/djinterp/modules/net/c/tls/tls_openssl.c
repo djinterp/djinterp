@@ -1058,9 +1058,8 @@ d_internal_tls_openssl_use_identity(
     }
     else
     {
-        status = d_internal_tls_openssl_use_pem_chain(
-                     _library,
-                     _config->certificate_pem);
+        status = d_internal_tls_openssl_use_pem_chain(_library,
+                                                      _config->certificate_pem);
     }
 
     // the key, likewise
@@ -1075,9 +1074,8 @@ d_internal_tls_openssl_use_identity(
     }
     else if (status == D_TLS_OK)
     {
-        status = d_internal_tls_openssl_use_pem_key(
-                     _library,
-                     _config->private_key_pem);
+        status = d_internal_tls_openssl_use_pem_key(_library,
+                                                    _config->private_key_pem);
     }
 
     // the key must belong to the certificate

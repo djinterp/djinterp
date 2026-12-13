@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/net/cpp/server.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -233,8 +233,7 @@ NS_INTERNAL
         std::size_t&       _out
     )
     {
-        const std::string digits = ::djinterp::net::http_trim_whitespace(
-                                         _text);
+        const std::string digits = ::djinterp::net::http_trim_whitespace(_text);
         std::size_t       value  = 0;
 
         // no digits is no size

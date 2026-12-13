@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/tcp/tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // corresponding header
 // std
@@ -2502,9 +2502,8 @@ d_tcp_limit(
         return D_NET_OK;
     }
 
-    const enum dj_net_error limited = d_tcp_connection_set_timeout(
-                                          _connection,
-                                          _timeout_ms);
+    const enum dj_net_error limited = d_tcp_connection_set_timeout(_connection,
+                                                                   _timeout_ms);
 
     // a connection that could hang is no connection
     if (limited != D_NET_OK)
@@ -2584,10 +2583,9 @@ d_tcp_connect(
 
     const struct dj_tcp_options* chosen    = (_options) ? _options
                                                        : &defaults;
-    const enum dj_net_error      connected = d_tcp_connect_protocol(
-                                                 _connection,
-                                                 _endpoint,
-                                                 chosen);
+    const enum dj_net_error      connected = d_tcp_connect_protocol(_connection,
+                                                                    _endpoint,
+                                                                    chosen);
 
     // a connection that failed to open has nothing to limit
     if (connected != D_NET_OK)

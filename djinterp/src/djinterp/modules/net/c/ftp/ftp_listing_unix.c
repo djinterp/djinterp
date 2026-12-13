@@ -364,14 +364,12 @@ d_ftp_internal_place_year(
     struct dj_ftp_time*       _time
 )
 {
-    const int64_t today = d_ftp_internal_days_from_civil(
-                              (int64_t)_now->year,
-                              _now->month,
-                              _now->day);
-    const int64_t then  = d_ftp_internal_days_from_civil(
-                              (int64_t)_now->year,
-                              _time->month,
-                              _time->day);
+    const int64_t today = d_ftp_internal_days_from_civil((int64_t)_now->year,
+                                                         _now->month,
+                                                         _now->day);
+    const int64_t then  = d_ftp_internal_days_from_civil((int64_t)_now->year,
+                                                         _time->month,
+                                                         _time->day);
 
     _time->year = (uint16_t)((then > (today + 1)) ? (_now->year - 1u)
                                                   : _now->year);

@@ -1552,12 +1552,11 @@ d_imap_internal_capability_add(
     {
         _caps->set |= D_IMAP_CAPABILITY_BIT(D_IMAP_CAPABILITY_APPENDLIMIT);
 
-        return d_imap_internal_parse_decimal(
-                   d_imap_internal_span(_atom.data,
-                                        12,
-                                        _atom.length),
-                   D_IMAP_NUMBER64_MAX,
-                   &_caps->append_limit);
+        return d_imap_internal_parse_decimal(d_imap_internal_span(_atom.data,
+                                                                  12,
+                                                                  _atom.length),
+                                             D_IMAP_NUMBER64_MAX,
+                                             &_caps->append_limit);
     }
 
     // else a capability by name

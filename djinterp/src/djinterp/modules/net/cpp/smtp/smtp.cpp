@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/net/cpp/smtp/smtp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/smtp/smtp.hpp"  // corresponding header
 
@@ -833,8 +833,7 @@ NS_INTERNAL
         std::size_t                   _length
     ) D_NOEXCEPT
     {
-        const DAskMessage call = { static_cast<const DServerState*>(
-                                       _context),
+        const DAskMessage call = { static_cast<const DServerState*>(_context),
                                    _info,
                                    _data,
                                    _length };
@@ -867,8 +866,7 @@ NS_INTERNAL
         std::size_t                   _length
     ) D_NOEXCEPT
     {
-        const DAskDeliver call = { static_cast<const DServerState*>(
-                                       _context),
+        const DAskDeliver call = { static_cast<const DServerState*>(_context),
                                    _info,
                                    _index,
                                    _recipient,
@@ -1663,8 +1661,7 @@ DVoidResult DClient::open(
     }
 
     state->stream  = _connection;
-    state->adapter = new (std::nothrow) net::DCConnectionAdapter(
-                                            *_connection);
+    state->adapter = new (std::nothrow) net::DCConnectionAdapter(*_connection);
 
     ::dj_smtp_client_attach_options kernel_options =
         ::dj_smtp_client_attach_options();
@@ -1791,8 +1788,7 @@ DResult<DClient> DClient::attach(
     options.secure      = _secure;
     options.helo_domain = _helo_domain;
 
-    return attach(static_cast<std::unique_ptr<net::DConnection>&&>(
-                      _connection),
+    return attach(static_cast<std::unique_ptr<net::DConnection>&&>(_connection),
                   options);
 }
 #endif  // D_MOVE_ENABLED
@@ -2119,8 +2115,7 @@ send(
     // a user means authentication first
     if (!_credentials.user.empty())
     {
-        const DReplyResult authenticated = session.authenticate(
-                                                       _credentials);
+        const DReplyResult authenticated = session.authenticate(_credentials);
 
         // refused credentials end the delivery
         if (!authenticated.has_value())
@@ -2303,13 +2298,12 @@ DVoidResult DServer::listen_local(
     {
         ::d_tcp_listener_close(&m_state->listener);
 
-        return internal::fail(
-                   (opened == D_NET_ERROR_ADDRESS_INVALID)
-                       ? D_SMTP_ERROR_INVALID_ARGUMENT
-                       : (opened == D_NET_ERROR_UNSUPPORTED)
-                             ? D_SMTP_ERROR_UNSUPPORTED
-                             : internal::listen_error(opened),
-                   D_NULLPTR);
+        return internal::fail((opened == D_NET_ERROR_ADDRESS_INVALID)
+                                  ? D_SMTP_ERROR_INVALID_ARGUMENT
+                                  : (opened == D_NET_ERROR_UNSUPPORTED)
+                                        ? D_SMTP_ERROR_UNSUPPORTED
+                                        : internal::listen_error(opened),
+                              D_NULLPTR);
     }
 
     m_state->port = 0u;

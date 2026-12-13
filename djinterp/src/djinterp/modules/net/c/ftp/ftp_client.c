@@ -549,11 +549,10 @@ d_ftp_internal_client_reply(
         // the control connection failed
         if (io != D_FTP_IO_OK)
         {
-            return d_ftp_internal_client_failure(
-                       _client,
-                       &_client->control,
-                       io,
-                       D_FTP_ERROR_CLOSED);
+            return d_ftp_internal_client_failure(_client,
+                                                 &_client->control,
+                                                 io,
+                                                 D_FTP_ERROR_CLOSED);
         }
 
         _client->input_start = 0u;

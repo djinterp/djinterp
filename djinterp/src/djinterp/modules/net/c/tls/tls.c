@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/tls/tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // corresponding header
 // std
@@ -2457,9 +2457,8 @@ d_tls_fingerprint_parse(
     {
         if (text.data[i - 1] == '=')
         {
-            text = d_net_ascii_trim_space(
-                       d_internal_tls_text(text.data + i,
-                                           text.length - i));
+            text = d_net_ascii_trim_space(d_internal_tls_text(text.data + i,
+                                                              text.length - i));
 
             break;
         }
@@ -3168,12 +3167,11 @@ d_tls_context_init(
 
     if (status == D_TLS_OK)
     {
-        status = d_internal_tls_engine_status(
-                     _engine->context_create(_config,
-                                             &plan,
-                                             &handle),
-                     false,
-                     false);
+        status = d_internal_tls_engine_status(_engine->context_create(_config,
+                                                                      &plan,
+                                                                      &handle),
+                                              false,
+                                              false);
     }
 
     if (status != D_TLS_OK)
@@ -4096,13 +4094,12 @@ d_internal_tls_read(
     {
         size_t count = 0;
 
-        status = d_internal_tls_engine_status(
-                     engine->read(_session->handle,
-                                  _buffer,
-                                  _capacity,
-                                  &count),
-                     true,
-                     true);
+        status = d_internal_tls_engine_status(engine->read(_session->handle,
+                                                           _buffer,
+                                                           _capacity,
+                                                           &count),
+                                              true,
+                                              true);
 
         if (status == D_TLS_OK)
         {
@@ -4189,13 +4186,12 @@ d_internal_tls_write(
     {
         size_t taken = 0;
 
-        status = d_internal_tls_engine_status(
-                     engine->write(_session->handle,
-                                   _data,
-                                   _size,
-                                   &taken),
-                     true,
-                     false);
+        status = d_internal_tls_engine_status(engine->write(_session->handle,
+                                                            _data,
+                                                            _size,
+                                                            &taken),
+                                              true,
+                                              false);
 
         if (status == D_TLS_OK)
         {

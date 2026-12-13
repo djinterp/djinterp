@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/modules/net/cpp/tls/tls.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -1340,10 +1340,9 @@ private:
                                           host)
                    : D_TLS_ERROR_OUT_OF_MEMORY;
         DTlsConnection* const tls    =
-            (status == D_TLS_OK) ? new (std::nothrow) DTlsConnection(
-                                                          _transport,
-                                                          made,
-                                                          _share)
+            (status == D_TLS_OK) ? new (std::nothrow) DTlsConnection(_transport,
+                                                                     made,
+                                                                     _share)
                                  : D_NULLPTR;
 
         // the session, the share and the transport go with a failure

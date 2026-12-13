@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/modules/net/cpp/ftp/ftp_client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -1006,11 +1006,10 @@ public:
         const Sink& _sink
     ) D_NOEXCEPT
     {
-        return from_c(::d_ftp_client_retrieve(
-                            &this->c(),
-                            _path,
-                            &internal::sink_call<const Sink>,
-                            internal::context_of(_sink)));
+        return from_c(::d_ftp_client_retrieve(&this->c(),
+                                              _path,
+                                              &internal::sink_call<const Sink>,
+                                              internal::context_of(_sink)));
     }
 
     /**
@@ -1063,11 +1062,10 @@ public:
         const Source& _source
     ) D_NOEXCEPT
     {
-        return from_c(::d_ftp_client_store(
-                            &this->c(),
-                            _path,
-                            &internal::source_call<const Source>,
-                            internal::context_of(_source)));
+        return from_c(::d_ftp_client_store(&this->c(),
+                                           _path,
+                                           &internal::source_call<const Source>,
+                                           internal::context_of(_source)));
     }
 
     /**

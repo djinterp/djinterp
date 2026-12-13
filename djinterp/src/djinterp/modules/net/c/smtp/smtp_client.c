@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/net/c/smtp/smtp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_client.h"  // corresponding header
 // std
@@ -2247,10 +2247,9 @@ d_internal_smtp_queue(
     // a full batch goes out before the next line joins it
     if (_line->length >= _batch->capacity - _batch->length)
     {
-        const enum dj_smtp_error flushed = d_internal_smtp_send(
-                                               _client,
-                                               _batch->data,
-                                               _batch->length);
+        const enum dj_smtp_error flushed = d_internal_smtp_send(_client,
+                                                                _batch->data,
+                                                                _batch->length);
 
         if (flushed != D_SMTP_OK)
         {
