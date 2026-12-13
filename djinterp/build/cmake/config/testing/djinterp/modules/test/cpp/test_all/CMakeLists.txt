@@ -35,6 +35,7 @@ djinterp_add_test_executable(djinterp_tests_all
         "${_util_dir}/archive/archive.cpp"    # internal::archive_create
     LIBRARIES
         djinterp_c_test                       # C's event alphabet
+        djinterp_c_test_output                # C's report model, for parity
     INCLUDES
         "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp"
         "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp/output"

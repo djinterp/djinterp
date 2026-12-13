@@ -92,6 +92,9 @@ VIII. CONVENIENCE      (test_report_runner_tests_convenience.cpp)
 
 IX.   COMPRESS         (test_report_runner_tests_compress.cpp)
       --------------------------------------------------------
+
+X.    PARITY           (test_report_runner_tests_parity.cpp)
+      ------------------------------------------------------
 */
 
 #ifndef DJINTERP_TESTS_TEST_REPORT_RUNNER_TESTS_
@@ -836,6 +839,13 @@ bool tests_report_runner_compress_store_is_loose();
 
 #endif  // D_TEST_REPORT_ENABLE_ARCHIVE
 
+// X.    PARITY   (test_report_runner_tests_parity.cpp)
+bool tests_report_runner_parity_console();
+
+bool tests_report_runner_parity_table();
+
+bool tests_report_runner_parity_values();
+
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 
@@ -1238,6 +1248,26 @@ dt::DModuleSpec report_runner_spec()
                       "any other type is rendered through its stream "
                       "insertion operator",
                       &tests_report_runner_to_report_string_generic },
+                }
+            },
+            dt::DBlockSpec{
+                "parity",
+                "Parity with the C builder, test_report_runner.h: the same "
+                "calls to a builder in each tier print the same console, "
+                "byte for byte, and finish with the same exit code.",
+                {
+                    { "tests_report_runner_parity_console",
+                      "300 random runs of every call, in colour and not, in "
+                      "every unit of time: one console, one exit code",
+                      &tests_report_runner_parity_console },
+                    { "tests_report_runner_parity_table",
+                      "the table runner in each tier, passing, failing and "
+                      "empty, prints and answers alike",
+                      &tests_report_runner_parity_table },
+                    { "tests_report_runner_parity_values",
+                      "D_CHECK_EQ and the C checks of a value show the same "
+                      "values, integers to their extremes",
+                      &tests_report_runner_parity_values },
                 }
             },
         }

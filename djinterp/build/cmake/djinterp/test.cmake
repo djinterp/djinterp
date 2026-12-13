@@ -12,6 +12,9 @@
 #   djinterp_c_test_sync: test.sync's C face, the managed threads and the
 # runs on them, over c/sync. A library of its own, so a suite that never
 # starts a thread links no thread library through DTest.
+#   djinterp_c_test_output: test.output's C face, the report model and the
+# runner's builder. A library of its own, so that a suite that writes no
+# report need not link it.
 # =============================================================================
 
 include("${CMAKE_CURRENT_LIST_DIR}/test_sources.cmake")
@@ -36,3 +39,11 @@ djinterp_add_library(djinterp_c_test_sync
     LINKS
         djinterp_c_test
         djinterp_c_sync)
+
+djinterp_add_library(djinterp_c_test_output
+    SOURCES
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/output/test_report.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/output/test_report_runner.c"
+    LINKS
+        djinterp_c_test
+        djinterp_c_runtime)

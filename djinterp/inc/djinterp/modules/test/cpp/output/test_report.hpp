@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -1379,7 +1379,8 @@ struct DTestReport
  * @param[in] _passed  how many passed.
  * @param[in] _total   how many in all.
  * @return the percentage; a total of zero gives "0.00%", never a division by
- *         zero.
+ *         zero. Any counts give it whole, with its decimals and its sign, as
+ *         C's d_test_report_pass_rate does.
  */
 D_NODISCARD
 D_INLINE
@@ -1389,7 +1390,8 @@ report_pass_rate(
     std::size_t _total
 )
 {
-    char buf[16]{};
+    // room for any size_t's percentage, so a rate is never cut short
+    char buf[48]{};
 
     // nothing to divide by
     if (_total == 0)
@@ -1623,7 +1625,9 @@ NS_END  // internal
  * An empty pattern falls back to "{module}.{ext}", so a caller that sets no
  * pattern still gets a sensible file for each module. The module's name and
  * the title are cleaned; the pattern's literal parts (with any directory the
- * caller puts first) are kept as they are.
+ * caller puts first) are kept as they are. The pattern is read once, so text
+ * a placeholder brings in (a module named "{ext}", say) is not read as a
+ * placeholder in turn. C's d_test_report_file_name does the same.
  */
 D_NODISCARD
 D_INLINE
@@ -1636,11 +1640,18 @@ expand_report_file_name(
     const std::string& _ext
 )
 {
-    std::string out  = _pattern.empty() ? std::string("{module}.{ext}")
-                                        : _pattern;
-    std::string date{};
-    std::string time_of_day{};
-    char        ibuf[32]{};
+    const std::string pattern = _pattern.empty()
+                                    ? std::string("{module}.{ext}")
+                                    : _pattern;
+    const std::string module  =
+        internal::sanitize_file_component_helper(_module);
+    const std::string title   =
+        internal::sanitize_file_component_helper(_title);
+    std::string       out{};
+    std::string       date{};
+    std::string       time_of_day{};
+    char              ibuf[32]{};
+    std::size_t       i = 0;
 
     internal::report_timestamp_helper(date,
                                       time_of_day);
@@ -1650,26 +1661,51 @@ expand_report_file_name(
                   "%zu",
                   _index);
 
-    out = internal::replace_all_helper(
-        out,
-        "{module}",
-        internal::sanitize_file_component_helper(_module));
-    out = internal::replace_all_helper(
-        out,
-        "{title}",
-        internal::sanitize_file_component_helper(_title));
-    out = internal::replace_all_helper(out,
-                                       "{index}",
-                                       std::string(ibuf));
-    out = internal::replace_all_helper(out,
-                                       "{date}",
-                                       date);
-    out = internal::replace_all_helper(out,
-                                       "{time}",
-                                       time_of_day);
-    out = internal::replace_all_helper(out,
-                                       "{ext}",
-                                       _ext);
+    const std::string  index(ibuf);
+    const char* const  tokens[6] = { "{module}",
+                                     "{title}",
+                                     "{index}",
+                                     "{date}",
+                                     "{time}",
+                                     "{ext}" };
+    const std::string* values[6] = { &module,
+                                     &title,
+                                     &index,
+                                     &date,
+                                     &time_of_day,
+                                     &_ext };
+
+    // the pattern, once: a placeholder's text is not read again
+    while (i < pattern.size())
+    {
+        bool found = false;
+
+        // a placeholder at this place
+        for (std::size_t k = 0; k < 6; ++k)
+        {
+            const std::size_t length = std::char_traits<char>::length(
+                                           tokens[k]);
+
+            // this one
+            if (pattern.compare(i,
+                                length,
+                                tokens[k]) == 0)
+            {
+                out.append(*values[k]);
+                i     += length;
+                found  = true;
+
+                break;
+            }
+        }
+
+        // a literal character
+        if (!found)
+        {
+            out.push_back(pattern[i]);
+            ++i;
+        }
+    }
 
     return out;
 }

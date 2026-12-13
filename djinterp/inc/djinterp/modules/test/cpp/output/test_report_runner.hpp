@@ -53,6 +53,13 @@
 * builder's core (the console and the report's gathering) is C++11, and the
 * PDF rides the C++17 gate. It depends on no third party.
 *
+*   Its C face. test_report_runner.h's struct dj_test_report_builder is the
+* same builder for C, over C's report model (test_report.h): the same calls
+* and the same console, character for character, which a parity block of
+* this header's suite holds the two to. Its console reads C's suite options
+* (where it goes, its colour, its unit of time); the documents are this
+* face's alone for now.
+*
 * HOW TO USE
 * ----------
 *     DReportBuilder rb(default_test_options());
@@ -85,7 +92,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*

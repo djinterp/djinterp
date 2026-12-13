@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_tests_rates.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // std
@@ -128,42 +128,25 @@ bool tests_report_pass_rate_exceeds_one_hundred_when_passed_exceeds_total()
     return true;
 }
 
-// tests_report_pass_rate_overflows_its_buffer_on_absurd_input
-//   A ROBUSTNESS NOTE, pinned as fact.
-//
-//   report_pass_rate formats into `char buf[16]`.  That is ample for any input
-// respecting passed <= total (max "100.00%", 7 chars), and it does not overflow
-// - snprintf truncates rather than smashing the stack.  But it TRUNCATES
-// SILENTLY, and the truncated result is not a percentage at all: it loses its
-// decimals and its '%' sign, and comes back as a bare run of digits.
-//
-//       report_pass_rate(SIZE_MAX, 1)  ->  "184467440737095"
-//
-//   which is 15 characters of a number that should have read
-// "1844674407370955161600.00%".  No '%', no decimals, no indication anything
-// went wrong.  Only reachable with a wildly out-of-contract count, so this is a
-// note rather than a bug - but a caller that hands in a garbage tally gets a
-// garbage string back rather than a diagnostic, and the string still looks
-// plausible.
-bool tests_report_pass_rate_overflows_its_buffer_on_absurd_input()
+// tests_report_pass_rate_keeps_its_shape_on_absurd_input
+//   report_pass_rate once formatted into `char buf[16]`, ample for any input
+// with passed <= total, but an out-of-contract count was cut silently to a
+// bare run of digits, with no decimals and no '%': a plausible-looking,
+// meaningless string. Its buffer now holds any size_t's percentage
+// (2026.12.12), as C's d_test_report_pass_rate does, so the absurd input
+// keeps its shape.
+bool tests_report_pass_rate_keeps_its_shape_on_absurd_input()
 {
     const std::string _absurd =
         dt::report_pass_rate(static_cast<std::size_t>(-1), 1);
 
-    //   it does not crash, and it does not overflow - snprintf is safe
-    D_RT_CHECK(!_absurd.empty());
+    //   whole: every digit, the decimals and the sign
+    D_RT_CHECK(_absurd.back() == '%');
+    D_RT_CHECK(contains(_absurd, ".00%"));
+    D_RT_CHECK(is_digits(_absurd.substr(0, _absurd.size() - 4)));
+    D_RT_CHECK(_absurd.size() > 16u);
 
-    //   ...but it was truncated to the buffer, losing the '%' entirely
-    D_RT_CHECK(_absurd.size() == 15u);              // 16 - 1 for the NUL
-    D_RT_CHECK(_absurd.back() != '%');              // <- no percent sign at all
-    D_RT_CHECK(!contains(_absurd, "%"));
-    D_RT_CHECK(!contains(_absurd, "."));            // ...and no decimal point
-
-    //   what came back is a bare digit run - a plausible-looking, meaningless
-    //   string
-    D_RT_CHECK(is_digits(_absurd));
-
-    //   for contrast, every in-contract input keeps its shape
+    //   and every in-contract input keeps its shape, as before
     D_RT_CHECK(dt::report_pass_rate(0, 1).back()   == '%');
     D_RT_CHECK(dt::report_pass_rate(1, 1).back()   == '%');
     D_RT_CHECK(dt::report_pass_rate(500, 999).back() == '%');
