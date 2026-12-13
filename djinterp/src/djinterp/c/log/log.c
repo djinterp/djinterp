@@ -150,6 +150,7 @@ d_internal_log_same(
     const char* _other
 )
 {
+    // compare the counted name with the terminated one, byte by byte
     for (size_t at = 0u; at < _size; ++at)
     {
         char a = _name[at];
@@ -182,6 +183,7 @@ d_internal_log_level_at(
     size_t _index
 )
 {
+    // the built-in levels come first, then the added ones
     if (_index < D_INTERNAL_LOG_BUILT_IN)
     {
         return &dj_internal_log_built_in[_index];
@@ -214,6 +216,7 @@ d_log_level_find(
         return 0u;
     }
 
+    // a level known by its name
     for (size_t index = 0u;
          (level = d_internal_log_level_at(index)) != NULL;
          ++index)
@@ -226,6 +229,7 @@ d_log_level_find(
         }
     }
 
+    // else the name may be a severity written in digits
     for (size_t index = 0u; index < _size; ++index)
     {
         if ( (_name[index] < '0') ||
@@ -255,6 +259,7 @@ d_log_level_name(
     const struct dj_log_level* level = NULL;
     const struct dj_log_level* best = NULL;
 
+    // the closest level at or below the severity
     for (size_t index = 0u;
          (level = d_internal_log_level_at(index)) != NULL;
          ++index)
@@ -286,6 +291,7 @@ d_log_level_add(
 {
     const size_t size  = (_name != NULL) ? strlen(_name) : 0u;
 
+    // refused: an empty name, one starting with a digit, a bad severity
     if ( (size == 0u) ||
          (_severity < 1u) ||
          (_severity > 24u) ||
@@ -295,6 +301,7 @@ d_log_level_add(
         return -1;
     }
 
+    // the name must be an identifier
     for (size_t at = 0u; at < size; ++at)
     {
         const char c = _name[at];
@@ -314,11 +321,13 @@ d_log_level_add(
     uint32_t found = d_log_level_find(_name,
                                       size);
 
+    // a name already known keeps its severity
     if (found != 0u)
     {
         return (found == _severity) ? 0 : -1;
     }
 
+    // no room for another level
     if (D_INTERNAL_LOG_BUILT_IN + dj_internal_log.level_count >=
         (size_t)D_CFG_LOG_LEVELS_MAX)
     {
@@ -432,6 +441,7 @@ d_log_code_key(
     parts[1] = (_code->name != NULL) ? "." : ":";
     parts[2] = _code->name;
 
+    // a code without a name is keyed by its number, written in decimal
     if (_code->name == NULL)
     {
         // the magnitude, unsigned, so INT32_MIN's has a value too
@@ -447,6 +457,7 @@ d_log_code_key(
         }
         while (number != 0u);
 
+        // a negative number keeps its sign
         if (_code->number < 0)
         {
             digits[--at] = '-';
@@ -455,6 +466,7 @@ d_log_code_key(
         parts[2] = digits + at;
     }
 
+    // an FNV-1a hash of the module, the separator and the name or number
     for (size_t part = 0u; part < 3u; ++part)
     {
         for (at = 0u;
@@ -487,6 +499,7 @@ d_internal_log_keys_meet(
     const struct dj_log_module* _other
 )
 {
+    // every pair of codes across the two modules
     for (size_t a = 0u; a < _module->count; ++a)
     {
         for (size_t b = 0u; b < _other->count; ++b)
@@ -517,6 +530,7 @@ d_internal_log_keys_collide(
     // each registered module's keys against the new one's
     for (size_t m = 0u; m < dj_internal_log.module_count; ++m)
     {
+        // a key two modules share would make two codes one
         if (d_internal_log_keys_meet(_module,
                                      dj_internal_log.modules[m]) != 0)
         {
@@ -565,10 +579,12 @@ d_internal_log_collides(
     const struct dj_log_module* _module
 )
 {
+    // every pair of codes in the module
     for (size_t a = 0u; a < _module->count; ++a)
     {
         for (size_t b = a + 1u; b < _module->count; ++b)
         {
+            // two codes with one number collide
             if (_module->codes[a]->number == _module->codes[b]->number)
             {
                 return 1;
@@ -596,6 +612,7 @@ d_internal_log_scope_name(
 {
     size_t at = 0u;
 
+    // copy the name, '.' made '_', as far as the scope name holds
     for (at = 0u;
          ( (_name[at] != '\0') &&
            (at + 1u < D_INTERNAL_LOG_SCOPE_NAME) );
@@ -1076,6 +1093,7 @@ d_internal_log_scope_of(
 {
     *_slot = 0u;
 
+    // the module's slot among the registered, where it has a scope
     for (size_t index = 0u;
          ( (_module != NULL) &&
            (index < dj_internal_log.module_count) );
@@ -1131,6 +1149,7 @@ d_internal_log_refresh(void)
     const uint64_t generation = 1u;
 #endif
 
+    // the cache is current
     if (dj_internal_log.generation == generation)
     {
         return;
@@ -1138,6 +1157,7 @@ d_internal_log_refresh(void)
 
     d_internal_log_lock();
 
+    // rebuild each slot's cache, the global one first
     for (size_t slot = 0u;
          ( (dj_internal_log.generation != generation) &&
            (slot <= dj_internal_log.module_count) );
@@ -1148,11 +1168,13 @@ d_internal_log_refresh(void)
         uint32_t scope = D_OPTION_ENV_GLOBAL;
         size_t   unused = 0u;
 
+        // modules past the scopes share the global cache
         if (slot > (size_t)D_CFG_LOG_SCOPES)
         {
             break;
         }
 
+        // a module's slot reads its own scope
         if (slot != 0u)
         {
             scope = d_internal_log_scope_of(dj_internal_log.modules[slot - 1u],
@@ -1163,6 +1185,7 @@ d_internal_log_refresh(void)
         cache->threshold = (uint8_t)d_internal_log_int(scope,
                                                        D_LOG_VAR_LEVEL);
 
+        // each grade's level, from the djin
         for (uint32_t grade = 0u; grade < (uint32_t)D_LOG_GRADE_COUNT; ++grade)
         {
             cache->grades[grade] = (uint8_t)d_internal_log_int(
@@ -1173,6 +1196,7 @@ d_internal_log_refresh(void)
         (void)scope;
         cache->threshold = (uint8_t)D_CFG_LOG_LEVEL;
 
+        // each grade's level, from the knobs alone
         for (uint32_t grade = 0u; grade < (uint32_t)D_LOG_GRADE_COUNT; ++grade)
         {
             cache->grades[grade] = (uint8_t)D_CFG_LOG_GRADE_LEVEL(grade);
@@ -1201,6 +1225,7 @@ d_internal_log_names_bad(
     const struct dj_log_module* _module
 )
 {
+    // a module without fact names is fine
     if (_module->name_count == 0u)
     {
         return 0;
@@ -1211,6 +1236,7 @@ d_internal_log_names_bad(
         return 1;
     }
 
+    // each row must have a key and a name, neither repeated
     for (size_t index = 0u; index < _module->name_count; ++index)
     {
         const struct dj_log_fact_name* const row = &_module->names[index];
@@ -1223,6 +1249,7 @@ d_internal_log_names_bad(
             return 1;
         }
 
+        // against every row before it
         for (size_t other = 0u; other < index; ++other)
         {
             if ( (strcmp(_module->names[other].key,
@@ -1308,6 +1335,7 @@ d_log_module_add(
         return -1;
     }
 
+    // a module already added answers 0 again
     for (index = 0u; index < dj_internal_log.module_count; ++index)
     {
         if (dj_internal_log.modules[index] == _module)
@@ -1316,12 +1344,14 @@ d_log_module_add(
         }
     }
 
+    // no room, or codes that collide, refuse the module
     if ( (dj_internal_log.module_count >= (size_t)D_CFG_LOG_MODULES_MAX) ||
          (d_internal_log_collides(_module) != 0) )
     {
         return -1;
     }
 
+    // while there is room, the module becomes a scope of the djin
     if (dj_internal_log.module_count < (size_t)D_CFG_LOG_SCOPES)
     {
         index = dj_internal_log.module_count;
@@ -1362,6 +1392,7 @@ d_log_fact_otel_name(
         return NULL;
     }
 
+    // the module's names, by key
     for (size_t index = 0u; index < _module->name_count; ++index)
     {
         const char* const key = _module->names[index].key;
@@ -1402,6 +1433,7 @@ d_log_codes_add(void)
 {
     int    failed = 0;
 
+    // add each module the log knows below its own, noting any refusal
     for (size_t index = 0u; dj_internal_log_codes_below[index] != NULL; ++index)
     {
         if (d_log_module_add(dj_internal_log_codes_below[index]) != 0)
@@ -1425,6 +1457,7 @@ d_log_code_find(
     int32_t     _number
 )
 {
+    // the module named, among the registered
     for (size_t index = 0u;
          ( (_module != NULL) &&
            (index < dj_internal_log.module_count) );
@@ -1441,6 +1474,7 @@ d_log_code_find(
             continue;
         }
 
+        // its code with the number
         for (size_t code = 0u; code < module->count; ++code)
         {
             if (module->codes[code]->number == _number)
@@ -1570,6 +1604,7 @@ d_internal_log_now(
     {
         struct timespec now = { 0 };
 
+        // the realtime clock, in nanoseconds
         if (clock_gettime(CLOCK_REALTIME,
                           &now) == 0)
         {
@@ -1581,6 +1616,7 @@ d_internal_log_now(
     {
         struct timespec now = { 0 };
 
+        // else the C11 clock, in nanoseconds
         if (timespec_get(&now,
                          TIME_UTC) == TIME_UTC)
         {
@@ -1640,6 +1676,7 @@ d_internal_log_lock(void)
     d_call_once(&dj_internal_log_once,
                 d_internal_log_lock_make);
 
+    // the lock is taken only where it could be made
     if (dj_internal_log.lock_ready == 1)
     {
         (void)d_mutex_lock(&dj_internal_log.lock);
@@ -1671,6 +1708,7 @@ static
 void
 d_internal_log_unlock(void)
 {
+    // the lock is let go only where it could be made
     if (dj_internal_log.lock_ready == 1)
     {
         (void)d_mutex_unlock(&dj_internal_log.lock);
@@ -1700,6 +1738,7 @@ static
 void
 d_internal_log_close_own(void)
 {
+    // an open stream is flushed, and closed when it is a file
     if (dj_internal_log.own_open != 0)
     {
         if (dj_internal_log.own_file != 0)
@@ -1766,6 +1805,7 @@ d_internal_log_open_own(void)
 
     d_internal_log_close_own();
 
+    // a destination of "none" writes nothing
     if (strcmp(destination,
                "none") == 0)
     {
@@ -1774,6 +1814,7 @@ d_internal_log_open_own(void)
         return 0;
     }
 
+    // anything but stderr is a file, appended to
     if ( (strcmp(destination,
                  "stderr") != 0) &&
          (destination[0] != '\0') )
@@ -1790,6 +1831,7 @@ d_internal_log_open_own(void)
         }
     }
 
+    // stderr, or a file that would not open
     if (dj_internal_log.own_file == 0)
     {
         (void)d_ostream_init_console(&dj_internal_log.own_os,
@@ -1818,11 +1860,13 @@ static
 struct dj_ostream*
 d_internal_log_stream(void)
 {
+    // a stream the program set comes first
     if (dj_internal_log.program_os != NULL)
     {
         return dj_internal_log.program_os;
     }
 
+    // else the log's own, opened on first use
     if ( (dj_internal_log.own_open == 0) &&
          (dj_internal_log.none == 0) )
     {
@@ -1845,6 +1889,7 @@ d_internal_log_writer(
     uint32_t _format
 )
 {
+    // a writer the program set comes first
     if (dj_internal_log.writer != NULL)
     {
         return dj_internal_log.writer;
@@ -1871,6 +1916,7 @@ d_internal_log_levels_from_text(void)
     static size_t used;
     const char*   at = d_internal_log_text(D_LOG_VAR_LEVELS);
 
+    // each name=severity pair, while the copies have room
     while ( (at != NULL) &&
             (*at != '\0') &&
             (used < sizeof(names) /
@@ -1884,6 +1930,7 @@ d_internal_log_levels_from_text(void)
                                                        '=',
                                                        size);
 
+        // a pair with an = and a name that fits is copied
         if ( (equals != NULL) &&
              ((size_t)(equals - at) < sizeof(names[0])) )
         {
@@ -2201,6 +2248,7 @@ d_log_open(
 
     _record->open = 0u;
 
+    // a record nobody wants is not opened
     if (d_log_wants(_code,
                     _severity) == 0)
     {
@@ -2280,11 +2328,13 @@ d_internal_log_name_at(
     const char* at = _names;
     uint32_t    index = 0u;
 
+    // the names in the field list, one at a time
     while ( (at != NULL) &&
             (*at != '\0') )
     {
         size_t size = 0u;
 
+        // skip the list's punctuation
         while ( (*at == '(') ||
                 (*at == ',') ||
                 (*at == ' ') ||
@@ -2341,11 +2391,11 @@ d_internal_log_lookup(
     const char* start = NULL;
     size_t      size = 0u;
 
+    // the field's index, by its name
     for (uint32_t index = 0u;
-         (size = d_internal_log_name_at(
-                     fields->names,
-                     index,
-                     &start)) != 0u;
+         (size = d_internal_log_name_at(fields->names,
+                                        index,
+                                        &start)) != 0u;
          ++index)
     {
         if ( (size == _size) &&
@@ -2385,6 +2435,7 @@ d_internal_log_resolve(
 
     *_value = d_ostream_value_none();
 
+    // the record's facts at the top level, by key
     for (size_t index = 0u;
          ( (size != 0u) &&
            (index < fields->facts->count) );
@@ -2434,6 +2485,7 @@ d_internal_log_body(
     struct dj_ostream                os = { 0 };
     struct dj_ostream_fixed          fixed = { 0 };
 
+    // a code without text has an empty body
     if (_record->code->text == NULL)
     {
         _body[0] = '\0';
@@ -2478,12 +2530,14 @@ d_internal_log_body(
         size_t               lead = size - 1u;
         const unsigned char* text = (const unsigned char*)_body;
 
+        // back to a character's lead byte, not into one
         while ( (lead > 0u) &&
                 ((text[lead] & 0xC0u) == 0x80u) )
         {
             --lead;
         }
 
+        // a character cut short by the body's end is dropped whole
         if ( (size - lead) < ( ((text[lead] & 0xE0u) == 0xC0u) ? 2u
                              : ((text[lead] & 0xF0u) == 0xE0u) ? 3u
                              : ((text[lead] & 0xF8u) == 0xF0u) ? 4u : 1u ) )
