@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parse/c/parse_log.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/parse_log.h"  // corresponding header
 
@@ -71,13 +71,13 @@ d_parse_log_code
 order, which parse.c and diagnostic.c hold at compile time; the number is
 checked here too.
 */
-const struct dj_log_code*
+const struct dj_msg_code*
 d_parse_log_code(
     uint16_t _domain,
     uint16_t _code
 )
 {
-    const struct dj_log_module* module = NULL;
+    const struct dj_msg_module* module = NULL;
 
     // each domain's table
     switch (_domain)
@@ -405,7 +405,7 @@ d_parse_log_event(
     const struct dj_parse_diag_event* _event
 )
 {
-    const struct dj_log_code* code   = NULL;
+    const struct dj_msg_code* code   = NULL;
     struct dj_log_record      record = {0};
     // the words written for the notes, which the record borrows until it
     // is written, in as many bytes as the sink gives a diagnostic's

@@ -685,7 +685,7 @@ modules: <code>argument.null</code>, <code>position.index</code>,
 <code>quantity.count</code>, <code>span.inverted</code>,
 <code>resource.memory</code>, <code>handle.stale</code>,
 <code>integrity.invariant</code> and the rest
-(<code>D_LOG_CLASSES</code> in log.h lists them all). A reader can then
+(<code>D_MSG_CLASSES</code> in <code>c/msg/msg_code.h</code>, the message codes' first layer, lists them all). A reader can then
 treat every module's out-of-range index alike. Ruled on 11-17:
 <code>constraint.violated</code>, for a construct that parsed and that a
 language's check refuses (decision 57); <code>quantity.depth</code>,
@@ -705,7 +705,7 @@ known but not allowed; and <code>access.unauthenticated</code>, a caller
 whose identity was not accepted. A class is part of a code's meaning,
 fixed when it compiles; a missing one is proposed and ruled before the
 table that needs it. A program's own tables may add classes of their
-own, <code>D_CFG_LOG_CLASSES_EXTRA</code>, after the vocabulary.</li>
+own, <code>D_CFG_MSG_CLASSES_EXTRA</code> (<code>cfg_msg.h</code>), after the vocabulary.</li>
 <li><strong>A side</strong>, a standard fact for a value or a range
 against the valid interval: any of below (B), at its lower edge (L),
 within (W), at its upper edge (U) and above (A). An index past the end

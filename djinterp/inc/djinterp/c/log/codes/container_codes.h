@@ -11,7 +11,7 @@
 * HOW TO USE
 * ----------
 *     D_LOG(dj_log_code_container_index_range, ...);
-*     const struct dj_log_code* code =
+*     const struct dj_msg_code* code =
 *         d_log_code_find("container", 9u, (int32_t)d_container_code(s));
 *
 * OPTIONS
@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/c/log/codes/container_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*

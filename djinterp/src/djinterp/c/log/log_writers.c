@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/log/log_writers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -180,7 +180,7 @@ static
 void
 d_internal_log_code(
     struct dj_ostream*        _os,
-    const struct dj_log_code* _code,
+    const struct dj_msg_code* _code,
     uint32_t                  _style
 )
 {
@@ -236,7 +236,7 @@ d_internal_log_code(
 static
 const char*
 d_internal_log_code_text(
-    const struct dj_log_code* _code,
+    const struct dj_msg_code* _code,
     uint32_t                  _style,
     char*                     _buffer,
     size_t                    _capacity
@@ -960,7 +960,7 @@ struct dj_internal_log_otlp
     uint32_t                    depth;
     uint64_t                    empty;   // bit per level: 1 while nothing is
                                          // in it
-    const struct dj_log_module* module;  // the record's
+    const struct dj_msg_module* module;  // the record's
     uint32_t                    names;   // D_LOG_OTLP_NAMES_*
 };
 

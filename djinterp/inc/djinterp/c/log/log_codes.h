@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/c/log/log_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -57,7 +57,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../djinterp.h"  // framework root
-#include "./log.h"        // dj_log_module, d_log_module_add
+#include "./log.h"        // dj_msg_module, d_log_module_add
 
 
 D_EXTERN_C_BEGIN

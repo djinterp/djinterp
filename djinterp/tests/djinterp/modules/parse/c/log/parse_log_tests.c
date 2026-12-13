@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/parse/c/log/parse_log_tests.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./parse_log_tests.h"  // corresponding header
 
@@ -255,7 +255,7 @@ d_tests_parse_log_tables
 bool
 d_tests_parse_log_tables(void)
 {
-    const struct dj_log_code*        bad = NULL;
+    const struct dj_msg_code*        bad = NULL;
     struct dj_ostream_template_error error = {0};
 
     memset(&error,
@@ -825,7 +825,7 @@ d_tests_parse_log_agree(void)
     for (size_t i = 0u; i < n; ++i)
     {
         struct dj_parse_diag_report     report = {0};
-        const struct dj_log_code* const code =
+        const struct dj_msg_code* const code =
             d_parse_log_code(cases[i].domain,
                              cases[i].code);
 
@@ -981,7 +981,7 @@ d_tests_parse_log_json_case(
 )
 {
     char                            text[512] = {0};
-    const struct dj_log_code* const code =
+    const struct dj_msg_code* const code =
         d_parse_log_code(_case->domain,
                          _case->code);
 
@@ -1266,7 +1266,7 @@ d_tests_parse_log_json
 bool
 d_tests_parse_log_json(void)
 {
-    const struct dj_log_code*        bad = NULL;
+    const struct dj_msg_code*        bad = NULL;
     struct dj_ostream_template_error error = {0};
 
     memset(&error,

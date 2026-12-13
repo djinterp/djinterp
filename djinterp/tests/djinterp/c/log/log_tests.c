@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/log/log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./log_tests.h"  // corresponding header
 
@@ -313,7 +313,7 @@ d_tests_log_nested(
 static
 void
 d_tests_log_peer_of(
-    const struct dj_log_code* _code
+    const struct dj_msg_code* _code
 )
 {
     struct dj_log_record record = { 0 };
@@ -395,7 +395,7 @@ d_tests_log_has(
 static
 int
 d_tests_log_named_is(
-    const struct dj_log_module* _module,
+    const struct dj_msg_module* _module,
     const char*                 _key,
     const char*                 _expected
 )
@@ -460,7 +460,7 @@ d_tests_log_any_build(
     struct dj_test_suite* _suite
 )
 {
-    const int level = D_CFG_LOG_GRADE_LEVEL(D_LOG_GRADE_FAILED);
+    const int level = D_CFG_LOG_GRADE_LEVEL(D_MSG_GRADE_FAILED);
     const int wanted = ( (D_CFG_LOG_ENABLED) &&
                          ( (D_CFG_LOG_LEVELS == 0) ||
                            ( (level >= D_CFG_LOG_LEVEL) &&
@@ -510,9 +510,9 @@ d_tests_log_levels(
 
     D_TEST_CHECK(_suite,
                  ( (d_log_level_find("WARNING",
-                                     7u) == D_LOG_WARNING) &&
+                                     7u) == D_MSG_LEVEL_WARNING) &&
                    (d_log_level_find("info",
-                                     4u) == D_LOG_INFO) &&
+                                     4u) == D_MSG_LEVEL_INFO) &&
                    (d_log_level_find("14",
                                      2u) == 14u) &&
                    (d_log_level_find("25",
@@ -620,15 +620,15 @@ d_tests_log_codes(
                  d_event_key_of_name("t.net:207"));
 #endif
     D_TEST_CHECK(_suite,
-                 ( (strcmp(d_log_class_name(D_LOG_CLASS_POSITION_INDEX),
+                 ( (strcmp(d_msg_class_name(D_MSG_CLASS_POSITION_INDEX),
                            "position.index") == 0) &&
-                   (strcmp(d_log_class_name(D_LOG_CLASS_SYNTAX_ARITY),
+                   (strcmp(d_msg_class_name(D_MSG_CLASS_SYNTAX_ARITY),
                            "syntax.arity") == 0) &&
-                   (strcmp(d_log_class_name(D_LOG_CLASS_COUNT),
+                   (strcmp(d_msg_class_name(D_MSG_CLASS_COUNT),
                            "?") == 0) &&
-                   (strcmp(d_log_grade_name(D_LOG_GRADE_REJECTED),
+                   (strcmp(d_msg_grade_name(D_MSG_GRADE_REJECTED),
                            "rejected") == 0) &&
-                   (strcmp(d_log_grade_name(D_LOG_GRADE_COUNT),
+                   (strcmp(d_msg_grade_name(D_MSG_GRADE_COUNT),
                            "?") == 0) ));
     D_TEST_CHECK(_suite,
                  ( (d_log_codes_add() == 0) &&
@@ -669,7 +669,7 @@ d_tests_log_threshold(
                                 0u)
                     == 1) &&
                    (d_log_wants(&dj_log_code_tnet_not_found,
-                                D_LOG_ERROR) == 1) &&
+                                D_MSG_LEVEL_ERROR) == 1) &&
                    (d_log_wants(NULL,
                                 0u) == 0) ));
     D_LOG(tnet,
@@ -802,21 +802,21 @@ d_tests_log_classes(
                             "the class vocabulary");
 
     D_TEST_CHECK(_suite,
-                 ( (strcmp(d_log_class_name(D_LOG_CLASS_IO_INTERRUPTED),
+                 ( (strcmp(d_msg_class_name(D_MSG_CLASS_IO_INTERRUPTED),
                            "io.interrupted") == 0) &&
-                   (strcmp(d_log_class_name(D_LOG_CLASS_RESOURCE_IN_USE),
+                   (strcmp(d_msg_class_name(D_MSG_CLASS_RESOURCE_IN_USE),
                            "resource.in_use") == 0) &&
-                   (strcmp(d_log_class_name(D_LOG_CLASS_ACCESS_DENIED),
+                   (strcmp(d_msg_class_name(D_MSG_CLASS_ACCESS_DENIED),
                            "access.denied") == 0) &&
-                   (strcmp(d_log_class_name(D_LOG_CLASS_ACCESS_UNAUTHENTICATED),
+                   (strcmp(d_msg_class_name(D_MSG_CLASS_ACCESS_UNAUTHENTICATED),
                            "access.unauthenticated") == 0) ));
 
-    for (uint32_t i = 0u; i < (uint32_t)D_LOG_CLASS_COUNT; ++i)
+    for (uint32_t i = 0u; i < (uint32_t)D_MSG_CLASS_COUNT; ++i)
     {
-        name = d_log_class_name(i);
+        name = d_msg_class_name(i);
 
         if ( (name == NULL) ||
-             ( (i != (uint32_t)D_LOG_CLASS_NONE) &&
+             ( (i != (uint32_t)D_MSG_CLASS_NONE) &&
                (strchr(name,
                        '.') == NULL) ) )
         {
@@ -829,7 +829,7 @@ d_tests_log_classes(
              ++j)
         {
             if (strcmp(name,
-                       d_log_class_name(j)) == 0)
+                       d_msg_class_name(j)) == 0)
             {
                 unique = false;
             }
@@ -841,7 +841,7 @@ d_tests_log_classes(
     D_TEST_CHECK(_suite,
                  unique);
     D_TEST_CHECK(_suite,
-                 strcmp(d_log_class_name((uint32_t)D_LOG_CLASS_COUNT),
+                 strcmp(d_msg_class_name((uint32_t)D_MSG_CLASS_COUNT),
                         "?") == 0);
 
     return;
@@ -882,15 +882,15 @@ d_tests_log_signed(
                                     6) == NULL) &&
                    (dj_log_code_tdb_wait.number == -6) ));
     D_TEST_CHECK(_suite,
-                 ( (strcmp(d_log_class_name(D_LOG_CLASS_LIFECYCLE_FROZEN),
+                 ( (strcmp(d_msg_class_name(D_MSG_CLASS_LIFECYCLE_FROZEN),
                            "lifecycle.frozen") == 0) &&
-                   (strcmp(d_log_class_name(D_LOG_CLASS_CONSTRAINT_VIOLATED),
+                   (strcmp(d_msg_class_name(D_MSG_CLASS_CONSTRAINT_VIOLATED),
                            "constraint.violated") == 0) &&
-                   (strcmp(d_log_class_name(D_LOG_CLASS_IO_TIMED_OUT),
+                   (strcmp(d_msg_class_name(D_MSG_CLASS_IO_TIMED_OUT),
                            "io.timed_out") == 0) &&
-                   (strcmp(d_log_class_name(D_LOG_CLASS_IO_WOULD_BLOCK),
+                   (strcmp(d_msg_class_name(D_MSG_CLASS_IO_WOULD_BLOCK),
                            "io.would_block") == 0) &&
-                   (strcmp(d_log_class_name(D_LOG_CLASS_SYNC_WOULD_BLOCK),
+                   (strcmp(d_msg_class_name(D_MSG_CLASS_SYNC_WOULD_BLOCK),
                            "sync.would_block") == 0) ));
 
 #if !D_TESTS_LOG_DEFAULTS
@@ -1245,19 +1245,19 @@ d_tests_log_otlp_names(
     struct dj_test_suite* _suite
 )
 {
-    static const struct dj_log_fact_name key_twice[] =
+    static const struct dj_msg_fact_name key_twice[] =
     {
         { "a", "t.a" }, { "a", "t.b" }
     };
-    static const struct dj_log_fact_name name_twice[] =
+    static const struct dj_msg_fact_name name_twice[] =
     {
         { "a", "t.a" }, { "b", "t.a" }
     };
-    static const struct dj_log_fact_name name_empty[] =
+    static const struct dj_msg_fact_name name_empty[] =
     {
         { "a", "" }
     };
-    static const struct dj_log_module refused[] =
+    static const struct dj_msg_module refused[] =
     {
         { "t.names_a", NULL, 0u, key_twice, 2u },
         { "t.names_b", NULL, 0u, name_twice, 2u },
@@ -1568,13 +1568,13 @@ d_tests_log_programs(
                  d_log_emit(d_log_code_find("t.net",
                                             5u,
                                             207u),
-                            D_LOG_FATAL,
+                            D_MSG_LEVEL_FATAL,
                             facts,
                             2u) == 0);
 #if D_CFG_LOG_ENABLED && (D_CFG_LOG_LEVEL_MIN <= 21)
     D_TEST_CHECK(_suite,
                  ( (seen.records == 1u) &&
-                   (seen.severity == D_LOG_FATAL) &&
+                   (seen.severity == D_MSG_LEVEL_FATAL) &&
                    (seen.facts == ( (D_CFG_LOG_FACTS_MAX >= 2) ? 2u
                                     : (size_t)D_CFG_LOG_FACTS_MAX )) ));
 #if D_CFG_LOG_CODES && (D_CFG_LOG_FACTS_MAX >= 2)
@@ -1813,9 +1813,9 @@ d_tests_log_held(
     // opened at the first reading; another record, readings 2 and 3
     int opened = d_log_open(&held,
                             &dj_log_code_tnet_connect_timeout,
-                            D_LOG_FATAL);
+                            D_MSG_LEVEL_FATAL);
     (void)d_log_emit(&dj_log_code_tnet_bad_port,
-                     D_LOG_FATAL,
+                     D_MSG_LEVEL_FATAL,
                      NULL,
                      0u);
     D_TEST_CHECK(_suite,
@@ -1858,7 +1858,7 @@ d_tests_log_checked(
     struct dj_test_suite* _suite
 )
 {
-    const struct dj_log_code*        bad = NULL;
+    const struct dj_msg_code*        bad = NULL;
     struct dj_ostream_template_error error = { 0 };
 
     (void)d_test_suite_test(_suite,
@@ -1915,10 +1915,10 @@ d_tests_log_checked(
 static
 int
 d_tests_log_below_compiles(
-    const struct dj_log_module* _module
+    const struct dj_msg_module* _module
 )
 {
-    const struct dj_log_code* bad = NULL;
+    const struct dj_msg_code* bad = NULL;
 
     if (d_log_module_check(_module,
                            &bad,
@@ -1955,7 +1955,7 @@ d_tests_log_below(
     struct dj_test_suite* _suite
 )
 {
-    const struct dj_log_code* bad = NULL;
+    const struct dj_msg_code* bad = NULL;
 
     (void)d_test_suite_test(_suite,
                             "the tables below the log");
@@ -1991,7 +1991,7 @@ d_tests_log_below(
                                  9u,
                                  (int32_t)D_CONTAINER_STATUS_OK) == NULL);
     D_TEST_CHECK(_suite,
-                 d_log_grade_container_empty == D_LOG_GRADE_SOFT);
+                 d_log_grade_container_empty == D_MSG_GRADE_SOFT);
 
     // the stream: dj_ostream_status's numbers, OK without a row
     D_TEST_CHECK(_suite,
@@ -2015,8 +2015,8 @@ d_tests_log_below(
                                     7u,
                                     (int32_t)D_OSTREAM_OK) == NULL) ));
     D_TEST_CHECK(_suite,
-                 ( (d_log_grade_ostream_failed == D_LOG_GRADE_FAILED) &&
-                   (d_log_grade_ostream_closed == D_LOG_GRADE_REJECTED) ));
+                 ( (d_log_grade_ostream_failed == D_MSG_GRADE_FAILED) &&
+                   (d_log_grade_ostream_closed == D_MSG_GRADE_REJECTED) ));
 
     // compress and archive: dj_pack_status's numbers, both kinds
     D_TEST_CHECK(_suite,
