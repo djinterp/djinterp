@@ -1,5 +1,5 @@
 ########################################################################
-#  c_style.dss -- djinterp's C style rules, as far as tokens can say.
+#  c_style.dss - djinterp's C style rules, as far as tokens can say.
 #
 #  Written against the trees dext_c builds.  Every rule comes from
 #  the style guide; none is invented.  Evaluation is the engine's
@@ -24,15 +24,15 @@
 #  Macros djinterp defines are D_-prefixed.  Exempt, because another
 #  header owns the spelling: an include guard, spelled DJINTERP_ from
 #  the path; a reserved name, which begins with `_`, as
-#  `_POSIX_C_SOURCE` must; a fallback -- `#ifndef X_OK` then
-#  `#define X_OK 1` -- which `guarded` marks; the three configuration
+#  `_POSIX_C_SOURCE` must; a fallback - `#ifndef X_OK` then
+#  `#define X_OK 1` - which `guarded` marks; the three configuration
 #  macros below, which other libraries' headers read by exactly those
 #  names; and DTEST_SPEC_MODE, which a test runner defines for the test
 #  framework's header to read by that name.  Only `#define` is checked:
 #  `#ifdef _WIN32` tests someone else's.
 #
 #  Exempt too, because the guide's Macro Names makes it the one
-#  lower-case macro: a width alias, `#define d_stat_t d_stat64_t` --
+#  lower-case macro: a width alias, `#define d_stat_t d_stat64_t` -
 #  object-like, d_-spelled, and naming a twin that ends in 32 or 64
 #  (before a `_t`, for a type).
 #
@@ -138,8 +138,8 @@ file fn-def[aligned]:not([params=0]):not(:has(> identifier[declarator][case=uppe
 
 #  An #if inside a function body.  The guide forbids an #if whose two
 #  arms have different control flow; which arms differ is not decidable
-#  over tokens, so this flags every conditional in a body -- a superset
-#  of the rule -- and is info, a place to look, not a violation.
+#  over tokens, so this flags every conditional in a body - a superset
+#  of the rule - and is info, a place to look, not a violation.
 file fn-def[pp-split] {
     violation: "a conditional inside a function body";
     severity:  advise;
@@ -169,9 +169,9 @@ file fn-def[nesting>4] {
 #  Four spaces per structural level: a body, a member list, a braceless
 #  body and the statements under a `case` each add one.  An `extern "C"`
 #  block opened outside any conditional is a body and adds one; one opened
-#  inside a conditional -- a C header's `#ifdef __cplusplus` guard -- adds
+#  inside a conditional - a C header's `#ifdef __cplusplus` guard - adds
 #  none, nor does D_EXTERN_C_BEGIN (H30, ruled 2026.11.16).  A namespace
-#  adds one when its first item is indented -- its contents stand where
+#  adds one when its first item is indented - its contents stand where
 #  that item does.  Items inside a conditional are left to the rule
 #  above, and aligned parameters carry no level, so neither is measured
 #  here.  "Access specifiers stand on the class's own column", a level
@@ -195,8 +195,8 @@ file label[kind=access][line-start][level=1][pp-depth=0] { start-column: 1; repa
 #  so a chain is never mistaken for a braceless body.  The guide names
 #  only `if`, so loops are left alone until it says otherwise.
 #
-#  An `if` holding a directive is one whose header an #if splits --
-#  `if (a)` / `#else` / `if (b)` / `#endif` / `{` -- and there the
+#  An `if` holding a directive is one whose header an #if splits -
+#  `if (a)` / `#else` / `if (b)` / `#endif` / `{` - and there the
 #  second header reads as the first one's body.  The pp-split rule
 #  above already reports that shape, so this one stays out of it.
 file statement[kind=if]:not(:has(> directive)) > statement {
@@ -205,7 +205,7 @@ file statement[kind=if]:not(:has(> directive)) > statement {
 }
 
 #  "All opening braces { on their own line."  `level` marks a brace that
-#  opens a body -- a function, a control statement, an aggregate -- and
+#  opens a body - a function, a control statement, an aggregate - and
 #  is absent from an initializer's or a compound literal's, which are
 #  expressions, not bodies.  `extern "C" {` is exempt: it is the
 #  linkage form the converted env headers use (decisions register,
@@ -256,8 +256,8 @@ file:not([path*="re_std/"]) directive[name=include][form=angle]:is([header="stdi
 
 #  The re_std includes stand "in a `// re_std` group of its own right
 #  after the `// djinterp` group", so that djinterp's configuration is
-#  read first.  A djinterp include -- in quotes, neither re_std's nor
-#  the corresponding header -- after a re_std one is out of order; one
+#  read first.  A djinterp include - in quotes, neither re_std's nor
+#  the corresponding header - after a re_std one is out of order; one
 #  under a conditional is a language's own face and is left alone.  A
 #  re_std include is out of its group when another group's category
 #  comment, a line comment directly above an include, stands between
@@ -282,7 +282,7 @@ file > comment[form=line] + directive[corresponding]:not([blank-before]) {
 #  A leading underscore then a capital, or a double underscore anywhere,
 #  is reserved "for any use"; -Wreserved-identifier needs clang, which
 #  the build does not assume, so the sheet stands in for it.  Names the
-#  project declares are checked, and names it #defines -- except a
+#  project declares are checked, and names it #defines - except a
 #  fallback (`guarded`) and the four configuration macros the platform
 #  reads by exactly these reserved names.
 file identifier[declarator]:is([text*="__"], [text^="_A"], [text^="_B"], [text^="_C"], [text^="_D"], [text^="_E"], [text^="_F"], [text^="_G"], [text^="_H"], [text^="_I"], [text^="_J"], [text^="_K"], [text^="_L"], [text^="_M"], [text^="_N"], [text^="_O"], [text^="_P"], [text^="_Q"], [text^="_R"], [text^="_S"], [text^="_T"], [text^="_U"], [text^="_V"], [text^="_W"], [text^="_X"], [text^="_Y"], [text^="_Z"]) {
@@ -298,14 +298,14 @@ file directive[name=define]:not([guarded])[macro!=_POSIX_C_SOURCE][macro!=_WIN32
 #  "Give every static assertion a message."  A top-level comma in the
 #  argument group is what separates a message from the condition; a
 #  comma nested deeper sits in a group of its own.  Where the call reads
-#  as a declaration -- D_STATIC_ASSERT in a class -- the comma ends a
+#  as a declaration - D_STATIC_ASSERT in a class - the comma ends a
 #  parameter, and two parameters are the condition and the message.
 file :is(keyword[kind=kw-static-assert], keyword[kind=kw-static-assert-reserved], identifier[text=static_assert], identifier[text=D_STATIC_ASSERT]) + group[open="("]:not(:has(> punctuator[kind=comma])):not(:has(> param + param)) {
     violation: "a static assertion carries a message";
     severity:  warn;
 }
 
-#  "Spell it D_STATIC_ASSERT(condition, message), from the root" -- in
+#  "Spell it D_STATIC_ASSERT(condition, message), from the root" - in
 #  both guides, since it "reads the same in both languages and at every
 #  level, which neither standard spelling does from C99."  The root's
 #  own #defines spell the standard forms, inside the directive.
@@ -319,13 +319,13 @@ file :is(keyword[kind=kw-static-assert], keyword[kind=kw-static-assert-reserved]
 #  line; one node per line carries it, the outermost.
 #
 #  "Return statements should be preceded by an empty line."  A return
-#  opening its block has nothing to be set apart from -- nor has one
+#  opening its block has nothing to be set apart from - nor has one
 #  right after a `case` label, or one that is a braceless body (which
-#  the brace rule reports) -- and a comment directly above a return
+#  the brace rule reports) - and a comment directly above a return
 #  takes the empty line for both.  That empty line belongs above the
 #  comment, where no repair stated for the return could put it, so the
-#  second rule states none.  A directive that opens a branch --
-#  #if, #ifdef, #ifndef, #elif, #else -- opens the return's block too;
+#  second rule states none.  A directive that opens a branch -
+#  #if, #ifdef, #ifndef, #elif, #else - opens the return's block too;
 #  an #endif closes one, and a return under it is set apart as under
 #  any statement.
 file :not(comment):not(punctuator):not(label):not(group):not(directive:is([name=if], [name=ifdef], [name=ifndef], [name=elif], [name=elifdef], [name=elifndef], [name=else])) + statement[kind=return]:not([blank-before]) {
@@ -341,7 +341,7 @@ file :not(comment):not(punctuator):not(label):not(group):not(directive:is([name=
 #  "if-statements should be followed by an empty line, unless the next
 #  line contains another closing bracket."  An else chain belongs to
 #  its if, and a closing brace is no sibling of the statement.  A
-#  directive that ends the if's branch -- #elif, #else, #endif -- is a
+#  directive that ends the if's branch - #elif, #else, #endif - is a
 #  closing bracket of its own; an #if is not, and is set apart like a
 #  statement.  A comment on the if's last line is part of that line,
 #  so what stands under the line is judged.
@@ -371,7 +371,7 @@ file fn-def declaration > identifier[declarator]:not([initialized]):not(declarat
 }
 
 #  ── function declarations ─────────────────────────────────────────
-#  "One empty line between declarations -- every function declaration
+#  "One empty line between declarations - every function declaration
 #  is separated from the next by one empty line, within a group as
 #  between groups (ruled 2026.11.10 and 2026.11.17).  A declaration's
 #  own comment block sits directly above it, with no empty line between
@@ -396,7 +396,7 @@ file:is([path$=".h"], [path$=".hpp"]) fn-decl + comment[line-start]:not([blank-b
 #  contain two consecutive empty lines."  The C++ guide says the same of
 #  a .cpp file.  The includes run on past an #include through the
 #  conditionals that choose among them and the category comments that
-#  head their groups -- a line comment directly above a directive -- so
+#  head their groups - a line comment directly above a directive - so
 #  what follows the last of those is judged.  An #endif directly after
 #  an #include closes the includes' own conditional, and a second one
 #  the conditional around it, and what follows them is judged the same
@@ -465,7 +465,7 @@ file directive[name=define]:not([documented]):not([guarded]):not(directive[name=
     severity:  warn;
 }
 
-#  "In the source, on the definition -- the mechanism": a comment that
+#  "In the source, on the definition - the mechanism": a comment that
 #  opens with the function's name.
 #  A file-local function has no header for its contract, which "goes
 #  above the function's first declaration in the source file, in the
@@ -488,8 +488,8 @@ file:is([path$=".c"], [path$=".cpp"]) fn-def:is(:has(> keyword[text=static]), :h
 
 #  "Include parameter names, not just types" (Function Declarations,
 #  rule 2, in both guides).  `(void)` and `...` have no name to give;
-#  an upper-case name is a macro's call that reads as a declaration --
-#  `D_STATIC_ASSERT(cond, "message");` -- and its arguments are no
+#  an upper-case name is a macro's call that reads as a declaration -
+#  `D_STATIC_ASSERT(cond, "message");` - and its arguments are no
 #  parameters; nor are a function pointer's `(*name)`, when its type is
 #  a typedef's name.
 file fn-decl:not(:has(> identifier[declarator][case=upper])):not(:has(> group[open="("] + group[open="("])) > group > param:not([name]):not([void]):not([variadic]) {
@@ -506,11 +506,11 @@ file fn-def label[kind=named] ... label[kind=named] {
 }
 
 #  ── function contracts ────────────────────────────────────────────
-#  "In the header, on the declaration -- the contract": a Doxygen block
+#  "In the header, on the declaration - the contract": a Doxygen block
 #  directly above the function.  `contract` marks a function that has
-#  one; the builder counts what the block misses -- named parameters no
+#  one; the builder counts what the block misses - named parameters no
 #  @param names (`undocumented`), @param tags with no direction
-#  (`undirected`) and @param tags naming no parameter (`strangers`) --
+#  (`undirected`) and @param tags naming no parameter (`strangers`) -
 #  and marks a block that describes a return (`return-tag`).  A function
 #  with no block, or with a plain comment, is not judged here.
 file :is(fn-decl, fn-def)[contract][undocumented>0] {

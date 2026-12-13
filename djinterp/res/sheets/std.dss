@@ -1,5 +1,5 @@
 ########################################################################
-#  std.dss -- the language floor: C99 for C, C++98 for C++.
+#  std.dss - the language floor: C99 for C, C++98 for C++.
 #
 #  Every C file must compile at -std=c99 and every C++ file at
 #  -std=c++98 (ruled 2026.09.29).  The compilers are the authority: a
