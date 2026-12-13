@@ -11,8 +11,8 @@
 #ifndef DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_TABLES_H
 #define DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_TABLES_H 1
 
-// std
-#include <stdint.h>
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
 
 // D_INTERNAL_DWIKI_UNICODE_VERSION

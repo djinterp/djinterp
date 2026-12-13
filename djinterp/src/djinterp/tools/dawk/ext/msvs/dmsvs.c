@@ -16,16 +16,18 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dmsvs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // corresponding header
 // std
-#include <stdint.h>  // uint32_t, uint8_t
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memcpy, memset, memcmp, strlen, strchr
 // djinterp
 #include "../../../../../../inc/djinterp/tools/dawk/dxml.h"  // d_xml_next, d_xml_decode
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                             // uint8_t
 
 
 // D_INTERNAL_FOLDER_TYPE

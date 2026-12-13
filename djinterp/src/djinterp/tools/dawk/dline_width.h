@@ -7,8 +7,8 @@
 #ifndef DJINTERP_TOOLS_DAWK_DLINE_WIDTH_H
 #define DJINTERP_TOOLS_DAWK_DLINE_WIDTH_H 1
 
-// std
-#include <stdint.h>
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 // D_INTERNAL_DLINE_UNICODE_VERSION

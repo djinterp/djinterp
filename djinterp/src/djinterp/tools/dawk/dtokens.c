@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/dtokens.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"  // corresponding header
 // std
@@ -20,13 +20,13 @@
 #include <stdarg.h>  // va_list
 #include <stdlib.h>  // malloc, realloc, free, strtoul
 #include <string.h>  // memcmp, memcpy, strcmp, strlen, strncmp, strstr
-// re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 // djinterp
 #include "../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"      // C
 #include "../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // C++
 #include "../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"      // lexer
 #include "../../../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"     // C++?
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 //==============================================================================

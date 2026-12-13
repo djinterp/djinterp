@@ -7,18 +7,18 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dext_cpp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
-#include <stdint.h>   // uint32_t
 #include <string.h>   // strlen, strrchr, strcmp
-
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"      // d_lex_cpp_dialect, d_lex_cpp_default_level
 #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // dj_source
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 /*

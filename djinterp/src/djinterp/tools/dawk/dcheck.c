@@ -24,11 +24,10 @@
 * path:      /src/djinterp/tools/dawk/dcheck.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
-#include <stdint.h>  // SIZE_MAX, UINT32_MAX
 #include <stdio.h>   // FILE, fopen, printf
 #include <stdlib.h>  // malloc, calloc, free
 #include <string.h>  // strcmp, strrchr
@@ -57,6 +56,8 @@
 #include "../../../../inc/djinterp/tools/dawk/dtree.h"  // d_awk_source_tree_init
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"    // d_tokens_same
 #include "../../../../inc/djinterp/tools/dawk/drenumber.h"  // d_renumber_tree
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, UINT32_MAX
 
 
 // dj_check_tally

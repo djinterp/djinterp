@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/tools/dawk/ext/check/dext_source.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -46,10 +46,11 @@ TABLE OF CONTENTS
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
-#include <stdint.h>   // uint32_t
 // djinterp
 #include "../../dnode.h"    // dj_node_tree
 #include "./dtoken_node.h"  // dj_token_node_stats
+// re_std
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 //==============================================================================

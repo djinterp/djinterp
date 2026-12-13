@@ -16,22 +16,22 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dtoken_node.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dtoken_node.h"  // corresponding header
 // std
 #include <ctype.h>    // isalnum, isalpha, toupper
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
-#include <stdint.h>   // uint32_t
 #include <stdio.h>    // snprintf
 #include <stdlib.h>   // malloc, free
 #include <string.h>   // memcpy, memset, strlen
-
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"  // grouping
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"  // items
 #include "../../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 // the recognizer grows its arrays and has no fixed-storage mode
 #if (D_INTERNAL_PARSE_HEAP != 1)

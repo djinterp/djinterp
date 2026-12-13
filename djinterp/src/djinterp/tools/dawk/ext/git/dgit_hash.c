@@ -14,14 +14,16 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_hash.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header
 // std
 #include <string.h>  // memcpy, memmove, memset
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                     // uint64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // uint32_t,
+                                                             // uint64_t
+
 
 // d_internal_sha256_k
 //   constant: SHA-256's round constants, the first 32 bits of the

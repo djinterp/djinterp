@@ -19,7 +19,7 @@
 # path:      /scripts/dawk/ext/wiki/gen_dwiki_tables.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-#                                                            revised: 2026.12.06
+#                                                            revised: 2026.12.07
 # ******************************************************************************
 import html.entities
 import sys
@@ -135,7 +135,9 @@ def main():
     out.write(" * Every range above U+007F, sorted and disjoint.\n */\n")
     out.write("#ifndef DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_TABLES_H\n")
     out.write("#define DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_TABLES_H 1\n\n")
-    out.write("// std\n#include <stdint.h>\n\n")
+    out.write("// re_std\n"
+              "#include \"../../../../../../inc/re_std/c/cstdint/dstdint.h\""
+              "  // int32_t, uint32_t\n\n")
     out.write("// D_INTERNAL_DWIKI_UNICODE_VERSION\n"
               "//   constant: the Unicode version the tables follow, Python's"
               " unicodedata's.\n")

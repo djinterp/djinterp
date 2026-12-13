@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/tools/dawk/ext/check/dtoken_node.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -58,14 +58,14 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t
-#include <stdint.h>  // uint32_t
-
 // djinterp
 #include "../../dnode.h"                                       // dj_node_tree
 #include "../../../../modules/parse/c/lex/lex_dialect.h"       // dj_lex_dialect
 #include "../../../../modules/parse/c/diagnostic.h"  // dj_parse_diag_sink
 #include "../../../../modules/parse/c/lex/lex_scan.h"          // dj_lexer
 #include "../../../../modules/parse/c/source/source_reader.h"  // dj_source
+// re_std
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 //==============================================================================

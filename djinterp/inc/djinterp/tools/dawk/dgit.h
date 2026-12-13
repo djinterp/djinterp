@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/tools/dawk/dgit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_DAWK_DGIT_H
@@ -35,9 +35,10 @@
 
 // std
 #include <stdbool.h>  // bool
-#include <stdint.h>   // uint32_t
 // djinterp
 #include "./dnode.h"  // dj_node_tree
+// re_std
+#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 struct dj_git_history;

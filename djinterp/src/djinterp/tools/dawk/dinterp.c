@@ -38,13 +38,15 @@
 #include <math.h>     // sin, cos, atan2, exp, log, sqrt, floor, fmod
 #include <stdarg.h>   // va_list, va_start, va_copy, va_end
 #include <stdio.h>    // FILE, fopen, fgetc, printf, snprintf, vsnprintf
-#include <stdint.h>   // uintptr_t, UINTPTR_MAX, SIZE_MAX
 #include <stdlib.h>   // malloc, free, rand, srand
 #include <string.h>   // memcpy, memcmp, strcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dlex.h"    // d_awk_unescape
 #include "../../../../inc/djinterp/c/util/dregex.h"      // d_regex_search
 #include "../../../../inc/djinterp/tools/dawk/dvalue.h"  // dj_awk_value
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t,
+                                                       // UINTPTR_MAX, SIZE_MAX
 
 
 //==============================================================================

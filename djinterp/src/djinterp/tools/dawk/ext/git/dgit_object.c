@@ -33,8 +33,11 @@
 #include "../../../../../../inc/djinterp/tools/dawk/dfs.h"                // d_fs_names
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // dj_git_object
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                     // uint64_t, int64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // uint32_t,
+                                                             // uint64_t,
+                                                             // int64_t
+
 
 // D_INTERNAL_ALTERNATE_DEPTH
 //   constant: how deep alternates of alternates go, as git allows them.

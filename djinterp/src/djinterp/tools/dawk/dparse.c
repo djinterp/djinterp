@@ -19,17 +19,18 @@
 * path:      /src/djinterp/tools/dawk/dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
-#include <stdint.h>   // SIZE_MAX
 #include <stdio.h>    // snprintf
 #include <stdlib.h>   // malloc, realloc, free
 #include <string.h>   // memcpy, strcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/util/dregex.h"  // d_regex_compile
 #include "../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
 //==============================================================================

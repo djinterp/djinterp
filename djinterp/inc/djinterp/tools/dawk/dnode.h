@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/tools/dawk/dnode.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -57,11 +57,11 @@ TABLE OF CONTENTS
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
-#include <stdint.h>   // uint32_t
-
 // djinterp
 #include "./dss.h"                     // D_DSS_NO_INDEX
 #include "../../c/text/text_intern.h"  // dj_text_intern
+// re_std
+#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 //==============================================================================

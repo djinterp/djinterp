@@ -15,15 +15,18 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_inflate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header
 // std
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memset
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
-                                                     // uint32_t, uint64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // uint16_t,
+                                                             // uint32_t,
+                                                             // uint64_t
+
 
 // D_INTERNAL_FAST
 //   constant: how many bits the table finds a code by at once.
