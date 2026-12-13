@@ -709,6 +709,10 @@ tests/dawk/fixtures/c_style/size.c	B	1
 tests/dawk/fixtures/c_style/source.cpp	B	1
 tests/dawk/fixtures/c_style/spacing/angle.c	B	1
 tests/dawk/fixtures/c_style/spacing/conditional_includes.c	B	1
+tests/dawk/fixtures/c_style/spacing/continued.c	B	1
+tests/dawk/fixtures/c_style/spacing/continued_one_blank.c	B	1
+tests/dawk/fixtures/c_style/spacing/continued_three.c	B	1
+tests/dawk/fixtures/c_style/spacing/continued_two.c	B	1
 tests/dawk/fixtures/c_style/spacing/directives.c	B	1
 tests/dawk/fixtures/c_style/spacing/endif_includes.c	B	1
 tests/dawk/fixtures/c_style/spacing/macros.h	B	1
