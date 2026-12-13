@@ -27,7 +27,7 @@
 * path:      /src/djinterp/tools/dawk/main.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // corresponding header
 // std
@@ -36,10 +36,10 @@
 #include <stdlib.h>   // malloc, realloc, free, getenv, strtoul
 #include <string.h>   // strcmp, strlen, strncmp, memcpy
 // djinterp
-#include "../../../../inc/djinterp/tools/dawk/dexplain.h"                    // d_awk_explain
-#include "../../../../inc/djinterp/tools/dawk/dparse.h"                      // d_awk_parse
+#include "../../../../inc/djinterp/tools/dawk/dexplain.h"   // d_awk_explain
+#include "../../../../inc/djinterp/tools/dawk/dparse.h"     // d_awk_parse
 #include "../../../../inc/djinterp/tools/dawk/dtree.h"                       // d_awk_source_tree_init
-#include "../../../../inc/djinterp/tools/dawk/dsettings.h"                   // dj_settings
+#include "../../../../inc/djinterp/tools/dawk/dsettings.h"  // dj_settings
 #include "../../../../inc/djinterp/tools/dawk/ext/cmake/dhost_cmake.h"       // dj_host_cmake
 #include "../../../../inc/djinterp/tools/dawk/ext/git/dhost_git.h"           // dj_host_git
 #include "../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_msvs.h"         // dj_host_msvs

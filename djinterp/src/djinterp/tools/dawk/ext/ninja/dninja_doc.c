@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_doc.h"  // corresponding header
 // std
@@ -29,7 +29,7 @@
 #include <stdlib.h>  // malloc, calloc, realloc, free
 #include <string.h>  // memcmp, memcpy, memset, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"      // d_fs_make_parent
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_make_parent
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
 

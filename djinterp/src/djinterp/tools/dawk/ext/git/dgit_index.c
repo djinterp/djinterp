@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_index.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std
@@ -28,7 +28,7 @@
 #include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strcmp,
                      // strlen, strncmp, strrchr
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"                // d_fs_names
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // dj_git_index_entry
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // dj_git_text
 // re_std

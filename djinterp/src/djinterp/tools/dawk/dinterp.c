@@ -27,11 +27,11 @@
 * path:      /src/djinterp/tools/dawk/dinterp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // corresponding header
 // djinterp
-#include "../../../../inc/djinterp/tools/dawk/dhost.h"    // dj_awk_host_function
+#include "../../../../inc/djinterp/tools/dawk/dhost.h"  // dj_awk_host_function
 #include "../../../../inc/djinterp/tools/dawk/dsource.h"  // dj_awk_source
 // std
 #include <limits.h>   // INT_MAX

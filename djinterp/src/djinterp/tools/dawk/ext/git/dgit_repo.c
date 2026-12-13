@@ -30,7 +30,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_repo.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // corresponding header
 // std
@@ -39,9 +39,9 @@
 #include <string.h>  // memchr, memcmp, memcpy, memmove, memset, strchr,
                      // strcmp, strlen, strncmp, strrchr
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"                // d_fs_names
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // dj_git_text
-#include "./dgit_internal.h"                                              // dj_git_repo layout, d_git_file_*
+#include "./dgit_internal.h"  // dj_git_repo layout, d_git_file_*
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
                                                              // uint32_t,

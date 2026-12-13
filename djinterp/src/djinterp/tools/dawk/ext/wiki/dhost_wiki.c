@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dhost_wiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dhost_wiki.h"  // corresponding header
 // std
@@ -21,7 +21,7 @@
 #include <stdlib.h>  // malloc, realloc, free, qsort, strtod
 #include <string.h>  // memcpy, memset, strcmp, strlen, strncmp
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"                 // d_fs_names
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
 #include "../../../../../../inc/djinterp/tools/dawk/dhost.h"               // dj_awk_host_function
 #include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"              // d_awk_value_text
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"      // dj_wiki

@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/drenumber.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/drenumber.h"  // corresponding header
 // std
@@ -24,7 +24,7 @@
 #include <stdlib.h>  // malloc, realloc, free, qsort
 #include <string.h>  // memcmp, memcpy, strcmp, strlen, strrchr
 // djinterp
-#include "../../../../inc/djinterp/c/filesys/file_open.h"               // streams
+#include "../../../../inc/djinterp/c/filesys/file_open.h"  // streams
 #include "../../../../inc/djinterp/tools/dawk/dfs.h"                    // walk
 #include "../../../../inc/djinterp/tools/dawk/ext/check/dext_source.h"  // C
 
