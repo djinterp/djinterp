@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/c/event/event_handler_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -188,6 +188,7 @@ d_event_step_invoke(
     void*                       _payload
 )
 {
+    // a skip step passes without running anything
     if (d_event_step_is_skip(_step))
     {
         return (int32_t)D_VERDICT_PASS;
@@ -277,6 +278,7 @@ d_event_step_from_callback(
     struct dj_event_callback_state* _state
 )
 {
+    // a state with no callback makes a skip step
     if ( (!_state) ||
          (!_state->fn) )
     {
@@ -346,6 +348,7 @@ d_event_step_seq(
     struct dj_event_step       _second
 )
 {
+    // a missing node makes a skip step
     if (!_node)
     {
         return d_event_step_skip();

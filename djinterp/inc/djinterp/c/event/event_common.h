@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/c/event/event_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -313,6 +313,7 @@ d_event_key_of_name(
     const char* _name
 )
 {
+    // a null name has no key
     if (!_name)
     {
         return D_EVENT_KEY_NONE;
@@ -321,6 +322,7 @@ d_event_key_of_name(
     uint64_t hash = D_EVENT_FNV1A64_OFFSET;
     size_t i = 0u;
 
+    // fold each byte of the name into the hash
     while (_name[i] != '\0')
     {
         hash ^= (uint64_t)(unsigned char)_name[i];
@@ -351,6 +353,7 @@ d_event_key_hash(
     size_t       _bucket_count
 )
 {
+    // a table with no buckets has no bucket to name
     if (_bucket_count == 0u)
     {
         return 0u;

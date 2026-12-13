@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/event/event_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -344,6 +344,8 @@ public:
      *
      * @param[in] _first  the trace's first occurrence.
      * @param[in] _last   the trace's end.
+     * @return the trace's occurrences, the handlers they invoked and how
+     *         many a handler consumed, as a DRunResult.
      */
     template<typename Event,
              typename InputIt>
@@ -368,6 +370,7 @@ public:
             ++agg.m_occurrences;
             agg.m_handlers_invoked += r.m_invoked;
 
+            // count the occurrences a handler consumed
             if (r.consumed())
             {
                 ++agg.m_consumed_count;
@@ -627,6 +630,7 @@ private:
 
         auto* entries = m_table.entries_for(m_key<Event>());
 
+        // no handler is bound for this event
         if (!entries)
         {
             return result;

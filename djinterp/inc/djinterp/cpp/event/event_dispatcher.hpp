@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/event/event_dispatcher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -310,6 +310,7 @@ public:
                 ? available
                 : _max;
 
+        // nothing was queued
         if (limit == 0)
         {
             return 0;
@@ -319,6 +320,7 @@ public:
         std::vector<internal::DErasedEvent> batch;
         batch.reserve(limit);
 
+        // move the batch out, so handlers may queue more as it runs
         for (std::size_t i = 0; i < limit; ++i)
         {
             batch.push_back(std::move(m_queue[i]));
@@ -568,6 +570,8 @@ public:
      *
      * @param[in] _first  the trace's first occurrence.
      * @param[in] _last   the trace's end.
+     * @return the trace's occurrences, the handlers they invoked and how
+     *         many a handler consumed, as a DRunResult.
      */
     template<typename Event,
              typename InputIt>
@@ -792,6 +796,7 @@ drive(
 
         ++agg.m_occurrences;
 
+        // count the occurrences a handler consumed
         if (consumed(outcome))
         {
             ++agg.m_consumed_count;
