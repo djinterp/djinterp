@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_wire.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // corresponding header
 // std
@@ -23,8 +23,9 @@
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                     // uint64_t, UINT32_MAX,
-                                                     // SIZE_MAX
+                                                             // uint64_t, UINT32_MAX,
+                                                             // SIZE_MAX
+
 
 // d_ssh_internal_empty
 //   the view an empty or failed read stores, so that no view is ever NULL.

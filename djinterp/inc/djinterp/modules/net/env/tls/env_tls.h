@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/net/env/tls/env_tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -144,7 +144,8 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_OS_ID, D_ENV_IS_OS_WINDOWS,
-                         // D_ENV_IS_OS_FLAG_IN_BLOCK, D_ENV_LANG_USING_CPP
+                                  // D_ENV_IS_OS_FLAG_IN_BLOCK,
+                                  // D_ENV_LANG_USING_CPP
 #include "../env_net.h"  // D_ENV_NET_HAS_INCLUDE, D_ENV_NET_CAN_TCP
 #include "../../config/env/tls/cfg_env_tls.h"  // D_CFG_ENV_TLS_*
 
@@ -555,7 +556,7 @@ TABLE OF CONTENTS
 // (1, 1, 1) is met by 1.1.1 and 1.1.1w, and not by 1.1.0l; (3, 0, 2) by
 // 3.0.2 and later. Vacuously 0 when the version is unknown. Not meaningful
 // for LibreSSL (which pins the number); use the capability flags below
-// instead on that fork.
+// instead on that fork. A macro, so that #if can test it.
 #ifndef D_ENV_TLS_OPENSSL_AT_LEAST
     #define D_ENV_TLS_OPENSSL_AT_LEAST(major, minor, patch)                    \
         ( D_ENV_TLS_OPENSSL_VERSION_NUMBER >=                                  \
@@ -582,7 +583,8 @@ TABLE OF CONTENTS
 //   macro: 1 if the LibreSSL version is at least major.minor.fix, the
 // threshold packed as LibreSSL packs its number with the status left zero:
 // (3, 4, 1) is met by 3.4.1 (0x3040100F) and not by 3.4.0. Vacuously 0 when
-// the version is unknown, and so on every other library.
+// the version is unknown, and so on every other library. A macro, so that #if
+// can test it.
 #ifndef D_ENV_TLS_LIBRESSL_AT_LEAST
     #define D_ENV_TLS_LIBRESSL_AT_LEAST(major, minor, fix)                     \
         ( D_ENV_TLS_LIBRESSL_VERSION_NUMBER >=                                 \
@@ -606,7 +608,8 @@ TABLE OF CONTENTS
 // 2.5.2
 // D_ENV_TLS_MBEDTLS_AT_LEAST
 //   macro: 1 if the mbedTLS version is at least major.minor.patch: (3, 2, 0)
-// is 0x03020000. Vacuously 0 when the version is unknown.
+// is 0x03020000. Vacuously 0 when the version is unknown. A macro, so that #if
+// can test it.
 #ifndef D_ENV_TLS_MBEDTLS_AT_LEAST
     #define D_ENV_TLS_MBEDTLS_AT_LEAST(major, minor, patch)                    \
         ( D_ENV_TLS_MBEDTLS_VERSION_NUMBER >=                                  \
@@ -628,7 +631,8 @@ TABLE OF CONTENTS
 // 2.5.4
 // D_ENV_TLS_GNUTLS_AT_LEAST
 //   macro: 1 if the GnuTLS version is at least major.minor.patch: (3, 6, 4)
-// is 0x030604. Vacuously 0 when the version is unknown.
+// is 0x030604. Vacuously 0 when the version is unknown. A macro, so that #if
+// can test it.
 #ifndef D_ENV_TLS_GNUTLS_AT_LEAST
     #define D_ENV_TLS_GNUTLS_AT_LEAST(major, minor, patch)                     \
         ( D_ENV_TLS_GNUTLS_VERSION_NUMBER >=                                   \

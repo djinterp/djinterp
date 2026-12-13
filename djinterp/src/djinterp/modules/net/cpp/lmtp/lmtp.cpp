@@ -32,6 +32,7 @@ NS_INTERNAL
      * @return the copy, its dialect LMTP.
      */
     template<typename Options>
+    static
     Options
     held(
         const Options& _options

@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/modules/net/c/imap/imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -226,8 +226,9 @@ TABLE OF CONTENTS
 #include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint16_t,
-                                              // uint32_t, uint64_t, UINT32_C,
-                                              // UINT64_C
+                                                      // uint32_t, uint64_t, UINT32_C,
+                                                      // UINT64_C
+
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is
@@ -789,7 +790,8 @@ enum dj_imap_auth_mechanism
 
 // 5.2.3
 // D_IMAP_AUTH_BIT
-//   macro: the set bit for mechanism `_mechanism`.
+//   macro: the set bit for mechanism `_mechanism`. A macro, so that the bit is
+// a constant expression, for masks in initializers and case labels.
 #define D_IMAP_AUTH_BIT(_mechanism) ((uint32_t)1 << (_mechanism))
 
 // 5.2.4
@@ -940,7 +942,8 @@ enum dj_imap_capability
 
 // 6.1.3
 // D_IMAP_CAPABILITY_BIT
-//   macro: the set bit for capability `_capability`.
+//   macro: the set bit for capability `_capability`. A macro, so that the bit
+// is a constant expression, for masks in initializers and case labels.
 #define D_IMAP_CAPABILITY_BIT(_capability) ((uint64_t)1 << (_capability))
 
 // 6.1.4
@@ -1204,7 +1207,8 @@ enum dj_imap_flag
 
 // 8.1.3
 // D_IMAP_FLAG_BIT
-//   macro: the set bit for flag `_flag`.
+//   macro: the set bit for flag `_flag`. A macro, so that the bit is a constant
+// expression, for masks in initializers and case labels.
 #define D_IMAP_FLAG_BIT(_flag) ((uint32_t)1 << (_flag))
 
 // 8.2    Mailbox attributes
@@ -1243,7 +1247,8 @@ enum dj_imap_mailbox_attribute
 
 // 8.2.3
 // D_IMAP_MAILBOX_BIT
-//   macro: the set bit for mailbox attribute `_attribute`.
+//   macro: the set bit for mailbox attribute `_attribute`. A macro, so that the
+// bit is a constant expression, for masks in initializers and case labels.
 #define D_IMAP_MAILBOX_BIT(_attribute) ((uint32_t)1 << (_attribute))
 
 // 8.2.4
@@ -1286,7 +1291,8 @@ enum dj_imap_status_item
 
 // 8.3.3
 // D_IMAP_STATUS_BIT
-//   macro: the set bit for STATUS item `_item`.
+//   macro: the set bit for STATUS item `_item`. A macro, so that the bit is a
+// constant expression, for masks in initializers and case labels.
 #define D_IMAP_STATUS_BIT(_item) ((uint32_t)1 << (_item))
 
 // 8.3.4

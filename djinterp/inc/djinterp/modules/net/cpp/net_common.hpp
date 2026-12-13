@@ -1533,9 +1533,9 @@ NS_INTERNAL
     void
     require_byte_stream()
     {
-        static_assert(is_byte_stream<Stream>::value,
-                      "net: the stream must be a byte stream -- read and "
-                      "write returning DIoResult, is_open, close");
+        D_STATIC_ASSERT(is_byte_stream<Stream>::value,
+                        "net: the stream must be a byte stream -- read and "
+                        "write returning DIoResult, is_open, close");
 
         return;
     }

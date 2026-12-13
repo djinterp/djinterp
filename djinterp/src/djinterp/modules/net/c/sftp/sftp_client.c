@@ -32,7 +32,7 @@
 #include "./sftp_client_internal.h"  // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                     // uint64_t, UINT32_MAX
+                                                             // uint64_t, UINT32_MAX
 
 
 //==============================================================================

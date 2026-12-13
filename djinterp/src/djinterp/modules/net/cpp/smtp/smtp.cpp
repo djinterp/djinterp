@@ -171,6 +171,7 @@ NS_INTERNAL
      *
      * @param[in,out] _state  the state.
      */
+    static
     void
     hold(
         DServerState* _state
@@ -189,6 +190,7 @@ NS_INTERNAL
      *
      * @param[in,out] _state  the state; deleted with the last count.
      */
+    static
     void
     release(
         DServerState* _state
@@ -222,6 +224,7 @@ NS_INTERNAL
      */
     template<typename Result,
              typename Callable>
+    static
     Result
     guarded(
         Result          _fallback,
@@ -250,6 +253,7 @@ NS_INTERNAL
      */
     template<typename Result,
              typename Callable>
+    static
     Result
     guarded(
         Result          _fallback,
@@ -269,6 +273,7 @@ NS_INTERNAL
      * @param[in] _text  the string.
      * @return its text; NULL when it is empty.
      */
+    static
     const char*
     optional(
         const std::string& _text
@@ -284,6 +289,7 @@ NS_INTERNAL
      * @param[in] _number  the number.
      * @return the text.
      */
+    static
     std::string
     decimal(
         unsigned int _number
@@ -306,6 +312,7 @@ NS_INTERNAL
      * @param[in] _reply  the reply that explains it; NULL for none.
      * @return the failure, as a result's unexpected half.
      */
+    static
     ::re_std::unexpected<DFailure>
     fail(
         ::dj_smtp_error        _code,
@@ -333,6 +340,7 @@ NS_INTERNAL
      * @return the reply when the command succeeded; the failure, with the reply
      *         in it, otherwise.
      */
+    static
     DReplyResult
     finish(
         ::dj_smtp_error        _code,
@@ -375,6 +383,7 @@ NS_INTERNAL
      *
      * @param[in,out] _state  the state.
      */
+    static
     void
     close_stream(
         DClientState* _state
@@ -424,6 +433,7 @@ NS_INTERNAL
      * @param[in]  _role     the role, client or server.
      * @return D_SMTP_OK, or the error that stopped it.
      */
+    static
     ::dj_smtp_error
     make_context(
         ::dj_tls_context*  _out,
@@ -477,6 +487,7 @@ NS_INTERNAL
      *
      * Null, with the reason in *_error, when none can be had.
      */
+    static
     const ::dj_tls_context*
     client_context(
         const DTlsOptions& _options,
@@ -528,6 +539,7 @@ NS_INTERNAL
      *
      * The strings stay `_options`'s.
      */
+    static
     void
     kernel_options(
         ::dj_smtp_client_options* _out,
@@ -556,6 +568,7 @@ NS_INTERNAL
      *
      * @param[in,out] _made  the context; NULL is ignored.
      */
+    static
     void
     drop_context(
         ::dj_tls_context* _made
@@ -583,6 +596,7 @@ NS_INTERNAL
      *
      * An earlier context goes then, as no session can use it any more.
      */
+    static
     void
     keep_context(
         DClientState*     _state,
@@ -610,6 +624,7 @@ NS_INTERNAL
      * @param[in] _info  the kernel's view of the session.
      * @return the owning session.
      */
+    static
     DSession
     lift(
         const ::dj_smtp_session_info& _info
@@ -758,6 +773,7 @@ NS_INTERNAL
      * @param[in]     _sender   the sender MAIL named.
      * @return the handler's reply code; 451 when it threw.
      */
+    static
     unsigned int
     on_mail(
         void*                         _context,
@@ -782,6 +798,7 @@ NS_INTERNAL
      * @param[in]     _recipient  the recipient RCPT named.
      * @return the handler's reply code; 451 when it threw.
      */
+    static
     unsigned int
     on_rcpt(
         void*                         _context,
@@ -807,6 +824,7 @@ NS_INTERNAL
      * @param[in]     _length   the message's length, in bytes.
      * @return the handler's reply code; 451 when it threw.
      */
+    static
     unsigned int
     on_message(
         void*                         _context,
@@ -838,6 +856,7 @@ NS_INTERNAL
      * @param[in]     _length     the message's length, in bytes.
      * @return the handler's reply code; 451 when it threw.
      */
+    static
     unsigned int
     on_deliver(
         void*                         _context,
@@ -869,6 +888,7 @@ NS_INTERNAL
      * @param[in]     _secret   the secret.
      * @return the handler's answer; false when it threw.
      */
+    static
     bool
     on_auth(
         void*       _context,
@@ -891,6 +911,7 @@ NS_INTERNAL
      * @param[in,out] _state  the state, whose options the configuration points
      *                        into.
      */
+    static
     void
     configure(
         DServerState& _state
@@ -920,6 +941,7 @@ NS_INTERNAL
      *
      * STARTTLS offers it; implicit TLS cannot do without it.
      */
+    static
     ::dj_smtp_error
     server_tls(
         DServerState& _state
@@ -973,6 +995,7 @@ NS_INTERNAL
      * @param[in] _error  the error the listener gave.
      * @return INVALID_ARGUMENT, OUT_OF_MEMORY, RESOLVE or TRANSPORT.
      */
+    static
     ::dj_smtp_error
     listen_error(
         ::dj_net_error _error
@@ -1009,6 +1032,7 @@ NS_INTERNAL
      * @param[in]     _config      the kernel's configuration.
      * @param[in]     _handler     the kernel's handler.
      */
+    static
     void
     serve_implicit(
         DServerState*                   _state,
@@ -1054,6 +1078,7 @@ NS_INTERNAL
      *                             sessions goes.
      * @param[in,out] _connection  the accepted connection, which it closes.
      */
+    static
     void
     serve(
         DServerState*        _state,
@@ -1117,6 +1142,7 @@ NS_INTERNAL
      *                       deleted here.
      * @return D_THREAD_SUCCESS.
      */
+    static
     dj_thread_result_t
     session_main(
         void* _work
@@ -1139,6 +1165,7 @@ NS_INTERNAL
      * @param[in,out] _state  the state.
      * @return true once stop() was called.
      */
+    static
     bool
     stopping(
         DServerState* _state
@@ -1162,6 +1189,7 @@ NS_INTERNAL
      *
      * Without the memory or the thread for it, the connection is dropped.
      */
+    static
     void
     start_session(
         DServerState*       _state,
@@ -1218,6 +1246,7 @@ NS_INTERNAL
      *
      * Anything else is the listener's end.
      */
+    static
     bool
     accept_goes_on(
         ::dj_net_error _error
@@ -1235,6 +1264,7 @@ NS_INTERNAL
      *
      * @param[in,out] _state  the state.
      */
+    static
     void
     finish_run(
         DServerState* _state

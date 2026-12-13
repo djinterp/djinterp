@@ -1255,14 +1255,14 @@ public:
      */
     D_NODISCARD
     DResponse list(
-        int       _limit = 20
-          ) const
-          {
-              char        digits[24] = {};
-        const int length = std::sprintf(digits,
-                                        "%d",
-                                        _limit);
-        const std::string url =
+        int _limit = 20
+    ) const
+    {
+        char              digits[24] = {};
+        const int         length     = std::sprintf(digits,
+                                                    "%d",
+                                                    _limit);
+        const std::string url        =
             batches_url() + "?limit=" +
             std::string(digits,
                         static_cast<std::size_t>(length));

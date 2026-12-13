@@ -28,10 +28,10 @@
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_*
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
-                                                     // uint16_t, uint32_t,
-                                                     // uint64_t, INT64_C,
-                                                     // UINT32_MAX, UINT64_MAX,
-                                                     // UINT64_C
+                                                             // uint16_t, uint32_t, uint64_t,
+                                                             // INT64_C, UINT64_C,
+                                                             // UINT32_MAX, UINT64_MAX
+
 
 // imap.h restates env_imap.h's backend identifiers rather than include the
 // detection layer; these make the identity a checked fact, not a comment

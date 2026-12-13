@@ -7,9 +7,9 @@
 * path:      /src/djinterp/modules/net/c/net_log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-#include "../../../../../inc/djinterp/modules/net/c/net_log.h"  // its header
+#include "../../../../../inc/djinterp/modules/net/c/net_log.h"  // corresponding header
 
 
 //==============================================================================

@@ -160,7 +160,8 @@ TABLE OF CONTENTS
 #include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t, uint32_t,
-                                              // uint64_t
+                                                      // uint64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is
@@ -422,7 +423,9 @@ enum dj_pop_state
 
 // 3.1.3
 // D_POP_STATE_BIT
-//   macro: the bit for state `_s` in a dj_pop_command_info state mask.
+//   macro: the bit for state `_s` in a dj_pop_command_info state mask. A macro,
+// so that the bit is a constant expression, for masks in initializers and case
+// labels.
 #define D_POP_STATE_BIT(_s) ((uint32_t)1u << (uint32_t)(_s))
 
 // 3.2    Indicators

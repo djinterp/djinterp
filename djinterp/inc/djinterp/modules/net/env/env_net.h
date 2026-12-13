@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/net/env/env_net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -161,7 +161,8 @@ TABLE OF CONTENTS
 // D_ENV_NET_HAS_INCLUDE
 //   macro: evaluates to 1 if HEADER is includable, 0 otherwise (and 0 on a
 // toolchain without __has_include). HEADER is spelled exactly as in an
-// #include directive, e.g. D_ENV_NET_HAS_INCLUDE(<sys/epoll.h>).
+// #include directive, e.g. D_ENV_NET_HAS_INCLUDE(<sys/epoll.h>). A macro, as
+// __has_include is the preprocessor's and #if tests it.
 #ifndef D_ENV_NET_HAS_INCLUDE
     #if D_ENV_NET_CAN_PROBE_INCLUDE
         #define D_ENV_NET_HAS_INCLUDE(HEADER) __has_include(HEADER)

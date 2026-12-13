@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/net/env/imap/env_imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -389,7 +389,8 @@ TABLE OF CONTENTS
 // D_ENV_IMAP_LIBETPAN_AT_LEAST
 //   macro: evaluates to 1 if the detected libetpan version is at least
 // major.minor. False for any nonzero threshold when the version is unknown
-// (0), so it doubles as an "is libetpan present at this version" test.
+// (0), so it doubles as an "is libetpan present at this version" test. A macro,
+// so that #if can test it.
 #ifndef D_ENV_IMAP_LIBETPAN_AT_LEAST
     #define D_ENV_IMAP_LIBETPAN_AT_LEAST(major, minor)                         \
         ( D_ENV_IMAP_LIBETPAN_VERSION_NUM >=                                   \
@@ -614,7 +615,7 @@ TABLE OF CONTENTS
 // D_ENV_IMAP_GSASL_AT_LEAST
 //   macro: evaluates to 1 if the detected GNU SASL version is at least
 // major.minor.patch. False for any nonzero threshold when the version is
-// unknown (0).
+// unknown (0). A macro, so that #if can test it.
 #ifndef D_ENV_IMAP_GSASL_AT_LEAST
     #define D_ENV_IMAP_GSASL_AT_LEAST(major, minor, patch)                     \
         ( D_ENV_IMAP_GSASL_VERSION_NUM >=                                      \
