@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_libssh2.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_libssh2.h"  // corresponding header
 // std
@@ -426,8 +426,10 @@ d_ssh_internal_libssh2_prefer_all(
                                           _algorithms->kex);
 
     // one preference at a time, until one is refused
-    for (size_t i = 0; ( (i < 5)              &&
-                         (status == D_SSH_OK) ); i++)
+    for (size_t i = 0;
+         ( (i < 5)              &&
+           (status == D_SSH_OK) );
+         i++)
     {
         status = d_ssh_internal_libssh2_prefer(_engine,
                                                methods[i],

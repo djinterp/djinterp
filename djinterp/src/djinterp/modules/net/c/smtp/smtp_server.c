@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/net/c/smtp/smtp_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_server.h"  // corresponding header
 // std
@@ -325,8 +325,10 @@ d_internal_smtp_join(
     enum dj_smtp_error result   = D_SMTP_OK;
 
     // the parts in order, the absent ones left out
-    for (size_t i = 0; ( (i < 3)               &&
-                         (result == D_SMTP_OK) ); ++i)
+    for (size_t i = 0;
+         ( (i < 3)               &&
+           (result == D_SMTP_OK) );
+         ++i)
     {
         if (parts[i])
         {

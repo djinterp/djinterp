@@ -2552,8 +2552,10 @@ d_pop_body_encode(
     enum dj_pop_error status = D_POP_OK;
 
     // walk the chunk, ending the run wherever an edit is due
-    for (size_t i = 0; ( (i < _size)          &&
-                         (status == D_POP_OK) ); ++i)
+    for (size_t i = 0;
+         ( (i < _size)          &&
+           (status == D_POP_OK) );
+         ++i)
     {
         const char c        = bytes[i];
         const bool stuff    = ( (_encoder->at_line_start != 0) &&
