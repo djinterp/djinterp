@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_machines.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // corresponding header
 
@@ -107,6 +107,7 @@ d_internal_desc_inner(
     struct dj_ostream_fixed fixed = { 0 };
     size_t                  at = 0u;
 
+    // write the text in pieces the fixed stream can hold
     while (at < _size)
     {
         size_t take = _size - at;
@@ -116,6 +117,7 @@ d_internal_desc_inner(
         {
             take = D_INTERNAL_DESC_CHUNK;
 
+            // never cut a UTF-8 character: back off to its lead byte
             while ( (take > 1u) &&
                     ((((unsigned char)_text[at + take]) & 0xC0u) == 0x80u) )
             {
@@ -143,6 +145,7 @@ d_internal_desc_inner(
                                   _utf8);
         }
 
+        // text that is not UTF-8 fails the stream
         if ( (d_ostream_status(&os) == (int32_t)D_OSTREAM_INVALID) &&
              (d_ostream_last_errno(&os) == EILSEQ) )
         {
@@ -157,6 +160,7 @@ d_internal_desc_inner(
         (void)d_ostream_close(&os);
         size_t used = d_ostream_fixed_length(&fixed);
 
+        // the escaped piece, without the quotes put round it
         if ( (used >= 2u) &&
              (d_ostream_fixed_truncated(&fixed) == 0) )
         {
@@ -206,12 +210,14 @@ d_internal_desc_text_close(
     struct dj_desc_text_state* _state
 )
 {
+    // a quoted text still open is closed
     if ((_state->open & D_INTERNAL_DESC_QUOTED) != 0u)
     {
         (void)d_ostream_write_char(_state->os,
                                    '"');
     }
 
+    // a pending line still open is ended
     if ((_state->open & D_INTERNAL_DESC_PENDING) != 0u)
     {
         (void)d_ostream_write_char(_state->os,
@@ -240,12 +246,14 @@ d_internal_desc_text_path(
     const uint32_t levels = (_state->depth < D_DESC_TEXT_PATH_MAX)
                                 ? _state->depth : D_DESC_TEXT_PATH_MAX;
 
+    // facts after the first are separated
     if (_state->written != 0u)
     {
         (void)d_ostream_write_char(_state->os,
                                    ' ');
     }
 
+    // the path of the levels entered, key by key
     for (uint32_t level = 0u; level < levels; ++level)
     {
         (void)d_ostream_write_cstr(_state->os,
@@ -278,11 +286,13 @@ d_internal_desc_text_bare(
     const struct dj_ostream_value* _value
 )
 {
+    // an empty value needs quotes
     if (_value->size == 0u)
     {
         return 0;
     }
 
+    // a value with space, a control character, = or a quote needs quotes
     for (size_t at = 0u; at < _value->size; ++at)
     {
         const unsigned char c = (unsigned char)_value->text[at];
@@ -332,6 +342,7 @@ d_internal_desc_text_name(
                          ' ',
                          (size_t)_state->depth * 2u);
 
+    // the layer, where the flags show it
     if ( ((_state->flags & D_DESC_TEXT_SHOW_LAYER) != 0u) &&
          (_layer < (uint32_t)D_DESC_LAYER_COUNT) )
     {
@@ -347,6 +358,7 @@ d_internal_desc_text_name(
     (void)d_ostream_write_cstr(_state->os,
                                name);
 
+    // no column to align to: the colon follows the name
     if ( (_colon != 0) ||
          (_state->key_width == 0u) )
     {
@@ -408,6 +420,7 @@ d_internal_desc_text_fact(
 
     d_internal_desc_text_close(state);
 
+    // the line preset writes the fact on its path
     if (state->preset == D_DESC_TEXT_LINE)
     {
         d_internal_desc_text_path(state,
@@ -434,6 +447,7 @@ d_internal_desc_text_fact(
                               (uint32_t)D_OSTREAM_CONVERT_RAW,
                               0u);
 
+        // a fact less than guaranteed says so, where the flags show it
         if ( ((state->flags & D_DESC_TEXT_SHOW_TRUTH) != 0u) &&
              (_fact->truth <= (uint8_t)D_DESC_TRUTH_OBSERVED) )
         {
@@ -478,6 +492,7 @@ d_internal_desc_text_enter(
     d_internal_desc_text_close(state);
     state->depth = _depth;
 
+    // the line preset keeps the level's key for the path
     if (state->preset == D_DESC_TEXT_LINE)
     {
         if (_depth < D_DESC_TEXT_PATH_MAX)
@@ -546,11 +561,13 @@ d_internal_desc_text_text(
     struct dj_desc_text_state* const state =
         (struct dj_desc_text_state*)_context;
 
+    // no text, nothing to write
     if (_size == 0u)
     {
         return 0;
     }
 
+    // the line preset writes text as a quoted value on its path
     if (state->preset == D_DESC_TEXT_LINE)
     {
         if ((state->open & D_INTERNAL_DESC_QUOTED) == 0u)
@@ -569,6 +586,7 @@ d_internal_desc_text_text(
     }
     else
     {
+        // text starts a pending line, indented to its level
         if ((state->open & D_INTERNAL_DESC_PENDING) == 0u)
         {
             (void)d_ostream_fill(state->os,
@@ -604,6 +622,7 @@ d_internal_desc_text_end(
 
     d_internal_desc_text_close(state);
 
+    // the line preset ends its line, where the flags ask
     if ( (state->preset == D_DESC_TEXT_LINE)                   &&
          ((state->flags & D_DESC_TEXT_NEWLINE) != 0u)          &&
          (state->written != 0u) )
@@ -661,6 +680,7 @@ d_desc_text_init(
     _state->written   = 0u;
     _state->open      = 0u;
 
+    // no level entered yet
     for (uint32_t level = 0u; level < D_DESC_TEXT_PATH_MAX; ++level)
     {
         _state->path[level] = NULL;
@@ -735,6 +755,7 @@ d_internal_desc_json_utf8(
     const struct dj_desc_json_state* _state
 )
 {
+    // refuse text that is not UTF-8, where the flags ask
     if ((_state->flags & D_DESC_JSON_UTF8_REFUSE) != 0u)
     {
         return (uint8_t)D_OSTREAM_SPEC_UTF8_REFUSE;
@@ -757,6 +778,7 @@ d_internal_desc_json_line(
     uint32_t                   _level
 )
 {
+    // the pretty form breaks the line and indents
     if ((_state->flags & D_DESC_JSON_PRETTY) != 0u)
     {
         (void)d_ostream_write_char(_state->os,
@@ -785,6 +807,7 @@ d_internal_desc_json_member(
 {
     const uint64_t bit = (uint64_t)1u << _state->depth;
 
+    // a text member still open is closed first
     if (_state->text != 0u)
     {
         (void)d_ostream_write_char(_state->os,
@@ -792,6 +815,7 @@ d_internal_desc_json_member(
         _state->text = 0u;
     }
 
+    // members after the first in an object are separated
     if ((_state->empty & bit) == 0u)
     {
         (void)d_ostream_write_char(_state->os,
@@ -827,6 +851,7 @@ d_internal_desc_json_value(
     const struct dj_ostream_value* _value
 )
 {
+    // an integer as a string, where the flags ask
     if ( (_value->kind == (int32_t)D_OSTREAM_VALUE_INTEGER) &&
          ((_state->flags & D_DESC_JSON_INTEGER_STRINGS) != 0u) )
     {
@@ -887,6 +912,7 @@ d_internal_desc_json_begin(
     state->empty = 1u;
     state->text  = 0u;
 
+    // the bare form writes no outer object
     if ((state->flags & D_DESC_JSON_BARE) == 0u)
     {
         (void)d_ostream_write_char(state->os,
@@ -958,6 +984,7 @@ d_internal_desc_json_enter(
     (void)_label;
     state->depth = _depth;
 
+    // past the deepest level JSON can track, the run stops
     if (_depth >= D_INTERNAL_DESC_JSON_LEVELS)
     {
         return 1;
@@ -992,6 +1019,7 @@ d_internal_desc_json_leave(
         (struct dj_desc_json_state*)_context;
     const uint64_t bit = (uint64_t)1u << (_depth + 1u);
 
+    // a text member still open is closed first
     if (state->text != 0u)
     {
         (void)d_ostream_write_char(state->os,
@@ -999,6 +1027,7 @@ d_internal_desc_json_leave(
         state->text = 0u;
     }
 
+    // an object with members ends on a line of its own
     if ((state->empty & bit) == 0u)
     {
         d_internal_desc_json_line(state,
@@ -1033,6 +1062,7 @@ d_internal_desc_json_text(
     struct dj_desc_json_state* const state =
         (struct dj_desc_json_state*)_context;
 
+    // the first piece of text opens the text member
     if (state->text == 0u)
     {
         d_internal_desc_json_member(state,
@@ -1080,6 +1110,7 @@ d_internal_desc_json_end(
                                          state->depth - 1u);
     }
 
+    // the outer object, unless the form is bare
     if ((state->flags & D_DESC_JSON_BARE) == 0u)
     {
         if ((state->empty & 1u) == 0u)
@@ -1092,6 +1123,7 @@ d_internal_desc_json_end(
                                    '}');
     }
 
+    // a newline after the document, where the flags ask
     if ((state->flags & D_DESC_JSON_NEWLINE) != 0u)
     {
         (void)d_ostream_write_char(state->os,
@@ -1205,6 +1237,7 @@ d_internal_desc_collect_fact(
     struct dj_desc_collect_state* const state =
         (struct dj_desc_collect_state*)_context;
 
+    // a fact is kept while there is room, else counted as dropped
     if (state->count < state->capacity)
     {
         state->items[state->count].fact = *_fact;
@@ -1334,10 +1367,12 @@ d_desc_replay(
         return 0;
     }
 
+    // replay each item, levels left and entered as the facts' depths say
     for (size_t index = 0u; index < _state->count; ++index)
     {
         const struct dj_desc_item* const item = &_state->items[index];
 
+        // leave the levels deeper than the item's
         while (depth > item->fact.depth)
         {
             --depth;
@@ -1350,6 +1385,7 @@ d_desc_replay(
             }
         }
 
+        // an item that enters a level
         if (item->kind == D_DESC_ITEM_ENTER)
         {
             if ( (_machine->enter != NULL) &&
@@ -1363,6 +1399,7 @@ d_desc_replay(
 
             depth = item->fact.depth + 1u;
         }
+        // else a fact, which the machine may refuse
         else if ( (_machine->fact != NULL) &&
                   (_machine->fact(_context,
                                   &item->fact) != 0) )
@@ -1371,6 +1408,7 @@ d_desc_replay(
         }
     }
 
+    // leave every level still open
     while (depth > 0u)
     {
         --depth;
@@ -1460,6 +1498,7 @@ d_desc_output_init(
         return -1;
     }
 
+    // the text machine
     if (format == D_DESC_FORMAT_TEXT)
     {
         machine = d_desc_text_machine();
@@ -1469,6 +1508,7 @@ d_desc_output_init(
                          _flags);
         context = &_output->as.text;
     }
+    // the JSON machine
     else if (format == D_DESC_FORMAT_JSON)
     {
         // desc.json_integers, desc.json_nonfinite and desc.json_utf8 add
@@ -1486,6 +1526,7 @@ d_desc_output_init(
         context = &_output->as.json;
     }
 
+    // an unknown format writes nothing
     if (machine == NULL)
     {
         d_desc_sink_init(&_output->sink,
@@ -1586,6 +1627,7 @@ d_desc_write(
                 ? D_DESC_STYLE_UNITS
                 : style;
 
+    // the units style says a sentence
     if (style == D_DESC_STYLE_UNITS)
     {
         const int said = d_desc_units_say(_type,
@@ -1596,6 +1638,7 @@ d_desc_write(
                                           d_desc_put_ostream,
                                           _os);
 
+        // a sentence said ends its line
         if (said == 0)
         {
             (void)d_ostream_write_char(_os,

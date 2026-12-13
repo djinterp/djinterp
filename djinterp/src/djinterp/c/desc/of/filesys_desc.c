@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/of/filesys_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/filesys_desc.h"  // corresponding header
 
@@ -142,6 +142,7 @@ d_internal_fs_desc_mode_kind(
     uint32_t _mode
 )
 {
+    // the kind the mode's file type bits say
     if (S_ISREG(_mode))
     {
         return D_FS_DESC_KIND_REGULAR;
@@ -355,6 +356,7 @@ d_internal_fs_desc_status_plan(
     unsigned kind = d_internal_fs_desc_mode_kind(_status->mode);
     uint32_t bits = D_FS_DESC_KIND_BIT(kind);
 
+    // an empty regular file, said from the line ring out
     if ( (_ring >= D_DESC_RING_LINE)          &&
          (kind == D_FS_DESC_KIND_REGULAR)     &&
          (_status->size == 0u) )
@@ -362,6 +364,7 @@ d_internal_fs_desc_status_plan(
         bits |= D_FS_DESC_STAT_IF_EMPTY;
     }
 
+    // the inode, said in detail, where there is one
     if ( (_ring >= D_DESC_RING_DETAILED) &&
          (_status->ino != 0u) )
     {
@@ -405,8 +408,7 @@ d_internal_fs_desc_status_read(
             return d_ostream_value_text(
                        dj_internal_fs_desc_perms[(mode >> 3) & 7u]);
         case D_FS_DESC_STAT_OTHER:
-            return d_ostream_value_text(
-                       dj_internal_fs_desc_perms[mode & 7u]);
+            return d_ostream_value_text(dj_internal_fs_desc_perms[mode & 7u]);
         case D_FS_DESC_STAT_LINKS:
             return d_ostream_value_ulong((unsigned long)_status->nlink);
         case D_FS_DESC_STAT_UID:
@@ -773,18 +775,20 @@ d_internal_fs_desc_entry_plan(
 {
     uint32_t bits = 0u;
 
+    // a named entry's name, said from the line ring out
     if ( (_ring >= D_DESC_RING_LINE) &&
          (_entry->name[0] != '\0') )
     {
         bits |= D_FS_DESC_ENTRY_IF_NAMED;
     }
 
+    // the entry's kind, said in a sentence
     if (_ring >= D_DESC_RING_SENTENCE)
     {
-        bits |= D_FS_DESC_KIND_BIT(
-                    d_internal_fs_desc_entry_kind(_entry->type));
+        bits |= D_FS_DESC_KIND_BIT(d_internal_fs_desc_entry_kind(_entry->type));
     }
 
+    // the inode, said in detail, where there is one
     if ( (_ring >= D_DESC_RING_DETAILED) &&
          (_entry->ino != 0u) )
     {
@@ -1137,12 +1141,14 @@ d_internal_fs_desc_notice_plan(
         (const struct dj_file_notice*)_object;
     uint32_t bits = 1u << d_internal_fs_desc_level(notice);
 
+    // the function that failed, said from the line ring out
     if ( (_ring >= D_DESC_RING_LINE) &&
          (notice->function != NULL) )
     {
         bits |= D_FS_DESC_NOTICE_IF_FUNCTION;
     }
 
+    // the path it failed on, said in a sentence
     if (_ring >= D_DESC_RING_SENTENCE)
     {
         bits |= (notice->path != NULL) ? D_FS_DESC_NOTICE_IF_PATH : 0u;
@@ -1174,9 +1180,8 @@ d_internal_fs_desc_notice_read(
     switch (_field)
     {
         case D_FS_DESC_NOTICE_LEVEL:
-            return d_ostream_value_text(
-                       dj_internal_fs_desc_level_keys[
-                           d_internal_fs_desc_level(notice)]);
+            return d_ostream_value_text(dj_internal_fs_desc_level_keys[
+                                            d_internal_fs_desc_level(notice)]);
         case D_FS_DESC_NOTICE_FUNCTION:
             return d_ostream_value_text(notice->function);
         case D_FS_DESC_NOTICE_PATH:

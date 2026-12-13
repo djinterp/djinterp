@@ -125,6 +125,7 @@ d_internal_mem_desc_stats_contents(
     struct dj_desc_sink*       _sink
 )
 {
+    // the tally's facts go a level down; a level not entered adds none
     if (d_desc_enter(_sink,
                      "stats",
                      "allocation tally") == 0)
@@ -213,6 +214,7 @@ d_internal_mem_desc_stats_plan(
 {
     const struct dj_mem_stats* stats = (const struct dj_mem_stats*)_object;
 
+    // a tally that has done nothing is said to be idle
     if ( (_ring >= D_DESC_RING_LINE)    &&
          (stats->acquire_count == 0u)  &&
          (stats->bytes_reserved == 0u) )
@@ -498,6 +500,7 @@ d_internal_mem_desc_block_plan(
 {
     const struct dj_mem_block* block = (const struct dj_mem_block*)_object;
 
+    // a block with no memory is said to be empty
     if ( (_ring >= D_DESC_RING_LINE) &&
          ( (block->ptr == NULL) ||
            (block->size == 0u) ) )
@@ -665,6 +668,7 @@ d_internal_mem_desc_source_plan(
     const struct dj_mem_source* source = (const struct dj_mem_source*)_object;
     uint32_t                    bits   = 0u;
 
+    // an unset source is said so from the line ring out
     if (_ring >= D_DESC_RING_LINE)
     {
         bits |= (source->vtable == NULL) ? D_MEM_DESC_SOURCE_IF_UNSET : 0u;
@@ -672,6 +676,7 @@ d_internal_mem_desc_source_plan(
                     ? D_MEM_DESC_SOURCE_IF_NAMED : 0u;
     }
 
+    // a source that can reallocate says so in a sentence
     if ( (_ring >= D_DESC_RING_SENTENCE) &&
          (d_internal_mem_desc_source_reallocates(source) != 0) )
     {
@@ -913,6 +918,7 @@ d_internal_mem_desc_arena_used(
     const struct dj_arena_region* region = _arena->head;
     dj_mem_size                   total  = 0u;
 
+    // the bytes used across every region
     while (region != NULL)
     {
         total = (dj_mem_size)(total + region->used);

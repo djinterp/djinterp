@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding
 
@@ -325,6 +325,7 @@ d_internal_desc_identifier(
     const char* _name
 )
 {
+    // an empty name, or one starting with a digit, is not an identifier
     if ( (_name == NULL) ||
          (_name[0] == '\0') ||
          ( (_name[0] >= '0') &&
@@ -333,6 +334,7 @@ d_internal_desc_identifier(
         return 0;
     }
 
+    // every character a letter, a digit or '_'
     for (const char* at = _name; *at != '\0'; ++at)
     {
         if ( !( ( (*at >= 'a') &&
@@ -370,6 +372,7 @@ d_desc_declare(
         return -1;
     }
 
+    // a type declared already keeps its scope
     for (uint32_t index = 0u; index < count; ++index)
     {
         if (strcmp(djin->scopes[index],
@@ -379,6 +382,7 @@ d_desc_declare(
         }
     }
 
+    // no room for another scope
     if (count >= (uint32_t)D_CFG_DESC_SCOPES)
     {
         return -1;
@@ -414,6 +418,7 @@ d_internal_desc_option(
     uint32_t                    scope = D_OPTION_ENV_GLOBAL;
     struct dj_option_result     found = { 0 };
 
+    // the type's own scope, where it has one
     if ( (_type != NULL) &&
          (_type->name != NULL) )
     {
@@ -421,6 +426,7 @@ d_internal_desc_option(
                                         _type->name,
                                         strlen(_type->name));
 
+        // a scope found is the type's; else the global one answers
         if (found.is_ok)
         {
             scope = found.payload.value;

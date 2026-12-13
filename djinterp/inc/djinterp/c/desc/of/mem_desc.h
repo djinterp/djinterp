@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/desc/of/mem_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -376,6 +376,7 @@ d_desc_of_mem_layout_here(
 #endif
     };
 
+    // the rows, when asked for
     if (_rows != NULL)
     {
         *_rows = rows;
@@ -383,6 +384,7 @@ d_desc_of_mem_layout_here(
 
     return sizeof(rows) / sizeof(rows[0]);
 #else
+    // no rows, when asked for
     if (_rows != NULL)
     {
         *_rows = NULL;

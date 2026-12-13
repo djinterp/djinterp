@@ -71,6 +71,7 @@ d_internal_desc_put(
 {
     char first = 0;
 
+    // a stopped run, or nothing to put, puts nothing
     if ( (_run->stopped != 0u) ||
          (_text == NULL) ||
          (_size == 0u) )
@@ -78,11 +79,13 @@ d_internal_desc_put(
         return;
     }
 
+    // a sentence's first letter is a capital
     if (_run->capital != 0u)
     {
         first         = (char)toupper((unsigned char)_text[0]);
         _run->capital = 0u;
 
+        // a sink that refuses stops the run
         if (_run->put(_run->context,
                       &first,
                       1u) != 0)
@@ -96,6 +99,7 @@ d_internal_desc_put(
         --_size;
     }
 
+    // the rest, after the first letter
     if ( (_size != 0u) &&
          (_run->put(_run->context,
                     _text,
@@ -124,6 +128,7 @@ d_internal_desc_active(
     const struct dj_desc_unit*         _unit
 )
 {
+    // no slot, a slot past the remark or a ring past the run's: not said
     if ( (_unit->slot == D_DESC_SLOT_NONE)  ||
          (_unit->slot > D_DESC_SLOT_REMARK) ||
          ((uint32_t)_unit->ring > _run->ring) )
@@ -131,6 +136,7 @@ d_internal_desc_active(
         return 0;
     }
 
+    // nor one whose layer the run leaves out, but for the noun
     if ( (_unit->slot != D_DESC_SLOT_NOUN) &&
          ( (_unit->layer >= (uint8_t)D_DESC_LAYER_COUNT) ||
            (((_run->layers >> _unit->layer) & 1u) == 0u) ) )
@@ -159,6 +165,7 @@ d_internal_desc_count(
 {
     uint32_t count = 0u;
 
+    // the slot's units the run says
     for (size_t index = 0u; index < _run->type->unit_count; ++index)
     {
         if ( (_run->type->units[index].slot == _slot) &&
@@ -191,6 +198,7 @@ d_internal_desc_read(
     const struct dj_desc_op*     _op
 )
 {
+    // the lead's first field is read once, for the article and the unit
     if ( (_unit == _run->lead) &&
          (_op == &_unit->ops[0]) )
     {
@@ -241,17 +249,20 @@ d_internal_desc_an_number(
     uint64_t _number
 )
 {
+    // a number's leading group of three decides its article
     while (_number >= 1000u)
     {
         _number /= 1000u;
     }
 
+    // eleven and eighteen are said with "an"
     if ( (_number == 11u) ||
          (_number == 18u) )
     {
         return 1;
     }
 
+    // else its first digit decides
     while (_number >= 10u)
     {
         _number /= 10u;
@@ -281,11 +292,13 @@ d_internal_desc_article(
     int                      letter = 0;
     struct dj_ostream_value  value = { 0 };
 
+    // an article the unit names is the one used
     if (_unit->article != D_DESC_ARTICLE_AUTO)
     {
         return (_unit->article == D_DESC_ARTICLE_AN) ? "an" : "a";
     }
 
+    // else the lead's first field, or its text, decides
     if (op->kind == D_DESC_OP_FIELD)
     {
         value = d_internal_desc_read(_run,
@@ -337,6 +350,7 @@ d_internal_desc_find_lead(
 {
     _run->lead = NULL;
 
+    // the lead is the first unit said, from the condition to the noun
     for (uint32_t slot = D_DESC_SLOT_CONDITION;
          ( (_run->lead == NULL) &&
            (slot <= D_DESC_SLOT_NOUN) );
@@ -484,6 +498,7 @@ d_internal_desc_unit(
     struct dj_ostream_value  value = { 0 };
     const char*              text = NULL;
 
+    // each op of the unit, while the run goes on
     for (const struct dj_desc_op* op = _unit->ops;
          ( (op != NULL) &&
            (op->kind != D_DESC_OP_END) &&
@@ -492,10 +507,12 @@ d_internal_desc_unit(
     {
         text = NULL;
 
+        // text as it is
         if (op->kind == D_DESC_OP_TEXT)
         {
             text = op->text;
         }
+        // a field's value, written
         else if (op->kind == D_DESC_OP_FIELD)
         {
             value = d_internal_desc_read(_run,
@@ -504,10 +521,12 @@ d_internal_desc_unit(
             d_internal_desc_value(_run,
                                   &value);
         }
+        // an s after any number but one
         else if (op->kind == D_DESC_OP_PLURAL)
         {
             text = (_run->last_one == 0u) ? "s" : NULL;
         }
+        // one word for one, another for any other number
         else if (op->kind == D_DESC_OP_WORDS)
         {
             text = (_run->last_one != 0u) ? op->text : op->other;
@@ -552,16 +571,19 @@ d_internal_desc_separator(
         return (_place > 0u) ? ", " : ((_run->written != 0u) ? " " : NULL);
     }
 
+    // the noun follows what came before it with a space
     if (_slot == D_DESC_SLOT_NOUN)
     {
         return (_run->written != 0u) ? " " : NULL;
     }
 
+    // the first complement follows a space, the rest a comma
     if (_slot == D_DESC_SLOT_COMPLEMENT)
     {
         return (_place > 0u) ? ", " : " ";
     }
 
+    // "with" units are listed, the last after "and"
     if (_slot == D_DESC_SLOT_WITH)
     {
         if (_place > 0u)
@@ -597,6 +619,7 @@ d_internal_desc_slot(
                                                              _slot);
     uint32_t                   place = 0u;
 
+    // each unit of the slot the run says, in order
     for (size_t index = 0u;
          ( (index < _run->type->unit_count) &&
            (_run->stopped == 0u) );
@@ -660,6 +683,7 @@ d_internal_desc_begin(
     _run->last_one  = 0u;
     _run->lead_read = 0u;
 
+    // no deeper than the deepest ring built
     if (_run->ring > (uint32_t)(D_CFG_DESC_RING_MAX))
     {
         _run->ring = (uint32_t)(D_CFG_DESC_RING_MAX);
@@ -718,6 +742,7 @@ d_desc_units_say(
     // 2. write, front to back, once, in a sentence's order
     d_internal_desc_lead(&run);
 
+    // each slot in order, while the run goes on
     for (uint32_t slot = D_DESC_SLOT_CONDITION;
          ( (slot <= D_DESC_SLOT_REMARK) &&
            (run.stopped == 0u) );

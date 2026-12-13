@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/of/test_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/test_desc.h"  // corresponding header
 
@@ -160,6 +160,7 @@ d_internal_test_desc_summary_plan(
         (const struct dj_test_summary*)_object;
     uint32_t bits = 0u;
 
+    // a failing summary says so from the line ring out
     if (_ring >= D_DESC_RING_LINE)
     {
         if (d_internal_test_desc_failing(summary) != 0)
@@ -173,6 +174,7 @@ d_internal_test_desc_summary_plan(
         }
     }
 
+    // what failed, said in a sentence
     if (_ring >= D_DESC_RING_SENTENCE)
     {
         bits |= (d_internal_test_desc_failed(summary) != 0)
@@ -673,6 +675,7 @@ d_internal_test_desc_stream(
     const struct dj_test_suite_options* _options
 )
 {
+    // a file named as the output: stdout or stderr by name, else a file
     if (_options->output != NULL)
     {
         return (strcmp(_options->output,
@@ -680,11 +683,13 @@ d_internal_test_desc_stream(
                    ? 5u : 4u;
     }
 
+    // a stream of the library's own
     if (_options->ostream != NULL)
     {
         return 3u;
     }
 
+    // no stream, or stdout
     if ( (_options->stream == NULL) ||
          (_options->stream == stdout) )
     {
@@ -712,6 +717,7 @@ d_internal_test_desc_options_settings(
 
     bits |= (_options->timing) ? D_TEST_DESC_OPT_IF_TIMED : 0u;
 
+    // stopping at the first failure, or after so many
     if (_options->stop_on_failure)
     {
         bits |= D_TEST_DESC_OPT_IF_STOP;
@@ -721,6 +727,7 @@ d_internal_test_desc_options_settings(
         bits |= D_TEST_DESC_OPT_IF_MAX;
     }
 
+    // a repeat, and what it repeats until
     if (_options->repeat > 1u)
     {
         bits |= (_options->repeat_until == D_TEST_SUITE_REPEAT_UNTIL_FAILURE)
@@ -752,6 +759,7 @@ d_internal_test_desc_options_plan(
         (const struct dj_test_suite_options*)_object;
     uint32_t bits = 0u;
 
+    // a filter, said from the line ring out
     if ( (_ring >= D_DESC_RING_LINE) &&
          (options->filter != NULL) &&
          (options->filter[0] != '\0') )
@@ -759,6 +767,7 @@ d_internal_test_desc_options_plan(
         bits |= D_TEST_DESC_OPT_IF_FILTER;
     }
 
+    // what is shown, said in a sentence
     if (_ring >= D_DESC_RING_SENTENCE)
     {
         bits |= (options->show == D_TEST_SUITE_SHOW_FAILURES)
@@ -771,6 +780,7 @@ d_internal_test_desc_options_plan(
         bits |= d_internal_test_desc_options_settings(options);
     }
 
+    // where the output goes, said in detail
     if (_ring >= D_DESC_RING_DETAILED)
     {
         unsigned stream = d_internal_test_desc_stream(options);
@@ -1175,6 +1185,7 @@ d_internal_test_desc_spec_bits(
 {
     uint32_t bits = 0u;
 
+    // a named spec's name, from the line ring out
     if ( (_ring >= D_DESC_RING_LINE) &&
          (_name != NULL) &&
          (_name[0] != '\0') )
@@ -1182,6 +1193,7 @@ d_internal_test_desc_spec_bits(
         bits |= D_TEST_DESC_SPEC_IF_NAMED;
     }
 
+    // its description, in a sentence
     if ( (_ring >= D_DESC_RING_SENTENCE) &&
          (_descriptor != NULL) &&
          (_descriptor[0] != '\0') )
@@ -1206,6 +1218,7 @@ d_internal_test_desc_module_tests(
 {
     size_t total = 0u;
 
+    // the tests of every block
     for (size_t index = 0u;
          ( (_module->blocks != NULL) &&
            (index < _module->count) );
@@ -1425,6 +1438,7 @@ d_internal_test_desc_block_contents(
         return (_sink->stopped != 0u) ? 1 : 0;
     }
 
+    // each test's name, while the sink takes them
     for (size_t index = 0u;
          ( (spec->tests != NULL) &&
            (index < spec->count) &&
@@ -1464,6 +1478,7 @@ d_internal_test_desc_module_contents(
     const struct dj_test_block_spec*  block = NULL;
     int                               stopped = 0;
 
+    // each block a level down, while the sink takes them
     for (size_t index = 0u;
          ( (spec->blocks != NULL) &&
            (index < spec->count) &&

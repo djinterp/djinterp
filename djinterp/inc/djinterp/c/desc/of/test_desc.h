@@ -306,6 +306,7 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_module_spec, module, teardown)
     };
 
+    // the rows, when asked for
     if (_rows != NULL)
     {
         *_rows = rows;
@@ -328,6 +329,7 @@ d_desc_of_test_layout_here(
     const struct dj_desc_of_layout** _rows
 )
 {
+    // no rows, when asked for
     if (_rows != NULL)
     {
         *_rows = NULL;

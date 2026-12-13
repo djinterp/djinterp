@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/desc/of/desc_of.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -150,6 +150,7 @@ d_desc_of_holds(
 {
     size_t index = 0u;
 
+    // the first row whose recorded layout differs from the actual
     for (index = 0u; index < _count; ++index)
     {
         if ( (_rows[index].recorded != _rows[index].actual) ||
@@ -159,6 +160,7 @@ d_desc_of_holds(
         }
     }
 
+    // where the rows first differ, when asked
     if (_index != NULL)
     {
         *_index = index;
@@ -193,6 +195,7 @@ d_desc_of_agree(
     size_t count = (_built_count < _here_count) ? _built_count : _here_count;
     size_t index = 0u;
 
+    // the first row the two builds disagree on
     for (index = 0u; index < count; ++index)
     {
         if ( (strcmp(_built[index].type,
@@ -209,6 +212,7 @@ d_desc_of_agree(
         }
     }
 
+    // where the builds first disagree, when asked
     if (_index != NULL)
     {
         *_index = index;

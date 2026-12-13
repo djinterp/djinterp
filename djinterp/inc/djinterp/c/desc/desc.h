@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/c/desc/desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -357,6 +357,7 @@ d_desc_emit(
 {
     struct dj_desc_fact fact;  // filled below before it is read
 
+    // a fact nobody wants is dropped; the run goes on unless stopped
     if (d_desc_wants(_sink,
                      _layer,
                      _importance) == 0)
@@ -364,6 +365,7 @@ d_desc_emit(
         return (_sink->stopped != 0u) ? 1 : 0;
     }
 
+    // a sink with no machine, or none for facts, takes nothing
     if ( (_sink->machine == NULL) ||
          (_sink->machine->fact == NULL) )
     {
@@ -378,6 +380,7 @@ d_desc_emit(
     fact.importance = (uint8_t)_importance;
     fact.truth      = (uint8_t)_truth;
 
+    // a machine that refuses the fact stops the run
     if (_sink->machine->fact(_sink->context,
                              &fact) != 0)
     {
@@ -405,6 +408,7 @@ d_desc_text(
     size_t               _size
 )
 {
+    // a machine with no text step takes the text as a fact
     if ( (_sink->machine == NULL) ||
          (_sink->machine->text == NULL) )
     {
@@ -418,6 +422,7 @@ d_desc_text(
                            (uint32_t)D_DESC_TRUTH_OBSERVED);
     }
 
+    // text is for the intent layer; a machine that refuses it stops the run
     if ( (d_desc_wants(_sink,
                        (uint32_t)D_DESC_LAYER_INTENT,
                        0u) != 0) &&
@@ -449,6 +454,7 @@ d_desc_enter(
     const char*          _label
 )
 {
+    // contents nobody wants, or past the deepest level, are not entered
     if ( (d_desc_wants(_sink,
                        (uint32_t)D_DESC_LAYER_CONTENTS,
                        0u) == 0)                    ||
@@ -457,6 +463,7 @@ d_desc_enter(
         return 0;
     }
 
+    // a machine that refuses the level stops the run
     if ( (_sink->machine != NULL)        &&
          (_sink->machine->enter != NULL) &&
          (_sink->machine->enter(_sink->context,
@@ -485,6 +492,7 @@ d_desc_leave(
     struct dj_desc_sink* _sink
 )
 {
+    // at the top there is no level to leave
     if (_sink->depth == 0u)
     {
         return;
@@ -492,6 +500,7 @@ d_desc_leave(
 
     --_sink->depth;
 
+    // a machine that refuses to leave stops the run
     if ( (_sink->machine != NULL)        &&
          (_sink->machine->leave != NULL) &&
          (_sink->machine->leave(_sink->context,
@@ -522,17 +531,20 @@ d_desc_run(
     const void*          _object
 )
 {
+    // a sink with no machine describes nothing
     if (_sink->machine == NULL)
     {
         return 0;
     }
 
+    // a machine that refuses to begin stops the run
     if ( (_sink->machine->begin != NULL) &&
          (_sink->machine->begin(_sink->context) != 0) )
     {
         _sink->stopped = 1u;
     }
 
+    // the describer runs only on a run still going
     if (_sink->stopped == 0u)
     {
         (void)_describer(_object,
