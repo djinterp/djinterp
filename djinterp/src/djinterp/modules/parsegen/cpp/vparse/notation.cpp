@@ -7,13 +7,13 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/notation.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // djinterp
 #include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 #include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"      // gen::compile
-#include "djinterp/modules/parsegen/cpp/vparse/machine.hpp"  // machine, the reader's limit
+#include "djinterp/modules/parsegen/cpp/vparse/machine.hpp"  // DMachine, the reader's limit
 
 // std
 #include <cstddef>  // std::size_t
@@ -68,70 +68,70 @@ D_STATIC_ASSERT(READ_STEPS_PER_BYTE > 0,
 //   function: the grammar of grammars - the notation's syntax as a ruleset,
 // so the generator compiles the parser that reads grammar text.  The captured
 // spans (NAME / SETBODY / REF / STAR / PLUS / LITCH / BAR) drive the reader.
-ruleset meta_grammar()
+DRuleset meta_grammar()
 {
-    ruleset g;
+    DRuleset g;
 
     // Grammar := WS* Rule*
-    g.rules.push_back(rule{ "Grammar",
+    g.m_rules.push_back(DRule{ "Grammar",
         { { cls(WS, true), ref("Rule", true) } } });
 
     // Rule := Ident{NAME} WS* '=' Alt ('|'{BAR} Alt)* WS* ';' WS*
-    g.rules.push_back(rule{ "Rule",
+    g.m_rules.push_back(DRule{ "Rule",
         { { ref("Ident", false, NAME), cls(WS, true), lit('='),
             ref("Alt"), ref("BarAlt", true),
             cls(WS, true), lit(';'), cls(WS, true) } } });
 
     // BarAlt := WS* '|'{BAR} Alt
-    g.rules.push_back(rule{ "BarAlt",
+    g.m_rules.push_back(DRule{ "BarAlt",
         { { cls(WS, true), lit('|', BAR), ref("Alt") } } });
 
     // Alt := TermWs*
-    g.rules.push_back(rule{ "Alt",
+    g.m_rules.push_back(DRule{ "Alt",
         { { ref("TermWs", true) } } });
 
     // TermWs := WS* Term
-    g.rules.push_back(rule{ "TermWs",
+    g.m_rules.push_back(DRule{ "TermWs",
         { { cls(WS, true), ref("Term") } } });
 
     // Term := StarTerm | PlusTerm | PlainTerm
-    g.rules.push_back(rule{ "Term",
+    g.m_rules.push_back(DRule{ "Term",
         { { ref("StarTerm") }, { ref("PlusTerm") }, { ref("PlainTerm") } } });
 
     // StarTerm := Atom '*'{STAR}
-    g.rules.push_back(rule{ "StarTerm",
+    g.m_rules.push_back(DRule{ "StarTerm",
         { { ref("Atom"), lit('*', STAR) } } });
 
     // PlusTerm := Atom '+'{PLUS}
-    g.rules.push_back(rule{ "PlusTerm",
+    g.m_rules.push_back(DRule{ "PlusTerm",
         { { ref("Atom"), lit('+', PLUS) } } });
 
     // PlainTerm := Atom
-    g.rules.push_back(rule{ "PlainTerm",
+    g.m_rules.push_back(DRule{ "PlainTerm",
         { { ref("Atom") } } });
 
     // Atom := SetTerm | LitTerm | RefTerm
-    g.rules.push_back(rule{ "Atom",
+    g.m_rules.push_back(DRule{ "Atom",
         { { ref("SetTerm") }, { ref("LitTerm") }, { ref("RefTerm") } } });
 
     // SetTerm := '[' ClassBody{SETBODY} ']'
-    g.rules.push_back(rule{ "SetTerm",
+    g.m_rules.push_back(DRule{ "SetTerm",
         { { lit('['), ref("ClassBody", false, SETBODY), lit(']') } } });
 
     // LitTerm := '\'' any{LITCH} '\''
-    g.rules.push_back(rule{ "LitTerm",
+    g.m_rules.push_back(DRule{ "LitTerm",
         { { lit('\''), any_ch(LITCH), lit('\'') } } });
 
     // RefTerm := Ident{REF}
-    g.rules.push_back(rule{ "RefTerm",
+    g.m_rules.push_back(DRule{ "RefTerm",
         { { ref("Ident", false, REF) } } });
 
     // Ident := [A-Za-z_] [A-Za-z0-9_]*
-    g.rules.push_back(rule{ "Ident",
+    g.m_rules.push_back(DRule{ "Ident",
         { { cls(IDSTART), cls(IDREST, true) } } });
 
     // ClassBody := [0-9A-Za-z-] [0-9A-Za-z-]*
-    g.rules.push_back(rule{ "ClassBody",
+    g.m_rules.push_back(DRule{ "ClassBody",
         { { cls(CLASSCH), cls(CLASSCH, true) } } });
 
     return g;
@@ -142,52 +142,52 @@ ruleset meta_grammar()
 // starts a rule (and resets to its first alternative); BAR opens a new
 // alternative; REF / SETBODY / LITCH append a term; STAR marks the last term;
 // PLUS expands `x+` into `x x*`.
-ruleset read_ruleset(
-    const std::vector<peg::capture>& _caps,
+DRuleset read_ruleset(
+    const std::vector<peg::DCapture>& _caps,
     const std::string&               _text
 )
 {
-    ruleset out;
+    DRuleset out;
     int     curi   = -1;
     int     curalt = 0;
 
-    for (const peg::capture& c : _caps)
+    for (const peg::DCapture& c : _caps)
     {
-        const std::string txt = _text.substr(c.start, c.end - c.start);
+        const std::string txt = _text.substr(c.m_start, c.m_end - c.m_start);
 
-        if (c.tag == NAME)
+        if (c.m_tag == NAME)
         {
-            rule r; r.name = txt; r.alts.push_back({});
-            out.rules.push_back(r);
-            curi   = static_cast<int>(out.rules.size()) - 1;
+            DRule r; r.m_name = txt; r.m_alts.push_back({});
+            out.m_rules.push_back(r);
+            curi   = static_cast<int>(out.m_rules.size()) - 1;
             curalt = 0;
         }
-        else if (c.tag == BAR)
+        else if (c.m_tag == BAR)
         {
-            out.rules[curi].alts.push_back({});
-            curalt = static_cast<int>(out.rules[curi].alts.size()) - 1;
+            out.m_rules[curi].m_alts.push_back({});
+            curalt = static_cast<int>(out.m_rules[curi].m_alts.size()) - 1;
         }
-        else if (c.tag == REF)
+        else if (c.m_tag == REF)
         {
-            out.rules[curi].alts[curalt].push_back(ref(txt));
+            out.m_rules[curi].m_alts[curalt].push_back(ref(txt));
         }
-        else if (c.tag == SETBODY)
+        else if (c.m_tag == SETBODY)
         {
-            out.rules[curi].alts[curalt].push_back(cls(expand_class(txt)));
+            out.m_rules[curi].m_alts[curalt].push_back(cls(expand_class(txt)));
         }
-        else if (c.tag == LITCH)
+        else if (c.m_tag == LITCH)
         {
-            out.rules[curi].alts[curalt].push_back(lit(txt.empty() ? '\0' : txt[0]));
+            out.m_rules[curi].m_alts[curalt].push_back(lit(txt.empty() ? '\0' : txt[0]));
         }
-        else if (c.tag == STAR)
+        else if (c.m_tag == STAR)
         {
-            out.rules[curi].alts[curalt].back().star = true;
+            out.m_rules[curi].m_alts[curalt].back().m_star = true;
         }
-        else if (c.tag == PLUS)
+        else if (c.m_tag == PLUS)
         {
-            term dup = out.rules[curi].alts[curalt].back();
-            dup.star = true;
-            out.rules[curi].alts[curalt].push_back(dup);
+            DTerm dup = out.m_rules[curi].m_alts[curalt].back();
+            dup.m_star = true;
+            out.m_rules[curi].m_alts[curalt].push_back(dup);
         }
     }
 
@@ -208,7 +208,7 @@ long read_limit(
     std::size_t _length
 )
 {
-    const long base = machine().step_limit;
+    const long base = DMachine().m_step_limit;
     const long most = std::numeric_limits<long>::max();
 
     // a budget that would not fit in a long is the most a long holds
@@ -230,21 +230,21 @@ typed input, and a grammar of a few hundred rules takes the reader more steps
 than that, so the reader is given steps in proportion to the text instead
 (read_limit).
 */
-ruleset parse_grammar(
+DRuleset parse_grammar(
     const std::string& _text,
     bool*              _ok
 )
 {
-    const peg::program grammar_parser = gen::compile(meta_grammar());
-    const op_set       ops            = peg::make_ops();
+    const peg::DProgram grammar_parser = gen::compile(meta_grammar());
+    const DOpSet       ops            = peg::make_ops();
 
-    machine                   reader;
-    parse_state<char>         state(_text.data(),
+    DMachine                   reader;
+    DParseState<char>         state(_text.data(),
                                     _text.size(),
                                     0);
-    std::vector<peg::capture> caps;
+    std::vector<peg::DCapture> caps;
 
-    reader.step_limit = read_limit(_text.size());
+    reader.m_step_limit = read_limit(_text.size());
 
     const bool good = peg::run(reader,
                                state,
@@ -261,7 +261,7 @@ ruleset parse_grammar(
     // a text that is not a grammar defines no rules
     if (!good)
     {
-        return ruleset{};
+        return DRuleset{};
     }
 
     return read_ruleset(caps,

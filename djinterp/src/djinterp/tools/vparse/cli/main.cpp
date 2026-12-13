@@ -31,9 +31,9 @@
 * path:      /src/djinterp/tools/vparse/cli/main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.12
 *******************************************************************************/
-#include "./cli.hpp"  // run, context
+#include "./cli.hpp"  // run, DContext
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
 
 // std
@@ -97,11 +97,11 @@ int run_on_process(
     char** _argv
 )
 {
-    vparse::cli::context streams;
+    vparse::cli::DContext streams;
 
-    streams.in  = stdin;
-    streams.out = d_cli_sink_output();
-    streams.err = d_cli_sink_error();
+    streams.m_in  = stdin;
+    streams.m_out = d_cli_sink_output();
+    streams.m_err = d_cli_sink_error();
 
     read_standard_input_as_bytes();
 

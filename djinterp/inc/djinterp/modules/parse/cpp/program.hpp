@@ -8,7 +8,7 @@
 * Everything an instruction needs is a field read or a free function, so there
 * is nothing a wrapper would buy that would be worth that.
 *
-*   `program` does derive, adds no data member, and is asserted
+*   `DProgram` does derive, adds no data member, and is asserted
 * layout-identical - so a C driver runs a C++-built program by taking its
 * address.  It iterates as a range of instructions, so a backend walks it with
 * a range-for and gets raw PODs.
@@ -22,7 +22,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -32,14 +32,14 @@ TABLE OF CONTENTS
     ---------------
     1.  Types
          1.  instr
-         2.  operand
+         2.  DOperand
          3.  DOpShape
     2.  Construction
          1.  make_instr
 2.  THE PROGRAM
     -----------
     1.  The container
-         1.  program
+         1.  DProgram
     2.  Self-contained storage
          1.  DFixedProgram
     3.  Layout guarantees
@@ -86,10 +86,10 @@ NS_PARSE
 using DInstr = ::dj_parse_instr;
 
 // 1.1.2
-// operand
+// DOperand
 //   enum: what an operand of a given opcode means.  A scoped enum over the C
 // kinds, with the same underlying width.
-enum class operand : re_std::uint8_t
+enum class DOperand : re_std::uint8_t
 {
     none    = D_PARSE_OPERAND_NONE,
     imm     = D_PARSE_OPERAND_IMM,
@@ -111,8 +111,8 @@ using DOpShape = ::dj_parse_op_shape;
 // intent rather than as integers.
 constexpr
 DOpShape shape(
-    operand _a = operand::none,
-    operand _b = operand::none
+    DOperand _a = DOperand::none,
+    DOperand _b = DOperand::none
 ) noexcept
 {
     return DOpShape{ static_cast<re_std::uint8_t>(_a),
@@ -143,31 +143,31 @@ DInstr make_instr(
 // 2.1    The container
 //------------------------------------------------------------------------------
 // 2.1.1
-// program
+// DProgram
 //   class: an instruction stream, its operand pool, and the identity of the
 // opcode space it is written in, with lifetime.  Move-only, for the same
 // reason a pool is: an operand index refers into exactly one pool.
-class program : public dj_parse_program
+class DProgram : public dj_parse_program
 {
 public:
     using value_type     = DInstr;
     using const_iterator = const DInstr*;
 
-    // program
+    // DProgram
     //   constructor: an empty program over one opcode space, owning nothing.
     explicit
-    program(
+    DProgram(
         re_std::uint16_t _family = 0u
     ) noexcept
     {
         d_parse_program_init(this, _family, nullptr, 0u);
     }
 
-    // program
+    // DProgram
     //   constructor: a program over a caller-supplied instruction array.  The
     // pool is left empty; bind one through strings() if the family's operands
     // need it.
-    program(
+    DProgram(
         re_std::uint16_t _family,
         DInstr*          _code,
         re_std::uint32_t _capacity
@@ -176,17 +176,17 @@ public:
         d_parse_program_init(this, _family, _code, _capacity);
     }
 
-    program(
-        const program&
+    DProgram(
+        const DProgram&
     ) = delete;
-    program& operator=(
-        const program&
+    DProgram& operator=(
+        const DProgram&
     ) = delete;
 
-    // program
+    // DProgram
     //   constructor: takes over another program's storage and ownership.
-    program(
-        program&& _other
+    DProgram(
+        DProgram&& _other
     ) noexcept
         : dj_parse_program(_other)
     {
@@ -195,9 +195,9 @@ public:
 
     // operator=
     //   function: releases this program, then takes over another's.
-    program&
+    DProgram&
     operator=(
-        program&& _other
+        DProgram&& _other
     ) noexcept
     {
         // guard against self-move, which would release the storage being taken
@@ -215,7 +215,7 @@ public:
 
     // ~program
     //   destructor: releases any storage this program owns, its pool included.
-    ~program() noexcept
+    ~DProgram() noexcept
     {
         d_parse_program_release(this);
     }
@@ -425,7 +425,7 @@ public:
 template<re_std::uint32_t Capacity,
          re_std::uint32_t PoolBytes    = 256u,
          re_std::uint32_t PoolEntries = 16u>
-class DFixedProgram : public program
+class DFixedProgram : public DProgram
 {
 public:
     // DFixedProgram
@@ -469,11 +469,11 @@ static_assert(make_instr(0, 1, 2).a == 1,
 static_assert(std::is_trivially_destructible<DInstr>::value,
               "an instruction must remain trivially destructible, so a "
               "program may live in static storage");
-static_assert(sizeof(program) == sizeof(dj_parse_program),
+static_assert(sizeof(DProgram) == sizeof(dj_parse_program),
               "parse::program must add no data member");
-static_assert(alignof(program) == alignof(dj_parse_program),
+static_assert(alignof(DProgram) == alignof(dj_parse_program),
               "parse::program must add no data member");
-static_assert(std::is_standard_layout<program>::value,
+static_assert(std::is_standard_layout<DProgram>::value,
               "parse::program must remain standard-layout");
 
 NS_END  // parse

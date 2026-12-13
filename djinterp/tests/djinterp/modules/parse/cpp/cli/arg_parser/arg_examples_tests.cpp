@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_examples_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_examples_tests.hpp"  // corresponding header
 
@@ -823,13 +823,13 @@ void example_simple(
     _run.app().set_version_flag("--version",
                                 "2.7.2");
 
-    cli::option opt  = _run.app().add_option("-f,--file,file",
+    cli::DOption opt  = _run.app().add_option("-f,--file,file",
                                              file,
                                              "File name");
-    cli::option copt = _run.app().add_option("-c,--count",
+    cli::DOption copt = _run.app().add_option("-c,--count",
                                              counted,
                                              "Counter");
-    cli::option flag = _run.app().add_flag(
+    cli::DOption flag = _run.app().add_flag(
                            "--flag",
                            v,
                            "Some flag that can be passed multiple times");
@@ -922,9 +922,9 @@ void example_subcommands(
     _run.app().add_flag("--random",
                         "Some random flag");
 
-    cli::command start = _run.app().add_subcommand("start",
+    cli::DCommand start = _run.app().add_subcommand("start",
                                                    "A great subcommand");
-    cli::command stop  = _run.app().add_subcommand(
+    cli::DCommand stop  = _run.app().add_subcommand(
                              "stop",
                              "Do you really want to stop?");
     std::string  file;
@@ -934,7 +934,7 @@ void example_subcommands(
                       file,
                       "File name");
 
-    cli::option s = stop->add_flag("-c,--count",
+    cli::DOption s = stop->add_flag("-c,--count",
                                    "Counter");
 
     // CLI11_PARSE
@@ -1015,17 +1015,17 @@ void example_subcom_partitioned(
 
     _run.app().description("K3Pi goofit fitter");
 
-    cli::command imp_opt   = _run.app().add_subcommand("",
+    cli::DCommand imp_opt   = _run.app().add_subcommand("",
                                                        "Important");
-    cli::option  opt       = imp_opt->add_option("-f,--file,file",
+    cli::DOption  opt       = imp_opt->add_option("-f,--file,file",
                                                  file,
                                                  "File name")
                                     ->required();
-    cli::option  copt      = imp_opt->add_flag("-c,--count",
+    cli::DOption  copt      = imp_opt->add_flag("-c,--count",
                                                counted,
                                                "Counter")
                                     ->required();
-    cli::command other_opt = _run.app().add_subcommand("",
+    cli::DCommand other_opt = _run.app().add_subcommand("",
                                                        "Other");
 
     other_opt->add_option("-d,--double",
@@ -1104,7 +1104,7 @@ void example_config_app(
     std::size_t _index
 )
 {
-    static cli::config_format quoted;
+    static cli::DConfigFormat quoted;
     const invocation&         given = CONFIG_APP_RUNS[_index];
     const std::size_t         count = begin_example(_run,
                                                     given);
@@ -1118,16 +1118,16 @@ void example_config_app(
                         "Print configuration and exit")
               ->configurable(false);
 
-    cli::option opt  = _run.app().add_option("-f,--file,file",
+    cli::DOption opt  = _run.app().add_option("-f,--file,file",
                                              file,
                                              "File name")
                                  ->capture_default_str()
                                  ->run_callback_for_default();
-    cli::option copt = _run.app().add_option("-c,--count",
+    cli::DOption copt = _run.app().add_option("-c,--count",
                                              counted,
                                              "Counter")
                                  ->capture_default_str();
-    cli::option flag = _run.app().add_flag(
+    cli::DOption flag = _run.app().add_flag(
                            "--flag",
                            v,
                            "Some flag that can be passed multiple times")
@@ -1582,7 +1582,7 @@ void example_date_validator(
     const invocation&    given   = DATE_VALIDATOR_RUNS[_index];
     const std::size_t    count   = begin_example(_run,
                                                  given);
-    const cli::validator iso8601(
+    const cli::DValidator iso8601(
         [](std::string& _input) {
             std::tm            time = std::tm();
             std::istringstream read(_input);
@@ -1669,7 +1669,7 @@ void example_custom_validator(
                                                              given);
     const std::shared_ptr<DDeltaRange> range =
         std::make_shared<DDeltaRange>();
-    const cli::validator               within(
+    const cli::DValidator               within(
         [range](std::string& _value) {
             std::istringstream read(_value);
             int                value = 0;
@@ -1777,7 +1777,7 @@ void example_shapes(
     _run.app().description("load shapes");
     _run.app().set_help_all_flag("--help-all");
 
-    cli::command circle = _run.app().add_subcommand("circle",
+    cli::DCommand circle = _run.app().add_subcommand("circle",
                                                     "draw a circle")
                                     ->immediate_callback();
 
@@ -1794,7 +1794,7 @@ void example_shapes(
                        "the radius of the circle")
           ->required();
 
-    cli::command rect = _run.app().add_subcommand("rectangle",
+    cli::DCommand rect = _run.app().add_subcommand("rectangle",
                                                   "draw a rectangle")
                                   ->immediate_callback();
 
@@ -1825,7 +1825,7 @@ void example_shapes(
                      edge2,
                      "the second edge length of the rectangle");
 
-    cli::command tri = _run.app().add_subcommand("triangle",
+    cli::DCommand tri = _run.app().add_subcommand("triangle",
                                                  "draw a rectangle")
                                  ->immediate_callback();
 
@@ -2087,12 +2087,12 @@ void example_groups(
 
     _run.app().description("K3Pi goofit fitter");
 
-    cli::option opt  = _run.app().add_option("-f,--file,file",
+    cli::DOption opt  = _run.app().add_option("-f,--file,file",
                                              file,
                                              "File name")
                                  ->required()
                                  ->group("Important");
-    cli::option copt = _run.app().add_flag("-c,--count",
+    cli::DOption copt = _run.app().add_flag("-c,--count",
                                            counted,
                                            "Counter")
                                  ->required()
@@ -2181,10 +2181,10 @@ void example_inter_argument_order(
     _run.app().description("An app to practice mixing unlimited arguments, "
                            "but still recover the original order.");
 
-    cli::option foo = _run.app().add_option("--foo,-f",
+    cli::DOption foo = _run.app().add_option("--foo,-f",
                                             foos,
                                             "Some unlimited argument");
-    cli::option bar = _run.app().add_option("--bar",
+    cli::DOption bar = _run.app().add_option("--bar",
                                             bars,
                                             "Some unlimited argument");
 
@@ -2275,7 +2275,7 @@ void example_prefix_command(
     std::string       remaining("Remaining commands: ");
 
     _run.app().description("Prefix command app");
-    _run.app().prefix_command(cli::prefix_mode::on);
+    _run.app().prefix_command(cli::DPrefixMode::on);
     _run.app().add_option("--vals,-v",
                           vals)
               ->expected(-1);
@@ -2405,7 +2405,7 @@ void example_arg_capture(
                           value,
                           "value");
 
-    cli::command subcom = _run.app().add_subcommand("sub",
+    cli::DCommand subcom = _run.app().add_subcommand("sub",
                                                     "")
                                     ->prefix_command();
 
@@ -2810,7 +2810,7 @@ void example_modhelp(
                            "options.");
     _run.app().set_help_flag();
 
-    cli::option help = _run.app().add_flag("-h,--help",
+    cli::DOption help = _run.app().add_flag("-h,--help",
                                            "Request help");
 
     _run.app().add_option("-a",
@@ -2976,7 +2976,7 @@ void setup_subcommand_a(
 {
     const std::shared_ptr<DSubcommandAOptions> opt =
         std::make_shared<DSubcommandAOptions>();
-    cli::command                                sub =
+    cli::DCommand                                sub =
         _run.app().add_subcommand("subcommand_a",
                                   "performs subcommand a");
 
@@ -3051,7 +3051,7 @@ const std::size_t SUBCOM_IN_FILES_COUNT =
 // DMyFormatter
 //   class: formatter.cpp's MyFormatter: each option's part after its names
 // written as ` OPTION`.
-class DMyFormatter : public cli::formatter
+class DMyFormatter : public cli::DFormatter
 {
 public:
     /**
@@ -3062,14 +3062,14 @@ public:
      * @return the append's status.
      */
     virtual
-    cli::status make_option_opts(
-        const cli::option& _option,
-        cli::buffer&       _out
+    cli::DStatus make_option_opts(
+        const cli::DOption& _option,
+        cli::DBuffer&       _out
     ) const D_OVERRIDE
     {
         (void)_option;
 
-        return _out.append(cli::text(" OPTION"));
+        return _out.append(cli::DText(" OPTION"));
     }
 };
 
@@ -3106,13 +3106,13 @@ void example_formatter(
     _run.app().add_flag("--flag",
                         "This is a flag");
 
-    cli::command sub1 = _run.app().add_subcommand("one",
+    cli::DCommand sub1 = _run.app().add_subcommand("one",
                                                   "Description One");
 
     sub1->add_flag("--oneflag",
                    "Some flag");
 
-    cli::command sub2 = _run.app().add_subcommand("two",
+    cli::DCommand sub2 = _run.app().add_subcommand("two",
                                                   "Description Two");
 
     sub2->add_flag("--twoflag",
@@ -3186,14 +3186,14 @@ void example_nested(
     _run.app().add_flag("--version",
                         "Get version");
 
-    cli::command camera_app = _run.app().add_subcommand(
+    cli::DCommand camera_app = _run.app().add_subcommand(
                                   "camera",
                                   "Configure the app camera");
 
     camera_app->require_subcommand(0u,
                                    1u);
 
-    cli::command mvcamera_app = camera_app->add_subcommand(
+    cli::DCommand mvcamera_app = camera_app->add_subcommand(
                                     "mvcamera",
                                     "MatrixVision Camera Configuration");
 
@@ -3203,7 +3203,7 @@ void example_nested(
                 ->capture_default_str()
                 ->check(cli::existing_file());
 
-    cli::command mockcamera_app = camera_app->add_subcommand(
+    cli::DCommand mockcamera_app = camera_app->add_subcommand(
                                       "mock",
                                       "Mock Camera Configuration");
 
@@ -3270,7 +3270,7 @@ void example_subcom_help(
 
     _run.app().description("Demo app");
 
-    cli::command cli_sub = _run.app().add_subcommand("sub",
+    cli::DCommand cli_sub = _run.app().add_subcommand("sub",
                                                      "Some subcommand");
 
     cli_sub->add_option("sub_arg",
@@ -3346,9 +3346,9 @@ void example_retired(
 
     _run.app().description("example for retired/deprecated options");
 
-    cli::option opt1 = _run.app().add_option("--retired_option2",
+    cli::DOption opt1 = _run.app().add_option("--retired_option2",
                                              x);
-    cli::option opt2 = _run.app().add_option("--deprecate",
+    cli::DOption opt2 = _run.app().add_option("--deprecate",
                                              y);
 
     _run.app().add_option("--not_deprecated",
@@ -3504,13 +3504,13 @@ void add_subcommand_close_match_detection(
     std::size_t _min_distance
 )
 {
-    cli::command             app  = _run.root();
+    cli::DCommand             app  = _run.root();
     std::vector<std::string> list;
 
     app->allow_extras(true);
 
     // each subcommand's name and aliases
-    for (auto sub : app->get_subcommands([](const cli::command&) {
+    for (auto sub : app->get_subcommands([](const cli::DCommand&) {
                                              return true;
                                          }))
     {
@@ -3681,7 +3681,7 @@ void example_help_usage(
     _run.app().description("CLI11 help");
     _run.app().require_subcommand(1);
 
-    cli::command encode = _run.app().add_subcommand("e",
+    cli::DCommand encode = _run.app().add_subcommand("e",
                                                     "encode")
                                     ->ignore_case();
 
@@ -3710,7 +3710,7 @@ void example_help_usage(
                      "suboption")
           ->option_text(" ");
 
-    cli::command decode = _run.app().add_subcommand("d",
+    cli::DCommand decode = _run.app().add_subcommand("d",
                                                     "decode")
                                     ->ignore_case();
 
@@ -3804,7 +3804,7 @@ void example_test_exe(
                           value,
                           "value");
 
-    cli::command subcom = _run.app().add_subcommand("sub",
+    cli::DCommand subcom = _run.app().add_subcommand("sub",
                                                     "")
                                     ->prefix_command();
 

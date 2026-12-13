@@ -2,7 +2,7 @@
 * djinterp [parse]                                                   charset.hpp
 *
 *   The C++ face of the character class declared in charset.h.
-*   `charset` derives from dj_parse_charset, adds no data member, and is
+*   `DCharset` derives from dj_parse_charset, adds no data member, and is
 * asserted layout-identical and trivially copyable - so it is passed to a C
 * entry point by slicing to its base, stored in a pool as its own 32 bytes, and
 * compared with memcmp, all at no cost.
@@ -15,7 +15,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/charset.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CHARSET_HPP
@@ -41,20 +41,20 @@
 NS_DJINTERP
 NS_PARSE
 
-// charset
+// DCharset
 //   struct: a set of byte values, as 256 bits.  Adds constructors and named
 // operations to dj_parse_charset and nothing else.
-struct charset : dj_parse_charset
+struct DCharset : dj_parse_charset
 {
-    // charset
+    // DCharset
     //   constructor: the empty set.
-    constexpr charset() noexcept
+    constexpr DCharset() noexcept
         : dj_parse_charset{}
     {}
 
-    // charset
+    // DCharset
     //   constructor: adopts a C set unchanged.
-    constexpr charset(
+    constexpr DCharset(
         const dj_parse_charset& _set
     ) noexcept
         : dj_parse_charset(_set)
@@ -66,11 +66,11 @@ struct charset : dj_parse_charset
     // empty set on a malformed spec, which a frontend should have diagnosed
     // before reaching here.
     static
-    charset of(
+    DCharset of(
         const char* _spec
     ) noexcept
     {
-        charset built;
+        DCharset built;
 
         if (d_parse_charset_parse(&built, _spec) != 0)
         {
@@ -83,12 +83,12 @@ struct charset : dj_parse_charset
     // range
     //   function: the set of one inclusive range of byte values.
     static
-    charset range(
+    DCharset range(
         unsigned char _low,
         unsigned char _high
     ) noexcept
     {
-        charset built;
+        DCharset built;
 
         d_parse_charset_add_range(&built, _low, _high);
 
@@ -108,7 +108,7 @@ struct charset : dj_parse_charset
     // add
     //   function: adds a byte value.
     D_CONSTEXPR_CPP14
-    charset& add(
+    DCharset& add(
         unsigned char _value
     ) noexcept
     {
@@ -120,7 +120,7 @@ struct charset : dj_parse_charset
     // remove
     //   function: removes a byte value.
     D_CONSTEXPR_CPP14
-    charset& remove(
+    DCharset& remove(
         unsigned char _value
     ) noexcept
     {
@@ -132,7 +132,7 @@ struct charset : dj_parse_charset
 
     // add_range
     //   function: adds an inclusive range of byte values.
-    charset& add_range(
+    DCharset& add_range(
         unsigned char _low,
         unsigned char _high
     ) noexcept
@@ -144,7 +144,7 @@ struct charset : dj_parse_charset
 
     // negate
     //   function: replaces the set with its complement.
-    charset& negate() noexcept
+    DCharset& negate() noexcept
     {
         d_parse_charset_negate(this);
 
@@ -153,7 +153,7 @@ struct charset : dj_parse_charset
 
     // unite
     //   function: adds every member of another set.
-    charset& unite(
+    DCharset& unite(
         const dj_parse_charset& _other
     ) noexcept
     {
@@ -164,7 +164,7 @@ struct charset : dj_parse_charset
 
     // intersect
     //   function: removes every value not also in another set.
-    charset& intersect(
+    DCharset& intersect(
         const dj_parse_charset& _other
     ) noexcept
     {
@@ -175,7 +175,7 @@ struct charset : dj_parse_charset
 
     // subtract
     //   function: removes every value that is in another set.
-    charset& subtract(
+    DCharset& subtract(
         const dj_parse_charset& _other
     ) noexcept
     {
@@ -244,13 +244,13 @@ struct charset : dj_parse_charset
 
 //   The claim this header makes is that its type costs nothing over the C one.
 // These assertions are that claim, checked.
-static_assert(sizeof(charset) == sizeof(dj_parse_charset),
+static_assert(sizeof(DCharset) == sizeof(dj_parse_charset),
               "parse::charset must add no data member");
-static_assert(alignof(charset) == alignof(dj_parse_charset),
+static_assert(alignof(DCharset) == alignof(dj_parse_charset),
               "parse::charset must add no data member");
-static_assert(std::is_standard_layout<charset>::value,
+static_assert(std::is_standard_layout<DCharset>::value,
               "parse::charset must remain standard-layout");
-static_assert(std::is_trivially_copyable<charset>::value,
+static_assert(std::is_trivially_copyable<DCharset>::value,
               "parse::charset must remain trivially copyable, since a pool "
               "stores it as its own bytes");
 

@@ -7,15 +7,15 @@
 * word, constexpr throughout, and converts to the C type implicitly, so a
 * profile can be built at compile time and handed to a C query for nothing.
 *
-*   `registry` derives from dj_parsegen_registry, adds no data member, and is
-* asserted layout-identical.  `stage` is an ALIAS rather than a derived type,
+*   `DRegistry` derives from dj_parsegen_registry, adds no data member, and is
+* asserted layout-identical.  `DStage` is an ALIAS rather than a derived type,
 * for the same reason `instr` is: a registry is an array of them.
 *
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_REGISTRY_HPP
@@ -41,11 +41,11 @@
 NS_DJINTERP
 NS_PARSEGEN
 
-// feature
+// DFeature
 //   enum: one capability a grammar may use or a stage may handle.  A scoped
 // enum over the C bits, so a capability cannot be passed where an opcode or a
 // family identifier was meant.
-enum class feature : re_std::uint64_t
+enum class DFeature : re_std::uint64_t
 {
     none                = D_PARSEGEN_FEATURE_NONE,
     ordered_choice      = D_PARSEGEN_ORDERED_CHOICE,
@@ -87,7 +87,7 @@ public:
     // DFeatureSet
     //   constructor: the set of one capability.
     constexpr DFeatureSet(
-        feature _feature
+        DFeature _feature
     ) noexcept
         : m_bits(static_cast<re_std::uint64_t>(_feature))
     {}
@@ -197,11 +197,11 @@ private:
 
 // operator|
 //   function: builds a set from two capabilities, so a profile reads as
-// `feature::ordered_choice | feature::capture`.
+// `DFeature::ordered_choice | feature::capture`.
 constexpr
 DFeatureSet operator|(
-    feature _left,
-    feature _right
+    DFeature _left,
+    DFeature _right
 ) noexcept
 {
     return DFeatureSet(_left) | DFeatureSet(_right);
@@ -217,47 +217,47 @@ enum class DStageKind : re_std::uint32_t
     backend  = D_PARSEGEN_STAGE_BACKEND
 };
 
-// stage
+// DStage
 //   type: one registrable stage, unchanged.  An alias rather than a derived
 // type, because a registry is an array of them.
-using stage = ::dj_parsegen_stage;
+using DStage = ::dj_parsegen_stage;
 
-// registry
+// DRegistry
 //   class: the stages a pipeline can be built from, with lifetime.  Move-only,
 // as every owning container here is.
-class registry : public dj_parsegen_registry
+class DRegistry : public dj_parsegen_registry
 {
 public:
-    using const_iterator = const stage*;
+    using const_iterator = const DStage*;
 
-    // registry
+    // DRegistry
     //   constructor: an empty registry owning nothing.
-    registry() noexcept
+    DRegistry() noexcept
     {
         d_parsegen_registry_init(this, nullptr, 0u);
     }
 
-    // registry
+    // DRegistry
     //   constructor: a registry over a caller-supplied table.
-    registry(
-        stage*           _stages,
+    DRegistry(
+        DStage*           _stages,
         re_std::uint32_t _capacity
     ) noexcept
     {
         d_parsegen_registry_init(this, _stages, _capacity);
     }
 
-    registry(
-        const registry&
+    DRegistry(
+        const DRegistry&
     ) = delete;
-    registry& operator=(
-        const registry&
+    DRegistry& operator=(
+        const DRegistry&
     ) = delete;
 
-    // registry
+    // DRegistry
     //   constructor: takes over another registry's table and ownership.
-    registry(
-        registry&& _other
+    DRegistry(
+        DRegistry&& _other
     ) noexcept
         : dj_parsegen_registry(_other)
     {
@@ -266,9 +266,9 @@ public:
 
     // operator=
     //   function: releases this registry, then takes over another's.
-    registry&
+    DRegistry&
     operator=(
-        registry&& _other
+        DRegistry&& _other
     ) noexcept
     {
         // guard against self-move, which would release the table being taken
@@ -286,7 +286,7 @@ public:
 
     // ~registry
     //   destructor: releases any table this registry owns.
-    ~registry() noexcept
+    ~DRegistry() noexcept
     {
         d_parsegen_registry_release(this);
     }
@@ -309,7 +309,7 @@ public:
     //   function: registers a stage, replacing any earlier one of the same
     // kind and name.
     D_NODISCARD bool add(
-        const stage& _stage
+        const DStage& _stage
     ) noexcept
     {
         return (d_parsegen_registry_add(this, &_stage) == 0);
@@ -318,7 +318,7 @@ public:
     // find
     //   accessor: the stage of one kind registered under a name, or null.  A
     // failure is explained through the sink, listing what is registered.
-    const stage* find(
+    const DStage* find(
         DStageKind          _kind,
         const char*         _name,
         dj_parse_diag_sink* _diag = nullptr
@@ -334,7 +334,7 @@ public:
     //   accessor: the stage of one kind best suited to a capability profile,
     // or null.  A failure is explained candidate by candidate, each with the
     // capability that ruled it out.
-    const stage* select(
+    const DStage* select(
         DStageKind          _kind,
         const DFeatureSet&  _features,
         dj_parse_diag_sink* _diag = nullptr
@@ -382,22 +382,22 @@ public:
     }
 };
 
-// fixed_registry
+// DFixedRegistry
 //   class: a registry carrying its own table.  The usual shape: a build links
 // in the stages it wants and registers them once, allocating nothing.
 template<re_std::uint32_t Capacity>
-class fixed_registry : public registry
+class DFixedRegistry : public DRegistry
 {
 public:
-    // fixed_registry
+    // DFixedRegistry
     //   constructor: binds the embedded table as this registry's storage.
-    fixed_registry() noexcept
+    DFixedRegistry() noexcept
     {
         d_parsegen_registry_init(this, m_stages, Capacity);
     }
 
 private:
-    stage m_stages[Capacity];
+    DStage m_stages[Capacity];
 };
 
 //   The claim these types cost nothing over the C ones, checked.
@@ -405,11 +405,11 @@ static_assert(sizeof(DFeatureSet) == sizeof(dj_parsegen_features),
               "parsegen::feature_set must be exactly the mask it wraps");
 static_assert(std::is_trivially_copyable<DFeatureSet>::value,
               "parsegen::feature_set must remain trivially copyable");
-static_assert(sizeof(registry) == sizeof(dj_parsegen_registry),
+static_assert(sizeof(DRegistry) == sizeof(dj_parsegen_registry),
               "parsegen::registry must add no data member");
-static_assert(alignof(registry) == alignof(dj_parsegen_registry),
+static_assert(alignof(DRegistry) == alignof(dj_parsegen_registry),
               "parsegen::registry must add no data member");
-static_assert(std::is_standard_layout<registry>::value,
+static_assert(std::is_standard_layout<DRegistry>::value,
               "parsegen::registry must remain standard-layout");
 
 NS_END  // parsegen

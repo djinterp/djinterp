@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/vparse/cli/report.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -31,8 +31,8 @@ TABLE OF CONTENTS
          1.  json_quote
          2.  json_strings
     2.  Documents
-         1.  json_object
-         2.  json_array
+         1.  DJsonObject
+         2.  DJsonArray
     3.  Listings
          1.  json_listing
 2.  TEXT
@@ -57,8 +57,8 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // vparse
-#include "../../../../../inc/djinterp/tools/vparse/run.hpp"  // listing,
-                                                             // run_record
+#include "../../../../../inc/djinterp/tools/vparse/run.hpp"  // DListing,
+                                                             // DRunRecord
 
 
 namespace vparse
@@ -93,17 +93,17 @@ std::string json_strings(
 // 1.2    Documents
 //------------------------------------------------------------------------------
 // 1.2.1
-// json_object
+// DJsonObject
 //   class: a JSON object, one member a line, built member by member from
 // values that are already JSON. A value that spans lines - an object or an
 // array made with the indent of the member it becomes - nests as it is.
-class json_object
+class DJsonObject
 {
 public:
     // add
     //   function: appends a member whose value is JSON text, which is kept
     // as it is, and returns the object for the next member.
-    json_object& add(
+    DJsonObject& add(
         const std::string& _key,
         const std::string& _json
     );
@@ -111,23 +111,23 @@ public:
     // add_all
     //   function: appends every member of another object, in its order,
     // and returns this object for the next member.
-    json_object& add_all(
-        const json_object& _other
+    DJsonObject& add_all(
+        const DJsonObject& _other
     );
 
     // add_string / add_bool / add_count
     //   functions: append a member whose value is a string, quoted as
     // json_quote quotes it; a truth value; or a count, which is never
     // negative.
-    json_object& add_string(
+    DJsonObject& add_string(
         const std::string& _key,
         const std::string& _text
     );
-    json_object& add_bool(
+    DJsonObject& add_bool(
         const std::string& _key,
         bool               _value
     );
-    json_object& add_count(
+    DJsonObject& add_count(
         const std::string& _key,
         std::size_t        _count
     );
@@ -150,15 +150,15 @@ private:
 };
 
 // 1.2.2
-// json_array
+// DJsonArray
 //   class: a JSON array, one element a line, built from values that are
 // already JSON, as json_object's members are.
-class json_array
+class DJsonArray
 {
 public:
     // add
     //   function: appends an element, which is kept as it is.
-    json_array& add(
+    DJsonArray& add(
         const std::string& _json
     );
 
@@ -186,7 +186,7 @@ private:
 // its rows (one row a line, each an array of cells), and its note - laid
 // out for a member `_indent` columns in.
 std::string json_listing(
-    const workbench::listing& _listing,
+    const workbench::DListing& _listing,
     const std::string&        _title,
     std::size_t               _indent
 );
@@ -205,7 +205,7 @@ std::string json_listing(
 // - and several are each under their title, underlined, with a blank line
 // between one and the next.
 std::string parts_text(
-    const workbench::run_record&    _run,
+    const workbench::DRunRecord&    _run,
     const std::vector<std::string>& _parts
 );
 

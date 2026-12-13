@@ -2,8 +2,8 @@
 * djinterp [parse]                                             parse_context.hpp
 *
 * Parse session bundle.
-*   `parse_context` is the per-session bundle threaded through a
-* parser invocation.  It owns the output (a `symbol_tree`), the
+*   `DParseContext` is the per-session bundle threaded through a
+* parser invocation.  It owns the output (a `DSymbolTree`), the
 * string table the symbol payload's *_id fields index into, the
 * diagnostics accumulated during the parse, and the running parse
 * statistics.  Multiple parsers — libclang frontends, cpp_scanner,
@@ -21,7 +21,7 @@
 * is the frontend / scanner that knows which symbol_data to emit
 * on a successful parse.
 *
-*   STRING TABLE.  The `symbol_data` payload (symbol_model.hpp)
+*   STRING TABLE.  The `DSymbolData` payload (symbol_model.hpp)
 * carries uint32_t `*_id` fields — `name_id`, `type_id`,
 * `signature_id`, `comment_id` — that index into a string table.
 * The exact string_table type is project-specific and not visible
@@ -35,7 +35,7 @@
 * a project string_table get a strongly-typed context; callers who
 * don't can default to the supplied identity stub.
 *
-*   DIAGNOSTICS.  `parse_error` from parse.hpp is the diagnostic
+*   DIAGNOSTICS.  `DParseError` from parse.hpp is the diagnostic
 * type.  The context owns a vector of them; record_error appends
 * and clear_errors resets.  When a scanner-side wrapper translates
 * a scan failure into a context diagnostic, it carries the
@@ -53,17 +53,17 @@
 * path:      /inc/djinterp/modules/parse/cpp/parse_context.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  parse_stats
+1.  DParseStats
     -----------
-2.  identity_string_table
+2.  DIdentityStringTable
     ---------------------
-3.  parse_context
+3.  DParseContext
     -------------
 4.  identity traits + concept
     -------------------------
@@ -101,22 +101,22 @@ NS_PARSE
 // 1.  parse_stats
 //==============================================================================
 
-// parse_stats
+// DParseStats
 //   struct: running counters maintained by a parser writing into
 // a parse_context.  Symbols emitted, diagnostics raised, files
 // fully consumed, bytes consumed across all files in this session.
-struct parse_stats
+struct DParseStats
 {
-    std::size_t symbols_emitted;
-    std::size_t diagnostics_raised;
-    std::size_t files_consumed;
-    std::size_t bytes_consumed;
+    std::size_t m_symbols_emitted;
+    std::size_t m_diagnostics_raised;
+    std::size_t m_files_consumed;
+    std::size_t m_bytes_consumed;
 
-    parse_stats()
-        : symbols_emitted   (0),
-          diagnostics_raised(0),
-          files_consumed    (0),
-          bytes_consumed    (0)
+    DParseStats()
+        : m_symbols_emitted   (0),
+          m_diagnostics_raised(0),
+          m_files_consumed    (0),
+          m_bytes_consumed    (0)
     {
     }
 };
@@ -126,7 +126,7 @@ struct parse_stats
 // 2.  identity_string_table
 //==============================================================================
 
-// identity_string_table
+// DIdentityStringTable
 //   class: the default string-table stub.  Interns strings into a
 // growing vector and returns their index.  Has the two-method
 // surface (`intern`, `lookup`) parse_context expects; callers
@@ -136,10 +136,10 @@ struct parse_stats
 //   This is a no-frills default — adequate for tests and small
 // frontends, replaced by a project string_table for the real
 // libclang / cpp_scanner pipeline.
-class identity_string_table
+class DIdentityStringTable
 {
 public:
-    identity_string_table()
+    DIdentityStringTable()
         : m_strings(),
           m_index  ()
     {
@@ -218,7 +218,7 @@ private:
 // 3.  parse_context
 //==============================================================================
 
-// parse_context
+// DParseContext
 //   class: the per-session bundle.  Owns the symbol_tree, the
 // string_table, the diagnostics, and the parse_stats; threaded
 // through frontends / scanners by reference so a single session
@@ -226,23 +226,23 @@ private:
 //
 //   Templated on StringTable so projects with their own
 // string_table type bind directly; the default
-// `identity_string_table` provides a working stub for tests and
+// `DIdentityStringTable` provides a working stub for tests and
 // simple frontends.
 //
 //   No copy: a parse_context owns mutable state, including the
 // symbol_tree arena, and copying it would silently fork the
 // session.  Move is left implicit on the underlying members.
-template<typename StringTable = identity_string_table>
-class parse_context
+template<typename StringTable = DIdentityStringTable>
+class DParseContext
 {
 public:
     using string_table_type = StringTable;
-    using symbol_tree_type  = symbol_tree;
-    using diagnostic_type   = parse_error;
-    using diagnostics_type  = std::vector<parse_error>;
-    using stats_type        = parse_stats;
+    using symbol_tree_type  = DSymbolTree;
+    using diagnostic_type   = DParseError;
+    using diagnostics_type  = std::vector<DParseError>;
+    using stats_type        = DParseStats;
 
-    parse_context()
+    DParseContext()
         : m_symbols    (),
           m_strings    (),
           m_diagnostics(),
@@ -306,7 +306,7 @@ public:
     }
 
     // ----------------------------------------------------------
-    //  diagnostics
+    //  DDiagnostics
     // ----------------------------------------------------------
 
     // diagnostics
@@ -323,11 +323,11 @@ public:
     // diagnostics_raised.
     void
     record_error(
-        const parse_error& _error
+        const DParseError& _error
     )
     {
         m_diagnostics.push_back(_error);
-        m_stats.diagnostics_raised += 1;
+        m_stats.m_diagnostics_raised += 1;
 
         return;
     }
@@ -342,7 +342,7 @@ public:
         const std::string& _message
     )
     {
-        record_error(parse_error(_status, _offset, _message));
+        record_error(DParseError(_status, _offset, _message));
 
         return;
     }
@@ -411,8 +411,8 @@ public:
 
 private:
     // No copy — a parse_context owns mutable state.
-    parse_context(const parse_context&);
-    parse_context& operator=(const parse_context&);
+    DParseContext(const DParseContext&);
+    DParseContext& operator=(const DParseContext&);
 
     symbol_tree_type  m_symbols;
     string_table_type m_strings;

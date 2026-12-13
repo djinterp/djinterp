@@ -96,7 +96,7 @@ TABLE OF CONTENTS
 // std
 #include <string_view>
 // djinterp
-#include "../../../modules/parse/cpp/parse.hpp"      // parse_result / parse_error
+#include "../../../modules/parse/cpp/parse.hpp"      // DParseResult / DParseError
 #include "../../functional/interpolate.hpp"      // DBraceScanner, DInterpStringSink,
                                                  // interpolate_into (flat in
                                                  // djinterp)
@@ -426,7 +426,7 @@ NS_END  // internal
 //     lenient   -> | a | b | c | d |   |
 template<typename Cell,
          typename Metadata>
-D_NODISCARD parse::parse_result<DTableModelValue<Cell, Metadata>> expand_multi_placeholders(
+D_NODISCARD parse::DParseResult<DTableModelValue<Cell, Metadata>> expand_multi_placeholders(
     const DTableModelValue<Cell, Metadata>& _model,
     const DMultiBindings&                    _bindings,
     DTableStrictness                         _fit = default_placeholder_fit,
@@ -434,7 +434,7 @@ D_NODISCARD parse::parse_result<DTableModelValue<Cell, Metadata>> expand_multi_p
 )
 {
     using model_type  = DTableModelValue<Cell, Metadata>;
-    using result_type = parse::parse_result<model_type>;
+    using result_type = parse::DParseResult<model_type>;
 
     model_type _out(_model.rows(), _model.cols());
 

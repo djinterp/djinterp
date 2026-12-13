@@ -102,9 +102,9 @@ TABLE OF CONTENTS
 #include "../../cpp/djinterp.hpp"                     // framework root
 #include "../../c/util/sink_common.h"                 // dj_pack_sink
 #include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // DArgParser,
-                                                                  // command,
+                                                                  // DCommand,
                                                                   // DCString,
-                                                                  // text, guard
+                                                                  // DText, guard
 #include "./c/cli_plugin.h"                           // dj_cli_plugin_host,
                                                       // the plugin calls
 #include "./c/cli_program.h"                          // dj_cli_program,
@@ -306,7 +306,7 @@ public:
      * @return the command, or a NULL handle when it could not be made.
      */
     template<typename Function>
-    cli::command add_command(
+    cli::DCommand add_command(
         DCString _name,
         DCString _description,
         Function _work
@@ -328,8 +328,8 @@ public:
      * @return the command, or a NULL handle when it could not be made.
      */
     template<typename Function>
-    cli::command add_command(
-        cli::command _parent,
+    cli::DCommand add_command(
+        cli::DCommand _parent,
         DCString     _name,
         DCString     _description,
         Function     _work
@@ -343,7 +343,7 @@ public:
      * @param[in] _description  its line in the help.
      * @return the command, or a NULL handle when it could not be made.
      */
-    cli::command add_command(
+    cli::DCommand add_command(
         DCString _name,
         DCString _description
     );
@@ -357,8 +357,8 @@ public:
      * @param[in] _description  its line in the help.
      * @return the command, or a NULL handle when it could not be made.
      */
-    cli::command add_command(
-        cli::command _parent,
+    cli::DCommand add_command(
+        cli::DCommand _parent,
         DCString     _name,
         DCString     _description
     );
@@ -385,7 +385,7 @@ public:
      * @param[in] _description  its line in the help.
      * @return the command, or a NULL handle when it could not be made.
      */
-    cli::command add_plugin(
+    cli::DCommand add_plugin(
         DCString _name,
         DCString _description
     );
@@ -399,8 +399,8 @@ public:
      * @param[in] _description  its line in the help.
      * @return the command, or a NULL handle when it could not be made.
      */
-    cli::command add_plugin(
-        cli::command _parent,
+    cli::DCommand add_plugin(
+        cli::DCommand _parent,
         DCString     _name,
         DCString     _description
     );
@@ -413,7 +413,7 @@ public:
      * @return the C call's status; a want of memory leaves the setting as it
      *         was.
      */
-    status plugin_path(
+    DStatus plugin_path(
         DCString _path
     ) D_NOEXCEPT;
 
@@ -490,7 +490,7 @@ public:
      *
      * @return the command; a NULL handle before a parse.
      */
-    cli::command reached() const D_NOEXCEPT;
+    cli::DCommand reached() const D_NOEXCEPT;
 
     /**
      * @brief Sets where results and diagnostics go, the parser's help and
@@ -549,7 +549,7 @@ public:
      *         cannot be made.
      */
     std::string path_of(
-        cli::command _command
+        cli::DCommand _command
     ) const;
 
     /**
@@ -561,7 +561,7 @@ public:
      * @param[in] _value  its value.
      * @return the C call's status; a want of memory is kept, as made() says.
      */
-    status add_build(
+    DStatus add_build(
         DCString _key,
         DCString _value
     ) D_NOEXCEPT;
@@ -579,7 +579,7 @@ public:
      */
     void report(
         DSeverity::value _severity,
-        const text&      _message
+        const DText&      _message
     ) const D_NOEXCEPT;
 
     /**
@@ -597,7 +597,7 @@ public:
         DCString         _file,
         long             _line,
         long             _column,
-        const text&      _message
+        const DText&      _message
     ) const D_NOEXCEPT;
 
     /**
@@ -608,7 +608,7 @@ public:
      */
     void note(
         int         _level,
-        const text& _message
+        const DText& _message
     ) const D_NOEXCEPT;
 
     /**
@@ -620,8 +620,8 @@ public:
      * @return DExitStatus::trouble, for the work to return.
      */
     int usage_error(
-        cli::command _command,
-        const text&  _message
+        cli::DCommand _command,
+        const DText&  _message
     ) const D_NOEXCEPT;
 
     /**
@@ -631,7 +631,7 @@ public:
      * @return DExitStatus::trouble, for the work to return.
      */
     int usage_error(
-        const text& _message
+        const DText& _message
     ) const D_NOEXCEPT;
 
     /**
@@ -684,7 +684,7 @@ NS_INTERNAL
     using ::djinterp::parse::cli::internal::exception_words;
     using ::djinterp::parse::cli::internal::guard;
     using ::djinterp::parse::cli::internal::release_context;
-    using ::djinterp::parse::cli::internal::scratch;
+    using ::djinterp::parse::cli::internal::DScratch;
 
     // 3.1.1
     // DWorkHolder
@@ -907,13 +907,13 @@ DProgram::add_command
 */
 template<typename Function>
 inline
-cli::command DProgram::add_command(
+cli::DCommand DProgram::add_command(
     DCString _name,
     DCString _description,
     Function _work
 )
 {
-    return add_command(cli::command(),
+    return add_command(cli::DCommand(),
                        _name,
                        _description,
                        _work);
@@ -927,14 +927,14 @@ made.
 */
 template<typename Function>
 inline
-cli::command DProgram::add_command(
-    cli::command _parent,
+cli::DCommand DProgram::add_command(
+    cli::DCommand _parent,
     DCString     _name,
     DCString     _description,
     Function     _work
 )
 {
-    return cli::command(d_cli_program_add_command(
+    return cli::DCommand(d_cli_program_add_command(
                             &m_program,
                             _parent.get(),
                             _name.get(),
@@ -951,12 +951,12 @@ DProgram::add_command
   A top-level command with no work of its own: add_command under no parent.
 */
 inline
-cli::command DProgram::add_command(
+cli::DCommand DProgram::add_command(
     DCString _name,
     DCString _description
 )
 {
-    return add_command(cli::command(),
+    return add_command(cli::DCommand(),
                        _name,
                        _description);
 }
@@ -966,13 +966,13 @@ DProgram::add_command
   The C call: d_cli_program_add_command, with no work.
 */
 inline
-cli::command DProgram::add_command(
-    cli::command _parent,
+cli::DCommand DProgram::add_command(
+    cli::DCommand _parent,
     DCString     _name,
     DCString     _description
 )
 {
-    return cli::command(d_cli_program_add_command(&m_program,
+    return cli::DCommand(d_cli_program_add_command(&m_program,
                                                   _parent.get(),
                                                   _name.get(),
                                                   _description.get(),
@@ -1007,12 +1007,12 @@ DProgram::add_plugin
   A top-level plugin command: add_plugin under no parent.
 */
 inline
-cli::command DProgram::add_plugin(
+cli::DCommand DProgram::add_plugin(
     DCString _name,
     DCString _description
 )
 {
-    return add_plugin(cli::command(),
+    return add_plugin(cli::DCommand(),
                       _name,
                       _description);
 }
@@ -1022,13 +1022,13 @@ DProgram::add_plugin
   The C call: d_cli_program_add_plugin.
 */
 inline
-cli::command DProgram::add_plugin(
-    cli::command _parent,
+cli::DCommand DProgram::add_plugin(
+    cli::DCommand _parent,
     DCString     _name,
     DCString     _description
 )
 {
-    return cli::command(d_cli_program_add_plugin(&m_program,
+    return cli::DCommand(d_cli_program_add_plugin(&m_program,
                                                  _parent.get(),
                                                  _name.get(),
                                                  _description.get()));
@@ -1083,9 +1083,9 @@ DProgram::reached
   The C call: d_cli_program_command.
 */
 inline
-cli::command DProgram::reached() const D_NOEXCEPT
+cli::DCommand DProgram::reached() const D_NOEXCEPT
 {
-    return cli::command(d_cli_program_command(&m_program));
+    return cli::DCommand(d_cli_program_command(&m_program));
 }
 
 // 4.4    Settings and queries
@@ -1151,10 +1151,10 @@ program's own.
 */
 inline
 std::string DProgram::path_of(
-    cli::command _command
+    cli::DCommand _command
 ) const
 {
-    internal::scratch name;
+    internal::DScratch name;
 
     (void)d_cli_command_path((_command.get() != D_NULLPTR)
                              ? _command.get()
@@ -1169,12 +1169,12 @@ DProgram::add_build
   The C call: d_cli_program_add_build.
 */
 inline
-status DProgram::add_build(
+DStatus DProgram::add_build(
     DCString _key,
     DCString _value
 ) D_NOEXCEPT
 {
-    return status(d_cli_program_add_build(&m_program,
+    return DStatus(d_cli_program_add_build(&m_program,
                                           _key.get(),
                                           _value.get()));
 }
@@ -1184,11 +1184,11 @@ DProgram::plugin_path
   The C call: d_cli_program_set_plugin_path.
 */
 inline
-status DProgram::plugin_path(
+DStatus DProgram::plugin_path(
     DCString _path
 ) D_NOEXCEPT
 {
-    return status(d_cli_program_set_plugin_path(&m_program,
+    return DStatus(d_cli_program_set_plugin_path(&m_program,
                                                 _path.get()));
 }
 
@@ -1250,7 +1250,7 @@ holding `%` is written as it is, and one that holds a NUL is cut there.
 inline
 void DProgram::report(
     DSeverity::value _severity,
-    const text&      _message
+    const DText&      _message
 ) const D_NOEXCEPT
 {
     d_cli_report(&m_program,
@@ -1272,7 +1272,7 @@ void DProgram::report_at(
     DCString         _file,
     long             _line,
     long             _column,
-    const text&      _message
+    const DText&      _message
 ) const D_NOEXCEPT
 {
     d_cli_report_at(&m_program,
@@ -1294,7 +1294,7 @@ DProgram::note
 inline
 void DProgram::note(
     int         _level,
-    const text& _message
+    const DText& _message
 ) const D_NOEXCEPT
 {
     d_cli_note(&m_program,
@@ -1313,8 +1313,8 @@ returns.
 */
 inline
 int DProgram::usage_error(
-    cli::command _command,
-    const text&  _message
+    cli::DCommand _command,
+    const DText&  _message
 ) const D_NOEXCEPT
 {
     return d_cli_usage_error(&m_program,
@@ -1330,10 +1330,10 @@ DProgram::usage_error
 */
 inline
 int DProgram::usage_error(
-    const text& _message
+    const DText& _message
 ) const D_NOEXCEPT
 {
-    return usage_error(cli::command(),
+    return usage_error(cli::DCommand(),
                        _message);
 }
 
@@ -1382,7 +1382,7 @@ int internal::DWorkHolder<Function>::run(
 )
 {
     return static_cast<int>(m_function(*m_program,
-                                       cli::command(_command)));
+                                       cli::DCommand(_command)));
 }
 
 /*

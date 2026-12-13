@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/vparse/cli/common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.27
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -26,8 +26,8 @@ TABLE OF CONTENTS
     1.  Names
          1.  STANDARD_INPUT
     2.  Sources
-         1.  source
-         2.  sources
+         1.  DSource
+         2.  DSources
 2.  OPTIONS
     -------
     1.  Values
@@ -83,10 +83,10 @@ TABLE OF CONTENTS
 #include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_option,
                                                          // dj_arg_command
 // vparse
-#include "./cli.hpp"       // context, exit_status
+#include "./cli.hpp"       // DContext, DExitStatus
 #include "./commands.hpp"  // the option records
-#include "../../../../../inc/djinterp/tools/vparse/run.hpp"  // run_request,
-                                                             // run_record
+#include "../../../../../inc/djinterp/tools/vparse/run.hpp"  // DRunRequest,
+                                                             // DRunRecord
 
 namespace vparse
 {
@@ -108,25 +108,25 @@ const char* const STANDARD_INPUT = "-";
 // 1.2    Sources
 //------------------------------------------------------------------------------
 // 1.2.1
-// source
+// DSource
 //   struct: one text a run reads: the name a reader knows it by, the
 // argument that named it - a file name, `-`, or the text itself - and its
 // bytes.
-struct source
+struct DSource
 {
-    std::string name;
-    std::string argument;
-    std::string bytes;
+    std::string m_name;
+    std::string m_argument;
+    std::string m_bytes;
 };
 
 // 1.2.2
-// sources
+// DSources
 //   struct: what a subcommand that runs reads before it runs: its grammar,
 // and its inputs, in order.
-struct sources
+struct DSources
 {
-    source              grammar;
-    std::vector<source> inputs;
+    DSource              m_grammar;
+    std::vector<DSource> m_inputs;
 };
 
 
@@ -187,7 +187,7 @@ bool given(
  *         a fresh request's limit when it could not be read.
  */
 long step_limit_of(
-    const run_options& _options
+    const DRunOptions& _options
 );
 
 // 2.2.2
@@ -199,7 +199,7 @@ long step_limit_of(
  * @return whether --format is json.
  */
 bool wants_json(
-    const output_options& _output
+    const DOutputOptions& _output
 );
 
 // 2.2.3
@@ -214,7 +214,7 @@ bool wants_json(
  *         any other.
  */
 std::string frontend_of(
-    const source_options& _source
+    const DSourceOptions& _source
 );
 
 // 2.2.4
@@ -271,7 +271,7 @@ long number_of(
  * @return whether the program's verbosity is below 0.
  */
 bool quiet(
-    const context& _context
+    const DContext& _context
 );
 
 // 3.2    usage_error
@@ -291,7 +291,7 @@ bool quiet(
 int usage_error(
     const struct dj_arg_command* _command,
     const std::string&           _message,
-    const context&               _context
+    const DContext&               _context
 );
 
 // 3.3    fail
@@ -306,7 +306,7 @@ int usage_error(
  * @return exit_status::REFUSED, the kit's trouble.
  */
 int fail(
-    const context&     _context,
+    const DContext&     _context,
     const std::string& _message
 );
 
@@ -324,7 +324,7 @@ int fail(
  *         the kit says it: `cannot write standard output: REASON`.
  */
 int emit(
-    const context&     _context,
+    const DContext&     _context,
     const std::string& _text,
     int                _status
 );
@@ -347,9 +347,9 @@ int emit(
  * @return exit_status::REFUSED.
  */
 int refuse(
-    const context&               _context,
+    const DContext&               _context,
     const std::string&           _name,
-    const workbench::run_record& _run
+    const workbench::DRunRecord& _run
 );
 
 
@@ -377,8 +377,8 @@ int refuse(
 bool read_source(
     const std::string& _name,
     bool               _as_text,
-    const context&     _context,
-    source&            _read,
+    const DContext&     _context,
+    DSource&            _read,
     std::string&       _error
 );
 
@@ -410,9 +410,9 @@ std::size_t standard_inputs(
  *         otherwise, as the failure is written.
  */
 std::string read_grammar(
-    const source_options& _source,
-    const context&        _context,
-    source&               _grammar
+    const DSourceOptions& _source,
+    const DContext&        _context,
+    DSource&               _grammar
 );
 
 // 4.2.2
@@ -430,8 +430,8 @@ std::string read_grammar(
 std::string read_inputs(
     const std::vector<std::string>& _names,
     bool                            _as_text,
-    const context&                  _context,
-    std::vector<source>&            _inputs
+    const DContext&                  _context,
+    std::vector<DSource>&            _inputs
 );
 
 // 4.2.3
@@ -457,14 +457,14 @@ std::string read_inputs(
 template<typename Command>
 int read_all(
     const Command& _command,
-    const context& _context,
-    sources&       _read
+    const DContext& _context,
+    DSources&       _read
 )
 {
-    const bool                     as_text  = given(_command.text);
-    const std::vector<std::string> names    = values_of(_command.inputs);
+    const bool                     as_text  = given(_command.m_text);
+    const std::vector<std::string> names    = values_of(_command.m_inputs);
     const bool                     piped    =
-        (value_of(_command.source.grammar) == STANDARD_INPUT);
+        (value_of(_command.m_source.m_grammar) == STANDARD_INPUT);
     const std::size_t              standard =
         standard_inputs(names,
                         as_text) + (piped ? 1u : 0u);
@@ -472,15 +472,15 @@ int read_all(
     // '-' named for more than one of them
     if (standard > 1u)
     {
-        return usage_error(_command.command,
+        return usage_error(_command.m_command,
                            "standard input can be read once: - may stand "
                            "for the grammar or for one input",
                            _context);
     }
 
-    std::string unread = read_grammar(_command.source,
+    std::string unread = read_grammar(_command.m_source,
                                       _context,
-                                      _read.grammar);
+                                      _read.m_grammar);
 
     // the inputs, once the grammar is read
     if (unread.empty())
@@ -488,7 +488,7 @@ int read_all(
         unread = read_inputs(names,
                              as_text,
                              _context,
-                             _read.inputs);
+                             _read.m_inputs);
     }
 
     // a file that cannot be read
@@ -498,7 +498,7 @@ int read_all(
                     unread);
     }
 
-    return exit_status::PASSED;
+    return DExitStatus::PASSED;
 }
 
 
@@ -520,10 +520,10 @@ int read_all(
  * @param[in] _limit     the step limit.
  * @return the request, its origin naming what the command line gave it.
  */
-workbench::run_request request_for(
+workbench::DRunRequest request_for(
     const std::string& _frontend,
-    const source&      _grammar,
-    const source&      _input,
+    const DSource&      _grammar,
+    const DSource&      _input,
     bool               _trace,
     long               _limit
 );
@@ -539,7 +539,7 @@ workbench::run_request request_for(
  * @return whether the session accepted the grammar and the program exists.
  */
 bool accepted(
-    const workbench::run_record& _run
+    const workbench::DRunRecord& _run
 );
 
 // 5.3    status_of
@@ -554,7 +554,7 @@ bool accepted(
  *         that matched, NO_MATCH otherwise.
  */
 int status_of(
-    const workbench::run_record& _run
+    const workbench::DRunRecord& _run
 );
 
 

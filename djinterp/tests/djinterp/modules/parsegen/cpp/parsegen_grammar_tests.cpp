@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/parsegen_grammar_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./parsegen_grammar_tests.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -23,10 +23,10 @@
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::strcmp, std::strstr
 // djinterp
-#include "../../../../../inc/djinterp/modules/parse/cpp/charset.hpp"      // charset
-#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"   // fixed_diagnostics
+#include "../../../../../inc/djinterp/modules/parse/cpp/charset.hpp"      // DCharset
+#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"   // DFixedDiagnostics
 #include "../../../../../inc/djinterp/modules/parsegen/cpp/grammar.hpp"   // the grammar's face
-#include "../../../../../inc/djinterp/modules/parsegen/cpp/registry.hpp"  // fixed_registry
+#include "../../../../../inc/djinterp/modules/parsegen/cpp/registry.hpp"  // DFixedRegistry
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
                                                     // uint16_t, uint32_t
@@ -34,15 +34,15 @@
 namespace
 {
 
-using djinterp::parse::charset;
-using djinterp::parse::fixed_diagnostics;
+using djinterp::parse::DCharset;
+using djinterp::parse::DFixedDiagnostics;
 using namespace djinterp::parsegen;
 
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
 // scratch
 //   type: the grammar these sections build into. With an allocator it grows
 // on demand; without one it carries its own storage.
-using scratch = grammar;
+using scratch = DGrammar;
 
 // ready
 //   function: gives a scratch grammar its storage.
@@ -68,7 +68,7 @@ bool ready(
 // kind_of
 //   function: a node's kind, or the kind no node has where there is no node.
 re_std::uint16_t kind_of(
-    const node* _node
+    const DNode* _node
 )
 {
     return _node ? _node->kind : static_cast<re_std::uint16_t>(0xFFFFu);
@@ -77,7 +77,7 @@ re_std::uint16_t kind_of(
 // is_kind
 //   function: whether a node exists and is of a given kind.
 bool is_kind(
-    const node* _node,
+    const DNode* _node,
     DNodeKind   _kind
 )
 {
@@ -108,7 +108,7 @@ bool define_sum(
 )
 {
     const re_std::int32_t number =
-        _grammar.plus(_grammar.klass(charset::of(_digits)));
+        _grammar.plus(_grammar.klass(DCharset::of(_digits)));
 
     if (!_grammar.define("Number", number))
     {
@@ -134,7 +134,7 @@ d_tests_parsegen_grammar_nesting
 */
 bool d_tests_parsegen_grammar_nesting(void)
 {
-    fixed_diagnostics<16u, 1024u> diag;
+    DFixedDiagnostics<16u, 1024u> diag;
     scratch                       g;
 
     if (!ready(g))
@@ -156,10 +156,10 @@ bool d_tests_parsegen_grammar_nesting(void)
         return false;
     }
 
-    const node* const root   = g.node_at(body);
-    const node* const first  = root ? g.node_at(root->child) : nullptr;
-    const node* const second = first ? g.node_at(first->next) : nullptr;
-    const node* const nested = second ? g.node_at(second->child) : nullptr;
+    const DNode* const root   = g.node_at(body);
+    const DNode* const first  = root ? g.node_at(root->child) : nullptr;
+    const DNode* const second = first ? g.node_at(first->next) : nullptr;
+    const DNode* const nested = second ? g.node_at(second->child) : nullptr;
 
     return ( (is_kind(root, DNodeKind::sequence))             &&
              (is_kind(second, DNodeKind::repeat))             &&
@@ -209,8 +209,8 @@ bool d_tests_parsegen_grammar_attribution(void)
         return false;
     }
 
-    const node* const under = g.node_at(any_at(g, 40u, 7u));
-    const node* const after = g.node_at(g.any());
+    const DNode* const under = g.node_at(any_at(g, 40u, 7u));
+    const DNode* const after = g.node_at(g.any());
 
     return ( (under != nullptr)       &&
              (under->offset == 40u)   &&
@@ -237,20 +237,20 @@ bool d_tests_parsegen_grammar_bounds(void)
         return false;
     }
 
-    const re_std::int32_t digit = g.klass(charset::of("0-9"));
+    const re_std::int32_t digit = g.klass(DCharset::of("0-9"));
 
     (void)g.optional(digit);
     (void)g.star(digit);
     (void)g.plus(digit);
 
     // `?`, `*` and `+` are bounds, and none of them is a counted repetition
-    if (g.uses().any(feature::bounded_repeat))
+    if (g.uses().any(DFeature::bounded_repeat))
     {
         return false;
     }
 
     return ( (g.repeat(digit, 3u, 5u) != no_node)         &&
-             (g.uses().any(feature::bounded_repeat))      &&
+             (g.uses().any(DFeature::bounded_repeat))      &&
              (g.repeat(digit, 5u, 3u) == no_node)         );
 }
 
@@ -272,7 +272,7 @@ bool d_tests_parsegen_grammar_bounds_render(void)
         return false;
     }
 
-    const re_std::int32_t digit = g.klass(charset::of("0-9"));
+    const re_std::int32_t digit = g.klass(DCharset::of("0-9"));
 
     (void)g.render_expr(g.plus(digit), text, sizeof(text));
 
@@ -320,18 +320,18 @@ bool d_tests_parsegen_grammar_choice(void)
 
     // different kinds, each declaring itself and not the other
     if ( (kind_of(peg.node_at(po)) == kind_of(bnf.node_at(bu)))  ||
-         (!peg.uses().any(feature::ordered_choice))              ||
-         (peg.uses().any(feature::unordered_choice))             ||
-         (!bnf.uses().any(feature::unordered_choice))            ||
-         (bnf.uses().any(feature::ordered_choice))               )
+         (!peg.uses().any(DFeature::ordered_choice))              ||
+         (peg.uses().any(DFeature::unordered_choice))             ||
+         (!bnf.uses().any(DFeature::unordered_choice))            ||
+         (bnf.uses().any(DFeature::ordered_choice))               )
     {
         return false;
     }
 
     // a grammar holding both reports both
     return ( (peg.unordered({ pa, pb }) != no_node)           &&
-             (peg.uses().any(feature::ordered_choice))        &&
-             (peg.uses().any(feature::unordered_choice))      );
+             (peg.uses().any(DFeature::ordered_choice))        &&
+             (peg.uses().any(DFeature::unordered_choice))      );
 }
 
 /*
@@ -386,24 +386,24 @@ bool d_tests_parsegen_grammar_features(void)
         return false;
     }
 
-    const re_std::int32_t digit = g.klass(charset::of("0-9"));
+    const re_std::int32_t digit = g.klass(DCharset::of("0-9"));
 
     (void)g.literal("x");
 
     // a class declared itself; one symbol is not a string
-    if ( (!g.uses().any(feature::character_class))  ||
-         (g.uses().any(feature::literal_string))    )
+    if ( (!g.uses().any(DFeature::character_class))  ||
+         (g.uses().any(DFeature::literal_string))    )
     {
         return false;
     }
 
     (void)g.literal("while");
 
-    return ( (g.uses().any(feature::literal_string))                &&
+    return ( (g.uses().any(DFeature::literal_string))                &&
              (g.capture(g.plus(digit), 1, "value") != no_node)      &&
              (g.forbid(g.literal("_")) != no_node)                  &&
-             (g.uses().any(feature::capture))                       &&
-             (g.uses().any(feature::syntactic_predicate))           );
+             (g.uses().any(DFeature::capture))                       &&
+             (g.uses().any(DFeature::syntactic_predicate))           );
 }
 
 /*
@@ -417,7 +417,7 @@ d_tests_parsegen_grammar_derived
 */
 bool d_tests_parsegen_grammar_derived(void)
 {
-    fixed_diagnostics<16u, 1024u> diag;
+    DFixedDiagnostics<16u, 1024u> diag;
     scratch                       g;
 
     if (!ready(g))
@@ -433,7 +433,7 @@ bool d_tests_parsegen_grammar_derived(void)
     }
 
     return ( (g.resolve(&diag))                             &&
-             (!g.uses().any(feature::left_recursion))       &&
+             (!g.uses().any(DFeature::left_recursion))       &&
              (g.node_at(self)->b == g.index_of("R"))        );
 }
 
@@ -447,18 +447,18 @@ d_tests_parsegen_grammar_selection
 */
 bool d_tests_parsegen_grammar_selection(void)
 {
-    fixed_diagnostics<16u, 1024u> diag;
-    fixed_registry<4u>            reg;
+    DFixedDiagnostics<16u, 1024u> diag;
+    DFixedRegistry<4u>            reg;
     scratch                       g;
-    stage                         peg = {};
+    DStage                         peg = {};
 
     peg.name    = "peg";
     peg.kind    = static_cast<re_std::uint32_t>(DStageKind::family);
-    peg.rejects = feature::unordered_choice | feature::host_action;
+    peg.rejects = DFeature::unordered_choice | DFeature::host_action;
 
     if ( (!ready(g))                                          ||
          (!reg.add(peg))                                      ||
-         (g.klass(charset::of("0-9")) == no_node)             ||
+         (g.klass(DCharset::of("0-9")) == no_node)             ||
          (!reg.select(DStageKind::family, g.uses(), &diag))   )
     {
         return false;
@@ -547,7 +547,7 @@ d_tests_parsegen_grammar_unresolved
 */
 bool d_tests_parsegen_grammar_unresolved(void)
 {
-    fixed_diagnostics<16u, 1024u> diag;
+    DFixedDiagnostics<16u, 1024u> diag;
     scratch                       broken;
 
     if ( (!ready(broken))                                ||

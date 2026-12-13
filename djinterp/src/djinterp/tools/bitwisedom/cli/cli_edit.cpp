@@ -217,7 +217,7 @@ struct DNewRequest
 int
 run_new(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DNewRequest& _request
 )
 {
@@ -298,7 +298,7 @@ struct DImportRequest
 int
 import_settings(
     kit::DProgram&        _program,
-    kit::command          _command,
+    kit::DCommand          _command,
     const DImportRequest& _request,
     DImportOptions&       _options,
     int&                  _shape
@@ -449,7 +449,7 @@ import_one(
 int
 run_import(
     kit::DProgram&        _program,
-    kit::command          _command,
+    kit::DCommand          _command,
     const DImportRequest& _request
 )
 {
@@ -551,7 +551,7 @@ struct DRowOptions
  */
 int
 chosen_kind(
-    kit::command _command
+    kit::DCommand _command
 )
 {
     int found = -1;
@@ -592,7 +592,7 @@ chosen_kind(
 int
 parts_fit(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     DDefKind           _kind,
     bool               _chosen,
     const std::string& _name
@@ -762,7 +762,7 @@ read_range(
 int
 define_bit(
     kit::DProgram&            _program,
-    kit::command              _command,
+    kit::DCommand              _command,
     const DDefinitionOptions& _options,
     const DSheet&             _sheet,
     int                       _parent,
@@ -806,7 +806,7 @@ define_bit(
 int
 range_width(
     kit::DProgram&            _program,
-    kit::command              _command,
+    kit::DCommand              _command,
     const DDefinitionOptions& _options,
     const DSheet&             _sheet,
     DRow&                     _row
@@ -860,7 +860,7 @@ range_width(
 int
 define_range(
     kit::DProgram&            _program,
-    kit::command              _command,
+    kit::DCommand              _command,
     const DDefinitionOptions& _options,
     const DSheet&             _sheet,
     int                       _parent,
@@ -925,7 +925,7 @@ gives it.
 int
 value_parts(
     kit::DProgram&            _program,
-    kit::command              _command,
+    kit::DCommand              _command,
     const DDefinitionOptions& _options,
     const DResolution&        _resolution,
     DRow&                     _row
@@ -998,7 +998,7 @@ value_parts(
 int
 define_value(
     kit::DProgram&            _program,
-    kit::command              _command,
+    kit::DCommand              _command,
     const DDefinitionOptions& _options,
     const DResolution&        _resolution,
     DRow&                     _row
@@ -1059,7 +1059,7 @@ define_value(
  */
 void
 macro_parts(
-    kit::command              _command,
+    kit::DCommand              _command,
     const DDefinitionOptions& _options,
     DRow&                     _row
 )
@@ -1091,7 +1091,7 @@ macro_parts(
 int
 define_text(
     kit::DProgram&            _program,
-    kit::command              _command,
+    kit::DCommand              _command,
     const DDefinitionOptions& _options,
     DDefKind                  _kind,
     DRow&                     _row
@@ -1164,7 +1164,7 @@ define_text(
 int
 define(
     kit::DProgram&            _program,
-    kit::command              _command,
+    kit::DCommand              _command,
     const DDefinitionOptions& _options,
     const DSheet&             _sheet,
     const DResolution&        _resolution,
@@ -1252,7 +1252,7 @@ define(
 int
 row_colour(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const std::string& _colour,
     DRow&              _row
 )
@@ -1303,7 +1303,7 @@ row_colour(
 int
 row_switches(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DRowOptions& _options,
     DRow&              _row
 )
@@ -1358,7 +1358,7 @@ row_switches(
 int
 row_form(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DRowOptions& _options,
     DRow&              _row
 )
@@ -1437,7 +1437,7 @@ row_form(
 int
 apply_row_options(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DRowOptions& _options,
     DRow&              _row
 )
@@ -1515,7 +1515,7 @@ struct DAddRequest
 int
 add_parent(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const std::string& _in,
     const DSource&     _source,
     const DResolution& _resolution,
@@ -1571,7 +1571,7 @@ add_parent(
 int
 keep_trial(
     kit::DProgram&      _program,
-    kit::command        _command,
+    kit::DCommand        _command,
     DSource&            _source,
     const DDestination& _where,
     DTrial&             _tried,
@@ -1625,7 +1625,7 @@ keep_trial(
 int
 run_add(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DAddRequest& _request
 )
 {
@@ -1736,7 +1736,7 @@ struct DChangeRequest
  */
 bool
 anything_given(
-    kit::command _command,
+    kit::DCommand _command,
     int          _kind
 )
 {
@@ -1777,7 +1777,7 @@ anything_given(
 int
 change_definition(
     kit::DProgram&        _program,
-    kit::command          _command,
+    kit::DCommand          _command,
     const DChangeRequest& _request,
     DSource&              _source,
     const DResolution&    _before,
@@ -1842,7 +1842,7 @@ change_definition(
 int
 run_change(
     kit::DProgram&        _program,
-    kit::command          _command,
+    kit::DCommand          _command,
     const DChangeRequest& _request
 )
 {
@@ -1939,7 +1939,7 @@ run_change(
  */
 void
 add_place_options(
-    kit::command        _command,
+    kit::DCommand        _command,
     DDefinitionOptions& _options,
     bool                _adding
 )
@@ -1983,7 +1983,7 @@ add_place_options(
  */
 void
 add_value_options(
-    kit::command        _command,
+    kit::DCommand        _command,
     DDefinitionOptions& _options,
     bool                _adding
 )
@@ -2029,7 +2029,7 @@ add_value_options(
  */
 void
 add_text_options(
-    kit::command        _command,
+    kit::DCommand        _command,
     DDefinitionOptions& _options,
     bool                _adding
 )
@@ -2091,7 +2091,7 @@ add_text_options(
  */
 void
 add_row_options(
-    kit::command _command,
+    kit::DCommand _command,
     DRowOptions& _options
 )
 {
@@ -2162,10 +2162,10 @@ define_new(
 )
 {
     const auto   request = std::make_shared<DNewRequest>();
-    kit::command made    = _program.add_command(
+    kit::DCommand made    = _program.add_command(
         "new",
         "write a new sheet, as File > New makes one",
-        [request](kit::DProgram& _p, kit::command _c)
+        [request](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_new(_p,
                            _c,
@@ -2216,11 +2216,11 @@ define_import(
 )
 {
     const auto   request = std::make_shared<DImportRequest>();
-    kit::command made    = _program.add_command(
+    kit::DCommand made    = _program.add_command(
         "import",
         "make a sheet from C: each #define a row, read as the preprocessor "
         "reads it",
-        [request](kit::DProgram& _p, kit::command _c)
+        [request](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_import(_p,
                               _c,
@@ -2278,10 +2278,10 @@ define_add(
 )
 {
     const auto   request = std::make_shared<DAddRequest>();
-    kit::command made    = _program.add_command(
+    kit::DCommand made    = _program.add_command(
         "add",
         "add a row, defined as a bitfield's row is",
-        [request](kit::DProgram& _p, kit::command _c)
+        [request](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_add(_p,
                            _c,
@@ -2331,10 +2331,10 @@ define_change(
 )
 {
     const auto   request = std::make_shared<DChangeRequest>();
-    kit::command made    = _program.add_command(
+    kit::DCommand made    = _program.add_command(
         "change",
         "change a row: its definition, or anything else the inspector shows",
-        [request](kit::DProgram& _p, kit::command _c)
+        [request](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_change(_p,
                               _c,

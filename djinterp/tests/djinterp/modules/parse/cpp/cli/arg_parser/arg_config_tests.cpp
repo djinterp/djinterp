@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_config_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_config_tests.hpp"  // corresponding header
 // std
@@ -708,7 +708,7 @@ void write_items(
 void read_text(
     run&                      _run,
     const char*               _label,
-    const cli::config_format& _format,
+    const cli::DConfigFormat& _format,
     const char*               _text
 )
 {
@@ -772,7 +772,7 @@ void read_toml(
     run& _run
 )
 {
-    const cli::config_format made;
+    const cli::DConfigFormat made;
     const cli::DConfigToml   toml;
 
     read_text(_run,
@@ -824,12 +824,12 @@ void read_comment(
         "% a percent line\n"
         "# a hash line\n"
         "b = 2 # after a hash\n";
-    cli::config_format percent;
+    cli::DConfigFormat percent;
 
     percent.comment('%');
     read_text(_run,
               "made",
-              cli::config_format(),
+              cli::DConfigFormat(),
               TEXT);
     read_text(_run,
               "percent",
@@ -853,15 +853,15 @@ void read_arrays(
         "a = <1, 2>\n"
         "b = [3, 4]\n"
         "c = [5; 6]\n";
-    cli::config_format angled;
-    cli::config_format semicolons;
+    cli::DConfigFormat angled;
+    cli::DConfigFormat semicolons;
 
     angled.array_bounds('<',
                         '>');
     semicolons.array_separator(';');
     read_text(_run,
               "made",
-              cli::config_format(),
+              cli::DConfigFormat(),
               TEXT);
     read_text(_run,
               "angled",
@@ -889,12 +889,12 @@ void read_delimiter(
         "a: 1\n"
         "b : two\n"
         "c = 3\n";
-    cli::config_format colons;
+    cli::DConfigFormat colons;
 
     colons.value_separator(':');
     read_text(_run,
               "made",
-              cli::config_format(),
+              cli::DConfigFormat(),
               TEXT);
     read_text(_run,
               "colons",
@@ -917,13 +917,13 @@ void read_quotes(
     static const char  TEXT[] =
         "a = 'x\\ty'\n"
         "b = \"z\\tw\"\n";
-    cli::config_format swapped;
+    cli::DConfigFormat swapped;
 
     swapped.quote_character('\'',
                             '"');
     read_text(_run,
               "made",
-              cli::config_format(),
+              cli::DConfigFormat(),
               TEXT);
     read_text(_run,
               "swapped",
@@ -949,14 +949,14 @@ void read_layers(
         "[a]\n"
         "y = 2\n"
         "d.e.f = 3\n";
-    cli::config_format one;
-    cli::config_format none;
+    cli::DConfigFormat one;
+    cli::DConfigFormat none;
 
     one.max_layers(1);
     none.max_layers(0);
     read_text(_run,
               "made",
-              cli::config_format(),
+              cli::DConfigFormat(),
               TEXT);
     read_text(_run,
               "one",
@@ -984,12 +984,12 @@ void read_parents(
         "x = 1\n"
         "c/d = 2\n"
         "e.f = 3\n";
-    cli::config_format slashes;
+    cli::DConfigFormat slashes;
 
     slashes.parent_separator('/');
     read_text(_run,
               "made",
-              cli::config_format(),
+              cli::DConfigFormat(),
               TEXT);
     read_text(_run,
               "slashes",
@@ -1014,12 +1014,12 @@ void read_duplicates(
         "y = 2\n"
         "x = 3\n"
         "x = 4\n";
-    cli::config_format duplicates;
+    cli::DConfigFormat duplicates;
 
     duplicates.allow_duplicate_fields();
     read_text(_run,
               "made",
-              cli::config_format(),
+              cli::DConfigFormat(),
               TEXT);
     read_text(_run,
               "duplicates",
@@ -1047,7 +1047,7 @@ void read_section(
         "y = 3\n"
         "[other]\n"
         "z = 4\n";
-    cli::config_format chosen;
+    cli::DConfigFormat chosen;
 
     _run.note("made: section=[" + std::string(chosen.get_section()) +
               "] index=" + number(static_cast<long>(chosen.get_index())));
@@ -1084,7 +1084,7 @@ void read_index(
         "x = 2\n"
         "[[arr]]\n"
         "x = 3\n";
-    cli::config_format chosen;
+    cli::DConfigFormat chosen;
 
     chosen.section("arr");
     chosen.index(0);
@@ -1200,7 +1200,7 @@ const std::size_t WRITTEN_ARG_COUNT =
  * @param[in,out] _run  the run.
  * @return the subcommand.
  */
-cli::command define_written(
+cli::DCommand define_written(
     run& _run
 )
 {
@@ -1221,7 +1221,7 @@ cli::command define_written(
                                 text,
                                 "a text");
 
-    cli::command sub = _run.app().add_subcommand("sub",
+    cli::DCommand sub = _run.app().add_subcommand("sub",
                                                  "a subcommand");
 
     (void)sub->add_option("--deep",
@@ -1256,7 +1256,7 @@ void write_modes(
                                               true)) + "]");
     _run.note("subcommand defaults [" +
               escape(_run.app().config_to_str(
-                  cli::config_output_mode::active_subcommand_defaults)) +
+                  cli::DConfigOutputMode::active_subcommand_defaults)) +
               "]");
 
     return;
@@ -1310,7 +1310,7 @@ void written_comment(
     run& _run
 )
 {
-    static cli::config_format semicolon;
+    static cli::DConfigFormat semicolon;
 
     semicolon.comment(';');
     _run.app().config_formatter(semicolon);
@@ -1332,7 +1332,7 @@ void written_arrays(
     run& _run
 )
 {
-    static cli::config_format arrays;
+    static cli::DConfigFormat arrays;
 
     arrays.array_bounds('(',
                         ')');
@@ -1355,7 +1355,7 @@ void written_delimiters(
     run& _run
 )
 {
-    static cli::config_format delimited;
+    static cli::DConfigFormat delimited;
 
     delimited.value_separator(':');
     _run.app().config_formatter(delimited);
@@ -1378,7 +1378,7 @@ void written_parents(
     run& _run
 )
 {
-    static cli::config_format slashes;
+    static cli::DConfigFormat slashes;
 
     slashes.parent_separator('/');
     _run.app().config_formatter(slashes);
@@ -1405,7 +1405,7 @@ void written_configurable(
     run& _run
 )
 {
-    cli::command sub = define_written(_run);
+    cli::DCommand sub = define_written(_run);
 
     sub->configurable();
     _run.note("configurable [" + escape(_run.app().config_to_str()) + "]");
@@ -1448,7 +1448,7 @@ void define_parsed(
     const char* _default
 )
 {
-    cli::command sub = _run.make_subcommand(_run.root(),
+    cli::DCommand sub = _run.make_subcommand(_run.root(),
                                             "sub");
 
     (void)_run.watch("config",
@@ -1559,7 +1559,7 @@ void parsed_section(
     {
         "--config", "sections.toml"
     };
-    static cli::config_format chosen;
+    static cli::DConfigFormat chosen;
     DScratchDirectory         files(PARSED_FILES);
 
     // the files the step reads
@@ -1588,7 +1588,7 @@ void parsed_stream(
     run& _run
 )
 {
-    static cli::config_format colons;
+    static cli::DConfigFormat colons;
     std::istringstream        input("count: 8\n"
                                     "; a comment\n"
                                     "names: [\"e\", \"f\"]\n"
@@ -1630,7 +1630,7 @@ const std::size_t PARSED_COUNT =
 // and each subcommand, which the writing writes through the same format -
 // between comment lines naming the command and the prefix it is written
 // under.
-class framed : public cli::config_format
+class framed : public cli::DConfigFormat
 {
 public:
     /**
@@ -1645,21 +1645,21 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status to_config(
-        const cli::command&            _command,
-        cli::config_output_mode::value _mode,
+    cli::DStatus to_config(
+        const cli::DCommand&            _command,
+        cli::DConfigOutputMode::value _mode,
         bool                           _write_description,
-        const cli::text&               _prefix,
-        cli::buffer&                   _out
+        const cli::DText&               _prefix,
+        cli::DBuffer&                   _out
     ) const D_OVERRIDE
     {
         const std::string named = std::string(_command->get_name()) +
                                   " [" + std::string(_prefix) + "]\n";
-        cli::status       written = _out.append(cli::text("# begin " +
+        cli::DStatus       written = _out.append(cli::DText("# begin " +
                                                           named));
 
         written = (written.ok())
-                  ? cli::config_format::to_config(_command,
+                  ? cli::DConfigFormat::to_config(_command,
                                                   _mode,
                                                   _write_description,
                                                   _prefix,
@@ -1667,7 +1667,7 @@ public:
                   : written;
 
         return (written.ok())
-               ? _out.append(cli::text("# end " + named))
+               ? _out.append(cli::DText("# end " + named))
                : written;
     }
 };
@@ -1676,7 +1676,7 @@ public:
 //   class: a format that reads a syntax of its own: on each line a name,
 // its sections before it joined by `.`, then its values, separated by
 // spaces; a line starting with `#` and an empty line are skipped.
-class spaced : public cli::config_format
+class spaced : public cli::DConfigFormat
 {
 public:
     /**
@@ -1689,16 +1689,16 @@ public:
      *         kept, or ok.
      */
     virtual
-    cli::status from_config(
-        const cli::text&   _input,
+    cli::DStatus from_config(
+        const cli::DText&   _input,
         cli::DConfigItems& _out,
-        cli::buffer&       _error
+        cli::DBuffer&       _error
     ) const D_OVERRIDE
     {
         const std::string  input(_input);
         std::istringstream lines(input);
         std::string        line;
-        cli::status        read;
+        cli::DStatus        read;
 
         (void)_error;
 
@@ -1736,14 +1736,14 @@ private:
      * @return the status of the first part that failed, or ok.
      */
     static
-    cli::status build(
+    cli::DStatus build(
         const std::string& _name,
         std::istream&      _words,
         cli::DConfigItems& _out
     )
     {
         cli::DConfigItem       item;
-        cli::status            built;
+        cli::DStatus            built;
         std::string::size_type start = 0u;
         std::string::size_type dot   = _name.find('.');
         std::string            word;
@@ -1779,7 +1779,7 @@ private:
 // worded
 //   class: a format that reads `oui` and `non` as a flag's true and false,
 // and any other value as the format's own does.
-class worded : public cli::config_format
+class worded : public cli::DConfigFormat
 {
 public:
     /**
@@ -1790,9 +1790,9 @@ public:
      * @return the append's status, or the format's own.
      */
     virtual
-    cli::status to_flag(
+    cli::DStatus to_flag(
         const cli::DConfigEntry& _item,
-        cli::buffer&             _out
+        cli::DBuffer&             _out
     ) const D_OVERRIDE
     {
         const cli::DTextList inputs = _item.inputs();
@@ -1804,16 +1804,16 @@ public:
 
             if (value == "oui")
             {
-                return _out.append(cli::text("true"));
+                return _out.append(cli::DText("true"));
             }
 
             if (value == "non")
             {
-                return _out.append(cli::text("false"));
+                return _out.append(cli::DText("false"));
             }
         }
 
-        return cli::config_format::to_flag(_item,
+        return cli::DConfigFormat::to_flag(_item,
                                            _out);
     }
 };
@@ -1935,17 +1935,17 @@ void copies_made(
         "b = 2\n"
         "[t]\n"
         "c: 3\n";
-    static cli::config_format original;
-    static cli::config_format copied;
-    static cli::config_format assigned;
+    static cli::DConfigFormat original;
+    static cli::DConfigFormat copied;
+    static cli::DConfigFormat assigned;
     static framed             frames;
-    static cli::config_format sliced;
-    static cli::config_format from_ini = cli::DConfigIni();
+    static cli::DConfigFormat sliced;
+    static cli::DConfigFormat from_ini = cli::DConfigIni();
 
     original.value_separator(':');
     original.comment(';');
     original.section("s");
-    copied = cli::config_format(original);
+    copied = cli::DConfigFormat(original);
     assigned = original;
     copied.value_separator('=');
     assigned.section("t");
@@ -2015,7 +2015,7 @@ std::string character(
     char _character
 )
 {
-    return escape(cli::text(&_character,
+    return escape(cli::DText(&_character,
                             1u));
 }
 
@@ -2029,7 +2029,7 @@ std::string character(
 void write_settings(
     run&                      _run,
     const char*               _label,
-    const cli::config_format& _format
+    const cli::DConfigFormat& _format
 )
 {
     _run.note(std::string(_label) +
@@ -2065,7 +2065,7 @@ void settings_read(
 {
     const cli::DConfigToml toml;
     const cli::DConfigIni  ini;
-    cli::config_format     changed;
+    cli::DConfigFormat     changed;
 
     write_settings(_run,
                    "toml",
@@ -2101,7 +2101,7 @@ void settings_read(
                    changed);
     write_settings(_run,
                    "ini copied",
-                   cli::config_format(ini));
+                   cli::DConfigFormat(ini));
 
     return;
 }
@@ -2178,7 +2178,7 @@ void items_built(
     cli::DConfigItem        item;
     cli::DConfigItem        second;
     const cli::DConfigEntry none;
-    cli::status             built;
+    cli::DStatus             built;
 
     write_entry(_run,
                 "none",
@@ -2191,7 +2191,7 @@ void items_built(
     built = (built.ok()) ? item.add_parent("b") : built;
     built = (built.ok()) ? item.add_input("1") : built;
     built = (built.ok())
-            ? item.add_input(cli::text(NUL_VALUE,
+            ? item.add_input(cli::DText(NUL_VALUE,
                                        sizeof(NUL_VALUE)))
             : built;
     item.set_multiline();
@@ -2203,7 +2203,7 @@ void items_built(
     write_entry(_run,
                 "item after",
                 item.entry());
-    built = second.set_name(cli::text(NUL_NAME,
+    built = second.set_name(cli::DText(NUL_NAME,
                                       sizeof(NUL_NAME)));
     second.set_multiline(false);
     _run.note(std::string("second: ") + built.get_name() + " " +
@@ -2246,7 +2246,7 @@ const std::size_t ITEMS_COUNT = sizeof(ITEMS_STEPS) / sizeof(ITEMS_STEPS[0]);
 // refusing
 //   class: a format whose reading refuses every text, describing why, and
 // whose writing refuses every command.
-class refusing : public cli::config_format
+class refusing : public cli::DConfigFormat
 {
 public:
     /**
@@ -2258,20 +2258,20 @@ public:
      * @return status_code::config_error, or the append's failure.
      */
     virtual
-    cli::status from_config(
-        const cli::text&   _input,
+    cli::DStatus from_config(
+        const cli::DText&   _input,
         cli::DConfigItems& _out,
-        cli::buffer&       _error
+        cli::DBuffer&       _error
     ) const D_OVERRIDE
     {
-        const cli::status described =
-            _error.append(cli::text("refused by the format"));
+        const cli::DStatus described =
+            _error.append(cli::DText("refused by the format"));
 
         (void)_input;
         (void)_out;
 
         return (described.ok())
-               ? cli::status(cli::status_code::config_error)
+               ? cli::DStatus(cli::DStatusCode::config_error)
                : described;
     }
 
@@ -2286,21 +2286,21 @@ public:
      * @return status_code::config_error.
      */
     virtual
-    cli::status to_config(
-        const cli::command&            _command,
-        cli::config_output_mode::value _mode,
+    cli::DStatus to_config(
+        const cli::DCommand&            _command,
+        cli::DConfigOutputMode::value _mode,
         bool                           _write_description,
-        const cli::text&               _prefix,
-        cli::buffer&                   _out
+        const cli::DText&               _prefix,
+        cli::DBuffer&                   _out
     ) const D_OVERRIDE
     {
         (void)_command;
         (void)_mode;
         (void)_write_description;
         (void)_prefix;
-        (void)_out.append(cli::text("partial"));
+        (void)_out.append(cli::DText("partial"));
 
-        return cli::status_code::config_error;
+        return cli::DStatusCode::config_error;
     }
 };
 
@@ -2319,7 +2319,7 @@ void failed_reads(
     cli::DConfigItemList  items;
     std::string            error;
     DScratchDirectory      files;
-    cli::status            read;
+    cli::DStatus            read;
 
     // the scratch directory, which holds no file
     if (!files.ok())
@@ -2371,7 +2371,7 @@ void failed_format(
     std::string              error;
     std::istringstream       input("count = 2\n");
     DScratchDirectory        files(FILES);
-    cli::status              read;
+    cli::DStatus              read;
 
     // the file the parse reads
     if (!files.ok())
@@ -2430,9 +2430,9 @@ void departed_ranges(
         "x = 1\n"
         "[[arr]]\n"
         "x = 2\n";
-    cli::config_format many;
-    cli::config_format negative;
-    cli::config_format far;
+    cli::DConfigFormat many;
+    cli::DConfigFormat negative;
+    cli::DConfigFormat far;
 
     many.max_layers(257);
     negative.max_layers(-1);

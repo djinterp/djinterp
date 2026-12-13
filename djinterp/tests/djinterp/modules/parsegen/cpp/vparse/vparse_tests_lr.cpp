@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_lr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -51,7 +51,7 @@ enum
 //   function: digits and '+' into tokens; false on any other character.
 bool lex(
     const std::string& _text,
-    vp::lr::tokens&    _out
+    vp::lr::DTokens&    _out
 )
 {
     _out.clear();
@@ -91,46 +91,46 @@ long sum(
 
 // arith_table
 //   function: the SLR(1) table for E -> E + T | T ;  T -> n.
-vp::lr::table arith_table()
+vp::lr::DTable arith_table()
 {
     using namespace vp::lr;
 
-    table t;
+    DTable t;
 
-    t.productions = { { NT_E, 3 }, { NT_E, 1 }, { NT_T, 1 } };
-    t.semantic    = &sum;
+    t.m_productions = { { NT_E, 3 }, { NT_E, 1 }, { NT_T, 1 } };
+    t.m_semantic    = &sum;
 
-    t.actions[{ 0, TOK_N    }] = { SHIFT,  3 };
-    t.actions[{ 1, TOK_PLUS }] = { SHIFT,  4 };
-    t.actions[{ 1, TOK_END  }] = { ACCEPT, 0 };
-    t.actions[{ 2, TOK_PLUS }] = { REDUCE, 1 };
-    t.actions[{ 2, TOK_END  }] = { REDUCE, 1 };
-    t.actions[{ 3, TOK_PLUS }] = { REDUCE, 2 };
-    t.actions[{ 3, TOK_END  }] = { REDUCE, 2 };
-    t.actions[{ 4, TOK_N    }] = { SHIFT,  3 };
-    t.actions[{ 5, TOK_PLUS }] = { REDUCE, 0 };
-    t.actions[{ 5, TOK_END  }] = { REDUCE, 0 };
+    t.m_actions[{ 0, TOK_N    }] = { SHIFT,  3 };
+    t.m_actions[{ 1, TOK_PLUS }] = { SHIFT,  4 };
+    t.m_actions[{ 1, TOK_END  }] = { ACCEPT, 0 };
+    t.m_actions[{ 2, TOK_PLUS }] = { REDUCE, 1 };
+    t.m_actions[{ 2, TOK_END  }] = { REDUCE, 1 };
+    t.m_actions[{ 3, TOK_PLUS }] = { REDUCE, 2 };
+    t.m_actions[{ 3, TOK_END  }] = { REDUCE, 2 };
+    t.m_actions[{ 4, TOK_N    }] = { SHIFT,  3 };
+    t.m_actions[{ 5, TOK_PLUS }] = { REDUCE, 0 };
+    t.m_actions[{ 5, TOK_END  }] = { REDUCE, 0 };
 
-    t.gotos[{ 0, NT_E }] = 1;
-    t.gotos[{ 0, NT_T }] = 2;
-    t.gotos[{ 4, NT_T }] = 5;
+    t.m_gotos[{ 0, NT_E }] = 1;
+    t.m_gotos[{ 0, NT_T }] = 2;
+    t.m_gotos[{ 4, NT_T }] = 5;
 
     return t;
 }
 
 // run_arith
 //   function: lexes one input and runs it against the table.
-vp::lr::result run_arith(
+vp::lr::DResult run_arith(
     const std::string& _text,
-    vp::machine&       _machine,
-    const vp::op_set&  _ops
+    vp::DMachine&       _machine,
+    const vp::DOpSet&  _ops
 )
 {
-    vp::lr::tokens tokens;
+    vp::lr::DTokens tokens;
 
     if (!lex(_text, tokens))
     {
-        return vp::lr::result{ false, 0, "lex", 0 };
+        return vp::lr::DResult{ false, 0, "lex", 0 };
     }
 
     return vp::lr::run(_machine, arith_table(), tokens, _ops);
@@ -141,14 +141,14 @@ vp::lr::result run_arith(
 bool accepts(
     const std::string& _text,
     long               _value,
-    const vp::op_set&  _ops
+    const vp::DOpSet&  _ops
 )
 {
-    vp::machine          machine;
-    const vp::lr::result outcome = run_arith(_text, machine, _ops);
+    vp::DMachine          machine;
+    const vp::lr::DResult outcome = run_arith(_text, machine, _ops);
 
-    return ( (outcome.ok)               &&
-             (outcome.value == _value)  );
+    return ( (outcome.m_ok)               &&
+             (outcome.m_value == _value)  );
 }
 
 }  // namespace
@@ -163,7 +163,7 @@ tests_lr_left_recursive
 */
 bool tests_lr_left_recursive()
 {
-    const vp::op_set ops = vp::lr::make_ops();
+    const vp::DOpSet ops = vp::lr::make_ops();
 
     if ( (!accepts("1+2+3", 6, ops))  ||
          (!accepts("2+2", 4, ops))    ||
@@ -175,9 +175,9 @@ bool tests_lr_left_recursive()
     // each of these stops in a state with no action for the token it holds
     for (const char* text : { "1+", "+1", "", "1++2" })
     {
-        vp::machine machine;
+        vp::DMachine machine;
 
-        if (run_arith(text, machine, ops).ok)
+        if (run_arith(text, machine, ops).m_ok)
         {
             return false;
         }
@@ -196,38 +196,38 @@ tests_lr_trace_and_limits
 */
 bool tests_lr_trace_and_limits()
 {
-    const vp::op_set         ops     = vp::lr::make_ops();
-    vp::op_set               partial = vp::lr::make_ops();
+    const vp::DOpSet         ops     = vp::lr::make_ops();
+    vp::DOpSet               partial = vp::lr::make_ops();
     std::vector<std::string> trace;
-    vp::machine              traced;
-    vp::machine              limited;
-    vp::machine              missing;
+    vp::DMachine              traced;
+    vp::DMachine              limited;
+    vp::DMachine              missing;
 
-    traced.trace       = &trace;
-    limited.step_limit = 2;
-    partial.handlers.erase(vp::lr::REDUCE);
+    traced.m_trace       = &trace;
+    limited.m_step_limit = 2;
+    partial.m_handlers.erase(vp::lr::REDUCE);
 
-    const vp::lr::result whole = run_arith("1+2+3", traced, ops);
+    const vp::lr::DResult whole = run_arith("1+2+3", traced, ops);
 
     // one line per action; the accept halts before it is counted as a step
-    if ( (!whole.ok)                                              ||
-         (static_cast<long>(trace.size()) != (whole.steps + 1))   ||
+    if ( (!whole.m_ok)                                              ||
+         (static_cast<long>(trace.size()) != (whole.m_steps + 1))   ||
          (trace.back().find("ACCEPT") == std::string::npos)       )
     {
         return false;
     }
 
-    const vp::lr::result stopped = run_arith("1+2+3", limited, ops);
+    const vp::lr::DResult stopped = run_arith("1+2+3", limited, ops);
 
     // the budget stops the run exactly where it says
-    if ( (stopped.ok)           ||
-         (stopped.steps != 2)   )
+    if ( (stopped.m_ok)           ||
+         (stopped.m_steps != 2)   )
     {
         return false;
     }
 
     // a valid input, against a registry with no REDUCE
-    return (!run_arith("1+2", missing, partial).ok);
+    return (!run_arith("1+2", missing, partial).m_ok);
 }
 
 }  // namespace testing

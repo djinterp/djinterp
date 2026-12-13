@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -71,8 +71,8 @@ TABLE OF CONTENTS
                                                 // from text
 #include "./arg_command.hpp"                    // DCommandInterface,
                                                 // umbrella: commands
-#include "./arg_common.hpp"                     // umbrella: status, text,
-                                                // DCString, error, sinks
+#include "./arg_common.hpp"                     // umbrella: status, DText,
+                                                // DCString, DError, DSinks
 #include "./arg_completion.hpp"                 // umbrella: completion
 #include "./arg_config.hpp"                     // umbrella: configuration
                                                 // formats
@@ -105,7 +105,7 @@ namespace cli
 // ending and the parser's own settings as members. Every member that names a
 // C call does what the call's contract says (arg_parser.h), and the C
 // struct's fields may be read as its layout allows; a member function hides
-// the field of its name, and the fields `command` and `error` hide the
+// the field of its name, and the fields `DCommand` and `DError` hide the
 // face's types of those names, which the class's members spell `cli::`.
 class DArgParser
     : public DCommandInterface<DArgParser, ::dj_arg_parser>
@@ -137,7 +137,7 @@ public:
      * @return the parse's status, as d_arg_parser_parse's.
      */
     D_NODISCARD
-    status parse(
+    DStatus parse(
         int                _argc,
         const char* const* _argv
     );
@@ -153,8 +153,8 @@ public:
      * @return the parse's status, as d_arg_parser_parse_line's.
      */
     D_NODISCARD
-    status parse(
-        const text& _line,
+    DStatus parse(
+        const DText& _line,
         bool        _program_name_included = false
     );
     /**
@@ -173,7 +173,7 @@ public:
      *         vector of spans or the leftovers cannot be made.
      */
     D_NODISCARD
-    status parse(
+    DStatus parse(
         std::vector<std::string>& _args
     );
 
@@ -186,7 +186,7 @@ public:
      * @return the parse's status, as the vector's overload's.
      */
     D_NODISCARD
-    status parse(
+    DStatus parse(
         std::vector<std::string>&& _args
     );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -201,7 +201,7 @@ public:
      * @return the parse's status, as d_arg_parser_parse_wide's.
      */
     D_NODISCARD
-    status parse(
+    DStatus parse(
         int                   _argc,
         const wchar_t* const* _argv
     );
@@ -215,7 +215,7 @@ public:
      * @return the parse's status, as d_arg_parser_parse_line_wide's.
      */
     D_NODISCARD
-    status parse(
+    DStatus parse(
         const std::wstring& _line,
         bool                _program_name_included = false
     );
@@ -247,7 +247,7 @@ public:
      *         the text cannot be read into a std::string.
      */
     D_NODISCARD
-    status parse_from_stream(
+    DStatus parse_from_stream(
         std::istream& _input
     );
     /**
@@ -258,8 +258,8 @@ public:
      * @return the parse's status, as d_arg_parser_parse_config's.
      */
     D_NODISCARD
-    status parse_config(
-        const text& _text
+    DStatus parse_config(
+        const DText& _text
     );
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
@@ -275,26 +275,26 @@ public:
     // reported with that parse's message and code, any other with its own;
     // an error view as d_arg_command_exit reports it from the root.
     int exit(
-        const status& _status
+        const DStatus& _status
     ) const;
     int exit(
-        const status& _status,
+        const DStatus& _status,
         std::ostream& _out
     ) const;
     int exit(
-        const status& _status,
+        const DStatus& _status,
         std::ostream& _out,
         std::ostream& _err
     ) const;
     int exit(
-        const cli::error& _error
+        const cli::DError& _error
     ) const;
     int exit(
-        const cli::error& _error,
+        const cli::DError& _error,
         std::ostream&     _out
     ) const;
     int exit(
-        const cli::error& _error,
+        const cli::DError& _error,
         std::ostream&     _out,
         std::ostream&     _err
     ) const;
@@ -303,8 +303,8 @@ public:
     // valid until the next parse, clear or release; status_code::ok when
     // there is none. Clearing the definition error lets parsing go ahead,
     // as catching CLI11's exception where the definition was made does.
-    cli::error get_error() const D_NOEXCEPT;
-    cli::error get_definition_error() const D_NOEXCEPT;
+    cli::DError get_error() const D_NOEXCEPT;
+    cli::DError get_definition_error() const D_NOEXCEPT;
     DArgParser& clear_definition_error() D_NOEXCEPT;
 
     // output: where help, versions, completion scripts and deprecation
@@ -330,10 +330,10 @@ public:
     ) D_NOEXCEPT;
     DArgParser& response_files(
         bool           _enabled,
-        quoting::value _quoting
+        DQuoting::value _quoting
     ) D_NOEXCEPT;
     bool get_response_files() const D_NOEXCEPT;
-    quoting::value get_response_quoting() const D_NOEXCEPT;
+    DQuoting::value get_response_quoting() const D_NOEXCEPT;
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 #if (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1)
@@ -380,11 +380,11 @@ public:
     // writes the script - replacing the one before; no names removes it,
     // and returns a NULL handle, as a failure does. See
     // d_arg_parser_set_completion_flag.
-    cli::option set_completion_flag(
+    cli::DOption set_completion_flag(
         DCString _names = DCString(),
         DCString _description = DCString()
     );
-    cli::option get_completion_ptr() const D_NOEXCEPT;
+    cli::DOption get_completion_ptr() const D_NOEXCEPT;
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION
 
 private:
@@ -518,12 +518,12 @@ DArgParser::~DArgParser()
 //   The C parse never writes through the arguments, so dropping the const
 // CLI11's signature carries is sound.
 inline
-status DArgParser::parse(
+DStatus DArgParser::parse(
     int                _argc,
     const char* const* _argv
 )
 {
-    return status(d_arg_parser_parse(this,
+    return DStatus(d_arg_parser_parse(this,
                                      _argc,
                                      const_cast<char* const*>(_argv)));
 }
@@ -531,12 +531,12 @@ status DArgParser::parse(
 // DArgParser::parse (line)
 //   The text is the span the C call takes.
 inline
-status DArgParser::parse(
-    const text& _line,
+DStatus DArgParser::parse(
+    const DText& _line,
     bool        _program_name_included
 )
 {
-    return status(d_arg_parser_parse_line(this,
+    return DStatus(d_arg_parser_parse_line(this,
                                           _line,
                                           _program_name_included));
 }
@@ -546,7 +546,7 @@ status DArgParser::parse(
 // as last first; copied by the parser, since the vector is then replaced
 // with the leftovers, whose strings the values could not borrow.
 inline
-status DArgParser::parse(
+DStatus DArgParser::parse(
     std::vector<std::string>& _args
 )
 {
@@ -559,10 +559,10 @@ status DArgParser::parse(
          index < _args.size();
          ++index)
     {
-        words.push_back(text(_args[index]));
+        words.push_back(DText(_args[index]));
     }
 
-    const status result(
+    const DStatus result(
         d_arg_parser_parse_args(this,
                                 words.empty() ? D_NULLPTR : &words[0],
                                 words.size(),
@@ -583,7 +583,7 @@ status DArgParser::parse(
 // DArgParser::parse (vector, consumed)
 //   The lvalue overload, on the vector the caller gave away.
 inline
-status DArgParser::parse(
+DStatus DArgParser::parse(
     std::vector<std::string>&& _args
 )
 {
@@ -597,23 +597,23 @@ status DArgParser::parse(
 // DArgParser::parse (wide argc, argv) / parse (wide line) / ensure_utf8
 //   The C calls, the const dropped as for the narrow arguments.
 inline
-status DArgParser::parse(
+DStatus DArgParser::parse(
     int                   _argc,
     const wchar_t* const* _argv
 )
 {
-    return status(d_arg_parser_parse_wide(this,
+    return DStatus(d_arg_parser_parse_wide(this,
                                           _argc,
                                           const_cast<wchar_t* const*>(_argv)));
 }
 
 inline
-status DArgParser::parse(
+DStatus DArgParser::parse(
     const std::wstring& _line,
     bool                _program_name_included
 )
 {
-    return status(d_arg_parser_parse_line_wide(this,
+    return DStatus(d_arg_parser_parse_line_wide(this,
                                                _line.data(),
                                                _line.size(),
                                                _program_name_included));
@@ -636,7 +636,7 @@ char** DArgParser::ensure_utf8(
 //   The stream read whole into a string, then the text parsed as the C call
 // parses it.
 inline
-status DArgParser::parse_from_stream(
+DStatus DArgParser::parse_from_stream(
     std::istream& _input
 )
 {
@@ -647,11 +647,11 @@ status DArgParser::parse_from_stream(
 }
 
 inline
-status DArgParser::parse_config(
-    const text& _text
+DStatus DArgParser::parse_config(
+    const DText& _text
 )
 {
-    return status(d_arg_parser_parse_config(this,
+    return DStatus(d_arg_parser_parse_config(this,
                                             _text));
 }
 
@@ -674,7 +674,7 @@ void DArgParser::clear() D_NOEXCEPT
 // and d_arg_command_exit_to, from the root.
 inline
 int DArgParser::exit(
-    const status& _status
+    const DStatus& _status
 ) const
 {
     return d_arg_parser_exit(this,
@@ -683,7 +683,7 @@ int DArgParser::exit(
 
 inline
 int DArgParser::exit(
-    const status& _status,
+    const DStatus& _status,
     std::ostream& _out
 ) const
 {
@@ -695,7 +695,7 @@ int DArgParser::exit(
 
 inline
 int DArgParser::exit(
-    const status& _status,
+    const DStatus& _status,
     std::ostream& _out,
     std::ostream& _err
 ) const
@@ -708,7 +708,7 @@ int DArgParser::exit(
 
 inline
 int DArgParser::exit(
-    const cli::error& _error
+    const cli::DError& _error
 ) const
 {
     return d_arg_command_exit(&this->dj_arg_parser::command,
@@ -717,7 +717,7 @@ int DArgParser::exit(
 
 inline
 int DArgParser::exit(
-    const cli::error& _error,
+    const cli::DError& _error,
     std::ostream&     _out
 ) const
 {
@@ -729,7 +729,7 @@ int DArgParser::exit(
 
 inline
 int DArgParser::exit(
-    const cli::error& _error,
+    const cli::DError& _error,
     std::ostream&     _out,
     std::ostream&     _err
 ) const
@@ -743,15 +743,15 @@ int DArgParser::exit(
 // DArgParser::get_error / get_definition_error / clear_definition_error
 //   The C lookups, which never return NULL for a parser.
 inline
-cli::error DArgParser::get_error() const D_NOEXCEPT
+cli::DError DArgParser::get_error() const D_NOEXCEPT
 {
-    return cli::error(*d_arg_parser_error(this));
+    return cli::DError(*d_arg_parser_error(this));
 }
 
 inline
-cli::error DArgParser::get_definition_error() const D_NOEXCEPT
+cli::DError DArgParser::get_definition_error() const D_NOEXCEPT
 {
-    return cli::error(*d_arg_parser_definition_error(this));
+    return cli::DError(*d_arg_parser_definition_error(this));
 }
 
 inline
@@ -799,13 +799,13 @@ DArgParser& DArgParser::response_files(
 ) D_NOEXCEPT
 {
     return response_files(_enabled,
-                          quoting::native_response);
+                          DQuoting::native_response);
 }
 
 inline
 DArgParser& DArgParser::response_files(
     bool           _enabled,
-    quoting::value _quoting
+    DQuoting::value _quoting
 ) D_NOEXCEPT
 {
     d_arg_parser_set_response_files(this,
@@ -822,9 +822,9 @@ bool DArgParser::get_response_files() const D_NOEXCEPT
 }
 
 inline
-quoting::value DArgParser::get_response_quoting() const D_NOEXCEPT
+DQuoting::value DArgParser::get_response_quoting() const D_NOEXCEPT
 {
-    return static_cast<quoting::value>(this->dj_arg_parser::response_quoting);
+    return static_cast<DQuoting::value>(this->dj_arg_parser::response_quoting);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
@@ -929,20 +929,20 @@ int32_t DArgParser::get_setting_status() const D_NOEXCEPT
 // DArgParser::set_completion_flag / get_completion_ptr
 //   d_arg_parser_set_completion_flag; the option the parser keeps.
 inline
-cli::option DArgParser::set_completion_flag(
+cli::DOption DArgParser::set_completion_flag(
     DCString _names,
     DCString _description
 )
 {
-    return cli::option(d_arg_parser_set_completion_flag(this,
+    return cli::DOption(d_arg_parser_set_completion_flag(this,
                                                         _names.get(),
                                                         _description.get()));
 }
 
 inline
-cli::option DArgParser::get_completion_ptr() const D_NOEXCEPT
+cli::DOption DArgParser::get_completion_ptr() const D_NOEXCEPT
 {
-    return cli::option(this->dj_arg_parser::completion);
+    return cli::DOption(this->dj_arg_parser::completion);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION
@@ -960,7 +960,7 @@ bool d_arg_parser_parse_or_exit(
     int*               _exit_code
 )
 {
-    const status result = _parser.parse(_argc,
+    const DStatus result = _parser.parse(_argc,
                                         _argv);
 
     // the program goes on
@@ -984,7 +984,7 @@ bool d_arg_parser_parse_or_exit(
     int*                  _exit_code
 )
 {
-    const status result = _parser.parse(_argc,
+    const DStatus result = _parser.parse(_argc,
                                         _argv);
 
     // the program goes on
@@ -1020,7 +1020,7 @@ void internal::passthrough(
          index > 0u;
          --index)
     {
-        remaining.push_back(text(_command.missing.items[index - 1u].text));
+        remaining.push_back(DText(_command.missing.items[index - 1u].text));
     }
 
     _args.swap(remaining);

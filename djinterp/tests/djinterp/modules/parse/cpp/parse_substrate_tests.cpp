@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_substrate_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./parse_substrate_tests.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -24,7 +24,7 @@
 #include <cstring>  // std::strcmp
 // djinterp
 #include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"  // the sink's C++ face
-#include "../../../../../inc/djinterp/modules/parse/cpp/machine.hpp"     // machine, op_set
+#include "../../../../../inc/djinterp/modules/parse/cpp/machine.hpp"     // DMachine, DOpSet
 
 
 namespace
@@ -68,7 +68,7 @@ struct counter
 struct DTickOp
 {
     void operator()(
-        machine& _machine
+        DMachine& _machine
     ) const
     {
         _machine.extension<counter>()->ticks++;
@@ -85,7 +85,7 @@ struct add_op
     int amount;
 
     void operator()(
-        machine& _machine
+        DMachine& _machine
     ) const
     {
         _machine.extension<counter>()->total += amount;
@@ -100,7 +100,7 @@ struct add_op
 struct DNopOp
 {
     void operator()(
-        machine& _machine
+        DMachine& _machine
     ) const
     {
         (void)_machine;
@@ -128,12 +128,12 @@ void stop_raw(
 // over PROGRAM, and whether the run ended as it must: halted successfully, two
 // ticks counted, seven added, and nothing reported.
 bool drive(
-    const op_set& _ops,
+    const DOpSet& _ops,
     counter&      _state
 )
 {
-    fixed_diagnostics<4u, 128u> diag;
-    machine                     vm(diag);
+    DFixedDiagnostics<4u, 128u> diag;
+    DMachine                     vm(diag);
 
     vm.bind(_state);
 
@@ -156,12 +156,12 @@ bool drive(
 //   function: a warning, a note under it, and an error the two-slot sink has
 // no room to store - the state the storage and identity sections both read.
 void fill(
-    fixed_diagnostics<2u, 128u>& _sink
+    DFixedDiagnostics<2u, 128u>& _sink
 )
 {
-    (void)_sink.warning(D_PARSE_DIAG_DOMAIN_CORE, 2u, span(3u, 4u), "careful");
-    (void)_sink.note(D_PARSE_DIAG_DOMAIN_CORE, 3u, span(3u, 4u), "because");
-    (void)_sink.error(D_PARSE_DIAG_DOMAIN_CORE, 4u, span(), "too many");
+    (void)_sink.warning(D_PARSE_DIAG_DOMAIN_CORE, 2u, DSpan(3u, 4u), "careful");
+    (void)_sink.note(D_PARSE_DIAG_DOMAIN_CORE, 3u, DSpan(3u, 4u), "because");
+    (void)_sink.error(D_PARSE_DIAG_DOMAIN_CORE, 4u, DSpan(), "too many");
 
     return;
 }
@@ -177,31 +177,31 @@ d_tests_parse_diagnostics_tally
 bool d_tests_parse_diagnostics_tally(void)
 {
     // a counting-only sink: no storage at all
-    diagnostics counting;
+    DDiagnostics counting;
 
     if (counting.failed())
     {
         return false;
     }
 
-    (void)counting.error(D_PARSE_DIAG_DOMAIN_CORE, 1u, span(0u, 1u), "boom");
+    (void)counting.error(D_PARSE_DIAG_DOMAIN_CORE, 1u, DSpan(0u, 1u), "boom");
 
     if ( (!counting.failed())                        ||
          (counting.size() != 0u)                     ||
-         (counting.tally_of(severity::error) != 1u) )
+         (counting.tally_of(DSeverity::error) != 1u) )
     {
         return false;
     }
 
     // filtering: a rejected diagnostic is neither stored nor counted
-    fixed_diagnostics<4u, 128u> filtered;
+    DFixedDiagnostics<4u, 128u> filtered;
 
-    filtered.filter(severity::error);
+    filtered.filter(DSeverity::error);
 
-    (void)filtered.warning(D_PARSE_DIAG_DOMAIN_CORE, 5u, span(), "ignored");
+    (void)filtered.warning(D_PARSE_DIAG_DOMAIN_CORE, 5u, DSpan(), "ignored");
 
     return ( (filtered.size() == 0u)                          &&
-             (filtered.tally_of(severity::warning) == 0u) );
+             (filtered.tally_of(DSeverity::warning) == 0u) );
 }
 
 /*
@@ -215,7 +215,7 @@ d_tests_parse_diagnostics_storage
 */
 bool d_tests_parse_diagnostics_storage(void)
 {
-    fixed_diagnostics<2u, 128u> fixed;
+    DFixedDiagnostics<2u, 128u> fixed;
 
     fill(fixed);
 
@@ -233,7 +233,7 @@ bool d_tests_parse_diagnostics_storage(void)
          (!fixed.truncated())                      ||
          (fixed.dropped != 1u)                     ||
          (!fixed.failed())                         ||
-         (fixed.tally_of(severity::error) != 1u)   )
+         (fixed.tally_of(DSeverity::error) != 1u)   )
     {
         return false;
     }
@@ -264,7 +264,7 @@ d_tests_parse_diagnostics_identity
 */
 bool d_tests_parse_diagnostics_identity(void)
 {
-    fixed_diagnostics<2u, 128u> fixed;
+    DFixedDiagnostics<2u, 128u> fixed;
 
     fill(fixed);
 
@@ -313,7 +313,7 @@ d_tests_parse_machine_faults
 */
 bool d_tests_parse_machine_faults(void)
 {
-    fixed_diagnostics<4u, 256u> diag;
+    DFixedDiagnostics<4u, 256u> diag;
     DFixedOpSet<OP_COUNT>      ops(FAMILY_TEST);
     counter                     state = { 0, 0 };
 
@@ -322,7 +322,7 @@ bool d_tests_parse_machine_faults(void)
         return false;
     }
 
-    machine unknown(diag);
+    DMachine unknown(diag);
 
     // an opcode nobody registered is a diagnosed error
     if ( (ops.dispatch(unknown, OP_COUNT + 3))                         ||
@@ -335,7 +335,7 @@ bool d_tests_parse_machine_faults(void)
 
     diag.clear();
 
-    machine runaway(diag);
+    DMachine runaway(diag);
 
     runaway.bind(state);
     runaway.step_limit = 16L;
@@ -356,7 +356,7 @@ bool d_tests_parse_machine_faults(void)
 // tick_fn
 //   function: a free operator taking only the machine, registered by address.
 void tick_fn(
-    machine& _machine
+    DMachine& _machine
 )
 {
     _machine.extension<counter>()->ticks++;
@@ -368,7 +368,7 @@ void tick_fn(
 //   function: a free operator over the machine and its family's state, bound
 // to that state at registration.
 void add_fn(
-    machine& _machine,
+    DMachine& _machine,
     counter& _state
 )
 {
@@ -419,7 +419,7 @@ bool d_tests_parse_machine_lambda(void)
     counter                state = { 0, 0 };
     add_op                 adder = { 7 };
 
-    const auto tick = [](machine& _machine)
+    const auto tick = [](DMachine& _machine)
     {
         _machine.extension<counter>()->ticks++;
     };
@@ -483,8 +483,8 @@ d_tests_parse_interop
 */
 bool d_tests_parse_interop(void)
 {
-    fixed_diagnostics<4u, 128u> diag;
-    machine                     vm(diag);
+    DFixedDiagnostics<4u, 128u> diag;
+    DMachine                     vm(diag);
 
     // the C entry points take the C++ objects directly - this compiling at
     // all is most of what the section asserts

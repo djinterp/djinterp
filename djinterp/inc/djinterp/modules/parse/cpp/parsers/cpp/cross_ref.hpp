@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cross_ref.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_CROSS_REF_HPP
@@ -68,13 +68,13 @@
 NS_DJINTERP
 
 // ================================================================
-//  domain_id
+//  DDomainId
 // ================================================================
 
-// domain_id
+// DDomainId
 //   typedef: identifies which subsystem (arena) a node belongs
 // to.
-typedef re_std::uint16_t domain_id;
+typedef re_std::uint16_t DDomainId;
 
 // ================================================================
 //  well-known domains
@@ -82,83 +82,83 @@ typedef re_std::uint16_t domain_id;
 
 namespace domain
 {
-    constexpr domain_id file_system = 0x0001;
-    constexpr domain_id symbol      = 0x0002;
-    constexpr domain_id wiki        = 0x0003;
-    constexpr domain_id diff        = 0x0004;
+    constexpr DDomainId file_system = 0x0001;
+    constexpr DDomainId symbol      = 0x0002;
+    constexpr DDomainId wiki        = 0x0003;
+    constexpr DDomainId diff        = 0x0004;
 
     // user_base
     //   constant: starting domain_id for user-defined domains.
-    constexpr domain_id user_base   = 0x0100;
+    constexpr DDomainId user_base   = 0x0100;
 };
 
 // ================================================================
-//  cross_ref_entry
+//  DCrossRefEntry
 // ================================================================
 
-// cross_ref_entry
+// DCrossRefEntry
 //   struct: a single binding from a logical entity to a physical
 // node within a specific domain's arena.
-struct cross_ref_entry
+struct DCrossRefEntry
 {
-    domain_id   domain;
-    node_id     id;
+    DDomainId   m_domain;
+    node_id     m_id;
 
-    cross_ref_entry();
+    DCrossRefEntry();
 
-    cross_ref_entry(
-        domain_id _domain,
+    DCrossRefEntry(
+        DDomainId _domain,
         node_id   _id
     );
 
     bool operator==(
-        const cross_ref_entry& _other
+        const DCrossRefEntry& _other
     ) const;
     bool operator!=(
-        const cross_ref_entry& _other
+        const DCrossRefEntry& _other
     ) const;
 };
 
 // ================================================================
-//  cross_ref
+//  DCrossRef
 // ================================================================
 
-// cross_ref
+// DCrossRef
 //   class: maps stable_id -> all (domain, node_id) pairs
 // representing that logical entity across all arenas.
-class cross_ref
+class DCrossRef
 {
 public:
 
     // registration
     void bind(
         re_std::uint64_t _stable_id,
-        domain_id        _domain,
+        DDomainId        _domain,
         node_id          _id
     );
     void unbind(
-        domain_id _domain,
+        DDomainId _domain,
         node_id   _id
     );
 
     // forward lookup: stable_id -> entries
-    const std::vector<cross_ref_entry>* find(
+    const std::vector<DCrossRefEntry>* find(
         re_std::uint64_t _stable_id
     ) const;
     node_id find_in_domain(
         re_std::uint64_t _stable_id,
-        domain_id        _domain
+        DDomainId        _domain
     ) const;
 
     // reverse lookup: (domain, node_id) -> stable_id
     re_std::uint64_t stable_id_of(
-        domain_id _domain,
+        DDomainId _domain,
         node_id   _id
     ) const;
 
     // bulk operations
     void unbind_domain(
-        domain_id _domain
+        DDomainId _domain
     );
     void clear();
     std::size_t size() const;
@@ -166,7 +166,7 @@ public:
     // arena convenience — template, stays in header
     template<typename Payload>
     void bind_arena(
-        domain_id                  _domain,
+        DDomainId                  _domain,
         const DNodeArena<Payload>& _arena
     )
     {
@@ -186,13 +186,13 @@ private:
 
     D_STATIC
     re_std::uint64_t make_reverse_key(
-        domain_id _domain,
+        DDomainId _domain,
         node_id   _id
     );
 
     std::unordered_map<
         re_std::uint64_t,
-        std::vector<cross_ref_entry>
+        std::vector<DCrossRefEntry>
     > m_forward;
 
     std::unordered_map<

@@ -99,7 +99,7 @@ TABLE OF CONTENTS
 #include <vector>
 // djinterp
 #include "../../djinterp.hpp"        // NS_*, D_CONSTEXPR, D_NODISCARD
-#include "../../../modules/parse/cpp/parse.hpp" // parse_state, parse_result, parse_error,
+#include "../../../modules/parse/cpp/parse.hpp" // DParseState, DParseResult, DParseError,
                                       // DParseStatus + DParseStatus* codes
 #include "./table_model.hpp"          // table_model_value, render, render_options
 #include "./table_options.hpp"        // the strictness vocabulary
@@ -296,7 +296,7 @@ D_NODISCARD inline DGridLine scan_line(
 //   function: the input's lines, scanned. Blank lines are skipped when the
 // dialect says so; every other line becomes a grid_line, separator or not.
 D_NODISCARD inline std::vector<DGridLine> scan_grid(
-    parse::parse_state<char>& _state,
+    parse::DParseState<char>& _state,
     const DParseGridOptions& _opts = DParseGridOptions()
 )
 {
@@ -305,7 +305,7 @@ D_NODISCARD inline std::vector<DGridLine> scan_grid(
     // walk the residual Σ*, a line at a time, advancing the state as we go
     while (!_state.at_end())
     {
-        const std::size_t _begin = _state.offset;
+        const std::size_t _begin = _state.m_offset;
 
         std::string _line;
 
@@ -551,15 +551,15 @@ NS_END  // internal
 //   if (r.ok()) { const auto& m = r.value(); ... }
 template<typename Cell      = std::string,
          typename Metadata = DTableMetadata<>>
-D_NODISCARD parse::parse_result<DTableModelValue<Cell, Metadata>>
+D_NODISCARD parse::DParseResult<DTableModelValue<Cell, Metadata>>
 parse_table(
-    parse::parse_state<char>&        _state,
+    parse::DParseState<char>&        _state,
     const DParseGridOptions& _opts = DParseGridOptions())
 {
     using model_type  = DTableModelValue<Cell, Metadata>;
-    using result_type = parse::parse_result<model_type>;
+    using result_type = parse::DParseResult<model_type>;
 
-    const std::size_t _origin = _state.offset;
+    const std::size_t _origin = _state.m_offset;
 
     const std::vector<DGridLine> _lines = scan_grid(_state, _opts);
 
@@ -655,12 +655,12 @@ parse_table(
 // there is no residual to thread.
 template<typename Cell      = std::string,
          typename Metadata = DTableMetadata<>>
-D_NODISCARD parse::parse_result<DTableModelValue<Cell, Metadata>>
+D_NODISCARD parse::DParseResult<DTableModelValue<Cell, Metadata>>
 parse_table_text(
     const std::string&        _text,
     const DParseGridOptions& _opts = DParseGridOptions())
 {
-    parse::parse_state<char> _state(_text.data(), _text.size());
+    parse::DParseState<char> _state(_text.data(), _text.size());
 
     return parse_table<Cell, Metadata>(_state, _opts);
 }
@@ -684,7 +684,7 @@ D_NODISCARD inline bool renders_to_same_text(
     const DParseGridOptions& _opts = DParseGridOptions()
 )
 {
-    parse::parse_result<DTableModelValue<>> _r = parse_table_text<>(_text, _opts);
+    parse::DParseResult<DTableModelValue<>> _r = parse_table_text<>(_text, _opts);
 
     if (!_r.ok())
     {
@@ -757,9 +757,9 @@ D_NODISCARD bool survives_round_trip(
 {
     const std::string _text = render(_model);
 
-    parse::parse_state<char> _state(_text.data(), _text.size());
+    parse::DParseState<char> _state(_text.data(), _text.size());
 
-    parse::parse_result<DTableModelValue<Cell, Metadata>> _r =
+    parse::DParseResult<DTableModelValue<Cell, Metadata>> _r =
         parse_table<Cell, Metadata>(_state, _opts);
 
     if (!_r.ok())

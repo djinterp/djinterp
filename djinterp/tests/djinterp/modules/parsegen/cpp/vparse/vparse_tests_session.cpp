@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_session.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -31,7 +31,7 @@ namespace testing
 namespace
 {
 
-using vp::frontend;
+using vp::DFrontend;
 
 // DIGITS
 //   constant: one or more digits. The same text is a grammar in both
@@ -41,26 +41,26 @@ const char* const DIGITS = "Digits = [0-9]+ ;";
 // loaded
 //   function: whether grammar text loads with a frontend.
 bool loaded(
-    vp::session& _session,
+    vp::DSession& _session,
     const char*  _text,
-    frontend     _frontend
+    DFrontend     _frontend
 )
 {
-    return _session.load(_text, _frontend).ok;
+    return _session.load(_text, _frontend).m_ok;
 }
 
 // matches
 //   function: whether a session matches every input of one list and none of
 // another.
 bool matches(
-    const vp::session&                 _session,
+    const vp::DSession&                 _session,
     std::initializer_list<const char*> _accepted,
     std::initializer_list<const char*> _refused
 )
 {
     for (const char* input : _accepted)
     {
-        if (!_session.match(input).ok)
+        if (!_session.match(input).m_ok)
         {
             return false;
         }
@@ -68,7 +68,7 @@ bool matches(
 
     for (const char* input : _refused)
     {
-        if (_session.match(input).ok)
+        if (_session.match(input).m_ok)
         {
             return false;
         }
@@ -82,16 +82,16 @@ bool matches(
 // contains what it should name.
 bool refuses(
     const char*        _text,
-    frontend           _frontend,
+    DFrontend           _frontend,
     const std::string& _naming
 )
 {
-    vp::session              scratch;
-    const vp::compile_result outcome = scratch.load(_text, _frontend);
+    vp::DSession              scratch;
+    const vp::DCompileResult outcome = scratch.load(_text, _frontend);
 
-    return ( (!outcome.ok)                                        &&
-             (outcome.instructions == 0u)                         &&
-             (outcome.error.find(_naming) != std::string::npos)   &&
+    return ( (!outcome.m_ok)                                        &&
+             (outcome.m_instructions == 0u)                         &&
+             (outcome.m_error.find(_naming) != std::string::npos)   &&
              (!scratch.ready())                                   );
 }
 
@@ -132,13 +132,13 @@ tests_session_ebnf
 */
 bool tests_session_ebnf()
 {
-    vp::session              subject;
-    const vp::compile_result outcome = subject.load(DIGITS, frontend::ebnf);
+    vp::DSession              subject;
+    const vp::DCompileResult outcome = subject.load(DIGITS, DFrontend::ebnf);
 
-    if ( (!outcome.ok)                             ||
-         (outcome.instructions == 0u)              ||
-         (outcome.instructions != subject.size())  ||
-         (!outcome.error.empty())                  ||
+    if ( (!outcome.m_ok)                             ||
+         (outcome.m_instructions == 0u)              ||
+         (outcome.m_instructions != subject.size())  ||
+         (!outcome.m_error.empty())                  ||
          (!subject.ready())                        ||
          (subject.source() != DIGITS)              )
     {
@@ -148,8 +148,8 @@ bool tests_session_ebnf()
     return ( (matches(subject,
                       { "1", "12345", "007" },
                       { "", "12a", "a" }))            &&
-             (subject.match("12345").consumed == 5u)  &&
-             (subject.match("12a").consumed == 0u)    );
+             (subject.match("12345").m_consumed == 5u)  &&
+             (subject.match("12a").m_consumed == 0u)    );
 }
 
 /*
@@ -162,11 +162,11 @@ tests_session_metacircular
 */
 bool tests_session_metacircular()
 {
-    vp::session meta;
-    vp::session ebnf;
+    vp::DSession meta;
+    vp::DSession ebnf;
 
-    if ( (!loaded(meta, DIGITS, frontend::metacircular))  ||
-         (!loaded(ebnf, DIGITS, frontend::ebnf))          )
+    if ( (!loaded(meta, DIGITS, DFrontend::metacircular))  ||
+         (!loaded(ebnf, DIGITS, DFrontend::ebnf))          )
     {
         return false;
     }
@@ -186,9 +186,9 @@ the parser they already had.
 */
 bool tests_session_errors()
 {
-    vp::session subject;
+    vp::DSession subject;
 
-    if (!loaded(subject, DIGITS, frontend::ebnf))
+    if (!loaded(subject, DIGITS, DFrontend::ebnf))
     {
         return false;
     }
@@ -198,11 +198,11 @@ bool tests_session_errors()
     // none of these is a grammar in the notation it is offered in
     for (const char* text : { "Digits = [0-9", "= ;", "Digits = ( ;" })
     {
-        const vp::compile_result outcome =
-            subject.load(text, frontend::ebnf);
+        const vp::DCompileResult outcome =
+            subject.load(text, DFrontend::ebnf);
 
-        if ( (outcome.ok)             ||
-             (outcome.error.empty())  )
+        if ( (outcome.m_ok)             ||
+             (outcome.m_error.empty())  )
         {
             return false;
         }
@@ -210,11 +210,11 @@ bool tests_session_errors()
 
     for (const char* text : { "Digits = [0-9", "= ;", "Digits [0-9]+ ;" })
     {
-        const vp::compile_result outcome =
-            subject.load(text, frontend::metacircular);
+        const vp::DCompileResult outcome =
+            subject.load(text, DFrontend::metacircular);
 
-        if ( (outcome.ok)             ||
-             (outcome.error.empty())  )
+        if ( (outcome.m_ok)             ||
+             (outcome.m_error.empty())  )
         {
             return false;
         }
@@ -240,17 +240,17 @@ notation it arrives in.
 */
 bool tests_session_defects()
 {
-    return ( (refuses("", frontend::ebnf, "no rule"))                       &&
-             (refuses("", frontend::metacircular, "no rule"))               &&
-             (refuses("# nothing here\n", frontend::ebnf, "no rule"))       &&
-             (refuses("S = T ;", frontend::ebnf, "not defined: T"))         &&
-             (refuses("S = T ;", frontend::metacircular,
+    return ( (refuses("", DFrontend::ebnf, "no rule"))                       &&
+             (refuses("", DFrontend::metacircular, "no rule"))               &&
+             (refuses("# nothing here\n", DFrontend::ebnf, "no rule"))       &&
+             (refuses("S = T ;", DFrontend::ebnf, "not defined: T"))         &&
+             (refuses("S = T ;", DFrontend::metacircular,
                       "not defined: T"))                                    &&
-             (refuses("S = [a-z] T ; T = 'x' U ;", frontend::metacircular,
+             (refuses("S = [a-z] T ; T = 'x' U ;", DFrontend::metacircular,
                       "not defined: U"))                                    &&
-             (refuses("S = \"a\" ; S = \"b\" ;", frontend::ebnf,
+             (refuses("S = \"a\" ; S = \"b\" ;", DFrontend::ebnf,
                       "defined twice: S"))                                  &&
-             (refuses("S = 'a' ; S = 'b' ;", frontend::metacircular,
+             (refuses("S = 'a' ; S = 'b' ;", DFrontend::metacircular,
                       "defined twice: S"))                                  );
 }
 
@@ -273,16 +273,16 @@ bool tests_session_defects_order()
                                            "R20000");
 
     return ( (refuses("S = 'a' U ; T = 'b' ; T = 'c' ;",
-                      frontend::metacircular,
+                      DFrontend::metacircular,
                       "not defined: U"))                    &&
              (refuses("S = 'a' V ; S = 'b' ;",
-                      frontend::metacircular,
+                      DFrontend::metacircular,
                       "defined twice: S"))                  &&
              (refuses(again.c_str(),
-                      frontend::metacircular,
+                      DFrontend::metacircular,
                       "defined twice: R0"))                 &&
              (refuses(dangles.c_str(),
-                      frontend::metacircular,
+                      DFrontend::metacircular,
                       "not defined: R20000")) );
 }
 
@@ -296,17 +296,17 @@ tests_session_left_recursion
 */
 bool tests_session_left_recursion()
 {
-    vp::session meta;
-    vp::session ebnf;
+    vp::DSession meta;
+    vp::DSession ebnf;
 
-    if ( (!loaded(meta, "S = S 'a' | 'a' ;", frontend::metacircular))  ||
-         (!loaded(ebnf, "S = S \"a\" | \"a\" ;", frontend::ebnf))      )
+    if ( (!loaded(meta, "S = S 'a' | 'a' ;", DFrontend::metacircular))  ||
+         (!loaded(ebnf, "S = S \"a\" | \"a\" ;", DFrontend::ebnf))      )
     {
         return false;
     }
 
-    return ( (!meta.match("aaa").ok)  &&
-             (!ebnf.match("aaa").ok)  );
+    return ( (!meta.match("aaa").m_ok)  &&
+             (!ebnf.match("aaa").m_ok)  );
 }
 
 /*
@@ -319,7 +319,7 @@ tests_session_disassembly
 */
 bool tests_session_disassembly()
 {
-    vp::session subject;
+    vp::DSession subject;
 
     if ( (!subject.disassembly().empty())  ||
          (subject.size() != 0u)            ||
@@ -328,7 +328,7 @@ bool tests_session_disassembly()
         return false;
     }
 
-    if (!loaded(subject, DIGITS, frontend::ebnf))
+    if (!loaded(subject, DIGITS, DFrontend::ebnf))
     {
         return false;
     }

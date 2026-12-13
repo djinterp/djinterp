@@ -23,7 +23,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -32,40 +32,40 @@ TABLE OF CONTENTS
 1.  VOCABULARY
     ----------
     1.  Statuses
-         1.  status_code
-         2.  exit_code
+         1.  DStatusCode
+         2.  DExitCode
     2.  Options
-         1.  multi_option_policy
-         2.  callback_priority
-         3.  integer_rule
+         1.  DMultiOptionPolicy
+         2.  DCallbackPriority
+         3.  DIntegerRule
     3.  Commands
-         1.  extras_mode
-         2.  config_extras_mode
-         3.  prefix_mode
+         1.  DExtrasMode
+         2.  DConfigExtrasMode
+         3.  DPrefixMode
     4.  Output
-         1.  help_mode
-         2.  config_output_mode
+         1.  DHelpMode
+         2.  DConfigOutputMode
     5.  Input
-         1.  classifier
-         2.  quoting
+         1.  DClassifier
+         2.  DQuoting
 2.  VALUES
     ------
     1.  Statuses
-         1.  status
+         1.  DStatus
          2.  Comparing statuses
     2.  Text
-         1.  text
+         1.  DText
          2.  Comparing and writing text
     3.  Parameters
          1.  DCString
     4.  Errors
-         1.  error
+         1.  DError
     5.  Lists
          1.  DBasicTextList
          2.  DTextList / name_list
          3.  DBasicHandleList
     6.  Buffers
-         1.  buffer
+         1.  DBuffer
 3.  SINKS
     -----
     1.  Making sinks
@@ -74,7 +74,7 @@ TABLE OF CONTENTS
     ---------
     1.  The C boundary
          1.  guard
-         2.  fallback
+         2.  DFallback
          3.  exception_words
     2.  Writing
          1.  DStringAppend / DStreamInsert
@@ -87,16 +87,16 @@ TABLE OF CONTENTS
     4.  Lists
          1.  list_text
     5.  Buffers
-         1.  scratch
+         1.  DScratch
     6.  Checks
          1.  static_check
          2.  D_INTERNAL_ARG_ASSERT_DEPENDENT
 5.  DEFINITIONS
     -----------
-    1.  status
-    2.  text
+    1.  DStatus
+    2.  DText
     3.  DCString
-    4.  error
+    4.  DError
     5.  Lists
     6.  Buffers
     7.  Sinks
@@ -148,11 +148,11 @@ namespace cli
 // 1.1    Statuses
 //------------------------------------------------------------------------------
 // 1.1.1
-// status_code
+// DStatusCode
 //   enum: the dj_arg_status values, named for CLI11's error classes -
 // call_for_help is CallForHelp, bad_name_string BadNameString - with ok
 // for D_ARG_OK and the last three the C library's own. See status.
-struct status_code
+struct DStatusCode
 {
     enum value
     {
@@ -188,9 +188,9 @@ struct status_code
 };
 
 // 1.1.2
-// exit_code
+// DExitCode
 //   enum: CLI11's ExitCodes, the dj_arg_exit_code values a program ends with.
-struct exit_code
+struct DExitCode
 {
     enum value
     {
@@ -218,11 +218,11 @@ struct exit_code
 // 1.2    Options
 //------------------------------------------------------------------------------
 // 1.2.1
-// multi_option_policy
+// DMultiOptionPolicy
 //   enum: CLI11's MultiOptionPolicy, the dj_arg_multi_option_policy values:
 // what an option given more values than it expects keeps. CLI11's Throw is
 // throw_error, `throw` being a keyword.
-struct multi_option_policy
+struct DMultiOptionPolicy
 {
     enum value
     {
@@ -237,10 +237,10 @@ struct multi_option_policy
 };
 
 // 1.2.2
-// callback_priority
+// DCallbackPriority
 //   enum: CLI11's CallbackPriority, the dj_arg_callback_priority values: when
 // an option's callback runs in the processing that follows parsing.
-struct callback_priority
+struct DCallbackPriority
 {
     enum value
     {
@@ -256,10 +256,10 @@ struct callback_priority
 };
 
 // 1.2.3
-// integer_rule
+// DIntegerRule
 //   enum: the dj_arg_integer_rule values: whether an integer with a leading
 // zero reads as decimal, or as octal, as C and CLI11 read it.
-struct integer_rule
+struct DIntegerRule
 {
     enum value
     {
@@ -271,10 +271,10 @@ struct integer_rule
 // 1.3    Commands
 //------------------------------------------------------------------------------
 // 1.3.1
-// extras_mode
+// DExtrasMode
 //   enum: CLI11's ExtrasMode, the dj_arg_extras_mode values: what a command
 // does with an argument it does not recognize.
-struct extras_mode
+struct DExtrasMode
 {
     enum value
     {
@@ -288,10 +288,10 @@ struct extras_mode
 };
 
 // 1.3.2
-// config_extras_mode
+// DConfigExtrasMode
 //   enum: CLI11's ConfigExtrasMode, the dj_arg_config_extras_mode values: what a
 // command does with a configuration entry no option claims.
-struct config_extras_mode
+struct DConfigExtrasMode
 {
     enum value
     {
@@ -303,10 +303,10 @@ struct config_extras_mode
 };
 
 // 1.3.3
-// prefix_mode
+// DPrefixMode
 //   enum: CLI11's PrefixCommandMode, the dj_arg_prefix_mode values: where a
 // command stops parsing and keeps the rest of the arguments.
-struct prefix_mode
+struct DPrefixMode
 {
     enum value
     {
@@ -320,10 +320,10 @@ struct prefix_mode
 // 1.4    Output
 //------------------------------------------------------------------------------
 // 1.4.1
-// help_mode
+// DHelpMode
 //   enum: CLI11's AppFormatMode, the dj_arg_help_mode values: a command's own
 // help, help with every subcommand expanded, or a subcommand's section.
-struct help_mode
+struct DHelpMode
 {
     enum value
     {
@@ -334,10 +334,10 @@ struct help_mode
 };
 
 // 1.4.2
-// config_output_mode
+// DConfigOutputMode
 //   enum: CLI11's ConfigOutputMode, the dj_arg_config_output_mode values: which
 // values a written configuration holds.
-struct config_output_mode
+struct DConfigOutputMode
 {
     enum value
     {
@@ -351,11 +351,11 @@ struct config_output_mode
 // 1.5    Input
 //------------------------------------------------------------------------------
 // 1.5.1
-// classifier
+// DClassifier
 //   enum: CLI11's detail::Classifier, the dj_arg_classifier values: what an
 // argument a command did not use was taken to be. CLI11's SHORT and LONG
 // are short_name and long_name, `short` and `long` being keywords.
-struct classifier
+struct DClassifier
 {
     enum value
     {
@@ -370,10 +370,10 @@ struct classifier
 };
 
 // 1.5.2
-// quoting
+// DQuoting
 //   enum: the dj_arg_quoting values: the rules a line of text is split into
 // arguments by; native and native_response are the platform's choices.
-struct quoting
+struct DQuoting
 {
     enum value
     {
@@ -394,7 +394,7 @@ struct quoting
 // 2.1    Statuses
 //------------------------------------------------------------------------------
 // 2.1.1
-// status
+// DStatus
 //   class: what a call or a parse came to - a dj_arg_status held as a value,
 // which is how the C++ face reports where CLI11 throws. ok() is true for
 // status_code::ok alone; a completed request - help, a version, a
@@ -402,18 +402,18 @@ struct quoting
 // like an error, goes to DArgParser::exit, which writes what it calls for
 // and gives the code to end with. `explicit operator bool`, from C++11, is
 // ok().
-class status
+class DStatus
 {
 public:
     // making: success; a status_code, implicitly, so that a callback may
     // `return cli::status_code::validation_error;`; any int, explicitly,
     // as a C call returns it
-    status() D_NOEXCEPT;
-    status(
-        status_code::value _code
+    DStatus() D_NOEXCEPT;
+    DStatus(
+        DStatusCode::value _code
     ) D_NOEXCEPT;
     explicit
-    status(
+    DStatus(
         int _code
     ) D_NOEXCEPT;
 
@@ -438,18 +438,18 @@ private:
 //   functions: two statuses are equal when their codes are; a status_code
 // compares as the status it makes.
 bool operator==(
-    const status& _first,
-    const status& _second
+    const DStatus& _first,
+    const DStatus& _second
 ) D_NOEXCEPT;
 bool operator!=(
-    const status& _first,
-    const status& _second
+    const DStatus& _first,
+    const DStatus& _second
 ) D_NOEXCEPT;
 
 // 2.2    Text
 //------------------------------------------------------------------------------
 // 2.2.1
-// text
+// DText
 //   class: a run of bytes viewed, not owned - a dj_pack_text, which it derives
 // from and adds nothing to, so it passes wherever the C API takes a span.
 // Values, results and names come back as text; it compares by content,
@@ -458,7 +458,7 @@ bool operator!=(
 // unless what it views is; it is valid while what it views is.
 //   Its data() and length() hide the members of the same names, which
 // remain readable as `dj_pack_text::data` and `dj_pack_text::length`.
-class text : public ::dj_pack_text
+class DText : public ::dj_pack_text
 {
 public:
     typedef const char* const_iterator;
@@ -466,23 +466,23 @@ public:
 
     // making: empty; a C string, NULL reading as empty; a span; a
     // std::string's whole content, NUL included past the end; a C span
-    text() D_NOEXCEPT;
-    text(
+    DText() D_NOEXCEPT;
+    DText(
         const char* _text
     ) D_NOEXCEPT;
-    text(
+    DText(
         const char* _data,
         size_type   _length
     ) D_NOEXCEPT;
-    text(
+    DText(
         const std::string& _text
     ) D_NOEXCEPT;
-    text(
+    DText(
         const ::dj_pack_text& _text
     ) D_NOEXCEPT;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    text(
+    DText(
         std::string_view _text
     ) D_NOEXCEPT;
 #endif
@@ -498,7 +498,7 @@ public:
         size_type _index
     ) const D_NOEXCEPT;
     int compare(
-        const text& _other
+        const DText& _other
     ) const D_NOEXCEPT;
 
     /**
@@ -528,32 +528,32 @@ public:
 // makes - and writing a text to a stream, NUL bytes and all. None
 // allocates; the comparisons do not fail.
 bool operator==(
-    const text& _first,
-    const text& _second
+    const DText& _first,
+    const DText& _second
 ) D_NOEXCEPT;
 bool operator!=(
-    const text& _first,
-    const text& _second
+    const DText& _first,
+    const DText& _second
 ) D_NOEXCEPT;
 bool operator<(
-    const text& _first,
-    const text& _second
+    const DText& _first,
+    const DText& _second
 ) D_NOEXCEPT;
 bool operator<=(
-    const text& _first,
-    const text& _second
+    const DText& _first,
+    const DText& _second
 ) D_NOEXCEPT;
 bool operator>(
-    const text& _first,
-    const text& _second
+    const DText& _first,
+    const DText& _second
 ) D_NOEXCEPT;
 bool operator>=(
-    const text& _first,
-    const text& _second
+    const DText& _first,
+    const DText& _second
 ) D_NOEXCEPT;
 std::ostream& operator<<(
     std::ostream& _stream,
-    const text&   _text
+    const DText&   _text
 );
 
 // 2.3    Parameters
@@ -586,23 +586,23 @@ private:
 // 2.4    Errors
 //------------------------------------------------------------------------------
 // 2.4.1
-// error
+// DError
 //   class: a view of an error report - the last parse's, the parser's
 // definition error, or the one a failure message is asked to describe -
 // read as CLI11's Error is read: get_name(), get_exit_code(), what(). The
 // report is the C library's, so the view holds a pointer to it and is valid
 // while the report is: until the next parse, clear or release.
-class error
+class DError
 {
 public:
     explicit
-    error(
+    DError(
         const ::dj_arg_error& _error
     ) D_NOEXCEPT;
 
     // reading: what() is never NULL - the message, or the status's own
     // text - and none allocates or fails
-    status get_status() const D_NOEXCEPT;
+    DStatus get_status() const D_NOEXCEPT;
     int get_exit_code() const D_NOEXCEPT;
     const char* get_name() const D_NOEXCEPT;
     const char* what() const D_NOEXCEPT;
@@ -627,7 +627,7 @@ class DBasicTextList
 {
 public:
     typedef std::size_t size_type;
-    typedef text        value_type;
+    typedef DText        value_type;
 
     // const_iterator
     //   class: a random-access iterator whose elements are texts, made as
@@ -636,10 +636,10 @@ public:
     {
     public:
         typedef std::random_access_iterator_tag iterator_category;
-        typedef text                            value_type;
+        typedef DText                            value_type;
         typedef std::ptrdiff_t                  difference_type;
-        typedef const text*                     pointer;
-        typedef text                            reference;
+        typedef const DText*                     pointer;
+        typedef DText                            reference;
 
         const_iterator() D_NOEXCEPT;
         explicit
@@ -647,8 +647,8 @@ public:
             const Item* _at
         ) D_NOEXCEPT;
 
-        text operator*() const D_NOEXCEPT;
-        text operator[](
+        DText operator*() const D_NOEXCEPT;
+        DText operator[](
             difference_type _offset
         ) const D_NOEXCEPT;
         const_iterator& operator++() D_NOEXCEPT;
@@ -700,11 +700,11 @@ public:
     // reading: none allocates or fails; operator[] reads within the size
     size_type size() const D_NOEXCEPT;
     bool empty() const D_NOEXCEPT;
-    text operator[](
+    DText operator[](
         size_type _index
     ) const D_NOEXCEPT;
-    text front() const D_NOEXCEPT;
-    text back() const D_NOEXCEPT;
+    DText front() const D_NOEXCEPT;
+    DText back() const D_NOEXCEPT;
     const_iterator begin() const D_NOEXCEPT;
     const_iterator end() const D_NOEXCEPT;
     const Item* data() const D_NOEXCEPT;
@@ -730,7 +730,7 @@ private:
 // option's values, results and kept text - and C strings - the names of
 // an option or a command.
 typedef DBasicTextList< ::dj_pack_text> DTextList;
-typedef DBasicTextList<char*>          name_list;
+typedef DBasicTextList<char*>          DNameList;
 
 // 2.5.3
 // DBasicHandleList
@@ -843,26 +843,26 @@ private:
 // 2.6    Buffers
 //------------------------------------------------------------------------------
 // 2.6.1
-// buffer
+// DBuffer
 //   class: a view of a dj_arg_buffer the C library builds text in - help, a
 // configuration - that a step of the caller's appends to: what CLI11's
 // make_* and to_config return as a std::string, here written into the text
 // being built, without a copy. Each append returns status_code::ok, or
 // out_of_memory once the buffer could not grow, after which every append
 // does nothing; what was appended stays. Valid while the buffer is.
-class buffer
+class DBuffer
 {
 public:
     explicit
-    buffer(
+    DBuffer(
         ::dj_arg_buffer& _buffer
     ) D_NOEXCEPT;
 
     // appending
-    status append(
-        const text& _text
+    DStatus append(
+        const DText& _text
     ) D_NOEXCEPT;
-    status append(
+    DStatus append(
         char _character
     ) D_NOEXCEPT;
 
@@ -870,7 +870,7 @@ public:
     // or copied
     std::size_t size() const D_NOEXCEPT;
     bool empty() const D_NOEXCEPT;
-    text view() const D_NOEXCEPT;
+    DText view() const D_NOEXCEPT;
     std::string str() const;
 
     // taking back: the text cut to its first `_length` bytes
@@ -945,17 +945,17 @@ NS_INTERNAL
     );
 
     // 4.1.2
-    // fallback
+    // DFallback
     //   class: the handler of guard that answers every exception with one
     //   value.
     template<typename Result>
-    class fallback
+    class DFallback
     {
     public:
         typedef Result result_type;
 
         explicit
-        fallback(
+        DFallback(
             Result _value
         );
 
@@ -1075,7 +1075,7 @@ NS_INTERNAL
     //   enum, functions: the kinds of result - nothing, a status, a truth
     //   value, anything else - and the overloads whose array sizes are
     //   those kinds; declared and never defined.
-    struct result_kind
+    struct DResultKind
     {
         enum value
         {
@@ -1086,12 +1086,12 @@ NS_INTERNAL
         };
     };
 
-    char (&result_probe(DReturnsTag _result))[result_kind::none];
-    char (&result_probe(const cli::status& _result))[result_kind::status];
-    char (&result_probe(status_code::value _result))[result_kind::status];
-    char (&result_probe(bool _result))[result_kind::truth];
+    char (&result_probe(DReturnsTag _result))[DResultKind::none];
+    char (&result_probe(const cli::DStatus& _result))[DResultKind::status];
+    char (&result_probe(DStatusCode::value _result))[DResultKind::status];
+    char (&result_probe(bool _result))[DResultKind::truth];
     template<typename Other>
-    char (&result_probe(const Other& _result))[result_kind::other];
+    char (&result_probe(const Other& _result))[DResultKind::other];
 
     // make
     //   function: std::declval, at every language level: an lvalue of the
@@ -1163,7 +1163,7 @@ NS_INTERNAL
     struct call_status;
 
     template<>
-    struct call_status<result_kind::none>
+    struct call_status<DResultKind::none>
     {
         template<typename Function>
         static
@@ -1200,7 +1200,7 @@ NS_INTERNAL
     };
 
     template<>
-    struct call_status<result_kind::status>
+    struct call_status<DResultKind::status>
     {
         template<typename Function>
         static
@@ -1237,7 +1237,7 @@ NS_INTERNAL
     };
 
     template<>
-    struct call_status<result_kind::truth>
+    struct call_status<DResultKind::truth>
     {
         template<typename Function>
         static
@@ -1283,10 +1283,10 @@ NS_INTERNAL
     // list_text
     //   functions: an element of each kind of C array as a text: a span as
     //   it is, a C string by its length. Neither allocates nor fails.
-    text list_text(
+    DText list_text(
         const ::dj_pack_text& _item
     ) D_NOEXCEPT;
-    text list_text(
+    DText list_text(
         const char* _item
     ) D_NOEXCEPT;
 
@@ -1297,22 +1297,22 @@ NS_END  // internal
 NS_INTERNAL
 
     // 4.5.1
-    // scratch
+    // DScratch
     //   class: a dj_arg_buffer released when it goes, for the C calls that
     //   write into one - names, help, descriptions - whose content is then
     //   copied into a std::string.
-    class scratch
+    class DScratch
     {
     public:
-        scratch() D_NOEXCEPT;
-        ~scratch();
+        DScratch() D_NOEXCEPT;
+        ~DScratch();
 
         ::dj_arg_buffer* get() D_NOEXCEPT;
         std::string str() const;
 
     private:
-        D_DELETED_FN(scratch(const scratch& _other))
-        D_DELETED_FN(scratch& operator=(const scratch& _other))
+        D_DELETED_FN(DScratch(const DScratch& _other))
+        D_DELETED_FN(DScratch& operator=(const DScratch& _other))
 
         ::dj_arg_buffer m_buffer;
     };
@@ -1368,19 +1368,19 @@ NS_END  // internal
 // status::status
 //   D_ARG_OK, the given code, or the int a C call returned.
 inline
-status::status() D_NOEXCEPT
+DStatus::DStatus() D_NOEXCEPT
     : m_code(D_ARG_OK)
 {}
 
 inline
-status::status(
-    status_code::value _code
+DStatus::DStatus(
+    DStatusCode::value _code
 ) D_NOEXCEPT
     : m_code(static_cast<int>(_code))
 {}
 
 inline
-status::status(
+DStatus::DStatus(
     int _code
 ) D_NOEXCEPT
     : m_code(_code)
@@ -1389,7 +1389,7 @@ status::status(
 // status::ok
 //   D_ARG_OK alone goes on.
 inline
-bool status::ok() const D_NOEXCEPT
+bool DStatus::ok() const D_NOEXCEPT
 {
     return (m_code == static_cast<int>(D_ARG_OK));
 }
@@ -1397,7 +1397,7 @@ bool status::ok() const D_NOEXCEPT
 // status::is_error
 //   d_arg_status_is_error: the runtime error and every D_ARG_ERROR_* status.
 inline
-bool status::is_error() const D_NOEXCEPT
+bool DStatus::is_error() const D_NOEXCEPT
 {
     return d_arg_status_is_error(m_code);
 }
@@ -1405,7 +1405,7 @@ bool status::is_error() const D_NOEXCEPT
 // status::code
 //   The dj_arg_status value.
 inline
-int status::code() const D_NOEXCEPT
+int DStatus::code() const D_NOEXCEPT
 {
     return m_code;
 }
@@ -1413,7 +1413,7 @@ int status::code() const D_NOEXCEPT
 // status::get_name
 //   CLI11's error class name for the status, as d_arg_status_name gives it.
 inline
-const char* status::get_name() const D_NOEXCEPT
+const char* DStatus::get_name() const D_NOEXCEPT
 {
     return d_arg_status_name(m_code);
 }
@@ -1421,7 +1421,7 @@ const char* status::get_name() const D_NOEXCEPT
 // status::get_exit_code
 //   CLI11's exit code for the status, as d_arg_status_exit_code gives it.
 inline
-int status::get_exit_code() const D_NOEXCEPT
+int DStatus::get_exit_code() const D_NOEXCEPT
 {
     return d_arg_status_exit_code(m_code);
 }
@@ -1431,7 +1431,7 @@ int status::get_exit_code() const D_NOEXCEPT
 // status::operator bool
 //   ok(), for `if (!result)`.
 inline
-status::operator bool() const D_NOEXCEPT
+DStatus::operator bool() const D_NOEXCEPT
 {
     return ok();
 }
@@ -1442,8 +1442,8 @@ status::operator bool() const D_NOEXCEPT
 //   By code.
 inline
 bool operator==(
-    const status& _first,
-    const status& _second
+    const DStatus& _first,
+    const DStatus& _second
 ) D_NOEXCEPT
 {
     return (_first.code() == _second.code());
@@ -1451,8 +1451,8 @@ bool operator==(
 
 inline
 bool operator!=(
-    const status& _first,
-    const status& _second
+    const DStatus& _first,
+    const DStatus& _second
 ) D_NOEXCEPT
 {
     return (_first.code() != _second.code());
@@ -1466,14 +1466,14 @@ bool operator!=(
 // that a terminator follows the view, as the C calls that take an argument
 // whole expect.
 inline
-text::text() D_NOEXCEPT
+DText::DText() D_NOEXCEPT
 {
     this->dj_pack_text::data   = D_NULLPTR;
     this->dj_pack_text::length = 0u;
 }
 
 inline
-text::text(
+DText::DText(
     const char* _text
 ) D_NOEXCEPT
 {
@@ -1482,7 +1482,7 @@ text::text(
 }
 
 inline
-text::text(
+DText::DText(
     const char* _data,
     size_type   _length
 ) D_NOEXCEPT
@@ -1492,7 +1492,7 @@ text::text(
 }
 
 inline
-text::text(
+DText::DText(
     const std::string& _text
 ) D_NOEXCEPT
 {
@@ -1501,7 +1501,7 @@ text::text(
 }
 
 inline
-text::text(
+DText::DText(
     const ::dj_pack_text& _text
 ) D_NOEXCEPT
 {
@@ -1512,7 +1512,7 @@ text::text(
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 inline
-text::text(
+DText::DText(
     std::string_view _text
 ) D_NOEXCEPT
 {
@@ -1525,37 +1525,37 @@ text::text(
 // text::data / size / length / empty / begin / end / operator[]
 //   The base's members, read.
 inline
-const char* text::data() const D_NOEXCEPT
+const char* DText::data() const D_NOEXCEPT
 {
     return this->dj_pack_text::data;
 }
 
 inline
-text::size_type text::size() const D_NOEXCEPT
+DText::size_type DText::size() const D_NOEXCEPT
 {
     return this->dj_pack_text::length;
 }
 
 inline
-text::size_type text::length() const D_NOEXCEPT
+DText::size_type DText::length() const D_NOEXCEPT
 {
     return this->dj_pack_text::length;
 }
 
 inline
-bool text::empty() const D_NOEXCEPT
+bool DText::empty() const D_NOEXCEPT
 {
     return (this->dj_pack_text::length == 0u);
 }
 
 inline
-text::const_iterator text::begin() const D_NOEXCEPT
+DText::const_iterator DText::begin() const D_NOEXCEPT
 {
     return this->dj_pack_text::data;
 }
 
 inline
-text::const_iterator text::end() const D_NOEXCEPT
+DText::const_iterator DText::end() const D_NOEXCEPT
 {
     // an empty text may view nothing at all, which has no end to add to
     return (this->dj_pack_text::length == 0u)
@@ -1564,7 +1564,7 @@ text::const_iterator text::end() const D_NOEXCEPT
 }
 
 inline
-char text::operator[](
+char DText::operator[](
     size_type _index
 ) const D_NOEXCEPT
 {
@@ -1575,8 +1575,8 @@ char text::operator[](
 //   memcmp over the shorter length, then the lengths: as std::string's
 // compare orders bytes, as unsigned char.
 inline
-int text::compare(
-    const text& _other
+int DText::compare(
+    const DText& _other
 ) const D_NOEXCEPT
 {
     const size_type shorter = (size() < _other.size())
@@ -1603,7 +1603,7 @@ int text::compare(
 //   A copy; an empty text makes an empty string without reading its pointer,
 // which may be NULL.
 inline
-std::string text::str() const
+std::string DText::str() const
 {
     return empty()
            ? std::string()
@@ -1612,7 +1612,7 @@ std::string text::str() const
 }
 
 inline
-text::operator std::string() const
+DText::operator std::string() const
 {
     return str();
 }
@@ -1622,7 +1622,7 @@ text::operator std::string() const
 // text::operator std::string_view
 //   The same bytes, viewed by the standard's view.
 inline
-text::operator std::string_view() const D_NOEXCEPT
+DText::operator std::string_view() const D_NOEXCEPT
 {
     return empty()
            ? std::string_view()
@@ -1636,8 +1636,8 @@ text::operator std::string_view() const D_NOEXCEPT
 //   Equality by length, then bytes; order by compare().
 inline
 bool operator==(
-    const text& _first,
-    const text& _second
+    const DText& _first,
+    const DText& _second
 ) D_NOEXCEPT
 {
     return ( (_first.size() == _second.size()) &&
@@ -1646,8 +1646,8 @@ bool operator==(
 
 inline
 bool operator!=(
-    const text& _first,
-    const text& _second
+    const DText& _first,
+    const DText& _second
 ) D_NOEXCEPT
 {
     return !(_first == _second);
@@ -1655,8 +1655,8 @@ bool operator!=(
 
 inline
 bool operator<(
-    const text& _first,
-    const text& _second
+    const DText& _first,
+    const DText& _second
 ) D_NOEXCEPT
 {
     return (_first.compare(_second) < 0);
@@ -1664,8 +1664,8 @@ bool operator<(
 
 inline
 bool operator<=(
-    const text& _first,
-    const text& _second
+    const DText& _first,
+    const DText& _second
 ) D_NOEXCEPT
 {
     return (_first.compare(_second) <= 0);
@@ -1673,8 +1673,8 @@ bool operator<=(
 
 inline
 bool operator>(
-    const text& _first,
-    const text& _second
+    const DText& _first,
+    const DText& _second
 ) D_NOEXCEPT
 {
     return (_first.compare(_second) > 0);
@@ -1682,8 +1682,8 @@ bool operator>(
 
 inline
 bool operator>=(
-    const text& _first,
-    const text& _second
+    const DText& _first,
+    const DText& _second
 ) D_NOEXCEPT
 {
     return (_first.compare(_second) >= 0);
@@ -1694,7 +1694,7 @@ bool operator>=(
 inline
 std::ostream& operator<<(
     std::ostream& _stream,
-    const text&   _text
+    const DText&   _text
 )
 {
     // an empty text writes nothing, and may hold no pointer to write from
@@ -1743,7 +1743,7 @@ const char* DCString::get() const D_NOEXCEPT
 // error::error
 //   The report's address.
 inline
-error::error(
+DError::DError(
     const ::dj_arg_error& _error
 ) D_NOEXCEPT
     : m_error(&_error)
@@ -1754,31 +1754,31 @@ error::error(
 // d_arg_error_exit_code gives a runtime error's chosen code, and
 // d_arg_error_message the status's own text when no message was recorded.
 inline
-status error::get_status() const D_NOEXCEPT
+DStatus DError::get_status() const D_NOEXCEPT
 {
-    return status(m_error->status);
+    return DStatus(m_error->status);
 }
 
 inline
-int error::get_exit_code() const D_NOEXCEPT
+int DError::get_exit_code() const D_NOEXCEPT
 {
     return d_arg_error_exit_code(m_error);
 }
 
 inline
-const char* error::get_name() const D_NOEXCEPT
+const char* DError::get_name() const D_NOEXCEPT
 {
     return d_arg_status_name(m_error->status);
 }
 
 inline
-const char* error::what() const D_NOEXCEPT
+const char* DError::what() const D_NOEXCEPT
 {
     return d_arg_error_message(m_error);
 }
 
 inline
-const ::dj_arg_error& error::get() const D_NOEXCEPT
+const ::dj_arg_error& DError::get() const D_NOEXCEPT
 {
     return *m_error;
 }
@@ -1803,14 +1803,14 @@ DBasicTextList<Item>::const_iterator::const_iterator(
 
 template<typename Item>
 inline
-text DBasicTextList<Item>::const_iterator::operator*() const D_NOEXCEPT
+DText DBasicTextList<Item>::const_iterator::operator*() const D_NOEXCEPT
 {
     return internal::list_text(*m_at);
 }
 
 template<typename Item>
 inline
-text DBasicTextList<Item>::const_iterator::operator[](
+DText DBasicTextList<Item>::const_iterator::operator[](
     difference_type _offset
 ) const D_NOEXCEPT
 {
@@ -1972,7 +1972,7 @@ bool DBasicTextList<Item>::empty() const D_NOEXCEPT
 
 template<typename Item>
 inline
-text DBasicTextList<Item>::operator[](
+DText DBasicTextList<Item>::operator[](
     size_type _index
 ) const D_NOEXCEPT
 {
@@ -1981,14 +1981,14 @@ text DBasicTextList<Item>::operator[](
 
 template<typename Item>
 inline
-text DBasicTextList<Item>::front() const D_NOEXCEPT
+DText DBasicTextList<Item>::front() const D_NOEXCEPT
 {
     return internal::list_text(m_items[0]);
 }
 
 template<typename Item>
 inline
-text DBasicTextList<Item>::back() const D_NOEXCEPT
+DText DBasicTextList<Item>::back() const D_NOEXCEPT
 {
     return internal::list_text(m_items[m_count - 1u]);
 }
@@ -2295,61 +2295,61 @@ std::vector<Handle> DBasicHandleList<Handle, Item>::to_vector() const
 
 // 5.6    Buffers
 //------------------------------------------------------------------------------
-// buffer
+// DBuffer
 //   The C buffer's calls; a buffer whose growth failed reports it on every
 // append, as the C library's sticky failure keeps it.
 inline
-buffer::buffer(
+DBuffer::DBuffer(
     ::dj_arg_buffer& _buffer
 ) D_NOEXCEPT
     : m_buffer(&_buffer)
 {}
 
 inline
-status buffer::append(
-    const text& _text
+DStatus DBuffer::append(
+    const DText& _text
 ) D_NOEXCEPT
 {
-    return status(d_arg_buffer_append(m_buffer,
+    return DStatus(d_arg_buffer_append(m_buffer,
                                       _text.data(),
                                       _text.size()));
 }
 
 inline
-status buffer::append(
+DStatus DBuffer::append(
     char _character
 ) D_NOEXCEPT
 {
-    return status(d_arg_buffer_append_char(m_buffer,
+    return DStatus(d_arg_buffer_append_char(m_buffer,
                                            _character));
 }
 
 inline
-std::size_t buffer::size() const D_NOEXCEPT
+std::size_t DBuffer::size() const D_NOEXCEPT
 {
     return m_buffer->length;
 }
 
 inline
-bool buffer::empty() const D_NOEXCEPT
+bool DBuffer::empty() const D_NOEXCEPT
 {
     return (m_buffer->length == 0u);
 }
 
 inline
-text buffer::view() const D_NOEXCEPT
+DText DBuffer::view() const D_NOEXCEPT
 {
-    return text(d_arg_buffer_text(m_buffer));
+    return DText(d_arg_buffer_text(m_buffer));
 }
 
 inline
-std::string buffer::str() const
+std::string DBuffer::str() const
 {
     return view().str();
 }
 
 inline
-void buffer::truncate(
+void DBuffer::truncate(
     std::size_t _length
 ) D_NOEXCEPT
 {
@@ -2360,7 +2360,7 @@ void buffer::truncate(
 }
 
 inline
-::dj_arg_buffer& buffer::get() const D_NOEXCEPT
+::dj_arg_buffer& DBuffer::get() const D_NOEXCEPT
 {
     return *m_buffer;
 }
@@ -2453,7 +2453,7 @@ typename Work::result_type internal::guard(
 //   The value given, whatever was thrown.
 template<typename Result>
 inline
-internal::fallback<Result>::fallback(
+internal::DFallback<Result>::DFallback(
     Result _value
 )
     : m_value(_value)
@@ -2461,7 +2461,7 @@ internal::fallback<Result>::fallback(
 
 template<typename Result>
 inline
-Result internal::fallback<Result>::operator()(
+Result internal::DFallback<Result>::operator()(
     const std::exception* _exception,
     bool                  _out_of_memory
 ) const
@@ -2549,7 +2549,7 @@ std::size_t internal::string_sink_write(
     return internal::guard(internal::DStringAppend(_context,
                                                    _data,
                                                    _size),
-                           internal::fallback<std::size_t>(0u));
+                           internal::DFallback<std::size_t>(0u));
 }
 
 inline
@@ -2562,58 +2562,58 @@ std::size_t internal::stream_sink_write(
     return internal::guard(internal::DStreamInsert(_context,
                                                    _data,
                                                    _size),
-                           internal::fallback<std::size_t>(0u));
+                           internal::DFallback<std::size_t>(0u));
 }
 
 // internal::list_text
 //   The span itself; the C string by its length.
 inline
-text internal::list_text(
+DText internal::list_text(
     const ::dj_pack_text& _item
 ) D_NOEXCEPT
 {
-    return text(_item);
+    return DText(_item);
 }
 
 inline
-text internal::list_text(
+DText internal::list_text(
     const char* _item
 ) D_NOEXCEPT
 {
-    return text(_item);
+    return DText(_item);
 }
 
 // internal::scratch
 //   An empty buffer, released whatever it came to hold; its content copied.
 inline
-internal::scratch::scratch() D_NOEXCEPT
+internal::DScratch::DScratch() D_NOEXCEPT
 {
     d_arg_buffer_init(&m_buffer);
 }
 
 inline
-internal::scratch::~scratch()
+internal::DScratch::~DScratch()
 {
     d_arg_buffer_release(&m_buffer);
 }
 
 inline
-::dj_arg_buffer* internal::scratch::get() D_NOEXCEPT
+::dj_arg_buffer* internal::DScratch::get() D_NOEXCEPT
 {
     return &m_buffer;
 }
 
 inline
-std::string internal::scratch::str() const
+std::string internal::DScratch::str() const
 {
-    return text(d_arg_buffer_text(&m_buffer)).str();
+    return DText(d_arg_buffer_text(&m_buffer)).str();
 }
 
 // internal::call_status<none>
 //   The call, then D_ARG_OK.
 template<typename Function>
 inline
-int internal::call_status<internal::result_kind::none>::call(
+int internal::call_status<internal::DResultKind::none>::call(
     Function& _function
 )
 {
@@ -2625,7 +2625,7 @@ int internal::call_status<internal::result_kind::none>::call(
 template<typename Function,
          typename First>
 inline
-int internal::call_status<internal::result_kind::none>::call(
+int internal::call_status<internal::DResultKind::none>::call(
     Function& _function,
     First&    _first
 )
@@ -2639,7 +2639,7 @@ template<typename Function,
          typename First,
          typename Second>
 inline
-int internal::call_status<internal::result_kind::none>::call(
+int internal::call_status<internal::DResultKind::none>::call(
     Function& _function,
     First&    _first,
     Second&   _second
@@ -2656,7 +2656,7 @@ template<typename Function,
          typename Second,
          typename Third>
 inline
-int internal::call_status<internal::result_kind::none>::call(
+int internal::call_status<internal::DResultKind::none>::call(
     Function& _function,
     First&    _first,
     Second&   _second,
@@ -2674,35 +2674,35 @@ int internal::call_status<internal::result_kind::none>::call(
 //   The call's status, a status_code made one.
 template<typename Function>
 inline
-int internal::call_status<internal::result_kind::status>::call(
+int internal::call_status<internal::DResultKind::status>::call(
     Function& _function
 )
 {
-    return cli::status(_function()).code();
+    return cli::DStatus(_function()).code();
 }
 
 template<typename Function,
          typename First>
 inline
-int internal::call_status<internal::result_kind::status>::call(
+int internal::call_status<internal::DResultKind::status>::call(
     Function& _function,
     First&    _first
 )
 {
-    return cli::status(_function(_first)).code();
+    return cli::DStatus(_function(_first)).code();
 }
 
 template<typename Function,
          typename First,
          typename Second>
 inline
-int internal::call_status<internal::result_kind::status>::call(
+int internal::call_status<internal::DResultKind::status>::call(
     Function& _function,
     First&    _first,
     Second&   _second
 )
 {
-    return cli::status(_function(_first,
+    return cli::DStatus(_function(_first,
                                  _second)).code();
 }
 
@@ -2711,14 +2711,14 @@ template<typename Function,
          typename Second,
          typename Third>
 inline
-int internal::call_status<internal::result_kind::status>::call(
+int internal::call_status<internal::DResultKind::status>::call(
     Function& _function,
     First&    _first,
     Second&   _second,
     Third&    _third
 )
 {
-    return cli::status(_function(_first,
+    return cli::DStatus(_function(_first,
                                  _second,
                                  _third)).code();
 }
@@ -2727,7 +2727,7 @@ int internal::call_status<internal::result_kind::status>::call(
 //   True goes on; false is a conversion error.
 template<typename Function>
 inline
-int internal::call_status<internal::result_kind::truth>::call(
+int internal::call_status<internal::DResultKind::truth>::call(
     Function& _function
 )
 {
@@ -2737,7 +2737,7 @@ int internal::call_status<internal::result_kind::truth>::call(
 template<typename Function,
          typename First>
 inline
-int internal::call_status<internal::result_kind::truth>::call(
+int internal::call_status<internal::DResultKind::truth>::call(
     Function& _function,
     First&    _first
 )
@@ -2749,7 +2749,7 @@ template<typename Function,
          typename First,
          typename Second>
 inline
-int internal::call_status<internal::result_kind::truth>::call(
+int internal::call_status<internal::DResultKind::truth>::call(
     Function& _function,
     First&    _first,
     Second&   _second
@@ -2766,7 +2766,7 @@ template<typename Function,
          typename Second,
          typename Third>
 inline
-int internal::call_status<internal::result_kind::truth>::call(
+int internal::call_status<internal::DResultKind::truth>::call(
     Function& _function,
     First&    _first,
     Second&   _second,

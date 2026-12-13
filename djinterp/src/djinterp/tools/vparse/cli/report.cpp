@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/vparse/cli/report.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./report.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -313,7 +313,7 @@ std::string json_strings(
 json_object::add
   The value is kept as given: it is already JSON.
 */
-json_object& json_object::add(
+DJsonObject& DJsonObject::add(
     const std::string& _key,
     const std::string& _json
 )
@@ -329,8 +329,8 @@ json_object::add_all
   The other's members are JSON already, and are kept as they are, in their
 order.
 */
-json_object& json_object::add_all(
-    const json_object& _other
+DJsonObject& DJsonObject::add_all(
+    const DJsonObject& _other
 )
 {
     m_members.insert(m_members.end(),
@@ -344,7 +344,7 @@ json_object& json_object::add_all(
 json_object::add_string
   Quoted here, so that a caller cannot forget to.
 */
-json_object& json_object::add_string(
+DJsonObject& DJsonObject::add_string(
     const std::string& _key,
     const std::string& _text
 )
@@ -357,7 +357,7 @@ json_object& json_object::add_string(
 json_object::add_bool
   JSON's two literals.
 */
-json_object& json_object::add_bool(
+DJsonObject& DJsonObject::add_bool(
     const std::string& _key,
     bool               _value
 )
@@ -370,7 +370,7 @@ json_object& json_object::add_bool(
 json_object::add_count
   Decimal, as std::to_string writes it: a count needs no exponent and no sign.
 */
-json_object& json_object::add_count(
+DJsonObject& DJsonObject::add_count(
     const std::string& _key,
     std::size_t        _count
 )
@@ -384,7 +384,7 @@ json_object::text
   Each member as `"key": value`; a value spanning lines brings its own
 indentation, since it was made for this indent.
 */
-std::string json_object::text(
+std::string DJsonObject::text(
     std::size_t _indent
 ) const
 {
@@ -408,7 +408,7 @@ std::string json_object::text(
 json_object::line
   As text() lays the members out, on one line.
 */
-std::string json_object::line() const
+std::string DJsonObject::line() const
 {
     std::string out = "{";
 
@@ -430,7 +430,7 @@ std::string json_object::line() const
 json_array::add
   The element is kept as given: it is already JSON.
 */
-json_array& json_array::add(
+DJsonArray& DJsonArray::add(
     const std::string& _json
 )
 {
@@ -443,7 +443,7 @@ json_array& json_array::add(
 json_array::text
   As an object's text, with elements in place of members.
 */
-std::string json_array::text(
+std::string DJsonArray::text(
     std::size_t _indent
 ) const
 {
@@ -457,7 +457,7 @@ std::string json_array::text(
 json_array::empty
   Whether nothing was added.
 */
-bool json_array::empty() const
+bool DJsonArray::empty() const
 {
     return m_elements.empty();
 }
@@ -469,29 +469,29 @@ what two runs are compared by - and stay out: a program reading a part
 wants its cells.
 */
 std::string json_listing(
-    const workbench::listing& _listing,
+    const workbench::DListing& _listing,
     const std::string&        _title,
     std::size_t               _indent
 )
 {
-    json_array rows;
+    DJsonArray rows;
 
     // a row a line, each an array of its cells
-    for (const std::vector<std::string>& row : _listing.rows)
+    for (const std::vector<std::string>& row : _listing.m_rows)
     {
         rows.add(json_strings(row));
     }
 
-    json_object part;
+    DJsonObject part;
 
     part.add_string("title",
                     _title)
         .add("columns",
-             json_strings(_listing.columns))
+             json_strings(_listing.m_columns))
         .add("rows",
              rows.text(_indent + 2u))
         .add_string("note",
-                    _listing.note);
+                    _listing.m_note);
 
     return part.text(_indent);
 }
@@ -503,7 +503,7 @@ the workbench's --print printed; a title is added only where there is more
 than one part to tell apart.
 */
 std::string parts_text(
-    const workbench::run_record&    _run,
+    const workbench::DRunRecord&    _run,
     const std::vector<std::string>& _parts
 )
 {

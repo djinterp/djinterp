@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/render.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -92,7 +92,7 @@ NS_EXPR
 //------------------------------------------------------------------------------
 // DRenderOptions
 //   class: the render's options (render.h 1.2.2), zeroed: leaves as their
-// spans' text where `text` is given, holes as "?", the author's groups not
+// spans' text where `DText` is given, holes as "?", the author's groups not
 // kept.
 class DRenderOptions : public ::dj_parse_expr_render_options
 {

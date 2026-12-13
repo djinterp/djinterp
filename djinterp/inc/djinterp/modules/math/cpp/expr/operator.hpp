@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 // djinterp
-#include "../../../parse/cpp/expression/expression.hpp" // operator_descriptor
+#include "../../../parse/cpp/expression/expression.hpp" // DOperatorDescriptor
 #include "../math_common.hpp"                      // NS_MATH
 
 
@@ -253,7 +253,7 @@ public:
     expr_signature&
     define(
         expr_op_kind               _kind,
-        const operator_descriptor& _descriptor
+        const DOperatorDescriptor& _descriptor
     )
     {
         const std::size_t index = static_cast<std::size_t>(_kind);
@@ -278,7 +278,7 @@ public:
      * @return the descriptor of _op's kind, or null where the table has
      *         none.
      */
-    D_NODISCARD const operator_descriptor*
+    D_NODISCARD const DOperatorDescriptor*
     describe(
         const expr_op& _op
     ) const
@@ -333,7 +333,7 @@ private:
         expr_signature table;
 
         table.define(expr_op_kind::logical_or,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_or,
                                          DAssocLeft,
                                          DFixInfix,
@@ -342,7 +342,7 @@ private:
                                          true,
                                          true));
         table.define(expr_op_kind::logical_and,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_and,
                                          DAssocLeft,
                                          DFixInfix,
@@ -351,51 +351,51 @@ private:
                                          true,
                                          true));
         table.define(expr_op_kind::logical_not,
-                     operator_descriptor(1,
+                     DOperatorDescriptor(1,
                                          expr_precedence_not,
                                          DAssocRight,
                                          DFixPrefix,
                                          "not"));
         table.define(expr_op_kind::eq,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_relation,
                                          DAssocNone,
                                          DFixInfix,
                                          "=",
                                          true));
         table.define(expr_op_kind::ne,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_relation,
                                          DAssocNone,
                                          DFixInfix,
                                          "!=",
                                          true));
         table.define(expr_op_kind::lt,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_relation,
                                          DAssocNone,
                                          DFixInfix,
                                          "<"));
         table.define(expr_op_kind::le,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_relation,
                                          DAssocNone,
                                          DFixInfix,
                                          "<="));
         table.define(expr_op_kind::gt,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_relation,
                                          DAssocNone,
                                          DFixInfix,
                                          ">"));
         table.define(expr_op_kind::ge,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_relation,
                                          DAssocNone,
                                          DFixInfix,
                                          ">="));
         table.define(expr_op_kind::add,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_additive,
                                          DAssocLeft,
                                          DFixInfix,
@@ -403,13 +403,13 @@ private:
                                          true,
                                          true));
         table.define(expr_op_kind::sub,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_additive,
                                          DAssocLeft,
                                          DFixInfix,
                                          "-"));
         table.define(expr_op_kind::mul,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_multiplicative,
                                          DAssocLeft,
                                          DFixInfix,
@@ -417,43 +417,43 @@ private:
                                          true,
                                          true));
         table.define(expr_op_kind::div,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_multiplicative,
                                          DAssocLeft,
                                          DFixInfix,
                                          "/"));
         table.define(expr_op_kind::mod,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_multiplicative,
                                          DAssocLeft,
                                          DFixInfix,
                                          "mod"));
         table.define(expr_op_kind::pow,
-                     operator_descriptor(2,
+                     DOperatorDescriptor(2,
                                          expr_precedence_power,
                                          DAssocRight,
                                          DFixInfix,
                                          "^"));
         table.define(expr_op_kind::neg,
-                     operator_descriptor(1,
+                     DOperatorDescriptor(1,
                                          expr_precedence_unary,
                                          DAssocRight,
                                          DFixPrefix,
                                          "-"));
         table.define(expr_op_kind::pos,
-                     operator_descriptor(1,
+                     DOperatorDescriptor(1,
                                          expr_precedence_unary,
                                          DAssocRight,
                                          DFixPrefix,
                                          "+"));
         table.define(expr_op_kind::factorial,
-                     operator_descriptor(1,
+                     DOperatorDescriptor(1,
                                          expr_precedence_postfix,
                                          DAssocLeft,
                                          DFixPostfix,
                                          "!"));
         table.define(expr_op_kind::transpose,
-                     operator_descriptor(1,
+                     DOperatorDescriptor(1,
                                          expr_precedence_transpose,
                                          DAssocLeft,
                                          DFixPostfix,
@@ -462,7 +462,7 @@ private:
         return table;
     }
 
-    operator_descriptor m_descriptors[expr_op_kind_count];
+    DOperatorDescriptor m_descriptors[expr_op_kind_count];
     bool                m_described[expr_op_kind_count];
 };
 

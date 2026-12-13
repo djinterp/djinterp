@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/tools/vparse/tool_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -56,7 +56,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"  // peg::program, peg::fmt
 // vparse
-#include "../../../../inc/djinterp/tools/vparse/run.hpp"  // run_request
+#include "../../../../inc/djinterp/tools/vparse/run.hpp"  // DRunRequest
 
 
 namespace vparse
@@ -166,17 +166,17 @@ bool has(
 // request
 //   function: a run of a grammar over an input, in a notation.
 inline
-wb::run_request request(
+wb::DRunRequest request(
     const std::string& _frontend,
     const std::string& _grammar,
     const std::string& _input
 )
 {
-    wb::run_request out;
+    wb::DRunRequest out;
 
-    out.frontend = _frontend;
-    out.grammar  = _grammar;
-    out.input    = _input;
+    out.m_frontend = _frontend;
+    out.m_grammar  = _grammar;
+    out.m_input    = _input;
 
     return out;
 }
@@ -189,7 +189,7 @@ wb::run_request request(
 // addresses right-aligned to four columns, two spaces, the instruction.
 inline
 std::string disassembly(
-    const vp::peg::program& _program
+    const vp::peg::DProgram& _program
 )
 {
     std::string out;

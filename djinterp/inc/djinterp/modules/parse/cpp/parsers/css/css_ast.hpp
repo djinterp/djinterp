@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_ast.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_AST_HPP
@@ -124,20 +124,20 @@ enum DCssValueKind
 //  forward declarations
 // ================================================================
 
-struct css_compound_selector;
-struct css_value;
+struct DCssCompoundSelector;
+struct DCssValue;
 
 // ================================================================
-//  css_simple_selector
+//  DCssSimpleSelector
 // ================================================================
 
-// css_simple_selector
+// DCssSimpleSelector
 //   struct: a single atomic selector predicate (one of the variants
 // enumerated by DCssSimpleKind).  All fields are present in the
 // struct but only those relevant to `kind` are meaningful.
-struct css_simple_selector
+struct DCssSimpleSelector
 {
-    DCssSimpleKind  kind;
+    DCssSimpleKind  m_kind;
 
     // shared:
     //   - type:           name = element type (e.g. "button", "*" stored
@@ -147,47 +147,47 @@ struct css_simple_selector
     //   - attribute:      name = attribute name
     //   - pseudo_class:   name = pseudo-class identifier
     //   - pseudo_element: name = pseudo-element identifier
-    std::string     name;
+    std::string     m_name;
 
     // attribute-selector data:
-    DCssAttributeOp attribute_op;
-    std::string     attribute_value;
-    bool            attribute_case_insensitive;
+    DCssAttributeOp m_attribute_op;
+    std::string     m_attribute_value;
+    bool            m_attribute_case_insensitive;
 
     // pseudo-class with arg, e.g. :nth-child(2n+1) -> "2n+1".
     // Empty string for argument-less pseudo-classes.
-    std::string     pseudo_arg;
+    std::string     m_pseudo_arg;
 
     // for negation (:not(...)). owned via shared_ptr to keep the
     // struct value-semantic and avoid hand-rolled deep-copy code.
-    std::shared_ptr<css_compound_selector>      negated;
+    std::shared_ptr<DCssCompoundSelector>      m_negated;
 
-    css_simple_selector()
-        : kind                        (DCssSimpleKindUniversal)
-        , name                        ()
-        , attribute_op                (DCssAttributeOpPresence)
-        , attribute_value             ()
-        , attribute_case_insensitive  (false)
-        , pseudo_arg                  ()
-        , negated                     ()
+    DCssSimpleSelector()
+        : m_kind                        (DCssSimpleKindUniversal)
+        , m_name                        ()
+        , m_attribute_op                (DCssAttributeOpPresence)
+        , m_attribute_value             ()
+        , m_attribute_case_insensitive  (false)
+        , m_pseudo_arg                  ()
+        , m_negated                     ()
     {}
 };
 
 // ================================================================
-//  css_compound_selector
+//  DCssCompoundSelector
 // ================================================================
 
-// css_compound_selector
+// DCssCompoundSelector
 //   struct: a sequence of simple selectors with no whitespace
 // between them, e.g. `button.primary[disabled]:hover`.  At most
 // one of the simples should be a type/universal selector (and
 // it must come first if present); the parser enforces this.
-struct css_compound_selector
+struct DCssCompoundSelector
 {
-    std::vector<css_simple_selector>    simples;
+    std::vector<DCssSimpleSelector>    m_simples;
 
-    css_compound_selector()
-        : simples()
+    DCssCompoundSelector()
+        : m_simples()
     {}
 };
 
@@ -195,21 +195,21 @@ struct css_compound_selector
 //  css_complex_step  /  css_complex_selector
 // ================================================================
 
-// css_complex_step
+// DCssComplexStep
 //   struct: one step in a complex selector — a combinator paired
 // with the compound that follows it.
-struct css_complex_step
+struct DCssComplexStep
 {
-    DCssCombinator          combinator;
-    css_compound_selector   compound;
+    DCssCombinator          m_combinator;
+    DCssCompoundSelector   m_compound;
 
-    css_complex_step()
-        : combinator (DCssCombinatorDescendant)
-        , compound   ()
+    DCssComplexStep()
+        : m_combinator (DCssCombinatorDescendant)
+        , m_compound   ()
     {}
 };
 
-// css_complex_selector
+// DCssComplexSelector
 //   struct: a chain of compound selectors joined by combinators,
 // e.g. `nav > ul.main li:hover`.  The head compound has no
 // preceding combinator; subsequent compounds are stored in
@@ -220,41 +220,41 @@ struct css_complex_step
 //   - aa: number of id selectors            (high byte)
 //   - bb: number of class/attr/pseudo-class (mid byte)
 //   - cc: number of type/pseudo-element     (low byte)
-struct css_complex_selector
+struct DCssComplexSelector
 {
-    css_compound_selector           head;
-    std::vector<css_complex_step>   tail;
-    re_std::uint32_t                   specificity;
+    DCssCompoundSelector           m_head;
+    std::vector<DCssComplexStep>   m_tail;
+    re_std::uint32_t                   m_specificity;
 
-    css_complex_selector()
-        : head        ()
-        , tail        ()
-        , specificity (0u)
+    DCssComplexSelector()
+        : m_head        ()
+        , m_tail        ()
+        , m_specificity (0u)
     {}
 };
 
 // ================================================================
-//  css_selector_list
+//  DCssSelectorList
 // ================================================================
 
-// css_selector_list
+// DCssSelectorList
 //   struct: a comma-separated list of complex selectors.  Each
 // selector is matched independently; a target matches the list
 // if it matches any one of them.  Specificity is per-selector.
-struct css_selector_list
+struct DCssSelectorList
 {
-    std::vector<css_complex_selector>   selectors;
+    std::vector<DCssComplexSelector>   m_selectors;
 
-    css_selector_list()
-        : selectors()
+    DCssSelectorList()
+        : m_selectors()
     {}
 };
 
 // ================================================================
-//  css_value
+//  DCssValue
 // ================================================================
 
-// css_value
+// DCssValue
 //   struct: a single value-list component.  Recursive: function
 // calls hold their argument tokens as a vector of css_value.
 //
@@ -269,72 +269,72 @@ struct css_selector_list
 //                  argument value list
 //   - delim:       text holds the delimiter character as a string
 //                  of length 1 (e.g. "/", ",")
-struct css_value
+struct DCssValue
 {
-    DCssValueKind           kind;
-    std::string             text;
-    double                  number;
-    std::string             unit;
-    std::vector<css_value>  args;
+    DCssValueKind           m_kind;
+    std::string             m_text;
+    double                  m_number;
+    std::string             m_unit;
+    std::vector<DCssValue>  m_args;
 
-    css_value()
-        : kind   (DCssValueKindIdent)
-        , text   ()
-        , number (0.0)
-        , unit   ()
-        , args   ()
+    DCssValue()
+        : m_kind   (DCssValueKindIdent)
+        , m_text   ()
+        , m_number (0.0)
+        , m_unit   ()
+        , m_args   ()
     {}
 };
 
-// css_value_list
+// DCssValueList
 //   type: alias for a sequence of value components forming the
 // right-hand side of a declaration.
-typedef std::vector<css_value>      css_value_list;
+typedef std::vector<DCssValue>      DCssValueList;
 
 // ================================================================
-//  css_declaration
+//  DCssDeclaration
 // ================================================================
 
-// css_declaration
+// DCssDeclaration
 //   struct: a single property: value pair, with the !important
 // flag captured separately rather than left in the value list.
-struct css_declaration
+struct DCssDeclaration
 {
-    std::string         property;
-    css_value_list      value;
-    bool                important;
+    std::string         m_property;
+    DCssValueList      m_value;
+    bool                m_important;
 
-    css_declaration()
-        : property  ()
-        , value     ()
-        , important (false)
+    DCssDeclaration()
+        : m_property  ()
+        , m_value     ()
+        , m_important (false)
     {}
 };
 
 // ================================================================
-//  css_style_rule
+//  DCssStyleRule
 // ================================================================
 
-// css_style_rule
+// DCssStyleRule
 //   struct: a top-level qualified rule — one or more selectors
 // followed by a declaration block.  The vast majority of a real
 // stylesheet consists of these.
-struct css_style_rule
+struct DCssStyleRule
 {
-    css_selector_list               selectors;
-    std::vector<css_declaration>    declarations;
+    DCssSelectorList               m_selectors;
+    std::vector<DCssDeclaration>    m_declarations;
 
-    css_style_rule()
-        : selectors    ()
-        , declarations ()
+    DCssStyleRule()
+        : m_selectors    ()
+        , m_declarations ()
     {}
 };
 
 // ================================================================
-//  css_at_rule
+//  DCssAtRule
 // ================================================================
 
-// css_at_rule
+// DCssAtRule
 //   struct: an at-rule, e.g. `@media (min-width: 600px) { ... }`
 // or `@import "x.css";`.  The body is captured structurally so
 // that hosts can interpret each at-rule type as they see fit:
@@ -348,43 +348,43 @@ struct css_style_rule
 //   The two body vectors are mutually exclusive in well-formed
 // CSS, but the parser does not enforce a particular shape — it
 // fills whichever one corresponds to the parsed content.
-struct css_at_rule
+struct DCssAtRule
 {
-    std::string                     name;
-    css_value_list                  prelude;
-    bool                            has_block;
-    std::vector<css_style_rule>     rules;
-    std::vector<css_declaration>    declarations;
+    std::string                     m_name;
+    DCssValueList                  m_prelude;
+    bool                            m_has_block;
+    std::vector<DCssStyleRule>     m_rules;
+    std::vector<DCssDeclaration>    m_declarations;
 
-    css_at_rule()
-        : name         ()
-        , prelude      ()
-        , has_block    (false)
-        , rules        ()
-        , declarations ()
+    DCssAtRule()
+        : m_name         ()
+        , m_prelude      ()
+        , m_has_block    (false)
+        , m_rules        ()
+        , m_declarations ()
     {}
 };
 
 // ================================================================
-//  css_stylesheet
+//  DCssStylesheet
 // ================================================================
 
-// css_stylesheet
+// DCssStylesheet
 //   struct: the top-level result of parsing a .css source.  Holds
 // both bare style rules and at-rules in the order they appeared.
 //
-//   `order` parallels `rules` and `at_rules` and records each
+//   `order` parallels `DRules` and `at_rules` and records each
 // rule's source-order position; the cascade uses it as the
 // final tie-breaker after specificity.  For convenience callers
 // who do not need it can ignore the field.
-struct css_stylesheet
+struct DCssStylesheet
 {
-    std::vector<css_style_rule>     rules;
-    std::vector<css_at_rule>        at_rules;
+    std::vector<DCssStyleRule>     m_rules;
+    std::vector<DCssAtRule>        m_at_rules;
 
-    css_stylesheet()
-        : rules    ()
-        , at_rules ()
+    DCssStylesheet()
+        : m_rules    ()
+        , m_at_rules ()
     {}
 };
 

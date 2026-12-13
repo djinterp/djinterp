@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_program_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./parse_program_tests.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -22,11 +22,11 @@
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::strcmp, std::memcmp, std::strstr
 // djinterp
-#include "../../../../../inc/djinterp/modules/parse/cpp/charset.hpp"     // charset
-#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"  // fixed_diagnostics
-#include "../../../../../inc/djinterp/modules/parse/cpp/machine.hpp"     // DFixedOpSet, machine
-#include "../../../../../inc/djinterp/modules/parse/cpp/pool.hpp"        // pool, DFixedPool
-#include "../../../../../inc/djinterp/modules/parse/cpp/program.hpp"     // program, instr, shape
+#include "../../../../../inc/djinterp/modules/parse/cpp/charset.hpp"     // DCharset
+#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"  // DFixedDiagnostics
+#include "../../../../../inc/djinterp/modules/parse/cpp/machine.hpp"     // DFixedOpSet, DMachine
+#include "../../../../../inc/djinterp/modules/parse/cpp/pool.hpp"        // DPool, DFixedPool
+#include "../../../../../inc/djinterp/modules/parse/cpp/program.hpp"     // DProgram, instr, shape
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
                                                     // uint32_t, uint64_t
@@ -59,9 +59,9 @@ enum
 const DOpShape TOY_SHAPES[P_COUNT] =
 {
     shape(),                                    // P_ANY
-    shape(operand::charset),                    // P_SET  class
-    shape(operand::target, operand::name),      // P_CALL target, name
-    shape(operand::target),                     // P_JUMP target
+    shape(DOperand::charset),                    // P_SET  class
+    shape(DOperand::target, DOperand::name),      // P_CALL target, name
+    shape(DOperand::target),                     // P_JUMP target
     shape()                                     // P_HALT
 };
 
@@ -71,7 +71,7 @@ const DOpShape TOY_SHAPES[P_COUNT] =
 struct DNothingOp
 {
     void operator()(
-        machine& _machine
+        DMachine& _machine
     ) const
     {
         (void)_machine;
@@ -83,7 +83,7 @@ struct DNothingOp
 // toy_registry
 //   function: defines every opcode of the toy family in a registry.
 bool toy_registry(
-    op_set& _ops
+    DOpSet& _ops
 )
 {
     return ( (_ops.def(P_ANY,  "ANY",  DNothingOp()))  &&
@@ -104,10 +104,10 @@ d_tests_parse_charset_membership
 */
 bool d_tests_parse_charset_membership(void)
 {
-    const charset digits  = charset::of("0-9");
-    const charset same    = charset::of("0123456789");
-    const charset letters = charset::of("a-zA-Z");
-    const charset negated = charset::of("^\n");
+    const DCharset digits  = DCharset::of("0-9");
+    const DCharset same    = DCharset::of("0123456789");
+    const DCharset letters = DCharset::of("a-zA-Z");
+    const DCharset negated = DCharset::of("^\n");
 
     // two spellings, one set - the property the pool relies on
     if ( (digits != same)         ||
@@ -152,8 +152,8 @@ d_tests_parse_charset_render
 */
 bool d_tests_parse_charset_render(void)
 {
-    const charset digits  = charset::of("0-9");
-    const charset negated = charset::of("^\n");
+    const DCharset digits  = DCharset::of("0-9");
+    const DCharset negated = DCharset::of("^\n");
     char          text[128];
 
     (void)digits.render(text, sizeof(text));
@@ -170,7 +170,7 @@ bool d_tests_parse_charset_render(void)
         return false;
     }
 
-    charset reparsed;
+    DCharset reparsed;
 
     // the C entry point fills the C++ object directly
     if (d_parse_charset_parse(&reparsed, "0-9") != 0)
@@ -190,9 +190,9 @@ d_tests_parse_charset_algebra
 */
 bool d_tests_parse_charset_algebra(void)
 {
-    const charset digits  = charset::of("0-9");
-    const charset letters = charset::of("a-zA-Z");
-    charset       alnum   = digits;
+    const DCharset digits  = DCharset::of("0-9");
+    const DCharset letters = DCharset::of("a-zA-Z");
+    DCharset       alnum   = digits;
 
     alnum.unite(letters);
 
@@ -235,7 +235,7 @@ bool d_tests_parse_pool_intern(void)
         return false;
     }
 
-    const charset          digits = charset::of("0-9");
+    const DCharset          digits = DCharset::of("0-9");
     const re_std::uint32_t set_at = fixed.intern(digits);
 
     // a class interns as its own 32 bytes and reads back as a class
@@ -249,7 +249,7 @@ bool d_tests_parse_pool_intern(void)
         return false;
     }
 
-    return (fixed.intern(charset::of("0123456789")) == set_at);
+    return (fixed.intern(DCharset::of("0123456789")) == set_at);
 }
 
 /*
@@ -281,9 +281,9 @@ d_tests_parse_pool_digest
 */
 bool d_tests_parse_pool_digest(void)
 {
-    const charset        digits = charset::of("0-9");
+    const DCharset        digits = DCharset::of("0-9");
     DFixedPool<256u, 8u> fixed;
-    pool                 grown;
+    DPool                 grown;
 
     if (!grown.reserve(16u, 2u))
     {
@@ -319,7 +319,7 @@ struct layout
 // emitted with a placeholder and patched once its target is known, which is
 // the shape every generator's backpatching takes.
 bool build(
-    program& _code,
+    DProgram& _code,
     layout&  _at
 )
 {
@@ -328,7 +328,7 @@ bool build(
         return false;
     }
 
-    _at.digits = _code.intern(charset::of("0-9"));
+    _at.digits = _code.intern(DCharset::of("0-9"));
     _at.name   = _code.intern("Number");
     _at.jump   = _code.emit(P_JUMP, D_PARSE_NO_OPERAND);
 
@@ -358,9 +358,9 @@ d_tests_parse_program_build
 */
 bool d_tests_parse_program_build(void)
 {
-    fixed_diagnostics<16u, 1024u> diag;
+    DFixedDiagnostics<16u, 1024u> diag;
     DFixedOpSet<P_COUNT>         ops(FAMILY_TOY);
-    program                       code(FAMILY_TOY);
+    DProgram                       code(FAMILY_TOY);
     layout                        at = { 0u, 0u, 0, 0 };
 
     if ( (!toy_registry(ops))                               ||
@@ -400,10 +400,10 @@ d_tests_parse_program_faults
 */
 bool d_tests_parse_program_faults(void)
 {
-    fixed_diagnostics<16u, 1024u> diag;
+    DFixedDiagnostics<16u, 1024u> diag;
     DFixedOpSet<P_COUNT>         ops(FAMILY_TOY);
     DFixedOpSet<P_COUNT>         foreign(FAMILY_OTHER);
-    program                       code(FAMILY_TOY);
+    DProgram                       code(FAMILY_TOY);
     layout                        at = { 0u, 0u, 0, 0 };
 
     if ( (!toy_registry(ops))       ||
@@ -443,7 +443,7 @@ d_tests_parse_program_format
 bool d_tests_parse_program_format(void)
 {
     DFixedOpSet<P_COUNT> ops(FAMILY_TOY);
-    program               code(FAMILY_TOY);
+    DProgram               code(FAMILY_TOY);
     layout                at = { 0u, 0u, 0, 0 };
     char                  line[128];
 
@@ -492,9 +492,9 @@ d_tests_parse_program_transport
 */
 bool d_tests_parse_program_transport(void)
 {
-    fixed_diagnostics<16u, 1024u> diag;
-    program                       code(FAMILY_TOY);
-    program                       restored;
+    DFixedDiagnostics<16u, 1024u> diag;
+    DProgram                       code(FAMILY_TOY);
+    DProgram                       restored;
     layout                        at = { 0u, 0u, 0, 0 };
     unsigned char                 buffer[1024];
 
@@ -530,8 +530,8 @@ d_tests_parse_program_transport_refusal
 */
 bool d_tests_parse_program_transport_refusal(void)
 {
-    fixed_diagnostics<16u, 1024u> diag;
-    program                       rejected;
+    DFixedDiagnostics<16u, 1024u> diag;
+    DProgram                       rejected;
     unsigned char                 garbage[64];
 
     // any bytes that do not begin with the format's signature
@@ -557,7 +557,7 @@ d_tests_parse_program_fixed
 */
 bool d_tests_parse_program_fixed(void)
 {
-    fixed_diagnostics<16u, 1024u> diag;
+    DFixedDiagnostics<16u, 1024u> diag;
     DFixedOpSet<P_COUNT>         ops(FAMILY_TOY);
     DFixedProgram<4u, 64u, 4u>    embedded(FAMILY_TOY);
 

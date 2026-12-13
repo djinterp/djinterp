@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_notation.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -88,11 +88,11 @@ bool past_default_limit(
     const std::string& _text
 )
 {
-    const vp::peg::program reader =
+    const vp::peg::DProgram reader =
         vp::gen::compile(vp::notation::meta_grammar());
 
-    vp::machine           limited;
-    pr::parse_state<char> state(_text.data(),
+    vp::DMachine           limited;
+    pr::DParseState<char> state(_text.data(),
                                 _text.size(),
                                 0);
 
@@ -102,7 +102,7 @@ bool past_default_limit(
                                    peg_ops());
 
     return ( (!read)                         &&
-             (limited.error == "step limit") );
+             (limited.m_error == "step limit") );
 }
 
 }  // namespace
@@ -113,10 +113,10 @@ bool past_default_limit(
 bool tests_notation_anchor()
 {
     bool        ok = false;
-    vp::ruleset g  = vp::notation::parse_grammar("S = [0-9]+ ;", &ok);
+    vp::DRuleset g  = vp::notation::parse_grammar("S = [0-9]+ ;", &ok);
     if (!ok) { return false; }
 
-    vp::peg::program prog = vp::gen::compile(g);
+    vp::peg::DProgram prog = vp::gen::compile(g);
     return same(prog, digits_program());
 }
 
@@ -126,10 +126,10 @@ bool tests_notation_anchor()
 bool tests_notation_alternation()
 {
     bool        ok = false;
-    vp::ruleset g  = vp::notation::parse_grammar("S = [0-9]+ | [a-z]+ ;", &ok);
+    vp::DRuleset g  = vp::notation::parse_grammar("S = [0-9]+ | [a-z]+ ;", &ok);
     if (!ok) { return false; }
 
-    vp::peg::program prog = vp::gen::compile(g);
+    vp::peg::DProgram prog = vp::gen::compile(g);
     if (!accept(prog, "123"))  { return false; }
     if (!accept(prog, "abc"))  { return false; }
     if ( accept(prog, "12a"))  { return false; }
@@ -143,12 +143,12 @@ bool tests_notation_alternation()
 bool tests_notation_plus_literal()
 {
     bool        ok = false;
-    vp::ruleset g  = vp::notation::parse_grammar(
+    vp::DRuleset g  = vp::notation::parse_grammar(
         "Expr = Term '+' Expr | Term ;\n"
         "Term = [0-9]+ ;", &ok);
     if (!ok) { return false; }
 
-    vp::peg::program prog = vp::gen::compile(g);
+    vp::peg::DProgram prog = vp::gen::compile(g);
     if (!accept(prog, "1"))     { return false; }
     if (!accept(prog, "1+2"))   { return false; }
     if (!accept(prog, "1+2+3")) { return false; }
@@ -180,28 +180,28 @@ bool tests_notation_large_grammar()
     bool choice_read = false;
     bool junk_read   = true;
 
-    const vp::ruleset chained = vp::notation::parse_grammar(chain,
+    const vp::DRuleset chained = vp::notation::parse_grammar(chain,
                                                             &chain_read);
-    const vp::ruleset chosen  = vp::notation::parse_grammar(choices,
+    const vp::DRuleset chosen  = vp::notation::parse_grammar(choices,
                                                             &choice_read);
-    const vp::ruleset junk    = vp::notation::parse_grammar(chain + "x",
+    const vp::DRuleset junk    = vp::notation::parse_grammar(chain + "x",
                                                             &junk_read);
 
     // each text is past the default limit, and the grammars are read whole
     if ( (!past_default_limit(chain))            ||
          (!past_default_limit(choices))          ||
          (!chain_read)                           ||
-         (chained.rules.size() != 1000u)         ||
+         (chained.m_rules.size() != 1000u)         ||
          (!choice_read)                          ||
-         (chosen.rules.size() != 2u)             ||
-         (chosen.rules[0].alts.size() != 10000u) ||
+         (chosen.m_rules.size() != 2u)             ||
+         (chosen.m_rules[0].m_alts.size() != 10000u) ||
          (junk_read)                             ||
-         (!junk.rules.empty()) )
+         (!junk.m_rules.empty()) )
     {
         return false;
     }
 
-    const vp::peg::program program = vp::gen::compile(chained);
+    const vp::peg::DProgram program = vp::gen::compile(chained);
 
     // the chain's parser takes letters and then a digit, and nothing else
     if ( (!accept(program, "abc7"))  ||
@@ -212,11 +212,11 @@ bool tests_notation_large_grammar()
         return false;
     }
 
-    vp::session session;
+    vp::DSession session;
 
-    return ( (session.load(chain, vp::frontend::metacircular).ok)  &&
-             (session.match("xyz0").ok)                            &&
-             (!session.match("xyz").ok)                            );
+    return ( (session.load(chain, vp::DFrontend::metacircular).m_ok)  &&
+             (session.match("xyz0").m_ok)                            &&
+             (!session.match("xyz").m_ok)                            );
 }
 
 }  // namespace testing

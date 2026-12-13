@@ -854,7 +854,7 @@ NS_INTERNAL
         static const expr_signature table =
             expr_signature(expr_signature::standard()).define(
                 expr_op_kind::index,
-                operator_descriptor(1,
+                DOperatorDescriptor(1,
                                     expr_precedence_index,
                                     DAssocLeft,
                                     DFixPostfix,
@@ -877,7 +877,7 @@ NS_INTERNAL
             &expr_op_of_token,
             &expr_is_bracket_token,
             &expr_is_bracket_token);
-        const parse::parse_result<expr_term> parsed =
+        const parse::DParseResult<expr_term> parsed =
             ::djinterp::parse_expression(_tokens, grammar);
 
         // the term

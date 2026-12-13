@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/prism.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PRISM_HPP
@@ -218,7 +218,7 @@ std::basic_string<Element> compose(
 // 3.  prism
 //==============================================================================
 
-// prism
+// DPrism
 //   class: bundles the parse and compose legs of the round trip
 // into a single value.  The two functions are dual: parse covariant
 // in the carrier, compose contravariant.  On Lang they are mutual
@@ -233,23 +233,23 @@ std::basic_string<Element> compose(
 //   Element    the surface element type (char by default).
 template<typename Carrier,
          typename Element = char>
-class prism
+class DPrism
 {
 public:
     using carrier_type  = Carrier;
     using element_type  = Element;
-    using state_type    = parse_state<Element>;
+    using state_type    = DParseState<Element>;
     using surface_type  = std::basic_string<Element>;
-    using parser_type   = parser<Carrier, Element>;
+    using parser_type   = DParser<Carrier, Element>;
     using compose_fn    =
         std::function<surface_type(const Carrier&)>;
 
-    prism()
+    DPrism()
         : m_parse(),
           m_compose()
     {}
 
-    prism(
+    DPrism(
         parser_type _parse,
         compose_fn  _compose
     )
@@ -261,7 +261,7 @@ public:
     //   method: the partial direction Σ* ⇀ μF.  Returns success on
     // every s ∈ Lang and an error otherwise.
     D_NODISCARD
-    parse_result<Carrier>
+    DParseResult<Carrier>
     parse(
         state_type& _state
     ) const
@@ -273,7 +273,7 @@ public:
     //   convenience: builds a parse_state over the surface string
     // and runs the parser.
     D_NODISCARD
-    parse_result<Carrier>
+    DParseResult<Carrier>
     parse(
         const surface_type& _surface
     ) const
@@ -326,13 +326,13 @@ private:
 template<typename Carrier,
          typename Element = char>
 D_NODISCARD
-prism<Carrier, Element> make_prism(
-    parser<Carrier, Element> _parse,
+DPrism<Carrier, Element> make_prism(
+    DParser<Carrier, Element> _parse,
     std::function<std::basic_string<Element>( const Carrier&)> _compose
 )
 {
-    return prism<Carrier, Element>(
-        static_cast<parser<Carrier, Element>&&>(_parse),
+    return DPrism<Carrier, Element>(
+        static_cast<DParser<Carrier, Element>&&>(_parse),
         static_cast<std::function<std::basic_string<Element>(
             const Carrier&)>&&>(_compose));
 }
@@ -344,8 +344,8 @@ prism<Carrier, Element> make_prism(
 template<typename Carrier,
          typename Element = char>
 D_NODISCARD
-prism<Carrier, Element> make_prism_via_traits(
-    parser<Carrier, Element> _parse
+DPrism<Carrier, Element> make_prism_via_traits(
+    DParser<Carrier, Element> _parse
 )
 {
     static_assert(
@@ -355,8 +355,8 @@ prism<Carrier, Element> make_prism_via_traits(
 
     using surface_type = std::basic_string<Element>;
 
-    return prism<Carrier, Element>(
-        static_cast<parser<Carrier, Element>&&>(_parse),
+    return DPrism<Carrier, Element>(
+        static_cast<DParser<Carrier, Element>&&>(_parse),
         [](const Carrier& _t) -> surface_type
         {
             // the compose leg is cata[φ] over recursive_traits<
@@ -399,8 +399,8 @@ template<typename Carrier,
          typename Forward,
          typename Backward>
 D_NODISCARD
-prism<Other, Element> dimap(
-    const prism<Carrier, Element>& _p,
+DPrism<Other, Element> dimap(
+    const DPrism<Carrier, Element>& _p,
     Forward                        _f,
     Backward                       _g
 )
@@ -408,7 +408,7 @@ prism<Other, Element> dimap(
     // profunctor_traits expects (pre, post); we receive (post, pre)
     // in the prism order.  Reorder at the boundary.
     return ::djinterp::profunctor_traits<
-               prism<Carrier, Element>
+               DPrism<Carrier, Element>
            >::dimap(_p, _g, _f);
 }
 
@@ -430,16 +430,16 @@ template<typename Carrier,
          typename Element>
 D_NODISCARD
 bool check_compose_parse(
-    const prism<Carrier, Element>& _p,
+    const DPrism<Carrier, Element>& _p,
     const Carrier&                 _t
 )
 {
     std::basic_string<Element> surface = _p.compose(_t);
 
-    parse_state<Element> state(
+    DParseState<Element> state(
         surface.data(), surface.size(), 0);
 
-    parse_result<Carrier> r = _p.parse(state);
+    DParseResult<Carrier> r = _p.parse(state);
 
     if (!r.ok())
     {
@@ -459,13 +459,13 @@ template<typename Carrier,
          typename Element>
 D_NODISCARD
 bool check_parse_compose(
-    const prism<Carrier, Element>&    _p,
+    const DPrism<Carrier, Element>&    _p,
     const std::basic_string<Element>& _s
 )
 {
-    parse_state<Element> state(_s.data(), _s.size(), 0);
+    DParseState<Element> state(_s.data(), _s.size(), 0);
 
-    parse_result<Carrier> r = _p.parse(state);
+    DParseResult<Carrier> r = _p.parse(state);
 
     if (!r.ok())
     {
@@ -490,7 +490,7 @@ NS_END  // parse
 
 template<typename Carrier,
          typename Element>
-struct profunctor_traits<parse::prism<Carrier, Element>, void>
+struct profunctor_traits<parse::DPrism<Carrier, Element>, void>
 {
     using is_specialized = std::true_type;
 
@@ -501,32 +501,32 @@ struct profunctor_traits<parse::prism<Carrier, Element>, void>
              typename Post>
     static
     auto dimap(
-        const parse::prism<Carrier, Element>& _p,
+        const parse::DPrism<Carrier, Element>& _p,
         Pre                                   _pre,
         Post                                  _post
-    ) -> parse::prism< typename std::decay<decltype( _post(std::declval<Carrier>()))>::type, Element>
+    ) -> parse::DPrism< typename std::decay<decltype( _post(std::declval<Carrier>()))>::type, Element>
     {
         using post_type =
             typename std::decay<decltype(
                 _post(std::declval<Carrier>()))>::type;
-        using state_type   = parse::parse_state<Element>;
+        using state_type   = parse::DParseState<Element>;
         using surface_type = std::basic_string<Element>;
-        using parser_type  = parse::parser<post_type, Element>;
+        using parser_type  = parse::DParser<post_type, Element>;
         using compose_fn   =
             std::function<surface_type(const post_type&)>;
 
         parser_type lifted_parse(
             [_p, _post](state_type& _state)
-                -> parse::parse_result<post_type>
+                -> parse::DParseResult<post_type>
             {
-                parse::parse_result<Carrier> r = _p.parse(_state);
+                parse::DParseResult<Carrier> r = _p.parse(_state);
 
                 if (!r.ok())
                 {
-                    return parse::parse_result<post_type>(r.error());
+                    return parse::DParseResult<post_type>(r.error());
                 }
 
-                return parse::parse_result<post_type>(
+                return parse::DParseResult<post_type>(
                     _post(r.value()));
             });
 
@@ -536,7 +536,7 @@ struct profunctor_traits<parse::prism<Carrier, Element>, void>
                 return _p.compose(_pre(_d));
             };
 
-        return parse::prism<post_type, Element>(
+        return parse::DPrism<post_type, Element>(
             static_cast<parser_type&&>(lifted_parse),
             static_cast<compose_fn&&>(lifted_compose));
     }

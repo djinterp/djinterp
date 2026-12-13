@@ -23,7 +23,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_def_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_DEF_PARSER_HPP
@@ -85,27 +85,27 @@ namespace def_symbol_kind
 // function/method definitions with their internal structure
 // (parameters, local variables, call expressions, member
 // references, return statements).
-class cpp_def_parser
-    : public parser_base<cpp_def_parser>
+class DCppDefParser
+    : public parser_base<DCppDefParser>
 {
 public:
     using input_type  = char;
     using result_type = arena::node_id;
 
-    explicit cpp_def_parser
+    explicit DCppDefParser
     (
-        parse_context&                  _ctx,
+        DParseContext&                  _ctx,
         const char*                     _filename   = "input.cpp",
         const char*                     _standard   = "-std=c++17",
         const std::vector<const char*>& _extra_args = {}
     );
 
-    parse_result<result_type> do_parse(
-        parse_state<input_type>& _state
+    DParseResult<result_type> do_parse(
+        DParseState<input_type>& _state
     );
 
 private:
-    parse_context&              m_ctx;
+    DParseContext&              m_ctx;
     const char*                 m_filename;
     std::vector<const char*>    m_args;
 };

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_error.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <climits>
@@ -28,7 +28,7 @@ documents, so a descriptor is never in an indeterminate state.
 */
 bool tests_parse_error_default_construction()
 {
-    dp::parse_error error;
+    dp::DParseError error;
 
     // a default descriptor describes a failure, so it can never be
     // mistaken for a successful parse
@@ -41,9 +41,9 @@ bool tests_parse_error_default_construction()
     D_PA_CHECK(error.message().size() == 0u);
 
     // the type is default-constructible and defaults deterministically
-    D_PA_CHECK(std::is_default_constructible<dp::parse_error>::value);
+    D_PA_CHECK(std::is_default_constructible<dp::DParseError>::value);
 
-    dp::parse_error other;
+    dp::DParseError other;
 
     D_PA_CHECK(error == other);
 
@@ -63,7 +63,7 @@ bool tests_parse_error_string_construction()
 {
     const std::string message("unexpected token near column 4");
 
-    dp::parse_error error(dp::DParseStatusMalformed, 4u, message);
+    dp::DParseError error(dp::DParseStatusMalformed, 4u, message);
 
     // every field is carried through unchanged
     D_PA_CHECK(error.status()  == dp::DParseStatusMalformed);
@@ -77,14 +77,14 @@ bool tests_parse_error_string_construction()
     embedded.push_back('\0');
     embedded.append("after");
 
-    dp::parse_error nul_error(dp::DParseStatusFailure, 0u, embedded);
+    dp::DParseError nul_error(dp::DParseStatusFailure, 0u, embedded);
 
     D_PA_CHECK(nul_error.message().size() == 12u);
     D_PA_CHECK(nul_error.message() == embedded);
     D_PA_CHECK(nul_error.message()[6] == '\0');
 
     // an explicitly empty message is a legitimate message
-    dp::parse_error empty_error(dp::DParseStatusOverflow,
+    dp::DParseError empty_error(dp::DParseStatusOverflow,
                                 9u,
                                 std::string());
 
@@ -105,7 +105,7 @@ overload, and that omitting it leaves the other two fields intact.
 */
 bool tests_parse_error_default_message()
 {
-    dp::parse_error implicit(dp::DParseStatusEndOfInput, 17u);
+    dp::DParseError implicit(dp::DParseStatusEndOfInput, 17u);
 
     // the defaulted message is empty, and nothing else is disturbed
     D_PA_CHECK(implicit.message().empty());
@@ -113,7 +113,7 @@ bool tests_parse_error_default_message()
     D_PA_CHECK(implicit.offset() == 17u);
 
     // omitting the argument and passing an empty string are the same thing
-    dp::parse_error explicit_empty(dp::DParseStatusEndOfInput,
+    dp::DParseError explicit_empty(dp::DParseStatusEndOfInput,
                                    17u,
                                    std::string());
 
@@ -136,7 +136,7 @@ bool tests_parse_error_cstring_construction()
 {
     // a literal argument binds to const char*, which is an exact match and
     // therefore preferred over the user conversion to std::string
-    dp::parse_error error(dp::DParseStatusMalformed, 2u, "bad escape");
+    dp::DParseError error(dp::DParseStatusMalformed, 2u, "bad escape");
 
     D_PA_CHECK(error.status()  == dp::DParseStatusMalformed);
     D_PA_CHECK(error.offset()  == 2u);
@@ -145,12 +145,12 @@ bool tests_parse_error_cstring_construction()
 
     // the empty literal is not the null pointer, and must be carried as an
     // ordinary empty message
-    dp::parse_error empty(dp::DParseStatusFailure, 0u, "");
+    dp::DParseError empty(dp::DParseStatusFailure, 0u, "");
 
     D_PA_CHECK(empty.message().empty());
 
     // both overloads agree when given the same text
-    dp::parse_error via_string(dp::DParseStatusMalformed,
+    dp::DParseError via_string(dp::DParseStatusMalformed,
                                2u,
                                std::string("bad escape"));
 
@@ -174,7 +174,7 @@ bool tests_parse_error_cstring_null_message()
 {
     const char* no_message = nullptr;
 
-    dp::parse_error error(dp::DParseStatusOverflow, 33u, no_message);
+    dp::DParseError error(dp::DParseStatusOverflow, 33u, no_message);
 
     // the guard converts null to empty instead of constructing a
     // std::string from a null pointer
@@ -186,12 +186,12 @@ bool tests_parse_error_cstring_null_message()
     D_PA_CHECK(error.offset() == 33u);
 
     // null and "" are indistinguishable once stored
-    dp::parse_error from_empty(dp::DParseStatusOverflow, 33u, "");
+    dp::DParseError from_empty(dp::DParseStatusOverflow, 33u, "");
 
     D_PA_CHECK(error == from_empty);
 
     // and the same holds for a literal null cast to the pointer type
-    dp::parse_error cast_null(dp::DParseStatusFailure,
+    dp::DParseError cast_null(dp::DParseStatusFailure,
                               0u,
                               static_cast<const char*>(nullptr));
 
@@ -214,7 +214,7 @@ bool tests_parse_error_message_is_owning()
 {
     char buffer[16] = "original";
 
-    dp::parse_error error(dp::DParseStatusMalformed, 1u, buffer);
+    dp::DParseError error(dp::DParseStatusMalformed, 1u, buffer);
 
     D_PA_CHECK(error.message() == std::string("original"));
 
@@ -231,11 +231,11 @@ bool tests_parse_error_message_is_owning()
                static_cast<const char*>(buffer));
 
     // a message whose source has left scope entirely is still readable
-    dp::parse_error outlives(dp::DParseStatusFailure, 0u, "");
+    dp::DParseError outlives(dp::DParseStatusFailure, 0u, "");
 
     {
         std::string temporary("temporary text");
-        outlives = dp::parse_error(dp::DParseStatusFailure, 5u, temporary);
+        outlives = dp::DParseError(dp::DParseStatusFailure, 5u, temporary);
     }
 
     D_PA_CHECK(outlives.message() == std::string("temporary text"));
@@ -255,10 +255,10 @@ copies it freely on every error-side propagation.
 */
 bool tests_parse_error_copy_semantics()
 {
-    dp::parse_error original(dp::DParseStatusMalformed, 7u, "original");
+    dp::DParseError original(dp::DParseStatusMalformed, 7u, "original");
 
     // copy construction is field-for-field
-    dp::parse_error copied(original);
+    dp::DParseError copied(original);
 
     D_PA_CHECK(copied.status()  == dp::DParseStatusMalformed);
     D_PA_CHECK(copied.offset()  == 7u);
@@ -266,7 +266,7 @@ bool tests_parse_error_copy_semantics()
     D_PA_CHECK(copied == original);
 
     // copy assignment replaces every field, including across statuses
-    dp::parse_error assigned(dp::DParseStatusSuccess, 0u, "placeholder");
+    dp::DParseError assigned(dp::DParseStatusSuccess, 0u, "placeholder");
     assigned = original;
 
     D_PA_CHECK(assigned == original);
@@ -279,7 +279,7 @@ bool tests_parse_error_copy_semantics()
     D_PA_CHECK(assigned.message() == std::string("original"));
 
     // the copy is genuinely independent: reassigning one leaves the other
-    copied = dp::parse_error(dp::DParseStatusOverflow, 99u, "changed");
+    copied = dp::DParseError(dp::DParseStatusOverflow, 99u, "changed");
 
     D_PA_CHECK(original.status()  == dp::DParseStatusMalformed);
     D_PA_CHECK(original.offset()  == 7u);
@@ -300,32 +300,32 @@ what makes parse_result equality well defined.
 */
 bool tests_parse_error_equality_fields()
 {
-    dp::parse_error base(dp::DParseStatusMalformed, 5u, "message");
+    dp::DParseError base(dp::DParseStatusMalformed, 5u, "message");
 
     // an identical descriptor is equal
-    dp::parse_error same(dp::DParseStatusMalformed, 5u, "message");
+    dp::DParseError same(dp::DParseStatusMalformed, 5u, "message");
 
     D_PA_CHECK(base == same);
 
     // status alone differing is enough to break equality
-    dp::parse_error other_status(dp::DParseStatusOverflow, 5u, "message");
+    dp::DParseError other_status(dp::DParseStatusOverflow, 5u, "message");
 
     D_PA_CHECK(!(base == other_status));
 
     // offset alone differing is enough
-    dp::parse_error other_offset(dp::DParseStatusMalformed, 6u, "message");
+    dp::DParseError other_offset(dp::DParseStatusMalformed, 6u, "message");
 
     D_PA_CHECK(!(base == other_offset));
 
     // message alone differing is enough, including by case and by length
-    dp::parse_error other_message(dp::DParseStatusMalformed, 5u, "Message");
-    dp::parse_error longer(dp::DParseStatusMalformed, 5u, "message ");
+    dp::DParseError other_message(dp::DParseStatusMalformed, 5u, "Message");
+    dp::DParseError longer(dp::DParseStatusMalformed, 5u, "message ");
 
     D_PA_CHECK(!(base == other_message));
     D_PA_CHECK(!(base == longer));
 
     // an empty message differs from a non-empty one
-    dp::parse_error empty_message(dp::DParseStatusMalformed, 5u);
+    dp::DParseError empty_message(dp::DParseStatusMalformed, 5u);
 
     D_PA_CHECK(!(base == empty_message));
 
@@ -343,12 +343,12 @@ compared, deduplicated, and used as expected values in assertions.
 */
 bool tests_parse_error_equality_axioms()
 {
-    const dp::parse_error samples[4] =
+    const dp::DParseError samples[4] =
     {
-        dp::parse_error(),
-        dp::parse_error(dp::DParseStatusMalformed, 5u, "a"),
-        dp::parse_error(dp::DParseStatusMalformed, 6u, "a"),
-        dp::parse_error(dp::DParseStatusOverflow,  5u, "b")
+        dp::DParseError(),
+        dp::DParseError(dp::DParseStatusMalformed, 5u, "a"),
+        dp::DParseError(dp::DParseStatusMalformed, 6u, "a"),
+        dp::DParseError(dp::DParseStatusOverflow,  5u, "b")
     };
 
     std::size_t i;
@@ -381,9 +381,9 @@ bool tests_parse_error_equality_axioms()
     }
 
     // transitivity across three separately built but equal descriptors
-    dp::parse_error first(dp::DParseStatusEndOfInput, 3u, "eoi");
-    dp::parse_error second(dp::DParseStatusEndOfInput, 3u, "eoi");
-    dp::parse_error third(dp::DParseStatusEndOfInput, 3u, "eoi");
+    dp::DParseError first(dp::DParseStatusEndOfInput, 3u, "eoi");
+    dp::DParseError second(dp::DParseStatusEndOfInput, 3u, "eoi");
+    dp::DParseError third(dp::DParseStatusEndOfInput, 3u, "eoi");
 
     D_PA_CHECK(first == second);
     D_PA_CHECK(second == third);
@@ -403,12 +403,12 @@ independent implementation that could drift.
 */
 bool tests_parse_error_inequality()
 {
-    const dp::parse_error samples[4] =
+    const dp::DParseError samples[4] =
     {
-        dp::parse_error(),
-        dp::parse_error(dp::DParseStatusFailure, 0u, "x"),
-        dp::parse_error(dp::DParseStatusFailure, 1u, "x"),
-        dp::parse_error(dp::DParseStatusUserBase, 1u, "x")
+        dp::DParseError(),
+        dp::DParseError(dp::DParseStatusFailure, 0u, "x"),
+        dp::DParseError(dp::DParseStatusFailure, 1u, "x"),
+        dp::DParseError(dp::DParseStatusUserBase, 1u, "x")
     };
 
     std::size_t i;
@@ -453,14 +453,14 @@ bool tests_parse_error_extreme_fields()
         static_cast<std::size_t>(-1);
 
     // the largest offset the field can hold survives unchanged
-    dp::parse_error huge(dp::DParseStatusEndOfInput, max_offset, "far");
+    dp::DParseError huge(dp::DParseStatusEndOfInput, max_offset, "far");
 
     D_PA_CHECK(huge.offset() == max_offset);
     D_PA_CHECK(huge.offset() > 0u);
 
     // the status field spans the whole of int32_t
-    dp::parse_error low(INT32_MIN, 0u, "low");
-    dp::parse_error high(INT32_MAX, 0u, "high");
+    dp::DParseError low(INT32_MIN, 0u, "low");
+    dp::DParseError high(INT32_MAX, 0u, "high");
 
     D_PA_CHECK(low.status()  == INT32_MIN);
     D_PA_CHECK(high.status() == INT32_MAX);
@@ -469,17 +469,17 @@ bool tests_parse_error_extreme_fields()
     // a long message is stored whole, not truncated to a buffer size
     std::string long_message(4096u, 'z');
 
-    dp::parse_error verbose(dp::DParseStatusMalformed, 1u, long_message);
+    dp::DParseError verbose(dp::DParseStatusMalformed, 1u, long_message);
 
     D_PA_CHECK(verbose.message().size() == 4096u);
     D_PA_CHECK(verbose.message() == long_message);
     D_PA_CHECK(verbose.message()[4095] == 'z');
 
     // extreme descriptors still compare on all three fields
-    dp::parse_error huge_again(dp::DParseStatusEndOfInput,
+    dp::DParseError huge_again(dp::DParseStatusEndOfInput,
                                max_offset,
                                "far");
-    dp::parse_error huge_shifted(dp::DParseStatusEndOfInput,
+    dp::DParseError huge_shifted(dp::DParseStatusEndOfInput,
                                  max_offset - 1u,
                                  "far");
 

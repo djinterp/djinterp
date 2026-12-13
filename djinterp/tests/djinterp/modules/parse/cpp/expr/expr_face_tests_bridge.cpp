@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/expr/expr_face_tests_bridge.cpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #include "./expr_face_tests.hpp"  // corresponding header
@@ -41,7 +41,7 @@ using djinterp::parse::expr::DResult;
 
 // DTestsFaceV1
 //   type: the stand-in instantiation of v1's term.
-using DTestsFaceV1 = djinterp::expression<re_std::uint32_t, std::string>;
+using DTestsFaceV1 = djinterp::DExpression<re_std::uint32_t, std::string>;
 
 
 //==============================================================================
@@ -163,7 +163,7 @@ d_tests_face_v1_of(
 //   type: an annotated term of the stand-in's operators and atoms, each node
 // carrying an int.
 using DTestsFaceAnnotated =
-    djinterp::annotated_expression<re_std::uint32_t, std::string, int>;
+    djinterp::DAnnotatedExpression<re_std::uint32_t, std::string, int>;
 
 /*
 d_tests_face_annotated_leaf, d_tests_face_annotated_apply
@@ -208,7 +208,7 @@ template<typename OpId,
          typename Annotation>
 Annotation
 d_tests_face_annotation_sum(
-    const djinterp::annotated_expression<OpId, Atom, Annotation>& _node
+    const djinterp::DAnnotatedExpression<OpId, Atom, Annotation>& _node
 )
 {
     Annotation sum = _node.head();
@@ -219,7 +219,7 @@ d_tests_face_annotation_sum(
     }
 
     const std::vector<std::shared_ptr<
-        djinterp::annotated_expression<OpId, Atom, Annotation> > >& children =
+        djinterp::DAnnotatedExpression<OpId, Atom, Annotation> > >& children =
         _node.unwrap().children();
 
     for (std::size_t i = 0u; i < children.size(); ++i)
@@ -409,28 +409,28 @@ bool
 d_tests_face_bridge_from(void)
 {
 #if (D_TESTS_FACE_BRIDGE == 1)
-    using djinterp::operator_descriptor;
+    using djinterp::DOperatorDescriptor;
 
-    djinterp::operator_signature<int> table;
+    djinterp::DOperatorSignature<int> table;
 
-    table.define(1, operator_descriptor(2, 50, djinterp::DAssocLeft,
+    table.define(1, DOperatorDescriptor(2, 50, djinterp::DAssocLeft,
                                         djinterp::DFixInfix, "+", true, true))
-         .define(2, operator_descriptor(2, 50, djinterp::DAssocLeft,
+         .define(2, DOperatorDescriptor(2, 50, djinterp::DAssocLeft,
                                         djinterp::DFixInfix, "-"))
-         .define(3, operator_descriptor(2, 60, djinterp::DAssocLeft,
+         .define(3, DOperatorDescriptor(2, 60, djinterp::DAssocLeft,
                                         djinterp::DFixInfix, "*", true,
                                         true))
-         .define(4, operator_descriptor(2, 60, djinterp::DAssocLeft,
+         .define(4, DOperatorDescriptor(2, 60, djinterp::DAssocLeft,
                                         djinterp::DFixInfix, "mod"))
-         .define(5, operator_descriptor(2, 80, djinterp::DAssocRight,
+         .define(5, DOperatorDescriptor(2, 80, djinterp::DAssocRight,
                                         djinterp::DFixInfix, "^"))
-         .define(6, operator_descriptor(1, 70, djinterp::DAssocRight,
+         .define(6, DOperatorDescriptor(1, 70, djinterp::DAssocRight,
                                         djinterp::DFixPrefix, "-"))
-         .define(7, operator_descriptor(1, 90, djinterp::DAssocLeft,
+         .define(7, DOperatorDescriptor(1, 90, djinterp::DAssocLeft,
                                         djinterp::DFixPostfix, "!"))
-         .define(8, operator_descriptor(0, 0, djinterp::DAssocNone,
+         .define(8, DOperatorDescriptor(0, 0, djinterp::DAssocNone,
                                         djinterp::DFixNullary, "pi"))
-         .define(9, operator_descriptor(1, 0, djinterp::DAssocNone,
+         .define(9, DOperatorDescriptor(1, 0, djinterp::DAssocNone,
                                         djinterp::DFixMatchfix, "|"));
 
     DSignature        s;
@@ -516,7 +516,7 @@ d_tests_face_bridge_annotated(void)
     // the children are the node's type
     D_TEST_REQUIRE( (std::is_same<
                         DTestsFaceAnnotated::layer_type,
-                        djinterp::expr_layer<
+                        djinterp::DExprLayer<
                             re_std::uint32_t, std::string,
                             std::shared_ptr<DTestsFaceAnnotated> > >::value) );
     D_TEST_REQUIRE( (std::is_base_of<DTestsFaceCofree,
@@ -540,7 +540,7 @@ d_tests_face_bridge_annotated(void)
     D_TEST_REQUIRE(d_tests_face_annotation_sum(term) == 36);
 
     // the map keeps the term and the type
-    const djinterp::annotated_expression<re_std::uint32_t, std::string,
+    const djinterp::DAnnotatedExpression<re_std::uint32_t, std::string,
                                          std::string> named =
         djinterp::cofree_map(term,
                              [](int _n) -> std::string
@@ -566,7 +566,7 @@ d_tests_face_bridge_annotated(void)
     // functor_map and duplicate, through the traits
     const DTestsFaceAnnotated doubled =
         djinterp::functor_map(term, [](int _n) { return _n * 2; });
-    const djinterp::annotated_expression<re_std::uint32_t, std::string,
+    const djinterp::DAnnotatedExpression<re_std::uint32_t, std::string,
                                          DTestsFaceAnnotated> copies =
         djinterp::duplicate(term);
 
@@ -577,7 +577,7 @@ d_tests_face_bridge_annotated(void)
     // the annotated fold: annotations and leaves counted, children folded
     const int folded = djinterp::annotated_cata<int>(
         [](int _annotation,
-           const djinterp::expr_layer<re_std::uint32_t, std::string, int>&
+           const djinterp::DExprLayer<re_std::uint32_t, std::string, int>&
                _layer) -> int
         {
             int sum = _annotation;

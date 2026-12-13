@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/dom_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_DOM_NODE_HPP
@@ -60,30 +60,30 @@ NS_DJINTERP
 // I.   dom_string_id / null_string
 // =============================================================================
 
-// dom_string_id
+// DDomStringId
 //   type: index into a dom_string_table.  Zero is the null
 // sentinel (empty / unset).
-using dom_string_id = re_std::uint32_t;
+using DDomStringId = re_std::uint32_t;
 
 // D_DOM_NULL_STRING
 //   constant: sentinel string ID meaning "no string".
-constexpr dom_string_id D_DOM_NULL_STRING = 0;
+constexpr DDomStringId D_DOM_NULL_STRING = 0;
 
 // =============================================================================
 // II.  dom_string_table
 // =============================================================================
 
-// dom_string_table
+// DDomStringTable
 //   class: simple string interning table.  Maps strings to
 // compact integer IDs for storage in dom_node payloads.
 // Lifetime-coupled to the owning dom_tree_base — all string
 // IDs are valid as long as the table exists.
 //
 //   Slot 0 is permanently reserved as the empty/null string.
-class dom_string_table
+class DDomStringTable
 {
 public:
-    dom_string_table()
+    DDomStringTable()
         : m_strings(1, "")
         , m_index()
     {
@@ -92,7 +92,7 @@ public:
     // intern
     //   method: returns the ID for _str, inserting it if this
     // is the first time it has been seen.
-    dom_string_id intern(
+    DDomStringId intern(
         const std::string& _str
     )
     {
@@ -108,8 +108,8 @@ public:
             return it->second;
         }
 
-        dom_string_id id =
-            static_cast<dom_string_id>(m_strings.size());
+        DDomStringId id =
+            static_cast<DDomStringId>(m_strings.size());
         m_strings.push_back(_str);
         m_index.emplace(_str, id);
 
@@ -120,7 +120,7 @@ public:
     //   method: returns the string for the given ID.
     // ID 0 returns the empty string.
     const std::string& resolve(
-        dom_string_id _id
+        DDomStringId _id
     ) const
     {
         if (_id >= m_strings.size())
@@ -153,119 +153,119 @@ public:
 
 private:
     std::vector<std::string>                         m_strings;
-    std::unordered_map<std::string, dom_string_id>   m_index;
+    std::unordered_map<std::string, DDomStringId>   m_index;
 };
 
 // =============================================================================
 // III. dom_node
 // =============================================================================
 
-// dom_node
+// DDomNode
 //   struct: base DOM node payload for parsed C/C++ source code.
 // Contains all fields common to both languages.  Fixed-size and
 // value-semantic for arena storage.
 //
 //   String fields are dom_string_id indices into the owning
 // tree's dom_string_table.  The node does not own strings.
-struct dom_node
+struct DDomNode
 {
     // ---- identity ----
 
     // kind
     //   field: symbol_kind value classifying this declaration.
-    re_std::uint16_t   kind;
+    re_std::uint16_t   m_kind;
 
     // access
     //   field: access_specifier value (public/protected/private).
-    re_std::uint8_t    access;
+    re_std::uint8_t    m_access;
 
     // storage
     //   field: packed storage-class flags (see cpp_storage_flag).
-    re_std::uint8_t    storage;
+    re_std::uint8_t    m_storage;
 
     // qualifiers
     //   field: bitfield combining cv-qualifiers, storage class,
     // and language-specific modifiers.  Use the predicates from
     // common.hpp / cpp.hpp (is_const, is_virtual, etc.) directly
     // on this field.
-    re_std::uint64_t   qualifiers;
+    re_std::uint64_t   m_qualifiers;
 
     // stable_id
     //   field: persistent identity hash for diffing across
     // parses.  Matches arena_node::stable_id semantics.
-    re_std::uint64_t   stable_id;
+    re_std::uint64_t   m_stable_id;
 
     // ---- string references ----
 
     // name
     //   field: the unqualified name of the declaration.
     // D_DOM_NULL_STRING for anonymous entities.
-    dom_string_id   name;
+    DDomStringId   m_name;
 
     // type_spelling
     //   field: textual representation of the declared type
     // (e.g. "const int*", "std::vector<int>").
-    dom_string_id   type_spelling;
+    DDomStringId   m_type_spelling;
 
     // comment
     //   field: raw documentation comment text.
-    dom_string_id   comment;
+    DDomStringId   m_comment;
 
     // ---- source location ----
 
     // file
     //   field: string ID of the source file path.
-    dom_string_id   file;
+    DDomStringId   m_file;
 
     // line
     //   field: 1-based source line.  0 = unknown.
-    re_std::uint32_t   line;
+    re_std::uint32_t   m_line;
 
     // column
     //   field: 1-based source column.  0 = unknown.
-    re_std::uint32_t   column;
+    re_std::uint32_t   m_column;
 
     // ---- flags ----
 
     // is_definition
     //   field: true if this node is a definition (as opposed
     // to a forward declaration).
-    bool            is_definition;
+    bool            m_is_definition;
 
     // ============================================================
     //  construction
     // ============================================================
 
-    dom_node()
-        : kind(symbol_kind::unknown)
-        , access(access_specifier::unspecified)
-        , storage(0)
-        , qualifiers(qualifier::none)
-        , stable_id(0)
-        , name(D_DOM_NULL_STRING)
-        , type_spelling(D_DOM_NULL_STRING)
-        , comment(D_DOM_NULL_STRING)
-        , file(D_DOM_NULL_STRING)
-        , line(0)
-        , column(0)
-        , is_definition(false)
+    DDomNode()
+        : m_kind(symbol_kind::unknown)
+        , m_access(access_specifier::unspecified)
+        , m_storage(0)
+        , m_qualifiers(qualifier::none)
+        , m_stable_id(0)
+        , m_name(D_DOM_NULL_STRING)
+        , m_type_spelling(D_DOM_NULL_STRING)
+        , m_comment(D_DOM_NULL_STRING)
+        , m_file(D_DOM_NULL_STRING)
+        , m_line(0)
+        , m_column(0)
+        , m_is_definition(false)
     {
     }
 
-    dom_node(re_std::uint16_t  _kind,
-             dom_string_id  _name)
-        : kind(_kind)
-        , access(access_specifier::unspecified)
-        , storage(0)
-        , qualifiers(qualifier::none)
-        , stable_id(0)
-        , name(_name)
-        , type_spelling(D_DOM_NULL_STRING)
-        , comment(D_DOM_NULL_STRING)
-        , file(D_DOM_NULL_STRING)
-        , line(0)
-        , column(0)
-        , is_definition(false)
+    DDomNode(re_std::uint16_t  _kind,
+             DDomStringId  _name)
+        : m_kind(_kind)
+        , m_access(access_specifier::unspecified)
+        , m_storage(0)
+        , m_qualifiers(qualifier::none)
+        , m_stable_id(0)
+        , m_name(_name)
+        , m_type_spelling(D_DOM_NULL_STRING)
+        , m_comment(D_DOM_NULL_STRING)
+        , m_file(D_DOM_NULL_STRING)
+        , m_line(0)
+        , m_column(0)
+        , m_is_definition(false)
     {
     }
 };

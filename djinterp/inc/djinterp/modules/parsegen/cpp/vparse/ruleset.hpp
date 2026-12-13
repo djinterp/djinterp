@@ -11,7 +11,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/ruleset.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_RULESET_HPP
@@ -38,77 +38,77 @@ NS_VPARSE
 //   enum: which recognizer a term denotes.
 enum { T_CHAR = 0, T_SET, T_REF, T_ANY };
 
-// term
+// DTerm
 //   struct: one grammar term, with optional star and capture tag (0 = none).
-struct term
+struct DTerm
 {
-    int         kind = T_CHAR;
-    char        ch   = 0;
-    std::string set;
-    std::string ref;
-    bool        star = false;
-    int         cap  = 0;
+    int         m_kind = T_CHAR;
+    char        m_ch   = 0;
+    std::string m_set;
+    std::string m_ref;
+    bool        m_star = false;
+    int         m_cap  = 0;
 };
 
-// rule
+// DRule
 //   struct: a named production - a choice of one or more alternatives, each a
 // sequence of terms.
-struct rule
+struct DRule
 {
-    std::string                    name;
-    std::vector<std::vector<term>> alts;
+    std::string                    m_name;
+    std::vector<std::vector<DTerm>> m_alts;
 };
 
-// ruleset
+// DRuleset
 //   struct: the runtime grammar; first rule is the start symbol.
-struct ruleset
+struct DRuleset
 {
-    std::vector<rule> rules;
+    std::vector<DRule> m_rules;
 };
 
 // lit
 //   function: a literal-character term, optionally captured.
 inline
-term lit(
+DTerm lit(
     char _c,
     int  _cap = 0
 )
 {
-    term t; t.kind = T_CHAR; t.ch = _c; t.cap = _cap; return t;
+    DTerm t; t.m_kind = T_CHAR; t.m_ch = _c; t.m_cap = _cap; return t;
 }
 
 // cls
 //   function: a character-class term, optionally starred and/or captured.
 inline
-term cls(
+DTerm cls(
     const std::string& _set,
     bool               _star = false,
     int                _cap = 0
 )
 {
-    term t; t.kind = T_SET; t.set = _set; t.star = _star; t.cap = _cap; return t;
+    DTerm t; t.m_kind = T_SET; t.m_set = _set; t.m_star = _star; t.m_cap = _cap; return t;
 }
 
 // ref
 //   function: a rule-reference term, optionally starred and/or captured.
 inline
-term ref(
+DTerm ref(
     const std::string& _name,
     bool               _star = false,
     int                _cap = 0
 )
 {
-    term t; t.kind = T_REF; t.ref = _name; t.star = _star; t.cap = _cap; return t;
+    DTerm t; t.m_kind = T_REF; t.m_ref = _name; t.m_star = _star; t.m_cap = _cap; return t;
 }
 
 // any_ch
 //   function: an "any one character" term, optionally captured.
 inline
-term any_ch(
+DTerm any_ch(
     int _cap = 0
 )
 {
-    term t; t.kind = T_ANY; t.cap = _cap; return t;
+    DTerm t; t.m_kind = T_ANY; t.m_cap = _cap; return t;
 }
 
 NS_END  // vparse

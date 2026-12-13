@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/vparse/heat.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/vparse/heat.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -56,23 +56,23 @@ ui::DRgba rgba_of(
 //   per program address, the row of the rule whose code it is; -1 in the
 // end-of-input gate.
 std::vector<int> owner_rows(
-    const run_record& _run
+    const DRunRecord& _run
 )
 {
-    const int                  rules = static_cast<int>(_run.rule_names.size());
+    const int                  rules = static_cast<int>(_run.m_rule_names.size());
     std::map<std::string, int> index;
 
     for (int i = 0; i < rules; ++i)
     {
-        index[_run.rule_names[static_cast<std::size_t>(i)]] = i;
+        index[_run.m_rule_names[static_cast<std::size_t>(i)]] = i;
     }
 
-    std::vector<int> owner(_run.program.size(), -1);
+    std::vector<int> owner(_run.m_program.size(), -1);
     int              row = -1;
 
-    for (std::size_t at = 0; at < _run.program.size(); ++at)
+    for (std::size_t at = 0; at < _run.m_program.size(); ++at)
     {
-        const auto hit = (at < _run.entry.size()) ? index.find(_run.entry[at])
+        const auto hit = (at < _run.m_entry.size()) ? index.find(_run.m_entry[at])
                                                   : index.end();
 
         // a rule's first address starts its rows; the start rule is on top
@@ -91,22 +91,22 @@ std::vector<int> owner_rows(
 //   a cell's column as text: the character there and its line:column, or
 // the range of characters a shared column covers.
 std::string where(
-    const heat_space& _space,
-    const run_record& _run,
+    const DHeatSpace& _space,
+    const DRunRecord& _run,
     int               _col
 )
 {
-    const std::string& input = _run.request.input;
-    const std::size_t  from  = static_cast<std::size_t>(_col) * _space.bucket;
+    const std::string& input = _run.m_request.m_input;
+    const std::size_t  from  = static_cast<std::size_t>(_col) * _space.m_bucket;
 
-    if (_space.bucket == 1)
+    if (_space.m_bucket == 1)
     {
         const std::pair<int, int> at = line_col(input, static_cast<int>(from));
 
         return std::to_string(at.first) + ":" + std::to_string(at.second);
     }
 
-    const std::size_t to = std::min(from + _space.bucket, input.size() + 1) - 1;
+    const std::size_t to = std::min(from + _space.m_bucket, input.size() + 1) - 1;
 
     return "chars " + std::to_string(from) + "-" + std::to_string(to);
 }
@@ -114,20 +114,20 @@ std::string where(
 // text_at
 //   the input a cell's column covers, escaped and kept short.
 std::string text_at(
-    const heat_space& _space,
-    const run_record& _run,
+    const DHeatSpace& _space,
+    const DRunRecord& _run,
     int               _col
 )
 {
-    const std::string& input = _run.request.input;
-    const std::size_t  from  = static_cast<std::size_t>(_col) * _space.bucket;
+    const std::string& input = _run.m_request.m_input;
+    const std::size_t  from  = static_cast<std::size_t>(_col) * _space.m_bucket;
 
     if (from >= input.size())
     {
         return "end";
     }
 
-    const std::string text = escape(input.substr(from, _space.bucket));
+    const std::string text = escape(input.substr(from, _space.m_bucket));
 
     return (text.size() > 16) ? text.substr(0, 15) + "~" : text;
 }
@@ -137,30 +137,30 @@ std::string text_at(
 // at the furthest position.
 void add_frontier(
     ui::DFieldOverlay& _overlay,
-    const heat_space&  _space,
-    const run_record&  _run
+    const DHeatSpace&  _space,
+    const DRunRecord&  _run
 )
 {
-    const parse_pass& rec = _run.recognition;
+    const DParsePass& rec = _run.m_recognition;
 
     // only a run that failed has a frontier worth marking
-    if ( (!rec.ran) ||
-         (rec.matched) ||
-         (rec.far.offset < 0) ||
-         (rec.far.stack.empty()) )
+    if ( (!rec.m_ran) ||
+         (rec.m_matched) ||
+         (rec.m_far.m_offset < 0) ||
+         (rec.m_far.m_stack.empty()) )
     {
         return;
     }
 
-    const std::string& rule = rec.far.stack.back();
+    const std::string& rule = rec.m_far.m_stack.back();
 
-    for (std::size_t r = 0; r < _space.rows.size(); ++r)
+    for (std::size_t r = 0; r < _space.m_rows.size(); ++r)
     {
-        if (_space.rows[r] == rule)
+        if (_space.m_rows[r] == rule)
         {
             ui::DFieldMark mark;
             mark.cell.col  = static_cast<re_std::uint32_t>(
-                static_cast<std::size_t>(rec.far.offset) / _space.bucket);
+                static_cast<std::size_t>(rec.m_far.m_offset) / _space.m_bucket);
             mark.cell.row  = static_cast<re_std::uint32_t>(r);
             mark.color     = rgba_of(0xB42318);
             mark.thickness = 2.0;
@@ -181,12 +181,12 @@ build_heat
 each step records the innermost frame open as it runs, so any step's stack
 is recovered by walking parents.
 */
-heat_space build_heat(
-    const run_record& _run
+DHeatSpace build_heat(
+    const DRunRecord& _run
 )
 {
-    const parse_pass&  rec       = _run.recognition;
-    const std::string& input     = _run.request.input;
+    const DParsePass&  rec       = _run.m_recognition;
+    const std::string& input     = _run.m_request.m_input;
     const std::size_t  positions = input.size() + 1;
     const std::size_t  bucket    = (positions + max_columns - 1) / max_columns;
     const std::size_t  cols      = (positions + bucket - 1) / bucket;
@@ -217,23 +217,23 @@ heat_space build_heat(
     ui::DAxis y;
     y.name   = "rule";
     y.kind   = ui::DAxisKind::discrete;
-    y.labels = std::vector<std::string>(_run.rule_names.rbegin(),
-                                        _run.rule_names.rend());
+    y.labels = std::vector<std::string>(_run.m_rule_names.rbegin(),
+                                        _run.m_rule_names.rend());
 
-    heat_space space({ x, y }, rec.trace.size());
-    space.bucket  = bucket;
-    space.columns = x.labels;
-    space.rows    = y.labels;
+    DHeatSpace space({ x, y }, rec.m_trace.size());
+    space.m_bucket  = bucket;
+    space.m_columns = x.labels;
+    space.m_rows    = y.labels;
 
     // nothing to count without a trace or rules
-    if ( (rec.trace.empty()) ||
+    if ( (rec.m_trace.empty()) ||
          (y.labels.empty()) )
     {
         return space;
     }
 
     const std::vector<int> owner = owner_rows(_run);
-    const std::size_t      n     = rec.trace.size();
+    const std::size_t      n     = rec.m_trace.size();
     const auto             row_of = [&owner](int _ip)
     {
         return ( (_ip >= 0) &&
@@ -241,9 +241,9 @@ heat_space build_heat(
                    ? owner[static_cast<std::size_t>(_ip)] : -1;
     };
 
-    space.step_col.assign(n, -1);
-    space.step_row.assign(n, -1);
-    space.step_top.assign(n, -1);
+    space.m_step_col.assign(n, -1);
+    space.m_step_row.assign(n, -1);
+    space.m_step_top.assign(n, -1);
 
     int top      = -1;
     int prev_col = -1;
@@ -251,13 +251,13 @@ heat_space build_heat(
 
     for (std::size_t k = 0; k < n; ++k)
     {
-        const trace_step& t   = rec.trace[k];
-        const int         row = row_of(t.ip);
+        const DTraceStep& t   = rec.m_trace[k];
+        const int         row = row_of(t.m_ip);
         const int         col = static_cast<int>(
-            std::min(static_cast<std::size_t>(t.off), positions - 1) /
+            std::min(static_cast<std::size_t>(t.m_off), positions - 1) /
             bucket);
 
-        space.step_top[k] = top;
+        space.m_step_top[k] = top;
 
         // rule code at a position: a step there, and an arrival if it is new
         if (row >= 0)
@@ -266,14 +266,14 @@ heat_space build_heat(
                 static_cast<std::size_t>(col),
                 static_cast<std::size_t>(row) };
 
-            space.step_col[k] = col;
-            space.step_row[k] = row;
-            space.steps.visit(cell, k);
+            space.m_step_col[k] = col;
+            space.m_step_row[k] = row;
+            space.m_steps.visit(cell, k);
 
             if ( (col != prev_col) ||
                  (row != prev_row) )
             {
-                space.entries.visit(cell, k);
+                space.m_entries.visit(cell, k);
             }
         }
 
@@ -284,38 +284,38 @@ heat_space build_heat(
         // does a MEMO the memo did not answer, which the next step shows a
         // call deeper
         const vp::peg::DInstr& ins   =
-            _run.program[static_cast<std::size_t>(t.ip)];
+            _run.m_program[static_cast<std::size_t>(t.m_ip)];
         const bool            opens =
-            ( (ins.op == vp::peg::CALL) ||
-              ( (ins.op == vp::peg::MEMO) &&
+            ( (ins.m_op == vp::peg::CALL) ||
+              ( (ins.m_op == vp::peg::MEMO) &&
                 ((k + 1) < n) &&
-                (rec.trace[k + 1].calls > t.calls) ) );
+                (rec.m_trace[k + 1].m_calls > t.m_calls) ) );
 
         // a call opens a frame; a return closes one
         if (opens)
         {
             const int depth = (top >= 0)
-                ? (space.frames[static_cast<std::size_t>(top)].depth + 1)
+                ? (space.m_frames[static_cast<std::size_t>(top)].m_depth + 1)
                 : 1;
 
-            space.frames.push_back(
-                heat_space::frame{ row_of(ins.arg), col, top, depth });
-            top = static_cast<int>(space.frames.size()) - 1;
+            space.m_frames.push_back(
+                DHeatSpace::DFrame{ row_of(ins.m_arg), col, top, depth });
+            top = static_cast<int>(space.m_frames.size()) - 1;
         }
-        else if ( (ins.op == vp::peg::RETURN) &&
+        else if ( (ins.m_op == vp::peg::RETURN) &&
                   (top >= 0) )
         {
-            top = space.frames[static_cast<std::size_t>(top)].parent;
+            top = space.m_frames[static_cast<std::size_t>(top)].m_parent;
         }
 
         // a backtrack drops the calls made since its choice point
         if ((k + 1) < n)
         {
             while ( (top >= 0) &&
-                    (space.frames[static_cast<std::size_t>(top)].depth >
-                     rec.trace[k + 1].calls) )
+                    (space.m_frames[static_cast<std::size_t>(top)].m_depth >
+                     rec.m_trace[k + 1].m_calls) )
             {
-                top = space.frames[static_cast<std::size_t>(top)].parent;
+                top = space.m_frames[static_cast<std::size_t>(top)].m_parent;
             }
         }
     }
@@ -323,25 +323,25 @@ heat_space build_heat(
     // totals over the whole run
     for (std::size_t c = 0; c < cols; ++c)
     {
-        for (std::size_t r = 0; r < space.rows.size(); ++r)
+        for (std::size_t r = 0; r < space.m_rows.size(); ++r)
         {
-            const std::size_t s = space.steps.total({ c, r });
-            const std::size_t e = space.entries.total({ c, r });
+            const std::size_t s = space.m_steps.total({ c, r });
+            const std::size_t e = space.m_entries.total({ c, r });
 
             if (s == 0)
             {
                 continue;
             }
 
-            ++space.touched;
-            space.revisits  += (e > 0) ? (e - 1) : 0;
-            space.max_steps  = std::max(space.max_steps, s);
+            ++space.m_touched;
+            space.m_revisits  += (e > 0) ? (e - 1) : 0;
+            space.m_max_steps  = std::max(space.m_max_steps, s);
 
-            if (e > space.max_entries)
+            if (e > space.m_max_entries)
             {
-                space.max_entries = e;
-                space.hot_col     = static_cast<int>(c);
-                space.hot_row     = static_cast<int>(r);
+                space.m_max_entries = e;
+                space.m_hot_col     = static_cast<int>(c);
+                space.m_hot_row     = static_cast<int>(r);
             }
         }
     }
@@ -371,12 +371,12 @@ caller, which fixes it over the whole run so the colours hold still while
 the step moves.
 */
 ui::DScene heat_scene(
-    const heat_space& _space,
+    const DHeatSpace& _space,
     bool              _entries,
     std::size_t       _step
 )
 {
-    const ui::DVisitSource& source = _entries ? _space.entries : _space.steps;
+    const ui::DVisitSource& source = _entries ? _space.m_entries : _space.m_steps;
 
     // an empty space draws nothing
     if (source.frame_count() == 0)
@@ -402,8 +402,8 @@ it began, to the machine's cell; the frontier is marked where the innermost
 rule at the furthest position stood.
 */
 ui::DFieldOverlay heat_overlay(
-    const heat_space& _space,
-    const run_record& _run,
+    const DHeatSpace& _space,
+    const DRunRecord& _run,
     std::size_t       _step
 )
 {
@@ -411,37 +411,37 @@ ui::DFieldOverlay heat_overlay(
     out.trail_color     = rgba_of(0x1D4E89);
     out.trail_thickness = 2.0;
 
-    if (_space.step_top.empty())
+    if (_space.m_step_top.empty())
     {
         return out;
     }
 
-    const std::size_t k = std::min(_step, _space.step_top.size() - 1);
+    const std::size_t k = std::min(_step, _space.m_step_top.size() - 1);
 
     // the open calls, innermost first, then reversed
-    for (int f = _space.step_top[k]; f >= 0; )
+    for (int f = _space.m_step_top[k]; f >= 0; )
     {
-        const heat_space::frame& fr =
-            _space.frames[static_cast<std::size_t>(f)];
+        const DHeatSpace::DFrame& fr =
+            _space.m_frames[static_cast<std::size_t>(f)];
 
-        if (fr.row >= 0)
+        if (fr.m_row >= 0)
         {
             out.trail.push_back(ui::DFieldCell{
-                static_cast<re_std::uint32_t>(fr.col),
-                static_cast<re_std::uint32_t>(fr.row) });
+                static_cast<re_std::uint32_t>(fr.m_col),
+                static_cast<re_std::uint32_t>(fr.m_row) });
         }
 
-        f = fr.parent;
+        f = fr.m_parent;
     }
 
     std::reverse(out.trail.begin(), out.trail.end());
 
     // the machine's own cell ends the trail and is outlined
-    if (_space.step_row[k] >= 0)
+    if (_space.m_step_row[k] >= 0)
     {
         const ui::DFieldCell here{
-            static_cast<re_std::uint32_t>(_space.step_col[k]),
-            static_cast<re_std::uint32_t>(_space.step_row[k]) };
+            static_cast<re_std::uint32_t>(_space.m_step_col[k]),
+            static_cast<re_std::uint32_t>(_space.m_step_row[k]) };
 
         out.trail.push_back(here);
 
@@ -467,20 +467,20 @@ step left the stack is not a summary of anything - so only the frontier is
 marked.
 */
 std::string heat_svg(
-    const heat_space& _space,
-    const run_record& _run
+    const DHeatSpace& _space,
+    const DRunRecord& _run
 )
 {
-    const std::size_t last = _space.step_top.empty()
-                                 ? 0 : (_space.step_top.size() - 1);
+    const std::size_t last = _space.m_step_top.empty()
+                                 ? 0 : (_space.m_step_top.size() - 1);
     const double      cols = static_cast<double>(
-        std::max<std::size_t>(1, _space.columns.size()));
+        std::max<std::size_t>(1, _space.m_columns.size()));
     const double      cell = std::min(28.0, std::max(8.0, 1100.0 / cols));
 
     ui::DFieldScale scale;
     scale.colors = heat_colors();
     scale.low    = 1.0;
-    scale.high   = std::max(1.0, static_cast<double>(_space.max_entries));
+    scale.high   = std::max(1.0, static_cast<double>(_space.m_max_entries));
 
     ui::DFieldStyle style;
     style.backdrop = rgba_of(0xFFFFFF);
@@ -489,12 +489,12 @@ std::string heat_svg(
 
     ui::DSvgOptions options;
     options.background = rgba_of(0xF7F9F4);
-    options.title      = "Run " + std::to_string(_run.id) +
+    options.title      = "Run " + std::to_string(_run.m_id) +
                          ": arrivals at each input position and rule";
 
     const ui::DVec<2, double> size(
         (cols * cell) + 140.0,
-        (static_cast<double>(_space.rows.size()) * 22.0) + 80.0);
+        (static_cast<double>(_space.m_rows.size()) * 22.0) + 80.0);
 
     ui::DFieldOverlay overlay;
     add_frontier(overlay, _space, _run);
@@ -508,33 +508,33 @@ heat_listing
   Keys carry the counts, so a comparison marks cells whose work changed, not
 only cells that appeared or vanished.
 */
-listing heat_listing(
-    const heat_space& _space,
-    const run_record& _run
+DListing heat_listing(
+    const DHeatSpace& _space,
+    const DRunRecord& _run
 )
 {
     struct cell
     {
-        int         col;
-        int         row;
-        std::size_t steps;
-        std::size_t entries;
+        int         m_col;
+        int         m_row;
+        std::size_t m_steps;
+        std::size_t m_entries;
     };
 
     std::vector<cell> cells;
 
-    for (std::size_t c = 0; c < _space.columns.size(); ++c)
+    for (std::size_t c = 0; c < _space.m_columns.size(); ++c)
     {
-        for (std::size_t r = 0; r < _space.rows.size(); ++r)
+        for (std::size_t r = 0; r < _space.m_rows.size(); ++r)
         {
-            const std::size_t s = _space.steps.total({ c, r });
+            const std::size_t s = _space.m_steps.total({ c, r });
 
             if (s > 0)
             {
                 cells.push_back(cell{ static_cast<int>(c),
                                       static_cast<int>(r),
                                       s,
-                                      _space.entries.total({ c, r }) });
+                                      _space.m_entries.total({ c, r }) });
             }
         }
     }
@@ -542,30 +542,30 @@ listing heat_listing(
     std::sort(cells.begin(), cells.end(),
               [](const cell& _a, const cell& _b)
               {
-                  return (_a.entries != _b.entries) ? (_a.entries > _b.entries)
-                       : (_a.steps != _b.steps)     ? (_a.steps > _b.steps)
-                       : (_a.col != _b.col)         ? (_a.col < _b.col)
-                                                    : (_a.row < _b.row);
+                  return (_a.m_entries != _b.m_entries) ? (_a.m_entries > _b.m_entries)
+                       : (_a.m_steps != _b.m_steps)     ? (_a.m_steps > _b.m_steps)
+                       : (_a.m_col != _b.m_col)         ? (_a.m_col < _b.m_col)
+                                                    : (_a.m_row < _b.m_row);
               });
 
-    listing out;
-    out.columns = { "rule", "at", "text", "arrivals", "steps" };
-    out.note    = _run.request.trace
+    DListing out;
+    out.m_columns = { "rule", "at", "text", "arrivals", "steps" };
+    out.m_note    = _run.m_request.m_trace
                       ? "The program did not run, so it did no work to map."
                       : "The heat map comes from the trace, which was not "
                         "recorded for this run.";
 
     for (const cell& c : cells)
     {
-        const std::string rule = _space.rows[static_cast<std::size_t>(c.row)];
-        const std::string at   = where(_space, _run, c.col);
-        const std::string text = text_at(_space, _run, c.col);
+        const std::string rule = _space.m_rows[static_cast<std::size_t>(c.m_row)];
+        const std::string at   = where(_space, _run, c.m_col);
+        const std::string text = text_at(_space, _run, c.m_col);
 
-        out.rows.push_back({ rule, at, text, std::to_string(c.entries),
-                             std::to_string(c.steps) });
-        out.keys.push_back(rule + " " + at + " " + std::to_string(c.entries) +
-                           "/" + std::to_string(c.steps));
-        out.marks.push_back((c.entries > 1) ? 2 : 0);
+        out.m_rows.push_back({ rule, at, text, std::to_string(c.m_entries),
+                             std::to_string(c.m_steps) });
+        out.m_keys.push_back(rule + " " + at + " " + std::to_string(c.m_entries) +
+                           "/" + std::to_string(c.m_steps));
+        out.m_marks.push_back((c.m_entries > 1) ? 2 : 0);
     }
 
     return out;
@@ -577,24 +577,24 @@ heat_summary
 would have saved.
 */
 std::string heat_summary(
-    const heat_space& _space
+    const DHeatSpace& _space
 )
 {
-    if (_space.touched == 0)
+    if (_space.m_touched == 0)
     {
         return "-";
     }
 
-    std::string out = std::to_string(_space.revisits) + " over " +
-                      std::to_string(_space.touched) + " cells";
+    std::string out = std::to_string(_space.m_revisits) + " over " +
+                      std::to_string(_space.m_touched) + " cells";
 
-    if (_space.max_entries > 1)
+    if (_space.m_max_entries > 1)
     {
         out += "; most at " +
-               _space.rows[static_cast<std::size_t>(_space.hot_row)] +
+               _space.m_rows[static_cast<std::size_t>(_space.m_hot_row)] +
                " on column '" +
-               _space.columns[static_cast<std::size_t>(_space.hot_col)] +
-               "', arrived at " + std::to_string(_space.max_entries) +
+               _space.m_columns[static_cast<std::size_t>(_space.m_hot_col)] +
+               "', arrived at " + std::to_string(_space.m_max_entries) +
                " times";
     }
 

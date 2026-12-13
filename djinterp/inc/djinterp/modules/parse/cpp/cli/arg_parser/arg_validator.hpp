@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_validator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -38,7 +38,7 @@ TABLE OF CONTENTS
 1.  VALIDATORS
     ----------
     1.  The value
-         1.  validator
+         1.  DValidator
     2.  Composition
          1.  operator& / operator| / operator!
     3.  Layout
@@ -48,7 +48,7 @@ TABLE OF CONTENTS
 2.  FILTERS
     -------
     1.  The value
-         1.  filter
+         1.  DFilter
     2.  CLI11's filters
          1.  ignore_case / ignore_underscore / ignore_space
          2.  operator| (filters)
@@ -64,7 +64,7 @@ TABLE OF CONTENTS
          3.  valid_ipv4
          4.  is_member
          5.  transformer / checked_transformer
-         6.  unit_options
+         6.  DUnitOptions
          7.  as_number_with_unit / as_size_value
     3.  Path validators
          1.  existing_file and kin
@@ -86,7 +86,7 @@ TABLE OF CONTENTS
          3.  failed_filter
     4.  Sets and mappings
          1.  compare_type
-         2.  member_of
+         2.  DMemberOf
          3.  DMemberTexts / DMappingTexts
          4.  mapping_validator
          5.  failed_validator
@@ -97,10 +97,10 @@ TABLE OF CONTENTS
          2.  name_enumeration
 5.  DEFINITIONS
     -----------
-    1.  validator
+    1.  DValidator
     2.  Composition
     3.  DValidatorHandle
-    4.  filter
+    4.  DFilter
     5.  CLI11's validators
     6.  Internals
 */
@@ -121,7 +121,7 @@ TABLE OF CONTENTS
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text
 #include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
 #include "../../../../../env/env.h"             // language levels
-#include "./arg_common.hpp"               // status, text, DCString, guard
+#include "./arg_common.hpp"               // DStatus, DText, DCString, guard
 #include "./arg_type.hpp"                 // type_traits, to_text
 #include "../../../c/cli/arg_parser/arg_validator.h"                                // dj_arg_validator, dj_arg_validation
 #include "../../../c/cli/arg_parser/arg_validator_extra.h"                          // CLI11's extra validators
@@ -150,7 +150,7 @@ namespace cli
 // 1.1    The value
 //------------------------------------------------------------------------------
 // 1.1.1
-// validator
+// DValidator
 //   class: CLI11's Validator: a dj_arg_validator owned as a value. A copy is
 // whole - the name, the description and the context, through the
 // context's own copy function - and may fail as d_arg_validator_copy
@@ -159,20 +159,20 @@ namespace cli
 // as CLI11 would throw. A validator whose function is a C++ object holds a
 // copy of it, which its copies copy. The C struct's fields may be read; a
 // member function hides the field of its name.
-class validator : public ::dj_arg_validator
+class DValidator : public ::dj_arg_validator
 {
 public:
     // making: CLI11's default Validator, which passes every value and
     // describes nothing; one described by the text alone, as CLI11's
     // Validator(desc); and one over a C validator, which this one takes
     // over - the caller must no longer release it
-    validator() D_NOEXCEPT;
+    DValidator() D_NOEXCEPT;
     explicit
-    validator(
+    DValidator(
         DCString _description
     );
     explicit
-    validator(
+    DValidator(
         const ::dj_arg_validator& _owned
     ) D_NOEXCEPT;
 
@@ -197,7 +197,7 @@ public:
      *         or name that could not be copied makes a failed validator.
      */
     template<typename Function>
-    validator(
+    DValidator(
         Function _function,
         DCString _description,
         DCString _name = DCString()
@@ -206,37 +206,37 @@ public:
     // copying, moving and releasing: a copy is whole, or a failed
     // validator; a move, from C++11, takes everything and leaves the source
     // as the default validator
-    validator(
-        const validator& _other
+    DValidator(
+        const DValidator& _other
     );
-    validator& operator=(
-        const validator& _other
+    DValidator& operator=(
+        const DValidator& _other
     );
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    validator(
-        validator&& _other
+    DValidator(
+        DValidator&& _other
     ) D_NOEXCEPT;
-    validator& operator=(
-        validator&& _other
+    DValidator& operator=(
+        DValidator&& _other
     ) D_NOEXCEPT;
 #endif
-    ~validator();
+    ~DValidator();
 
     // settings: CLI11's description(), name(), active(), non_modifying()
     // and application_index(); a copy that fails marks the validator failed
-    validator& description(
+    DValidator& description(
         DCString _description
     );
-    validator& name(
+    DValidator& name(
         DCString _name
     );
-    validator& active(
+    DValidator& active(
         bool _active = true
     ) D_NOEXCEPT;
-    validator& non_modifying(
+    DValidator& non_modifying(
         bool _no_modify = true
     ) D_NOEXCEPT;
-    validator& application_index(
+    DValidator& application_index(
         int _index
     ) D_NOEXCEPT;
 
@@ -247,7 +247,7 @@ public:
     bool get_active() const D_NOEXCEPT;
     bool get_modifying() const D_NOEXCEPT;
     int get_application_index() const D_NOEXCEPT;
-    cli::status get_status() const D_NOEXCEPT;
+    cli::DStatus get_status() const D_NOEXCEPT;
 
     /**
      * @brief Runs the validator over a value; CLI11's operator().
@@ -280,7 +280,7 @@ public:
 
     // swapping: two validators exchange what they hold; neither fails
     void swap(
-        validator& _other
+        DValidator& _other
     ) D_NOEXCEPT;
 };
 
@@ -292,44 +292,44 @@ public:
 // d_arg_validator_and, _or and _not, with CLI11's descriptions and messages.
 // The operands are copied; from C++11, an operand that is an rvalue is
 // moved instead. A copy that fails makes the result a failed validator.
-validator operator&(
-    const validator& _first,
-    const validator& _second
+DValidator operator&(
+    const DValidator& _first,
+    const DValidator& _second
 );
-validator operator|(
-    const validator& _first,
-    const validator& _second
+DValidator operator|(
+    const DValidator& _first,
+    const DValidator& _second
 );
-validator operator!(
-    const validator& _operand
+DValidator operator!(
+    const DValidator& _operand
 );
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-validator operator&(
-    validator&& _first,
-    validator&& _second
+DValidator operator&(
+    DValidator&& _first,
+    DValidator&& _second
 );
-validator operator&(
-    validator&&      _first,
-    const validator& _second
+DValidator operator&(
+    DValidator&&      _first,
+    const DValidator& _second
 );
-validator operator&(
-    const validator& _first,
-    validator&&      _second
+DValidator operator&(
+    const DValidator& _first,
+    DValidator&&      _second
 );
-validator operator|(
-    validator&& _first,
-    validator&& _second
+DValidator operator|(
+    DValidator&& _first,
+    DValidator&& _second
 );
-validator operator|(
-    validator&&      _first,
-    const validator& _second
+DValidator operator|(
+    DValidator&&      _first,
+    const DValidator& _second
 );
-validator operator|(
-    const validator& _first,
-    validator&&      _second
+DValidator operator|(
+    const DValidator& _first,
+    DValidator&&      _second
 );
-validator operator!(
-    validator&& _operand
+DValidator operator!(
+    DValidator&& _operand
 );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -338,7 +338,7 @@ validator operator!(
 // 1.3.1
 // The validator adds no member
 //   assertion: a validator is its dj_arg_validator and nothing more.
-D_STATIC_ASSERT( (sizeof(validator) == sizeof(::dj_arg_validator)),
+D_STATIC_ASSERT( (sizeof(DValidator) == sizeof(::dj_arg_validator)),
                  "cli::validator adds no member to struct dj_arg_validator" );
 
 // 1.4    Validators an option holds
@@ -389,11 +389,11 @@ public:
     bool get_active() const D_NOEXCEPT;
     bool get_modifying() const D_NOEXCEPT;
     int get_application_index() const D_NOEXCEPT;
-    cli::status get_status() const D_NOEXCEPT;
+    cli::DStatus get_status() const D_NOEXCEPT;
     std::string operator()(
         std::string& _value
     ) const;
-    validator copy() const;
+    DValidator copy() const;
 
 private:
     ::dj_arg_validator* m_validator;
@@ -409,7 +409,7 @@ private:
 // 2.1    The value
 //------------------------------------------------------------------------------
 // 2.1.1
-// filter
+// DFilter
 //   class: how a set or a mapping compares a value with its members: a
 // dj_arg_filter owned as a value. CLI11's three filters are flags, which the
 // C library applies first, in any order; a function object of the caller's
@@ -420,48 +420,48 @@ private:
 // cli::ignore_case as well as cli::ignore_case(). Filters combine with `|`.
 // A copy whose function could not be copied filters every value with
 // status_code::out_of_memory, so that the failure is reported, not lost.
-class filter : public ::dj_arg_filter
+class DFilter : public ::dj_arg_filter
 {
 public:
     // making: no filtering; one of CLI11's filters, or the flags given; a
     // function of the caller's, copied with `new`
-    filter() D_NOEXCEPT;
-    filter(
-        filter (*_make)()
+    DFilter() D_NOEXCEPT;
+    DFilter(
+        DFilter (*_make)()
     );
     explicit
-    filter(
+    DFilter(
         re_std::uint32_t _flags
     ) D_NOEXCEPT;
     template<typename Function>
-    filter(
+    DFilter(
         Function _function
     );
 
     // copying, moving and releasing: a copy duplicates the function with
     // the context's copy function, and fails as the class says when that
     // fails
-    filter(
-        const filter& _other
+    DFilter(
+        const DFilter& _other
     );
-    filter& operator=(
-        const filter& _other
+    DFilter& operator=(
+        const DFilter& _other
     );
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    filter(
-        filter&& _other
+    DFilter(
+        DFilter&& _other
     ) D_NOEXCEPT;
-    filter& operator=(
-        filter&& _other
+    DFilter& operator=(
+        DFilter&& _other
     ) D_NOEXCEPT;
 #endif
-    ~filter();
+    ~DFilter();
 
     // reading and swapping
     re_std::uint32_t get_flags() const D_NOEXCEPT;
     bool has_function() const D_NOEXCEPT;
     void swap(
-        filter& _other
+        DFilter& _other
     ) D_NOEXCEPT;
 };
 
@@ -473,21 +473,21 @@ public:
 // `_` removed; spaces and tabs removed. None allocates or fails; none is
 // declared noexcept, so that each is a `filter (*)()` - which filter's
 // constructor takes - at every language level, C++17's included.
-filter ignore_case();
-filter ignore_underscore();
-filter ignore_space();
+DFilter ignore_case();
+DFilter ignore_underscore();
+DFilter ignore_space();
 
 // 2.2.2
 // operator| (filters)
 //   function: both filters, as CLI11's nested filters: their flags together
 // and, when both have a function, the first's then the second's. A function
 // that could not be copied leaves the result without it.
-filter operator|(
-    const filter& _first,
-    const filter& _second
+DFilter operator|(
+    const DFilter& _first,
+    const DFilter& _second
 );
 
-D_STATIC_ASSERT( (sizeof(filter) == sizeof(::dj_arg_filter)),
+D_STATIC_ASSERT( (sizeof(DFilter) == sizeof(::dj_arg_filter)),
                  "cli::filter adds no member to struct dj_arg_filter" );
 
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
@@ -513,13 +513,13 @@ D_STATIC_ASSERT( (sizeof(filter) == sizeof(::dj_arg_filter)),
 // an enumeration's TYPE "ENUM" and its bounds numbers, as CLI11 writes an
 // unscoped one's.
 template<typename Number>
-validator range(
+DValidator range(
     Number   _minimum,
     Number   _maximum,
     DCString _description = DCString()
 );
 template<typename Number>
-validator range(
+DValidator range(
     Number   _maximum,
     DCString _description = DCString()
 );
@@ -527,13 +527,13 @@ validator range(
 // 3.1.2
 // positive_number / non_negative_number
 //   functions: CLI11's PositiveNumber and NonNegativeNumber.
-validator positive_number();
-validator non_negative_number();
+DValidator positive_number();
+DValidator non_negative_number();
 
 // 3.1.3
 // escaped_string
 //   function: CLI11's EscapedString.
-validator escaped_string();
+DValidator escaped_string();
 
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
 
@@ -546,8 +546,8 @@ validator escaped_string();
 // Number. A built-in type is the C library's d_arg_validator_type; any
 // other converts into an object of its own, through type_traits.
 template<typename Type>
-validator type_validator();
-validator number();
+DValidator type_validator();
+DValidator number();
 
 // 3.2.2
 // bound
@@ -555,19 +555,19 @@ validator number();
 // arithmetic type or, from C++11, an enumeration, as range(): a value past a
 // bound becomes the bound, an enumeration's written as its number.
 template<typename Number>
-validator bound(
+DValidator bound(
     Number _minimum,
     Number _maximum
 );
 template<typename Number>
-validator bound(
+DValidator bound(
     Number _maximum
 );
 
 // 3.2.3
 // valid_ipv4
 //   function: CLI11's ValidIPV4.
-validator valid_ipv4();
+DValidator valid_ipv4();
 
 // 3.2.4
 // is_member
@@ -579,27 +579,27 @@ validator valid_ipv4();
 // them; any other as the text type_traits writes them as. Each member is
 // written as text, which the C library copies.
 template<typename Container>
-validator is_member(
+DValidator is_member(
     const Container& _values,
-    const filter&    _first = filter(),
-    const filter&    _second = filter(),
-    const filter&    _third = filter()
+    const DFilter&    _first = DFilter(),
+    const DFilter&    _second = DFilter(),
+    const DFilter&    _third = DFilter()
 );
 template<typename Element,
          std::size_t Count>
-validator is_member(
+DValidator is_member(
     const Element (&_values)[Count],
-    const filter& _first = filter(),
-    const filter& _second = filter(),
-    const filter& _third = filter()
+    const DFilter& _first = DFilter(),
+    const DFilter& _second = DFilter(),
+    const DFilter& _third = DFilter()
 );
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 template<typename Element>
-validator is_member(
+DValidator is_member(
     std::initializer_list<Element> _values,
-    const filter&                  _first = filter(),
-    const filter&                  _second = filter(),
-    const filter&                  _third = filter()
+    const DFilter&                  _first = DFilter(),
+    const DFilter&                  _second = DFilter(),
+    const DFilter&                  _third = DFilter()
 );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -611,39 +611,39 @@ validator is_member(
 // compare as is_member's elements do; each key and value is written as
 // text, which the C library copies.
 template<typename Mapping>
-validator transformer(
+DValidator transformer(
     const Mapping& _pairs,
-    const filter&  _first = filter(),
-    const filter&  _second = filter(),
-    const filter&  _third = filter()
+    const DFilter&  _first = DFilter(),
+    const DFilter&  _second = DFilter(),
+    const DFilter&  _third = DFilter()
 );
 template<typename Mapping>
-validator checked_transformer(
+DValidator checked_transformer(
     const Mapping& _pairs,
-    const filter&  _first = filter(),
-    const filter&  _second = filter(),
-    const filter&  _third = filter()
+    const DFilter&  _first = DFilter(),
+    const DFilter&  _second = DFilter(),
+    const DFilter&  _third = DFilter()
 );
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-validator transformer(
+DValidator transformer(
     std::initializer_list<std::pair<std::string, std::string> > _pairs,
-    const filter&                                               _first = filter(),
-    const filter&                                               _second = filter(),
-    const filter&                                               _third = filter()
+    const DFilter&                                               _first = DFilter(),
+    const DFilter&                                               _second = DFilter(),
+    const DFilter&                                               _third = DFilter()
 );
-validator checked_transformer(
+DValidator checked_transformer(
     std::initializer_list<std::pair<std::string, std::string> > _pairs,
-    const filter&                                               _first = filter(),
-    const filter&                                               _second = filter(),
-    const filter&                                               _third = filter()
+    const DFilter&                                               _first = DFilter(),
+    const DFilter&                                               _second = DFilter(),
+    const DFilter&                                               _third = DFilter()
 );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // 3.2.6
-// unit_options
+// DUnitOptions
 //   enum: CLI11's AsNumberWithUnit::Options, the D_ARG_UNIT_* flags,
 // combined with `|` as integers: defaults is CLI11's DEFAULT.
-struct unit_options
+struct DUnitOptions
 {
     enum value
     {
@@ -661,12 +661,12 @@ struct unit_options
 // factors of an arithmetic type, with unit_options and the unit's name in
 // help ("UNIT" when none is given), and AsSizeValue.
 template<typename Number>
-validator as_number_with_unit(
+DValidator as_number_with_unit(
     const std::map<std::string, Number>& _units,
-    re_std::uint32_t                     _options = unit_options::defaults,
+    re_std::uint32_t                     _options = DUnitOptions::defaults,
     DCString                             _name = DCString()
 );
-validator as_size_value(
+DValidator as_size_value(
     bool _kb_is_1000
 );
 
@@ -680,15 +680,15 @@ validator as_size_value(
 // existing_file and kin
 //   functions: CLI11's ExistingFile, ExistingDirectory, ExistingPath and
 // NonexistentPath.
-validator existing_file();
-validator existing_directory();
-validator existing_path();
-validator nonexistent_path();
+DValidator existing_file();
+DValidator existing_directory();
+DValidator existing_path();
+DValidator nonexistent_path();
 
 // 3.3.2
 // file_on_default_path
 //   function: CLI11's FileOnDefaultPath(default_path, enableErrorReturn).
-validator file_on_default_path(
+DValidator file_on_default_path(
     DCString _default_path,
     bool     _error_return = true
 );
@@ -697,21 +697,21 @@ validator file_on_default_path(
 // read_permissions and kin
 //   functions: CLI11's ReadPermissions, WritePermissions and
 // ExecPermissions.
-validator read_permissions();
-validator write_permissions();
-validator exec_permissions();
+DValidator read_permissions();
+DValidator write_permissions();
+DValidator exec_permissions();
 
 // 3.3.4
 // file_size / non_empty_file
 //   functions: CLI11's FileSizeValidator(min, max), where dstdint.h
 // declares a 64-bit integer, and NonEmptyFile.
 #if defined(UINT64_MAX)
-validator file_size(
+DValidator file_size(
     re_std::uint64_t _minimum,
     re_std::uint64_t _maximum = 0u
 );
 #endif  // UINT64_MAX
-validator non_empty_file();
+DValidator non_empty_file();
 
 #endif  // D_INTERNAL_ARG_PARSER_PATH_VALIDATORS
 
@@ -889,8 +889,8 @@ NS_INTERNAL
     {
     public:
         DComposedFilter(
-            const filter& _first,
-            const filter& _second
+            const DFilter& _first,
+            const DFilter& _second
         );
 
         int run(
@@ -899,8 +899,8 @@ NS_INTERNAL
         ) const;
 
     private:
-        filter m_first;
-        filter m_second;
+        DFilter m_first;
+        DFilter m_second;
     };
     int compose_filter(
         ::dj_pack_text   _value,
@@ -938,13 +938,13 @@ NS_INTERNAL
     };
 
     // 4.4.2
-    // member_of
+    // DMemberOf
     //   trait: the part of an element a set compares, as CLI11's
     //   pair_adaptor reads one: a pair's first - a map's key - and any
     //   other element whole; `type` is that part's type, without the const
     //   of a map's key, and `get()` reaches it.
     template<typename Element>
-    struct member_of
+    struct DMemberOf
     {
         typedef Element type;
 
@@ -956,7 +956,7 @@ NS_INTERNAL
 
     template<typename First,
              typename Second>
-    struct member_of<std::pair<First, Second> >
+    struct DMemberOf<std::pair<First, Second> >
     {
         typedef typename remove_const<First>::type type;
 
@@ -970,7 +970,7 @@ NS_INTERNAL
     // DMemberTexts / DMappingTexts
     //   classes: the text of every element of a set, or of every key and
     //   value of a mapping, as type_traits writes them, kept in strings, with
-    //   the C pointers to them that the C constructors take. `status` is the
+    //   the C pointers to them that the C constructors take. `DStatus` is the
     //   first element that could not be written's.
     class DMemberTexts
     {
@@ -984,12 +984,12 @@ NS_INTERNAL
 
         const char* const* items();
         std::size_t count() const D_NOEXCEPT;
-        cli::status get_status() const D_NOEXCEPT;
+        cli::DStatus get_status() const D_NOEXCEPT;
 
     private:
         std::vector<std::string> m_texts;
         std::vector<const char*> m_items;
-        cli::status              m_status;
+        cli::DStatus              m_status;
     };
     class DMappingTexts
     {
@@ -1005,12 +1005,12 @@ NS_INTERNAL
 
         const ::dj_arg_mapping* items();
         std::size_t count() const D_NOEXCEPT;
-        cli::status get_status() const D_NOEXCEPT;
+        cli::DStatus get_status() const D_NOEXCEPT;
 
     private:
         std::vector<std::string>      m_texts;
         std::vector< ::dj_arg_mapping> m_items;
-        cli::status                   m_status;
+        cli::DStatus                   m_status;
     };
 
     // 4.4.4
@@ -1019,9 +1019,9 @@ NS_INTERNAL
     //   each key and value written as text, then the C constructor, checked
     //   or not.
     template<typename Mapping>
-    validator mapping_validator(
+    DValidator mapping_validator(
         const Mapping& _pairs,
-        const filter&  _filter,
+        const DFilter&  _filter,
         bool           _checked
     );
 
@@ -1030,8 +1030,8 @@ NS_INTERNAL
     //   function: a validator that failed with a status, for a set whose
     //   members could not be written: the C library's failed validator -
     //   which owns nothing - carrying the status.
-    validator failed_validator(
-        const cli::status& _status
+    DValidator failed_validator(
+        const cli::DStatus& _status
     );
 
 NS_END  // internal
@@ -1098,7 +1098,7 @@ NS_INTERNAL
     //   number it compares as; a description that could not be worked out is
     //   left as it is.
     void name_enumeration(
-        validator& _validator
+        DValidator& _validator
     );
 
 NS_END  // internal
@@ -1114,13 +1114,13 @@ NS_END  // internal
 //   d_arg_validator_init; a custom validator with no function; a C
 // validator's bits, taken over.
 inline
-validator::validator() D_NOEXCEPT
+DValidator::DValidator() D_NOEXCEPT
 {
     d_arg_validator_init(this);
 }
 
 inline
-validator::validator(
+DValidator::DValidator(
     DCString _description
 )
 {
@@ -1131,7 +1131,7 @@ validator::validator(
 }
 
 inline
-validator::validator(
+DValidator::DValidator(
     const ::dj_arg_validator& _owned
 ) D_NOEXCEPT
 {
@@ -1144,7 +1144,7 @@ validator::validator(
 // the validator failed, holding nothing, so the copy is deleted here.
 template<typename Function>
 inline
-validator::validator(
+DValidator::DValidator(
     Function _function,
     DCString _description,
     DCString _name
@@ -1182,18 +1182,18 @@ validator::validator(
 //   d_arg_validator_copy, whose failure is a failed validator; assignment by
 // copy and swap, so a failed copy leaves the target as it was.
 inline
-validator::validator(
-    const validator& _other
+DValidator::DValidator(
+    const DValidator& _other
 )
     : ::dj_arg_validator(d_arg_validator_copy(&_other))
 {}
 
-inline validator&
-validator::operator=(
-    const validator& _other
+inline DValidator&
+DValidator::operator=(
+    const DValidator& _other
 )
 {
-    validator duplicate(_other);
+    DValidator duplicate(_other);
 
     swap(duplicate);
 
@@ -1206,18 +1206,18 @@ validator::operator=(
 //   The bits taken, the source made the default validator, which owns
 // nothing; assignment by swap, the old one released with the source.
 inline
-validator::validator(
-    validator&& _other
+DValidator::DValidator(
+    DValidator&& _other
 ) D_NOEXCEPT
     : ::dj_arg_validator(_other.detach())
 {}
 
-inline validator&
-validator::operator=(
-    validator&& _other
+inline DValidator&
+DValidator::operator=(
+    DValidator&& _other
 ) D_NOEXCEPT
 {
-    validator taken(static_cast<validator&&>(_other));
+    DValidator taken(static_cast<DValidator&&>(_other));
 
     swap(taken);
 
@@ -1229,7 +1229,7 @@ validator::operator=(
 // validator::~validator
 //   d_arg_validator_release.
 inline
-validator::~validator()
+DValidator::~DValidator()
 {
     d_arg_validator_release(this);
 }
@@ -1238,7 +1238,7 @@ validator::~validator()
 // application_index
 //   The C settings.
 inline
-validator& validator::description(
+DValidator& DValidator::description(
     DCString _description
 )
 {
@@ -1249,7 +1249,7 @@ validator& validator::description(
 }
 
 inline
-validator& validator::name(
+DValidator& DValidator::name(
     DCString _name
 )
 {
@@ -1260,7 +1260,7 @@ validator& validator::name(
 }
 
 inline
-validator& validator::active(
+DValidator& DValidator::active(
     bool _active
 ) D_NOEXCEPT
 {
@@ -1271,7 +1271,7 @@ validator& validator::active(
 }
 
 inline
-validator& validator::non_modifying(
+DValidator& DValidator::non_modifying(
     bool _no_modify
 ) D_NOEXCEPT
 {
@@ -1282,7 +1282,7 @@ validator& validator::non_modifying(
 }
 
 inline
-validator& validator::application_index(
+DValidator& DValidator::application_index(
     int _index
 ) D_NOEXCEPT
 {
@@ -1296,7 +1296,7 @@ validator& validator::application_index(
 //   d_arg_validator_describe into a buffer, then a string of what it holds;
 // empty when the buffer could not grow.
 inline
-std::string validator::get_description() const
+std::string DValidator::get_description() const
 {
     return internal::describe_validator(this);
 }
@@ -1305,7 +1305,7 @@ std::string validator::get_description() const
 // get_status
 //   The fields.
 inline
-const char* validator::get_name() const D_NOEXCEPT
+const char* DValidator::get_name() const D_NOEXCEPT
 {
     return (this->dj_arg_validator::name != D_NULLPTR)
            ? this->dj_arg_validator::name
@@ -1313,33 +1313,33 @@ const char* validator::get_name() const D_NOEXCEPT
 }
 
 inline
-bool validator::get_active() const D_NOEXCEPT
+bool DValidator::get_active() const D_NOEXCEPT
 {
     return ((this->dj_arg_validator::flags & D_ARG_VALIDATOR_ACTIVE) != 0u);
 }
 
 inline
-bool validator::get_modifying() const D_NOEXCEPT
+bool DValidator::get_modifying() const D_NOEXCEPT
 {
     return ((this->dj_arg_validator::flags & D_ARG_VALIDATOR_MODIFYING) != 0u);
 }
 
 inline
-int validator::get_application_index() const D_NOEXCEPT
+int DValidator::get_application_index() const D_NOEXCEPT
 {
     return this->dj_arg_validator::application_index;
 }
 
 inline
-cli::status validator::get_status() const D_NOEXCEPT
+cli::DStatus DValidator::get_status() const D_NOEXCEPT
 {
-    return cli::status(this->dj_arg_validator::status);
+    return cli::DStatus(this->dj_arg_validator::status);
 }
 
 // validator::operator()
 //   internal::run_validator over this one.
 inline
-std::string validator::operator()(
+std::string DValidator::operator()(
     std::string& _value
 ) const
 {
@@ -1348,7 +1348,7 @@ std::string validator::operator()(
 }
 
 inline
-std::string validator::operator()(
+std::string DValidator::operator()(
     const std::string& _value
 ) const
 {
@@ -1361,7 +1361,7 @@ std::string validator::operator()(
 //   The bits handed out and the default made in their place; the bits
 // exchanged.
 inline
-::dj_arg_validator validator::detach() D_NOEXCEPT
+::dj_arg_validator DValidator::detach() D_NOEXCEPT
 {
     const ::dj_arg_validator detached = *this;
 
@@ -1371,8 +1371,8 @@ inline
 }
 
 inline
-void validator::swap(
-    validator& _other
+void DValidator::swap(
+    DValidator& _other
 ) D_NOEXCEPT
 {
     const ::dj_arg_validator held = *this;
@@ -1389,117 +1389,117 @@ void validator::swap(
 //   Copies of the operands, handed to the C operator, which consumes them;
 // rvalues handed over as they are.
 inline
-validator operator&(
-    const validator& _first,
-    const validator& _second
+DValidator operator&(
+    const DValidator& _first,
+    const DValidator& _second
 )
 {
-    validator first(_first);
-    validator second(_second);
+    DValidator first(_first);
+    DValidator second(_second);
 
-    return validator(d_arg_validator_and(first.detach(),
+    return DValidator(d_arg_validator_and(first.detach(),
                                          second.detach()));
 }
 
 inline
-validator operator|(
-    const validator& _first,
-    const validator& _second
+DValidator operator|(
+    const DValidator& _first,
+    const DValidator& _second
 )
 {
-    validator first(_first);
-    validator second(_second);
+    DValidator first(_first);
+    DValidator second(_second);
 
-    return validator(d_arg_validator_or(first.detach(),
+    return DValidator(d_arg_validator_or(first.detach(),
                                         second.detach()));
 }
 
 inline
-validator operator!(
-    const validator& _operand
+DValidator operator!(
+    const DValidator& _operand
 )
 {
-    validator operand(_operand);
+    DValidator operand(_operand);
 
-    return validator(d_arg_validator_not(operand.detach()));
+    return DValidator(d_arg_validator_not(operand.detach()));
 }
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 inline
-validator operator&(
-    validator&& _first,
-    validator&& _second
+DValidator operator&(
+    DValidator&& _first,
+    DValidator&& _second
 )
 {
-    return validator(d_arg_validator_and(_first.detach(),
+    return DValidator(d_arg_validator_and(_first.detach(),
                                          _second.detach()));
 }
 
 inline
-validator operator&(
-    validator&&      _first,
-    const validator& _second
+DValidator operator&(
+    DValidator&&      _first,
+    const DValidator& _second
 )
 {
-    validator second(_second);
+    DValidator second(_second);
 
-    return validator(d_arg_validator_and(_first.detach(),
+    return DValidator(d_arg_validator_and(_first.detach(),
                                          second.detach()));
 }
 
 inline
-validator operator&(
-    const validator& _first,
-    validator&&      _second
+DValidator operator&(
+    const DValidator& _first,
+    DValidator&&      _second
 )
 {
-    validator first(_first);
+    DValidator first(_first);
 
-    return validator(d_arg_validator_and(first.detach(),
+    return DValidator(d_arg_validator_and(first.detach(),
                                          _second.detach()));
 }
 
 inline
-validator operator|(
-    validator&& _first,
-    validator&& _second
+DValidator operator|(
+    DValidator&& _first,
+    DValidator&& _second
 )
 {
-    return validator(d_arg_validator_or(_first.detach(),
+    return DValidator(d_arg_validator_or(_first.detach(),
                                         _second.detach()));
 }
 
 inline
-validator operator|(
-    validator&&      _first,
-    const validator& _second
+DValidator operator|(
+    DValidator&&      _first,
+    const DValidator& _second
 )
 {
-    validator second(_second);
+    DValidator second(_second);
 
-    return validator(d_arg_validator_or(_first.detach(),
+    return DValidator(d_arg_validator_or(_first.detach(),
                                         second.detach()));
 }
 
 inline
-validator operator|(
-    const validator& _first,
-    validator&&      _second
+DValidator operator|(
+    const DValidator& _first,
+    DValidator&&      _second
 )
 {
-    validator first(_first);
+    DValidator first(_first);
 
-    return validator(d_arg_validator_or(first.detach(),
+    return DValidator(d_arg_validator_or(first.detach(),
                                         _second.detach()));
 }
 
 inline
-validator operator!(
-    validator&& _operand
+DValidator operator!(
+    DValidator&& _operand
 )
 {
-    return validator(d_arg_validator_not(_operand.detach()));
+    return DValidator(d_arg_validator_not(_operand.detach()));
 }
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -1640,11 +1640,11 @@ int DValidatorHandle::get_application_index() const D_NOEXCEPT
 }
 
 inline
-cli::status DValidatorHandle::get_status() const D_NOEXCEPT
+cli::DStatus DValidatorHandle::get_status() const D_NOEXCEPT
 {
     return (m_validator != D_NULLPTR)
-           ? cli::status(m_validator->status)
-           : cli::status();
+           ? cli::DStatus(m_validator->status)
+           : cli::DStatus();
 }
 
 inline
@@ -1659,11 +1659,11 @@ std::string DValidatorHandle::operator()(
 }
 
 inline
-validator DValidatorHandle::copy() const
+DValidator DValidatorHandle::copy() const
 {
     return (m_validator != D_NULLPTR)
-           ? validator(d_arg_validator_copy(m_validator))
-           : validator();
+           ? DValidator(d_arg_validator_copy(m_validator))
+           : DValidator();
 }
 
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
@@ -1675,7 +1675,7 @@ validator DValidatorHandle::copy() const
 // functions makes; the flags given; a function copied to the heap with its
 // copy and release functions. A failed copy of a function leaves none.
 inline
-filter::filter() D_NOEXCEPT
+DFilter::DFilter() D_NOEXCEPT
 {
     this->dj_arg_filter::flags    = 0u;
     this->dj_arg_filter::function = D_NULLPTR;
@@ -1685,11 +1685,11 @@ filter::filter() D_NOEXCEPT
 }
 
 inline
-filter::filter(
-    filter (*_make)()
+DFilter::DFilter(
+    DFilter (*_make)()
 )
 {
-    filter made = _make();
+    DFilter made = _make();
 
     this->dj_arg_filter::flags    = 0u;
     this->dj_arg_filter::function = D_NULLPTR;
@@ -1700,7 +1700,7 @@ filter::filter(
 }
 
 inline
-filter::filter(
+DFilter::DFilter(
     re_std::uint32_t _flags
 ) D_NOEXCEPT
 {
@@ -1713,7 +1713,7 @@ filter::filter(
 
 template<typename Function>
 inline
-filter::filter(
+DFilter::DFilter(
     Function _function
 )
 {
@@ -1728,8 +1728,8 @@ filter::filter(
 //   The flags and functions copied, the context through its copy function;
 // one that could not be copied leaves the failing function in its place.
 inline
-filter::filter(
-    const filter& _other
+DFilter::DFilter(
+    const DFilter& _other
 )
 {
     this->dj_arg_filter::flags    = _other.dj_arg_filter::flags;
@@ -1752,12 +1752,12 @@ filter::filter(
     }
 }
 
-inline filter&
-filter::operator=(
-    const filter& _other
+inline DFilter&
+DFilter::operator=(
+    const DFilter& _other
 )
 {
-    filter duplicate(_other);
+    DFilter duplicate(_other);
 
     swap(duplicate);
 
@@ -1769,8 +1769,8 @@ filter::operator=(
 // filter::filter (move) / operator= (move)
 //   The bits taken, the source left empty.
 inline
-filter::filter(
-    filter&& _other
+DFilter::DFilter(
+    DFilter&& _other
 ) D_NOEXCEPT
     : ::dj_arg_filter(_other)
 {
@@ -1780,12 +1780,12 @@ filter::filter(
     _other.dj_arg_filter::release  = D_NULLPTR;
 }
 
-inline filter&
-filter::operator=(
-    filter&& _other
+inline DFilter&
+DFilter::operator=(
+    DFilter&& _other
 ) D_NOEXCEPT
 {
-    filter taken(static_cast<filter&&>(_other));
+    DFilter taken(static_cast<DFilter&&>(_other));
 
     swap(taken);
 
@@ -1797,7 +1797,7 @@ filter::operator=(
 // filter::~filter
 //   The context released when the filter owns it.
 inline
-filter::~filter()
+DFilter::~DFilter()
 {
     // an owned context goes with the filter
     if ( (this->dj_arg_filter::context != D_NULLPTR) &&
@@ -1810,20 +1810,20 @@ filter::~filter()
 // filter::get_flags / has_function / swap
 //   The fields; the bits exchanged.
 inline
-re_std::uint32_t filter::get_flags() const D_NOEXCEPT
+re_std::uint32_t DFilter::get_flags() const D_NOEXCEPT
 {
     return this->dj_arg_filter::flags;
 }
 
 inline
-bool filter::has_function() const D_NOEXCEPT
+bool DFilter::has_function() const D_NOEXCEPT
 {
     return (this->dj_arg_filter::function != D_NULLPTR);
 }
 
 inline
-void filter::swap(
-    filter& _other
+void DFilter::swap(
+    DFilter& _other
 ) D_NOEXCEPT
 {
     const ::dj_arg_filter held = *this;
@@ -1837,37 +1837,37 @@ void filter::swap(
 // ignore_case / ignore_underscore / ignore_space
 //   The flags.
 inline
-filter ignore_case()
+DFilter ignore_case()
 {
-    return filter(D_ARG_FILTER_IGNORE_CASE);
+    return DFilter(D_ARG_FILTER_IGNORE_CASE);
 }
 
 inline
-filter ignore_underscore()
+DFilter ignore_underscore()
 {
-    return filter(D_ARG_FILTER_IGNORE_UNDERSCORE);
+    return DFilter(D_ARG_FILTER_IGNORE_UNDERSCORE);
 }
 
 inline
-filter ignore_space()
+DFilter ignore_space()
 {
-    return filter(D_ARG_FILTER_IGNORE_SPACE);
+    return DFilter(D_ARG_FILTER_IGNORE_SPACE);
 }
 
 // operator| (filters)
 //   The flags together; one function kept as it is, or two composed in a
 // context of their own, which copies them.
 inline
-filter operator|(
-    const filter& _first,
-    const filter& _second
+DFilter operator|(
+    const DFilter& _first,
+    const DFilter& _second
 )
 {
     // with at most one function, that one is kept
     if (!( (_first.has_function()) &&
            (_second.has_function()) ))
     {
-        filter combined(_first.has_function() ? _first : _second);
+        DFilter combined(_first.has_function() ? _first : _second);
 
         combined.dj_arg_filter::flags = (_first.get_flags() |
                                         _second.get_flags());
@@ -1875,7 +1875,7 @@ filter operator|(
         return combined;
     }
 
-    filter combined(_first.get_flags() | _second.get_flags());
+    DFilter combined(_first.get_flags() | _second.get_flags());
 
     combined.dj_arg_filter::context  =
         new internal::DComposedFilter(_first,
@@ -1898,7 +1898,7 @@ filter operator|(
 // given, if any.
 template<typename Number>
 inline
-validator range(
+DValidator range(
     Number   _minimum,
     Number   _maximum,
     DCString _description
@@ -1908,7 +1908,7 @@ validator range(
 
     const number_type minimum = static_cast<number_type>(_minimum);
     const number_type maximum = static_cast<number_type>(_maximum);
-    validator         made(d_arg_validator_range(
+    DValidator         made(d_arg_validator_range(
                                type_traits<number_type>::descriptor(),
                                &minimum,
                                &maximum));
@@ -1929,7 +1929,7 @@ validator range(
 
 template<typename Number>
 inline
-validator range(
+DValidator range(
     Number   _maximum,
     DCString _description
 )
@@ -1942,21 +1942,21 @@ validator range(
 // positive_number / non_negative_number / escaped_string
 //   The C constructors.
 inline
-validator positive_number()
+DValidator positive_number()
 {
-    return validator(d_arg_validator_positive_number());
+    return DValidator(d_arg_validator_positive_number());
 }
 
 inline
-validator non_negative_number()
+DValidator non_negative_number()
 {
-    return validator(d_arg_validator_non_negative_number());
+    return DValidator(d_arg_validator_non_negative_number());
 }
 
 inline
-validator escaped_string()
+DValidator escaped_string()
 {
-    return validator(d_arg_validator_escaped_string());
+    return DValidator(d_arg_validator_escaped_string());
 }
 
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
@@ -1967,18 +1967,18 @@ validator escaped_string()
 // TypeValidator rejects.
 template<typename Type>
 inline
-validator type_validator()
+DValidator type_validator()
 {
     return (internal::builtin_of<Type>::value >= 0)
-           ? validator(d_arg_validator_type(type_traits<Type>::descriptor()))
-           : validator(internal::DTypeCheck<Type>(),
+           ? DValidator(d_arg_validator_type(type_traits<Type>::descriptor()))
+           : DValidator(internal::DTypeCheck<Type>(),
                        type_name<Type>());
 }
 
 inline
-validator number()
+DValidator number()
 {
-    return validator(d_arg_validator_number());
+    return DValidator(d_arg_validator_number());
 }
 
 // bound
@@ -1986,7 +1986,7 @@ validator number()
 // number's, renamed.
 template<typename Number>
 inline
-validator bound(
+DValidator bound(
     Number _minimum,
     Number _maximum
 )
@@ -1995,7 +1995,7 @@ validator bound(
 
     const number_type minimum = static_cast<number_type>(_minimum);
     const number_type maximum = static_cast<number_type>(_maximum);
-    validator         made(d_arg_validator_bound(
+    DValidator         made(d_arg_validator_bound(
                                type_traits<number_type>::descriptor(),
                                &minimum,
                                &maximum));
@@ -2011,7 +2011,7 @@ validator bound(
 
 template<typename Number>
 inline
-validator bound(
+DValidator bound(
     Number _maximum
 )
 {
@@ -2022,9 +2022,9 @@ validator bound(
 // valid_ipv4
 //   The C constructor.
 inline
-validator valid_ipv4()
+DValidator valid_ipv4()
 {
-    return validator(d_arg_validator_valid_ipv4());
+    return DValidator(d_arg_validator_valid_ipv4());
 }
 
 // is_member
@@ -2033,15 +2033,15 @@ validator valid_ipv4()
 // descriptor to compare as, and the filters combined.
 template<typename Container>
 inline
-validator is_member(
+DValidator is_member(
     const Container& _values,
-    const filter&    _first,
-    const filter&    _second,
-    const filter&    _third
+    const DFilter&    _first,
+    const DFilter&    _second,
+    const DFilter&    _third
 )
 {
     typedef typename Container::value_type                   element_type;
-    typedef typename internal::member_of<element_type>::type member_type;
+    typedef typename internal::DMemberOf<element_type>::type member_type;
     typedef typename Container::const_iterator               iterator;
 
     internal::DMemberTexts members;
@@ -2051,7 +2051,7 @@ validator is_member(
          element != _values.end();
          ++element)
     {
-        members.add(internal::member_of<element_type>::get(*element));
+        members.add(internal::DMemberOf<element_type>::get(*element));
     }
 
     // an element that could not be written fails the validator
@@ -2060,9 +2060,9 @@ validator is_member(
         return internal::failed_validator(members.get_status());
     }
 
-    const filter combined = _first | _second | _third;
+    const DFilter combined = _first | _second | _third;
 
-    return validator(d_arg_validator_is_member(
+    return DValidator(d_arg_validator_is_member(
         internal::compare_type<member_type>::descriptor(),
         members.items(),
         members.count(),
@@ -2072,11 +2072,11 @@ validator is_member(
 template<typename Element,
          std::size_t Count>
 inline
-validator is_member(
+DValidator is_member(
     const Element (&_values)[Count],
-    const filter& _first,
-    const filter& _second,
-    const filter& _third
+    const DFilter& _first,
+    const DFilter& _second,
+    const DFilter& _third
 )
 {
     return is_member(std::vector<Element>(&_values[0],
@@ -2090,11 +2090,11 @@ validator is_member(
 
 template<typename Element>
 inline
-validator is_member(
+DValidator is_member(
     std::initializer_list<Element> _values,
-    const filter&                  _first,
-    const filter&                  _second,
-    const filter&                  _third
+    const DFilter&                  _first,
+    const DFilter&                  _second,
+    const DFilter&                  _third
 )
 {
     return is_member(std::vector<Element>(_values),
@@ -2109,11 +2109,11 @@ validator is_member(
 //   internal::mapping_validator, with the filters combined.
 template<typename Mapping>
 inline
-validator transformer(
+DValidator transformer(
     const Mapping& _pairs,
-    const filter&  _first,
-    const filter&  _second,
-    const filter&  _third
+    const DFilter&  _first,
+    const DFilter&  _second,
+    const DFilter&  _third
 )
 {
     return internal::mapping_validator(_pairs,
@@ -2123,11 +2123,11 @@ validator transformer(
 
 template<typename Mapping>
 inline
-validator checked_transformer(
+DValidator checked_transformer(
     const Mapping& _pairs,
-    const filter&  _first,
-    const filter&  _second,
-    const filter&  _third
+    const DFilter&  _first,
+    const DFilter&  _second,
+    const DFilter&  _third
 )
 {
     return internal::mapping_validator(_pairs,
@@ -2138,11 +2138,11 @@ validator checked_transformer(
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 inline
-validator transformer(
+DValidator transformer(
     std::initializer_list<std::pair<std::string, std::string> > _pairs,
-    const filter&                                               _first,
-    const filter&                                               _second,
-    const filter&                                               _third
+    const DFilter&                                               _first,
+    const DFilter&                                               _second,
+    const DFilter&                                               _third
 )
 {
     return transformer(
@@ -2153,11 +2153,11 @@ validator transformer(
 }
 
 inline
-validator checked_transformer(
+DValidator checked_transformer(
     std::initializer_list<std::pair<std::string, std::string> > _pairs,
-    const filter&                                               _first,
-    const filter&                                               _second,
-    const filter&                                               _third
+    const DFilter&                                               _first,
+    const DFilter&                                               _second,
+    const DFilter&                                               _third
 )
 {
     return checked_transformer(
@@ -2173,7 +2173,7 @@ validator checked_transformer(
 //   Each factor written as text, then the C constructor.
 template<typename Number>
 inline
-validator as_number_with_unit(
+DValidator as_number_with_unit(
     const std::map<std::string, Number>& _units,
     re_std::uint32_t                     _options,
     DCString                             _name
@@ -2198,7 +2198,7 @@ validator as_number_with_unit(
         return internal::failed_validator(units.get_status());
     }
 
-    return validator(d_arg_validator_as_number_with_unit(
+    return DValidator(d_arg_validator_as_number_with_unit(
         type_traits<Number>::descriptor(),
         units.items(),
         units.count(),
@@ -2207,11 +2207,11 @@ validator as_number_with_unit(
 }
 
 inline
-validator as_size_value(
+DValidator as_size_value(
     bool _kb_is_1000
 )
 {
-    return validator(d_arg_validator_as_size_value(_kb_is_1000));
+    return DValidator(d_arg_validator_as_size_value(_kb_is_1000));
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
@@ -2222,75 +2222,75 @@ validator as_size_value(
 // file_size / non_empty_file
 //   The C constructors.
 inline
-validator existing_file()
+DValidator existing_file()
 {
-    return validator(d_arg_validator_existing_file());
+    return DValidator(d_arg_validator_existing_file());
 }
 
 inline
-validator existing_directory()
+DValidator existing_directory()
 {
-    return validator(d_arg_validator_existing_directory());
+    return DValidator(d_arg_validator_existing_directory());
 }
 
 inline
-validator existing_path()
+DValidator existing_path()
 {
-    return validator(d_arg_validator_existing_path());
+    return DValidator(d_arg_validator_existing_path());
 }
 
 inline
-validator nonexistent_path()
+DValidator nonexistent_path()
 {
-    return validator(d_arg_validator_nonexistent_path());
+    return DValidator(d_arg_validator_nonexistent_path());
 }
 
 inline
-validator file_on_default_path(
+DValidator file_on_default_path(
     DCString _default_path,
     bool     _error_return
 )
 {
-    return validator(d_arg_validator_file_on_default_path(_default_path.get(),
+    return DValidator(d_arg_validator_file_on_default_path(_default_path.get(),
                                                           _error_return));
 }
 
 inline
-validator read_permissions()
+DValidator read_permissions()
 {
-    return validator(d_arg_validator_read_permissions());
+    return DValidator(d_arg_validator_read_permissions());
 }
 
 inline
-validator write_permissions()
+DValidator write_permissions()
 {
-    return validator(d_arg_validator_write_permissions());
+    return DValidator(d_arg_validator_write_permissions());
 }
 
 inline
-validator exec_permissions()
+DValidator exec_permissions()
 {
-    return validator(d_arg_validator_exec_permissions());
+    return DValidator(d_arg_validator_exec_permissions());
 }
 
 #if defined(UINT64_MAX)
 
 inline
-validator file_size(
+DValidator file_size(
     re_std::uint64_t _minimum,
     re_std::uint64_t _maximum
 )
 {
-    return validator(d_arg_validator_file_size(_minimum,
+    return DValidator(d_arg_validator_file_size(_minimum,
                                                _maximum));
 }
 
 #endif  // UINT64_MAX
 
 inline
-validator non_empty_file()
+DValidator non_empty_file()
 {
-    return validator(d_arg_validator_non_empty_file());
+    return DValidator(d_arg_validator_non_empty_file());
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_PATH_VALIDATORS
@@ -2322,7 +2322,7 @@ void* internal::copy_context(
 )
 {
     return internal::guard(internal::DCopyNew<Context>(_context),
-                           internal::fallback<void*>(D_NULLPTR));
+                           internal::DFallback<void*>(D_NULLPTR));
 }
 
 template<typename Context>
@@ -2388,14 +2388,14 @@ template<typename Function>
 inline
 int internal::DRunFunction<Function>::operator()() const
 {
-    std::string       value  = text(m_validation->value).str();
+    std::string       value  = DText(m_validation->value).str();
     const std::string reason = (*m_function)(value);
 
     // a rewritten value replaces the one under validation
-    if (text(value) != text(m_validation->value))
+    if (DText(value) != DText(m_validation->value))
     {
         const int replaced = d_arg_validation_replace(m_validation,
-                                                      text(value));
+                                                      DText(value));
 
         // a replacement that could not be stored stops the validation
         if (replaced != D_ARG_OK)
@@ -2442,7 +2442,7 @@ template<typename Function>
 inline
 int internal::DRunFilter<Function>::operator()() const
 {
-    const std::string filtered = (*m_function)(text(m_value).str());
+    const std::string filtered = (*m_function)(DText(m_value).str());
 
     return d_arg_buffer_append(m_out,
                                filtered.data(),
@@ -2460,7 +2460,7 @@ int internal::filter_function(
     return internal::guard(internal::DRunFilter<Function>(_value,
                                                           _out,
                                                           _context),
-                           internal::conversion_failure(D_NULLPTR));
+                           internal::DConversionFailure(D_NULLPTR));
 }
 
 // internal::DComposedFilter / compose_filter
@@ -2468,8 +2468,8 @@ int internal::filter_function(
 // over the buffer's text into the output.
 inline
 internal::DComposedFilter::DComposedFilter(
-    const filter& _first,
-    const filter& _second
+    const DFilter& _first,
+    const DFilter& _second
 )
     : m_first(_first),
       m_second(_second)
@@ -2556,7 +2556,7 @@ const ::dj_arg_type* internal::compare_type<Type>::descriptor() D_NOEXCEPT
 //   The element, or the pair's first.
 template<typename Element>
 inline
-const Element& internal::member_of<Element>::get(
+const Element& internal::DMemberOf<Element>::get(
     const Element& _element
 ) D_NOEXCEPT
 {
@@ -2566,7 +2566,7 @@ const Element& internal::member_of<Element>::get(
 template<typename First,
          typename Second>
 inline
-const First& internal::member_of<std::pair<First, Second> >::get(
+const First& internal::DMemberOf<std::pair<First, Second> >::get(
     const std::pair<First, Second>& _element
 ) D_NOEXCEPT
 {
@@ -2590,7 +2590,7 @@ void internal::DMemberTexts::add(
 )
 {
     std::string       member;
-    const cli::status written = to_text(_element,
+    const cli::DStatus written = to_text(_element,
                                         member);
 
     // the first failure is kept
@@ -2629,7 +2629,7 @@ std::size_t internal::DMemberTexts::count() const D_NOEXCEPT
 }
 
 inline
-cli::status internal::DMemberTexts::get_status() const D_NOEXCEPT
+cli::DStatus internal::DMemberTexts::get_status() const D_NOEXCEPT
 {
     return m_status;
 }
@@ -2652,9 +2652,9 @@ void internal::DMappingTexts::add(
     std::string from;
     std::string to;
 
-    const cli::status written_from = to_text(_key,
+    const cli::DStatus written_from = to_text(_key,
                                              from);
-    const cli::status written_to   = to_text(_value,
+    const cli::DStatus written_to   = to_text(_value,
                                              to);
 
     // the first failure is kept
@@ -2703,7 +2703,7 @@ std::size_t internal::DMappingTexts::count() const D_NOEXCEPT
 }
 
 inline
-cli::status internal::DMappingTexts::get_status() const D_NOEXCEPT
+cli::DStatus internal::DMappingTexts::get_status() const D_NOEXCEPT
 {
     return m_status;
 }
@@ -2718,7 +2718,7 @@ std::string internal::DTypeCheck<Type>::operator()(
 {
     Type converted = Type();
 
-    return cli::convert(text(_value),
+    return cli::convert(DText(_value),
                         converted).ok()
            ? std::string()
            : ( std::string("Failed parsing ") + _value + " as a " +
@@ -2730,9 +2730,9 @@ std::string internal::DTypeCheck<Type>::operator()(
 // the key type's descriptor to compare as.
 template<typename Mapping>
 inline
-validator internal::mapping_validator(
+DValidator internal::mapping_validator(
     const Mapping& _pairs,
-    const filter&  _filter,
+    const DFilter&  _filter,
     bool           _checked
 )
 {
@@ -2760,7 +2760,7 @@ validator internal::mapping_validator(
 
     const ::dj_arg_type* const as = compare_type<key_type>::descriptor();
 
-    return validator(_checked
+    return DValidator(_checked
                      ? d_arg_validator_checked_transformer(as,
                                                            pairs.items(),
                                                            pairs.count(),
@@ -2782,7 +2782,7 @@ std::string internal::describe_validator(
     const ::dj_arg_validator* _validator
 )
 {
-    internal::scratch described;
+    internal::DScratch described;
 
     return (d_arg_validator_describe(_validator,
                                      described.get()) == D_ARG_OK)
@@ -2800,7 +2800,7 @@ NS_INTERNAL
     public:
         explicit
         DValidationScope(
-            const text& _value
+            const DText& _value
         ) D_NOEXCEPT;
         ~DValidationScope();
 
@@ -2816,7 +2816,7 @@ NS_INTERNAL
 
     inline
     DValidationScope::DValidationScope(
-        const text& _value
+        const DText& _value
     ) D_NOEXCEPT
     {
         d_arg_validation_init(&m_validation,
@@ -2847,8 +2847,8 @@ std::string internal::run_validator(
 
     const int  run    = d_arg_validator_run(_validator,
                                             scope.get());
-    const text value  = scope.get()->value;
-    const text reason = d_arg_buffer_text(&scope.get()->message);
+    const DText value  = scope.get()->value;
+    const DText reason = d_arg_buffer_text(&scope.get()->message);
 
     std::string result = ( (run != D_ARG_OK) &&
                            (reason.empty()) )
@@ -2856,7 +2856,7 @@ std::string internal::run_validator(
                          : reason.str();
 
     // a rewritten value replaces the caller's
-    if (value != text(_value))
+    if (value != DText(_value))
     {
         _value.assign(value.begin(),
                       value.end());
@@ -2870,7 +2870,7 @@ std::string internal::run_validator(
 // replaced.
 inline
 void internal::name_enumeration(
-    validator& _validator
+    DValidator& _validator
 )
 {
     const std::string            described = _validator.get_description();
@@ -2893,11 +2893,11 @@ void internal::name_enumeration(
 // D_ARG_ERROR_BAD_ARGUMENT, which owns nothing; its status replaced with the
 // failure's, which changes no ownership.
 inline
-validator internal::failed_validator(
-    const cli::status& _status
+DValidator internal::failed_validator(
+    const cli::DStatus& _status
 )
 {
-    validator failed(d_arg_validator_copy(D_NULLPTR));
+    DValidator failed(d_arg_validator_copy(D_NULLPTR));
 
     failed.dj_arg_validator::status = _status.code();
 

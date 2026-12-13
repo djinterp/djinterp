@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/corpus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/corpus.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -32,7 +32,7 @@
 #include <utility>    // std::make_pair
 #include <vector>     // std::vector
 // djinterp
-#include "djinterp/modules/parse/cpp/parse.hpp"  // parse_state
+#include "djinterp/modules/parse/cpp/parse.hpp"  // DParseState
 
 
 NS_DJINTERP
@@ -54,18 +54,18 @@ const std::size_t NONE = static_cast<std::size_t>(-1);
 // character at all.
 const char* const LETTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
 
-// walker
+// DWalker
 //   struct: one corpus being made: the rules and their places by name, each
 // rule's height, the characters the grammar names, how to walk, and the
 // generator's state.
-struct walker
+struct DWalker
 {
-    const ebnf::rules*                 rules = nullptr;
-    std::map<std::string, std::size_t> index;
-    std::vector<std::size_t>           heights;
-    std::string                        alphabet;
-    const settings*                    how   = nullptr;
-    re_std::uint64_t                   state = 0u;
+    const ebnf::DRules*                 m_rules = nullptr;
+    std::map<std::string, std::size_t> m_index;
+    std::vector<std::size_t>           m_heights;
+    std::string                        m_alphabet;
+    const DSettings*                    m_how   = nullptr;
+    re_std::uint64_t                   m_state = 0u;
 };
 
 /**
@@ -76,10 +76,10 @@ struct walker
  * @return 64 bits.
  */
 re_std::uint64_t next(
-    walker& _walker
+    DWalker& _walker
 )
 {
-    re_std::uint64_t mixed = (_walker.state += 0x9E3779B97F4A7C15ull);
+    re_std::uint64_t mixed = (_walker.m_state += 0x9E3779B97F4A7C15ull);
 
     mixed = (mixed ^ (mixed >> 30)) * 0xBF58476D1CE4E5B9ull;
     mixed = (mixed ^ (mixed >> 27)) * 0x94D049BB133111EBull;
@@ -95,7 +95,7 @@ re_std::uint64_t next(
  * @return a number from 0 to `_bound - 1`.
  */
 std::size_t below(
-    walker&     _walker,
+    DWalker&     _walker,
     std::size_t _bound
 )
 {
@@ -116,13 +116,13 @@ std::size_t raised(
 // height_of
 //   function: a node's height, by the rules' heights as they stand.
 std::size_t height_of(
-    const ebnf::node& _node,
-    const walker&     _walker
+    const ebnf::DNode& _node,
+    const DWalker&     _walker
 )
 {
     std::size_t out = 0u;
 
-    switch (_node.kind)
+    switch (_node.m_kind)
     {
         // text, or nothing at all
         case ebnf::N_LIT:
@@ -134,25 +134,25 @@ std::size_t height_of(
 
         // a class with no member matches nothing
         case ebnf::N_SET:
-            out = _node.text.empty() ? NONE
+            out = _node.m_text.empty() ? NONE
                                      : 0u;
             break;
 
         // a rule, one higher; a rule nothing defines has no way out
         case ebnf::N_REF:
         {
-            const auto found = _walker.index.find(_node.text);
+            const auto found = _walker.m_index.find(_node.m_text);
 
-            out = (found == _walker.index.end())
+            out = (found == _walker.m_index.end())
                       ? NONE
-                      : raised(_walker.heights[found->second]);
+                      : raised(_walker.m_heights[found->second]);
             break;
         }
 
         // every part, so the highest of them
         case ebnf::N_SEQ:
             // part by part
-            for (const ebnf::node_ptr& kid : _node.kids)
+            for (const ebnf::DNodePtr& kid : _node.m_kids)
             {
                 out = std::max(out,
                                height_of(*kid,
@@ -165,7 +165,7 @@ std::size_t height_of(
             out = NONE;
 
             // alternative by alternative
-            for (const ebnf::node_ptr& kid : _node.kids)
+            for (const ebnf::DNodePtr& kid : _node.m_kids)
             {
                 out = std::min(out,
                                height_of(*kid,
@@ -175,8 +175,8 @@ std::size_t height_of(
 
         // at least once
         case ebnf::N_PLUS:
-            out = _node.kids.empty() ? 0u
-                                     : height_of(*_node.kids[0],
+            out = _node.m_kids.empty() ? 0u
+                                     : height_of(*_node.m_kids[0],
                                                  _walker);
             break;
 
@@ -197,38 +197,38 @@ std::size_t height_of(
  * @param[in,out] _out     the text so far.
  */
 void walk(
-    walker&           _walker,
-    const ebnf::node& _node,
+    DWalker&           _walker,
+    const ebnf::DNode& _node,
     std::size_t       _depth,
     std::string&      _out
 )
 {
-    const bool cheap = ( (_depth >= _walker.how->depth) ||
-                         (_out.size() >= _walker.how->length) );
+    const bool cheap = ( (_depth >= _walker.m_how->m_depth) ||
+                         (_out.size() >= _walker.m_how->m_length) );
 
-    switch (_node.kind)
+    switch (_node.m_kind)
     {
         case ebnf::N_LIT:
-            _out += _node.text;
+            _out += _node.m_text;
             break;
 
         case ebnf::N_ANY:
-            _out += _walker.alphabet[below(_walker,
-                                           _walker.alphabet.size())];
+            _out += _walker.m_alphabet[below(_walker,
+                                           _walker.m_alphabet.size())];
             break;
 
         case ebnf::N_SET:
-            _out += _node.text[below(_walker,
-                                     _node.text.size())];
+            _out += _node.m_text[below(_walker,
+                                     _node.m_text.size())];
             break;
 
         // into the rule, one deeper
         case ebnf::N_REF:
         {
-            const std::size_t at = _walker.index.at(_node.text);
+            const std::size_t at = _walker.m_index.at(_node.m_text);
 
             walk(_walker,
-                 *(*_walker.rules)[at].second,
+                 *(*_walker.m_rules)[at].second,
                  _depth + 1u,
                  _out);
             break;
@@ -237,7 +237,7 @@ void walk(
         // each part in order
         case ebnf::N_SEQ:
             // part by part
-            for (const ebnf::node_ptr& kid : _node.kids)
+            for (const ebnf::DNodePtr& kid : _node.m_kids)
             {
                 walk(_walker,
                      *kid,
@@ -253,9 +253,9 @@ void walk(
             std::size_t              lowest = NONE;
 
             // the alternatives that end, and the height of the lowest
-            for (std::size_t at = 0u; at < _node.kids.size(); at++)
+            for (std::size_t at = 0u; at < _node.m_kids.size(); at++)
             {
-                const std::size_t height = height_of(*_node.kids[at],
+                const std::size_t height = height_of(*_node.m_kids[at],
                                                      _walker);
 
                 // an alternative with no way out is never taken
@@ -276,7 +276,7 @@ void walk(
                 for (const std::size_t way : ways)
                 {
                     // the first that low
-                    if (height_of(*_node.kids[way],
+                    if (height_of(*_node.m_kids[way],
                                   _walker) == lowest)
                     {
                         chosen = way;
@@ -292,7 +292,7 @@ void walk(
             }
 
             walk(_walker,
-                 *_node.kids[chosen],
+                 *_node.m_kids[chosen],
                  _depth,
                  _out);
             break;
@@ -302,7 +302,7 @@ void walk(
         // where what it holds can end
         case ebnf::N_OPT:
         {
-            const bool ends = (height_of(*_node.kids[0],
+            const bool ends = (height_of(*_node.m_kids[0],
                                          _walker) != NONE);
 
             // within the limits, an option that ends, and the draw for it
@@ -312,7 +312,7 @@ void walk(
                         2u) == 1u) )
             {
                 walk(_walker,
-                     *_node.kids[0],
+                     *_node.m_kids[0],
                      _depth,
                      _out);
             }
@@ -324,12 +324,12 @@ void walk(
         case ebnf::N_STAR:
         case ebnf::N_PLUS:
         {
-            const bool        ends  = (height_of(*_node.kids[0],
+            const bool        ends  = (height_of(*_node.m_kids[0],
                                                  _walker) != NONE);
-            const std::size_t least = (_node.kind == ebnf::N_PLUS) ? 1u
+            const std::size_t least = (_node.m_kind == ebnf::N_PLUS) ? 1u
                                                                    : 0u;
             const std::size_t most  = std::max(least,
-                                               _walker.how->repeats);
+                                               _walker.m_how->m_repeats);
             const std::size_t times = (!ends) ? 0u
                                     : cheap   ? least
                                               : least +
@@ -341,13 +341,13 @@ void walk(
             {
                 // the length reached: no more rounds than must be
                 if ( (round >= least) &&
-                     (_out.size() >= _walker.how->length) )
+                     (_out.size() >= _walker.m_how->m_length) )
                 {
                     break;
                 }
 
                 walk(_walker,
-                     *_node.kids[0],
+                     *_node.m_kids[0],
                      _depth,
                      _out);
             }
@@ -370,7 +370,7 @@ void walk(
  * @return the copy; an empty text can only gain a character.
  */
 std::string near_miss(
-    walker&            _walker,
+    DWalker&            _walker,
     const std::string& _text
 )
 {
@@ -378,8 +378,8 @@ std::string near_miss(
     const std::size_t kind = _text.empty() ? 1u
                                            : below(_walker,
                                                    3u);
-    const char        with = _walker.alphabet[below(_walker,
-                                                    _walker.alphabet.size())];
+    const char        with = _walker.m_alphabet[below(_walker,
+                                                    _walker.m_alphabet.size())];
 
     // delete, insert, or replace
     if (kind == 0u)
@@ -402,11 +402,11 @@ std::string near_miss(
 
         // a replacement that changes the character, where one can
         if ( (out[at] == with) &&
-             (_walker.alphabet.size() > 1u) )
+             (_walker.m_alphabet.size() > 1u) )
         {
-            const std::size_t was = _walker.alphabet.find(with);
+            const std::size_t was = _walker.m_alphabet.find(with);
 
-            out[at] = _walker.alphabet[(was + 1u) % _walker.alphabet.size()];
+            out[at] = _walker.m_alphabet[(was + 1u) % _walker.m_alphabet.size()];
         }
         else
         {
@@ -424,20 +424,20 @@ std::string near_miss(
  * @param[in,out] _seen  the characters so far.
  */
 void gather(
-    const ebnf::node& _node,
+    const ebnf::DNode& _node,
     std::set<char>&   _seen
 )
 {
     // a literal's characters, or a class's members
-    if ( (_node.kind == ebnf::N_LIT) ||
-         (_node.kind == ebnf::N_SET) )
+    if ( (_node.m_kind == ebnf::N_LIT) ||
+         (_node.m_kind == ebnf::N_SET) )
     {
-        _seen.insert(_node.text.begin(),
-                     _node.text.end());
+        _seen.insert(_node.m_text.begin(),
+                     _node.m_text.end());
     }
 
     // and the nodes below
-    for (const ebnf::node_ptr& kid : _node.kids)
+    for (const ebnf::DNodePtr& kid : _node.m_kids)
     {
         gather(*kid,
                _seen);
@@ -453,15 +453,15 @@ void gather(
  * @param[in] _text  its text.
  * @return the node, with no children.
  */
-ebnf::node_ptr node_of(
+ebnf::DNodePtr node_of(
     int                _kind,
     const std::string& _text = std::string()
 )
 {
-    ebnf::node_ptr out = std::make_shared<ebnf::node>();
+    ebnf::DNodePtr out = std::make_shared<ebnf::DNode>();
 
-    out->kind = _kind;
-    out->text = _text;
+    out->m_kind = _kind;
+    out->m_text = _text;
 
     return out;
 }
@@ -474,27 +474,27 @@ generate (EBNF)
 start rule, and its near-misses after it, a text kept only the first time it
 is made.
 */
-std::vector<sample> generate(
-    const ebnf::rules& _rules,
-    const settings&    _settings
+std::vector<DSample> generate(
+    const ebnf::DRules& _rules,
+    const DSettings&    _settings
 )
 {
-    std::vector<sample>   out;
-    walker                w;
+    std::vector<DSample>   out;
+    DWalker                w;
     std::set<char>        seen;
     std::set<std::string> kept;
 
-    w.rules = &_rules;
-    w.how   = &_settings;
-    w.state = _settings.seed;
-    w.heights.assign(_rules.size(),
+    w.m_rules = &_rules;
+    w.m_how   = &_settings;
+    w.m_state = _settings.m_seed;
+    w.m_heights.assign(_rules.size(),
                      NONE);
 
     // each rule by name, the first of a name where two share it, and every
     // character the grammar names
     for (std::size_t at = 0u; at < _rules.size(); at++)
     {
-        (void)w.index.insert(std::make_pair(_rules[at].first,
+        (void)w.m_index.insert(std::make_pair(_rules[at].first,
                                             at));
 
         // a rule with a body
@@ -505,7 +505,7 @@ std::vector<sample> generate(
         }
     }
 
-    w.alphabet = seen.empty() ? std::string(LETTERS)
+    w.m_alphabet = seen.empty() ? std::string(LETTERS)
                               : std::string(seen.begin(),
                                             seen.end());
 
@@ -525,9 +525,9 @@ std::vector<sample> generate(
                                            : NONE;
 
             // lower than it was
-            if (height < w.heights[at])
+            if (height < w.m_heights[at])
             {
-                w.heights[at] = height;
+                w.m_heights[at] = height;
                 moved         = true;
             }
         }
@@ -535,7 +535,7 @@ std::vector<sample> generate(
 
     // nothing to walk from
     if ( (_rules.empty())          ||
-         (w.heights[0] == NONE) )
+         (w.m_heights[0] == NONE) )
     {
         return out;
     }
@@ -550,17 +550,17 @@ std::vector<sample> generate(
             return;
         }
 
-        sample one;
+        DSample one;
 
-        one.text    = _text;
-        one.derived = _derived;
+        one.m_text    = _text;
+        one.m_derived = _derived;
         out.push_back(one);
 
         return;
     };
 
     // each walk, and its near-misses
-    for (std::size_t round = 0u; round < _settings.walks; round++)
+    for (std::size_t round = 0u; round < _settings.m_walks; round++)
     {
         std::string text;
 
@@ -572,7 +572,7 @@ std::vector<sample> generate(
              true);
 
         // each near-miss of it
-        for (std::size_t miss = 0u; miss < _settings.misses; miss++)
+        for (std::size_t miss = 0u; miss < _settings.m_misses; miss++)
         {
             keep(near_miss(w,
                            text),
@@ -589,44 +589,44 @@ generate (notation)
 alternatives, an alternative a sequence of its terms, and a starred term a
 repetition of it.
 */
-std::vector<sample> generate(
-    const ruleset&  _grammar,
-    const settings& _settings
+std::vector<DSample> generate(
+    const DRuleset&  _grammar,
+    const DSettings& _settings
 )
 {
-    ebnf::rules tree;
+    ebnf::DRules tree;
 
     // each rule
-    for (const rule& each : _grammar.rules)
+    for (const DRule& each : _grammar.m_rules)
     {
-        ebnf::node_ptr choice = node_of(ebnf::N_CHOICE);
+        ebnf::DNodePtr choice = node_of(ebnf::N_CHOICE);
 
         // each alternative
-        for (const std::vector<term>& alt : each.alts)
+        for (const std::vector<DTerm>& alt : each.m_alts)
         {
-            ebnf::node_ptr sequence = node_of(ebnf::N_SEQ);
+            ebnf::DNodePtr sequence = node_of(ebnf::N_SEQ);
 
             // each term, as the node it is
-            for (const term& part : alt)
+            for (const DTerm& part : alt)
             {
-                ebnf::node_ptr one;
+                ebnf::DNodePtr one;
 
                 // the kind of term
-                if (part.kind == T_CHAR)
+                if (part.m_kind == T_CHAR)
                 {
                     one = node_of(ebnf::N_LIT,
                                   std::string(1u,
-                                              part.ch));
+                                              part.m_ch));
                 }
-                else if (part.kind == T_SET)
+                else if (part.m_kind == T_SET)
                 {
                     one = node_of(ebnf::N_SET,
-                                  part.set);
+                                  part.m_set);
                 }
-                else if (part.kind == T_REF)
+                else if (part.m_kind == T_REF)
                 {
                     one = node_of(ebnf::N_REF,
-                                  part.ref);
+                                  part.m_ref);
                 }
                 else
                 {
@@ -634,21 +634,21 @@ std::vector<sample> generate(
                 }
 
                 // a starred term is a repetition of it
-                if (part.star)
+                if (part.m_star)
                 {
-                    ebnf::node_ptr repeated = node_of(ebnf::N_STAR);
+                    ebnf::DNodePtr repeated = node_of(ebnf::N_STAR);
 
-                    repeated->kids.push_back(one);
+                    repeated->m_kids.push_back(one);
                     one = repeated;
                 }
 
-                sequence->kids.push_back(one);
+                sequence->m_kids.push_back(one);
             }
 
-            choice->kids.push_back(sequence);
+            choice->m_kids.push_back(sequence);
         }
 
-        tree.push_back(std::make_pair(each.name,
+        tree.push_back(std::make_pair(each.m_name,
                                       choice));
     }
 
@@ -662,29 +662,29 @@ judge
 finished is one the machine halted - a MATCH, or a failure with nowhere to
 go back to - rather than one the step limit stopped.
 */
-verdict judge(
-    const peg::program& _program,
+DVerdict judge(
+    const peg::DProgram& _program,
     const std::string&  _input,
     long                _step_limit
 )
 {
-    static const op_set ops = peg::make_ops();
-    verdict             out;
-    parse_state<char>   state(_input.data(),
+    static const DOpSet ops = peg::make_ops();
+    DVerdict             out;
+    DParseState<char>   state(_input.data(),
                               _input.size(),
                               0);
-    machine             m;
+    DMachine             m;
 
-    m.step_limit = _step_limit;
+    m.m_step_limit = _step_limit;
 
-    out.ok       = peg::run(m,
+    out.m_ok       = peg::run(m,
                             state,
                             _program,
                             ops);
-    out.consumed = out.ok ? state.offset
+    out.m_consumed = out.m_ok ? state.m_offset
                           : 0u;
-    out.steps    = m.steps;
-    out.finished = m.halted;
+    out.m_steps    = m.m_steps;
+    out.m_finished = m.m_halted;
 
     return out;
 }
@@ -694,41 +694,41 @@ compare
   Both programs over every input, in corpus order; an input is a difference
 when either the verdict, the length read, or having finished differs.
 */
-comparison compare(
-    const peg::program&             _first,
-    const peg::program&             _second,
+DComparison compare(
+    const peg::DProgram&             _first,
+    const peg::DProgram&             _second,
     const std::vector<std::string>& _inputs,
     long                            _step_limit
 )
 {
-    comparison out;
+    DComparison out;
 
-    out.inputs = _inputs.size();
+    out.m_inputs = _inputs.size();
 
     // input by input
     for (std::size_t at = 0u; at < _inputs.size(); at++)
     {
-        difference one;
+        DDifference one;
 
-        one.index  = at;
-        one.first  = judge(_first,
+        one.m_index  = at;
+        one.m_first  = judge(_first,
                            _inputs[at],
                            _step_limit);
-        one.second = judge(_second,
+        one.m_second = judge(_second,
                            _inputs[at],
                            _step_limit);
 
-        out.first_steps  += one.first.steps;
-        out.second_steps += one.second.steps;
-        out.matched      += ( (one.first.ok) &&
-                              (one.second.ok) ) ? 1u : 0u;
+        out.m_first_steps  += one.m_first.m_steps;
+        out.m_second_steps += one.m_second.m_steps;
+        out.m_matched      += ( (one.m_first.m_ok) &&
+                              (one.m_second.m_ok) ) ? 1u : 0u;
 
         // the two said different things
-        if ( (one.first.ok != one.second.ok)              ||
-             (one.first.consumed != one.second.consumed)  ||
-             (one.first.finished != one.second.finished) )
+        if ( (one.m_first.m_ok != one.m_second.m_ok)              ||
+             (one.m_first.m_consumed != one.m_second.m_consumed)  ||
+             (one.m_first.m_finished != one.m_second.m_finished) )
         {
-            out.differences.push_back(one);
+            out.m_differences.push_back(one);
         }
     }
 

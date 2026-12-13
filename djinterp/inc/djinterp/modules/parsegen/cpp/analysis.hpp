@@ -2,7 +2,7 @@
 * djinterp [parsegen]                                               analysis.hpp
 *
 *   The C++ face of grammar analysis declared in analysis.h.
-*   `facts` derives from dj_parsegen_facts, adds no data member, and is asserted
+*   `DFacts` derives from dj_parsegen_facts, adds no data member, and is asserted
 * layout-identical, so a C stage reads C++-computed facts by taking their
 * address.  `DFixedFacts<Nodes, Rules>` carries its own storage and its own
 * scratch, for a build with no allocator.
@@ -16,7 +16,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/analysis.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_ANALYSIS_HPP
@@ -50,32 +50,32 @@ using DNodeFacts = ::dj_parsegen_node_facts;
 //   type: what was derived about one rule, unchanged, for the same reason.
 using DRuleFacts = ::dj_parsegen_rule_facts;
 
-// facts
+// DFacts
 //   class: the derived properties of one grammar, with lifetime.  Move-only,
 // as every owning container here is, and indexed exactly as the grammar is so
 // a node index means the same thing on both sides.
-class facts : public dj_parsegen_facts
+class DFacts : public dj_parsegen_facts
 {
 public:
-    // facts
+    // DFacts
     //   constructor: empty facts owning nothing.
-    facts() noexcept
+    DFacts() noexcept
     {
         d_parsegen_facts_init(this, nullptr, 0u, nullptr, 0u,
                               nullptr, nullptr, nullptr);
     }
 
-    facts(
-        const facts&
+    DFacts(
+        const DFacts&
     ) = delete;
-    facts& operator=(
-        const facts&
+    DFacts& operator=(
+        const DFacts&
     ) = delete;
 
-    // facts
+    // DFacts
     //   constructor: takes over another's storage and ownership.
-    facts(
-        facts&& _other
+    DFacts(
+        DFacts&& _other
     ) noexcept
         : dj_parsegen_facts(_other)
     {
@@ -85,9 +85,9 @@ public:
 
     // operator=
     //   function: releases these facts, then takes over another's.
-    facts&
+    DFacts&
     operator=(
-        facts&& _other
+        DFacts&& _other
     ) noexcept
     {
         // guard against self-move, which would release the storage being taken
@@ -106,7 +106,7 @@ public:
 
     // ~facts
     //   destructor: releases any storage these facts own.
-    ~facts() noexcept
+    ~DFacts() noexcept
     {
         d_parsegen_facts_release(this);
     }
@@ -265,7 +265,7 @@ public:
 // two words and a byte per rule, and one index per node.
 template<re_std::uint32_t Nodes,
          re_std::uint32_t Rules>
-class DFixedFacts : public facts
+class DFixedFacts : public DFacts
 {
 public:
     // DFixedFacts
@@ -291,11 +291,11 @@ private:
 };
 
 //   The claim this type costs nothing over the C one, checked.
-static_assert(sizeof(facts) == sizeof(dj_parsegen_facts),
+static_assert(sizeof(DFacts) == sizeof(dj_parsegen_facts),
               "parsegen::facts must add no data member");
-static_assert(alignof(facts) == alignof(dj_parsegen_facts),
+static_assert(alignof(DFacts) == alignof(dj_parsegen_facts),
               "parsegen::facts must add no data member");
-static_assert(std::is_standard_layout<facts>::value,
+static_assert(std::is_standard_layout<DFacts>::value,
               "parsegen::facts must remain standard-layout");
 static_assert(std::is_trivial<DNodeFacts>::value,
               "per-node facts must remain trivial");

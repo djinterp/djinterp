@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/ebnf.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -41,76 +41,76 @@ namespace
 
 // make
 //   function: builds one syntax-tree node.
-node_ptr
+DNodePtr
 make(
     int                   _kind,
     std::string           _text = {},
-    std::vector<node_ptr> _kids = {}
+    std::vector<DNodePtr> _kids = {}
 )
 {
-    node_ptr built = std::make_shared<node>();
+    DNodePtr built = std::make_shared<DNode>();
 
-    built->kind = _kind;
-    built->text = std::move(_text);
-    built->kids = std::move(_kids);
+    built->m_kind = _kind;
+    built->m_text = std::move(_text);
+    built->m_kids = std::move(_kids);
 
     return built;
 }
 
-node_ptr lit(std::string _s)               { return make(N_LIT, std::move(_s)); }
-node_ptr any()                             { return make(N_ANY); }
-node_ptr set(std::string _s)               { return make(N_SET, std::move(_s)); }
-node_ptr ref(std::string _s)               { return make(N_REF, std::move(_s)); }
-node_ptr seq(std::vector<node_ptr> _k)     { return make(N_SEQ, {}, std::move(_k)); }
-node_ptr choice(std::vector<node_ptr> _k)  { return make(N_CHOICE, {}, std::move(_k)); }
-node_ptr opt(node_ptr _n)                  { return make(N_OPT, {}, { std::move(_n) }); }
-node_ptr star(node_ptr _n)                 { return make(N_STAR, {}, { std::move(_n) }); }
-node_ptr plus(node_ptr _n)                 { return make(N_PLUS, {}, { std::move(_n) }); }
-node_ptr negate(node_ptr _n)               { return make(N_NOT, {}, { std::move(_n) }); }
+DNodePtr lit(std::string _s)               { return make(N_LIT, std::move(_s)); }
+DNodePtr any()                             { return make(N_ANY); }
+DNodePtr set(std::string _s)               { return make(N_SET, std::move(_s)); }
+DNodePtr ref(std::string _s)               { return make(N_REF, std::move(_s)); }
+DNodePtr seq(std::vector<DNodePtr> _k)     { return make(N_SEQ, {}, std::move(_k)); }
+DNodePtr choice(std::vector<DNodePtr> _k)  { return make(N_CHOICE, {}, std::move(_k)); }
+DNodePtr opt(DNodePtr _n)                  { return make(N_OPT, {}, { std::move(_n) }); }
+DNodePtr star(DNodePtr _n)                 { return make(N_STAR, {}, { std::move(_n) }); }
+DNodePtr plus(DNodePtr _n)                 { return make(N_PLUS, {}, { std::move(_n) }); }
+DNodePtr negate(DNodePtr _n)               { return make(N_NOT, {}, { std::move(_n) }); }
 
 //------------------------------------------------------------------------------
 // compiler: syntax tree -> PEG program
 //------------------------------------------------------------------------------
 
-// item
+// DItem
 //   struct: one instruction or label in the pre-assembly stream. Branch targets
 // are symbolic labels until assemble() resolves them to addresses.
-struct item
+struct DItem
 {
-    int         op;
-    bool        is_label;
-    int         label;
-    char        ch;
-    std::string members;
+    int         m_op;
+    bool        m_is_label;
+    int         m_label;
+    char        m_ch;
+    std::string m_members;
 
-    // item
+    // DItem
     //   constructor: every field named, as each emission site gives them.
     // (Default member initializers would make item a non-aggregate at C++11,
     // where brace-initializing it needs this constructor.)
-    item(
+    DItem(
         int         _op,
         bool        _is_label,
         int         _label,
         char        _ch,
         std::string _members
     )
-        : op(_op),
-          is_label(_is_label),
-          label(_label),
-          ch(_ch),
-          members(std::move(_members))
+        : m_op(_op),
+          m_is_label(_is_label),
+          m_label(_label),
+          m_ch(_ch),
+          m_members(std::move(_members))
     {}
 };
 
-// labels
+// DLabels
 //   struct: a label counter.
-struct labels
+struct DLabels
 {
-    int n = 0;
+    int m_n = 0;
 
     int next()
     {
-        return ++n;
+        return ++m_n;
     }
 };
 
@@ -119,26 +119,26 @@ struct labels
 // the standard PEG ones - CHOICE/COMMIT cascades, with `!p` as CHOICE past p,
 // then a COMMIT into an unconditional FAIL.
 void emit(
-    const node_ptr&                   _n,
-    std::vector<item>&                _out,
-    labels&                           _lab,
+    const DNodePtr&                   _n,
+    std::vector<DItem>&                _out,
+    DLabels&                           _lab,
     const std::map<std::string, int>& _rule
 )
 {
     // (no default arguments: a lambda's are C++14)
     auto instr_ = [&](int _op, int _label, char _ch)
     {
-        _out.push_back(item{ _op, false, _label, _ch, {} });
+        _out.push_back(DItem{ _op, false, _label, _ch, {} });
     };
     auto label_ = [&](int _id)
     {
-        _out.push_back(item{ peg::MATCH, true, _id, 0, {} });
+        _out.push_back(DItem{ peg::MATCH, true, _id, 0, {} });
     };
 
-    switch (_n->kind)
+    switch (_n->m_kind)
     {
         case N_LIT:
-            for (const char c : _n->text)
+            for (const char c : _n->m_text)
             {
                 instr_(peg::CHAR, -1, c);
             }
@@ -149,16 +149,16 @@ void emit(
             break;
 
         case N_SET:
-            _out.push_back(item{ peg::SET, false, -1, 0, _n->text });
+            _out.push_back(DItem{ peg::SET, false, -1, 0, _n->m_text });
             break;
 
         case N_REF:
         {
-            const auto found = _rule.find(_n->text);
+            const auto found = _rule.find(_n->m_text);
 
             if (found == _rule.end())
             {
-                throw std::runtime_error("rule not defined: " + _n->text);
+                throw std::runtime_error("rule not defined: " + _n->m_text);
             }
 
             instr_(peg::CALL, found->second, 0);
@@ -166,7 +166,7 @@ void emit(
         }
 
         case N_SEQ:
-            for (const node_ptr& kid : _n->kids)
+            for (const DNodePtr& kid : _n->m_kids)
             {
                 emit(kid, _out, _lab, _rule);
             }
@@ -176,17 +176,17 @@ void emit(
         {
             const int end = _lab.next();
 
-            for (std::size_t i = 0; (i + 1) < _n->kids.size(); ++i)
+            for (std::size_t i = 0; (i + 1) < _n->m_kids.size(); ++i)
             {
                 const int after = _lab.next();
 
                 instr_(peg::CHOICE, after, 0);
-                emit(_n->kids[i], _out, _lab, _rule);
+                emit(_n->m_kids[i], _out, _lab, _rule);
                 instr_(peg::COMMIT, end, 0);
                 label_(after);
             }
 
-            emit(_n->kids.back(), _out, _lab, _rule);
+            emit(_n->m_kids.back(), _out, _lab, _rule);
             label_(end);
             break;
         }
@@ -196,7 +196,7 @@ void emit(
             const int after = _lab.next();
 
             instr_(peg::CHOICE, after, 0);
-            emit(_n->kids[0], _out, _lab, _rule);
+            emit(_n->m_kids[0], _out, _lab, _rule);
             instr_(peg::COMMIT, after, 0);
             label_(after);
             break;
@@ -209,7 +209,7 @@ void emit(
 
             label_(top);
             instr_(peg::CHOICE, end, 0);
-            emit(_n->kids[0], _out, _lab, _rule);
+            emit(_n->m_kids[0], _out, _lab, _rule);
             instr_(peg::COMMIT, top, 0);
             label_(end);
             break;
@@ -217,14 +217,14 @@ void emit(
 
         case N_PLUS:
         {
-            emit(_n->kids[0], _out, _lab, _rule);
+            emit(_n->m_kids[0], _out, _lab, _rule);
 
             const int top = _lab.next();
             const int end = _lab.next();
 
             label_(top);
             instr_(peg::CHOICE, end, 0);
-            emit(_n->kids[0], _out, _lab, _rule);
+            emit(_n->m_kids[0], _out, _lab, _rule);
             instr_(peg::COMMIT, top, 0);
             label_(end);
             break;
@@ -236,7 +236,7 @@ void emit(
             const int fail    = _lab.next();
 
             instr_(peg::CHOICE, matched, 0);
-            emit(_n->kids[0], _out, _lab, _rule);
+            emit(_n->m_kids[0], _out, _lab, _rule);
             instr_(peg::COMMIT, fail, 0);
             label_(fail);
             instr_(peg::FAIL, -1, 0);
@@ -253,18 +253,18 @@ void emit(
 
 // assemble
 //   function: resolves labels to addresses and produces the program.
-peg::program assemble(
-    const std::vector<item>& _items
+peg::DProgram assemble(
+    const std::vector<DItem>& _items
 )
 {
     std::map<int, int> label_at;
     int                address = 0;
 
-    for (const item& it : _items)
+    for (const DItem& it : _items)
     {
-        if (it.is_label)
+        if (it.m_is_label)
         {
-            label_at[it.label] = address;
+            label_at[it.m_label] = address;
         }
         else
         {
@@ -272,35 +272,35 @@ peg::program assemble(
         }
     }
 
-    peg::program prog;
+    peg::DProgram prog;
 
-    for (const item& it : _items)
+    for (const DItem& it : _items)
     {
-        if (it.is_label)
+        if (it.m_is_label)
         {
             continue;
         }
 
         peg::DInstr ins{};
 
-        ins.op = it.op;
+        ins.m_op = it.m_op;
 
-        const bool branches = ( (it.op == peg::CHOICE) ||
-                                (it.op == peg::JUMP)   ||
-                                (it.op == peg::CALL)   ||
-                                (it.op == peg::COMMIT) );
+        const bool branches = ( (it.m_op == peg::CHOICE) ||
+                                (it.m_op == peg::JUMP)   ||
+                                (it.m_op == peg::CALL)   ||
+                                (it.m_op == peg::COMMIT) );
 
         if (branches)
         {
-            ins.arg = label_at.at(it.label);
+            ins.m_arg = label_at.at(it.m_label);
         }
-        else if (it.op == peg::CHAR)
+        else if (it.m_op == peg::CHAR)
         {
-            ins.ch = it.ch;
+            ins.m_ch = it.m_ch;
         }
-        else if (it.op == peg::SET)
+        else if (it.m_op == peg::SET)
         {
-            ins.set = it.members;
+            ins.m_set = it.m_members;
         }
 
         prog.push_back(ins);
@@ -314,7 +314,7 @@ peg::program assemble(
 //------------------------------------------------------------------------------
 
 // token kinds
-enum class tk
+enum class DTk
 {
     id,
     str,
@@ -323,12 +323,12 @@ enum class tk
     end
 };
 
-// token
+// DToken
 //   struct: one lexical token.
-struct token
+struct DToken
 {
-    tk          kind;
-    std::string text;
+    DTk          m_kind;
+    std::string m_text;
 };
 
 /**
@@ -384,11 +384,11 @@ std::string character_at(
 // tokenize
 //   function: splits grammar text into tokens. Class ranges are expanded here to
 // an explicit membership string, which is the form a SET instruction carries.
-std::vector<token> tokenize(
+std::vector<DToken> tokenize(
     const std::string& _src
 )
 {
-    std::vector<token> out;
+    std::vector<DToken> out;
     std::size_t        i = 0;
     const std::size_t  n = _src.size();
 
@@ -444,7 +444,7 @@ std::vector<token> tokenize(
             }
 
             i++;
-            out.push_back(token{ tk::str, body });
+            out.push_back(DToken{ DTk::str, body });
         }
         else if (c == '[')
         {
@@ -481,7 +481,7 @@ std::vector<token> tokenize(
             }
 
             i++;
-            out.push_back(token{ tk::set, members });
+            out.push_back(DToken{ DTk::set, members });
         }
         else if (id_start(c))
         {
@@ -492,11 +492,11 @@ std::vector<token> tokenize(
                 i++;
             }
 
-            out.push_back(token{ tk::id, _src.substr(j, i - j) });
+            out.push_back(DToken{ DTk::id, _src.substr(j, i - j) });
         }
         else if (std::string("=|()?*+;.").find(c) != std::string::npos)
         {
-            out.push_back(token{ tk::pun, std::string(1, c) });
+            out.push_back(DToken{ DTk::pun, std::string(1, c) });
             i++;
         }
         else
@@ -507,12 +507,12 @@ std::vector<token> tokenize(
         }
     }
 
-    out.push_back(token{ tk::end, "" });
+    out.push_back(DToken{ DTk::end, "" });
 
     return out;
 }
 
-// parser
+// DParser
 //   struct: the recursive-descent parser over a token stream.
 //     grammar := rule*
 //     rule    := ID '=' expr ';'
@@ -520,28 +520,28 @@ std::vector<token> tokenize(
 //     seq     := postfix*
 //     postfix := primary ('?' | '*' | '+')*
 //     primary := STR | SET | '.' | ID | '(' expr ')'
-struct parser
+struct DParser
 {
-    std::vector<token> t;
-    std::size_t        i;
+    std::vector<DToken> m_t;
+    std::size_t        m_i;
 
-    // parser
+    // DParser
     //   constructor: a parser at the start of _tokens.
-    explicit parser(
-        std::vector<token> _tokens
+    explicit DParser(
+        std::vector<DToken> _tokens
     )
-        : t(std::move(_tokens)),
-          i(0)
+        : m_t(std::move(_tokens)),
+          m_i(0)
     {}
 
-    const token& peek() const { return t[i]; }
-    token        next()       { return t[i++]; }
+    const DToken& peek() const { return m_t[m_i]; }
+    DToken        next()       { return m_t[m_i++]; }
 
     bool is_pun(
         const char* _p
     ) const
     {
-        return ( (peek().kind == tk::pun) && (peek().text == _p) );
+        return ( (peek().m_kind == DTk::pun) && (peek().m_text == _p) );
     }
 
     void expect_pun(
@@ -558,14 +558,14 @@ struct parser
         return;
     }
 
-    std::pair<rules, std::string> grammar()
+    std::pair<DRules, std::string> grammar()
     {
-        rules       parsed;
+        DRules       parsed;
         std::string start;
 
-        while (peek().kind != tk::end)
+        while (peek().m_kind != DTk::end)
         {
-            std::pair<std::string, node_ptr> r = rule();
+            std::pair<std::string, DNodePtr> r = rule();
 
             // the first rule declared is the start symbol
             if (start.empty())
@@ -579,27 +579,27 @@ struct parser
         return { parsed, start };
     }
 
-    std::pair<std::string, node_ptr> rule()
+    std::pair<std::string, DNodePtr> rule()
     {
-        if (peek().kind != tk::id)
+        if (peek().m_kind != DTk::id)
         {
             throw std::runtime_error("expected a rule name");
         }
 
-        std::string name = next().text;
+        std::string name = next().m_text;
 
         expect_pun("=");
 
-        node_ptr body = expr();
+        DNodePtr body = expr();
 
         expect_pun(";");
 
         return { name, body };
     }
 
-    node_ptr expr()
+    DNodePtr expr()
     {
-        std::vector<node_ptr> alts{ sequence() };
+        std::vector<DNodePtr> alts{ sequence() };
 
         while (is_pun("|"))
         {
@@ -610,11 +610,11 @@ struct parser
         return (alts.size() == 1) ? alts[0] : choice(alts);
     }
 
-    node_ptr sequence()
+    DNodePtr sequence()
     {
-        std::vector<node_ptr> items;
+        std::vector<DNodePtr> items;
 
-        while (!( (peek().kind == tk::end) ||
+        while (!( (peek().m_kind == DTk::end) ||
                   is_pun("|")              ||
                   is_pun(";")              ||
                   is_pun(")")              ))
@@ -631,13 +631,13 @@ struct parser
         return (items.size() == 1) ? items[0] : seq(items);
     }
 
-    node_ptr postfix()
+    DNodePtr postfix()
     {
-        node_ptr n = primary();
+        DNodePtr n = primary();
 
         while (is_pun("?") || is_pun("*") || is_pun("+"))
         {
-            const std::string p = next().text;
+            const std::string p = next().m_text;
 
             n = (p == "?") ? opt(n)
               : (p == "*") ? star(n)
@@ -647,20 +647,20 @@ struct parser
         return n;
     }
 
-    node_ptr primary()
+    DNodePtr primary()
     {
-        const token tok = peek();
+        const DToken tok = peek();
 
-        if (tok.kind == tk::str) { next(); return lit(tok.text); }
-        if (tok.kind == tk::set) { next(); return set(tok.text); }
+        if (tok.m_kind == DTk::str) { next(); return lit(tok.m_text); }
+        if (tok.m_kind == DTk::set) { next(); return set(tok.m_text); }
         if (is_pun("."))         { next(); return any(); }
-        if (tok.kind == tk::id)  { next(); return ref(tok.text); }
+        if (tok.m_kind == DTk::id)  { next(); return ref(tok.m_text); }
 
         if (is_pun("("))
         {
             next();
 
-            node_ptr inner = expr();
+            DNodePtr inner = expr();
 
             expect_pun(")");
 
@@ -707,7 +707,7 @@ Return:
   The rules in declaration order and the start symbol (the first rule), or an
 empty pair on failure. Never throws.
 */
-std::pair<rules, std::string> parse(
+std::pair<DRules, std::string> parse(
     const std::string& _source,
     bool*              _ok,
     std::string*       _error
@@ -721,7 +721,7 @@ std::pair<rules, std::string> parse(
     // recursive descent reports by throwing; nothing escapes this boundary
     try
     {
-        parser p(tokenize(_source));
+        DParser p(tokenize(_source));
 
         return p.grammar();
     }
@@ -747,8 +747,8 @@ Parameter(s):
 Return:
   The program, or an empty one on failure. Never throws.
 */
-peg::program compile(
-    const rules&       _rules,
+peg::DProgram compile(
+    const DRules&       _rules,
     const std::string& _start,
     bool*              _ok,
     std::string*       _error
@@ -761,7 +761,7 @@ peg::program compile(
 
     try
     {
-        labels                     lab;
+        DLabels                     lab;
         std::map<std::string, int> rule;
 
         // a repeated name would make every reference to it ambiguous
@@ -778,17 +778,17 @@ peg::program compile(
             throw std::runtime_error("start rule not defined: " + _start);
         }
 
-        std::vector<item> items;
+        std::vector<DItem> items;
 
-        items.push_back(item{ peg::CALL, false, rule.at(_start), 0, {} });
+        items.push_back(DItem{ peg::CALL, false, rule.at(_start), 0, {} });
         emit(negate(any()), items, lab, rule);
-        items.push_back(item{ peg::MATCH, false, -1, 0, {} });
+        items.push_back(DItem{ peg::MATCH, false, -1, 0, {} });
 
         for (const auto& r : _rules)
         {
-            items.push_back(item{ peg::MATCH, true, rule.at(r.first), 0, {} });
+            items.push_back(DItem{ peg::MATCH, true, rule.at(r.first), 0, {} });
             emit(r.second, items, lab, rule);
-            items.push_back(item{ peg::RETURN, false, -1, 0, {} });
+            items.push_back(DItem{ peg::RETURN, false, -1, 0, {} });
         }
 
         return assemble(items);

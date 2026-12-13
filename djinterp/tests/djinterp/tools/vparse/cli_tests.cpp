@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/tools/vparse/cli_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../src/djinterp/tools/vparse/cli/cli.hpp"     // the unit under test
 #include "../../../../src/djinterp/tools/vparse/cli/report.hpp"  // json_quote
@@ -47,7 +47,7 @@
 #include <vector>            // std::vector
 // djinterp
 #include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // buffers, sinks
-#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"          // session
+#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"          // DSession
 // vparse
 #include "./tool_tests.hpp"  // the suite's harness and grammars
 #include "../../../../inc/djinterp/tools/vparse/run.hpp"    // execute,
@@ -289,13 +289,13 @@ captured run_vparse(
                                          "rb");
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer err = D_ARG_BUFFER_INIT;
-    cli::context        io;
+    cli::DContext        io;
 
-    io.in  = in;
-    io.out = _full ? dj_pack_sink{ &full_disk,
+    io.m_in  = in;
+    io.m_out = _full ? dj_pack_sink{ &full_disk,
                                   nullptr }
                    : d_arg_buffer_sink(&out);
-    io.err = d_arg_buffer_sink(&err);
+    io.m_err = d_arg_buffer_sink(&err);
 
     captured result;
 
@@ -342,17 +342,17 @@ std::string error_line(
  */
 std::string refusal_line(
     const std::string&    _name,
-    const wb::run_record& _run
+    const wb::DRunRecord& _run
 )
 {
     std::string sentence = wb::headline(_run);
     std::string first    = "vparse: error: " + _name + ": ";
-    const int   far      = _run.reading.far.offset;
+    const int   far      = _run.m_reading.m_far.m_offset;
 
     // the place, as the headline words it, moved to the front
     if (far >= 0)
     {
-        const std::pair<int, int> at    = wb::line_col(_run.request.grammar,
+        const std::pair<int, int> at    = wb::line_col(_run.m_request.m_grammar,
                                                        far);
         const std::string         place = " at line " +
                                           std::to_string(at.first) +
@@ -443,16 +443,16 @@ bool prepare()
  * @param[in] _ebnf     whether it is EBNF.
  * @return what the session said.
  */
-vp::compile_result judged(
+vp::DCompileResult judged(
     const std::string& _grammar,
     bool               _ebnf
 )
 {
-    vp::session judge;
+    vp::DSession judge;
 
     return judge.load(_grammar,
-                      _ebnf ? vp::frontend::ebnf
-                            : vp::frontend::metacircular);
+                      _ebnf ? vp::DFrontend::ebnf
+                            : vp::DFrontend::metacircular);
 }
 
 /**
@@ -467,11 +467,11 @@ std::string listing_of(
     bool               _ebnf
 )
 {
-    vp::session judge;
+    vp::DSession judge;
 
     (void)judge.load(_grammar,
-                     _ebnf ? vp::frontend::ebnf
-                           : vp::frontend::metacircular);
+                     _ebnf ? vp::DFrontend::ebnf
+                           : vp::DFrontend::metacircular);
 
     return judge.disassembly();
 }
@@ -690,19 +690,19 @@ bool tests_cli_help()
     const captured nothing    = run_vparse({});
     const captured check_help = run_vparse({ "check", "--help" });
 
-    return ( (help.status == cli::exit_status::PASSED)             &&
+    return ( (help.status == cli::DExitStatus::PASSED)             &&
              (has(help.out, "Usage: vparse [OPTION]... COMMAND"))  &&
              (has(help.out, "\n  @FILE "))                         &&
              (has(help.out, "An @FILE is split as GCC splits"))    &&
              (has(help.out, "\nExit status:\n"))                   &&
-             (run_help.status == cli::exit_status::PASSED)         &&
+             (run_help.status == cli::DExitStatus::PASSED)         &&
              (has(run_help.out, "or trace; all"))                  &&
              (has(run_help.out, "Exit status: 0 when the input "
                                 "matched; 1 when it did not"))    &&
-             (version.status == cli::exit_status::PASSED)          &&
+             (version.status == cli::DExitStatus::PASSED)          &&
              (version.out == std::string(cli::version()) + "\n")   &&
              (has(version.out, "vparse "))                         &&
-             (nothing.status == cli::exit_status::REFUSED)         &&
+             (nothing.status == cli::DExitStatus::REFUSED)         &&
              (nothing.out.empty())                                 &&
              (has(nothing.err,
                   error_line("a command is required")))            &&
@@ -734,12 +734,12 @@ tests_cli_check
 bool tests_cli_check()
 {
     const std::size_t    sums       = judged(SUMS,
-                                             false).instructions;
-    const wb::run_record unreadable = wb::execute(1,
+                                             false).m_instructions;
+    const wb::DRunRecord unreadable = wb::execute(1,
                                                   request("notation",
                                                           UNREAD,
                                                           ""));
-    const wb::run_record notation   = wb::execute(1,
+    const wb::DRunRecord notation   = wb::execute(1,
                                                   request("notation",
                                                           ARITHMETIC,
                                                           ""));
@@ -768,31 +768,31 @@ bool tests_cli_check()
                                                "-q" });
 
     // each verdict, in its words and with its status
-    if ( (accepted.status != cli::exit_status::PASSED)              ||
+    if ( (accepted.status != cli::DExitStatus::PASSED)              ||
          (accepted.out != "The grammar was accepted: 3 rules (Sum, "
                           "More, Term), " + std::to_string(sums) +
                           " instructions.\n")                       ||
-         (ebnf.status != cli::exit_status::PASSED)                  ||
+         (ebnf.status != cli::DExitStatus::PASSED)                  ||
          (!has(ebnf.out, "4 rules (Expr, Term, Factor, Digit)"))    ||
-         (misread.status != cli::exit_status::NOT_ACCEPTED)         ||
+         (misread.status != cli::DExitStatus::NOT_ACCEPTED)         ||
          (misread.err != refusal_line(at("arithmetic.ebnf"),
                                       notation))                    ||
-         (unread.status != cli::exit_status::NOT_ACCEPTED)          ||
+         (unread.status != cli::DExitStatus::NOT_ACCEPTED)          ||
          (!unread.out.empty())                                      ||
          (unread.err != refusal_line(at("unread.txt"),
                                      unreadable))                   ||
          (unread.err.rfind(at("unread.txt") + ":1:", 0u) != 0u)    ||
          (piped.err != refusal_line("standard input",
                                     unreadable))                    ||
-         (loops.status != cli::exit_status::PASSED)                 ||
+         (loops.status != cli::DExitStatus::PASSED)                 ||
          (!has(loops.out, "step limit"))                            ||
-         (outrun.status != cli::exit_status::PASSED)                ||
+         (outrun.status != cli::DExitStatus::PASSED)                ||
          (!has(outrun.out, "accepted: 500 rules (R0, R1, R2, R3, R4, "
                            "R5, R6, R7, R8, R9 and 490 more)"))     ||
          (!has(json.out, "\"accepted\": true"))                     ||
          (!has(json.out, "\"instructions\": " +
                          std::to_string(sums)))                     ||
-         (quiet.status != cli::exit_status::NOT_ACCEPTED)           ||
+         (quiet.status != cli::DExitStatus::NOT_ACCEPTED)           ||
          (!quiet.out.empty())                                       ||
          (!has(quiet.err, "rule not defined: A")) )
     {
@@ -825,17 +825,17 @@ bool tests_cli_check()
 
         const captured           refused = run_vparse({ "check",
                                                         at(name) });
-        const vp::compile_result verdict = judged(each.grammar,
+        const vp::DCompileResult verdict = judged(each.grammar,
                                                   each.ebnf);
 
         // refused as the session refuses it, said as an error
-        if ( (verdict.ok)                                         ||
-             (refused.status != cli::exit_status::NOT_ACCEPTED)   ||
+        if ( (verdict.m_ok)                                         ||
+             (refused.status != cli::DExitStatus::NOT_ACCEPTED)   ||
              (!refused.out.empty())                               ||
              (refused.err.rfind("vparse: error: " + at(name) +
                                 ": ",
                                 0u) != 0u)                        ||
-             (!has(refused.err, verdict.error)) )
+             (!has(refused.err, verdict.m_error)) )
         {
             return false;
         }
@@ -872,27 +872,27 @@ bool tests_cli_compile()
                                            "-o",
                                            "-" });
 
-    return ( (notation.status == cli::exit_status::PASSED)       &&
+    return ( (notation.status == cli::DExitStatus::PASSED)       &&
              (notation.out == listing_of(SUMS, false))           &&
              (!notation.out.empty())                             &&
-             (ebnf.status == cli::exit_status::PASSED)           &&
+             (ebnf.status == cli::DExitStatus::PASSED)           &&
              (ebnf.out == listing_of(ARITHMETIC, true))          &&
-             (into.status == cli::exit_status::PASSED)           &&
+             (into.status == cli::DExitStatus::PASSED)           &&
              (into.out.empty())                                  &&
              (read("program.txt") == notation.out)               &&
-             (refused.status == cli::exit_status::REFUSED)       &&
+             (refused.status == cli::DExitStatus::REFUSED)       &&
              (refused.out.empty())                               &&
              (has(refused.err, error_line(at("undefined.txt") +
                                           ": the program could not "
                                           "be built: rule not "
                                           "defined: A")))       &&
-             (nowhere.status == cli::exit_status::REFUSED)       &&
+             (nowhere.status == cli::DExitStatus::REFUSED)       &&
              (nowhere.out.empty())                               &&
              (has(nowhere.err,
                   error_line("cannot write '" +
                              at("no/such/folder/program.txt") +
                              "': No such file or directory")))  &&
-             (dashed.status == cli::exit_status::PASSED)         &&
+             (dashed.status == cli::DExitStatus::PASSED)         &&
              (dashed.out == notation.out) );
 }
 
@@ -912,7 +912,7 @@ tests_cli_match
 */
 bool tests_cli_match()
 {
-    wb::run_request traced = request("notation",
+    wb::DRunRequest traced = request("notation",
                                      SUMS,
                                      "1+");
 
@@ -961,17 +961,17 @@ bool tests_cli_match()
                                             "--format",
                                             "json" });
 
-    return ( (mixed.status == cli::exit_status::NO_MATCH)           &&
+    return ( (mixed.status == cli::DExitStatus::NO_MATCH)           &&
              (has(mixed.out, at("a.txt") + ": Matched all 4"))       &&
              (has(mixed.out, at("b.txt") + ": " + where + "\n"))     &&
              (has(mixed.out, "2 of 3 inputs matched.\n"))           &&
-             (all.status == cli::exit_status::PASSED)               &&
-             (texts.status == cli::exit_status::NO_MATCH)           &&
+             (all.status == cli::DExitStatus::PASSED)               &&
+             (texts.status == cli::DExitStatus::NO_MATCH)           &&
              (has(texts.out, "'12': Matched all 2 characters"))     &&
              (has(texts.out, "'1+': " + where))                     &&
-             (piped.status == cli::exit_status::PASSED)             &&
+             (piped.status == cli::DExitStatus::PASSED)             &&
              (has(piped.out, "standard input: Matched all 4"))      &&
-             (twice.status == cli::exit_status::REFUSED)            &&
+             (twice.status == cli::DExitStatus::REFUSED)            &&
              (twice.out.empty())                                    &&
              (twice.err == error_line("match: standard input can be "
                                       "read once: - may stand for "
@@ -979,22 +979,22 @@ bool tests_cli_match()
                                       "input") +
                            "Try 'vparse match --help' for more "
                            "information.\n")                        &&
-             (quiet.status == cli::exit_status::NO_MATCH)           &&
+             (quiet.status == cli::DExitStatus::NO_MATCH)           &&
              (quiet.out.empty())                                    &&
              (quiet.err.empty())                                    &&
-             (blind.status == cli::exit_status::NO_MATCH)           &&
+             (blind.status == cli::DExitStatus::NO_MATCH)           &&
              (has(blind.out, "Record the trace"))                   &&
-             (bad.status == cli::exit_status::REFUSED)              &&
+             (bad.status == cli::DExitStatus::REFUSED)              &&
              (bad.out.empty())                                      &&
              (has(bad.err, error_line(at("undefined.txt") +
                                       ": the program could not be "
                                       "built: rule not defined: "
                                       "A")))                       &&
-             (json.status == cli::exit_status::NO_MATCH)            &&
+             (json.status == cli::DExitStatus::NO_MATCH)            &&
              (has(json.out, "\"input\": \"1+\", \"as_text\": true")) &&
              (has(json.out, "\"matched\": 1"))                      &&
              (has(json.out, "\"total\": 2"))                        &&
-             (odd.status == cli::exit_status::NO_MATCH)             &&
+             (odd.status == cli::DExitStatus::NO_MATCH)             &&
              (has(odd.out, std::string("\"input\": ") + ODD_JSON)) );
 }
 
@@ -1014,7 +1014,7 @@ tests_cli_run
 */
 bool tests_cli_run()
 {
-    const wb::run_record same = wb::execute(1,
+    const wb::DRunRecord same = wb::execute(1,
                                             request("notation",
                                                     SUMS,
                                                     INPUT));
@@ -1033,7 +1033,7 @@ bool tests_cli_run()
                                               part));
 
         // the part as the model lists it, but for the run's moments
-        if ( (shown.status != cli::exit_status::PASSED) ||
+        if ( (shown.status != cli::DExitStatus::PASSED) ||
              (without_moments(shown.out) != without_moments(expected)) )
         {
             return false;
@@ -1081,18 +1081,18 @@ bool tests_cli_run()
         }
     }
 
-    return ( (two.status == cli::exit_status::PASSED)              &&
+    return ( (two.status == cli::DExitStatus::PASSED)              &&
              (first != std::string::npos)                          &&
              (second != std::string::npos)                         &&
              (first < second)                                      &&
              (has(two.out, wb::headline(same)))                    &&
-             (failed.status == cli::exit_status::NO_MATCH)         &&
-             (bad.status == cli::exit_status::REFUSED)             &&
+             (failed.status == cli::DExitStatus::NO_MATCH)         &&
+             (bad.status == cli::DExitStatus::REFUSED)             &&
              (bad.out.rfind("The program could not be built", 0u) == 0u) &&
              (bad.err == error_line(at("undefined.txt") +
                                     ": the program could not be built: "
                                     "rule not defined: A"))        &&
-             (loops.status == cli::exit_status::NO_MATCH)          &&
+             (loops.status == cli::DExitStatus::NO_MATCH)          &&
              (has(loops.out, "step limit of 500"))                 &&
              (has(json.out, "\"matched\": true"))                  &&
              (has(json.out, "\"summary\": {"))                     &&
@@ -1138,21 +1138,21 @@ bool tests_cli_store()
                                             "--format",
                                             "json" });
 
-    const std::vector<wb::saved_run> runs = wb::list_saved(root);
+    const std::vector<wb::DSavedRun> runs = wb::list_saved(root);
 
     // both runs saved, and listed
-    if ( (first.status != cli::exit_status::PASSED)     ||
+    if ( (first.status != cli::DExitStatus::PASSED)     ||
          (!has(first.out, "Saved to "))                 ||
-         (second.status != cli::exit_status::NO_MATCH)  ||
+         (second.status != cli::DExitStatus::NO_MATCH)  ||
          (runs.size() != 2u)                            ||
-         (listed.status != cli::exit_status::PASSED)    ||
+         (listed.status != cli::DExitStatus::PASSED)    ||
          (!has(json.out, "\"runs\": [")) )
     {
         return false;
     }
 
-    const std::string newest  = wb::utf8_from_path(runs[0].folder);
-    const std::string oldest  = wb::utf8_from_path(runs[1].folder);
+    const std::string newest  = wb::utf8_from_path(runs[0].m_folder);
+    const std::string oldest  = wb::utf8_from_path(runs[1].m_folder);
     const captured    again   = run_vparse({ "replay",
                                              newest,
                                              "-p",
@@ -1166,20 +1166,20 @@ bool tests_cli_store()
                                              "--save",
                                              "--root",
                                              at("matches") });
-    const std::vector<wb::saved_run> matched = wb::list_saved(at("matches"));
+    const std::vector<wb::DSavedRun> matched = wb::list_saved(at("matches"));
 
     return ( (listed.out.find(newest) < listed.out.find(oldest))    &&
-             (again.status == cli::exit_status::NO_MATCH)           &&
+             (again.status == cli::DExitStatus::NO_MATCH)           &&
              (listing != std::string::npos)                         &&
              (has(second.out, again.out.substr(listing)))           &&
-             (nothing.status == cli::exit_status::REFUSED)          &&
+             (nothing.status == cli::DExitStatus::REFUSED)          &&
              (nothing.out.empty())                                  &&
              (has(nothing.err, "vparse: error: "))                  &&
              (has(nothing.err, " is not a saved run\n"))            &&
-             (many.status == cli::exit_status::NO_MATCH)            &&
+             (many.status == cli::DExitStatus::NO_MATCH)            &&
              (matched.size() == 2u)                                 &&
-             (matched[0].folder.parent_path() ==
-              matched[1].folder.parent_path()) );
+             (matched[0].m_folder.parent_path() ==
+              matched[1].m_folder.parent_path()) );
 }
 
 /*
@@ -1204,11 +1204,11 @@ bool tests_cli_store_names()
                                            "-p",
                                            "program" });
 
-    const std::vector<wb::saved_run> runs =
+    const std::vector<wb::DSavedRun> runs =
         wb::list_saved(wb::path_from_utf8(root));
 
     // saved where it was asked to be, and said so
-    if ( (saved.status != cli::exit_status::PASSED)  ||
+    if ( (saved.status != cli::DExitStatus::PASSED)  ||
          (!has(saved.out,
                "Saved to " + root))                  ||
          (runs.size() != 1u) )
@@ -1216,7 +1216,7 @@ bool tests_cli_store_names()
         return false;
     }
 
-    const std::string folder  = wb::utf8_from_path(runs[0].folder);
+    const std::string folder  = wb::utf8_from_path(runs[0].m_folder);
     const captured    listed  = run_vparse({ "saved", "--root", root });
     const captured    json    = run_vparse({ "saved",
                                              "--root",
@@ -1231,13 +1231,13 @@ bool tests_cli_store_names()
 
     return ( (folder.rfind(root,
                            0u) == 0u)                       &&
-             (listed.status == cli::exit_status::PASSED)    &&
+             (listed.status == cli::DExitStatus::PASSED)    &&
              (has(listed.out,
                   folder))                                  &&
-             (json.status == cli::exit_status::PASSED)      &&
+             (json.status == cli::DExitStatus::PASSED)      &&
              (has(json.out,
                   FOREIGN))                                 &&
-             (again.status == cli::exit_status::PASSED)     &&
+             (again.status == cli::DExitStatus::PASSED)     &&
              (listing != std::string::npos)                 &&
              (has(saved.out,
                   again.out.substr(listing))) );
@@ -1287,7 +1287,7 @@ bool tests_cli_refusals()
         const std::string name = (each == &none) ? "match" : "run";
 
         // not trouble, or not said as the kit says a usage error
-        if ( (each->status != cli::exit_status::REFUSED)                 ||
+        if ( (each->status != cli::DExitStatus::REFUSED)                 ||
              (!each->out.empty())                                        ||
              (each->err.rfind("vparse: error: " + name + ": ",
                               0u) != 0u)                                 ||
@@ -1299,19 +1299,19 @@ bool tests_cli_refusals()
         }
     }
 
-    return ( (missing.status == cli::exit_status::REFUSED)       &&
+    return ( (missing.status == cli::DExitStatus::REFUSED)       &&
              (missing.err == error_line("cannot read '" +
                                         at("no_such.txt") +
                                         "': No such file or "
                                         "directory"))            &&
-             (folder.status == cli::exit_status::REFUSED)        &&
+             (folder.status == cli::DExitStatus::REFUSED)        &&
              (folder.err.rfind("vparse: error: cannot read '" +
                                std::string(SCRATCH) + "': ",
                                0u) == 0u)                        &&
              (has(part.err, "nope not in"))                      &&
-             (unknown.status == cli::exit_status::REFUSED)       &&
+             (unknown.status == cli::DExitStatus::REFUSED)       &&
              (has(unknown.err, "'frobnicate' is not a command")) &&
-             (piped.status == cli::exit_status::PASSED)          &&
+             (piped.status == cli::DExitStatus::PASSED)          &&
              (has(piped.out, "Matched all 2 characters")) );
 }
 
@@ -1356,22 +1356,22 @@ bool tests_cli_kit()
                                             true);
     const std::string no_room  = std::strerror(ENOSPC);
 
-    return ( (before.status == cli::exit_status::NO_MATCH)           &&
+    return ( (before.status == cli::DExitStatus::NO_MATCH)           &&
              (before.out.empty())                                    &&
              (before.err.empty())                                    &&
              (filed)                                                 &&
-             (direct.status == cli::exit_status::PASSED)             &&
+             (direct.status == cli::DExitStatus::PASSED)             &&
              (held.status == direct.status)                          &&
              (held.out == direct.out)                                &&
-             (after.status == cli::exit_status::REFUSED)             &&
+             (after.status == cli::DExitStatus::REFUSED)             &&
              (after.err == error_line("cannot read '@" +
                                       at("match.rsp") +
                                       "': No such file or "
                                       "directory"))                  &&
-             (full.status == cli::exit_status::REFUSED)              &&
+             (full.status == cli::DExitStatus::REFUSED)              &&
              (full.err == error_line("cannot write standard "
                                      "output: " + no_room))          &&
-             (helpless.status == cli::exit_status::REFUSED)          &&
+             (helpless.status == cli::DExitStatus::REFUSED)          &&
              (helpless.err == full.err) );
 }
 
@@ -1401,19 +1401,19 @@ bool tests_cli_bench()
                                              "1",
                                              "--format",
                                              "json" });
-    const wb::run_record one  = wb::execute(1,
+    const wb::DRunRecord one  = wb::execute(1,
                                             request("notation",
                                                     SUMS,
                                                     "12+3"));
-    const wb::run_record two  = wb::execute(1,
+    const wb::DRunRecord two  = wb::execute(1,
                                             request("notation",
                                                     SUMS,
                                                     "1+"));
-    const long           sum  = one.recognition.steps +
-                                two.recognition.steps;
+    const long           sum  = one.m_recognition.m_steps +
+                                two.m_recognition.m_steps;
 
     // the totals, the model's sums
-    if ( (json.status != cli::exit_status::PASSED)              ||
+    if ( (json.status != cli::DExitStatus::PASSED)              ||
          (member_of(json.out,
                     "inputs") != "2")                           ||
          (member_of(json.out,
@@ -1430,23 +1430,23 @@ bool tests_cli_bench()
 
     // rule by rule, the model's profiles added
     for (std::size_t index = 0u;
-         index < one.recognition.counts.rules.size();
+         index < one.m_recognition.m_counts.m_rules.size();
          index++)
     {
-        const vp::peg::profile::DRuleCounts& a =
-            one.recognition.counts.rules[index];
-        const vp::peg::profile::DRuleCounts& b =
-            two.recognition.counts.rules[index];
+        const vp::peg::DProfile::DRuleCounts& a =
+            one.m_recognition.m_counts.m_rules[index];
+        const vp::peg::DProfile::DRuleCounts& b =
+            two.m_recognition.m_counts.m_rules[index];
         const std::string                    line =
-            "{\"rule\": \"" + one.entry[static_cast<std::size_t>(a.start)] +
-            "\", \"calls\": " + std::to_string(a.calls + b.calls) +
-            ", \"repeats\": " + std::to_string(a.repeats + b.repeats) +
+            "{\"rule\": \"" + one.m_entry[static_cast<std::size_t>(a.m_start)] +
+            "\", \"calls\": " + std::to_string(a.m_calls + b.m_calls) +
+            ", \"repeats\": " + std::to_string(a.m_repeats + b.m_repeats) +
             ", \"repeat_steps\": " +
-            std::to_string(a.repeat_steps + b.repeat_steps) +
+            std::to_string(a.m_repeat_steps + b.m_repeat_steps) +
             ", \"hits\": 0, \"steps\": " +
-            std::to_string(a.steps + b.steps) + ", \"arrivals\": " +
-            std::to_string(a.arrivals + b.arrivals) + ", \"revisits\": " +
-            std::to_string(a.revisits + b.revisits) + "}";
+            std::to_string(a.m_steps + b.m_steps) + ", \"arrivals\": " +
+            std::to_string(a.m_arrivals + b.m_arrivals) + ", \"revisits\": " +
+            std::to_string(a.m_revisits + b.m_revisits) + "}";
 
         // a rule counted otherwise
         if (!has(json.out,
@@ -1497,11 +1497,11 @@ bool tests_cli_bench()
     const std::size_t inputs = times_in(made.out,
                                         "\"kind\": ");
 
-    return ( (corpus.status == cli::exit_status::PASSED)                   &&
+    return ( (corpus.status == cli::DExitStatus::PASSED)                   &&
              (inputs > 0u)                                                 &&
              (has(corpus.out, "over " + std::to_string(inputs) +
                               " inputs ("))                                &&
-             (memo.status == cli::exit_status::PASSED)                     &&
+             (memo.status == cli::DExitStatus::PASSED)                     &&
              (memoizes(memo.out,
                        { "Sum", "Prod", "Atom" },
                        "Expr"))                                            &&
@@ -1515,12 +1515,12 @@ bool tests_cli_bench()
                                   "steps")))                               &&
              (member_of(plain.out,
                         "unmemoized_steps") == "null")                     &&
-             (nope.status == cli::exit_status::REFUSED)                    &&
+             (nope.status == cli::DExitStatus::REFUSED)                    &&
              (nope.out.empty())                                            &&
              (nope.err == error_line(at("nested.txt") +
                                      ": no rule is named Nope, to be "
                                      "called through the memo"))         &&
-             (bad.status == cli::exit_status::REFUSED)                     &&
+             (bad.status == cli::DExitStatus::REFUSED)                     &&
              (bad.out.empty())                                             &&
              (has(bad.err,
                   "rule not defined: A")) );
@@ -1568,10 +1568,10 @@ bool tests_cli_corpus()
                                         at("made/corpus") });
 
     // one seed, one corpus
-    if ( (once.status != cli::exit_status::PASSED)  ||
+    if ( (once.status != cli::DExitStatus::PASSED)  ||
          (once.out != twice.out)                    ||
          (once.out == other.out)                    ||
-         (wrote.status != cli::exit_status::PASSED) ||
+         (wrote.status != cli::DExitStatus::PASSED) ||
          (!has(wrote.out,
                "Wrote ")) )
     {
@@ -1629,14 +1629,14 @@ bool tests_cli_corpus()
                                 "\"kind\": "))                     &&
              (fs::exists(at("made/corpus/0001-walk.txt")))        &&
              (!walks.empty())                                     &&
-             (matched.status == cli::exit_status::PASSED)         &&
-             (none.status == cli::exit_status::PASSED)            &&
+             (matched.status == cli::DExitStatus::PASSED)         &&
+             (none.status == cli::DExitStatus::PASSED)            &&
              (has(none.out,
                   "No walk of the grammar ends"))                 &&
-             (bad.status == cli::exit_status::REFUSED)            &&
+             (bad.status == cli::DExitStatus::REFUSED)            &&
              (bad.out.empty())                                    &&
              (has(bad.err, "rule not defined: A"))                &&
-             (blocked.status == cli::exit_status::REFUSED)        &&
+             (blocked.status == cli::DExitStatus::REFUSED)        &&
              (blocked.out.empty())                                &&
              (blocked.err.rfind("vparse: error: cannot make '" +
                                 at("in.txt/corpus") + "': ",
@@ -1705,14 +1705,14 @@ bool tests_cli_compare()
     const std::vector<std::string> named = differences_in(json.out);
 
     // agreement, and a difference found
-    if ( (same.status != cli::exit_status::PASSED)     ||
+    if ( (same.status != cli::DExitStatus::PASSED)     ||
          (!has(same.out,
                " agree over "))                       ||
-         (json.status != cli::exit_status::NO_MATCH)   ||
+         (json.status != cli::DExitStatus::NO_MATCH)   ||
          (member_of(json.out,
                     "agreed") != "false")              ||
          (named.empty())                               ||
-         (text.status != cli::exit_status::NO_MATCH)   ||
+         (text.status != cli::DExitStatus::NO_MATCH)   ||
          (!has(text.out,
                " differ on ")) )
     {
@@ -1732,14 +1732,14 @@ bool tests_cli_compare()
                                                input });
 
         // an input the two do not disagree on
-        if ( (full.status != cli::exit_status::PASSED)        ||
-             (short_of.status != cli::exit_status::NO_MATCH) )
+        if ( (full.status != cli::DExitStatus::PASSED)        ||
+             (short_of.status != cli::DExitStatus::NO_MATCH) )
         {
             return false;
         }
     }
 
-    return ( (self.status == cli::exit_status::PASSED)                 &&
+    return ( (self.status == cli::DExitStatus::PASSED)                 &&
              (member_of(self.out,
                         "agreed") == "true")                           &&
              (memoizes(self.out,
@@ -1749,19 +1749,19 @@ bool tests_cli_compare()
                                   "second_steps")) <
               std::stol(member_of(self.out,
                                   "first_steps")))                     &&
-             (quiet.status == cli::exit_status::NO_MATCH)              &&
+             (quiet.status == cli::DExitStatus::NO_MATCH)              &&
              (quiet.out.empty())                                       &&
              (quiet.err.empty())                                       &&
-             (piped.status == cli::exit_status::REFUSED)               &&
+             (piped.status == cli::DExitStatus::REFUSED)               &&
              (has(piped.err,
                   "compare: standard input can be read once"))         &&
-             (refused.status == cli::exit_status::REFUSED)             &&
+             (refused.status == cli::DExitStatus::REFUSED)             &&
              (refused.out.empty())                                     &&
              (has(refused.err,
                   error_line(at("undefined.txt") +
                              ": the program could not be built: "
                              "rule not defined: A")))                 &&
-             (ebnf.status == cli::exit_status::PASSED) );
+             (ebnf.status == cli::DExitStatus::PASSED) );
 }
 
 /*
@@ -1834,16 +1834,16 @@ bool tests_cli_memoize()
                                           "--root",
                                           at("memo_runs") });
 
-    const std::vector<wb::saved_run> runs = wb::list_saved(at("memo_runs"));
+    const std::vector<wb::DSavedRun> runs = wb::list_saved(at("memo_runs"));
 
     // the memo's run, as the run without it
-    if ( (memo.status != cli::exit_status::PASSED)              ||
+    if ( (memo.status != cli::DExitStatus::PASSED)              ||
          (memo.out != plain.out)                                ||
          (!has(counted.out,
                "Expr, Sum, Prod, Atom, Num; "))                 ||
          (!has(counted.out,
                "memo hits"))                                    ||
-         (nope.status != cli::exit_status::REFUSED)             ||
+         (nope.status != cli::DExitStatus::REFUSED)             ||
          (!has(nope.out,
                "no rule is named Nope"))                        ||
          (!has(nope.err,
@@ -1856,7 +1856,7 @@ bool tests_cli_memoize()
     }
 
     const captured again = run_vparse({ "replay",
-                                        wb::utf8_from_path(runs[0].folder) });
+                                        wb::utf8_from_path(runs[0].m_folder) });
 
     return ( (has(saved.out,
                   "memo           Sum, Prod; "))              &&
@@ -1909,7 +1909,7 @@ bool tests_cli_memoize_values()
     const captured off      = memoized_by({ "Sum", "Prod", "none" });
     const captured chosen   = memoized_by({ "Sum", "auto" });
 
-    return ( (apart.status == cli::exit_status::PASSED)            &&
+    return ( (apart.status == cli::DExitStatus::PASSED)            &&
              (has(apart.out, "memo           Sum, Prod; "))         &&
              (without_moments(together.out) ==
               without_moments(apart.out))                           &&
@@ -1917,7 +1917,7 @@ bool tests_cli_memoize_values()
              (has(after.out, "memo           Sum; "))               &&
              (has(off.out, "memo           none\n"))                &&
              (has(chosen.out, "memo           auto"))               &&
-             (chosen.status == cli::exit_status::PASSED) );
+             (chosen.status == cli::DExitStatus::PASSED) );
 }
 
 // json_node
@@ -2382,7 +2382,7 @@ std::vector<json_case> json_runs(
         ? std::vector<std::string>()
         : std::vector<std::string>{ "replay",
                                     wb::utf8_from_path(
-                                        wb::list_saved(_root)[0].folder),
+                                        wb::list_saved(_root)[0].m_folder),
                                     "--format", "json" };
 
     return { { "check", checked, "" },
@@ -2521,7 +2521,7 @@ bool tests_cli_json()
         covered[each.table] = true;
     }
 
-    return ( (saved.status == cli::exit_status::PASSED) &&
+    return ( (saved.status == cli::DExitStatus::PASSED) &&
              (tables.size() == covered.size())          &&
              (tables.size() == 19u) );
 }
@@ -2557,18 +2557,18 @@ bool tests_cli_json_given()
     const std::size_t walks = made.out.find("\"inputs\": ");
     const std::size_t after = made.out.find("\"length\": 40");
 
-    return ( (text.status == cli::exit_status::PASSED)              &&
+    return ( (text.status == cli::DExitStatus::PASSED)              &&
              (has(text.out, "\"input\": \"'1+2'\""))                &&
              (has(text.out, "\"as_text\": true"))                   &&
              (parts != std::string::npos)                           &&
              (given != std::string::npos)                           &&
              (parts < given)                                        &&
-             (file.status == cli::exit_status::PASSED)              &&
+             (file.status == cli::DExitStatus::PASSED)              &&
              (has(file.out, "\"argument\": " +
                             cli::json_quote(at("in.txt"))))         &&
              (has(file.out, "\"as_text\": false"))                  &&
              (has(none.out, "\"argument\": \"\""))                  &&
-             (made.status == cli::exit_status::PASSED)              &&
+             (made.status == cli::DExitStatus::PASSED)              &&
              (walks != std::string::npos)                           &&
              (after != std::string::npos)                           &&
              (walks < after)                                        &&
@@ -2605,9 +2605,9 @@ bool tests_cli_completion()
         }
     }
 
-    return ( (bash.status == cli::exit_status::PASSED)       &&
+    return ( (bash.status == cli::DExitStatus::PASSED)       &&
              (has(bash.out, "complete"))                     &&
-             (tcsh.status == cli::exit_status::REFUSED)      &&
+             (tcsh.status == cli::DExitStatus::REFUSED)      &&
              (tcsh.out.empty())                              &&
              (has(tcsh.err, "vparse: error: completion: "))  &&
              (has(tcsh.err, "'tcsh' is not a shell")) );

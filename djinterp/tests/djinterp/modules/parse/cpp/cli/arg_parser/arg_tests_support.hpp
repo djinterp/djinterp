@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_tests_support.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -153,7 +153,7 @@ public:
 
     // the parser, and the handle on its root
     cli::DArgParser& app() D_NOEXCEPT;
-    cli::command root() D_NOEXCEPT;
+    cli::DCommand root() D_NOEXCEPT;
 
     // what is reported: an option or a command named under a label, each
     // returned so that a definition can be wrapped in it; watch_all also
@@ -162,49 +162,49 @@ public:
     // options they gave several values; the make calls define an option, a
     // flag, a subcommand or an option group with no description and watch
     // it - a subcommand and a group under their names
-    cli::option watch(
+    cli::DOption watch(
         const char*        _label,
-        const cli::option& _option
+        const cli::DOption& _option
     );
-    cli::option watch_all(
+    cli::DOption watch_all(
         const char*        _label,
-        const cli::option& _option
+        const cli::DOption& _option
     );
-    cli::command watch(
+    cli::DCommand watch(
         const char*         _label,
-        const cli::command& _command
+        const cli::DCommand& _command
     );
-    cli::option make_option(
+    cli::DOption make_option(
         const char*         _label,
-        const cli::command& _command,
+        const cli::DCommand& _command,
         const char*         _names
     );
-    cli::option make_all(
+    cli::DOption make_all(
         const char*         _label,
-        const cli::command& _command,
+        const cli::DCommand& _command,
         const char*         _names
     );
-    cli::option make_flag(
+    cli::DOption make_flag(
         const char*         _label,
-        const cli::command& _command,
+        const cli::DCommand& _command,
         const char*         _names
     );
-    cli::command make_subcommand(
-        const cli::command& _parent,
+    cli::DCommand make_subcommand(
+        const cli::DCommand& _parent,
         const char*         _name
     );
-    cli::command make_group(
-        const cli::command& _parent,
+    cli::DCommand make_group(
+        const cli::DCommand& _parent,
         const char*         _name
     );
 
     // the label a command or an option is reported under - what a
     // callback's note names it by - or "?" for one the run does not report
     const char* label(
-        const cli::option& _option
+        const cli::DOption& _option
     ) const D_NOEXCEPT;
     const char* label(
-        const cli::command& _command
+        const cli::DCommand& _command
     ) const D_NOEXCEPT;
 
     // a line of the transcript, for callbacks; the newline is added
@@ -375,10 +375,10 @@ private:
     D_DELETED_FN(run& operator=(const run& _other))
 
     void report_command(const std::string&  _label,
-                        const cli::command& _command);
+                        const cli::DCommand& _command);
     void report_option(
         const std::string& _label,
-        const cli::option& _option
+        const cli::DOption& _option
     );
     void set_arguments(
         const char* const* _args,
@@ -391,14 +391,14 @@ private:
     std::string                                        m_out;
     std::string                                        m_err;
     cli::DArgParser                                    m_app;
-    std::vector<std::pair<std::string, cli::command> > m_commands;
-    std::vector<std::pair<std::string, cli::option> >  m_options;
+    std::vector<std::pair<std::string, cli::DCommand> > m_commands;
+    std::vector<std::pair<std::string, cli::DOption> >  m_options;
     std::vector<const char*>                           m_argv;
 #if (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1)
     std::vector<const wchar_t*>                        m_wargv;
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
     std::string                                        m_text;
-    cli::status                                        m_status;
+    cli::DStatus                                        m_status;
     bool                                               m_failed;
 };
 
@@ -506,10 +506,10 @@ bool steps_hold(
 // so that a line stays one line and a backslash is told from an escape.
 // std::bad_alloc when the text cannot be held.
 std::string escape(
-    const cli::text& _text
+    const cli::DText& _text
 );
 std::string render(
-    const cli::text& _text
+    const cli::DText& _text
 );
 
 // 3.1.2
@@ -550,7 +550,7 @@ std::string number(
  */
 void transcribe(
     run&                  _run,
-    const cli::validator& _validator,
+    const cli::DValidator& _validator,
     const char* const*    _values,
     std::size_t           _count
 );

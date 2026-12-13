@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_tests_support.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_tests_support.hpp"  // corresponding header
 // std
@@ -60,14 +60,14 @@ namespace
  */
 void append_escaped(
     std::string&     _out,
-    const cli::text& _text,
+    const cli::DText& _text,
     bool             _backslash
 )
 {
     static const char DIGITS[] = "0123456789abcdef";
 
     // each byte
-    for (cli::text::const_iterator at = _text.begin();
+    for (cli::DText::const_iterator at = _text.begin();
          at != _text.end();
          ++at)
     {
@@ -220,7 +220,7 @@ bool case_run(
     {
         _out += (index > 0u) ? " " : "";
         append_escaped(_out,
-                       cli::text(_case.args[index]),
+                       cli::DText(_case.args[index]),
                        true);
     }
 
@@ -307,7 +307,7 @@ run::run()
     m_app.suggestions(false);
 #endif
     (void)watch("app",
-                cli::command(m_app));
+                cli::DCommand(m_app));
 }
 
 /*
@@ -327,9 +327,9 @@ cli::DArgParser& run::app() D_NOEXCEPT
     return m_app;
 }
 
-cli::command run::root() D_NOEXCEPT
+cli::DCommand run::root() D_NOEXCEPT
 {
-    return cli::command(m_app);
+    return cli::DCommand(m_app);
 }
 
 /*
@@ -337,9 +337,9 @@ run::watch
   A handle on nothing - a definition that failed - fails the run, and is
 not reported.
 */
-cli::option run::watch(
+cli::DOption run::watch(
     const char*        _label,
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     // a definition that failed
@@ -356,12 +356,12 @@ cli::option run::watch(
     return _option;
 }
 
-cli::option run::watch_all(
+cli::DOption run::watch_all(
     const char*        _label,
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
-    cli::option watched = watch(_label,
+    cli::DOption watched = watch(_label,
                                 _option);
 
     watched.take_all();
@@ -369,9 +369,9 @@ cli::option run::watch_all(
     return watched;
 }
 
-cli::command run::watch(
+cli::DCommand run::watch(
     const char*         _label,
-    const cli::command& _command
+    const cli::DCommand& _command
 )
 {
     // a definition that failed
@@ -393,59 +393,59 @@ run::make_option and kin
   CLI11's add_option, add_flag, add_subcommand and add_option_group on the
 command given, through the handle, then watched.
 */
-cli::option run::make_option(
+cli::DOption run::make_option(
     const char*         _label,
-    const cli::command& _command,
+    const cli::DCommand& _command,
     const char*         _names
 )
 {
-    cli::command parent = _command;
+    cli::DCommand parent = _command;
 
     return watch(_label,
                  parent.add_option(_names));
 }
 
-cli::option run::make_all(
+cli::DOption run::make_all(
     const char*         _label,
-    const cli::command& _command,
+    const cli::DCommand& _command,
     const char*         _names
 )
 {
-    cli::command parent = _command;
+    cli::DCommand parent = _command;
 
     return watch_all(_label,
                      parent.add_option(_names));
 }
 
-cli::option run::make_flag(
+cli::DOption run::make_flag(
     const char*         _label,
-    const cli::command& _command,
+    const cli::DCommand& _command,
     const char*         _names
 )
 {
-    cli::command parent = _command;
+    cli::DCommand parent = _command;
 
     return watch(_label,
                  parent.add_flag(_names));
 }
 
-cli::command run::make_subcommand(
-    const cli::command& _parent,
+cli::DCommand run::make_subcommand(
+    const cli::DCommand& _parent,
     const char*         _name
 )
 {
-    cli::command parent = _parent;
+    cli::DCommand parent = _parent;
 
     return watch(_name,
                  parent.add_subcommand(_name));
 }
 
-cli::command run::make_group(
-    const cli::command& _parent,
+cli::DCommand run::make_group(
+    const cli::DCommand& _parent,
     const char*         _name
 )
 {
-    cli::command parent = _parent;
+    cli::DCommand parent = _parent;
 
     return watch(_name,
                  parent.add_option_group(_name));
@@ -456,7 +456,7 @@ run::label
   The first label a handle on the same record was watched under.
 */
 const char* run::label(
-    const cli::option& _option
+    const cli::DOption& _option
 ) const D_NOEXCEPT
 {
     // each option watched
@@ -473,7 +473,7 @@ const char* run::label(
 }
 
 const char* run::label(
-    const cli::command& _command
+    const cli::DCommand& _command
 ) const D_NOEXCEPT
 {
     // each command watched
@@ -571,7 +571,7 @@ void run::parse_line(
     bool               _program_name_included
 )
 {
-    m_status = m_app.parse(cli::text(_line),
+    m_status = m_app.parse(cli::DText(_line),
                            _program_name_included);
     record();
     report();
@@ -716,7 +716,7 @@ int run::end_as_main(
     {
         line = "out ";
         append_escaped(line,
-                       cli::text(m_out.substr(out_before)),
+                       cli::DText(m_out.substr(out_before)),
                        true);
         note(line);
     }
@@ -726,7 +726,7 @@ int run::end_as_main(
     {
         line = "err ";
         append_escaped(line,
-                       cli::text(m_err.substr(err_before)),
+                       cli::DText(m_err.substr(err_before)),
                        true);
         note(line);
     }
@@ -747,7 +747,7 @@ void run::record()
         return;
     }
 
-    const cli::error error = m_app.get_error();
+    const cli::DError error = m_app.get_error();
     std::string      line  = "ERR ";
 
     line += error.get_name();
@@ -755,7 +755,7 @@ void run::record()
     line += number(static_cast<long>(error.get_exit_code()));
     line += ": ";
     append_escaped(line,
-                   cli::text(error.what()),
+                   cli::DText(error.what()),
                    true);
     note(line);
 
@@ -792,7 +792,7 @@ and parse_order() by the options' names, read through the handle.
 */
 void run::report_command(
     const std::string&  _label,
-    const cli::command& _command
+    const cli::DCommand& _command
 )
 {
     const std::vector<std::string> missing = _command.remaining();
@@ -810,7 +810,7 @@ void run::report_command(
     {
         line += (index > 0u) ? "|" : "";
         append_escaped(line,
-                       cli::text(missing[index]),
+                       cli::DText(missing[index]),
                        true);
     }
 
@@ -844,7 +844,7 @@ run::report_option
 */
 void run::report_option(
     const std::string& _label,
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     const cli::DTextList results = _option.results();
@@ -877,7 +877,7 @@ cleared.
 */
 void run::refused()
 {
-    const cli::error refusal = m_app.get_definition_error();
+    const cli::DError refusal = m_app.get_definition_error();
 
     // a step whose definitions all held
     if (refusal.get_status().ok())
@@ -890,7 +890,7 @@ void run::refused()
     line += refusal.get_name();
     line += ": ";
     append_escaped(line,
-                   cli::text(refusal.what()),
+                   cli::DText(refusal.what()),
                    true);
     note(line);
     m_app.clear_definition_error();
@@ -920,7 +920,7 @@ void run::exit()
     {
         line = "out ";
         append_escaped(line,
-                       cli::text(out.str()),
+                       cli::DText(out.str()),
                        true);
         note(line);
     }
@@ -930,7 +930,7 @@ void run::exit()
     {
         line = "err ";
         append_escaped(line,
-                       cli::text(err.str()),
+                       cli::DText(err.str()),
                        true);
         note(line);
     }
@@ -1082,7 +1082,7 @@ escape / render
   append_escaped into a string of their own.
 */
 std::string escape(
-    const cli::text& _text
+    const cli::DText& _text
 )
 {
     std::string out;
@@ -1095,7 +1095,7 @@ std::string escape(
 }
 
 std::string render(
-    const cli::text& _text
+    const cli::DText& _text
 )
 {
     std::string out;
@@ -1149,14 +1149,14 @@ suite.
 */
 void transcribe(
     run&                  _run,
-    const cli::validator& _validator,
+    const cli::DValidator& _validator,
     const char* const*    _values,
     std::size_t           _count
 )
 {
     std::string line = "desc <";
 
-    line += render(cli::text(_validator.get_description()));
+    line += render(cli::DText(_validator.get_description()));
     line += ">";
     _run.note(line);
 
@@ -1166,18 +1166,18 @@ void transcribe(
         ::dj_arg_validation validation = ::dj_arg_validation();
 
         d_arg_validation_init(&validation,
-                              cli::text(_values[index]));
+                              cli::DText(_values[index]));
         validation.integer_rule = D_ARG_INTEGER_C;
 
         const int        status = d_arg_validator_run(&_validator,
                                                       &validation);
         const bool       passed = ( (status == D_ARG_OK) &&
                                     (d_arg_validation_passed(&validation)) );
-        const cli::text  value  = validation.value;
-        const cli::text  reason = d_arg_buffer_text(&validation.message);
+        const cli::DText  value  = validation.value;
+        const cli::DText  reason = d_arg_buffer_text(&validation.message);
 
         line = "[";
-        line += render(cli::text(_values[index]));
+        line += render(cli::DText(_values[index]));
         line += "] -> ";
         line += (passed)
                 ? "pass <"

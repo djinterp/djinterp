@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 #include "../../cpp/djinterp.hpp"                     // framework root
 #include "../../c/util/sink_common.h"                 // dj_pack_sink
 #include "../../modules/parse/cpp/cli/arg_parser/arg_common.hpp"  // DCString,
-                                                                  // text
+                                                                  // DText
 #include "./c/cli_io.h"                               // the C calls
 
 
@@ -255,7 +255,7 @@ read_file(
 int
 write_file(
     DCString    _path,
-    const text& _data
+    const DText& _data
 ) D_NOEXCEPT;
 
 
@@ -390,7 +390,7 @@ inline
 int
 write_file(
     DCString    _path,
-    const text& _data
+    const DText& _data
 ) D_NOEXCEPT
 {
     return d_cli_write_file(_path.get(),

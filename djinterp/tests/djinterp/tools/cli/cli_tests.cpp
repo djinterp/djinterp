@@ -98,7 +98,7 @@ public:
      */
     int operator()(
         kit::DProgram& _program,
-        kit::command   _command
+        kit::DCommand   _command
     ) const
     {
         const std::string    line = "show " + m_state->sheet +
@@ -135,11 +135,11 @@ make_commands(
     int            _status
 )
 {
-    kit::command show  = _program.add_command("show",
+    kit::DCommand show  = _program.add_command("show",
                                               "list what a sheet holds",
                                               DShowWork(&_state,
                                                         _status));
-    kit::command group = _program.add_command("group",
+    kit::DCommand group = _program.add_command("group",
                                               "hold commands of its own");
 
     // made
@@ -326,7 +326,7 @@ d_tests_cli_cpp_program()
                               (seen.all)                &&
                               (program.path_of(program.reached()) ==
                                "prog show")             &&
-                              (program.path_of(kit::command()) ==
+                              (program.path_of(kit::DCommand()) ==
                                "prog"),
                              "P02",
                              "the work run, its status passed on") && held;
@@ -594,7 +594,7 @@ public:
      */
     int operator()(
         kit::DProgram& _program,
-        kit::command   _command
+        kit::DCommand   _command
     ) const
     {
         (void)_program;
@@ -726,7 +726,7 @@ d_tests_cli_cpp_lambdas()
                            named,
                            "a name");
         program.set_main(
-            [&ran](kit::DProgram& _program, kit::command)
+            [&ran](kit::DProgram& _program, kit::DCommand)
             {
                 ++ran;
 
@@ -996,7 +996,7 @@ public:
      */
     int operator()(
         kit::DProgram& _program,
-        kit::command   _command
+        kit::DCommand   _command
     ) const
     {
         std::string text;
@@ -1031,7 +1031,7 @@ private:
 bool
 edit_made(
     kit::DProgram& _program,
-    kit::command   _add,
+    kit::DCommand   _add,
     kit::DEdit&    _edit,
     std::string&   _file
 )
@@ -1079,7 +1079,7 @@ edit_case(
                                     "1.2",
                                     "",
                                     kit::DProgramFlags::commands | _flags);
-    kit::command add  = program.add_command("add",
+    kit::DCommand add  = program.add_command("add",
                                             "add a line to a file",
                                             DEditWork(&edit,
                                                       &file,

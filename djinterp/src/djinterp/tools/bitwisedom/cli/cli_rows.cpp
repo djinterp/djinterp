@@ -78,7 +78,7 @@ const char* const SORT_SETTING = "grid.sort_by";
 bool
 rows_named(
     kit::DProgram&                  _program,
-    kit::command                    _command,
+    kit::DCommand                    _command,
     const DResolution&              _resolution,
     const std::vector<std::string>& _names,
     std::vector<int>&               _ids,
@@ -145,7 +145,7 @@ struct DRowsRequest
 int
 run_duplicate(
     kit::DProgram&      _program,
-    kit::command        _command,
+    kit::DCommand        _command,
     const DRowsRequest& _request
 )
 {
@@ -208,7 +208,7 @@ run_duplicate(
 int
 run_remove(
     kit::DProgram&      _program,
-    kit::command        _command,
+    kit::DCommand        _command,
     const DRowsRequest& _request
 )
 {
@@ -274,7 +274,7 @@ struct DRenameRequest
 int
 run_rename(
     kit::DProgram&        _program,
-    kit::command          _command,
+    kit::DCommand          _command,
     const DRenameRequest& _request
 )
 {
@@ -407,7 +407,7 @@ place_in(
 std::string
 move_beside(
     kit::DProgram&      _program,
-    kit::command        _command,
+    kit::DCommand        _command,
     const DMoveRequest& _request,
     const DResolution&  _before,
     int                 _id,
@@ -476,7 +476,7 @@ move_beside(
 int
 run_move(
     kit::DProgram&      _program,
-    kit::command        _command,
+    kit::DCommand        _command,
     const DMoveRequest& _request
 )
 {
@@ -608,7 +608,7 @@ sort_words()
 int
 run_sort(
     kit::DProgram&      _program,
-    kit::command        _command,
+    kit::DCommand        _command,
     const DSortRequest& _request
 )
 {
@@ -734,7 +734,7 @@ struct DGetRequest
 int
 keys_taken(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const std::string& _word,
     int&               _status
 )
@@ -776,7 +776,7 @@ keys_taken(
  */
 void
 add_keys(
-    kit::command _command,
+    kit::DCommand _command,
     std::string& _which
 )
 {
@@ -810,7 +810,7 @@ add_keys(
 int
 unknown_setting(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const std::string& _path,
     int                _keys,
     const DSheet*      _sheet
@@ -891,7 +891,7 @@ path_text(
 int
 set_path(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const std::string& _path,
     const std::string& _value,
     DSheet&            _sheet,
@@ -937,7 +937,7 @@ set_path(
 int
 set_one(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const std::string& _setting,
     int                _keys,
     DSheet&            _sheet,
@@ -1029,7 +1029,7 @@ set_one(
 int
 run_set(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DSetRequest& _request
 )
 {
@@ -1109,7 +1109,7 @@ struct DAskedKey
 bool
 settings_asked(
     kit::DProgram&                  _program,
-    kit::command                    _command,
+    kit::DCommand                    _command,
     const std::vector<std::string>& _keys,
     int                             _taken,
     std::vector<DAskedKey>&         _asked,
@@ -1208,7 +1208,7 @@ paths_listed(
 int
 run_get(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DGetRequest& _request
 )
 {
@@ -1380,7 +1380,7 @@ op_words()
 int
 op_operation(
     kit::DProgram&    _program,
-    kit::command      _command,
+    kit::DCommand      _command,
     const DOpRequest& _request,
     DOpKind&          _op,
     DWide&            _operand
@@ -1514,7 +1514,7 @@ op_table(
 int
 run_op(
     kit::DProgram&    _program,
-    kit::command      _command,
+    kit::DCommand      _command,
     const DOpRequest& _request
 )
 {
@@ -1613,7 +1613,7 @@ run_op(
  */
 void
 add_rows(
-    kit::command              _command,
+    kit::DCommand              _command,
     std::vector<std::string>& _rows
 )
 {
@@ -1637,10 +1637,10 @@ define_duplicate_remove(
 )
 {
     const auto   copies = std::make_shared<DRowsRequest>();
-    kit::command copy   = _program.add_command(
+    kit::DCommand copy   = _program.add_command(
         "duplicate",
         "copy rows, each just after itself, named as it is with _COPY after",
-        [copies](kit::DProgram& _p, kit::command _c)
+        [copies](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_duplicate(_p,
                                  _c,
@@ -1659,10 +1659,10 @@ define_duplicate_remove(
                     copies->where);
 
     const auto   gone   = std::make_shared<DRowsRequest>();
-    kit::command remove = _program.add_command(
+    kit::DCommand remove = _program.add_command(
         "remove",
         "remove rows, and everything in them",
-        [gone](kit::DProgram& _p, kit::command _c)
+        [gone](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_remove(_p,
                               _c,
@@ -1694,10 +1694,10 @@ define_rename(
 )
 {
     const auto   request = std::make_shared<DRenameRequest>();
-    kit::command made    = _program.add_command(
+    kit::DCommand made    = _program.add_command(
         "rename",
         "rename a row; every expression that names it follows",
-        [request](kit::DProgram& _p, kit::command _c)
+        [request](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_rename(_p,
                               _c,
@@ -1735,10 +1735,10 @@ define_move(
 )
 {
     const auto   request = std::make_shared<DMoveRequest>();
-    kit::command made    = _program.add_command(
+    kit::DCommand made    = _program.add_command(
         "move",
         "move a row: up, down, beside another, or into a group",
-        [request](kit::DProgram& _p, kit::command _c)
+        [request](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_move(_p,
                             _c,
@@ -1795,10 +1795,10 @@ define_sort(
 )
 {
     const auto   request = std::make_shared<DSortRequest>();
-    kit::command made    = _program.add_command(
+    kit::DCommand made    = _program.add_command(
         "sort",
         "put each group's rows in order, for the header to follow",
-        [request](kit::DProgram& _p, kit::command _c)
+        [request](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_sort(_p,
                             _c,
@@ -1840,10 +1840,10 @@ define_set_get(
 )
 {
     const auto   sets = std::make_shared<DSetRequest>();
-    kit::command set  = _program.add_command(
+    kit::DCommand set  = _program.add_command(
         "set",
         "change settings, by name or by a sheet file's path",
-        [sets](kit::DProgram& _p, kit::command _c)
+        [sets](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_set(_p,
                            _c,
@@ -1866,10 +1866,10 @@ define_set_get(
                     sets->where);
 
     const auto   gets = std::make_shared<DGetRequest>();
-    kit::command get  = _program.add_command(
+    kit::DCommand get  = _program.add_command(
         "get",
         "print settings; every one, without a KEY",
-        [gets](kit::DProgram& _p, kit::command _c)
+        [gets](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_get(_p,
                            _c,
@@ -1904,11 +1904,11 @@ define_op(
 )
 {
     const auto   request = std::make_shared<DOpRequest>();
-    kit::command made    = _program.add_command(
+    kit::DCommand made    = _program.add_command(
         "op",
         "preview an operation over rows - a shift, a rotation, a byte "
         "swap, arithmetic; --apply applies it",
-        [request](kit::DProgram& _p, kit::command _c)
+        [request](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_op(_p,
                           _c,

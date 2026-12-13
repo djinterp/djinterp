@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/lr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/lr.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -35,41 +35,41 @@ namespace lr
 namespace
 {
 
-// state
+// DState
 //   struct: this family's private run state, reached through machine::ext for
 // the duration of one run. The value stack runs one shorter than the state
 // stack, since the initial state has no value beneath it.
-struct state
+struct DState
 {
-    const table*      tab      = nullptr;
-    const tokens*     toks     = nullptr;
-    std::vector<int>  states;
-    std::vector<long> values;
-    std::size_t       pos      = 0;
-    int               act_kind = 0;
-    long              act_arg  = 0;
-    long              value    = 0;
+    const DTable*      m_tab      = nullptr;
+    const DTokens*     m_toks     = nullptr;
+    std::vector<int>  m_states;
+    std::vector<long> m_values;
+    std::size_t       m_pos      = 0;
+    int               m_act_kind = 0;
+    long              m_act_arg  = 0;
+    long              m_value    = 0;
 };
 
 // self
 //   function: this family's state, as the driver installed it.
-state& self(
-    machine& _machine
+DState& self(
+    DMachine& _machine
 )
 {
-    return *static_cast<state*>(_machine.ext);
+    return *static_cast<DState*>(_machine.m_ext);
 }
 
 // halt_error
 //   function: stops the run as failed, recording why.
 void halt_error(
-    machine&    _machine,
+    DMachine&    _machine,
     std::string _why
 )
 {
-    _machine.ok     = false;
-    _machine.error  = std::move(_why);
-    _machine.halted = true;
+    _machine.m_ok     = false;
+    _machine.m_error  = std::move(_why);
+    _machine.m_halted = true;
 
     return;
 }
@@ -78,22 +78,22 @@ void halt_error(
 //   operator: pushes the action's state and the lookahead's value, and
 // advances past the lookahead.
 void op_shift(
-    machine& _machine
+    DMachine& _machine
 )
 {
-    state& s = self(_machine);
+    DState& s = self(_machine);
 
     // shifting the end-of-input token would advance past the input
-    if (s.pos >= s.toks->size())
+    if (s.m_pos >= s.m_toks->size())
     {
         halt_error(_machine, "shift past the end of the input");
 
         return;
     }
 
-    s.states.push_back(static_cast<int>(s.act_arg));
-    s.values.push_back((*s.toks)[s.pos].second);
-    s.pos++;
+    s.m_states.push_back(static_cast<int>(s.m_act_arg));
+    s.m_values.push_back((*s.m_toks)[s.m_pos].second);
+    s.m_pos++;
 
     return;
 }
@@ -102,14 +102,14 @@ void op_shift(
 //   operator: pops a production's right-hand side, pushes the value its
 // semantic action computes, and follows the goto for its left-hand side.
 void op_reduce(
-    machine& _machine
+    DMachine& _machine
 )
 {
-    state& s = self(_machine);
+    DState& s = self(_machine);
 
     // the action must name a production the table has
-    if ( (s.act_arg < 0) ||
-         (static_cast<std::size_t>(s.act_arg) >= s.tab->productions.size()) )
+    if ( (s.m_act_arg < 0) ||
+         (static_cast<std::size_t>(s.m_act_arg) >= s.m_tab->m_productions.size()) )
     {
         halt_error(_machine, "reduce by a production the table does not have");
 
@@ -117,39 +117,39 @@ void op_reduce(
     }
 
     const std::pair<int, int> production =
-        s.tab->productions[static_cast<std::size_t>(s.act_arg)];
+        s.m_tab->m_productions[static_cast<std::size_t>(s.m_act_arg)];
     const std::size_t length = static_cast<std::size_t>(production.second);
 
     // the stacks must hold the right-hand side, plus the state beneath it
-    if ( (length >= s.states.size()) ||
-         (length > s.values.size())  )
+    if ( (length >= s.m_states.size()) ||
+         (length > s.m_values.size())  )
     {
         halt_error(_machine, "reduce deeper than the stack");
 
         return;
     }
 
-    const std::vector<long> popped(s.values.end() - static_cast<long>(length),
-                                   s.values.end());
+    const std::vector<long> popped(s.m_values.end() - static_cast<long>(length),
+                                   s.m_values.end());
 
-    s.values.resize(s.values.size() - length);
-    s.states.resize(s.states.size() - length);
+    s.m_values.resize(s.m_values.size() - length);
+    s.m_states.resize(s.m_states.size() - length);
 
     // a table with no semantic actions is a recognizer; its value is 0
-    s.values.push_back(s.tab->semantic
-                       ? s.tab->semantic(static_cast<int>(s.act_arg), popped)
+    s.m_values.push_back(s.m_tab->m_semantic
+                       ? s.m_tab->m_semantic(static_cast<int>(s.m_act_arg), popped)
                        : 0L);
 
-    const auto next = s.tab->gotos.find({ s.states.back(), production.first });
+    const auto next = s.m_tab->m_gotos.find({ s.m_states.back(), production.first });
 
-    if (next == s.tab->gotos.end())
+    if (next == s.m_tab->m_gotos.end())
     {
         halt_error(_machine, "no goto for the reduced nonterminal");
 
         return;
     }
 
-    s.states.push_back(next->second);
+    s.m_states.push_back(next->second);
 
     return;
 }
@@ -157,14 +157,14 @@ void op_reduce(
 // op_accept
 //   operator: halts the run as successful, with the value on top of the stack.
 void op_accept(
-    machine& _machine
+    DMachine& _machine
 )
 {
-    state& s = self(_machine);
+    DState& s = self(_machine);
 
-    _machine.ok     = true;
-    s.value         = s.values.empty() ? 0L : s.values.back();
-    _machine.halted = true;
+    _machine.m_ok     = true;
+    s.m_value         = s.m_values.empty() ? 0L : s.m_values.back();
+    _machine.m_halted = true;
 
     return;
 }
@@ -173,7 +173,7 @@ void op_accept(
 //   operator: halts the run as failed. The table routes every (state, token)
 // pair it has no action for here.
 void op_error(
-    machine& _machine
+    DMachine& _machine
 )
 {
     halt_error(_machine, "parse error");
@@ -184,29 +184,29 @@ void op_error(
 // describe
 //   function: one trace line for an action about to run.
 std::string describe(
-    const table&  _table,
-    const op_set& _ops,
+    const DTable&  _table,
+    const DOpSet& _ops,
     int           _state,
     int           _look,
-    const action& _action
+    const DAction& _action
 )
 {
-    const std::string look = _table.token_name
-                             ? _table.token_name(_look)
+    const std::string look = _table.m_token_name
+                             ? _table.m_token_name(_look)
                              : std::to_string(_look);
 
     std::string line = "  state " + std::to_string(_state) +
-                       "  look=" + look + "  -> " + _ops.name(_action.kind);
+                       "  look=" + look + "  -> " + _ops.name(_action.m_kind);
 
-    if (_action.kind == SHIFT)
+    if (_action.m_kind == SHIFT)
     {
-        line += " s" + std::to_string(_action.arg);
+        line += " s" + std::to_string(_action.m_arg);
     }
-    else if (_action.kind == REDUCE)
+    else if (_action.m_kind == REDUCE)
     {
-        line += " (" + (_table.production_name
-                        ? _table.production_name(static_cast<int>(_action.arg))
-                        : std::to_string(_action.arg)) + ")";
+        line += " (" + (_table.m_production_name
+                        ? _table.m_production_name(static_cast<int>(_action.m_arg))
+                        : std::to_string(_action.m_arg)) + ")";
     }
 
     return line;
@@ -221,9 +221,9 @@ make_ops
 Return:
   The registry, with SHIFT, REDUCE, ACCEPT and ERROR defined.
 */
-op_set make_ops()
+DOpSet make_ops()
 {
-    op_set ops;
+    DOpSet ops;
 
     ops.def(SHIFT,  "SHIFT",  &op_shift);
     ops.def(REDUCE, "REDUCE", &op_reduce);
@@ -252,29 +252,29 @@ Return:
   Whether the input was accepted, the value it reduced to, the reason for a
 failure, and the number of steps taken.
 */
-result run(
-    machine&      _machine,
-    const table&  _table,
-    const tokens& _tokens,
-    const op_set& _ops
+DResult run(
+    DMachine&      _machine,
+    const DTable&  _table,
+    const DTokens& _tokens,
+    const DOpSet& _ops
 )
 {
-    state s;
+    DState s;
 
-    s.tab  = &_table;
-    s.toks = &_tokens;
-    s.states.assign(1, 0);
+    s.m_tab  = &_table;
+    s.m_toks = &_tokens;
+    s.m_states.assign(1, 0);
 
-    _machine.ext    = &s;
-    _machine.steps  = 0;
-    _machine.halted = false;
-    _machine.ok     = false;
-    _machine.error.clear();
+    _machine.m_ext    = &s;
+    _machine.m_steps  = 0;
+    _machine.m_halted = false;
+    _machine.m_ok     = false;
+    _machine.m_error.clear();
 
-    while (!_machine.halted)
+    while (!_machine.m_halted)
     {
         // a runaway table is stopped, not left to spin
-        if (_machine.steps >= _machine.step_limit)
+        if (_machine.m_steps >= _machine.m_step_limit)
         {
             halt_error(_machine, "step limit");
 
@@ -282,58 +282,58 @@ result run(
         }
 
         // an input that does not end with the accepted end token runs out here
-        if (s.pos >= _tokens.size())
+        if (s.m_pos >= _tokens.size())
         {
             halt_error(_machine, "ran past the end of the input");
 
             break;
         }
 
-        const int  current = s.states.back();
-        const int  look    = _tokens[s.pos].first;
-        const auto found   = _table.actions.find({ current, look });
+        const int  current = s.m_states.back();
+        const int  look    = _tokens[s.m_pos].first;
+        const auto found   = _table.m_actions.find({ current, look });
 
-        const action act = (found == _table.actions.end())
-                           ? action{ ERROR, 0 }
+        const DAction act = (found == _table.m_actions.end())
+                           ? DAction{ ERROR, 0 }
                            : found->second;
 
-        if (_machine.trace)
+        if (_machine.m_trace)
         {
-            _machine.trace->push_back(describe(_table,
+            _machine.m_trace->push_back(describe(_table,
                                                _ops,
                                                current,
                                                look,
                                                act));
         }
 
-        s.act_kind = act.kind;
-        s.act_arg  = act.arg;
+        s.m_act_kind = act.m_kind;
+        s.m_act_arg  = act.m_arg;
 
-        const DVoperator* handler = _ops.find(act.kind);
+        const DVoperator* handler = _ops.find(act.m_kind);
 
         // an action with no registered operator is a hard error, not a no-op
         if (!handler)
         {
             halt_error(_machine,
                        "no operator registered for action " +
-                       std::to_string(act.kind));
+                       std::to_string(act.m_kind));
 
             break;
         }
 
         (*handler)(_machine);
 
-        if (_machine.halted)
+        if (_machine.m_halted)
         {
             break;
         }
 
-        _machine.steps++;
+        _machine.m_steps++;
     }
 
-    _machine.ext = nullptr;
+    _machine.m_ext = nullptr;
 
-    return result{ _machine.ok, s.value, _machine.error, _machine.steps };
+    return DResult{ _machine.m_ok, s.m_value, _machine.m_error, _machine.m_steps };
 }
 
 }  // namespace lr

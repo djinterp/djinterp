@@ -378,26 +378,26 @@ namespace
         m::expr_op_kind   _kind,
         unsigned          _arity,
         int               _precedence,
-        dj::associativity _assoc,
-        dj::fixity        _fix,
+        dj::DAssociativity _assoc,
+        dj::DFixity        _fix,
         const char*       _spelling,
         bool              _commutative,
         bool              _associative,
         bool              _idempotent
     )
     {
-        const dj::operator_descriptor* described =
+        const dj::DOperatorDescriptor* described =
             m::expr_signature::standard().describe(_kind);
 
         return ( (described != D_NULLPTR)                       &&
-                 (described->arity == _arity)                   &&
-                 (described->precedence == _precedence)         &&
-                 (described->assoc == _assoc)                   &&
-                 (described->fix == _fix)                       &&
-                 (std::string(described->spelling) == _spelling) &&
-                 (described->commutative == _commutative)       &&
-                 (described->associative == _associative)       &&
-                 (described->idempotent == _idempotent) );
+                 (described->m_arity == _arity)                   &&
+                 (described->m_precedence == _precedence)         &&
+                 (described->m_assoc == _assoc)                   &&
+                 (described->m_fix == _fix)                       &&
+                 (std::string(described->m_spelling) == _spelling) &&
+                 (described->m_commutative == _commutative)       &&
+                 (described->m_associative == _associative)       &&
+                 (described->m_idempotent == _idempotent) );
     }
 
     // d_tests_described_as
@@ -409,8 +409,8 @@ namespace
         m::expr_op_kind   _kind,
         unsigned          _arity,
         int               _precedence,
-        dj::associativity _assoc,
-        dj::fixity        _fix,
+        dj::DAssociativity _assoc,
+        dj::DFixity        _fix,
         const char*       _spelling,
         bool              _algebraic
     )
@@ -581,25 +581,25 @@ namespace
 
         // define, anew, and out of range
         m::expr_signature own;
-        const dj::operator_descriptor first(2, 5, dj::DAssocLeft,
+        const dj::DOperatorDescriptor first(2, 5, dj::DAssocLeft,
                                             dj::DFixInfix, "&");
-        const dj::operator_descriptor second(2, 6, dj::DAssocRight,
+        const dj::DOperatorDescriptor second(2, 6, dj::DAssocRight,
                                              dj::DFixInfix, "&&");
 
         D_TESTS_EXPECT( (!own.has(m::expr_op_kind::add)) &&
                         (&own.define(m::expr_op_kind::add, first) == &own) &&
                         (own.has(m::expr_op_kind::add)) &&
-                        (own.describe(m::expr_op_kind::add)->precedence ==
+                        (own.describe(m::expr_op_kind::add)->m_precedence ==
                              5),
                         "define describes a kind, and returns the table");
         own.define(m::expr_op_kind::add, second)
            .define(static_cast<m::expr_op_kind>(m::expr_op_kind_count),
                    first);
         D_TESTS_EXPECT( (own.has(m::expr_op_kind::add)) &&
-                        (own.describe(m::expr_op_kind::add)->precedence ==
+                        (own.describe(m::expr_op_kind::add)->m_precedence ==
                              6) &&
                         (std::string(own.describe(m::expr_op_kind::add)
-                                         ->spelling) == "&&") &&
+                                         ->m_spelling) == "&&") &&
                         (!own.has(m::expr_op_kind::sub)) &&
                         (!own.has(m::expr_op(static_cast<m::expr_op_kind>(
                              m::expr_op_kind_count)))),
@@ -736,7 +736,7 @@ namespace
         D_STATIC_ASSERT( (dj::is_expression<m::expr_term>::value),
                          "expr_term is a parse/expression term");
         D_STATIC_ASSERT( (std::is_same<m::expr_term,
-                                       dj::expression<m::expr_op,
+                                       dj::DExpression<m::expr_op,
                                                       m::expr_atom> >::value),
                          "expr_term is expression<expr_op, expr_atom>");
         D_STATIC_ASSERT( (std::is_default_constructible<m::expr_op>::value) &&

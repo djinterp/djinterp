@@ -51,7 +51,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../cpp/djinterp.hpp"                     // framework root
 #include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // DCString,
-                                                                  // status
+                                                                  // DStatus
 #include "./c/cli_operand.h"                          // the C call
 #include "./cli_program.hpp"                          // DProgram
 
@@ -85,7 +85,7 @@ namespace cli
  * @return the C call's status: ok, or the want of memory, said; std::bad_alloc,
  *         as std::string throws it, when the name cannot be held.
  */
-cli::status
+cli::DStatus
 named_operand(
     const DProgram& _program,
     DCString        _word,
@@ -107,7 +107,7 @@ named_operand
 the word.
 */
 inline
-cli::status
+cli::DStatus
 named_operand(
     const DProgram& _program,
     DCString        _word,
@@ -125,7 +125,7 @@ named_operand(
 
     _name.assign((name != D_NULLPTR) ? name : "");
 
-    return cli::status(status);
+    return cli::DStatus(status);
 }
 
 }  // namespace cli

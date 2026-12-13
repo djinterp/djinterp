@@ -21,7 +21,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/ebnf.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_EBNF_HPP
@@ -66,33 +66,33 @@ enum
     N_NOT
 };
 
-struct node;
+struct DNode;
 
-// node_ptr
+// DNodePtr
 //   type: shared ownership of a subtree.
-using node_ptr = std::shared_ptr<node>;
+using DNodePtr = std::shared_ptr<DNode>;
 
-// node
-//   struct: one syntax-tree node. `text` holds a literal's characters, a
+// DNode
+//   struct: one syntax-tree node. `DText` holds a literal's characters, a
 // class's explicit membership, or a referenced rule's name.
-struct node
+struct DNode
 {
-    int                   kind;
-    std::string           text;
-    std::vector<node_ptr> kids;
+    int                   m_kind;
+    std::string           m_text;
+    std::vector<DNodePtr> m_kids;
 };
 
-// rules
+// DRules
 //   type: a parsed grammar's rules, in declaration order.
-using rules = std::vector<std::pair<std::string, node_ptr>>;
+using DRules = std::vector<std::pair<std::string, DNodePtr>>;
 
-std::pair<rules, std::string> parse(
+std::pair<DRules, std::string> parse(
     const std::string& _source,
     bool*              _ok = nullptr,
     std::string*       _error = nullptr
 );
-peg::program compile(
-    const rules&       _rules,
+peg::DProgram compile(
+    const DRules&       _rules,
     const std::string& _start,
     bool*              _ok = nullptr,
     std::string*       _error = nullptr

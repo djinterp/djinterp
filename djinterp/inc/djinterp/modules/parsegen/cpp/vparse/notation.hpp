@@ -19,7 +19,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/notation.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_NOTATION_HPP
@@ -52,9 +52,9 @@ namespace notation {
 //   enum: the capture tags the grammar-of-grammars emits.
 enum { NAME = 1, SETBODY, REF, STAR, PLUS, LITCH, BAR };
 
-ruleset meta_grammar();
-ruleset read_ruleset(
-    const std::vector<peg::capture>& _caps,
+DRuleset meta_grammar();
+DRuleset read_ruleset(
+    const std::vector<peg::DCapture>& _caps,
     const std::string&               _text
 );
 /**
@@ -85,7 +85,7 @@ long read_limit(
  * @return the rules the text defines, in order, or an empty ruleset when the
  *         text is not a grammar in the notation.
  */
-ruleset parse_grammar(
+DRuleset parse_grammar(
     const std::string& _text,
     bool*              _ok = nullptr
 );

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_completion_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_completion_tests.hpp"  // corresponding header
 // std
@@ -108,12 +108,12 @@ const char FAILED[] =
 
 // SHELL_LIST
 //   constant: the four shells, in dj_arg_shell's order.
-const cli::shell::value SHELL_LIST[] =
+const cli::DShell::value SHELL_LIST[] =
 {
-    cli::shell::bash,
-    cli::shell::zsh,
-    cli::shell::fish,
-    cli::shell::powershell
+    cli::DShell::bash,
+    cli::DShell::zsh,
+    cli::DShell::fish,
+    cli::DShell::powershell
 };
 
 // SHELL_COUNT
@@ -148,7 +148,7 @@ void shells_named(
          index < (sizeof(NAMES) / sizeof(NAMES[0]));
          ++index)
     {
-        cli::shell::value found = cli::shell::zsh;
+        cli::DShell::value found = cli::DShell::zsh;
         const bool        known = cli::shell_from_name(NAMES[index],
                                                        found);
 
@@ -202,7 +202,7 @@ const std::size_t PROGRAM_NAME_COUNT =
  * @param[in,out] _run  the run.
  * @return the subcommand.
  */
-cli::command define_program(
+cli::DCommand define_program(
     run& _run
 )
 {
@@ -211,7 +211,7 @@ cli::command define_program(
     (void)_run.app().add_flag("--verbose",
                               "say more");
 
-    cli::command sub = _run.app().add_subcommand("sub",
+    cli::DCommand sub = _run.app().add_subcommand("sub",
                                                  "a subcommand");
 
     (void)sub->add_option("--inner",
@@ -230,15 +230,15 @@ cli::command define_program(
  * @return the script; empty when it could not be written.
  */
 std::string script_from_c(
-    const cli::command& _command,
-    cli::shell::value   _shell,
+    const cli::DCommand& _command,
+    cli::DShell::value   _shell,
     const char*         _program
 )
 {
     std::string written;
     const int   result = d_arg_completion_script(_command.get(),
                                                  static_cast<int>(_shell),
-                                                 cli::text(_program),
+                                                 cli::DText(_program),
                                                  cli::string_sink(written));
 
     return (result == D_ARG_OK) ? written : std::string();
@@ -261,21 +261,21 @@ std::string script_from_c(
 void write_script(
     run&                _run,
     const char*         _label,
-    const cli::command& _command,
-    cli::shell::value   _shell,
+    const cli::DCommand& _command,
+    cli::DShell::value   _shell,
     const char*         _program
 )
 {
     const std::string      as_string = cli::completion_script(
                                            _command,
                                            _shell,
-                                           cli::text(_program));
+                                           cli::DText(_program));
     std::string            sunk;
-    const cli::status      into_sink = cli::completion_script(
+    const cli::DStatus      into_sink = cli::completion_script(
                                            _command,
                                            _shell,
                                            cli::string_sink(sunk),
-                                           cli::text(_program));
+                                           cli::DText(_program));
     const std::string      from_c    = script_from_c(_command,
                                                      _shell,
                                                      _program);
@@ -323,7 +323,7 @@ void scripts_written(
     run& _run
 )
 {
-    const cli::command sub = define_program(_run);
+    const cli::DCommand sub = define_program(_run);
 
     for (std::size_t index = 0u; index < SHELL_COUNT; ++index)
     {
@@ -346,13 +346,13 @@ void scripts_written(
     write_script(_run,
                  "sub",
                  sub,
-                 cli::shell::bash,
+                 cli::DShell::bash,
                  "");
     _run.note(std::string("parser: same=") +
               ( (cli::completion_script(_run.app(),
-                                        cli::shell::zsh) ==
+                                        cli::DShell::zsh) ==
                  cli::completion_script(_run.root(),
-                                        cli::shell::zsh)) ? "1" : "0"));
+                                        cli::DShell::zsh)) ? "1" : "0"));
 
     return;
 }
@@ -406,25 +406,25 @@ void failed_scripts(
 {
     const ::dj_pack_sink refusing = { &refuse_text, D_NULLPTR };
     std::string         sunk;
-    cli::status         written;
+    cli::DStatus         written;
 
     (void)define_program(_run);
     written = cli::completion_script(_run.root(),
-                                     cli::shell::bash,
+                                     cli::DShell::bash,
                                      refusing);
     _run.note(std::string("refused: ") + written.get_name());
     _run.app().name("");
     written = cli::completion_script(_run.root(),
-                                     cli::shell::fish,
+                                     cli::DShell::fish,
                                      cli::string_sink(sunk));
     _run.note(std::string("unnamed: ") + written.get_name() + " sink=[" +
               escape(sunk) + "] string=[" +
               escape(cli::completion_script(_run.root(),
-                                            cli::shell::fish)) + "]");
+                                            cli::DShell::fish)) + "]");
     write_script(_run,
                  "given",
                  _run.root(),
-                 cli::shell::fish,
+                 cli::DShell::fish,
                  "given");
 
     return;

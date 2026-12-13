@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_static.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -97,13 +97,13 @@ NS_DJINTERP
 ///             I.    CRTP BASE  (static_expr<Derived>)                    ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// static_expr
+// DStaticExpr
 //   class: the CRTP base every static expression node derives from.  It
 // tags a type as a static expression (so is_static_expr can recognize it by
 // inheritance) and exposes the derived node through self().  It carries no
 // state and imposes no vtable; the node's shape lives entirely in its type.
 template<typename Derived>
-class static_expr
+class DStaticExpr
 {
 public:
     // self
@@ -118,7 +118,7 @@ public:
 protected:
     // only derived nodes construct the base; constexpr, so that every node
     // is a literal type and a static term can be a constant
-    D_CONSTEXPR static_expr() {}
+    D_CONSTEXPR DStaticExpr() {}
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -171,12 +171,12 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// static_leaf
+// DStaticLeaf
 //   class: a leaf of a static expression - a node carrying one atom by
 // value.  Its shape constants are the base case: no children, size and
 // depth one.
 template<typename Atom>
-class static_leaf : public static_expr<static_leaf<Atom> >
+class DStaticLeaf : public DStaticExpr<DStaticLeaf<Atom> >
 {
 public:
     using atom_type = Atom;
@@ -187,7 +187,7 @@ public:
 
     D_CONSTEXPR
     explicit
-    static_leaf(
+    DStaticLeaf(
         const Atom& _atom
     )
         : m_atom(_atom)
@@ -203,7 +203,7 @@ private:
     Atom m_atom;
 };
 
-// static_apply
+// DStaticApply
 //   class: an application of an operator to operand nodes.  The operator is
 // the tag OpTag (exposing op_id_type and a static constexpr value); the
 // operands are the sub-nodes, held by value in a tuple, so the whole term
@@ -211,8 +211,8 @@ private:
 // count; size and depth fold over the operands at compile time.
 template<typename OpTag,
          typename... Operands>
-class static_apply
-    : public static_expr<static_apply<OpTag, Operands...> >
+class DStaticApply
+    : public DStaticExpr<DStaticApply<OpTag, Operands...> >
 {
 public:
     using op_tag_type   = OpTag;
@@ -227,7 +227,7 @@ public:
 
     D_CONSTEXPR_CPP14
     explicit
-    static_apply(
+    DStaticApply(
         const Operands&... _operands
     )
         : m_operands(_operands...)
@@ -259,13 +259,13 @@ private:
 template<typename Atom>
 D_NODISCARD
 D_CONSTEXPR
-static_leaf<typename std::decay<Atom>::type>
+DStaticLeaf<typename std::decay<Atom>::type>
 make_static_leaf
 (
     const Atom& _atom
 )
 {
-    return static_leaf<typename std::decay<Atom>::type>(_atom);
+    return DStaticLeaf<typename std::decay<Atom>::type>(_atom);
 }
 
 // make_static_apply
@@ -275,13 +275,13 @@ template<typename OpTag,
          typename... Operands>
 D_NODISCARD
 D_CONSTEXPR_CPP14
-static_apply<OpTag, typename std::decay<Operands>::type...>
+DStaticApply<OpTag, typename std::decay<Operands>::type...>
 make_static_apply
 (
     const Operands&... _operands
 )
 {
-    return static_apply<OpTag, typename std::decay<Operands>::type...>(
+    return DStaticApply<OpTag, typename std::decay<Operands>::type...>(
         _operands...);
 }
 
@@ -330,7 +330,7 @@ template<typename Result,
          typename OnApply>
 D_CONSTEXPR_CPP14
 Result
-static_evaluate(const static_leaf<Atom>& _leaf,
+static_evaluate(const DStaticLeaf<Atom>& _leaf,
                 OnLeaf                     _on_leaf,
                 OnApply                    _on_apply);
 
@@ -341,7 +341,7 @@ template<typename Result,
          typename OnApply>
 D_CONSTEXPR_CPP14
 Result
-static_evaluate(const static_apply<OpTag, Operands...>& _apply,
+static_evaluate(const DStaticApply<OpTag, Operands...>& _apply,
                 OnLeaf                                     _on_leaf,
                 OnApply                                    _on_apply);
 
@@ -361,7 +361,7 @@ NS_INTERNAL
     D_CONSTEXPR_CPP14
     Result
     static_evaluate_apply(
-        const static_apply<OpTag, Operands...>& _apply,
+        const DStaticApply<OpTag, Operands...>& _apply,
         OnLeaf                                    _on_leaf,
         OnApply                                   _on_apply,
         re_std::index_sequence<Indices...>
@@ -394,7 +394,7 @@ D_CONSTEXPR_CPP14
 Result
 static_evaluate
 (
-    const static_leaf<Atom>& _leaf,
+    const DStaticLeaf<Atom>& _leaf,
     OnLeaf                     _on_leaf,
     OnApply                    /*_on_apply*/
 )
@@ -412,7 +412,7 @@ D_CONSTEXPR_CPP14
 Result
 static_evaluate
 (
-    const static_apply<OpTag, Operands...>& _apply,
+    const DStaticApply<OpTag, Operands...>& _apply,
     OnLeaf                                    _on_leaf,
     OnApply                                   _on_apply
 )
@@ -440,16 +440,16 @@ template<typename OpId,
          typename Atom,
          typename LeafAtom>
 D_NODISCARD
-expression<OpId, Atom>
-reify(const static_leaf<LeafAtom>& _leaf);
+DExpression<OpId, Atom>
+reify(const DStaticLeaf<LeafAtom>& _leaf);
 
 template<typename OpId,
          typename Atom,
          typename OpTag,
          typename... Operands>
 D_NODISCARD
-expression<OpId, Atom>
-reify(const static_apply<OpTag, Operands...>& _apply);
+DExpression<OpId, Atom>
+reify(const DStaticApply<OpTag, Operands...>& _apply);
 
 NS_INTERNAL
 
@@ -461,13 +461,13 @@ NS_INTERNAL
              typename... Operands,
              std::size_t... Indices>
     D_NODISCARD
-    expression<OpId, Atom>
+    DExpression<OpId, Atom>
     reify_apply(
-        const static_apply<OpTag, Operands...>& _apply,
+        const DStaticApply<OpTag, Operands...>& _apply,
         re_std::index_sequence<Indices...>
     )
     {
-        std::vector<expression<OpId, Atom> > _children;
+        std::vector<DExpression<OpId, Atom> > _children;
         _children.reserve(sizeof...(Operands));
 
         // reify each operand, in order, into the child vector
@@ -490,10 +490,10 @@ template<typename OpId,
          typename Atom,
          typename LeafAtom>
 D_NODISCARD
-expression<OpId, Atom>
+DExpression<OpId, Atom>
 reify
 (
-    const static_leaf<LeafAtom>& _leaf
+    const DStaticLeaf<LeafAtom>& _leaf
 )
 {
     return expr_leaf<OpId, Atom>(static_cast<Atom>(_leaf.atom()));
@@ -505,10 +505,10 @@ template<typename OpId,
          typename OpTag,
          typename... Operands>
 D_NODISCARD
-expression<OpId, Atom>
+DExpression<OpId, Atom>
 reify
 (
-    const static_apply<OpTag, Operands...>& _apply
+    const DStaticApply<OpTag, Operands...>& _apply
 )
 {
     return internal::reify_apply<OpId, Atom>(
@@ -527,7 +527,7 @@ struct is_static_leaf : std::false_type
 {};
 
 template<typename Atom>
-struct is_static_leaf<static_leaf<Atom> > : std::true_type
+struct is_static_leaf<DStaticLeaf<Atom> > : std::true_type
 {};
 
 // is_static_apply
@@ -538,7 +538,7 @@ struct is_static_apply : std::false_type
 
 template<typename OpTag,
          typename... Operands>
-struct is_static_apply<static_apply<OpTag, Operands...> > : std::true_type
+struct is_static_apply<DStaticApply<OpTag, Operands...> > : std::true_type
 {};
 
 // is_static_expr
@@ -548,7 +548,7 @@ struct is_static_apply<static_apply<OpTag, Operands...> > : std::true_type
 template<typename Type>
 struct is_static_expr
     : std::is_base_of<
-          static_expr<typename std::decay<Type>::type>,
+          DStaticExpr<typename std::decay<Type>::type>,
           typename std::decay<Type>::type>
 {};
 

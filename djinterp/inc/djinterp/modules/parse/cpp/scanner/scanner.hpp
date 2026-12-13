@@ -56,19 +56,19 @@
 * path:      /inc/djinterp/modules/parse/cpp/scanner/scanner.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  scan_status
+1.  DScanStatus
     -----------
-2.  scan_diagnostic
+2.  DScanDiagnostic
     ---------------
-3.  scanner_stats
+3.  DScannerStats
     -------------
-4.  scanner_base
+4.  DScannerBase
     ------------
 5.  method-shape detectors
     ----------------------
@@ -114,30 +114,30 @@ NS_PARSE
 // 1.  scan_status
 //==============================================================================
 
-// scan_status
+// DScanStatus
 //   typedef: classifies the outcome of a scan operation.  Distinct
 // from DParseStatus — scanners report read- and discovery-side
 // outcomes, parsers report grammar-side outcomes — even though both
 // share the integral underpinning.
-typedef re_std::int32_t scan_status;
+typedef re_std::int32_t DScanStatus;
 
 // DScanStatus*
 //   constants: standard scan status codes.  Derived scanners may
 // define additional codes above DScanStatusUserBase.
-D_CONSTEXPR scan_status DScanStatusSuccess        =  0;
-D_CONSTEXPR scan_status DScanStatusFailure        =  1;
-D_CONSTEXPR scan_status DScanStatusReadFailure    =  2;
-D_CONSTEXPR scan_status DScanStatusOpenFailure    =  3;
-D_CONSTEXPR scan_status DScanStatusEncodingError  =  4;
-D_CONSTEXPR scan_status DScanStatusParseFailure   =  5;
-D_CONSTEXPR scan_status DScanStatusUserBase       = 64;
+D_CONSTEXPR DScanStatus DScanStatusSuccess        =  0;
+D_CONSTEXPR DScanStatus DScanStatusFailure        =  1;
+D_CONSTEXPR DScanStatus DScanStatusReadFailure    =  2;
+D_CONSTEXPR DScanStatus DScanStatusOpenFailure    =  3;
+D_CONSTEXPR DScanStatus DScanStatusEncodingError  =  4;
+D_CONSTEXPR DScanStatus DScanStatusParseFailure   =  5;
+D_CONSTEXPR DScanStatus DScanStatusUserBase       = 64;
 
 
 //==============================================================================
 // 2.  scan_diagnostic
 //==============================================================================
 
-// scan_diagnostic
+// DScanDiagnostic
 //   struct: a per-failure descriptor carrying the input handle that
 // triggered the failure, an outcome status, and a parse_error with
 // the human-readable detail (offset, message).  The parse_error
@@ -147,28 +147,28 @@ D_CONSTEXPR scan_status DScanStatusUserBase       = 64;
 //   Input is the scanner's input_type — usually std::string for
 // path-driven scanners, but any addressable handle works.
 template<typename Input>
-struct scan_diagnostic
+struct DScanDiagnostic
 {
     using input_type = Input;
 
-    input_type   input;
-    scan_status  status;
-    parse_error  error;
+    input_type   m_input;
+    DScanStatus  m_status;
+    DParseError  m_error;
 
-    scan_diagnostic()
-        : input (),
-          status(DScanStatusFailure),
-          error ()
+    DScanDiagnostic()
+        : m_input (),
+          m_status(DScanStatusFailure),
+          m_error ()
     {}
 
-    scan_diagnostic(
+    DScanDiagnostic(
         const input_type&   _input,
-        scan_status         _status,
-        const parse_error&  _error
+        DScanStatus         _status,
+        const DParseError&  _error
     )
-        : input (_input),
-          status(_status),
-          error (_error)
+        : m_input (_input),
+          m_status(_status),
+          m_error (_error)
     {}
 };
 
@@ -177,25 +177,25 @@ struct scan_diagnostic
 // 3.  scanner_stats
 //==============================================================================
 
-// scanner_stats
+// DScannerStats
 //   struct: per-session aggregate counts.  Updated by the base as
 // scan_file is invoked.  bytes_read is the canonical input volume
 // accumulator and is incremented by content-axis layers like
 // text_scanner.
-struct scanner_stats
+struct DScannerStats
 {
-    std::size_t units_scanned;
-    std::size_t units_succeeded;
-    std::size_t units_failed;
-    std::size_t bytes_read;
-    std::size_t items_emitted;
+    std::size_t m_units_scanned;
+    std::size_t m_units_succeeded;
+    std::size_t m_units_failed;
+    std::size_t m_bytes_read;
+    std::size_t m_items_emitted;
 
-    scanner_stats()
-        : units_scanned  (0),
-          units_succeeded(0),
-          units_failed   (0),
-          bytes_read     (0),
-          items_emitted  (0)
+    DScannerStats()
+        : m_units_scanned  (0),
+          m_units_succeeded(0),
+          m_units_failed   (0),
+          m_bytes_read     (0),
+          m_items_emitted  (0)
     {}
 };
 
@@ -204,7 +204,7 @@ struct scanner_stats
 // 4.  scanner_base
 //==============================================================================
 
-// scanner_base
+// DScannerBase
 //   class: the CRTP base for every scanner.  The contract a derived
 // scanner Derived must satisfy is
 //
@@ -226,19 +226,19 @@ struct scanner_stats
 // the content axis (e.g. text_scanner) without tangling them.
 template<typename Derived,
          typename Input>
-class scanner_base
+class DScannerBase
 {
 public:
     using input_type      = Input;
-    using diagnostic_type = scan_diagnostic<Input>;
+    using diagnostic_type = DScanDiagnostic<Input>;
 
 protected:
-    scanner_base()
+    DScannerBase()
         : m_stats      (),
           m_diagnostics()
     {}
 
-    ~scanner_base()
+    ~DScannerBase()
     {}
 
 public:
@@ -252,15 +252,15 @@ public:
     {
         std::size_t produced;
 
-        m_stats.units_scanned += 1;
+        m_stats.m_units_scanned += 1;
 
         produced = static_cast<Derived&>(*this)
                        .do_scan_file(_input);
 
         if (produced > 0)
         {
-            m_stats.units_succeeded += 1;
-            m_stats.items_emitted   += produced;
+            m_stats.m_units_succeeded += 1;
+            m_stats.m_items_emitted   += produced;
         }
 
         return produced;
@@ -293,7 +293,7 @@ public:
     // do_reset for any user-side state.
     void reset()
     {
-        m_stats = scanner_stats();
+        m_stats = DScannerStats();
         m_diagnostics.clear();
 
         static_cast<Derived&>(*this).do_reset();
@@ -304,7 +304,7 @@ public:
     // stats
     //   accessor: the per-session aggregate counts.
     D_NODISCARD
-    const scanner_stats& stats() const D_NOEXCEPT
+    const DScannerStats& stats() const D_NOEXCEPT
     {
         return m_stats;
     }
@@ -324,7 +324,7 @@ protected:
     // surfaced with full offset/message detail in the same shape.
     void emit_file_failed(
         const input_type&  _input,
-        scan_status        _status,
+        DScanStatus        _status,
         const std::string& _message
     )
     {
@@ -332,12 +332,12 @@ protected:
             diagnostic_type(
                 _input,
                 _status,
-                parse_error(
+                DParseError(
                     DParseStatusFailure,
                     0,
                     _message)));
 
-        m_stats.units_failed += 1;
+        m_stats.m_units_failed += 1;
 
         return;
     }
@@ -347,19 +347,19 @@ protected:
     // a downstream parse failure can flow through unchanged.
     void emit_file_failed(
         const input_type&  _input,
-        scan_status        _status,
-        const parse_error& _error
+        DScanStatus        _status,
+        const DParseError& _error
     )
     {
         m_diagnostics.push_back(
             diagnostic_type(_input, _status, _error));
 
-        m_stats.units_failed += 1;
+        m_stats.m_units_failed += 1;
 
         return;
     }
 
-    scanner_stats                m_stats;
+    DScannerStats                m_stats;
     std::vector<diagnostic_type> m_diagnostics;
 };
 

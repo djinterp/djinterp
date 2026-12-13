@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/free/free_tests_applicative.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp
@@ -69,8 +69,8 @@ bool tests_ap_apply_pure()
 {
     std::function<int(int)> f(DTimes2{});
 
-    dp::free_ap_parser<std::function<int(int)>, char> pf = dp::ap_pure<std::function<int(int)> >(f);
-    dp::free_ap_parser<int, char>                     pa = dp::ap_pure<int>(21);
+    dp::DFreeApParser<std::function<int(int)>, char> pf = dp::ap_pure<std::function<int(int)> >(f);
+    dp::DFreeApParser<int, char>                     pa = dp::ap_pure<int>(21);
 
     return (run(dp::ap_apply(pf, pa), "").value() == 42);
 }
@@ -85,7 +85,7 @@ bool tests_ap_apply_over_parsed_arg()
 {
     std::function<int(char)> f([](char _c) { return static_cast<int>(_c) + 1; });
 
-    dp::free_ap_parser<std::function<int(char)>, char> pf = dp::ap_pure<std::function<int(char)> >(f);
+    dp::DFreeApParser<std::function<int(char)>, char> pf = dp::ap_pure<std::function<int(char)> >(f);
 
     return (run(dp::ap_apply(pf, dp::ap_lift(atom_any())), "A").value() == 66);
 }
@@ -101,12 +101,12 @@ static
 bool tests_ap_apply_sequence_consumes()
 {
     // pf : consumes 'a', yields a (char -> code) function
-    dp::free_ap_parser<std::function<int(char)>, char> pf =
+    dp::DFreeApParser<std::function<int(char)>, char> pf =
         dp::ap_map(dp::ap_lift(atom_char('a')), code_fn_of{});
     // pa : consumes 'b'
-    dp::free_ap_parser<char, char> pa = dp::ap_lift(atom_char('b'));
+    dp::DFreeApParser<char, char> pa = dp::ap_lift(atom_char('b'));
 
-    const parse_result<int> r = run(dp::ap_apply(pf, pa), "ab");
+    const DParseResult<int> r = run(dp::ap_apply(pf, pa), "ab");
 
     return ( r.ok() &&
              (r.value() == static_cast<int>('b')) &&
@@ -122,9 +122,9 @@ tests_ap_apply_shortcircuit_pf
 static
 bool tests_ap_apply_shortcircuit_pf()
 {
-    dp::free_ap_parser<std::function<int(int)>, char> pf =
+    dp::DFreeApParser<std::function<int(int)>, char> pf =
         dp::ap_lift(atom_fail<std::function<int(int)> >());
-    dp::free_ap_parser<int, char> pa = dp::ap_pure<int>(1);
+    dp::DFreeApParser<int, char> pa = dp::ap_pure<int>(1);
 
     return (!run(dp::ap_apply(pf, pa), "abc").ok());
 }
@@ -139,7 +139,7 @@ bool tests_ap_apply_shortcircuit_pa()
 {
     std::function<int(char)> f([](char _c) { return static_cast<int>(_c); });
 
-    dp::free_ap_parser<std::function<int(char)>, char> pf = dp::ap_pure<std::function<int(char)> >(f);
+    dp::DFreeApParser<std::function<int(char)>, char> pf = dp::ap_pure<std::function<int(char)> >(f);
 
     return (!run(dp::ap_apply(pf, dp::ap_lift(atom_char('a'))), "xyz").ok());
 }
@@ -175,7 +175,7 @@ tests_ap_map_type_change
 static
 bool tests_ap_map_type_change()
 {
-    dp::free_ap_parser<int, char> mapped = dp::ap_map(dp::ap_lift(atom_any()), to_code{});
+    dp::DFreeApParser<int, char> mapped = dp::ap_map(dp::ap_lift(atom_any()), to_code{});
 
     return (run(mapped, "B").value() == 66);
 }

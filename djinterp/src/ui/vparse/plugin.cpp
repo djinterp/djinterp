@@ -225,7 +225,7 @@ add_start
 spelled as the commands spell those they share with it.
 */
 void add_start(
-    kit::command    _root,
+    kit::DCommand    _root,
     window_request& _request
 )
 {
@@ -271,7 +271,7 @@ add_look
 how long it stays and what it leaves, for building and testing.
 */
 void add_look(
-    kit::command    _root,
+    kit::DCommand    _root,
     window_request& _request
 )
 {
@@ -686,7 +686,7 @@ int run_gui(
     {
         const std::shared_ptr<window_request> request =
             std::make_shared<window_request>();
-        kit::command root(window);
+        kit::DCommand root(window);
 
         add_start(root,
                   *request);

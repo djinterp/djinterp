@@ -17,7 +17,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/lr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_LR_HPP
@@ -36,7 +36,7 @@
 #include <utility>          // std::pair
 #include <vector>           // std::vector
 // djinterp
-#include "./machine.hpp"    // machine, op_set, NS_VPARSE
+#include "./machine.hpp"    // DMachine, DOpSet, NS_VPARSE
 
 
 NS_DJINTERP
@@ -57,51 +57,51 @@ enum
     ERROR
 };
 
-// action
+// DAction
 //   struct: what the table says to do in a state on a lookahead token. `arg` is
 // the next state for SHIFT, or the production index for REDUCE.
-struct action
+struct DAction
 {
-    int  kind;
-    long arg;
+    int  m_kind;
+    long m_arg;
 };
 
-// table
+// DTable
 //   struct: an LR parse table. GOTO has no opcode of its own: the driver folds
 // it into REDUCE, which pops the right-hand side and then follows `gotos`.
 // `semantic` computes a reduction's value; the two name functions exist only
 // for traces, and both are optional.
-struct table
+struct DTable
 {
-    std::map<std::pair<int, int>, action>              actions;
-    std::map<std::pair<int, int>, int>                 gotos;
-    std::vector<std::pair<int, int>>                   productions;
-    std::function<long(int, const std::vector<long>&)> semantic;
-    std::function<std::string(int)>                    token_name;
-    std::function<std::string(int)>                    production_name;
+    std::map<std::pair<int, int>, DAction>              m_actions;
+    std::map<std::pair<int, int>, int>                 m_gotos;
+    std::vector<std::pair<int, int>>                   m_productions;
+    std::function<long(int, const std::vector<long>&)> m_semantic;
+    std::function<std::string(int)>                    m_token_name;
+    std::function<std::string(int)>                    m_production_name;
 };
 
-// tokens
+// DTokens
 //   type: the input as (kind, value) pairs. Must end with the end-of-input
 // token the table accepts on.
-using tokens = std::vector<std::pair<int, long>>;
+using DTokens = std::vector<std::pair<int, long>>;
 
-// result
+// DResult
 //   struct: the outcome of one run.
-struct result
+struct DResult
 {
-    bool        ok;
-    long        value;
-    std::string error;
-    long        steps;
+    bool        m_ok;
+    long        m_value;
+    std::string m_error;
+    long        m_steps;
 };
 
-op_set make_ops();
-result run(
-    machine&      _machine,
-    const table&  _table,
-    const tokens& _tokens,
-    const op_set& _ops
+DOpSet make_ops();
+DResult run(
+    DMachine&      _machine,
+    const DTable&  _table,
+    const DTokens& _tokens,
+    const DOpSet& _ops
 );
 
 }  // namespace lr

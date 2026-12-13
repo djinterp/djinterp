@@ -12,7 +12,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/adapter.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_ADAPTER_HPP
@@ -35,10 +35,10 @@ NS_DJINTERP
 NS_PARSEGEN
 NS_VPARSE
 
-using ::djinterp::parse::parser;
+using ::djinterp::parse::DParser;
 
-parser<std::string, char> as_parser(
-    const peg::program& _prog
+DParser<std::string, char> as_parser(
+    const peg::DProgram& _prog
 );
 
 NS_END  // vparse

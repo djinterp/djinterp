@@ -98,8 +98,8 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 #include "../../../djinterp.hpp"                                        // framework root
-#include "../../../../modules/parse/cpp/expression/expression.hpp"      // expression, expr_layer,
-                                                                        // expr_leaf/apply, annotated_expression
+#include "../../../../modules/parse/cpp/expression/expression.hpp"      // DExpression, DExprLayer,
+                                                                        // expr_leaf/apply, DAnnotatedExpression
 #include "../../../../modules/parse/cpp/expression/expression_ops.hpp"  // evaluate (for annotate)
 #include "../../../functional/cofree.hpp"                               // annotated_cata + env-pair wiring
 #include "../templates/document_attributes.hpp"                         // DDocAttributes
@@ -225,7 +225,7 @@ struct DLayoutAtom
 // expression_ops.hpp's algebraic transforms act on (see forget / annotate).
 template<typename OpId,
          typename Atom = DLayoutAtom>
-using DLayout = expression<OpId, Atom>;
+using DLayout = DExpression<OpId, Atom>;
 
 // DLayoutDoc
 //   alias: the ANNOTATED document-structure term - every node additionally
@@ -234,7 +234,7 @@ using DLayout = expression<OpId, Atom>;
 // passes fold; cofree.hpp makes it cata-foldable.
 template<typename OpId,
          typename Atom = DLayoutAtom>
-using DLayoutDoc = annotated_expression<OpId, Atom, DDocAttributes>;
+using DLayoutDoc = DAnnotatedExpression<OpId, Atom, DDocAttributes>;
 
 
 //==============================================================================
@@ -445,7 +445,7 @@ forget(
 {
     return annotated_cata<DLayout<OpId, Atom> >(
         [](const DDocAttributes&                                      /*_bag*/,
-           const expr_layer<OpId, Atom, DLayout<OpId, Atom> >&       _layer)
+           const DExprLayer<OpId, Atom, DLayout<OpId, Atom> >&       _layer)
             -> DLayout<OpId, Atom>
         {
             // a leaf keeps its atom; an application keeps its op and (folded)

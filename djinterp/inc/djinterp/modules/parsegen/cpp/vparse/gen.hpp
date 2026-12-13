@@ -14,7 +14,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/gen.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_GEN_HPP
@@ -56,26 +56,26 @@ enum
 //   struct: one generation directive plus operands.
 struct DGenInstr
 {
-    int         op;
-    char        ch  = 0;
-    std::string text;
-    int         tag = 0;
+    int         m_op;
+    char        m_ch  = 0;
+    std::string m_text;
+    int         m_tag = 0;
 };
 
-// gen_program
+// DGenProgram
 //   type: a generation program.
-using gen_program = std::vector<DGenInstr>;
+using DGenProgram = std::vector<DGenInstr>;
 
-op_set make_ops();
-gen_program plan(
-    const ruleset& _grammar
+DOpSet make_ops();
+DGenProgram plan(
+    const DRuleset& _grammar
 );
-peg::program generate(
-    const gen_program& _plan,
-    const op_set&      _ops
+peg::DProgram generate(
+    const DGenProgram& _plan,
+    const DOpSet&      _ops
 );
-peg::program compile(
-    const ruleset& _grammar
+peg::DProgram compile(
+    const DRuleset& _grammar
 );
 
 }  // namespace gen

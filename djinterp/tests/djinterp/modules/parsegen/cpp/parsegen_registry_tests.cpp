@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/parsegen_registry_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./parsegen_registry_tests.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -20,8 +20,8 @@
 // std
 #include <cstring>  // std::strcmp, std::strstr
 // djinterp
-#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"   // fixed_diagnostics
-#include "../../../../../inc/djinterp/modules/parse/cpp/machine.hpp"      // op_set, machine
+#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"   // DFixedDiagnostics
+#include "../../../../../inc/djinterp/modules/parse/cpp/machine.hpp"      // DOpSet, DMachine
 #include "../../../../../inc/djinterp/modules/parsegen/cpp/registry.hpp"  // the registry's face
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
@@ -30,7 +30,7 @@
 namespace
 {
 
-using djinterp::parse::fixed_diagnostics;
+using djinterp::parse::DFixedDiagnostics;
 using namespace djinterp::parsegen;
 
 // DToyTable
@@ -47,36 +47,36 @@ const DToyTable GLR_TABLE = { 3 };
 
 // PEG_NOTATION
 //   constant: what a grammar written in PEG's notation uses.
-const DFeatureSet PEG_NOTATION = feature::ordered_choice
-                               | feature::character_class
-                               | feature::syntactic_predicate
-                               | feature::capture;
+const DFeatureSet PEG_NOTATION = DFeature::ordered_choice
+                               | DFeature::character_class
+                               | DFeature::syntactic_predicate
+                               | DFeature::capture;
 
 // BNF_NOTATION
 //   constant: what a grammar written in BNF uses.
-const DFeatureSet BNF_NOTATION = feature::unordered_choice
-                               | feature::empty_production
-                               | feature::literal_string;
+const DFeatureSet BNF_NOTATION = DFeature::unordered_choice
+                               | DFeature::empty_production
+                               | DFeature::literal_string;
 
 // ORDERED
 //   constant: a grammar the PEG family can run.
-const DFeatureSet ORDERED = feature::ordered_choice
-                          | feature::character_class;
+const DFeatureSet ORDERED = DFeature::ordered_choice
+                          | DFeature::character_class;
 
 // RECURSIVE
 //   constant: a grammar it cannot.
-const DFeatureSet RECURSIVE = feature::unordered_choice
-                            | feature::left_recursion;
+const DFeatureSet RECURSIVE = DFeature::unordered_choice
+                            | DFeature::left_recursion;
 
 // make_stage
 //   function: a stage of a kind, by name, providing, needing and rejecting
 // nothing until its caller says otherwise.
-stage make_stage(
+DStage make_stage(
     const char* _name,
     DStageKind  _kind
 )
 {
-    stage built = {};
+    DStage built = {};
 
     built.name    = _name;
     built.summary = "";
@@ -88,12 +88,12 @@ stage make_stage(
 // peg_family
 //   function: a PEG family - it handles ordered choice and predicates and
 // cannot do left recursion, which is invariant 4 stated as a declaration.
-stage peg_family()
+DStage peg_family()
 {
-    stage built = make_stage("peg", DStageKind::family);
+    DStage built = make_stage("peg", DStageKind::family);
 
     built.provides = PEG_NOTATION;
-    built.rejects  = feature::left_recursion | feature::unordered_choice;
+    built.rejects  = DFeature::left_recursion | DFeature::unordered_choice;
     built.table    = &PEG_TABLE;
 
     return built;
@@ -102,12 +102,12 @@ stage peg_family()
 // lr_family
 //   function: an LR family - it handles what PEG rejects, and rejects the
 // predicates PEG handles.
-stage lr_family()
+DStage lr_family()
 {
-    stage built = make_stage("lr", DStageKind::family);
+    DStage built = make_stage("lr", DStageKind::family);
 
-    built.provides = RECURSIVE | feature::precedence;
-    built.rejects  = DFeatureSet(feature::syntactic_predicate);
+    built.provides = RECURSIVE | DFeature::precedence;
+    built.rejects  = DFeatureSet(DFeature::syntactic_predicate);
     built.table    = &LR_TABLE;
 
     return built;
@@ -116,11 +116,11 @@ stage lr_family()
 // glr_family
 //   function: an experimental family that accepts everything LR does and
 // rejects nothing.
-stage glr_family()
+DStage glr_family()
 {
-    stage built = make_stage("glr", DStageKind::family);
+    DStage built = make_stage("glr", DStageKind::family);
 
-    built.provides = RECURSIVE | feature::ambiguity;
+    built.provides = RECURSIVE | DFeature::ambiguity;
     built.table    = &GLR_TABLE;
     built.flags    = D_PARSEGEN_STAGE_EXPERIMENTAL;
 
@@ -129,12 +129,12 @@ stage glr_family()
 
 // frontend
 //   function: a frontend providing a notation.
-stage frontend(
+DStage frontend(
     const char*        _name,
     const DFeatureSet& _notation
 )
 {
-    stage built = make_stage(_name, DStageKind::frontend);
+    DStage built = make_stage(_name, DStageKind::frontend);
 
     built.provides = _notation;
 
@@ -145,7 +145,7 @@ stage frontend(
 //   function: the registry most sections start from - the PEG family and two
 // frontends, so that filtering by kind has something to filter.
 bool populate(
-    registry& _registry
+    DRegistry& _registry
 )
 {
     return ( (_registry.add(peg_family()))                              &&
@@ -156,7 +156,7 @@ bool populate(
 // chose
 //   function: whether a selection settled on the stage of a given name.
 bool chose(
-    const stage* _chosen,
+    const DStage* _chosen,
     const char*  _name
 )
 {
@@ -173,22 +173,22 @@ d_tests_parsegen_features_algebra
 */
 bool d_tests_parsegen_features_algebra(void)
 {
-    const DFeatureSet wanted = feature::ordered_choice | feature::capture;
+    const DFeatureSet wanted = DFeature::ordered_choice | DFeature::capture;
     const DFeatureSet absent = PEG_NOTATION.missing(
-        feature::ordered_choice | feature::left_recursion);
+        DFeature::ordered_choice | DFeature::left_recursion);
 
     // the distinction the whole vocabulary exists to protect: PEG's bar and
     // BNF's bar are not the same operator, and neither is the default
-    if ( (PEG_NOTATION.any(feature::unordered_choice))  ||
-         (BNF_NOTATION.any(feature::ordered_choice))    ||
-         (!PEG_NOTATION.has(feature::ordered_choice))   )
+    if ( (PEG_NOTATION.any(DFeature::unordered_choice))  ||
+         (BNF_NOTATION.any(DFeature::ordered_choice))    ||
+         (!PEG_NOTATION.has(DFeature::ordered_choice))   )
     {
         return false;
     }
 
     return ( (PEG_NOTATION.has(wanted))                 &&
-             (absent.has(feature::left_recursion))      &&
-             (!absent.any(feature::ordered_choice))     );
+             (absent.has(DFeature::left_recursion))      &&
+             (!absent.any(DFeature::ordered_choice))     );
 }
 
 /*
@@ -201,7 +201,7 @@ d_tests_parsegen_features_render
 */
 bool d_tests_parsegen_features_render(void)
 {
-    const DFeatureSet wanted = feature::ordered_choice | feature::capture;
+    const DFeatureSet wanted = DFeature::ordered_choice | DFeature::capture;
     const DFeatureSet nothing;
     const DFeatureSet custom(D_PARSEGEN_FEATURE_USER);
     char              text[256];
@@ -235,7 +235,7 @@ d_tests_parsegen_registry_kinds
 */
 bool d_tests_parsegen_registry_kinds(void)
 {
-    fixed_registry<8u> reg;
+    DFixedRegistry<8u> reg;
 
     return ( (populate(reg))                                 &&
              (reg.size() == 3u)                              &&
@@ -256,15 +256,15 @@ d_tests_parsegen_registry_select
 */
 bool d_tests_parsegen_registry_select(void)
 {
-    fixed_diagnostics<32u, 2048u> diag;
-    fixed_registry<8u>            reg;
+    DFixedDiagnostics<32u, 2048u> diag;
+    DFixedRegistry<8u>            reg;
 
     if (!populate(reg))
     {
         return false;
     }
 
-    const stage* const chosen = reg.select(DStageKind::family, ORDERED, &diag);
+    const DStage* const chosen = reg.select(DStageKind::family, ORDERED, &diag);
 
     if ( (!chose(chosen, "peg"))           ||
          (chosen->table != &PEG_TABLE)     ||
@@ -301,8 +301,8 @@ d_tests_parsegen_registry_extend
 */
 bool d_tests_parsegen_registry_extend(void)
 {
-    fixed_diagnostics<32u, 2048u> diag;
-    fixed_registry<8u>            reg;
+    DFixedDiagnostics<32u, 2048u> diag;
+    DFixedRegistry<8u>            reg;
 
     if ( (!populate(reg))                                      ||
          (reg.select(DStageKind::family, RECURSIVE, nullptr))  ||
@@ -311,7 +311,7 @@ bool d_tests_parsegen_registry_extend(void)
         return false;
     }
 
-    const stage* const now = reg.select(DStageKind::family, RECURSIVE, &diag);
+    const DStage* const now = reg.select(DStageKind::family, RECURSIVE, &diag);
 
     if ( (!chose(now, "lr"))           ||
          (now->table != &LR_TABLE)     ||
@@ -335,11 +335,11 @@ d_tests_parsegen_registry_flags
 */
 bool d_tests_parsegen_registry_flags(void)
 {
-    fixed_diagnostics<32u, 2048u> diag;
-    fixed_registry<8u>            reg;
-    stage                         earlier   =
+    DFixedDiagnostics<32u, 2048u> diag;
+    DFixedRegistry<8u>            reg;
+    DStage                         earlier   =
         make_stage("earley", DStageKind::family);
-    stage                         preferred = lr_family();
+    DStage                         preferred = lr_family();
 
     earlier.provides = RECURSIVE;
     preferred.flags  = D_PARSEGEN_STAGE_DEFAULT;
@@ -352,7 +352,7 @@ bool d_tests_parsegen_registry_flags(void)
         return false;
     }
 
-    const stage* const named = reg.find(DStageKind::family, "glr", &diag);
+    const DStage* const named = reg.find(DStageKind::family, "glr", &diag);
 
     // glr was registered first and accepts, yet it is passed over; of the two
     // that remain, the one registered first is chosen
@@ -383,12 +383,12 @@ d_tests_parsegen_registry_needs
 */
 bool d_tests_parsegen_registry_needs(void)
 {
-    fixed_diagnostics<32u, 2048u> diag;
-    fixed_registry<8u>            reg;
-    stage                         backend =
+    DFixedDiagnostics<32u, 2048u> diag;
+    DFixedRegistry<8u>            reg;
+    DStage                         backend =
         make_stage("token-backend", DStageKind::backend);
 
-    backend.needs = DFeatureSet(feature::token_stream);
+    backend.needs = DFeatureSet(DFeature::token_stream);
 
     if ( (!reg.add(backend))                                 ||
          (reg.select(DStageKind::backend, ORDERED, &diag))   ||
@@ -403,7 +403,7 @@ bool d_tests_parsegen_registry_needs(void)
     diag.clear();
 
     return chose(reg.select(DStageKind::backend,
-                            ORDERED | feature::token_stream,
+                            ORDERED | DFeature::token_stream,
                             &diag),
                  "token-backend");
 }
@@ -418,8 +418,8 @@ d_tests_parsegen_registry_find
 */
 bool d_tests_parsegen_registry_find(void)
 {
-    fixed_diagnostics<32u, 2048u> diag;
-    fixed_registry<8u>            reg;
+    DFixedDiagnostics<32u, 2048u> diag;
+    DFixedRegistry<8u>            reg;
 
     if (!populate(reg))
     {
@@ -442,7 +442,7 @@ d_tests_parsegen_storage_fixed
 */
 bool d_tests_parsegen_storage_fixed(void)
 {
-    fixed_registry<1u> tiny;
+    DFixedRegistry<1u> tiny;
 
     return ( (tiny.add(make_stage("one", DStageKind::pass)))     &&
              (!tiny.add(make_stage("two", DStageKind::pass)))    );
@@ -459,7 +459,7 @@ d_tests_parsegen_storage_grown
 bool d_tests_parsegen_storage_grown(void)
 {
     static char names[40][4];
-    registry    grown;
+    DRegistry    grown;
 
     if (!grown.reserve(1u))
     {
@@ -493,7 +493,7 @@ bool d_tests_parsegen_storage_grown(void)
 struct DIdleOp
 {
     void operator()(
-        djinterp::parse::machine& _machine
+        djinterp::parse::DMachine& _machine
     ) const
     {
         (void)_machine;
@@ -512,7 +512,7 @@ d_tests_parsegen_storage_sparse
 */
 bool d_tests_parsegen_storage_sparse(void)
 {
-    djinterp::parse::op_set sparse(11u);
+    djinterp::parse::DOpSet sparse(11u);
 
     if ( (!sparse.reserve(1u))                  ||
          (!sparse.def(37, "FAR", DIdleOp()))    )

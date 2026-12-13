@@ -98,7 +98,7 @@ TABLE OF CONTENTS
 #include "../../../djinterp.hpp"                    // framework root
 #include "./layout.hpp"                             // DLayoutDoc, DLayoutAtom, apply_node,
                                                     // make_leaf_node
-#include "../../../../modules/parse/cpp/parse.hpp"  // parse_state, parse_result, DParseStatus, DParseStatus*
+#include "../../../../modules/parse/cpp/parse.hpp"  // DParseState, DParseResult, DParseStatus, DParseStatus*
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
@@ -294,11 +294,11 @@ NS_INTERNAL
     inline
     unsigned char
     byte_at(
-        const parse::parse_state<char>& _state,
+        const parse::DParseState<char>& _state,
         std::size_t                     _offset
     )
     {
-        return static_cast<unsigned char>(_state.data[_offset]);
+        return static_cast<unsigned char>(_state.m_data[_offset]);
     }
 
     /**
@@ -314,18 +314,18 @@ NS_INTERNAL
     inline
     DLayoutToken
     next_token(
-        parse::parse_state<char>& _state
+        parse::DParseState<char>& _state
     )
     {
         // the blanks before it
         while ( (!_state.at_end()) &&
                 (is_blank_byte(byte_at(_state,
-                                       _state.offset))) )
+                                       _state.m_offset))) )
         {
             _state.advance(1);
         }
 
-        DLayoutToken _token = { layout_token_end, _state.offset, 0, false };
+        DLayoutToken _token = { layout_token_end, _state.m_offset, 0, false };
 
         // nothing left
         if (_state.at_end())
@@ -334,15 +334,15 @@ NS_INTERNAL
         }
 
         const unsigned char _c   = byte_at(_state,
-                                           _state.offset);
-        std::size_t         _end = _state.offset + 1;
+                                           _state.m_offset);
+        std::size_t         _end = _state.m_offset + 1;
 
         // a name, to its last name byte
         if (is_name_start(_c))
         {
             _token.kind = layout_token_name;
 
-            while ( (_end < _state.length) &&
+            while ( (_end < _state.m_length) &&
                     (is_name_byte(byte_at(_state,
                                           _end))) )
             {
@@ -356,7 +356,7 @@ NS_INTERNAL
             _token.kind       = layout_token_stray;
             _token.unfinished = true;
 
-            for (std::size_t _i = _state.offset + 1; _i < _state.length; ++_i)
+            for (std::size_t _i = _state.m_offset + 1; _i < _state.m_length; ++_i)
             {
                 // a backslash keeps the byte after it
                 if (byte_at(_state,
@@ -382,7 +382,7 @@ NS_INTERNAL
             // never closed: a stray to the end of the text
             if (_token.unfinished)
             {
-                _end = _state.length;
+                _end = _state.m_length;
             }
         }
         // the marks
@@ -404,7 +404,7 @@ NS_INTERNAL
             _token.kind = layout_token_stray;
         }
 
-        _token.length = _end - _state.offset;
+        _token.length = _end - _state.m_offset;
         _state.advance(_token.length);
 
         return _token;
@@ -421,11 +421,11 @@ NS_INTERNAL
     inline
     DLayoutToken
     peek_token(
-        const parse::parse_state<char>& _state,
+        const parse::DParseState<char>& _state,
         std::size_t                     _k
     )
     {
-        parse::parse_state<char> _ahead = _state;
+        parse::DParseState<char> _ahead = _state;
         DLayoutToken             _token = next_token(_ahead);
 
         // the ones before it
@@ -448,11 +448,11 @@ NS_INTERNAL
     inline
     std::string
     token_text(
-        const parse::parse_state<char>& _state,
+        const parse::DParseState<char>& _state,
         const DLayoutToken&             _token
     )
     {
-        return std::string(_state.data + _token.offset,
+        return std::string(_state.m_data + _token.offset,
                            _token.length);
     }
 
@@ -468,7 +468,7 @@ NS_INTERNAL
     inline
     std::string
     string_text(
-        const parse::parse_state<char>& _state,
+        const parse::DParseState<char>& _state,
         const DLayoutToken&             _token
     )
     {
@@ -480,12 +480,12 @@ NS_INTERNAL
              ++_i)
         {
             // a backslash keeps the byte after it
-            if (_state.data[_i] == '\\')
+            if (_state.m_data[_i] == '\\')
             {
                 ++_i;
             }
 
-            _out.push_back(_state.data[_i]);
+            _out.push_back(_state.m_data[_i]);
         }
 
         return _out;
@@ -538,9 +538,9 @@ NS_INTERNAL
      * @return the block, or why it failed.
      */
     template<typename OpId>
-    parse::parse_result<DLayoutDoc<OpId> >
+    parse::DParseResult<DLayoutDoc<OpId> >
     parse_block(
-        parse::parse_state<char>&   _state,
+        parse::DParseState<char>&   _state,
         const DLayoutGrammar<OpId>& _grammar
     );
 
@@ -583,7 +583,7 @@ NS_INTERNAL
     D_NODISCARD
     bool
     scan_attributes(
-        parse::parse_state<char>& _state,
+        parse::DParseState<char>& _state,
         DDocAttributes&           _bag,
         std::string&              _error,
         std::size_t&              _error_at,
@@ -649,15 +649,15 @@ NS_INTERNAL
      */
     template<typename OpId>
     D_NODISCARD
-    parse::parse_result<std::vector<DLayoutDoc<OpId> > >
+    parse::DParseResult<std::vector<DLayoutDoc<OpId> > >
     parse_block_sequence(
-        parse::parse_state<char>&   _state,
+        parse::DParseState<char>&   _state,
         const DLayoutGrammar<OpId>& _grammar,
         bool                        _braced
     )
     {
         using vec_type = std::vector<DLayoutDoc<OpId> >;
-        using out_type = parse::parse_result<vec_type>;
+        using out_type = parse::DParseResult<vec_type>;
 
         vec_type _out;
 
@@ -705,7 +705,7 @@ NS_INTERNAL
                                             "unterminated '{' block");
             }
 
-            parse::parse_result<DLayoutDoc<OpId> > _block =
+            parse::DParseResult<DLayoutDoc<OpId> > _block =
                 parse_block<OpId>(_state,
                                   _grammar);
 
@@ -736,13 +736,13 @@ NS_INTERNAL
      * @return the construct, or why it failed.
      */
     template<typename OpId>
-    parse::parse_result<DLayoutDoc<OpId> >
+    parse::DParseResult<DLayoutDoc<OpId> >
     parse_block(
-        parse::parse_state<char>&   _state,
+        parse::DParseState<char>&   _state,
         const DLayoutGrammar<OpId>& _grammar
     )
     {
-        using out_type = parse::parse_result<DLayoutDoc<OpId> >;
+        using out_type = parse::DParseResult<DLayoutDoc<OpId> >;
 
         const DLayoutToken _word = peek_token(_state,
                                               0);
@@ -843,7 +843,7 @@ NS_INTERNAL
         if (peek_token(_state,
                        0).kind == layout_token_open)
         {
-            parse::parse_result<std::vector<DLayoutDoc<OpId> > > _seq =
+            parse::DParseResult<std::vector<DLayoutDoc<OpId> > > _seq =
                 parse_block_sequence<OpId>(_state,
                                            _grammar,
                                            true);
@@ -886,13 +886,13 @@ NS_END  // internal
  */
 template<typename OpId>
 D_NODISCARD
-parse::parse_result<DLayoutDoc<OpId> >
+parse::DParseResult<DLayoutDoc<OpId> >
 parse_document(
-    parse::parse_state<char>&   _state,
+    parse::DParseState<char>&   _state,
     const DLayoutGrammar<OpId>& _grammar
 )
 {
-    using out_type = parse::parse_result<DLayoutDoc<OpId> >;
+    using out_type = parse::DParseResult<DLayoutDoc<OpId> >;
 
     // a text the C scanner's offsets cannot hold
     if (_state.remaining() >= static_cast<std::size_t>(0xFFFFFFFFu))
@@ -902,7 +902,7 @@ parse_document(
                                     "text too long");
     }
 
-    parse::parse_result<std::vector<DLayoutDoc<OpId> > > _seq =
+    parse::DParseResult<std::vector<DLayoutDoc<OpId> > > _seq =
         internal::parse_block_sequence<OpId>(_state,
                                              _grammar,
                                              false);
@@ -940,13 +940,13 @@ parse_document(
  */
 template<typename OpId>
 D_NODISCARD
-parse::parse_result<DLayoutDoc<OpId> >
+parse::DParseResult<DLayoutDoc<OpId> >
 parse_document(
     const std::string&          _src,
     const DLayoutGrammar<OpId>& _grammar
 )
 {
-    parse::parse_state<char> _state(_src.data(),
+    parse::DParseState<char> _state(_src.data(),
                                     _src.size());
 
     return parse_document<OpId>(_state,

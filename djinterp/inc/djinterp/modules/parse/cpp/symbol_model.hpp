@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/symbol_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_SYMBOL_MODEL_HPP
@@ -69,30 +69,30 @@ NS_DJINTERP
 NS_PARSE
 
 // ================================================================
-//  source_location
+//  DSourceLocation
 // ================================================================
 
-// source_location
+// DSourceLocation
 //   struct: identifies a span of source text within a file.
-struct source_location
+struct DSourceLocation
 {
-    re_std::uint32_t   file_id;
-    re_std::uint32_t   line;
-    re_std::uint16_t   column;
-    re_std::uint32_t   offset;
-    re_std::uint32_t   length;
+    re_std::uint32_t   m_file_id;
+    re_std::uint32_t   m_line;
+    re_std::uint16_t   m_column;
+    re_std::uint32_t   m_offset;
+    re_std::uint32_t   m_length;
 
-    source_location
+    DSourceLocation
     ()
-        : file_id (0),
-          line    (0),
-          column  (0),
-          offset  (0),
-          length  (0)
+        : m_file_id (0),
+          m_line    (0),
+          m_column  (0),
+          m_offset  (0),
+          m_length  (0)
     {
     }
 
-    source_location
+    DSourceLocation
     (
         re_std::uint32_t _file_id,
         re_std::uint32_t _line,
@@ -100,20 +100,20 @@ struct source_location
         re_std::uint32_t _offset,
         re_std::uint32_t _length
     )
-        : file_id (_file_id),
-          line    (_line),
-          column  (_column),
-          offset  (_offset),
-          length  (_length)
+        : m_file_id (_file_id),
+          m_line    (_line),
+          m_column  (_column),
+          m_offset  (_offset),
+          m_length  (_length)
     {
     }
 };
 
 // ================================================================
-//  symbol_data
+//  DSymbolData
 // ================================================================
 
-// symbol_data
+// DSymbolData
 //   struct: payload for the parser's symbol tree.  Each node
 // represents a located, typed code symbol.
 //
@@ -124,31 +124,31 @@ struct source_location
 //
 //   The `access` field is separate because access specifiers
 // are mutually exclusive (not a bitfield).
-struct symbol_data
+struct DSymbolData
 {
-    source_location location;
+    DSourceLocation m_location;
 
-    re_std::uint16_t   kind;           // symbol_kind
-    re_std::uint8_t    access;         // access_specifier
-    re_std::uint8_t    reserved;       // padding / future use
-    re_std::uint64_t   qualifiers;     // qualifier (type_info-aligned)
+    re_std::uint16_t   m_kind;           // symbol_kind
+    re_std::uint8_t    m_access;         // access_specifier
+    re_std::uint8_t    m_reserved;       // padding / future use
+    re_std::uint64_t   m_qualifiers;     // qualifier (type_info-aligned)
 
-    re_std::uint32_t   name_id;        // index into string_table
-    re_std::uint32_t   type_id;        // index into string_table
-    re_std::uint32_t   signature_id;   // index into string_table
-    re_std::uint32_t   comment_id;     // index into string_table
+    re_std::uint32_t   m_name_id;        // index into string_table
+    re_std::uint32_t   m_type_id;        // index into string_table
+    re_std::uint32_t   m_signature_id;   // index into string_table
+    re_std::uint32_t   m_comment_id;     // index into string_table
 
-    symbol_data
+    DSymbolData
     ()
-        : location     (),
-          kind         (symbol_kind::unknown),
-          access       (access_specifier::unspecified),
-          reserved     (0),
-          qualifiers   (qualifier::none),
-          name_id      (0),
-          type_id      (0),
-          signature_id (0),
-          comment_id   (0)
+        : m_location     (),
+          m_kind         (symbol_kind::unknown),
+          m_access       (access_specifier::unspecified),
+          m_reserved     (0),
+          m_qualifiers   (qualifier::none),
+          m_name_id      (0),
+          m_type_id      (0),
+          m_signature_id (0),
+          m_comment_id   (0)
     {
     }
 
@@ -162,7 +162,7 @@ struct symbol_data
         re_std::uint64_t _flag
     ) const
     {
-        return (qualifiers & _flag) != 0;
+        return (m_qualifiers & _flag) != 0;
     }
 
     // set_qualifier
@@ -171,7 +171,7 @@ struct symbol_data
         re_std::uint64_t _flag
     )
     {
-        qualifiers |= _flag;
+        m_qualifiers |= _flag;
 
         return;
     }
@@ -199,14 +199,14 @@ struct symbol_data
 };
 
 // ================================================================
-//  symbol_tree
+//  DSymbolTree
 // ================================================================
 
-// symbol_tree
+// DSymbolTree
 //   typedef: the arena the parser allocates symbol_data into.
 //   `DNodeArena` is the flat core container template
 //   (container/arena/arena.hpp), reached unqualified from djinterp::parse.
-typedef DNodeArena<symbol_data>  symbol_tree;
+typedef DNodeArena<DSymbolData>  DSymbolTree;
 
 NS_END  // parse
 NS_END  // djinterp

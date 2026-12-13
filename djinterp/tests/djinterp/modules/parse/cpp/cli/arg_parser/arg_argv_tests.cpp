@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_argv_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_argv_tests.hpp"  // corresponding header
 // std
@@ -289,7 +289,7 @@ void write_split(
 
     (void)cli::split_line(_line,
                           words,
-                          cli::quoting::cli11,
+                          cli::DQuoting::cli11,
                           _flags,
                           &error);
     _run.note("[" + escape(_line) + "] " +
@@ -380,12 +380,12 @@ void split_switches(
                     0u);
         write_split(_run,
                     LINES[index],
-                    cli::split_flags::windows_style);
+                    cli::DSplitFlags::windows_style);
     }
 
     write_split(_run,
                 "\"my prog\" a",
-                cli::split_flags::program_name);
+                cli::DSplitFlags::program_name);
 
     return;
 }
@@ -620,7 +620,7 @@ namespace
 void write_rule(
     run&                _run,
     const char*         _label,
-    cli::quoting::value _quoting,
+    cli::DQuoting::value _quoting,
     unsigned int        _flags,
     const char*         _line
 )
@@ -628,7 +628,7 @@ void write_rule(
     std::vector<std::string> words(1u,
                                    std::string("held"));
     std::string              error("before: ");
-    const cli::status        split = cli::split_line(_line,
+    const cli::DStatus        split = cli::split_line(_line,
                                                      words,
                                                      _quoting,
                                                      _flags,
@@ -648,7 +648,7 @@ void write_rule(
 struct DSplitRow
 {
     const char*         label;
-    cli::quoting::value quoting;
+    cli::DQuoting::value quoting;
     unsigned int        flags;
     const char*         line;
 };
@@ -657,27 +657,27 @@ struct DSplitRow
 //   constant: the lines of rules_split, in the order they are written.
 const DSplitRow SPLIT_ROWS[] =
 {
-    { "posix", cli::quoting::posix, 0u,
+    { "posix", cli::DQuoting::posix, 0u,
       "a 'b c' \"d \\\"e\\\"\" f\\ g" },
-    { "posix", cli::quoting::posix, 0u,
+    { "posix", cli::DQuoting::posix, 0u,
       "x\\\ny 'z\\n'" },
-    { "posix", cli::quoting::posix, 0u,
+    { "posix", cli::DQuoting::posix, 0u,
       "a 'unclosed" },
-    { "windows", cli::quoting::windows, 0u,
+    { "windows", cli::DQuoting::windows, 0u,
       "a \"b c\" d\\\\\\\"e f\\g \"h\"\"i\"" },
-    { "windows", cli::quoting::windows, cli::split_flags::program_name,
+    { "windows", cli::DQuoting::windows, cli::DSplitFlags::program_name,
       "\"C:\\Program Files\\x.exe\" \"a\\\\\" b" },
-    { "windows", cli::quoting::windows, 0u,
+    { "windows", cli::DQuoting::windows, 0u,
       "a\nb" },
-    { "windows", cli::quoting::windows, cli::split_flags::line_breaks,
+    { "windows", cli::DQuoting::windows, cli::DSplitFlags::line_breaks,
       "a\nb" },
-    { "gnu", cli::quoting::gnu, 0u,
+    { "gnu", cli::DQuoting::gnu, 0u,
       "a 'b c' \"d\" e\\ f" },
-    { "gnu", cli::quoting::gnu, 0u,
+    { "gnu", cli::DQuoting::gnu, 0u,
       "a 'unclosed rest" },
-    { "native", cli::quoting::native, 0u,
+    { "native", cli::DQuoting::native, 0u,
       "a \"b c\" d" },
-    { "native_response", cli::quoting::native_response, 0u,
+    { "native_response", cli::DQuoting::native_response, 0u,
       "a \"b c\" d" }
 };
 
@@ -733,12 +733,12 @@ void quoted_words(
     run& _run
 )
 {
-    static const cli::quoting::value QUOTINGS[] =
+    static const cli::DQuoting::value QUOTINGS[] =
     {
-        cli::quoting::posix,
-        cli::quoting::windows,
-        cli::quoting::cli11,
-        cli::quoting::gnu
+        cli::DQuoting::posix,
+        cli::DQuoting::windows,
+        cli::DQuoting::cli11,
+        cli::DQuoting::gnu
     };
     static const char* const         NAMES[] =
     {
@@ -761,7 +761,7 @@ void quoted_words(
             const std::string        quoted = cli::quote_word(WORDS[word],
                                                               QUOTINGS[rule]);
             std::vector<std::string> back;
-            const cli::status        split  = cli::split_line(quoted,
+            const cli::DStatus        split  = cli::split_line(quoted,
                                                               back,
                                                               QUOTINGS[rule]);
             const bool               whole  = ( (split.ok())          &&
@@ -806,14 +806,14 @@ const std::size_t QUOTED_COUNT =
 void write_response(
     run&                _run,
     const char*         _label,
-    cli::quoting::value _quoting,
+    cli::DQuoting::value _quoting,
     const char*         _path
 )
 {
     std::vector<std::string> words(1u,
                                    std::string("held"));
     std::string              error;
-    const cli::status        read = cli::read_response_file(_path,
+    const cli::DStatus        read = cli::read_response_file(_path,
                                                             words,
                                                             _quoting,
                                                             &error);
@@ -852,31 +852,31 @@ void response_read(
 
     write_response(_run,
                    "posix",
-                   cli::quoting::posix,
+                   cli::DQuoting::posix,
                    "args.rsp");
     write_response(_run,
                    "windows",
-                   cli::quoting::windows,
+                   cli::DQuoting::windows,
                    "args.rsp");
     write_response(_run,
                    "cli11",
-                   cli::quoting::cli11,
+                   cli::DQuoting::cli11,
                    "args.rsp");
     write_response(_run,
                    "gnu",
-                   cli::quoting::gnu,
+                   cli::DQuoting::gnu,
                    "args.rsp");
     write_response(_run,
                    "gnu",
-                   cli::quoting::gnu,
+                   cli::DQuoting::gnu,
                    "bom.rsp");
     write_response(_run,
                    "native_response",
-                   cli::quoting::native_response,
+                   cli::DQuoting::native_response,
                    "neutral.rsp");
     write_response(_run,
                    "posix",
-                   cli::quoting::posix,
+                   cli::DQuoting::posix,
                    "missing.rsp");
 
     return;
@@ -913,14 +913,14 @@ void wide_forms(
 )
 {
     std::wstring      out(L"held");
-    const cli::status converted = cli::widen("caf\xc3\xa9",
+    const cli::DStatus converted = cli::widen("caf\xc3\xa9",
                                              out);
 
     _run.note(std::string("converted: ") + converted.get_name() + " [" +
               code_points(out) + "]");
     out = L"held";
 
-    const cli::status refused = cli::widen("a\xff" "b",
+    const cli::DStatus refused = cli::widen("a\xff" "b",
                                            out);
 
     _run.note(std::string("refused: ") + refused.get_name() + " [" +

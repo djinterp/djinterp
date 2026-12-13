@@ -13,7 +13,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_completion.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -22,7 +22,7 @@ TABLE OF CONTENTS
 1.  SHELLS
     ------
     1.  Identifiers
-         1.  shell
+         1.  DShell
     2.  Names
          1.  shell_from_name / shell_name
 2.  SCRIPTS
@@ -44,8 +44,8 @@ TABLE OF CONTENTS
 #include "../../../../../cpp/djinterp.hpp"   // framework root
 #include "../../../../../c/util/sink_common.h"  // dj_pack_sink
 #include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
-#include "./arg_command.hpp"              // command, raise_out_of_memory
-#include "./arg_common.hpp"               // status, text, string_sink
+#include "./arg_command.hpp"              // DCommand, raise_out_of_memory
+#include "./arg_common.hpp"               // DStatus, DText, string_sink
 #include "../../../c/cli/arg_parser/arg_completion.h"                               // d_arg_completion_script
 
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
@@ -66,9 +66,9 @@ namespace cli
 // 1.1    Identifiers
 //------------------------------------------------------------------------------
 // 1.1.1
-// shell
+// DShell
 //   enum: the dj_arg_shell values: the shells a script can be written for.
-struct shell
+struct DShell
 {
     enum value
     {
@@ -87,11 +87,11 @@ struct shell
 // case, as a shell - true, the shell written to `_shell` - or false,
 // `_shell` unchanged; and a shell's name as shell_from_name reads it.
 bool shell_from_name(
-    const text&   _name,
-    shell::value& _shell
+    const DText&   _name,
+    DShell::value& _shell
 ) D_NOEXCEPT;
 const char* shell_name(
-    shell::value _shell
+    DShell::value _shell
 ) D_NOEXCEPT;
 
 
@@ -117,19 +117,19 @@ const char* shell_name(
  *         out_of_memory when it could not be built; or another status, as
  *         d_arg_completion_script's.
  */
-status completion_script(
-    const command& _command,
-    shell::value   _shell,
+DStatus completion_script(
+    const DCommand& _command,
+    DShell::value   _shell,
     ::dj_pack_sink _sink,
-    const text&    _program = text()
+    const DText&    _program = DText()
 );
 
 // the script made a std::string: empty when it could not be written, and
 // std::bad_alloc when memory ran out
 std::string completion_script(
-    const command& _command,
-    shell::value   _shell,
-    const text&    _program = text()
+    const DCommand& _command,
+    DShell::value   _shell,
+    const DText&    _program = DText()
 );
 
 
@@ -143,8 +143,8 @@ std::string completion_script(
 //   The C lookups, -1 read as no shell.
 inline
 bool shell_from_name(
-    const text&   _name,
-    shell::value& _shell
+    const DText&   _name,
+    DShell::value& _shell
 ) D_NOEXCEPT
 {
     const int found = d_arg_shell_from_name(_name);
@@ -155,14 +155,14 @@ bool shell_from_name(
         return false;
     }
 
-    _shell = static_cast<shell::value>(found);
+    _shell = static_cast<DShell::value>(found);
 
     return true;
 }
 
 inline
 const char* shell_name(
-    shell::value _shell
+    DShell::value _shell
 ) D_NOEXCEPT
 {
     return d_arg_shell_name(static_cast<int>(_shell));
@@ -173,14 +173,14 @@ const char* shell_name(
 // completion_script
 //   The C call, to the sink given or to a std::string's.
 inline
-status completion_script(
-    const command& _command,
-    shell::value   _shell,
+DStatus completion_script(
+    const DCommand& _command,
+    DShell::value   _shell,
     ::dj_pack_sink _sink,
-    const text&    _program
+    const DText&    _program
 )
 {
-    return status(d_arg_completion_script(_command.get(),
+    return DStatus(d_arg_completion_script(_command.get(),
                                           static_cast<int>(_shell),
                                           _program,
                                           _sink));
@@ -188,13 +188,13 @@ status completion_script(
 
 inline
 std::string completion_script(
-    const command& _command,
-    shell::value   _shell,
-    const text&    _program
+    const DCommand& _command,
+    DShell::value   _shell,
+    const DText&    _program
 )
 {
     std::string  written;
-    const status result = completion_script(_command,
+    const DStatus result = completion_script(_command,
                                             _shell,
                                             string_sink(written),
                                             _program);

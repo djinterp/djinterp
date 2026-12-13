@@ -42,7 +42,7 @@
 #include "uxoxo/realize.hpp"                  // realize
 // vparse
 #include "../../../inc/ui/vparse/elements.hpp"  // install_renderers, heat_type
-#include "../../../inc/djinterp/tools/vparse/heat.hpp"  // heat_space
+#include "../../../inc/djinterp/tools/vparse/heat.hpp"  // DHeatSpace
 #include "../../../inc/djinterp/tools/vparse/run.hpp"   // part_names,
                                                            // part_title
 
@@ -424,7 +424,7 @@ bool tests_workbench_imgui_sweep()
     wb::model heated = models[6];
 
     heated.runs.push_back(models[1].runs[0]);
-    heated.runs.back().id = heated.next_id++;
+    heated.runs.back().m_id = heated.next_id++;
     wb::update(heated, carrying("compare_run", 1L));
 
     const std::string tabs[] = { "heat", "trace", "program", "matches" };
@@ -517,7 +517,7 @@ bool tests_workbench_imgui_click()
     }
 
     // the cells a click names, checked against the map's own counts
-    const wb::heat_space& space   = *heat.runs.back().heat;
+    const wb::DHeatSpace& space   = *heat.runs.back().m_heat;
     bool                  stepped = false;
 
     for (float y = 600.0f; (y < 1060.0f) && (!stepped); y += 40.0f)
@@ -533,12 +533,12 @@ bool tests_workbench_imgui_click()
                 if ( (each.kind != "step")                                ||
                      (column < 0)                                         ||
                      (row < 0)                                            ||
-                     (static_cast<std::size_t>(row) >= space.rows.size()) )
+                     (static_cast<std::size_t>(row) >= space.m_rows.size()) )
                 {
                     continue;
                 }
 
-                const auto first = space.steps.first_visit(
+                const auto first = space.m_steps.first_visit(
                     { static_cast<std::size_t>(column),
                       static_cast<std::size_t>(row) });
 
@@ -546,7 +546,7 @@ bool tests_workbench_imgui_click()
                 if ( (!first.has_value())                                  ||
                      (static_cast<long>(first.value()) != to)              ||
                      (each.payload.as_string("rule", "") !=
-                      space.rows[static_cast<std::size_t>(row)]) )
+                      space.m_rows[static_cast<std::size_t>(row)]) )
                 {
                     return false;
                 }
@@ -565,7 +565,7 @@ bool tests_workbench_imgui_click()
     // a heat element of the suite's own, with a target to carry
     option_set attrs;
 
-    attrs.set("run", static_cast<long>(heat.runs.back().id));
+    attrs.set("run", static_cast<long>(heat.runs.back().m_id));
     attrs.set("other", -1L);
     attrs.set("step", 0L);
     attrs.set("arrivals", true);

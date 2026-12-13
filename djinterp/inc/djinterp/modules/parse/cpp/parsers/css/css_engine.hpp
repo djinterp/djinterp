@@ -6,7 +6,7 @@
 * into a single class that hosts can drive without knowing the internal
 * layout of the AST.
 *
-*   The engine compiles a parsed `css_stylesheet` into an indexed form:
+*   The engine compiles a parsed `DCssStylesheet` into an indexed form:
 * every (rule, selector) pair is filed into a bucket keyed on the most
 * discriminating component of its rightmost compound.  At resolution
 * time the engine evaluates only the buckets relevant to the target -
@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_engine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_ENGINE_HPP
@@ -63,10 +63,10 @@ NS_DJINTERP
 NS_CSS
 
 // ================================================================
-//  matched_declaration
+//  DMatchedDeclaration
 // ================================================================
 
-// matched_declaration
+// DMatchedDeclaration
 //   struct: an entry in a cascade-resolution candidate set -
 // one declaration that was found to apply to a target, paired
 // with the specificity of the matching selector and the
@@ -74,67 +74,67 @@ NS_CSS
 //
 //   `declaration` is borrowed from the engine's owned stylesheet
 // and is valid for the lifetime of the engine.
-struct matched_declaration
+struct DMatchedDeclaration
 {
-    const css_declaration*  declaration;
-    re_std::uint32_t           specificity;
-    re_std::uint32_t           source_order;
+    const DCssDeclaration*  m_declaration;
+    re_std::uint32_t           m_specificity;
+    re_std::uint32_t           m_source_order;
 
-    matched_declaration()
-        : declaration  (nullptr)
-        , specificity  (0u)
-        , source_order (0u)
+    DMatchedDeclaration()
+        : m_declaration  (nullptr)
+        , m_specificity  (0u)
+        , m_source_order (0u)
     {}
 };
 
 // ================================================================
-//  resolved_property_map
+//  DResolvedPropertyMap
 // ================================================================
 
-// resolved_property_map
+// DResolvedPropertyMap
 //   type: a property-name -> winning-value-list mapping.  The
 // std::map is chosen for stable iteration order; hosts can
 // substitute their own container by using the `matched_rules`
 // API directly.
-typedef std::map<std::string, css_value_list>      resolved_property_map;
+typedef std::map<std::string, DCssValueList>      DResolvedPropertyMap;
 
 // ================================================================
-//  css_engine
+//  DCssEngine
 // ================================================================
 
-// css_engine
+// DCssEngine
 //   class: a compiled stylesheet ready for fast per-target style
 // resolution.  Construction is cheap; the work happens in
 // `compile`.  After compilation, `resolve` and `matched_rules`
 // answer queries against host-supplied targets in time
 // proportional to the size of the relevant rule buckets, not
 // the full stylesheet.
-class css_engine
+class DCssEngine
 {
 private:
-    // rule_record
+    // DRuleRecord
     //   struct: indexes one (rule, selector) pair into the
     // engine's bucket maps.  Both indices reference the engine's
     // owned `m_sheet` instance.
-    struct rule_record
+    struct DRuleRecord
     {
-        std::size_t     rule_index;
-        std::size_t     selector_index;
-        re_std::uint32_t   source_order;
+        std::size_t     m_rule_index;
+        std::size_t     m_selector_index;
+        re_std::uint32_t   m_source_order;
 
-        rule_record()
-            : rule_index     (0u)
-            , selector_index (0u)
-            , source_order   (0u)
+        DRuleRecord()
+            : m_rule_index     (0u)
+            , m_selector_index (0u)
+            , m_source_order   (0u)
         {}
     };
 
-    typedef std::vector<rule_record>                       record_vector;
+    typedef std::vector<DRuleRecord>                       record_vector;
     typedef std::map<std::string, record_vector>           bucket_map;
 
 public:
-    css_engine();
-    ~css_engine();
+    DCssEngine();
+    ~DCssEngine();
 
     // compile
     //   member: replaces the engine's compiled state with an
@@ -142,7 +142,7 @@ public:
     // the copy and all pointers handed out by `matched_rules`
     // and `resolve` reference the copy.
     void compile(
-        const css_stylesheet& _sheet
+        const DCssStylesheet& _sheet
     );
 
     // matched_rules
@@ -151,9 +151,9 @@ public:
     // target.  No cascade resolution is performed - the caller
     // sees raw matches.
     void matched_rules(
-        const style_target_view&          _target,
-        const style_match_options&        _opt,
-        std::vector<matched_declaration>& _out
+        const DStyleTargetView&          _target,
+        const DStyleMatchOptions&        _opt,
+        std::vector<DMatchedDeclaration>& _out
     ) const;
 
     // resolve
@@ -161,15 +161,15 @@ public:
     // rules and writes the winning property/value bindings into
     // _out.  _out is cleared first.
     void resolve(
-        const style_target_view&   _target,
-        const style_match_options& _opt,
-        resolved_property_map&     _out
+        const DStyleTargetView&   _target,
+        const DStyleMatchOptions& _opt,
+        DResolvedPropertyMap&     _out
     ) const;
 
     // sheet
     //   member: returns the engine's owned stylesheet (e.g. for
     // walking @media at-rules, dumping for diagnostics, etc.).
-    const css_stylesheet& sheet() const;
+    const DCssStylesheet& sheet() const;
 
     // rule_count
     //   member: total number of style rules indexed.
@@ -180,7 +180,7 @@ private:
     //   member: walks _cx's rightmost compound and adds a
     // rule_record to the most appropriate bucket.
     void m_classify_and_index(
-        const css_complex_selector& _cx,
+        const DCssComplexSelector& _cx,
         std::size_t                 _rule_index,
         std::size_t                 _sel_index,
         re_std::uint32_t            _order
@@ -191,9 +191,9 @@ private:
     // against the target and appends matches to _out.
     void m_collect_from_bucket(
         const record_vector&              _bucket,
-        const style_target_view&          _target,
-        const style_match_options&        _opt,
-        std::vector<matched_declaration>& _out
+        const DStyleTargetView&          _target,
+        const DStyleMatchOptions&        _opt,
+        std::vector<DMatchedDeclaration>& _out
     ) const;
 
     // m_collect_from_records
@@ -201,12 +201,12 @@ private:
     // a bucket lookup; defers to m_collect_from_bucket.
     void m_evaluate_records(
         const record_vector&              _records,
-        const style_target_view&          _target,
-        const style_match_options&        _opt,
-        std::vector<matched_declaration>& _out
+        const DStyleTargetView&          _target,
+        const DStyleMatchOptions&        _opt,
+        std::vector<DMatchedDeclaration>& _out
     ) const;
 
-    css_stylesheet      m_sheet;
+    DCssStylesheet      m_sheet;
     bucket_map          m_id_bucket;
     bucket_map          m_class_bucket;
     bucket_map          m_type_bucket;
@@ -218,7 +218,7 @@ private:
 // ================================================================
 
 inline
-css_engine::css_engine()
+DCssEngine::DCssEngine()
     : m_sheet            ()
     , m_id_bucket        ()
     , m_class_bucket     ()
@@ -227,68 +227,68 @@ css_engine::css_engine()
 {}
 
 inline
-css_engine::~css_engine()
+DCssEngine::~DCssEngine()
 {}
 
 inline
-const css_stylesheet& css_engine::sheet() const
+const DCssStylesheet& DCssEngine::sheet() const
 {
     return m_sheet;
 }
 
 inline
-std::size_t css_engine::rule_count() const
+std::size_t DCssEngine::rule_count() const
 {
-    return m_sheet.rules.size();
+    return m_sheet.m_rules.size();
 }
 
 inline
-void css_engine::m_classify_and_index(
-    const css_complex_selector& _cx,
+void DCssEngine::m_classify_and_index(
+    const DCssComplexSelector& _cx,
     std::size_t                 _rule_index,
     std::size_t                 _sel_index,
     re_std::uint32_t            _order
 )
 {
-    rule_record                     rec;
-    const css_compound_selector*    rightmost;
+    DRuleRecord                     rec;
+    const DCssCompoundSelector*    rightmost;
 
-    rec.rule_index     = _rule_index;
-    rec.selector_index = _sel_index;
-    rec.source_order   = _order;
+    rec.m_rule_index     = _rule_index;
+    rec.m_selector_index = _sel_index;
+    rec.m_source_order   = _order;
 
-    rightmost = (_cx.tail.empty())
-                    ? &_cx.head
-                    : &_cx.tail.back().compound;
+    rightmost = (_cx.m_tail.empty())
+                    ? &_cx.m_head
+                    : &_cx.m_tail.back().m_compound;
 
     // priority: id > class > type > universal
     std::size_t i;
 
-    for (i = 0u; i < rightmost->simples.size(); ++i)
+    for (i = 0u; i < rightmost->m_simples.size(); ++i)
     {
-        if (rightmost->simples[i].kind == DCssSimpleKindId)
+        if (rightmost->m_simples[i].m_kind == DCssSimpleKindId)
         {
-            m_id_bucket[rightmost->simples[i].name].push_back(rec);
+            m_id_bucket[rightmost->m_simples[i].m_name].push_back(rec);
 
             return;
         }
     }
 
-    for (i = 0u; i < rightmost->simples.size(); ++i)
+    for (i = 0u; i < rightmost->m_simples.size(); ++i)
     {
-        if (rightmost->simples[i].kind == DCssSimpleKindClass)
+        if (rightmost->m_simples[i].m_kind == DCssSimpleKindClass)
         {
-            m_class_bucket[rightmost->simples[i].name].push_back(rec);
+            m_class_bucket[rightmost->m_simples[i].m_name].push_back(rec);
 
             return;
         }
     }
 
-    for (i = 0u; i < rightmost->simples.size(); ++i)
+    for (i = 0u; i < rightmost->m_simples.size(); ++i)
     {
-        if (rightmost->simples[i].kind == DCssSimpleKindType)
+        if (rightmost->m_simples[i].m_kind == DCssSimpleKindType)
         {
-            m_type_bucket[rightmost->simples[i].name].push_back(rec);
+            m_type_bucket[rightmost->m_simples[i].m_name].push_back(rec);
 
             return;
         }
@@ -302,8 +302,8 @@ void css_engine::m_classify_and_index(
 }
 
 inline
-void css_engine::compile(
-    const css_stylesheet& _sheet
+void DCssEngine::compile(
+    const DCssStylesheet& _sheet
 )
 {
     std::size_t   r;
@@ -317,14 +317,14 @@ void css_engine::compile(
 
     order = 0u;
 
-    for (r = 0u; r < m_sheet.rules.size(); ++r)
+    for (r = 0u; r < m_sheet.m_rules.size(); ++r)
     {
-        const css_style_rule& rule = m_sheet.rules[r];
+        const DCssStyleRule& rule = m_sheet.m_rules[r];
         std::size_t           s;
 
-        for (s = 0u; s < rule.selectors.selectors.size(); ++s)
+        for (s = 0u; s < rule.m_selectors.m_selectors.size(); ++s)
         {
-            m_classify_and_index(rule.selectors.selectors[s],
+            m_classify_and_index(rule.m_selectors.m_selectors[s],
                                  r,
                                  s,
                                  order);
@@ -337,21 +337,21 @@ void css_engine::compile(
 }
 
 inline
-void css_engine::m_evaluate_records(
+void DCssEngine::m_evaluate_records(
     const record_vector&              _records,
-    const style_target_view&          _target,
-    const style_match_options&        _opt,
-    std::vector<matched_declaration>& _out
+    const DStyleTargetView&          _target,
+    const DStyleMatchOptions&        _opt,
+    std::vector<DMatchedDeclaration>& _out
 ) const
 {
     std::size_t i;
 
     for (i = 0u; i < _records.size(); ++i)
     {
-        const rule_record&              rec = _records[i];
-        const css_style_rule&           rule = m_sheet.rules[rec.rule_index];
-        const css_complex_selector&     sel  =
-            rule.selectors.selectors[rec.selector_index];
+        const DRuleRecord&              rec = _records[i];
+        const DCssStyleRule&           rule = m_sheet.m_rules[rec.m_rule_index];
+        const DCssComplexSelector&     sel  =
+            rule.m_selectors.m_selectors[rec.m_selector_index];
 
         if (!match_complex(sel, _target, _opt))
         {
@@ -362,13 +362,13 @@ void css_engine::m_evaluate_records(
         // declaration in the rule.
         std::size_t d;
 
-        for (d = 0u; d < rule.declarations.size(); ++d)
+        for (d = 0u; d < rule.m_declarations.size(); ++d)
         {
-            matched_declaration md;
+            DMatchedDeclaration md;
 
-            md.declaration  = &rule.declarations[d];
-            md.specificity  = sel.specificity;
-            md.source_order = rec.source_order;
+            md.m_declaration  = &rule.m_declarations[d];
+            md.m_specificity  = sel.m_specificity;
+            md.m_source_order = rec.m_source_order;
 
             _out.push_back(md);
         }
@@ -378,16 +378,16 @@ void css_engine::m_evaluate_records(
 }
 
 inline
-void css_engine::matched_rules(
-    const style_target_view&          _target,
-    const style_match_options&        _opt,
-    std::vector<matched_declaration>& _out
+void DCssEngine::matched_rules(
+    const DStyleTargetView&          _target,
+    const DStyleMatchOptions&        _opt,
+    std::vector<DMatchedDeclaration>& _out
 ) const
 {
     // id bucket
-    if (_target.id != nullptr)
+    if (_target.m_id != nullptr)
     {
-        bucket_map::const_iterator it = m_id_bucket.find(_target.id);
+        bucket_map::const_iterator it = m_id_bucket.find(_target.m_id);
 
         if (it != m_id_bucket.end())
         {
@@ -399,15 +399,15 @@ void css_engine::matched_rules(
     {
         std::size_t i;
 
-        for (i = 0u; i < _target.classes_count; ++i)
+        for (i = 0u; i < _target.m_classes_count; ++i)
         {
-            if (_target.classes[i] == nullptr)
+            if (_target.m_classes[i] == nullptr)
             {
                 continue;
             }
 
             bucket_map::const_iterator it =
-                m_class_bucket.find(_target.classes[i]);
+                m_class_bucket.find(_target.m_classes[i]);
 
             if (it != m_class_bucket.end())
             {
@@ -417,10 +417,10 @@ void css_engine::matched_rules(
     }
 
     // type bucket
-    if (_target.type_name != nullptr)
+    if (_target.m_type_name != nullptr)
     {
         bucket_map::const_iterator it =
-            m_type_bucket.find(_target.type_name);
+            m_type_bucket.find(_target.m_type_name);
 
         if (it != m_type_bucket.end())
         {
@@ -440,24 +440,24 @@ void css_engine::matched_rules(
 
 NS_INTERNAL
 
-    // cascade_less
+    // DCascadeLess
     //   trait: comparator placing lower-priority declarations
     // first.  After std::sort with this comparator, walking the
     // sorted vector and writing each declaration's value into a
     // map yields a last-write-wins resolution that matches the
     // CSS cascade.
-    struct cascade_less
+    struct DCascadeLess
     {
         bool operator()(
-            const matched_declaration& _a,
-            const matched_declaration& _b
+            const DMatchedDeclaration& _a,
+            const DMatchedDeclaration& _b
         ) const
         {
             // !important beats not-important
-            bool ai = (_a.declaration != nullptr) &&
-                      (_a.declaration->important);
-            bool bi = (_b.declaration != nullptr) &&
-                      (_b.declaration->important);
+            bool ai = (_a.m_declaration != nullptr) &&
+                      (_a.m_declaration->m_important);
+            bool bi = (_b.m_declaration != nullptr) &&
+                      (_b.m_declaration->m_important);
 
             if (ai != bi)
             {
@@ -466,26 +466,26 @@ NS_INTERNAL
             }
 
             // higher specificity = higher priority -> placed later
-            if (_a.specificity != _b.specificity)
+            if (_a.m_specificity != _b.m_specificity)
             {
-                return (_a.specificity < _b.specificity);
+                return (_a.m_specificity < _b.m_specificity);
             }
 
             // later source order = higher priority -> placed later
-            return (_a.source_order < _b.source_order);
+            return (_a.m_source_order < _b.m_source_order);
         }
     };
 
 NS_END  // internal
 
 inline
-void css_engine::resolve(
-    const style_target_view&   _target,
-    const style_match_options& _opt,
-    resolved_property_map&     _out
+void DCssEngine::resolve(
+    const DStyleTargetView&   _target,
+    const DStyleMatchOptions& _opt,
+    DResolvedPropertyMap&     _out
 ) const
 {
-    std::vector<matched_declaration> matches;
+    std::vector<DMatchedDeclaration> matches;
 
     _out.clear();
 
@@ -499,21 +499,21 @@ void css_engine::resolve(
     // sort lowest priority first
     std::sort(matches.begin(),
               matches.end(),
-              internal::cascade_less());
+              internal::DCascadeLess());
 
     // walk in priority order; later writes overwrite earlier
     std::size_t i;
 
     for (i = 0u; i < matches.size(); ++i)
     {
-        const matched_declaration& md = matches[i];
+        const DMatchedDeclaration& md = matches[i];
 
-        if (md.declaration == nullptr)
+        if (md.m_declaration == nullptr)
         {
             continue;
         }
 
-        _out[md.declaration->property] = md.declaration->value;
+        _out[md.m_declaration->m_property] = md.m_declaration->m_value;
     }
 
     return;
@@ -530,13 +530,13 @@ void css_engine::resolve(
 // completion, even if individual rules were recovered from -
 // the parser is forgiving by design, matching real CSS.
 inline
-parse::parse_result<css_stylesheet> parse_stylesheet(
+parse::DParseResult<DCssStylesheet> parse_stylesheet(
     const char* _source,
     std::size_t _length
 )
 {
-    css_stylesheet_parser   p;
-    parse::text_parse_state s(_source, _length);
+    DCssStylesheetParser   p;
+    parse::DTextParseState s(_source, _length);
 
     return p.do_parse(s);
 }
@@ -544,7 +544,7 @@ parse::parse_result<css_stylesheet> parse_stylesheet(
 // parse_stylesheet
 //   function: overload taking a std::string.
 inline
-parse::parse_result<css_stylesheet> parse_stylesheet(
+parse::DParseResult<DCssStylesheet> parse_stylesheet(
     const std::string& _source
 )
 {

@@ -375,7 +375,7 @@ NS_INTERNAL
         std::size_t    _operands
     )
     {
-        const operator_descriptor* descriptor =
+        const DOperatorDescriptor* descriptor =
             expr_signature::standard().describe(_op);
 
         // a kind of no step
@@ -389,9 +389,9 @@ NS_INTERNAL
 
         return expr_error(expr_status::wrong_arity,
                           expr_no_offset,
-                          std::string("'") + descriptor->spelling +
-                              "' takes " + std::to_string(descriptor->arity) +
-                              ( (descriptor->arity == 1) ? " operand, not "
+                          std::string("'") + descriptor->m_spelling +
+                              "' takes " + std::to_string(descriptor->m_arity) +
+                              ( (descriptor->m_arity == 1) ? " operand, not "
                                                          : " operands, not " ) +
                               std::to_string(_operands));
     }
@@ -441,11 +441,11 @@ NS_INTERNAL
         std::size_t  _operands
     )
     {
-        const operator_descriptor* descriptor =
+        const DOperatorDescriptor* descriptor =
             expr_signature::standard().describe(expr_op(_kind));
 
         return ( (descriptor != D_NULLPTR) &&
-                 (descriptor->arity == _operands) );
+                 (descriptor->m_arity == _operands) );
     }
 
     // expr_index_error

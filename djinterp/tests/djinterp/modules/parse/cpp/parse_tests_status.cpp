@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_status.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <climits>
@@ -179,14 +179,14 @@ bool tests_parse_status_user_range()
     D_PA_CHECK(user_tenth > dp::DParseStatusMalformed);
 
     // a user code survives storage in an error descriptor
-    dp::parse_error custom(user_tenth, 12u, "domain-specific failure");
+    dp::DParseError custom(user_tenth, 12u, "domain-specific failure");
 
     D_PA_CHECK(custom.status() == user_tenth);
     D_PA_CHECK(custom.status() == (dp::DParseStatusUserBase + 10));
     D_PA_CHECK(custom.offset() == 12u);
 
     // and through the result carrier the parser actually returns
-    dp::parse_result<int> outcome(custom);
+    dp::DParseResult<int> outcome(custom);
 
     D_PA_CHECK(!outcome.ok());
     D_PA_CHECK(outcome.error().status() == user_tenth);
@@ -217,15 +217,15 @@ bool tests_parse_status_extremes_round_trip()
     D_PA_CHECK(lowest != dp::DParseStatusFailure);
 
     // both survive a descriptor round trip unchanged
-    dp::parse_error low_error(lowest, 0u, "lowest");
-    dp::parse_error high_error(highest, 1u, "highest");
+    dp::DParseError low_error(lowest, 0u, "lowest");
+    dp::DParseError high_error(highest, 1u, "highest");
 
     D_PA_CHECK(low_error.status()  == INT32_MIN);
     D_PA_CHECK(high_error.status() == INT32_MAX);
 
     // and a result round trip
-    dp::parse_result<char> low_result(low_error);
-    dp::parse_result<char> high_result(high_error);
+    dp::DParseResult<char> low_result(low_error);
+    dp::DParseResult<char> high_result(high_error);
 
     D_PA_CHECK(low_result.error().status()  == INT32_MIN);
     D_PA_CHECK(high_result.error().status() == INT32_MAX);

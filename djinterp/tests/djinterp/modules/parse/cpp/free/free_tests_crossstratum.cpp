@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/free/free_tests_crossstratum.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp
@@ -34,7 +34,7 @@ tests_ap_to_sel_preserves
 static
 bool tests_ap_to_sel_preserves()
 {
-    dp::free_sel_parser<char, char> s = dp::ap_to_sel(dp::ap_lift(atom_char('a')));
+    dp::DFreeSelParser<char, char> s = dp::ap_to_sel(dp::ap_lift(atom_char('a')));
 
     return ( (run(s, "abc").value() == 'a') &&
              (run_pos(s, "abc") == 1) &&
@@ -49,10 +49,10 @@ tests_ap_to_sel_type
 static
 bool tests_ap_to_sel_type()
 {
-    dp::free_ap_parser<char, char>  a = dp::ap_lift(atom_any());
+    dp::DFreeApParser<char, char>  a = dp::ap_lift(atom_any());
     const bool same = std::is_same<
         decltype(dp::ap_to_sel(a)),
-        dp::free_sel_parser<char, char> >::value;
+        dp::DFreeSelParser<char, char> >::value;
 
     return same;
 }
@@ -66,7 +66,7 @@ tests_sel_to_monad_preserves
 static
 bool tests_sel_to_monad_preserves()
 {
-    dp::free_parser<char, char> m = dp::sel_to_monad(dp::sel_lift(atom_char('a')));
+    dp::DFreeParser<char, char> m = dp::sel_to_monad(dp::sel_lift(atom_char('a')));
 
     return ( (run(m, "abc").value() == 'a') &&
              (run_pos(m, "abc") == 1) );
@@ -80,10 +80,10 @@ tests_sel_to_monad_type
 static
 bool tests_sel_to_monad_type()
 {
-    dp::free_sel_parser<char, char> s = dp::sel_lift(atom_any());
+    dp::DFreeSelParser<char, char> s = dp::sel_lift(atom_any());
     const bool same = std::is_same<
         decltype(dp::sel_to_monad(s)),
-        dp::free_parser<char, char> >::value;
+        dp::DFreeParser<char, char> >::value;
 
     return same;
 }
@@ -97,7 +97,7 @@ tests_ap_to_monad_preserves
 static
 bool tests_ap_to_monad_preserves()
 {
-    dp::free_parser<char, char> m = dp::ap_to_monad(dp::ap_lift(atom_char('a')));
+    dp::DFreeParser<char, char> m = dp::ap_to_monad(dp::ap_lift(atom_char('a')));
 
     return ( (run(m, "abc").value() == 'a') &&
              (run_pos(m, "abc") == 1) );
@@ -111,10 +111,10 @@ tests_ap_to_monad_type
 static
 bool tests_ap_to_monad_type()
 {
-    dp::free_ap_parser<char, char> a = dp::ap_lift(atom_any());
+    dp::DFreeApParser<char, char> a = dp::ap_lift(atom_any());
     const bool same = std::is_same<
         decltype(dp::ap_to_monad(a)),
-        dp::free_parser<char, char> >::value;
+        dp::DFreeParser<char, char> >::value;
 
     return same;
 }
@@ -140,8 +140,8 @@ tests_ap_to_monad_equals_composition
 static
 bool tests_ap_to_monad_equals_composition()
 {
-    dp::free_parser<char, char> direct = dp::ap_to_monad(dp::ap_lift(atom_char('a')));
-    dp::free_parser<char, char> viaSel = dp::sel_to_monad(dp::ap_to_sel(dp::ap_lift(atom_char('a'))));
+    dp::DFreeParser<char, char> direct = dp::ap_to_monad(dp::ap_lift(atom_char('a')));
+    dp::DFreeParser<char, char> viaSel = dp::sel_to_monad(dp::ap_to_sel(dp::ap_lift(atom_char('a'))));
 
     return ( (run(direct, "abc").value() == run(viaSel, "abc").value()) &&
              (run_pos(direct, "abc") == run_pos(viaSel, "abc")) );

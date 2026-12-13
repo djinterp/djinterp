@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/pattern_occurrence.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PATTERN_OCCURRENCE_HPP
@@ -62,37 +62,37 @@
 NS_DJINTERP
 
 // ================================================================
-//  positioned_match
+//  DPositionedMatch
 // ================================================================
 
-// positioned_match
+// DPositionedMatch
 //   struct: one occurrence of a pattern within a buffer - the
 // absolute byte offset at which it started, plus the pattern's own
 // capture result.  Position is a raw offset here (domain-agnostic);
 // the scanner layers human line/column on top via its locate().
 template<typename MatchResult>
-struct positioned_match
+struct DPositionedMatch
 {
-    std::size_t  offset;
-    MatchResult captures;
+    std::size_t  m_offset;
+    MatchResult m_captures;
 
-    positioned_match()
-        : offset   (0),
-          captures ()
+    DPositionedMatch()
+        : m_offset   (0),
+          m_captures ()
     {}
 
-    positioned_match(std::size_t          _offset,
+    DPositionedMatch(std::size_t          _offset,
                      const MatchResult&  _captures)
-        : offset   (_offset),
-          captures (_captures)
+        : m_offset   (_offset),
+          m_captures (_captures)
     {}
 };
 
 // ================================================================
-//  occurrence_producer
+//  DOccurrenceProducer
 // ================================================================
 
-// occurrence_producer
+// DOccurrenceProducer
 //   class: a producer (nullary callable yielding
 // DProducerStep<positioned_match<R>>) that pulls the next
 // occurrence of a searchable pattern from a buffer on each call,
@@ -110,18 +110,18 @@ struct positioned_match
 // has_find_method<Pattern, std::string, R> where R is the
 // pattern's match_result_type; this is asserted at construction.
 template<typename Pattern>
-class occurrence_producer
+class DOccurrenceProducer
 {
 public:
     using pattern_type = Pattern;
     using match_result_type =
         typename Pattern::match_result_type;
     using value_type =
-        positioned_match<match_result_type>;
+        DPositionedMatch<match_result_type>;
     using step_type =
         DProducerStep<value_type>;
 
-    occurrence_producer(
+    DOccurrenceProducer(
         const Pattern&    _pattern,
         const std::string& _buffer
     )
@@ -211,12 +211,12 @@ private:
 // _buffer (which must outlive the producer).
 template<typename Pattern>
 D_NODISCARD
-occurrence_producer<Pattern> make_occurrence_producer(
+DOccurrenceProducer<Pattern> make_occurrence_producer(
     const Pattern&     _pattern,
     const std::string& _buffer
 )
 {
-    return occurrence_producer<Pattern>(_pattern, _buffer);
+    return DOccurrenceProducer<Pattern>(_pattern, _buffer);
 }
 
 // ================================================================
@@ -231,16 +231,16 @@ occurrence_producer<Pattern> make_occurrence_producer(
 // reusable producer rather than inline in the scanner.
 template<typename Pattern>
 D_NODISCARD
-std::vector<positioned_match<typename Pattern::match_result_type> > collect_occurrences(
+std::vector<DPositionedMatch<typename Pattern::match_result_type> > collect_occurrences(
     const Pattern&     _pattern,
     const std::string& _buffer
 )
 {
     using match_result_type =
         typename Pattern::match_result_type;
-    using value_type = positioned_match<match_result_type>;
+    using value_type = DPositionedMatch<match_result_type>;
 
-    occurrence_producer<Pattern> producer(_pattern, _buffer);
+    DOccurrenceProducer<Pattern> producer(_pattern, _buffer);
 
     std::vector<value_type> out;
 
