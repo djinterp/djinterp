@@ -611,6 +611,51 @@ d_internal_math_exp_ln2_times_dbl(
     return result;
 }
 
+// d_internal_math_exp_fixed_y_dbl
+//   2^(_j/128) e^r times 2^224, r = _r 2^-224 of sign _negative, |r| <
+// 2^-8, in fixed point: e^r by its series, times the table value. The third
+// phases of exp, exp2 (S617) and expm1 (S634) take it.
+D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+d_internal_math_exp_fixed_y_dbl(
+    struct dj_internal_math_exp_fixed_dbl _r,
+    bool                                  _negative,
+    int                                   _j
+)
+{
+    return d_internal_math_exp_fixed_mul_dbl(
+        d_internal_math_exp_fixed_read_dbl(60 + (57 * _j), 57, 0),
+        d_internal_math_exp_series_dbl(_r, _negative));
+}
+
+// d_internal_math_exp_fixed_round_to_dbl
+//   _y 2^(_e - 224) rounded at 53 bits, or at the least subnormal, as the
+// exact value is, _y not 0.
+D_MATH_FN double
+d_internal_math_exp_fixed_round_to_dbl(
+    struct dj_internal_math_exp_fixed_dbl _y,
+    int                                   _e
+)
+{
+    int place = d_internal_math_exp_fixed_bits_dbl(_y) - 53;
+
+    // the least subnormal's place, where the result is below 2^-1022
+    if ( (_e + ((d_internal_math_exp_fixed_bits_dbl(_y) - 1) - 224)) < -1022 )
+    {
+        place = 224 - 1074 - _e;
+    }
+
+    {
+        const double m = d_internal_math_exp_fixed_round_dbl(_y, place);
+        // m 2^(place - 224 + e), in two steps within the normal range
+        const int e = (place - 224) + _e;
+
+        return (e < -1022)
+            ? ((m * d_internal_math_exp_pow2_dbl(e + 1022)) *
+               d_internal_math_exp_pow2_dbl(-1022))
+            : d_internal_math_exp_times_pow2_dbl(m, e);
+    }
+}
+
 // the including file's own fusing again
 #if D_MATH_PRAGMA_NO_CONTRACT
     #pragma float_control(pop)

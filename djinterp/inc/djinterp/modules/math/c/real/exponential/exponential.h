@@ -10,25 +10,27 @@
 *   Each function has one name and two bodies, as in elementary.h. The
 * pure one is pure arithmetic, so the same text is a constant expression
 * from C++14; the library one calls the C library (std:: in C++), fast at
-* run time. The double family's exp_pure and log_pure are correctly rounded, in
-* double arithmetic alone, by three phases each with a proven bound
-* (sections 3.2 and 3.3), and so are its exp2_pure, on exp's phases, and
-* log2_pure, log10_pure and log1p_pure, on log's (sections 3.4 to 3.6, S616,
-* S621, S626); its library exp, exp2, log, log2, log10 and log1p are those
-* (ruling 12, S478, S496, S618, S623, S628), but where D_CFG_MATH_LIBRARY is 1
-* or double is evaluated wider than double, where they are the C library's
-* (S479, S497); its exp_fast and log_fast are e^x within 0.511 of an ulp and log
-* x within 0.53 of one, at the C library's time, for a caller who wants that
-* time rather than the correct rounding (S490, S500), or the C library's exp and
-* log, as a knob of the build or an argument at run time chooses (S505, S506).
-* The other pure bodies are computed once, in long double, by kernels that carry
-* their reduced argument and last sum as exact pairs, and rounded once to the
-* family: a long double result is within an ulp of the exact one, exp's, log1p's
-* and expm1's within 0.53 of one, a float or double result correctly rounded but
-* where the exact value lies within the kernel's error of a midpoint. C++ before
-* C++11 has no exp2, log2, log1p or expm1, and there their library bodies are
-* the pure ones. No overflow is evaluated, as a constant expression forbids: an
-* infinity is HUGE_VAL, a NaN NAN.
+* run time. The double family's exp_pure and log_pure are correctly rounded,
+* in double arithmetic alone, by three phases each with a proven bound
+* (sections 3.2 and 3.3), and so are its exp2_pure and expm1_pure, on exp's
+* phases, and log2_pure, log10_pure and log1p_pure, on log's (sections 3.4 to
+* 3.7, S616, S621, S626, S633); its library exp, exp2, log, log2,
+* log10, log1p and expm1 are those (ruling 12, S478, S496, S618, S623,
+* S628, S635), but where D_CFG_MATH_LIBRARY is 1 or double is evaluated
+* wider than double, where they are the C library's (S479, S497); its
+* exp_fast and log_fast are e^x within 0.511 of an ulp and log x within
+* 0.53 of one, at the C library's time, for a caller who wants that
+* time rather than the correct rounding (S490, S500), or the C
+* library's exp and log, as a knob of the build or an argument at run
+* time chooses (S505, S506). The other pure bodies are computed once,
+* in long double, by kernels that carry their reduced argument and last
+* sum as exact pairs, and rounded once to the family: a long double
+* result is within an ulp of the exact one, exp's, log1p's and expm1's
+* within 0.53 of one, a float or double result correctly rounded but
+* where the exact value lies within the kernel's error of a midpoint.
+* C++ before C++11 has no exp2, log2, log1p or expm1, and there their
+* library bodies are the pure ones. No overflow is evaluated, as a
+* constant expression forbids: an infinity is HUGE_VAL, a NaN NAN.
 *
 *   Its text is in 7 parts, each a header that stands alone, included
 * below in order (S436).
@@ -38,12 +40,12 @@
 *   Include it from C or C++; it includes its seven parts. d_math_exp_dbl,
 * _log, _exp2, _log2, _log10, _log1p and _expm1 each call their pure body,
 * which computes in pure arithmetic, or their library body, which calls the C
-* library, but for the double exp, exp2, log, log2, log10 and log1p, whose
-* library bodies are their pure ones, d_internal_math_exp_pure_dbl and the rest,
-* correctly rounded, wherever double is evaluated in double (S478, S496, S618,
-* S623, S628); and d_math_exp_fast_dbl and d_math_log_fast_dbl give e^x within
-* 0.511 of an ulp and log x within 0.53 of one, at the C library's time
-* (S490, S500). Each name comes for each family, its tag last, _f, _dbl or
+* library, but for the double exp, exp2, log, log2, log10, log1p and expm1,
+* whose library bodies are their pure ones, d_internal_math_exp_pure_dbl and the
+* rest, correctly rounded, wherever double is evaluated in double (S478, S496,
+* S618, S623, S628, S635); and d_math_exp_fast_dbl and d_math_log_fast_dbl give
+* e^x within 0.511 of an ulp and log x within 0.53 of one, at the C library's
+* time (S490, S500). Each name comes for each family, its tag last, _f, _dbl or
 * _ldbl: d_math_sqrt_f, d_math_sqrt_dbl, d_math_sqrt_ldbl; in C++ the name
 * without its tag, d_math_sqrt, is overloaded on the three.
 *
@@ -129,8 +131,8 @@ fixed_point.h          the double family's fixed point, 2^e exact and a double
                        times 2^e, which the big float and the circular
                        functions use too (precision/, 2026.12.05)
 exponential_dbl.h      the double family's helpers and exponentials, its
-                       correctly rounded and fast exp among them, exp2, on
-                       exp's phases, and expm1 (2026.12.11)
+                       correctly rounded and fast exp among them, and exp2 and
+                       expm1 on exp's phases (S633)
 exponential_dbl_log.h  the double family's logarithms, its correctly rounded
                        and fast log among them, and log2, log10 and log1p on
                        log's phases (S502)

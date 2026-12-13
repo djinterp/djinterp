@@ -237,8 +237,8 @@ SPLITS = {
           "drop": ["elementary.h", "exponential_kernels.h"]}),
         ("exponential_dbl.h", r"^// 3\.  THE DOUBLE",
          "the double family's helpers and exponentials, its correctly "
-         "rounded and fast exp among them, exp2, on exp's phases, and expm1 "
-         "(2026.12.11)",
+         "rounded and fast exp among them, and exp2 and expm1 on exp's "
+         "phases (S633)",
          {"also": [r"^// dj_internal_math_exp_arg_dbl$",
                    r"^// d_internal_math_exp_side_dbl$",
                    r"^// d_internal_math_exp_phase3_from_dbl$",
