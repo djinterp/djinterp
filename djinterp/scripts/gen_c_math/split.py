@@ -236,17 +236,18 @@ SPLITS = {
                    r"D_INTERNAL_MATH_EXP_DIGITS_B_DBL$"],
           "drop": ["elementary.h", "exponential_kernels.h"]}),
         ("exponential_dbl.h", r"^// 3\.  THE DOUBLE",
-         "the double family's helpers and exponential, its correctly rounded "
-         "and fast exp among them, and exp2, on exp's phases (2026.12.11)",
+         "the double family's helpers and exponentials, its correctly "
+         "rounded and fast exp among them, exp2, on exp's phases, and expm1 "
+         "(2026.12.11)",
          {"also": [r"^// dj_internal_math_exp_arg_dbl$",
                    r"^// d_internal_math_exp_side_dbl$",
                    r"^// d_internal_math_exp_phase3_from_dbl$",
                    r"^// d_internal_math_exp_phase3_dbl$",
-                   r"^// 3\.4    Base-2 exponential$"]}),
+                   r"^// 3\.4    Base-2 exponential$",
+                   r"^// 3\.7    Exponential less 1$"]}),
         ("exponential_dbl_log.h", r"^// 3\.3    Natural logarithm",
          "the double family's logarithms, its correctly rounded and fast log "
-         "among them, log2 and log10 on log's phases, and expm1 with them "
-         "(S502)",
+         "among them, and log2, log10 and log1p on log's phases (S502)",
          {"also": [r"^// 3\.5    Base-2 and base-10 logarithms$"]}),
         ("exponential_ldbl.h", r"^// 4\.  THE LONG DOUBLE",
          "the long double family"),

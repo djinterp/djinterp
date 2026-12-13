@@ -4,7 +4,7 @@ One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (FAMILIES, banner, instantiate, overload_section)
 from .self_test import (exp2_d_swap, exp_d_swap)
-from .log_d import (log2_d_swap, log_d_swap)
+from .log_d import (log1p_d_swap, log2_d_swap, log_d_swap)
 
 
 # -----------------------------------------------------------------------------
@@ -1120,22 +1120,23 @@ def exponential():
         "run time. The double family's exp_c and log_c are correctly rounded, in",
         "double arithmetic alone, by three phases each with a proven bound",
         "(sections 3.2 and 3.3), and so are its exp2_c, on exp's phases, and",
-        "log2_c and log10_c, on log's (sections 3.4 and 3.5, S616, S621); its",
-        "library exp, exp2, log, log2 and log10 are those (ruling 12, S478,",
-        "S496, S618, S623), but where D_CFG_MATH_LIBRARY is 1 or double is",
-        "evaluated wider than double, where they are the C library's (S479,",
-        "S497); its exp_fast and log_fast are e^x within 0.511 of an ulp and log",
-        "x within 0.53 of one, at the C library's time, for a caller who wants",
-        "that time rather than the correct rounding (S490, S500), or the C",
-        "library's exp and log, as a knob of the build or an argument at run time",
-        "chooses (S505, S506). The other pure bodies are computed once, in long",
-        "double, by kernels that carry their reduced argument and last sum as",
-        "exact pairs, and rounded once to the family: a long double result is",
-        "within an ulp of the exact one, exp's, log1p's and expm1's within 0.53",
-        "of one, a float or double result correctly rounded but where the exact",
-        "value lies within the kernel's error of a midpoint. C++ before C++11 has",
-        "no exp2, log2, log1p or expm1, and there their library bodies are the",
-        "pure ones. No overflow is evaluated, as a constant expression forbids:",
+        "log2_c, log10_c and log1p_c, on log's (sections 3.4 to 3.6, S616, S621,",
+        "S626); its library exp, exp2, log, log2, log10 and log1p are those",
+        "(ruling 12, S478, S496, S618, S623, S628), but where D_CFG_MATH_LIBRARY",
+        "is 1 or double is evaluated wider than double, where they are the C",
+        "library's (S479, S497); its exp_fast and log_fast are e^x within 0.511",
+        "of an ulp and log x within 0.53 of one, at the C library's time, for a",
+        "caller who wants that time rather than the correct rounding (S490,",
+        "S500), or the C library's exp and log, as a knob of the build or an",
+        "argument at run time chooses (S505, S506). The other pure bodies are",
+        "computed once, in long double, by kernels that carry their reduced",
+        "argument and last sum as exact pairs, and rounded once to the family: a",
+        "long double result is within an ulp of the exact one, exp's, log1p's and",
+        "expm1's within 0.53 of one, a float or double result correctly rounded",
+        "but where the exact value lies within the kernel's error of a midpoint.",
+        "C++ before C++11 has no exp2, log2, log1p or expm1, and there their",
+        "library bodies are the pure ones. No overflow is evaluated, as a",
+        "constant expression forbids:",
         "an infinity is HUGE_VAL, a NaN NAN.",
     ]
     text = banner("exponential.h", lines, "2026.10.08", "2026.12.03")
@@ -1153,8 +1154,8 @@ def exponential():
         body = body.replace("@CEXPM1@", {"float": "expm1f", "double": "expm1", "long double": "expm1l"}[ctype])
         family = instantiate(body, suffix, ctype, prefix, prose)
         if suffix == "d":
-            family = log2_d_swap(log_d_swap(exp2_d_swap(exp_d_swap(
-                family))))
+            family = log1p_d_swap(log2_d_swap(log_d_swap(exp2_d_swap(
+                exp_d_swap(family)))))
         text += family
     text += overload_section("5.  ONE NAME FOR EVERY FAMILY (C++)", EXPONENTIAL_OVERLOADS)
     text += EXPONENTIAL_TAIL

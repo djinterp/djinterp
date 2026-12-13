@@ -759,45 +759,40 @@ struct dj_internal_math_ln_fixed_dbl
     bool                                  negative;
 };
 
-// d_internal_math_ln_fixed_of_dbl
-//   log(x) from _a in fixed point: the positive parts in up and the
-// negative ones in down - e ln2 of e's sign, L_i positive below 53 and
-// negative from 53, and log1p(r)'s terms, r^k/k, each of the sign
-// (-1)^(k+1) r^k has; then |up - down| and its sign. rh and rl, multiples
-// of 2^-106 below 2^-8, are each exact in fixed point. The third phases of
-// log, log2 and log10 take it (S621).
+// d_internal_math_ln_fixed_from_dbl
+//   e ln2 + L_i + log1p(r) in fixed point, |r| = _r 2^-224 below 2^-8, r
+// negative where _negative: the positive parts in up and the negative ones
+// in down - e ln2 of e's sign, L_i positive below 53 and negative from 53,
+// and log1p(r)'s terms, r^k/k, each of the sign (-1)^(k+1) r^k has; then
+// |up - down| and its sign. The third phases of log, log2, log10 and log1p
+// take it (S621, S627).
 D_MATH_FN struct dj_internal_math_ln_fixed_dbl
-d_internal_math_ln_fixed_of_dbl(
-    struct dj_internal_math_ln_arg_dbl _a
+d_internal_math_ln_fixed_from_dbl(
+    int                                   _e,
+    int                                   _i,
+    struct dj_internal_math_exp_fixed_dbl _r,
+    bool                                  _negative
 )
 {
     struct dj_internal_math_exp_fixed_dbl up   = { { 0 } };
     struct dj_internal_math_exp_fixed_dbl down = { { 0 } };
     const struct dj_internal_math_exp_fixed_dbl l =
-        d_internal_math_ln_digits_dbl(_a.i);
-    const struct dj_internal_math_exp_fixed_dbl h =
-        d_internal_math_exp_fixed_of_dbl(_a.rh);
-    const struct dj_internal_math_exp_fixed_dbl g =
-        d_internal_math_exp_fixed_of_dbl(_a.rl);
-    // |r|: |rl| below |rh| where rh is not 0, and 0 where it is
-    const struct dj_internal_math_exp_fixed_dbl r =
-        ((_a.rh < 0.0) == (_a.rl < 0.0))
-            ? d_internal_math_exp_fixed_add_dbl(h, g)
-            : d_internal_math_exp_fixed_sub_dbl(h, g);
-    const bool negative = (_a.rh < 0.0);
+        d_internal_math_ln_digits_dbl(_i);
+    const struct dj_internal_math_exp_fixed_dbl r = _r;
+    const bool negative = _negative;
     struct dj_internal_math_exp_fixed_dbl power = r;
     unsigned long k = 1;
 
-    if (_a.e > 0)
+    if (_e > 0)
     {
-        up = d_internal_math_exp_ln2_times_dbl(128.0 * (double)_a.e);
+        up = d_internal_math_exp_ln2_times_dbl(128.0 * (double)_e);
     }
-    else if (_a.e < 0)
+    else if (_e < 0)
     {
-        down = d_internal_math_exp_ln2_times_dbl(128.0 * (double)_a.e);
+        down = d_internal_math_exp_ln2_times_dbl(128.0 * (double)_e);
     }
 
-    if (_a.i < 53)
+    if (_i < 53)
     {
         up = d_internal_math_exp_fixed_add_dbl(up, l);
     }
@@ -840,10 +835,34 @@ d_internal_math_ln_fixed_of_dbl(
     }
 }
 
+// d_internal_math_ln_fixed_of_dbl
+//   log(x) from _a in fixed point: |r| from rh and rl, multiples of 2^-106
+// below 2^-8, each exact in fixed point, |rl| below |rh| where rh is not 0
+// and 0 where it is, r of rh's sign; then e ln2 + L_i + log1p(r). The third
+// phases of log, log2 and log10 take it (S621).
+D_MATH_FN struct dj_internal_math_ln_fixed_dbl
+d_internal_math_ln_fixed_of_dbl(
+    struct dj_internal_math_ln_arg_dbl _a
+)
+{
+    const struct dj_internal_math_exp_fixed_dbl h =
+        d_internal_math_exp_fixed_of_dbl(_a.rh);
+    const struct dj_internal_math_exp_fixed_dbl g =
+        d_internal_math_exp_fixed_of_dbl(_a.rl);
+
+    return d_internal_math_ln_fixed_from_dbl(
+        _a.e, _a.i,
+        ((_a.rh < 0.0) == (_a.rl < 0.0))
+            ? d_internal_math_exp_fixed_add_dbl(h, g)
+            : d_internal_math_exp_fixed_sub_dbl(h, g),
+        _a.rh < 0.0);
+}
+
 // d_internal_math_ln_round_dbl
 //   _d 2^-224, of the sign _negative, rounded at 53 bits: the logarithm of
-// a double in any base, at least 2^-53 in size and below 2^11 unless 0,
-// never subnormal (S621).
+// a double in any base, at least 2^-53 in size and below 2^11 unless 0, or
+// log1p of one at least 2^-54 in size, at least 2^-55 in size; never
+// subnormal (S621, S627).
 D_MATH_FN double
 d_internal_math_ln_round_dbl(
     struct dj_internal_math_exp_fixed_dbl _d,
@@ -1674,3 +1693,315 @@ def log2_d_swap(text):
     a = text.index("// 3.5    Base-2 and base-10 logarithms\n")
     b = text.index("// 3.6    Logarithm of 1 + x\n")
     return text[:a] + log2_d_section() + "\n" + text[b:]
+
+
+# math98 chunk 85: the double log1p on log's phases (S626 to S629)
+LOG1P_D_PLAIN_OURS = True
+
+LOG1P_D_SECTION = r"""// 3.6    Logarithm of 1 + x
+//------------------------------------------------------------------------------
+// log1p_pure is log(1 + x) correctly rounded, in double arithmetic alone, a
+// constant expression from C++14 (S626), on log's phases (section 3.3).
+// Below 2^-54 in magnitude a value is its own, the zeros and subnormals
+// among them: the square's term lies below half its last place. Below 2^-8
+// in magnitude log's reduction is r = x, e = 0 and i = 0, exactly, the case
+// of log's proofs where r = x - 1, rl = 0 and |r| <= 2^-8. Elsewhere 1 + x
+// is h + l exactly, h rounded and l of at most 7 significant bits, h is
+// reduced as log reduces a double, and l's share, l t 2^-s, 2^s h's binade
+// and t the table's value, an exact double of at most 33 bits, at most
+// 2^-53, joins r: r = rh +
+// rl + d, below 2^-8. Below 2^79 its pair is exact; beyond it within 2^-114
+// of r, which the first phase's bound takes as 2^-110, and the second's
+// test has room for; the third takes rh, rl and d in fixed point, d
+// truncated below 2^-224, within 37.1 units of 2^-224 of log1p(x): @B3@
+// of it, relatively (proofs/log1p_phases.py, in chunk 85's record). +inf
+// stays +inf, -1 gives -inf, and a value below -1 or NaN gives NaN. Where
+// double is evaluated wider than double, a 32-bit x87, the long double
+// kernel's pair (section 1.5) rounded once, as before. @PLAIN_TEXT@
+
+#if !D_MATH_DBL_EVAL_WIDE
+// dj_internal_math_log1p_arg_dbl
+//   struct: x reduced for log1p (S626): log1p(x) = e ln2 + L_i + log1p(r)
+// exactly, r = rh + rl + d, |r| < 2^-8, e and i a's; a's pair r but where
+// x passes 2^79, and there within 2^-114 of it, a.rl within half of a.rh's
+// last place.
+struct dj_internal_math_log1p_arg_dbl
+{
+    struct dj_internal_math_ln_arg_dbl a;
+    double                             rh;
+    double                             rl;
+    double                             d;
+};
+
+// d_internal_math_log1p_arg_of_dbl
+//   _x, at least 2^-54 in magnitude, above -1 and finite, reduced. Below
+// 2^-8 in magnitude r = x. Elsewhere 1 + x = h + l by Fast2Sum, the larger
+// first, exactly, h normal and positive, l of at most 7 significant bits,
+// at most half h's last place; h reduced as log reduces a double, rh + rl
+// = m t - 1, m = h 2^-s, e = s, or s + 1 from i = 53 (S432). Where l is 0,
+// as 1 + x mostly is from 1 on, that is all. Elsewhere d = l t 2^-s, t of
+// at most 26 bits, exact: scaled at once where s <= 1022 and in two steps,
+// each within the normal range, where s is 1023, its last bit at least
+// 2^-1049. a's pair: rh + d by TwoSum, exactly, then its rest plus rl,
+// exact below 2^79, where every part is a multiple of 2^-106 and the sum
+// within 2^-60, then TwoSum again.
+D_MATH_FN struct dj_internal_math_log1p_arg_dbl
+d_internal_math_log1p_arg_of_dbl(
+    double _x
+)
+{
+    struct dj_internal_math_log1p_arg_dbl result =
+        { { 0, 0, 0.0, 0.0 }, 0.0, 0.0, 0.0 };
+
+    if ( (_x < (1.0 / 256.0)) &&
+         (_x > -(1.0 / 256.0)) )
+    {
+        result.a.rh = _x;
+        result.rh   = _x;
+
+        return result;
+    }
+
+    {
+        const struct dj_math_dd s = ( (_x > 1.0) || (_x < -1.0) )
+            ? d_math_dd_fast_two_sum(_x, 1.0)
+            : d_math_dd_fast_two_sum(1.0, _x);
+        const struct dj_internal_math_ln_arg_dbl b =
+            d_internal_math_ln_arg_of_dbl(s.high, 0);
+
+        result.a  = b;
+        result.rh = b.rh;
+        result.rl = b.rl;
+
+        if (s.low != 0.0)
+        {
+            const int    se = b.e - ((b.i >= 53) ? 1 : 0);
+            const double lt = s.low * d_internal_math_ln_t_dbl(3 * b.i);
+            const double d  = (se <= 1022)
+                ? (lt * d_internal_math_exp_pow2_dbl(-se))
+                : ( (lt * d_internal_math_exp_pow2_dbl(-511)) *
+                    d_internal_math_exp_pow2_dbl(511 - se) );
+            const struct dj_math_dd u = d_math_dd_two_sum(b.rh, d);
+            const struct dj_math_dd v =
+                d_math_dd_two_sum(u.high, u.low + b.rl);
+
+            result.a.rh = v.high;
+            result.a.rl = v.low;
+            result.d    = d;
+        }
+
+        return result;
+    }
+}
+
+// d_internal_math_log1p_phase1_dbl
+//   log1p(x) from _a in doubles: log's estimate of a, rounded where its
+// bound plus _kappa allows: 0 below 2^-8, where a is exact, and 2^-110
+// elsewhere, which covers a's error past 2^79, below 2^-114, and any
+// underflow's, below 2^-1060 (S626).
+D_MATH_FN struct dj_internal_math_exp_result_dbl
+d_internal_math_log1p_phase1_dbl(
+    struct dj_internal_math_log1p_arg_dbl _a,
+    double                                _kappa
+)
+{
+    const struct dj_internal_math_exp_estimate_dbl one =
+        d_internal_math_ln_estimate_of_dbl(_a.a);
+
+    return d_internal_math_ln_decide_dbl(one.high, one.low,
+                                         one.err + _kappa);
+}
+
+// d_internal_math_log1p_phase3_dbl
+//   log1p(x) from _a in fixed point, correctly rounded: |r| from rh, rl and
+// d, the positive in up and the negative in down, each exact but d past
+// 2^197, truncated below 2^-224 there; then log's e ln2 + L_i + log1p(r),
+// rounded at 53 bits as the exact value is (S626, S627).
+D_MATH_FN double
+d_internal_math_log1p_phase3_dbl(
+    struct dj_internal_math_log1p_arg_dbl _a
+)
+{
+    const double part[3] = { _a.rh, _a.rl, _a.d };
+    struct dj_internal_math_exp_fixed_dbl up   = { { 0 } };
+    struct dj_internal_math_exp_fixed_dbl down = { { 0 } };
+    int k = 0;
+
+    for (k = 0; k < 3; ++k)
+    {
+        if (part[k] > 0.0)
+        {
+            up = d_internal_math_exp_fixed_add_dbl(
+                up, d_internal_math_exp_fixed_of_dbl(part[k]));
+        }
+        else if (part[k] < 0.0)
+        {
+            down = d_internal_math_exp_fixed_add_dbl(
+                down, d_internal_math_exp_fixed_of_dbl(part[k]));
+        }
+    }
+
+    {
+        const bool negative = d_internal_math_exp_fixed_less_dbl(up, down);
+        const struct dj_internal_math_ln_fixed_dbl f =
+            d_internal_math_ln_fixed_from_dbl(
+                _a.a.e, _a.a.i,
+                negative ? d_internal_math_exp_fixed_sub_dbl(down, up)
+                         : d_internal_math_exp_fixed_sub_dbl(up, down),
+                negative);
+
+        return d_internal_math_ln_round_dbl(f.value, f.negative);
+    }
+}
+
+// d_internal_math_log1p_slow_dbl
+//   log1p(_x), _x as log1p_pure's common path takes it, by log's second
+// phase on a and, where it does not decide, the third: the arguments the
+// first leaves, out of line, as log's are.
+D_MATH_FN_COLD double
+d_internal_math_log1p_slow_dbl(
+    double _x
+)
+{
+    const struct dj_internal_math_log1p_arg_dbl a =
+        d_internal_math_log1p_arg_of_dbl(_x);
+    const struct dj_internal_math_exp_result_dbl two =
+        d_internal_math_ln_phase2_dbl(a.a);
+
+    return two.decided ? two.value : d_internal_math_log1p_phase3_dbl(a);
+}
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+// d_math_log1p_c_dbl
+//   log1p(_x), correctly rounded; see above.
+D_MATH_FN double
+d_math_log1p_c_dbl(
+    double _x
+)
+{
+#if D_MATH_DBL_EVAL_WIDE
+    const long double tiny = d_internal_math_pow2_ldbl(-LDBL_MANT_DIG);
+
+    // NaN, +inf, and the values that are their own
+    if ( (_x != _x) ||
+         (_x > DBL_MAX) ||
+         ( ((long double)_x < tiny) &&
+           ((long double)_x > -tiny) ) )
+    {
+        return _x;
+    }
+
+    // -1 has -inf, and below it there is none
+    if (_x <= (double)-1)
+    {
+        return (_x == (double)-1) ? -d_internal_math_infinity_dbl()
+                                  : d_internal_math_nan_dbl();
+    }
+
+    {
+        const struct dj_internal_math_pair_ldbl result =
+            d_internal_math_log1p_of_ldbl((long double)_x);
+
+        return d_internal_math_round_pair_dbl(result.high, result.low);
+    }
+#else
+    // NaN and +inf are their own
+    if ( (_x != _x) ||
+         (_x > DBL_MAX) )
+    {
+        return _x;
+    }
+
+    // -1 has -inf, and below it there is none
+    if (_x <= -1.0)
+    {
+        return (_x == -1.0) ? -d_internal_math_infinity_dbl()
+                            : d_internal_math_nan_dbl();
+    }
+
+    // below 2^-54 in magnitude a value is its own, the zeros among them
+    if ( (_x < (1.0 / 18014398509481984.0)) &&
+         (_x > -(1.0 / 18014398509481984.0)) )
+    {
+        return _x;
+    }
+
+    {
+        // 2^-110 past 2^-8 in magnitude
+        const double kappa = ( (_x < (1.0 / 256.0)) &&
+                               (_x > -(1.0 / 256.0)) )
+            ? 0.0
+            : (1.0 / 1298074214633706907132624082305024.0);
+        const struct dj_internal_math_exp_result_dbl one =
+            d_internal_math_log1p_phase1_dbl(
+                d_internal_math_log1p_arg_of_dbl(_x), kappa);
+
+        return one.decided ? one.value : d_internal_math_log1p_slow_dbl(_x);
+    }
+#endif  // D_MATH_DBL_EVAL_WIDE
+}
+
+D_MATH_FN_RT double
+d_math_log1p_dbl(
+    double _x
+)
+{
+@LOG1P_LIB@
+}
+"""
+
+LOG1P_D_LIB_OURS = """#if !D_MATH_DBL_EVAL_WIDE
+    return d_math_log1p_c_dbl(_x);
+#elif D_ENV_LANG_IS_CPP11_OR_HIGHER
+    return std::log1p(_x);
+#elif defined(__cplusplus)
+    // C++ before C++11 has no log1p: the pure-arithmetic form serves
+    return d_math_log1p_c_dbl(_x);
+#else
+    return log1p(_x);
+#endif  // !D_MATH_DBL_EVAL_WIDE"""
+
+LOG1P_D_LIB_LIBRARY = """#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+    return std::log1p(_x);
+#elif defined(__cplusplus)
+    // C++ before C++11 has no log1p: the pure-arithmetic form serves
+    return d_math_log1p_c_dbl(_x);
+#else
+    return log1p(_x);
+#endif"""
+
+# the third phase's bound for log1p (proofs/log1p_phases.py)
+LOG1P_D_BOUNDS = {"p3": "2^-164.7"}
+
+
+def log1p_d_section():
+    """the double family's section 3.6 (S626)."""
+    import textwrap
+    text = LOG1P_D_SECTION
+    text = text.replace("@LOG1P_LIB@", LOG1P_D_LIB_OURS if LOG1P_D_PLAIN_OURS
+                        else LOG1P_D_LIB_LIBRARY)
+    plain = ("log1p is log1p_pure (ruling 12, S628), but where double is "
+             "evaluated wider, where it is the C library's from C++11: C++ "
+             "before C++11 has no log1p, and there it is log1p_pure."
+             if LOG1P_D_PLAIN_OURS else
+             "log1p is the C library's; C++ before C++11 has none, and there "
+             "it is log1p_pure.")
+    text = text.replace("@PLAIN_TEXT@", plain)
+    head, rest = text.split("\n\n", 1)
+    lines = head.split("\n")
+    words = " ".join(l[3:] for l in lines[2:]).replace("ruling 12",
+                                                       "ruling 12")
+    head = "\n".join(lines[:2] + ["// " + l.replace(" ", " ")
+                                   for l in textwrap.wrap(
+        words, width=76, break_on_hyphens=False, break_long_words=False)])
+    text = head + "\n\n" + rest
+    text = text.replace("@B3@", LOG1P_D_BOUNDS["p3"])
+    assert "@" not in text, [l for l in text.splitlines() if "@" in l]
+    return text
+
+
+def log1p_d_swap(text):
+    """the double family's text with its log1p replaced (S626)."""
+    a = text.index("// 3.6    Logarithm of 1 + x\n")
+    b = text.index("// 3.7    Exponential less 1\n")
+    return text[:a] + log1p_d_section() + "\n" + text[b:]
