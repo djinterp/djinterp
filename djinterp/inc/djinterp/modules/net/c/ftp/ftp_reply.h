@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_reply.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -81,21 +81,22 @@ D_EXTERN_C_BEGIN
 // dj_ftp_reply_class
 //   enum: the first digit of a reply code (RFC 959 4.2.1), which alone decides
 // how a client proceeds; PROTECTED is RFC 2228's class for wrapped replies.
+// Values: ftp_reply_codes.h, 1.
 enum dj_ftp_reply_class
 {
-    D_FTP_REPLY_CLASS_INVALID      = 0,  // not a reply code
-    D_FTP_REPLY_CLASS_PRELIMINARY  = 1,  // 1yz: another reply will follow
-    D_FTP_REPLY_CLASS_COMPLETION   = 2,  // 2yz: the action succeeded
-    D_FTP_REPLY_CLASS_INTERMEDIATE = 3,  // 3yz: send the next command
-    D_FTP_REPLY_CLASS_TRANSIENT    = 4,  // 4yz: failed; may succeed later
-    D_FTP_REPLY_CLASS_PERMANENT    = 5,  // 5yz: failed; do not just retry
-    D_FTP_REPLY_CLASS_PROTECTED    = 6   // 6yz: an RFC 2228 wrapped reply
+    D_FTP_REPLY_CLASS_INVALID      = D_FTP_REPLY_CLASS_INVALID_V,
+    D_FTP_REPLY_CLASS_PRELIMINARY  = D_FTP_REPLY_CLASS_PRELIMINARY_V,
+    D_FTP_REPLY_CLASS_COMPLETION   = D_FTP_REPLY_CLASS_COMPLETION_V,
+    D_FTP_REPLY_CLASS_INTERMEDIATE = D_FTP_REPLY_CLASS_INTERMEDIATE_V,
+    D_FTP_REPLY_CLASS_TRANSIENT    = D_FTP_REPLY_CLASS_TRANSIENT_V,
+    D_FTP_REPLY_CLASS_PERMANENT    = D_FTP_REPLY_CLASS_PERMANENT_V,
+    D_FTP_REPLY_CLASS_PROTECTED    = D_FTP_REPLY_CLASS_PROTECTED_V
 };
 
 // 1.1.2
 // dj_ftp_reply_category
 //   enum: the second digit of a reply code, naming what the reply concerns.
-// Values: ftp_reply_codes.h, 1.
+// Values: ftp_reply_codes.h, 2.
 enum dj_ftp_reply_category
 {
     D_FTP_REPLY_CATEGORY_SYNTAX         = D_FTP_REPLY_CATEGORY_SYNTAX_V,
@@ -111,7 +112,7 @@ enum dj_ftp_reply_category
 // dj_ftp_reply_code
 //   enum: the reply codes of RFC 959 and of the extensions this module
 // covers (RFC 2228, 2428, 1639), named so code can say what it means.
-// Values: ftp_reply_codes.h, 2.
+// Values: ftp_reply_codes.h, 3.
 enum dj_ftp_reply_code
 {
     D_FTP_REPLY_RESTART_MARKER           = D_FTP_REPLY_RESTART_MARKER_V,

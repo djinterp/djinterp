@@ -2,10 +2,11 @@
 * djinterp [net]                                             sftp_common_codes.h
 *
 * The values of sftp_common.h's enums, as #defines: dj_sftp_packet_type,
-* dj_sftp_open_flag. Each value is defined and commented here and nowhere else:
-* sftp_common.h's enums take their values from these names. This file includes
-* nothing and defines nothing but these names, each ending in _V, so a program
-* can take every value without the module, and any value works in #if.
+* dj_sftp_status_code, dj_sftp_open_flag. Each value is defined and commented
+* here and nowhere else: sftp_common.h's enums take their values from these
+* names. This file includes nothing and defines nothing but these names, each
+* ending in _V, so a program can take every value without the module, and any
+* value works in #if.
 *
 * HOW TO USE
 * ----------
@@ -26,7 +27,7 @@
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_common_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -61,7 +62,18 @@ TABLE OF CONTENTS
     25. D_SFTP_FXP_ATTRS_V
     26. D_SFTP_FXP_EXTENDED_V
     27. D_SFTP_FXP_EXTENDED_REPLY_V
-2.  dj_sftp_open_flag
+2.  dj_sftp_status_code
+    -------------------
+    1.  D_SFTP_FX_OK_V
+    2.  D_SFTP_FX_EOF_V
+    3.  D_SFTP_FX_NO_SUCH_FILE_V
+    4.  D_SFTP_FX_PERMISSION_DENIED_V
+    5.  D_SFTP_FX_FAILURE_V
+    6.  D_SFTP_FX_BAD_MESSAGE_V
+    7.  D_SFTP_FX_NO_CONNECTION_V
+    8.  D_SFTP_FX_CONNECTION_LOST_V
+    9.  D_SFTP_FX_OP_UNSUPPORTED_V
+3.  dj_sftp_open_flag
     -----------------
     1.  D_SFTP_OPEN_READ_V
     2.  D_SFTP_OPEN_WRITE_V
@@ -244,36 +256,96 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 2.  dj_sftp_open_flag
+// 2.  dj_sftp_status_code
+//==============================================================================
+// dj_sftp_status_code's values (sftp_common.h, 2.1.2).
+
+// 2.1
+// D_SFTP_FX_OK_V
+//   value: SSH_FX_OK: the operation succeeded (draft-ietf-secsh-filexfer-02,
+// 7).
+#define D_SFTP_FX_OK_V                 0
+
+// 2.2
+// D_SFTP_FX_EOF_V
+//   value: SSH_FX_EOF: end of file, or no more names in the directory
+// (draft-ietf-secsh-filexfer-02, 7).
+#define D_SFTP_FX_EOF_V                1
+
+// 2.3
+// D_SFTP_FX_NO_SUCH_FILE_V
+//   value: SSH_FX_NO_SUCH_FILE: a file that should exist does not
+// (draft-ietf-secsh-filexfer-02, 7).
+#define D_SFTP_FX_NO_SUCH_FILE_V       2
+
+// 2.4
+// D_SFTP_FX_PERMISSION_DENIED_V
+//   value: SSH_FX_PERMISSION_DENIED: the user lacks the permission the
+// operation needs (draft-ietf-secsh-filexfer-02, 7).
+#define D_SFTP_FX_PERMISSION_DENIED_V  3
+
+// 2.5
+// D_SFTP_FX_FAILURE_V
+//   value: SSH_FX_FAILURE: a generic failure, where no other code fits
+// (draft-ietf-secsh-filexfer-02, 7).
+#define D_SFTP_FX_FAILURE_V            4
+
+// 2.6
+// D_SFTP_FX_BAD_MESSAGE_V
+//   value: SSH_FX_BAD_MESSAGE: a badly formatted packet, or a protocol
+// incompatibility (draft-ietf-secsh-filexfer-02, 7).
+#define D_SFTP_FX_BAD_MESSAGE_V        5
+
+// 2.7
+// D_SFTP_FX_NO_CONNECTION_V
+//   value: SSH_FX_NO_CONNECTION: a pseudo-error, meaning the client has no
+// connection to the server (draft-ietf-secsh-filexfer-02, 7).
+#define D_SFTP_FX_NO_CONNECTION_V      6
+
+// 2.8
+// D_SFTP_FX_CONNECTION_LOST_V
+//   value: SSH_FX_CONNECTION_LOST: a pseudo-error, meaning the connection to
+// the server was lost (draft-ietf-secsh-filexfer-02, 7).
+#define D_SFTP_FX_CONNECTION_LOST_V    7
+
+// 2.9
+// D_SFTP_FX_OP_UNSUPPORTED_V
+//   value: SSH_FX_OP_UNSUPPORTED: the server does not support the operation
+// (draft-ietf-secsh-filexfer-02, 7).
+#define D_SFTP_FX_OP_UNSUPPORTED_V     8
+
+
+//==============================================================================
+// 3.  dj_sftp_open_flag
 //==============================================================================
 // dj_sftp_open_flag's values (sftp_common.h, 2.1.3).
 
-// 2.1
+// 3.1
 // D_SFTP_OPEN_READ_V
 //   value: open for reading.
 #define D_SFTP_OPEN_READ_V       0x01
 
-// 2.2
+// 3.2
 // D_SFTP_OPEN_WRITE_V
 //   value: open for writing.
 #define D_SFTP_OPEN_WRITE_V      0x02
 
-// 2.3
+// 3.3
 // D_SFTP_OPEN_APPEND_V
 //   value: every write goes to the end.
 #define D_SFTP_OPEN_APPEND_V     0x04
 
-// 2.4
+// 3.4
 // D_SFTP_OPEN_CREATE_V
 //   value: create the file if it is missing.
 #define D_SFTP_OPEN_CREATE_V     0x08
 
-// 2.5
+// 3.5
 // D_SFTP_OPEN_TRUNCATE_V
 //   value: empty an existing file.
 #define D_SFTP_OPEN_TRUNCATE_V   0x10
 
-// 2.6
+// 3.6
 // D_SFTP_OPEN_EXCLUSIVE_V
 //   value: with CREATE: fail if the file exists.
 #define D_SFTP_OPEN_EXCLUSIVE_V  0x20

@@ -1,11 +1,12 @@
 /*******************************************************************************
 * djinterp [net]                                                    http_codes.h
 *
-* The values of http.h's enums, as #defines: dj_http_status. Each value is
-* defined and commented here and nowhere else: http.h's enums take their values
-* from these names, and http.hpp's mirror them. This file includes nothing and
-* defines nothing but these names, each ending in _V, so a program can take
-* every value without the module, and any value works in #if.
+* The values of http.h's enums, as #defines: dj_http_status,
+* dj_http_status_class. Each value is defined and commented here and nowhere
+* else: http.h's enums take their values from these names, and http.hpp's mirror
+* them. This file includes nothing and defines nothing but these names, each
+* ending in _V, so a program can take every value without the module, and any
+* value works in #if.
 *
 * HOW TO USE
 * ----------
@@ -26,7 +27,7 @@
 * path:      /inc/djinterp/modules/net/c/http/http_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -96,6 +97,14 @@ TABLE OF CONTENTS
     60. D_HTTP_STATUS_LOOP_DETECTED_V
     61. D_HTTP_STATUS_NOT_EXTENDED_V
     62. D_HTTP_STATUS_NETWORK_AUTHENTICATION_REQUIRED_V
+2.  dj_http_status_class
+    --------------------
+    1.  D_HTTP_STATUS_CLASS_NONE_V
+    2.  D_HTTP_STATUS_CLASS_INFORMATIONAL_V
+    3.  D_HTTP_STATUS_CLASS_SUCCESSFUL_V
+    4.  D_HTTP_STATUS_CLASS_REDIRECTION_V
+    5.  D_HTTP_STATUS_CLASS_CLIENT_ERROR_V
+    6.  D_HTTP_STATUS_CLASS_SERVER_ERROR_V
 */
 
 #ifndef DJINTERP_C_NET_HTTP_CODES_H
@@ -418,5 +427,41 @@ TABLE OF CONTENTS
 // D_HTTP_STATUS_NETWORK_AUTHENTICATION_REQUIRED_V
 //   value: 511 Network Authentication Required (RFC 6585).
 #define D_HTTP_STATUS_NETWORK_AUTHENTICATION_REQUIRED_V  511
+
+
+//==============================================================================
+// 2.  dj_http_status_class
+//==============================================================================
+// dj_http_status_class's values (http.h, 1.3.2).
+
+// 2.1
+// D_HTTP_STATUS_CLASS_NONE_V
+//   value: not a status code.
+#define D_HTTP_STATUS_CLASS_NONE_V           0
+
+// 2.2
+// D_HTTP_STATUS_CLASS_INFORMATIONAL_V
+//   value: 1xx, informational.
+#define D_HTTP_STATUS_CLASS_INFORMATIONAL_V  1
+
+// 2.3
+// D_HTTP_STATUS_CLASS_SUCCESSFUL_V
+//   value: 2xx, successful.
+#define D_HTTP_STATUS_CLASS_SUCCESSFUL_V     2
+
+// 2.4
+// D_HTTP_STATUS_CLASS_REDIRECTION_V
+//   value: 3xx, redirection.
+#define D_HTTP_STATUS_CLASS_REDIRECTION_V    3
+
+// 2.5
+// D_HTTP_STATUS_CLASS_CLIENT_ERROR_V
+//   value: 4xx, client error.
+#define D_HTTP_STATUS_CLASS_CLIENT_ERROR_V   4
+
+// 2.6
+// D_HTTP_STATUS_CLASS_SERVER_ERROR_V
+//   value: 5xx, server error.
+#define D_HTTP_STATUS_CLASS_SERVER_ERROR_V   5
 
 #endif  // DJINTERP_C_NET_HTTP_CODES_H

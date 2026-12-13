@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/net/c/tls/tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -494,20 +494,21 @@ enum dj_tls_backend
 // 3.3.1
 // dj_tls_content_type
 //   enum: the content type in a record header (RFC 9846 section 5.1).
+// Values: tls_codes.h, 2.
 enum dj_tls_content_type
 {
-    D_TLS_CONTENT_CHANGE_CIPHER_SPEC = 20,
-    D_TLS_CONTENT_ALERT              = 21,
-    D_TLS_CONTENT_HANDSHAKE          = 22,
-    D_TLS_CONTENT_APPLICATION_DATA   = 23,
-    D_TLS_CONTENT_HEARTBEAT          = 24
+    D_TLS_CONTENT_CHANGE_CIPHER_SPEC = D_TLS_CONTENT_CHANGE_CIPHER_SPEC_V,
+    D_TLS_CONTENT_ALERT              = D_TLS_CONTENT_ALERT_V,
+    D_TLS_CONTENT_HANDSHAKE          = D_TLS_CONTENT_HANDSHAKE_V,
+    D_TLS_CONTENT_APPLICATION_DATA   = D_TLS_CONTENT_APPLICATION_DATA_V,
+    D_TLS_CONTENT_HEARTBEAT          = D_TLS_CONTENT_HEARTBEAT_V
 };
 
 // 3.3.2
 // dj_tls_alert
 //   enum: alert descriptions (RFC 9846 section 6). Values retired by TLS 1.3
 // are kept, since a TLS 1.2 peer may still send them; they are marked below.
-// Values: tls_codes.h, 2.
+// Values: tls_codes.h, 3.
 enum dj_tls_alert
 {
     D_TLS_ALERT_CLOSE_NOTIFY             = D_TLS_ALERT_CLOSE_NOTIFY_V,

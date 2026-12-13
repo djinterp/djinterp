@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_endpoint.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -59,6 +59,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../c/djinterp.h"  // framework root
 #include "./ftp_common.h"            // dj_ftp_error, dj_ftp_buffer
+#include "./ftp_endpoint_codes.h"    // its enums' values
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t
 
@@ -118,12 +119,12 @@ enum dj_ftp_data_mode
 // 2.1.2
 // dj_ftp_address_family
 //   enum: an endpoint's address family; the values are RFC 2428's network
-// protocol numbers.
+// protocol numbers. Values: ftp_endpoint_codes.h, 1.
 enum dj_ftp_address_family
 {
-    D_FTP_FAMILY_NONE = 0,  // no address: use the control connection's peer
-    D_FTP_FAMILY_IPV4 = 1,  // an IPv4 address
-    D_FTP_FAMILY_IPV6 = 2   // an IPv6 address
+    D_FTP_FAMILY_NONE = D_FTP_FAMILY_NONE_V,
+    D_FTP_FAMILY_IPV4 = D_FTP_FAMILY_IPV4_V,
+    D_FTP_FAMILY_IPV6 = D_FTP_FAMILY_IPV6_V
 };
 
 // 2.1.3

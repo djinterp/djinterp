@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -251,22 +251,23 @@ enum dj_sftp_packet_type
 // dj_sftp_status_code
 //   enum: the status codes of version 3. Later drafts add more, which
 // servers occasionally send anyway; they read as D_SFTP_ERROR_FAILURE.
+// Values: sftp_common_codes.h, 2.
 enum dj_sftp_status_code
 {
-    D_SFTP_FX_OK                = 0,
-    D_SFTP_FX_EOF               = 1,
-    D_SFTP_FX_NO_SUCH_FILE      = 2,
-    D_SFTP_FX_PERMISSION_DENIED = 3,
-    D_SFTP_FX_FAILURE           = 4,
-    D_SFTP_FX_BAD_MESSAGE       = 5,
-    D_SFTP_FX_NO_CONNECTION     = 6,
-    D_SFTP_FX_CONNECTION_LOST   = 7,
-    D_SFTP_FX_OP_UNSUPPORTED    = 8
+    D_SFTP_FX_OK                = D_SFTP_FX_OK_V,
+    D_SFTP_FX_EOF               = D_SFTP_FX_EOF_V,
+    D_SFTP_FX_NO_SUCH_FILE      = D_SFTP_FX_NO_SUCH_FILE_V,
+    D_SFTP_FX_PERMISSION_DENIED = D_SFTP_FX_PERMISSION_DENIED_V,
+    D_SFTP_FX_FAILURE           = D_SFTP_FX_FAILURE_V,
+    D_SFTP_FX_BAD_MESSAGE       = D_SFTP_FX_BAD_MESSAGE_V,
+    D_SFTP_FX_NO_CONNECTION     = D_SFTP_FX_NO_CONNECTION_V,
+    D_SFTP_FX_CONNECTION_LOST   = D_SFTP_FX_CONNECTION_LOST_V,
+    D_SFTP_FX_OP_UNSUPPORTED    = D_SFTP_FX_OP_UNSUPPORTED_V
 };
 
 // 2.1.3
 // dj_sftp_open_flag
-//   enum: the bits of SSH_FXP_OPEN's pflags. Values: sftp_common_codes.h, 2.
+//   enum: the bits of SSH_FXP_OPEN's pflags. Values: sftp_common_codes.h, 3.
 enum dj_sftp_open_flag
 {
     D_SFTP_OPEN_READ      = D_SFTP_OPEN_READ_V,

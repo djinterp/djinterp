@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/net/c/http/http.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -259,14 +259,15 @@ enum dj_http_status
 // 1.3.2
 // dj_http_status_class
 //   enum: a status code's class, its first digit (RFC 9110, section 15).
+// Values: http_codes.h, 2.
 enum dj_http_status_class
 {
-    D_HTTP_STATUS_CLASS_NONE = 0,       // not a status code
-    D_HTTP_STATUS_CLASS_INFORMATIONAL,  // 1xx
-    D_HTTP_STATUS_CLASS_SUCCESSFUL,     // 2xx
-    D_HTTP_STATUS_CLASS_REDIRECTION,    // 3xx
-    D_HTTP_STATUS_CLASS_CLIENT_ERROR,   // 4xx
-    D_HTTP_STATUS_CLASS_SERVER_ERROR    // 5xx
+    D_HTTP_STATUS_CLASS_NONE          = D_HTTP_STATUS_CLASS_NONE_V,
+    D_HTTP_STATUS_CLASS_INFORMATIONAL = D_HTTP_STATUS_CLASS_INFORMATIONAL_V,
+    D_HTTP_STATUS_CLASS_SUCCESSFUL    = D_HTTP_STATUS_CLASS_SUCCESSFUL_V,
+    D_HTTP_STATUS_CLASS_REDIRECTION   = D_HTTP_STATUS_CLASS_REDIRECTION_V,
+    D_HTTP_STATUS_CLASS_CLIENT_ERROR  = D_HTTP_STATUS_CLASS_CLIENT_ERROR_V,
+    D_HTTP_STATUS_CLASS_SERVER_ERROR  = D_HTTP_STATUS_CLASS_SERVER_ERROR_V
 };
 
 // 1.4    Errors
