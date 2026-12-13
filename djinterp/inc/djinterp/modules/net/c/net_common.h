@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/net/c/net_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -357,52 +357,28 @@ enum dj_net_error
 // table and net_log.c defines it; this header needs no log. Grades follow
 // what the failure did: refused before anything was sent or changed is
 // rejected; a call that cannot proceed yet, soft; the rest, failed.
-#define D_NET_LOG_CODES(X, m)                                                  \
-    X(m, 1, closed, FORMAT_TRUNCATED, FAILED,                                  \
-      "{?peer}{peer}: {/}the stream ended too soon", (peer))                   \
-    X(m, 2, would_block, IO_WOULD_BLOCK, SOFT,                                 \
-      "{?peer}{peer}: {/}the call cannot proceed without blocking", (peer))    \
-    X(m, 3, timed_out, IO_TIMED_OUT, FAILED,                                   \
-      "{?peer}{peer}: {/}timed out{?timeout_ms} after {timeout_ms} ms{/}",     \
-      (peer, timeout_ms))                                                      \
-    X(m, 4, interrupted, IO_INTERRUPTED, SOFT,                                 \
-      "{?operation}{operation}: {/}a signal interrupted the call",             \
-      (operation))                                                             \
-    X(m, 5, connection_reset, IO_RESET, FAILED,                                \
-      "{?peer}{peer}: {/}the peer reset the connection", (peer))               \
-    X(m, 6, connection_refused, IO_REFUSED, FAILED,                            \
-      "{?peer}{peer}: {/}nothing listens there", (peer))                       \
-    X(m, 7, connection_aborted, IO_FAILED, FAILED,                             \
-      "{?peer}{peer}: {/}the connection was aborted on this side", (peer))     \
-    X(m, 8, address_in_use, RESOURCE_IN_USE, FAILED,                           \
-      "{?address}{address}: {/}the address is taken", (address))               \
-    X(m, 9, address_invalid, FORMAT_MALFORMED, REJECTED,                       \
-      "{?address}{address}: {/}not an address", (address))                     \
-    X(m, 10, host_unreachable, IO_UNREACHABLE, FAILED,                         \
-      "{?host}{host}: {/}no route reaches the host", (host))                   \
-    X(m, 11, network_down, IO_UNREACHABLE, FAILED,                             \
-      "the local network is down", ())                                         \
-    X(m, 12, access_denied, ACCESS_DENIED, FAILED,                             \
-      "{?peer}{peer}: {/}permission was refused", (peer))                      \
-    X(m, 13, invalid_argument, ARGUMENT_INVALID, REJECTED,                     \
-      "{?operation}{operation}: {/}an argument cannot be right", (operation))  \
-    X(m, 14, message_too_large, QUANTITY_SIZE, REJECTED,                       \
-      "the message exceeds its limit{?limit} of {limit} bytes{/}", (limit))    \
-    X(m, 15, too_many_open_files, RESOURCE_BUDGET, FAILED,                     \
-      "no descriptor is left to open", ())                                     \
-    X(m, 16, out_of_memory, RESOURCE_MEMORY, FAILED,                           \
-      "out of memory", ())                                                     \
-    X(m, 17, unknown, GENERIC_CALLEE, FAILED,                                  \
-      "{?operation}{operation}: {/}failed"                                     \
-      "{?native} (native error {native}){/}", (operation, native))             \
-    X(m, 18, protocol, FORMAT_MALFORMED, FAILED,                               \
-      "{?peer}{peer}: {/}the exchange broke the protocol", (peer))             \
-    X(m, 19, unsupported, OPERATION_UNSUPPORTED, REJECTED,                     \
-      "{?operation}{operation}: {/}this build cannot do this", (operation))    \
-    X(m, 20, address_unavailable, LOOKUP_NOT_FOUND, FAILED,                    \
-      "{?address}{address}: {/}not an address of this host", (address))        \
-    X(m, 21, host_not_found, LOOKUP_NOT_FOUND, FAILED,                         \
-      "{?host}{host}: {/}the name does not resolve", (host))
+#define D_NET_LOG_CODES(X, m)                                                                                                                \
+    X(m, 1, closed, FORMAT_TRUNCATED, FAILED, "{?peer}{peer}: {/}the stream ended too soon", (peer))                                         \
+    X(m, 2, would_block, IO_WOULD_BLOCK, SOFT, "{?peer}{peer}: {/}the call cannot proceed without blocking", (peer))                         \
+    X(m, 3, timed_out, IO_TIMED_OUT, FAILED, "{?peer}{peer}: {/}timed out{?timeout_ms} after {timeout_ms} ms{/}", (peer, timeout_ms))        \
+    X(m, 4, interrupted, IO_INTERRUPTED, SOFT, "{?operation}{operation}: {/}a signal interrupted the call", (operation))                     \
+    X(m, 5, connection_reset, IO_RESET, FAILED, "{?peer}{peer}: {/}the peer reset the connection", (peer))                                   \
+    X(m, 6, connection_refused, IO_REFUSED, FAILED, "{?peer}{peer}: {/}nothing listens there", (peer))                                       \
+    X(m, 7, connection_aborted, IO_FAILED, FAILED, "{?peer}{peer}: {/}the connection was aborted on this side", (peer))                      \
+    X(m, 8, address_in_use, RESOURCE_IN_USE, FAILED, "{?address}{address}: {/}the address is taken", (address))                              \
+    X(m, 9, address_invalid, FORMAT_MALFORMED, REJECTED, "{?address}{address}: {/}not an address", (address))                                \
+    X(m, 10, host_unreachable, IO_UNREACHABLE, FAILED, "{?host}{host}: {/}no route reaches the host", (host))                                \
+    X(m, 11, network_down, IO_UNREACHABLE, FAILED, "the local network is down", ())                                                          \
+    X(m, 12, access_denied, ACCESS_DENIED, FAILED, "{?peer}{peer}: {/}permission was refused", (peer))                                       \
+    X(m, 13, invalid_argument, ARGUMENT_INVALID, REJECTED, "{?operation}{operation}: {/}an argument cannot be right", (operation))           \
+    X(m, 14, message_too_large, QUANTITY_SIZE, REJECTED, "the message exceeds its limit{?limit} of {limit} bytes{/}", (limit))               \
+    X(m, 15, too_many_open_files, RESOURCE_BUDGET, FAILED, "no descriptor is left to open", ())                                              \
+    X(m, 16, out_of_memory, RESOURCE_MEMORY, FAILED, "out of memory", ())                                                                    \
+    X(m, 17, unknown, GENERIC_CALLEE, FAILED, "{?operation}{operation}: {/}failed{?native} (native error {native}){/}", (operation, native)) \
+    X(m, 18, protocol, FORMAT_MALFORMED, FAILED, "{?peer}{peer}: {/}the exchange broke the protocol", (peer))                                \
+    X(m, 19, unsupported, OPERATION_UNSUPPORTED, REJECTED, "{?operation}{operation}: {/}this build cannot do this", (operation))             \
+    X(m, 20, address_unavailable, LOOKUP_NOT_FOUND, FAILED, "{?address}{address}: {/}not an address of this host", (address))                \
+    X(m, 21, host_not_found, LOOKUP_NOT_FOUND, FAILED, "{?host}{host}: {/}the name does not resolve", (host))
 
 // 2.3    Transport vocabulary
 //------------------------------------------------------------------------------
