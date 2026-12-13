@@ -4,19 +4,25 @@
 * DTest's test thread: a managed thread that captures exceptions.
 *   A thread wrapper for the DTest framework that captures exceptions, records
 * times, and keeps a thread's identity (an id, and a name if wanted) for test
-* reports. It is thin on purpose, and adds three things to a raw std::thread.
+* reports. It is thin on purpose, and adds three things to a raw thread.
 * Capturing exceptions: an exception thrown by the callable the caller gives
 * is caught and kept as a std::exception_ptr, which the harness can throw
 * again on the main thread (rethrow_if_failed) or ask the message of
-* (exception_what). Times: the thread records its start and its stop on a
-* std::chrono::steady_clock, and gives started_at, stopped_at and elapsed.
+* (exception_what). Times: the thread records its start and its stop, and
+* gives started_at, stopped_at and elapsed on std::chrono::steady_clock.
 * Identity: each thread carries a logical id (size_type) that the runner
 * assigns, and a name, readable by people, if wanted.
 *
-*   Everything the worker reads or writes lives in a block on the heap that
-* the worker and the object share, so a DTestThread may be moved while it
-* runs, and destroyed after detach; DTestThreadGroup keeps its threads in a
-* deque, so a reference into the group holds across emplace.
+*   It runs on its C face, test_thread.h's struct dj_test_thread, which
+* makes the thread, records the times and the state, and joins. The C
+* worker it is given catches what the C++ worker throws, keeps it, and
+* fails the C thread, C's form of an exception; the times are d_clock_ns's,
+* moved onto the steady clock by an offset taken at the start. What the
+* running thread reads or writes lives in the C thread's counted block and
+* in a block of the C++'s that the running thread holds, so a DTestThread
+* may be moved while it runs, and destroyed after detach; DTestThreadGroup
+* keeps its threads in a deque, so a reference into the group holds across
+* emplace. It needs djinterp_c_test_sync, the C face's library.
 *
 *   It needs C++11, for <thread> and <chrono>. Below it, the class compiles
 * to a stub on one thread: each operation runs at once on the calling
@@ -50,7 +56,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_thread.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -100,19 +106,23 @@ TABLE OF CONTENTS
 #include <exception>  // std::exception_ptr, std::rethrow_exception
 #include <string>     // std::string
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include <atomic>       // std::atomic, std::memory_order_acquire
-    #include <chrono>       // std::chrono::steady_clock
-    #include <deque>        // std::deque
-    #include <functional>   // std::function
-    #include <memory>       // std::shared_ptr, std::make_shared
-    #include <thread>       // std::thread, std::this_thread::sleep_for
-    #include <type_traits>  // std::false_type, std::true_type
-    #include <utility>      // std::declval
+    #include <atomic>        // std::atomic, for the sync headers over this
+    #include <chrono>        // std::chrono::steady_clock
+    #include <deque>         // std::deque
+    #include <functional>    // std::function
+    #include <memory>        // std::shared_ptr, std::make_shared
+    #include <new>           // std::bad_alloc
+    #include <system_error>  // std::system_error, std::make_error_code
+    #include <thread>        // std::thread, for the sync headers over this
+    #include <type_traits>   // std::false_type, std::true_type
+    #include <utility>       // std::declval
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"            // framework root
 #include "../../../../cpp/meta/type_utility.hpp"  // void_t
 #include "../../../../cpp/sync/condvar.hpp"       // d_thread_yield
+#include "../../../../c/util/timer/timer.h"       // d_clock_ns
+#include "../../c/sync/test_thread.h"             // dj_test_thread
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include "../../../../cpp/container/traits/threadsafe_container_traits.hpp"  // has_lock_policy_type
     #include "../../../../cpp/container/traits/concurrency_strategy_traits.hpp"  // has_read_lock_method
@@ -168,39 +178,32 @@ public:
     using worker_fn     = std::function<void(size_type)>;
 
 private:
-    // DSharedState
-    //   struct: the block the worker and the thread object share: all the
-    // worker reads or writes. The worker holds it as long as it runs, so it
-    // outlives a move of the object, or the object itself after detach. The
-    // times are the clock's ticks, atomic so they can be read while the
-    // worker writes them; the exception is written before the failed state
-    // is stored, and read only after it.
-    struct DSharedState
+    // DWork
+    //   struct: what the C thread cannot hold for C++: the worker and the
+    // exception it threw. The running thread holds it, by a std::shared_ptr
+    // of its own, as long as it runs, so it outlives a move of the object, or
+    // the object itself after detach. The exception is written before the C
+    // thread stores the failed state, and read only after it is seen.
+    struct DWork
     {
         /**
-         * @brief Makes the block of thread `_id`, idle, with no times.
+         * @brief Makes the work of thread `_id`, with nothing thrown yet.
          *
          * @param[in] _id      the thread's id.
          * @param[in] _worker  its worker, moved in.
          */
-        DSharedState(
+        DWork(
             size_type _id,
             worker_fn _worker
         )
             : id(_id),
               worker(static_cast<worker_fn&&>(_worker)),
-              state(DTestThreadState::idle),
-              exception(nullptr),
-              started(0),
-              stopped(0)
+              exception(nullptr)
         {}
 
-        const size_type                 id;         // the thread's id
-        worker_fn                       worker;     // what it runs
-        std::atomic<DTestThreadState>   state;      // where it is
-        std::exception_ptr              exception;  // what it threw
-        std::atomic<duration_type::rep> started;    // when it began
-        std::atomic<duration_type::rep> stopped;    // when it ended
+        const size_type    id;         // the thread's id
+        worker_fn          worker;     // what it runs
+        std::exception_ptr exception;  // what it threw
     };
 
 public:
@@ -212,10 +215,13 @@ public:
     DTestThread()
         : m_id(0),
           m_name(),
+          m_work(std::make_shared<DWork>(0,
+                                         worker_fn())),
           m_thread(),
-          m_shared(std::make_shared<DSharedState>(0,
-                                                  worker_fn()))
-    {}
+          m_offset_ns(0)
+    {
+        m_clear();
+    }
 
     /**
      * @brief Makes an idle, named thread.
@@ -233,11 +239,14 @@ public:
     )
         : m_id(_id),
           m_name(static_cast<std::string&&>(_name)),
-          m_thread(),
-          m_shared(std::make_shared<DSharedState>(
+          m_work(std::make_shared<DWork>(
               _id,
-              static_cast<worker_fn&&>(_worker)))
-    {}
+              static_cast<worker_fn&&>(_worker))),
+          m_thread(),
+          m_offset_ns(0)
+    {
+        m_clear();
+    }
 
     /**
      * @brief Makes an idle thread with no name.
@@ -253,11 +262,14 @@ public:
     )
         : m_id(_id),
           m_name(),
-          m_thread(),
-          m_shared(std::make_shared<DSharedState>(
+          m_work(std::make_shared<DWork>(
               _id,
-              static_cast<worker_fn&&>(_worker)))
-    {}
+              static_cast<worker_fn&&>(_worker))),
+          m_thread(),
+          m_offset_ns(0)
+    {
+        m_clear();
+    }
 
     DTestThread(
         const DTestThread&
@@ -267,8 +279,9 @@ public:
     ) = delete;
 
     /**
-     * @brief Takes `_other` over, while it runs too: the worker writes only
-     *        the shared block, which the move hands over whole.
+     * @brief Takes `_other` over, while it runs too: the running thread
+     *        writes only the C thread's counted block and the work, which
+     *        the move hands over whole.
      *
      * @param[in,out] _other  the thread; left empty: idle, with no worker,
      *                        so its start does nothing.
@@ -278,29 +291,21 @@ public:
     ) noexcept
         : m_id(_other.m_id),
           m_name(static_cast<std::string&&>(_other.m_name)),
-          m_thread(static_cast<std::thread&&>(_other.m_thread)),
-          m_shared(static_cast<std::shared_ptr<DSharedState>&&>(
-              _other.m_shared))
-    {}
+          m_work(static_cast<std::shared_ptr<DWork>&&>(_other.m_work)),
+          m_thread(_other.m_thread),
+          m_offset_ns(_other.m_offset_ns)
+    {
+        _other.m_clear();
+    }
 
     /**
-     * @brief Joins the thread when it is joinable, swallowing what the join
-     *        throws, as a destructor must not throw.
+     * @brief Joins the thread when it is joinable, then lets go of the C
+     *        thread; a detached one runs on to its end.
      */
     ~DTestThread()
     {
-        // still joinable
-        if (m_thread.joinable())
-        {
-            try
-            {
-                m_thread.join();
-            }
-            catch (...)
-            {
-                // swallowed: a destructor must not throw
-            }
-        }
+        (void)d_test_thread_join(&m_thread);
+        d_test_thread_destroy(&m_thread);
     }
 
     /**
@@ -340,19 +345,13 @@ public:
     }
 
     /**
-     * @brief Gives where it is in its life.
+     * @brief Gives where it is in its life: the C thread's state.
      *
      * @return the state; idle for a thread moved from.
      */
     DTestThreadState state() const D_NOEXCEPT
     {
-        // moved from
-        if (!m_shared)
-        {
-            return DTestThreadState::idle;
-        }
-
-        return m_shared->state.load(std::memory_order_acquire);
+        return static_cast<DTestThreadState>(d_test_thread_state(&m_thread));
     }
 
     /**
@@ -402,37 +401,64 @@ public:
      */
     bool joinable() const D_NOEXCEPT
     {
-        return m_thread.joinable();
+        return d_test_thread_joinable(&m_thread);
     }
 
     /**
-     * @brief Makes the worker's thread. It does nothing once started (even
-     *        before the worker begins), with no worker, or on a thread moved
-     *        from.
+     * @brief Makes the worker's thread, on the C thread beneath. It does
+     *        nothing once started, with no worker, or on a thread moved from.
      *
      * @warning Allocates.
      *
-     * The worker holds the shared block, so the thread object may be moved,
+     * @throws std::bad_alloc when the C thread's block could not be had;
+     *         std::system_error when no thread could be made. The thread
+     *         stays idle then.
+     *
+     * The running thread holds the work, so the thread object may be moved,
      * or destroyed after detach, while it runs.
      */
     void start()
     {
         // moved from, started already, or nothing to run
-        if ( (!m_shared) ||
-             (m_thread.joinable()) ||
-             (m_shared->state.load(std::memory_order_acquire) !=
-                  DTestThreadState::idle) ||
-             (!m_shared->worker) )
+        if ( (!m_work) ||
+             (m_thread.shared != NULL) ||
+             (!m_work->worker) )
         {
             return;
         }
 
-        const std::shared_ptr<DSharedState> shared = m_shared;
+        // the running thread's own hold on the work, which it lets go of
+        std::shared_ptr<DWork>* const held =
+            new std::shared_ptr<DWork>(m_work);
 
-        m_thread = std::thread([shared]()
+        // no block for the C thread
+        if (!d_test_thread_init(&m_thread,
+                                m_id,
+                                NULL,
+                                &m_run_worker,
+                                held))
         {
-            m_run_worker(*shared);
-        });
+            delete held;
+            m_clear();
+
+            throw std::bad_alloc();
+        }
+
+        m_offset_ns = m_steady_ns() -
+                      static_cast<long long>(d_clock_ns());
+
+        // no thread could be made: idle again, and the hold given back
+        if (!d_test_thread_start(&m_thread))
+        {
+            delete held;
+            d_test_thread_destroy(&m_thread);
+            m_clear();
+
+            throw std::system_error(
+                std::make_error_code(
+                    std::errc::resource_unavailable_try_again),
+                "DTestThread: no thread could be made");
+        }
 
         return;
     }
@@ -443,40 +469,30 @@ public:
      */
     void join()
     {
-        // there is a thread to join
-        if (m_thread.joinable())
-        {
-            m_thread.join();
-        }
+        (void)d_test_thread_join(&m_thread);
 
         return;
     }
 
     /**
-     * @brief Detaches the std::thread beneath: it runs to the end on its own
-     *        and cannot be joined. The state becomes detached.
+     * @brief Detaches the thread beneath: it runs to the end on its own and
+     *        cannot be joined. The state becomes detached.
      */
     void detach()
     {
-        // there is a thread to detach
-        if (m_thread.joinable())
-        {
-            m_thread.detach();
-
-            m_shared->state.store(DTestThreadState::detached,
-                                  std::memory_order_release);
-        }
+        (void)d_test_thread_detach(&m_thread);
 
         return;
     }
 
     /**
-     * @brief Tries to join the thread within `_timeout`, polling its state at
-     *        coarse intervals, as std::thread has no timed join of its own.
+     * @brief Tries to join the thread within `_timeout`, waiting on the C
+     *        thread's gate, which opens when the worker ends.
      *
      * @tparam    Rep       the duration's representation.
      * @tparam    Period    its period.
-     * @param[in] _timeout  the timeout.
+     * @param[in] _timeout  the timeout; one of no time, or less, waits no
+     *                      time at all.
      * @return `true` when it joined (or there was nothing to join); `false`
      *         on the timeout, the thread still running, to be joined or
      *         detached apart.
@@ -487,52 +503,45 @@ public:
         const std::chrono::duration<Rep, Period>& _timeout
     )
     {
-        const time_point deadline = clock_type::now() + _timeout;
+        const long long ns = static_cast<long long>(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(
+                _timeout).count());
 
         // nothing to join
-        if (!m_thread.joinable())
+        if (!joinable())
         {
             return true;
         }
 
-        // until the deadline
-        while (clock_type::now() < deadline)
+        // no time to wait: joined only if the worker has already ended (the
+        // C call's 0 would wait for ever)
+        if (ns <= 0)
         {
-            const DTestThreadState now_state = state();
-
-            // the worker has ended
-            if ( (now_state == DTestThreadState::completed) ||
-                 (now_state == DTestThreadState::failed) )
-            {
-                m_thread.join();
-
-                return true;
-            }
-
-            d_thread_yield();
-
-            std::this_thread::sleep_for(std::chrono::microseconds(100));
+            return ( (is_ended()) &&
+                     (d_test_thread_join(&m_thread)) );
         }
 
-        return false;
+        return d_test_thread_try_join_for(&m_thread,
+                                          static_cast<uint64_t>(ns));
     }
 
     /**
      * @brief Gives the exception captured.
      *
      * @return the exception_ptr; null when the worker has not failed (it is
-     *         read only once the failed state is seen, which the worker
-     *         stores after it).
+     *         read only once the failed state is seen, which the C thread
+     *         stores after the worker returns).
      */
     std::exception_ptr exception() const D_NOEXCEPT
     {
-        // it has not failed
-        if (!failed())
+        // it has not failed, or is moved from
+        if ( (!failed()) ||
+             (!m_work) )
         {
             return nullptr;
         }
 
-        return m_shared->exception;
+        return m_work->exception;
     }
 
     /**
@@ -591,58 +600,33 @@ public:
      */
     time_point started_at() const D_NOEXCEPT
     {
-        // moved from
-        if (!m_shared)
-        {
-            return time_point();
-        }
-
-        return time_point(duration_type(
-            m_shared->started.load(std::memory_order_acquire)));
+        return m_time_of(d_test_thread_started_at_ns(&m_thread));
     }
 
     /**
      * @brief Gives when the worker ended; safe to read while it runs.
      *
-     * @return the time; the clock's epoch when it has not ended.
+     * @return the time; the clock's epoch while it has not ended, and once
+     *         it is detached.
      */
     time_point stopped_at() const D_NOEXCEPT
     {
-        // moved from
-        if (!m_shared)
-        {
-            return time_point();
-        }
-
-        return time_point(duration_type(
-            m_shared->stopped.load(std::memory_order_acquire)));
+        return m_time_of(d_test_thread_stopped_at_ns(&m_thread));
     }
 
     /**
-     * @brief Gives the time on the wall clock from the start to the stop.
+     * @brief Gives the time from the start to the stop, as the C thread
+     *        counts it.
      *
      * @return the time; so far, while it runs; zero before the worker
      *         begins.
      */
     duration_type elapsed() const D_NOEXCEPT
     {
-        const DTestThreadState now_state = state();
-
-        // not begun
-        if (now_state == DTestThreadState::idle)
-        {
-            return duration_type::zero();
-        }
-
-        // running, or detached and not yet stopped
-        if ( (now_state == DTestThreadState::running) ||
-             ( (now_state == DTestThreadState::detached) &&
-               (stopped_at() == time_point()) ) )
-        {
-            return clock_type::now() - started_at();
-        }
-
-        return stopped_at() - started_at();
+        return std::chrono::duration_cast<duration_type>(
+            std::chrono::nanoseconds(
+                static_cast<long long>(
+                    d_test_thread_elapsed_ns(&m_thread))));
     }
 
     /**
@@ -658,11 +642,10 @@ public:
     )
     {
         // idle, and not moved from
-        if ( (m_shared) &&
-             (!m_thread.joinable()) &&
-             (is_idle()) )
+        if ( (m_work) &&
+             (m_thread.shared == NULL) )
         {
-            m_shared->worker = static_cast<worker_fn&&>(_worker);
+            m_work->worker = static_cast<worker_fn&&>(_worker);
         }
 
         return;
@@ -670,72 +653,108 @@ public:
 
 private:
     /**
-     * @brief Runs the worker, capturing what it throws and recording the
-     *        times, all in the shared block.
+     * @brief Says whether the worker has ended, completed or failed.
      *
-     * @param[in,out] _shared  the block.
+     * @return `true` when it has.
      */
-    static
-    void m_run_worker(
-        DSharedState& _shared
-    )
+    bool is_ended() const D_NOEXCEPT
     {
-        _shared.started.store(clock_type::now().time_since_epoch().count(),
-                              std::memory_order_release);
-        _shared.state.store(DTestThreadState::running,
-                            std::memory_order_release);
+        const DTestThreadState now_state = state();
 
-        try
-        {
-            _shared.worker(_shared.id);
+        return ( (now_state == DTestThreadState::completed) ||
+                 (now_state == DTestThreadState::failed) );
+    }
 
-            _shared.stopped.store(clock_type::now().time_since_epoch().count(),
-                                  std::memory_order_release);
-
-            m_finish(_shared,
-                     DTestThreadState::completed);
-        }
-        catch (...)
-        {
-            _shared.exception = std::current_exception();
-
-            _shared.stopped.store(clock_type::now().time_since_epoch().count(),
-                                  std::memory_order_release);
-
-            m_finish(_shared,
-                     DTestThreadState::failed);
-        }
+    /**
+     * @brief Empties the C thread: idle, nothing to join, no block.
+     */
+    void m_clear() D_NOEXCEPT
+    {
+        m_thread.id       = m_id;
+        m_thread.name     = NULL;
+        m_thread.shared   = NULL;
+        m_thread.handle   = dj_thread_t();
+        m_thread.joinable = false;
 
         return;
     }
 
     /**
-     * @brief Stores the worker's last state, unless the thread was detached
-     *        meanwhile; that state stays.
+     * @brief Gives the steady clock's reading, in nanoseconds.
      *
-     * @param[in,out] _shared  the block.
-     * @param[in]     _last    the last state.
+     * @return the reading.
      */
     static
-    void m_finish(
-        DSharedState&    _shared,
-        DTestThreadState _last
-    )
+    long long m_steady_ns() D_NOEXCEPT
     {
-        DTestThreadState running = DTestThreadState::running;
-
-        (void)_shared.state.compare_exchange_strong(running,
-                                                    _last,
-                                                    std::memory_order_acq_rel,
-                                                    std::memory_order_acquire);
-
-        return;
+        return static_cast<long long>(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(
+                clock_type::now().time_since_epoch()).count());
     }
 
-    size_type                     m_id;      // the logical id
-    std::string                   m_name;    // the name
-    std::thread                   m_thread;  // the thread beneath
-    std::shared_ptr<DSharedState> m_shared;  // the shared block
+    /**
+     * @brief Gives a time of d_clock_ns on the steady clock, by the offset
+     *        taken at the start.
+     *
+     * @param[in] _ns  the time on d_clock_ns; 0 for none.
+     * @return the time; the clock's epoch for none.
+     */
+    time_point m_time_of(
+        uint64_t _ns
+    ) const D_NOEXCEPT
+    {
+        // no time
+        if (_ns == 0u)
+        {
+            return time_point();
+        }
+
+        return time_point(std::chrono::duration_cast<duration_type>(
+            std::chrono::nanoseconds(static_cast<long long>(_ns) +
+                                     m_offset_ns)));
+    }
+
+    /**
+     * @brief The C thread's worker: runs the C++ worker, and turns what it
+     *        throws into a failure, the exception kept in the work.
+     *
+     * @param[in] _id       the thread's id.
+     * @param[in] _context  the running thread's hold on the work, which
+     *                      this takes over and lets go of at its end.
+     * @return `true` when the worker returned; `false` when it threw.
+     */
+    static
+    bool m_run_worker(
+        size_t _id,
+        void*  _context
+    )
+    {
+        std::shared_ptr<DWork>* const held =
+            static_cast<std::shared_ptr<DWork>*>(_context);
+        const std::shared_ptr<DWork>  work(
+            static_cast<std::shared_ptr<DWork>&&>(*held));
+
+        delete held;
+
+        try
+        {
+            work->worker(_id);
+        }
+        catch (...)
+        {
+            work->exception = std::current_exception();
+
+            return false;
+        }
+
+        return true;
+    }
+
+    size_type              m_id;         // the logical id
+    std::string            m_name;       // the name
+    std::shared_ptr<DWork> m_work;       // the worker, and what it threw
+    struct dj_test_thread  m_thread;     // the C thread beneath
+    long long              m_offset_ns;  // the steady clock less d_clock_ns
 };
 
 #else  // !D_ENV_LANG_IS_CPP11_OR_HIGHER

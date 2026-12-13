@@ -18,6 +18,7 @@
 *     factory   - make_test_thread / make_named_test_thread
 *     traits    - folded SFINAE trait surface (djinterp::test::traits)
 *     concepts  - folded C++20 concept layer (gated on concepts support)
+*     parity    - DTestThread beside its C face, test_thread.h
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/sync/test_thread_tests.hpp
@@ -416,6 +417,11 @@ bool tests_concepts_fully_described();
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
+// VI.  PARITY WITH THE C FACE          (test_thread_tests_parity.cpp)
+bool tests_thread_parity_lives();
+
+bool tests_thread_parity_moved();
+
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
@@ -687,6 +693,22 @@ dt::DModuleSpec thread_spec()
                       "thread_test_class exposes per-axis flags consistent "
                       "with the individual probes.",
                       &ht_run<&tests_traits_thread_test_class_flags> },
+                }
+            },
+            dt::DBlockSpec{
+                "parity",
+                "DTestThread beside its C face, test_thread.h: the same "
+                "workers in each tier end alike.",
+                {
+                    { "tests_thread_parity_lives",
+                      "300 random threads, passing or failing, joined, "
+                      "joined with a timeout, or detached: one life in both "
+                      "faces.",
+                      &ht_run<&tests_thread_parity_lives> },
+                    { "tests_thread_parity_moved",
+                      "a thread moved while it runs ends as the C thread "
+                      "copied does; the one moved from is idle.",
+                      &ht_run<&tests_thread_parity_moved> },
                 }
             },
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
