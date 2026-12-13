@@ -93,7 +93,7 @@
 * path:      /inc/djinterp/env/env_printer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -1674,6 +1674,7 @@ d_env_print_file(
     struct dj_ostream os;            // d_ostream_init_file fills it first
     unsigned char     buffer[1024];  // the stream fills it before a read
 
+    // a stream that will not open or take the buffer prints nothing
     if ( (d_ostream_init_file(&os,
                               _file,
                               0) == 0) ||

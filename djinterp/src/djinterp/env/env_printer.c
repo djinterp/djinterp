@@ -34,7 +34,7 @@
 * path:      /src/djinterp/env/env_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../inc/djinterp/env/env_printer.h"  // corresponding header
 // std
@@ -477,6 +477,7 @@ d_internal_env_printer_find_schema(
     const struct dj_option_env* _env
 )
 {
+    // from the newest declaration back, the schema's first variable
     for (uint32_t k = d_option_env_var_count(_env); k > 0u; --k)
     {
         const uint32_t var = d_option_env_var_id(_env,
@@ -533,11 +534,13 @@ d_internal_env_printer_rebase(
 {
     const uint32_t base = d_internal_env_printer_base(_printer);
 
+    // the schema is gone from the frame
     if (base == D_OPTION_ENV_NONE)
     {
         return 0;
     }
 
+    // the parent is the one the ids were taken in
     if (_printer->env.parent == _printer->var_parent)
     {
         return 1;
@@ -546,6 +549,7 @@ d_internal_env_printer_rebase(
     _printer->var_base   = base;
     _printer->var_parent = _printer->env.parent;
 
+    // renumber the fixed variables from the schema's new base
     for (uint32_t i = 0u; i < _printer->var_fixed; ++i)
     {
         _printer->vars[i] = (i < (uint32_t)D_ENV_PRINTER_VARS)
@@ -575,6 +579,7 @@ d_internal_env_printer_field(
     uint32_t               _var
 )
 {
+    // a variable already given a field keeps it
     for (uint32_t i = 0u; i < _printer->var_count; ++i)
     {
         if (_printer->vars[i] == _var)
@@ -583,6 +588,7 @@ d_internal_env_printer_field(
         }
     }
 
+    // no field left for another variable
     if (_printer->var_count >= (uint32_t)D_CFG_ENV_PRINTER_VARIABLES)
     {
         return -1;
@@ -611,6 +617,7 @@ d_internal_env_printer_lookup(
 {
     struct dj_env_printer* const printer = (struct dj_env_printer*)_context;
 
+    // the built-in fields, by name
     for (uint32_t i = 0u; i < D_ENV_FIELDS; ++i)
     {
         if ( (strlen(dj_internal_env_printer_field_names[i]) == _size) &&
@@ -652,6 +659,7 @@ d_internal_env_printer_compile(
     const uint32_t generation = d_option_env_generation(&_printer->env);
     size_t         used       = 0u;
 
+    // the templates are current: the same settings, the same parent
     if ( (_printer->compiled != 0)               &&
          (_printer->generation == generation)    &&
          (_printer->env.parent == _printer->var_parent) )
@@ -659,6 +667,7 @@ d_internal_env_printer_compile(
         return 1;
     }
 
+    // the schema is gone, so nothing compiles
     if (d_internal_env_printer_rebase(_printer) == 0)
     {
         _printer->compiled     = 0;
@@ -673,6 +682,7 @@ d_internal_env_printer_compile(
                                      D_OPTION_ENV_GLOBAL,
                                      _printer->var_base + D_ENV_PRINTER_STYLE);
 
+    // an unknown style prints as text
     if ( (style < 0) ||
          (style >= D_ENV_STYLE_COUNT) )
     {
@@ -685,6 +695,7 @@ d_internal_env_printer_compile(
     _printer->error.part   = -1;
     _printer->error.status = D_OSTREAM_TEMPLATE_OK;
 
+    // compile each part of the report, the set one or the style's
     for (int32_t part = 0; part < D_ENV_TEMPLATE_COUNT; ++part)
     {
         struct dj_ostream_template_error error = { 0 };
@@ -693,6 +704,7 @@ d_internal_env_printer_compile(
             D_OPTION_ENV_GLOBAL,
             _printer->var_base + (uint32_t)(D_ENV_PRINTER_REPORT_BEGIN + part));
 
+        // a part with no template set takes the style's preset
         if (source == NULL)
         {
             source = dj_internal_env_printer_presets[style][part];
@@ -707,6 +719,7 @@ d_internal_env_printer_compile(
                                    _printer,
                                    &error);
 
+        // a template that does not compile is recorded with where it failed
         if (status != D_OSTREAM_TEMPLATE_OK)
         {
             _printer->error.offset = error.offset;
@@ -740,6 +753,7 @@ d_internal_env_printer_after(
     struct dj_option_result _result
 )
 {
+    // a change the templates cannot compile after is refused
     if ( (_result.is_ok) &&
          (d_internal_env_printer_compile(_printer) == 0) )
     {
@@ -785,6 +799,7 @@ d_env_printer_init_in(
         return 0;
     }
 
+    // the printer's frame, under its parent when it has one
     if ( (!D_OPTION_ENV_VIEW(&_printer->env,
                              _printer->storage).is_ok) ||
          ( (_parent != NULL) &&
@@ -804,6 +819,7 @@ d_env_printer_init_in(
                                      dj_internal_env_printer_schema,
                                      D_ENV_PRINTER_VARS);
 
+        // the schema declared and its scopes set, or nothing kept
         if ( (!declared.is_ok) ||
              (!d_option_env_set_scopes(&_printer->env,
                                        dj_internal_env_printer_scopes,
@@ -817,6 +833,7 @@ d_env_printer_init_in(
         base = declared.payload.value;
     }
 
+    // the schema's variables, in order from its base
     for (uint32_t i = 0u; i < (uint32_t)D_ENV_PRINTER_VARS; ++i)
     {
         _printer->vars[i] = base + i;
@@ -827,6 +844,7 @@ d_env_printer_init_in(
     _printer->var_count  = (uint32_t)D_ENV_PRINTER_VARS;
     _printer->var_fixed  = (uint32_t)D_ENV_PRINTER_VARS;
 
+    // every part starts with no template of its own
     for (int32_t part = 0; part < D_ENV_TEMPLATE_COUNT; ++part)
     {
         _printer->templates[part].source   = NULL;
@@ -981,6 +999,7 @@ d_internal_env_printer_taken(
         return 0;
     }
 
+    // a built-in field's name is taken
     for (uint32_t i = 0u; i < D_ENV_FIELDS; ++i)
     {
         if (strcmp(dj_internal_env_printer_field_names[i],
@@ -1016,6 +1035,7 @@ d_env_printer_declare(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // a name a built-in field has cannot be declared
     if ( (d_internal_env_printer_taken(_printer,
                                        _var->name) != 0) ||
          (d_internal_env_printer_taken(_printer,
@@ -1024,6 +1044,7 @@ d_env_printer_declare(
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
 
+    // the schema must still be there, with room for one more variable
     if ( (d_internal_env_printer_rebase(_printer) == 0) ||
          (_printer->var_fixed >= (uint32_t)D_CFG_ENV_PRINTER_VARIABLES) )
     {
@@ -1154,6 +1175,7 @@ d_env_printer_set_template(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // the schema is gone, so its templates are too
     if (d_internal_env_printer_rebase(_printer) == 0)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_ABSENT);
@@ -1165,11 +1187,11 @@ d_env_printer_set_template(
     // null: the style's template again
     if (_source == NULL)
     {
-        return d_internal_env_printer_after(
-                   _printer,
-                   d_option_env_unset(&_printer->env,
-                                      D_OPTION_ENV_GLOBAL,
-                                      var));
+        return d_internal_env_printer_after(_printer,
+                                            d_option_env_unset(
+                                                &_printer->env,
+                                                D_OPTION_ENV_GLOBAL,
+                                                var));
     }
 
     struct dj_ostream_template       trial = { 0 };
@@ -1185,6 +1207,7 @@ d_env_printer_set_template(
 
     _printer->compiled = 0;
 
+    // a template that does not compile is recorded with where it failed
     if (status != D_OSTREAM_TEMPLATE_OK)
     {
         _printer->error.offset = error.offset;
@@ -1282,8 +1305,10 @@ d_internal_env_printer_glob(
     size_t star   = (size_t)-1;
     size_t marked = 0u;
 
+    // match the name against the glob, keeping the last star to fall back to
     while (_name[n] != '\0')
     {
+        // a ? or the same character moves both on
         if ( (g < _size) &&
              ( (_glob[g] == '?') ||
                (_glob[g] == _name[n]) ) )
@@ -1291,12 +1316,14 @@ d_internal_env_printer_glob(
             ++g;
             ++n;
         }
+        // a star matches nothing at first; remember it
         else if ( (g < _size) &&
                   (_glob[g] == '*') )
         {
             star   = g++;
             marked = n;
         }
+        // a mismatch after a star lets the star take one more character
         else if (star != (size_t)-1)
         {
             g = star + 1u;
@@ -1308,6 +1335,7 @@ d_internal_env_printer_glob(
         }
     }
 
+    // stars left at the glob's end match the empty rest
     while ( (g < _size) &&
             (_glob[g] == '*') )
     {
@@ -1341,11 +1369,13 @@ d_internal_env_printer_selected(
     int    shown = -1;
     size_t at    = 0u;
 
+    // no rules: everything is shown
     if (_rules == NULL)
     {
         return 1;
     }
 
+    // each rule in turn; the last that matches decides
     while (_rules[at] != '\0')
     {
         // a rule: its sign, then its globs, up to a separator
@@ -1363,6 +1393,7 @@ d_internal_env_printer_selected(
 
         const int include = (_rules[at] != '-');
 
+        // a sign says whether the rule shows or hides
         if ( (_rules[at] == '-') ||
              (_rules[at] == '+') )
         {
@@ -1372,6 +1403,8 @@ d_internal_env_printer_selected(
         const size_t start = at;
         size_t       dot   = (size_t)-1;
 
+        // the rule's text runs to a separator; its first dot splits section
+        // from name
         while ( (_rules[at] != '\0') &&
                 (_rules[at] != ',')  &&
                 (_rules[at] != ' ')  &&
@@ -1386,6 +1419,7 @@ d_internal_env_printer_selected(
             ++at;
         }
 
+        // the first rule's sign sets the default for what no rule matches
         if (shown < 0)
         {
             shown = (include != 0) ? 0 : 1;
@@ -1402,6 +1436,7 @@ d_internal_env_printer_selected(
                                              at - dot - 1u,
                                              _name) != 0) ) );
 
+        // a rule that matched decides, until a later one does
         if ( (at > start) &&
              (matched != 0) )
         {
@@ -1439,6 +1474,7 @@ d_internal_env_printer_shows(
                                  ? _print->item.section->slug
                                  : "";
 
+    // an item the select rules hide is not shown
     if (d_internal_env_printer_selected(_print->select,
                                         slug,
                                         (name != NULL) ? name : "") == 0)
@@ -1446,6 +1482,7 @@ d_internal_env_printer_shows(
         return 0;
     }
 
+    // a feature the features setting leaves out is not shown
     if ( (_feature != NULL) &&
          ( ( (_print->features == D_ENV_FEATURES_SUPPORTED) &&
              (_feature->value == 0L) ) ||
@@ -1455,6 +1492,7 @@ d_internal_env_printer_shows(
         return 0;
     }
 
+    // the caller's filter has the last word
     if (_print->printer->filter != NULL)
     {
         struct dj_env_item item = { 0 };
@@ -1490,6 +1528,7 @@ d_internal_env_printer_width(
 {
     size_t width = 0u;
 
+    // count characters, not bytes: a UTF-8 continuation byte adds none
     for (;
          ( (_text != NULL) &&
            (*_text != '\0') );
@@ -1532,11 +1571,13 @@ d_internal_env_printer_load(
 
     _print->item.scope = _scope;
 
+    // the scope's values are already loaded
     if (_print->loaded == scope)
     {
         return;
     }
 
+    // each declared variable's value in this scope
     for (uint32_t i = 0u; i < printer->var_count; ++i)
     {
         struct dj_option_env_value value = { 0 };
@@ -1625,6 +1666,7 @@ d_internal_env_printer_count(
     size_t                             labels  = 0u;
     size_t                             names   = 0u;
 
+    // the widest shown entry's label
     for (size_t i = 0u; i < section->entry_count; ++i)
     {
         const struct dj_env_entry* const entry = &section->entries[i];
@@ -1641,6 +1683,7 @@ d_internal_env_printer_count(
         }
     }
 
+    // the widest shown feature's name
     for (size_t i = 0u; i < section->feature_count; ++i)
     {
         const struct dj_env_feature* const feature = &section->features[i];
@@ -1723,6 +1766,7 @@ d_internal_env_printer_standard(
 {
     const size_t length = (_standard != NULL) ? strlen(_standard) : 0u;
 
+    // a standard written in parentheses is shown without them
     if ( (length >= 2u) &&
          (_standard[0] == '(') &&
          (_standard[length - 1u] == ')') )
@@ -1988,6 +2032,7 @@ d_internal_env_printer_resolve(
     struct dj_internal_env_print* const print =
         (struct dj_internal_env_print*)_context;
 
+    // the caller's field hook answers first
     if (print->printer->field != NULL)
     {
         const int32_t answer = print->printer->field(
@@ -2002,6 +2047,7 @@ d_internal_env_printer_resolve(
         }
     }
 
+    // a declared variable's field is its value in the item's scope
     if (_field >= D_ENV_FIELDS)
     {
         *_value = (_field - D_ENV_FIELDS < print->printer->var_count)
@@ -2071,6 +2117,7 @@ d_internal_env_printer_item(
                                ? _print->feature_width
                                : _print->entry_width;
 
+    // items after the first are separated
     if (*_index > 0u)
     {
         (void)d_internal_env_printer_render(_print,
@@ -2101,6 +2148,7 @@ d_internal_env_printer_items(
     const struct dj_env_section* const section = _print->item.section;
     size_t                             index   = 0u;
 
+    // the section's shown entries
     for (size_t i = 0u; i < section->entry_count; ++i)
     {
         if (d_internal_env_printer_shows(_print,
@@ -2116,6 +2164,7 @@ d_internal_env_printer_items(
         }
     }
 
+    // the section's shown features
     for (size_t i = 0u; i < section->feature_count; ++i)
     {
         if (d_internal_env_printer_shows(_print,
@@ -2131,6 +2180,7 @@ d_internal_env_printer_items(
         }
     }
 
+    // a section with only a note shows its note
     if ( (section->entry_count == 0u)   &&
          (section->feature_count == 0u) &&
          (section->note != NULL)        &&
@@ -2257,6 +2307,7 @@ d_env_printer_print(
                                           _printer->var_base +
                                               D_ENV_PRINTER_SECTIONS);
 
+    // count the shown items first, for the widths and the totals
     for (size_t i = 0u; i < _report->count; ++i)
     {
         shown += (d_internal_env_printer_enter(&print,
@@ -2269,6 +2320,7 @@ d_env_printer_print(
     (void)d_internal_env_printer_render(&print,
                                         D_ENV_TEMPLATE_REPORT_BEGIN);
 
+    // print each section that shows anything, while the stream holds
     for (size_t i = 0u, index = 0u;
          ( (i < _report->count) &&
            (d_ostream_status(_os) == D_OSTREAM_OK) );
@@ -2279,6 +2331,7 @@ d_env_printer_print(
                                  &_report->sections[i],
                                  mask);
 
+        // a section that shows nothing is skipped
         if (count == 0u)
         {
             continue;
@@ -2287,6 +2340,7 @@ d_env_printer_print(
         print.item.count         = count;
         print.item.section_index = index;
 
+        // sections after the first are separated
         if (index > 0u)
         {
             (void)d_internal_env_printer_render(
@@ -2345,6 +2399,7 @@ d_internal_env_printer_quote(
     (void)d_ostream_write_char(_os,
                                '"');
 
+    // escape what a script's quotes cannot hold as it is
     for (; *_text != '\0'; ++_text)
     {
         const unsigned char c = (unsigned char)*_text;
@@ -2367,6 +2422,7 @@ d_internal_env_printer_quote(
                                              "\\t",
                                              2u);  break;
             default:
+                // a control character becomes a hex escape
                 if (c < 0x20u)
                 {
                     char escape[4] = { 0 };
@@ -2421,6 +2477,7 @@ d_internal_env_printer_line(
 
     char line[D_INTERNAL_ENV_PRINTER_LINE] = { 0 };
 
+    // a default is written commented out
     if (_comment != 0)
     {
         (void)d_ostream_write(_os,
@@ -2428,6 +2485,7 @@ d_internal_env_printer_line(
                               2u);
     }
 
+    // an unset text has no value to write
     if ( (decl->kind == D_OPTION_ENV_KIND_TEXT) &&
          (d_option_env_text(&_printer->env,
                             _scope,
@@ -2505,6 +2563,7 @@ d_internal_env_printer_bound(
     uint32_t                    _var
 )
 {
+    // the variable is bound in this frame or one it inherits from
     for (const struct dj_option_env* frame = _env;
          frame != NULL;
          frame = frame->parent)
