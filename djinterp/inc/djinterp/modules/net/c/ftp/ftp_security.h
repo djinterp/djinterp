@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_security.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -46,6 +46,7 @@ TABLE OF CONTENTS
 // std
 // djinterp
 #include "../../../../c/djinterp.h"  // framework root
+#include "./ftp_security_codes.h"    // its enums' values
 
 
 // linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
@@ -73,13 +74,13 @@ enum dj_ftp_security
 // dj_ftp_protection
 //   enum: the data-channel protection level named by PROT (RFC 2228); the
 // values are the codes. Over TLS only CLEAR and PRIVATE are defined
-// (RFC 4217 9).
+// (RFC 4217 9). Values: ftp_security_codes.h, 1.
 enum dj_ftp_protection
 {
-    D_FTP_PROTECTION_CLEAR        = 'C',  // no protection
-    D_FTP_PROTECTION_SAFE         = 'S',  // integrity only
-    D_FTP_PROTECTION_CONFIDENTIAL = 'E',  // confidentiality only
-    D_FTP_PROTECTION_PRIVATE      = 'P'   // integrity and confidentiality
+    D_FTP_PROTECTION_CLEAR        = D_FTP_PROTECTION_CLEAR_V,
+    D_FTP_PROTECTION_SAFE         = D_FTP_PROTECTION_SAFE_V,
+    D_FTP_PROTECTION_CONFIDENTIAL = D_FTP_PROTECTION_CONFIDENTIAL_V,
+    D_FTP_PROTECTION_PRIVATE      = D_FTP_PROTECTION_PRIVATE_V
 };
 
 
