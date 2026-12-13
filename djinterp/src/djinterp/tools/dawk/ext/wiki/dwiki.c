@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -23,7 +23,7 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/text/text_region.h"  // markers
 #include "./dwiki_driver.h"  // dj_wiki_driver
-#include "./dwiki_tables.h"  // d_internal_dwiki_entities
+#include "./dwiki_tables.h"  // dj_internal_dwiki_entities
 
 
 // D_INTERNAL_BEGIN
@@ -450,7 +450,7 @@ d_wiki_is_punctuation(
         return d_internal_is_ascii_punctuation(_character);
     }
 
-    return d_internal_in_ranges(d_internal_dwiki_punctuation,
+    return d_internal_in_ranges(dj_internal_dwiki_punctuation,
                                 D_INTERNAL_DWIKI_PUNCTUATION_COUNT,
                                 _character);
 }
@@ -474,7 +474,7 @@ d_wiki_is_space(
                  (_character == '\r') );
     }
 
-    return d_internal_in_ranges(d_internal_dwiki_space,
+    return d_internal_in_ranges(dj_internal_dwiki_space,
                                 D_INTERNAL_DWIKI_SPACE_COUNT,
                                 _character);
 }
@@ -500,7 +500,7 @@ d_wiki_is_word(
                  (_character == '_') );
     }
 
-    return d_internal_in_ranges(d_internal_dwiki_word,
+    return d_internal_in_ranges(dj_internal_dwiki_word,
                                 D_INTERNAL_DWIKI_WORD_COUNT,
                                 _character);
 }
@@ -527,7 +527,7 @@ d_wiki_lower(
     for (size_t index = 0; index < D_INTERNAL_DWIKI_LOWERS_COUNT; ++index)
     {
         const struct dj_internal_dwiki_lower* const run =
-            &d_internal_dwiki_lowers[index];
+            &dj_internal_dwiki_lowers[index];
 
         // the runs are sorted, so one past the character ends the search
         if (run->first > _character)
@@ -688,7 +688,7 @@ d_wiki_entity(
     {
         const size_t middle = low + ((high - low) / 2u);
         const int    order  = d_internal_compare_entity(
-            d_internal_dwiki_entities[middle].name,
+            dj_internal_dwiki_entities[middle].name,
             &_text[1],
             at - 1u);
 
@@ -704,8 +704,8 @@ d_wiki_entity(
         else
         {
             (void)d_wiki_buffer_add_text(_out,
-                                         d_internal_dwiki_entities[middle]
-                                             .text);
+                                         dj_internal_dwiki_entities[middle]
+                                              .text);
 
             return at + 1u;
         }
@@ -734,7 +734,7 @@ d_wiki_emoji(
     {
         const size_t middle = low + ((high - low) / 2u);
         const int    order  = d_internal_compare_entity(
-            d_internal_dwiki_emoji[middle].name,
+            dj_internal_dwiki_emoji[middle].name,
             _name,
             _length);
 
@@ -750,7 +750,7 @@ d_wiki_emoji(
         else
         {
             return d_wiki_buffer_add_text(_out,
-                                          d_internal_dwiki_emoji[middle].text);
+                                          dj_internal_dwiki_emoji[middle].text);
         }
     }
 

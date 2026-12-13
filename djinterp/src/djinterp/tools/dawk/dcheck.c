@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/dawk/dcheck.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
@@ -1007,20 +1007,20 @@ d_internal_claim_for(
     return;
 }
 
-// d_check_settings
+// dj_check_settings
 //   the settings this driver registers.  Each is read somewhere below; a
 // setting nothing reads is not registered.
-static const char* const d_internal_resolve_choices[] = { "first", "all",
-                                                          "layers", NULL };
-static const char* const d_internal_mode_choices[]    = { "honour", "ignore",
-                                                          NULL };
-static const char* const d_internal_level_choices[]   = { "off", "advise",
-                                                          "warn", "error",
-                                                          NULL };
-static const char* const d_internal_files_choices[]   = { "headers", "all",
-                                                          "cmake", NULL };
+static const char* const dj_internal_resolve_choices[] = { "first", "all",
+                                                           "layers", NULL };
+static const char* const dj_internal_mode_choices[]    = { "honour", "ignore",
+                                                           NULL };
+static const char* const dj_internal_level_choices[]   = { "off", "advise",
+                                                           "warn", "error",
+                                                           NULL };
+static const char* const dj_internal_files_choices[]   = { "headers", "all",
+                                                           "cmake", NULL };
 
-static const struct dj_setting_def d_check_settings[] =
+static const struct dj_setting_def dj_check_settings[] =
 {
     { "fix", D_SETTING_BOOL, "false", NULL, NULL, 0, 0, NULL,
       "apply repairs, rather than only report what fails" },
@@ -1028,13 +1028,13 @@ static const struct dj_setting_def d_check_settings[] =
       "with fix: make only the repairs a rule states with `repair`, and "
       "leave columns, widths and contents as they are" },
     { "cascade.resolve", D_SETTING_ENUM, "first",
-      d_internal_resolve_choices, NULL, 0, 0, "resolve",
+      dj_internal_resolve_choices, NULL, 0, 0, "resolve",
       "which declaration of a property wins: the first matching rule, every "
       "one, or the highest cascade layer (@layer, @import ... layer())" },
-    { "severity.mode", D_SETTING_ENUM, "honour", d_internal_mode_choices,
+    { "severity.mode", D_SETTING_ENUM, "honour", dj_internal_mode_choices,
       NULL, 0, 0, NULL,
       "honour severity declarations, or ignore them and use severity.default" },
-    { "severity.default", D_SETTING_ENUM, "error", d_internal_level_choices,
+    { "severity.default", D_SETTING_ENUM, "error", dj_internal_level_choices,
       NULL, 0, 0, NULL,
       "severity of a declaration that no severity rule covers" },
     { "report.refusals", D_SETTING_INT, "8", NULL, NULL, 0, 100000, NULL,
@@ -1049,7 +1049,7 @@ static const struct dj_setting_def d_check_settings[] =
     { "source.lines", D_SETTING_BOOL, "false", NULL, NULL, 0, 0, NULL,
       "build the text layer beneath each file (dline): a `text` node and a "
       "`line` node per physical line, for sheets that select line facts" },
-    { "source.files", D_SETTING_ENUM, "headers", d_internal_files_choices,
+    { "source.files", D_SETTING_ENUM, "headers", dj_internal_files_choices,
       NULL, 0, 0, NULL,
       "which files are checked: headers only (.h, .hpp), every C and C++ "
       "file, sources included, or the CMake files (CMakeLists.txt, *.cmake, "
@@ -1947,9 +1947,9 @@ main(
 
     if ( (!settings) ||
          (!d_settings_register(settings,
-                               d_check_settings,
-                               sizeof(d_check_settings)
-                               / sizeof(d_check_settings[0]))) )
+                               dj_check_settings,
+                               sizeof(dj_check_settings)
+                               / sizeof(dj_check_settings[0]))) )
     {
         (void)fprintf(stderr,
                       "dcheck: cannot build the settings registry\n");

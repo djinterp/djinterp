@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/drenumber.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/drenumber.h"  // corresponding header
 // std
@@ -1602,9 +1602,9 @@ d_internal_toc_shifted(
                                  _line->length - take);
 }
 
-// d_internal_why
+// dj_internal_why
 //   variable: the words of a reason that carries numbers.
-static char d_internal_why[192];
+static char dj_internal_why[192];
 
 /**
  * @brief Whether a table's text names a section: the name alone, or the name
@@ -1804,15 +1804,15 @@ d_internal_toc_section(
                                   line->length - text,
                                   section)) )
     {
-        (void)snprintf(d_internal_why,
-                       sizeof(d_internal_why),
+        (void)snprintf(dj_internal_why,
+                       sizeof(dj_internal_why),
                        "the table of contents has %.*s where the body has "
                        "%.*s",
                        (int)(line->length),
                        line->text,
                        (int)section->name_length,
                        section->name);
-        *_why = d_internal_why;
+        *_why = dj_internal_why;
 
         return false;
     }
@@ -1833,13 +1833,13 @@ d_internal_toc_section(
     if ( (kind == D_INTERNAL_GROUP_ROMAN) &&
          (kids != subs) )
     {
-        (void)snprintf(d_internal_why,
-                       sizeof(d_internal_why),
+        (void)snprintf(dj_internal_why,
+                       sizeof(dj_internal_why),
                        "the table of contents and the body disagree under "
                        "%.*s",
                        (int)section->name_length,
                        section->name);
-        *_why = d_internal_why;
+        *_why = dj_internal_why;
 
         return false;
     }
@@ -1974,13 +1974,13 @@ d_internal_toc_convert(
     if ( (ok)                &&
          (count != numbered) )
     {
-        (void)snprintf(d_internal_why,
-                       sizeof(d_internal_why),
+        (void)snprintf(dj_internal_why,
+                       sizeof(dj_internal_why),
                        "the table of contents names %zu sections and the "
                        "body has %zu",
                        count,
                        numbered);
-        *_why = d_internal_why;
+        *_why = dj_internal_why;
         ok    = false;
     }
 

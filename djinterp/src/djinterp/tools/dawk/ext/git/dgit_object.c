@@ -21,7 +21,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std
@@ -62,9 +62,9 @@
 // 1.  TYPES
 //==============================================================================
 
-// d_internal_type_names
+// dj_internal_type_names
 //   constant: the types' names, by git's numbers.
-static const char* const d_internal_type_names[5] =
+static const char* const dj_internal_type_names[5] =
 {
     "", "commit", "tree", "blob", "tag"
 };
@@ -80,7 +80,7 @@ d_git_object_type_name(
 {
     return ( (_type >= D_GIT_OBJECT_COMMIT) &&
              (_type <= D_GIT_OBJECT_TAG) )
-           ? d_internal_type_names[_type]
+           ? dj_internal_type_names[_type]
            : "";
 }
 
@@ -99,7 +99,7 @@ d_git_object_type_named(
         // the name, whole
         if ( (_name) &&
              (strcmp(_name,
-                     d_internal_type_names[at]) == 0) )
+                     dj_internal_type_names[at]) == 0) )
         {
             return (enum dj_git_object_type)at;
         }

@@ -30,7 +30,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_repo.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // corresponding header
 // std
@@ -4303,10 +4303,10 @@ d_git_refs_release(
 // 7.  REVISIONS
 //==============================================================================
 
-// d_internal_rules
+// dj_internal_rules
 //   constant: rev-parse's rules for completing a ref's name, in order: a
 //   prefix and a suffix around the name.
-static const char* const d_internal_rules[6][2] =
+static const char* const dj_internal_rules[6][2] =
 {
     { "",             ""      },
     { "refs/",        ""      },
@@ -4344,12 +4344,12 @@ d_internal_dwim(
                0,
                sizeof(full));
         (void)d_git_buffer_add_text(&full,
-                                    d_internal_rules[rule][0]);
+                                    dj_internal_rules[rule][0]);
         (void)d_git_buffer_add(&full,
                                _name,
                                _length);
         (void)d_git_buffer_add_text(&full,
-                                    d_internal_rules[rule][1]);
+                                    dj_internal_rules[rule][1]);
 
         const bool found = ( (!full.failed) &&
                              (d_git_repo_resolve(_repo,
@@ -4937,12 +4937,12 @@ d_internal_log_of(
                0,
                sizeof(full));
         (void)d_git_buffer_add_text(&full,
-                                    d_internal_rules[rule][0]);
+                                    dj_internal_rules[rule][0]);
         (void)d_git_buffer_add(&full,
                                _name,
                                _length);
         (void)d_git_buffer_add_text(&full,
-                                    d_internal_rules[rule][1]);
+                                    dj_internal_rules[rule][1]);
 
         // a ref there, leading somewhere: its log, or its target's
         if ( (!full.failed) &&

@@ -23,7 +23,7 @@ struct dj_internal_host_doc
     const char* sentence;
 };
 
-static const struct dj_internal_host_doc d_internal_host_docs[] =
+static const struct dj_internal_host_doc dj_internal_host_docs[] =
 {
     { "cmake", "cmake_open", 1u, 1u,
       "path",

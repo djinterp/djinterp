@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/dfs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dfs.h"  // corresponding header
 // std
@@ -354,9 +354,9 @@ d_fs_path_normalize(
     return;
 }
 
-// d_internal_backslash
+// dj_internal_backslash
 //   constant: Windows: `\` separates the parts of a path, as `/` does.
-static const bool d_internal_backslash = true;
+static const bool dj_internal_backslash = true;
 
 /**
  * @brief Windows: CreateDirectoryA.
@@ -502,9 +502,9 @@ d_fs_path_normalize(
     return;
 }
 
-// d_internal_backslash
+// dj_internal_backslash
 //   constant: POSIX: `\` is a character of a name, and separates nothing.
-static const bool d_internal_backslash = false;
+static const bool dj_internal_backslash = false;
 
 /**
  * @brief POSIX: mkdir, open to all as the umask allows.
@@ -570,10 +570,10 @@ d_fs_make_directory(
                            (at < length) ); ++at)
     {
         const bool separates = ( (path[at] == '/')      ||
-                                 ( (d_internal_backslash) &&
+                                 ( (dj_internal_backslash) &&
                                    (path[at] == '\\') ) );
         const bool doubled   = ( (path[at - 1u] == '/')      ||
-                                 ( (d_internal_backslash)  &&
+                                 ( (dj_internal_backslash)  &&
                                    (path[at - 1u] == '\\') ) );
         const bool root      = ( (at == 2u)       &&
                                  (path[1] == ':') );
@@ -620,7 +620,7 @@ d_fs_make_parent(
     {
         // the last separator ends the directory
         if ( (_path[at] == '/')      ||
-             ( (d_internal_backslash) &&
+             ( (dj_internal_backslash) &&
                (_path[at] == '\\') ) )
         {
             last = at;

@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/dawk/dexplain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dexplain.h"  // corresponding header
 // std
@@ -666,14 +666,14 @@ d_internal_host_doc_of(
     const char* _name
 )
 {
-    for (size_t at = 0u; at < D_INTERNAL_COUNT_OF(d_internal_host_docs);
+    for (size_t at = 0u; at < D_INTERNAL_COUNT_OF(dj_internal_host_docs);
          ++at)
     {
         // host functions are matched by name exactly
-        if (strcmp(d_internal_host_docs[at].name,
+        if (strcmp(dj_internal_host_docs[at].name,
                    _name) == 0)
         {
-            return &d_internal_host_docs[at];
+            return &dj_internal_host_docs[at];
         }
     }
 

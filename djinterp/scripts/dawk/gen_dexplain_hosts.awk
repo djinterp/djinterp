@@ -18,7 +18,7 @@
 # path:      /scripts/dawk/gen_dexplain_hosts.awk
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-#                                                            revised: 2026.12.03
+#                                                            revised: 2026.12.08
 #*******************************************************************************
 
 BEGIN {
@@ -251,7 +251,7 @@ END {
     print "    const char* sentence;"
     print "};"
     print ""
-    print "static const struct dj_internal_host_doc d_internal_host_docs[] ="
+    print "static const struct dj_internal_host_doc dj_internal_host_docs[] ="
     print "{"
     for (k = 1; k <= count; k++) {
         name     = order[k]

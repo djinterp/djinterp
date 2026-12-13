@@ -8,7 +8,7 @@
 * path:      /src/djinterp/tools/dawk/dframe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dframe.h"  // corresponding header
 
@@ -86,27 +86,27 @@ struct dj_internal_awk_frame
     struct dj_internal_awk_frame_storage storage;
 };
 
-// d_internal_awk_frame
+// dj_internal_awk_frame_object
 //   object: the awk frame over its own storage, its rows declared.
-static struct dj_internal_awk_frame d_internal_awk_frame =
+static struct dj_internal_awk_frame dj_internal_awk_frame_object =
 {
     .frame =
     {
         .set =
         {
-            .options        = d_internal_awk_frame.storage.option_block,
+            .options        = dj_internal_awk_frame_object.storage.option_block,
             .values         = (unsigned char*)
-                              d_internal_awk_frame.storage.value_block,
+                              dj_internal_awk_frame_object.storage.value_block,
             .count          = 0u,
             .capacity       = (uint32_t)D_INTERNAL_AWK_FRAME_BINDINGS,
             .value_used     = 0u,
             .value_capacity = (uint32_t)(sizeof(uint64_t) *
                                          D_INTERNAL_AWK_FRAME_BINDINGS)
         },
-        .vars          = d_internal_awk_frame.storage.var_block,
+        .vars          = dj_internal_awk_frame_object.storage.var_block,
         .scopes        = NULL,
         .name          = "awk",
-        .text          = d_internal_awk_frame.storage.text_block,
+        .text          = dj_internal_awk_frame_object.storage.text_block,
         .text_capacity = (size_t)D_INTERNAL_AWK_FRAME_TEXT,
         .var_count     = (uint32_t)D_AWK_FRAME_ROWS,
         .var_capacity  = (uint32_t)D_AWK_FRAME_ROWS,
@@ -133,7 +133,7 @@ d_awk_frame
 struct dj_option_env*
 d_awk_frame(void)
 {
-    return &d_internal_awk_frame.frame;
+    return &dj_internal_awk_frame_object.frame;
 }
 
 /*
@@ -150,7 +150,7 @@ d_awk_frame_apply(
     struct dj_awk_interp*       _interp
 )
 {
-    const struct dj_option_env* const awk = &d_internal_awk_frame.frame;
+    const struct dj_option_env* const awk = &dj_internal_awk_frame_object.frame;
     const struct dj_option_env* const env = (_env != NULL) ? _env : awk;
     uint32_t                          row = 0;
 

@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_inflate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header
 // std
@@ -66,27 +66,27 @@ struct dj_internal_inflate
     size_t         expected;
 };
 
-// d_internal_lengths, d_internal_length_bits, d_internal_distances,
-// d_internal_distance_bits
+// dj_internal_lengths, dj_internal_length_bits, dj_internal_distances,
+// dj_internal_distance_bits
 //   constant: the base of each length and distance symbol, and the extra
 //   bits after it.
-static const uint16_t d_internal_lengths[29]       =
+static const uint16_t dj_internal_lengths[29]       =
 {
     3u, 4u, 5u, 6u, 7u, 8u, 9u, 10u, 11u, 13u, 15u, 17u, 19u, 23u, 27u, 31u,
     35u, 43u, 51u, 59u, 67u, 83u, 99u, 115u, 131u, 163u, 195u, 227u, 258u
 };
-static const uint8_t  d_internal_length_bits[29]   =
+static const uint8_t  dj_internal_length_bits[29]   =
 {
     0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1u, 1u, 1u, 1u, 2u, 2u, 2u, 2u,
     3u, 3u, 3u, 3u, 4u, 4u, 4u, 4u, 5u, 5u, 5u, 5u, 0u
 };
-static const uint16_t d_internal_distances[30]     =
+static const uint16_t dj_internal_distances[30]     =
 {
     1u, 2u, 3u, 4u, 5u, 7u, 9u, 13u, 17u, 25u, 33u, 49u, 65u, 97u, 129u,
     193u, 257u, 385u, 513u, 769u, 1025u, 1537u, 2049u, 3073u, 4097u, 6145u,
     8193u, 12289u, 16385u, 24577u
 };
-static const uint8_t  d_internal_distance_bits[30] =
+static const uint8_t  dj_internal_distance_bits[30] =
 {
     0u, 0u, 0u, 0u, 1u, 1u, 2u, 2u, 3u, 3u, 4u, 4u, 5u, 5u, 6u, 6u,
     7u, 7u, 8u, 8u, 9u, 9u, 10u, 10u, 11u, 11u, 12u, 12u, 13u, 13u
@@ -569,9 +569,10 @@ d_internal_codes(
         }
 
         const unsigned lsym   = (unsigned)symbol - 257u;
-        const size_t   length = d_internal_lengths[lsym]
-                                + d_internal_take(_inflate,
-                                                  d_internal_length_bits[lsym]);
+        const size_t   length = dj_internal_lengths[lsym]
+                                + d_internal_take(
+                                    _inflate,
+                                    dj_internal_length_bits[lsym]);
         const int      dsym   = d_internal_decode(_inflate,
                                                   _distances);
 
@@ -582,10 +583,10 @@ d_internal_codes(
             return false;
         }
 
-        const size_t distance = d_internal_distances[dsym]
+        const size_t distance = dj_internal_distances[dsym]
                                 + d_internal_take(
                                     _inflate,
-                                    d_internal_distance_bits[dsym]);
+                                    dj_internal_distance_bits[dsym]);
 
         // the copy
         if (!d_internal_copy_back(_inflate,

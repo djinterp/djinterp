@@ -15,7 +15,7 @@
 //   constant: the Unicode version the tables follow, Python's unicodedata's.
 #define D_INTERNAL_DLINE_UNICODE_VERSION "15.0.0"
 
-static const uint32_t d_internal_dline_wide[][2] =
+static const uint32_t dj_internal_dline_wide[][2] =
 {
     { 0x001100, 0x00115F },
     { 0x00231A, 0x00231B },
@@ -140,7 +140,7 @@ static const uint32_t d_internal_dline_wide[][2] =
     { 0x030000, 0x03FFFD }
 };
 
-static const uint32_t d_internal_dline_zero_width[][2] =
+static const uint32_t dj_internal_dline_zero_width[][2] =
 {
     { 0x0000AD, 0x0000AD },
     { 0x000300, 0x00036F },

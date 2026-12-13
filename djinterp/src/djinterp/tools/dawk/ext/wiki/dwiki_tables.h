@@ -28,7 +28,7 @@ struct dj_internal_dwiki_entity
     const char* text;
 };
 
-static const struct dj_internal_dwiki_entity d_internal_dwiki_entities[] =
+static const struct dj_internal_dwiki_entity dj_internal_dwiki_entities[] =
 {
     { "AElig", "\xC3\x86" },
     { "Aacute", "\xC3\x81" },
@@ -286,10 +286,10 @@ static const struct dj_internal_dwiki_entity d_internal_dwiki_entities[] =
 };
 
 // D_INTERNAL_DWIKI_ENTITIES_COUNT
-//   constant: how many rows d_internal_dwiki_entities holds.
+//   constant: how many rows dj_internal_dwiki_entities holds.
 #define D_INTERNAL_DWIKI_ENTITIES_COUNT 253u
 
-static const uint32_t d_internal_dwiki_punctuation[][2] =
+static const uint32_t dj_internal_dwiki_punctuation[][2] =
 {
     { 0x0000A1, 0x0000A9 },
     { 0x0000AB, 0x0000AC },
@@ -629,10 +629,10 @@ static const uint32_t d_internal_dwiki_punctuation[][2] =
 };
 
 // D_INTERNAL_DWIKI_PUNCTUATION_COUNT
-//   constant: how many rows d_internal_dwiki_punctuation holds.
+//   constant: how many rows dj_internal_dwiki_punctuation holds.
 #define D_INTERNAL_DWIKI_PUNCTUATION_COUNT 335u
 
-static const uint32_t d_internal_dwiki_word[][2] =
+static const uint32_t dj_internal_dwiki_word[][2] =
 {
     { 0x0000AA, 0x0000AA },
     { 0x0000B5, 0x0000B5 },
@@ -1400,10 +1400,10 @@ static const uint32_t d_internal_dwiki_word[][2] =
 };
 
 // D_INTERNAL_DWIKI_WORD_COUNT
-//   constant: how many rows d_internal_dwiki_word holds.
+//   constant: how many rows dj_internal_dwiki_word holds.
 #define D_INTERNAL_DWIKI_WORD_COUNT 763u
 
-static const uint32_t d_internal_dwiki_space[][2] =
+static const uint32_t dj_internal_dwiki_space[][2] =
 {
     { 0x0000A0, 0x0000A0 },
     { 0x001680, 0x001680 },
@@ -1414,7 +1414,7 @@ static const uint32_t d_internal_dwiki_space[][2] =
 };
 
 // D_INTERNAL_DWIKI_SPACE_COUNT
-//   constant: how many rows d_internal_dwiki_space holds.
+//   constant: how many rows dj_internal_dwiki_space holds.
 #define D_INTERNAL_DWIKI_SPACE_COUNT 6u
 
 // dj_internal_dwiki_lower
@@ -1428,7 +1428,7 @@ struct dj_internal_dwiki_lower
     int32_t  delta;
 };
 
-static const struct dj_internal_dwiki_lower d_internal_dwiki_lowers[] =
+static const struct dj_internal_dwiki_lower dj_internal_dwiki_lowers[] =
 {
     { 0x0000C0, 0x0000D6, 1, 32 },
     { 0x0000D8, 0x0000DE, 1, 32 },
@@ -1613,10 +1613,10 @@ static const struct dj_internal_dwiki_lower d_internal_dwiki_lowers[] =
 };
 
 // D_INTERNAL_DWIKI_LOWERS_COUNT
-//   constant: how many rows d_internal_dwiki_lowers holds.
+//   constant: how many rows dj_internal_dwiki_lowers holds.
 #define D_INTERNAL_DWIKI_LOWERS_COUNT 180u
 
-static const struct dj_internal_dwiki_entity d_internal_dwiki_emoji[] =
+static const struct dj_internal_dwiki_entity dj_internal_dwiki_emoji[] =
 {
     { "+1", "\xF0\x9F\x91\x8D" },
     { "-1", "\xF0\x9F\x91\x8E" },
@@ -3534,7 +3534,7 @@ static const struct dj_internal_dwiki_entity d_internal_dwiki_emoji[] =
 };
 
 // D_INTERNAL_DWIKI_EMOJI_COUNT
-//   constant: how many rows d_internal_dwiki_emoji holds; 0 when no
+//   constant: how many rows dj_internal_dwiki_emoji holds; 0 when no
 //   emoji database was at hand, its one row then a placeholder.
 #define D_INTERNAL_DWIKI_EMOJI_COUNT 1913u
 
