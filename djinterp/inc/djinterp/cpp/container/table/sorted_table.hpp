@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/container/table/sorted_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -91,7 +91,6 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"                     // framework root
 #include "./table.hpp"                             // table backing (+ hierarchical tag)
-#include "../container_failure.hpp"                // internal::container_fail
 #include "../container_options.hpp"                // axis enums, options base
 
 
@@ -189,6 +188,10 @@ public:
     using const_row_type     = typename backing_type::const_row_type;
     using const_row_iterator = typename backing_type::const_row_iterator;
 
+    // what from_rows and make_sorted_table return: the sorted table, or a
+    // dj_table_status.
+    using sorted_result = re_std::expected<DSortedTable, dj_table_status>;
+
     // element / structure vocabulary (delegated from the backing).
     using element_type       = Type;
     using structure_category = DHierarchical;   // uniformly nested, like the backing
@@ -232,31 +235,37 @@ public:
           m_cmp(_cmp)
     {}
 
-    // nested rows: each is inserted at its sorted position, so any input order
-    // yields the sorted invariant.
-    DSortedTable(std::initializer_list<std::initializer_list<Type>> _rows)
-        : m_base(),
-          m_cmp()
-    {
-        // insert row by row; each insert restores varsigma
-        for (const std::initializer_list<Type>& r : _rows)
-        {
-            // a row that cannot be placed is a broken precondition here,
-            // where no value can be handed back
-            if (!insert(r))
-            {
-                internal::container_fail<std::invalid_argument>(
-                    "sorted_table: each row must reach the key column and "
-                    "share the first row's width.");
-            }
-        }
-    }
-
     DSortedTable(const DSortedTable&)            = default;
     DSortedTable(DSortedTable&&)                 = default;
     DSortedTable& operator=(const DSortedTable&) = default;
     DSortedTable& operator=(DSortedTable&&)      = default;
     ~DSortedTable()                              = default;
+
+    // from_rows
+    //   factory: a sorted table from nested rows, each inserted at its sorted
+    // position, so any input order yields the sorted invariant: the table, or
+    // D_TABLE_STATUS_SHAPE when a row does not reach the key column or its
+    // width differs from the first's. It is the one way to build a sorted
+    // table from rows.
+    D_NODISCARD static sorted_result from_rows(
+        std::initializer_list<std::initializer_list<Type>> _rows
+    )
+    {
+        DSortedTable result;
+
+        // insert row by row; each insert restores varsigma
+        for (const std::initializer_list<Type>& r : _rows)
+        {
+            index_result placed = result.insert(r);
+
+            if (!placed)
+            {
+                return re_std::unexpected<dj_table_status>(placed.error());
+            }
+        }
+
+        return static_cast<DSortedTable&&>(result);
+    }
 
     // --- 3. read surface (delegated, const) ---
 
@@ -556,14 +565,14 @@ using sorted_table = DSortedTable<Type, KeyCol, CellCompare, UniqueKeys, SizeTyp
 //==============================================================================
 
 // make_sorted_table
-//   function: build a sorted_table<Type, KeyCol> from nested rows, deducing
-// the cell type from the first cell of the first row.
+//   function: DSortedTable<Type, KeyCol>::from_rows, deducing the cell type
+// from the rows: the sorted table, or the status from_rows gives.
 template<std::size_t KeyCol = 0,
          typename    Type>
-D_NODISCARD DSortedTable<Type, KeyCol>
+D_NODISCARD typename DSortedTable<Type, KeyCol>::sorted_result
 make_sorted_table(std::initializer_list<std::initializer_list<Type>> _rows)
 {
-    return DSortedTable<Type, KeyCol>(_rows);
+    return DSortedTable<Type, KeyCol>::from_rows(_rows);
 }
 
 // ---------------------------------------------------------------------------

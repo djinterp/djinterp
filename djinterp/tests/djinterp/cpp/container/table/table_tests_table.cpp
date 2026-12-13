@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_table.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -52,8 +52,8 @@ tests_table_construction
   every way to make a table, and the shapes each refuses
   Tests the following:
   - default 0 x 0; sized and value-initialised; sized and filled
-  - nested lists; a ragged list throws std::invalid_argument; from_rows
-    makes the same table, and refuses a ragged list with
+  - from_rows makes a table from nested lists, the first setting the width,
+    and a 0 x 0 table from none; it refuses a ragged list with
     D_TABLE_STATUS_SHAPE
   - from_flat adopts a buffer; a size mismatch is D_TABLE_STATUS_SHAPE
   - a shape whose cell count overflows std::size_t throws std::length_error
@@ -76,23 +76,19 @@ bool tests_table_construction()
     D_TBL_CHECK(sevens.size() == 6);
     D_TBL_CHECK(sevens.count(7) == 6);
 
-    tb_int_table lit{ { 1, 2, 3 }, { 4, 5, 6 } };
-    D_TBL_CHECK(lit.rows() == 2);
-    D_TBL_CHECK(lit.cols() == 3);
-    D_TBL_CHECK(lit(1, 2) == 6);
-
-    D_TBL_CHECK(tbl_throws<std::invalid_argument>([]
-    {
-        tb_int_table ragged{ { 1, 2 }, { 3 } };
-        (void)ragged;
-    }));
-
     const tb_int_table::table_result rows_made =
         tb_int_table::from_rows({ { 1, 2, 3 }, { 4, 5, 6 } });
     D_TBL_CHECK(tbl_ok(rows_made));
+    D_TBL_CHECK((*rows_made).rows() == 2);
+    D_TBL_CHECK((*rows_made).cols() == 3);
     D_TBL_CHECK((*rows_made)(1, 2) == 6);
     D_TBL_CHECK(tbl_fails(tb_int_table::from_rows({ { 1, 2 }, { 3 } }),
                           D_TABLE_STATUS_SHAPE));
+
+    const tb_int_table::table_result none_made = tb_int_table::from_rows({});
+    D_TBL_CHECK(tbl_ok(none_made));
+    D_TBL_CHECK((*none_made).rows() == 0);
+    D_TBL_CHECK((*none_made).cols() == 0);
 
     const tb_int_table::table_result flat_made =
         tb_int_table::from_flat({ 1, 2, 3, 4, 5, 6 }, 3, 2);
@@ -257,7 +253,9 @@ tests_table_column_operations
 */
 bool tests_table_column_operations()
 {
-    tb_int_table t{ { 1, 3 }, { 4, 6 } };
+    auto t_rows = tb_int_table::from_rows({ { 1, 3 }, { 4, 6 } });
+    D_TBL_CHECK(tbl_ok(t_rows));
+    tb_int_table& t = *t_rows;
 
     D_TBL_CHECK(tbl_ok(t.insert_column(1, { 2, 5 })));
     D_TBL_CHECK(tbl_ok(t.insert_column(0, { 0, 3 })));
@@ -312,7 +310,9 @@ tests_table_resize_and_capacity
 */
 bool tests_table_resize_and_capacity()
 {
-    tb_int_table t{ { 1, 2 }, { 3, 4 } };
+    auto t_rows = tb_int_table::from_rows({ { 1, 2 }, { 3, 4 } });
+    D_TBL_CHECK(tbl_ok(t_rows));
+    tb_int_table& t = *t_rows;
 
     D_TBL_CHECK(tbl_ok(t.resize(3, 3, 9)));
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 2, 9, 3, 4, 9, 9, 9, 9 }));
@@ -367,7 +367,10 @@ tests_table_algorithms
 */
 bool tests_table_algorithms()
 {
-    tb_int_table t{ { 2, 0 }, { 1, 1 }, { 2, 2 }, { 1, 3 } };
+    auto t_rows = tb_int_table::from_rows(
+        { { 2, 0 }, { 1, 1 }, { 2, 2 }, { 1, 3 } });
+    D_TBL_CHECK(tbl_ok(t_rows));
+    tb_int_table& t = *t_rows;
 
     t.sort_rows([](tb_row _a, tb_row _b) { return (_a[0] < _b[0]); });
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 1, 1, 3, 2, 0, 2, 2 }));
@@ -415,10 +418,18 @@ tests_table_equality_and_swap
 */
 bool tests_table_equality_and_swap()
 {
-    tb_int_table a{ { 1, 2 }, { 3, 4 } };
-    tb_int_table b{ { 1, 2 }, { 3, 4 } };
-    tb_int_table c{ { 1, 2 }, { 3, 5 } };
-    tb_int_table d{ { 1, 2, 3, 4 } };
+    auto a_rows = tb_int_table::from_rows({ { 1, 2 }, { 3, 4 } });
+    D_TBL_CHECK(tbl_ok(a_rows));
+    tb_int_table& a = *a_rows;
+    auto b_rows = tb_int_table::from_rows({ { 1, 2 }, { 3, 4 } });
+    D_TBL_CHECK(tbl_ok(b_rows));
+    tb_int_table& b = *b_rows;
+    auto c_rows = tb_int_table::from_rows({ { 1, 2 }, { 3, 5 } });
+    D_TBL_CHECK(tbl_ok(c_rows));
+    tb_int_table& c = *c_rows;
+    auto d_rows = tb_int_table::from_rows({ { 1, 2, 3, 4 } });
+    D_TBL_CHECK(tbl_ok(d_rows));
+    tb_int_table& d = *d_rows;
 
     D_TBL_CHECK(a == b);
     D_TBL_CHECK(!(a != b));
@@ -451,7 +462,9 @@ tests_table_serial
 */
 bool tests_table_serial()
 {
-    const tb_int_table t{ { 1, -2, 3 }, { 400, 5, 60000 } };
+    auto t_rows = tb_int_table::from_rows({ { 1, -2, 3 }, { 400, 5, 60000 } });
+    D_TBL_CHECK(tbl_ok(t_rows));
+    const tb_int_table& t = *t_rows;
 
     DByteString bytes;
     t.encode_into(bytes);

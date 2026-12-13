@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/table/table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -281,33 +281,6 @@ public:
           m_cols(_cols)
     {}
 
-    // nested rows: table<int>{ {1,2,3}, {4,5,6} }. Every row must share the
-    // first row's width, or the rectangular invariant is violated.
-    DTable(std::initializer_list<std::initializer_list<Type>> _rows)
-        : m_cells(),
-          m_rows(0),
-          m_cols(0)
-    {
-        // width is set by the first row; 0 rows leaves a 0 x 0 table
-        if (_rows.size() != 0)
-        {
-            m_cols = static_cast<size_type>(_rows.begin()->size());
-        }
-
-        // append each row, checking it against the fixed width
-        for (const std::initializer_list<Type>& r : _rows)
-        {
-            if (static_cast<size_type>(r.size()) != m_cols)
-            {
-                internal::container_fail<std::invalid_argument>(
-                    "table: all rows must have the same width (rectangular).");
-            }
-
-            m_cells.insert(m_cells.end(), r.begin(), r.end());
-            ++m_rows;
-        }
-    }
-
     DTable(const DTable&)            = default;
     DTable(DTable&&)                 = default;
     DTable& operator=(const DTable&) = default;
@@ -315,24 +288,35 @@ public:
     ~DTable()                       = default;
 
     // from_rows
-    //   factory: the nested-rows constructor's checked form, for rows not
-    // written in the source: the table, or D_TABLE_STATUS_SHAPE when a row's
-    // width differs from the first's.
+    //   factory: a table from nested rows, the first row setting the width,
+    // `DTable<int>::from_rows({ {1, 2, 3}, {4, 5, 6} })`: the table, or
+    // D_TABLE_STATUS_SHAPE when a row's width differs from the first's. No
+    // rows make a 0 x 0 table. It is the one way to build a table from rows.
     D_NODISCARD static table_result from_rows(
         std::initializer_list<std::initializer_list<Type>> _rows
     )
     {
-        // every row must share the first row's width
+        DTable result;
+
+        // width is set by the first row; every row must share it
+        if (_rows.size() != 0)
+        {
+            result.m_cols = static_cast<size_type>(_rows.begin()->size());
+        }
+
         for (const std::initializer_list<Type>& r : _rows)
         {
-            if (r.size() != _rows.begin()->size())
+            if (static_cast<size_type>(r.size()) != result.m_cols)
             {
                 return re_std::unexpected<dj_table_status>(
                     D_TABLE_STATUS_SHAPE);
             }
+
+            result.m_cells.insert(result.m_cells.end(), r.begin(), r.end());
+            ++result.m_rows;
         }
 
-        return DTable(_rows);
+        return static_cast<DTable&&>(result);
     }
 
     // from_flat

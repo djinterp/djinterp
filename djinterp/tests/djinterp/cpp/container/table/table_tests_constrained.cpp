@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_constrained.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -132,7 +132,8 @@ bool tests_constrained_table_reads()
     D_TBL_CHECK(t[0][0] == 1);
     D_TBL_CHECK((t.cend() - t.cbegin()) == 4);
     D_TBL_CHECK((t.row_end() - t.row_begin()) == 2);
-    D_TBL_CHECK(t.base() == (DTable<int>{ { 1, 2 }, { 3, 4 } }));
+    D_TBL_CHECK(tbl_took(DTable<int>::from_rows({ { 1, 2 }, { 3, 4 } }),
+                         t.base()));
 
     return true;
 }
