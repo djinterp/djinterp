@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // corresponding header
 // std
@@ -36,7 +36,8 @@
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // d_tcp_connect
 #include "./ftp_client_internal.h"  // shared helpers
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t,
+                                                             // uint32_t
 
 
 //==============================================================================

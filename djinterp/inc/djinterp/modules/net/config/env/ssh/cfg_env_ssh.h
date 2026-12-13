@@ -30,13 +30,14 @@
 * path:      /inc/djinterp/modules/net/config/env/ssh/cfg_env_ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #ifndef DJINTERP_CONFIG_ENV_NET_SSH_CFG_ENV_SSH_H
 #define DJINTERP_CONFIG_ENV_NET_SSH_CFG_ENV_SSH_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h"  // D_CFG_IS_BOOL, overrides, testing preset
+#include "../../../../../config/cfg_common.h"  // D_CFG_IS_BOOL, overrides,
+                                               // testing preset
 
 
 // D_CFG_ENV_SSH_PROBE_VERSION

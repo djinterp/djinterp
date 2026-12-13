@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/pop/pop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/pop/pop.h"  // corresponding header
 // std
@@ -24,7 +24,8 @@
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_*
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, PRIu32, PRIu64
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, PRIu32,
+                                                             // PRIu64
 
 
 //==============================================================================

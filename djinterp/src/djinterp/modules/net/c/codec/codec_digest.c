@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/net/c/codec/codec_digest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // corresponding header
 // std
@@ -24,10 +24,12 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memcpy, memmove, memset
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"          // framework root
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, uint64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // uint32_t,
+                                                             // uint64_t
 
 
 // D_INTERNAL_NET_DIGEST_LENGTH_AT

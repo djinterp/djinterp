@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/modules/net/c/imap/imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -225,8 +225,9 @@ TABLE OF CONTENTS
 #include "../net_common.h"                   // dj_net_error
 #include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint16_t,
-                                                      // uint32_t, uint64_t, UINT32_C,
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
+                                                      // uint16_t, uint32_t,
+                                                      // uint64_t, UINT32_C,
                                                       // UINT64_C
 
 

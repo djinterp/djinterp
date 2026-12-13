@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/net/env/ssl/env_ssl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -96,7 +96,8 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../env_net.h"      // D_ENV_NET_CAN_TCP, D_ENV_OS_ID, D_ENV_IS_OS_*
-#include "../tls/env_tls.h"  // D_ENV_TLS_BACKEND, D_ENV_TLS_OPENSSL_VERSION_NUMBER
+#include "../tls/env_tls.h"  // D_ENV_TLS_BACKEND,
+                             // D_ENV_TLS_OPENSSL_VERSION_NUMBER
 
 
 //==============================================================================
