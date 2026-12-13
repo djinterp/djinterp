@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml_string_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -64,9 +64,10 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../djinterp.hpp"             // framework root
 #include "../markup_string_template.hpp"  // DMarkupStringTemplateContext
-#include "./xml.hpp"  // the XML vocabulary, for this facade's users
+#include "./xml.hpp"                      // the XML vocabulary,
+                                          // for this facade's users
 
 
 NS_DJINTERP

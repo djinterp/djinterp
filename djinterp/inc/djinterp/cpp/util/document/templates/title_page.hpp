@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/title_page.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -77,9 +77,11 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
-#include "./document_attributes.hpp"  // DDocAttributes, doc_attr_*, DTextAlignment
-#include "./document_renderer.hpp"  // DDocumentRenderer, DPlainDocumentRenderer
+#include "../../../djinterp.hpp"      // framework root
+#include "./document_attributes.hpp"  // DDocAttributes, doc_attr_*,
+                                      // DTextAlignment
+#include "./document_renderer.hpp"    // DDocumentRenderer,
+                                      // DPlainDocumentRenderer
 
 
 NS_DJINTERP

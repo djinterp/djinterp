@@ -78,7 +78,7 @@
 * path:      /inc/djinterp/cpp/util/compress/compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -118,9 +118,11 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "../../../env/util/compress/env_compress.h"  // D_ENV_COMPRESSION_*, for this facade's users
-#include "../../../c/util/compress/compress_common.h"  // status, DCodecId, the transforms
+#include "../../djinterp.hpp"                          // framework root
+#include "../../../env/util/compress/env_compress.h"  // D_ENV_COMPRESSION_*,
+                                                      // for this facade's users
+#include "../../../c/util/compress/compress_common.h"  // status, DCodecId,
+                                                       // the transforms
 #include "./compress_options.hpp"  // DCompressOptions (full, codec-aware)
 
 

@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/text/html/html_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -82,8 +82,8 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"       // framework root
 #include "../detached.hpp"          // DDetached, the factories' handle
 #include "../xml/xml_template.hpp"  // the XML node / document templates
-#include "./html.hpp"               // DHtmlDefaultBackendTag, the HTML
-                                    // vocabulary and backend traits
+#include "./html.hpp"               // DHtmlDefaultBackendTag,
+                                    // the HTML vocabulary and backend traits
 
 
 NS_DJINTERP

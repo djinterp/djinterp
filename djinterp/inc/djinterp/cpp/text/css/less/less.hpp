@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/text/css/less/less.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -805,8 +805,10 @@ NS_END  // djinterp
 //==============================================================================
 
 // djinterp
-#include "./less_template_traits.hpp"  // css_internal_streq_ci, void_t, clean_t
-#include "./less_template.hpp"  // DLessString, DLessDialect, DLessRuleKind
+#include "./less_template_traits.hpp"    // css_internal_streq_ci, void_t,
+                                         // clean_t
+#include "./less_template.hpp"           // DLessString, DLessDialect,
+                                         // DLessRuleKind
 #include "./less_template_concepts.hpp"  // DLessString, D_LESS_VARIABLE_PREFIX
 
 #endif  // floor, for now

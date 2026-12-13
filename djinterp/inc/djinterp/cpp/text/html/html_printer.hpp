@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/text/html/html_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -67,7 +67,8 @@ TABLE OF CONTENTS
 // std
 // djinterp
 #include "../../djinterp.hpp"                // framework root
-#include "../../util/document/document.hpp"  // DDocument<>, DDocumentPrinter, DElementForm
+#include "../../util/document/document.hpp"  // DDocument<>, DDocumentPrinter,
+                                             // DElementForm
 #include "./html.hpp"                        // html::is_void_element_name
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER

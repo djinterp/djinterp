@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_backend.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -63,7 +63,7 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 
 // djinterp
-#include "../../../env/env_pdf.h"       // external PDF library detection + preferred-backend hint
+#include "../../../env/env_pdf.h"  // external PDF library detection + preferred-backend hint
 #include "./pdf_primitives.hpp"         // DPdfPoint, DPdfSize, DPdfRect, ...
 #include "../output/output_stream.hpp"  // DOutputStream: save_to
 #include "../../../config/cpp/util/pdf/cfg_pdf.h"  // D_INTERNAL_PDF_COMPRESS_VIRTUAL

@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout_interpret.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -102,14 +102,16 @@ TABLE OF CONTENTS
 #include <string>      // std::string
 #include <vector>      // std::vector
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
-#include "./layout.hpp"  // DLayoutDoc, DLayoutAtom, builders, observers
-#include "../templates/document_attributes.hpp"  // DDocAttributes, attr_or, doc_attr_*
-#include "../templates/document_renderer.hpp"  // DDocumentRenderer
+#include "../../../djinterp.hpp"                 // framework root
+#include "./layout.hpp"                          // DLayoutDoc, DLayoutAtom,
+                                                 // builders, observers
+#include "../templates/document_attributes.hpp"  // DDocAttributes, attr_or,
+                                                 // doc_attr_*
+#include "../templates/document_renderer.hpp"    // DDocumentRenderer
 #include "../../../../modules/parse/cpp/expression/expression.hpp"  // DExprLayer, DOperatorSignature
-#include "../../../functional/maybe.hpp"  // maybe, just, nothing
-#include "../../../functional/semigroup.hpp"  // mappend
-#include "../../../functional/monoid.hpp"  // mconcat
+#include "../../../functional/maybe.hpp"         // maybe, just, nothing
+#include "../../../functional/semigroup.hpp"     // mappend
+#include "../../../functional/monoid.hpp"        // mconcat
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 

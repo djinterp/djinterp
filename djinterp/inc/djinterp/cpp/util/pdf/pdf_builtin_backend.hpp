@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_builtin_backend.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -56,10 +56,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "./pdf_backend.hpp"  // DPdfBackend, DPdfCompression
-#include "../../../c/util/compress/compress.h"  // d_compress, D_CODEC_ID_ZLIB
-#include "../../../c/util/ostream/ostream.h"  // d_ostream_init_fixed
-#include "../../../c/text/ostream_format.h"  // d_ostream_write_double
+#include "./pdf_backend.hpp"                       // DPdfBackend,
+                                                   // DPdfCompression
+#include "../../../c/util/compress/compress.h"     // d_compress,
+                                                   // D_CODEC_ID_ZLIB
+#include "../../../c/util/ostream/ostream.h"       // d_ostream_init_fixed
+#include "../../../c/text/ostream_format.h"        // d_ostream_write_double
 #include "../../../config/cpp/util/pdf/cfg_pdf.h"  // D_INTERNAL_PDF_COMPRESS
 
 

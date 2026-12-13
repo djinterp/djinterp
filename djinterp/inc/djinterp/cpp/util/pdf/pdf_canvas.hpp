@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_canvas.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -100,9 +100,11 @@ TABLE OF CONTENTS
 #include <string>      // std::string
 #include <vector>      // std::vector
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "./pdf.hpp"  // font, text_color, DPdfDocument, metadata, size, save
-#include "./pdf_metrics.hpp"  // wrap_to_width, truncate_ellipsis, text_width
+#include "../../djinterp.hpp"           // framework root
+#include "./pdf.hpp"                    // font, text_color, DPdfDocument,
+                                        // metadata, size, save
+#include "./pdf_metrics.hpp"            // wrap_to_width, truncate_ellipsis,
+                                        // text_width
 #include "../output/output_stream.hpp"  // DOutputStream: save_to
 
 

@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout_parse.hpp
 * link(s):   ch-parsing.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -96,9 +96,13 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 #include "../../../djinterp.hpp"                    // framework root
-#include "./layout.hpp"                             // DLayoutDoc, DLayoutAtom, apply_node,
+#include "./layout.hpp"                             // DLayoutDoc, DLayoutAtom,
+                                                    // apply_node,
                                                     // make_leaf_node
-#include "../../../../modules/parse/cpp/parse.hpp"  // DParseState, DParseResult, DParseStatus, DParseStatus*
+#include "../../../../modules/parse/cpp/parse.hpp"  // DParseState,
+                                                    // DParseResult,
+                                                    // DParseStatus,
+                                                    // DParseStatus*
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 

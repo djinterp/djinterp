@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -122,8 +122,10 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"                   // framework root
 #include "../../../config/cpp/text/cfg_text.h"  // D_CFG_MARKDOWN_TABLES
-#include "../detached.hpp"                      // DDetached, the factories' handles
-#include "./markdown.hpp"                       // DMarkdownBlockKind, DMarkdownInlineKind,
+#include "../detached.hpp"                      // DDetached,
+                                                // the factories' handles
+#include "./markdown.hpp"                       // DMarkdownBlockKind,
+                                                // DMarkdownInlineKind,
                                                 // the markdown vocabulary
 
 

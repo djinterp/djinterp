@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -114,12 +114,16 @@ TABLE OF CONTENTS
 #include <string>     // std::string
 #include <vector>     // std::vector
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "../../../env/util/archive/env_archive.h"  // D_ENV_ARCHIVE_*, for this facade's users
+#include "../../djinterp.hpp"                         // framework root
+#include "../../../env/util/archive/env_archive.h"    // D_ENV_ARCHIVE_*,
+                                                      // for this facade's users
 #include "../../../env/util/compress/env_compress.h"  // D_ENV_COMPRESSION_*
-#include "../../../c/util/archive/archive_common.h"  // format_id, the entry model, transforms
+#include "../../../c/util/archive/archive_common.h"   // format_id,
+                                                      // the entry model,
+                                                      // transforms
 #include "./archive_options.hpp"  // DArchiveOptions (full, format-aware)
-#include "../compress/compress.hpp"  // byte_blob, mtime, status_message
+#include "../compress/compress.hpp"                   // byte_blob, mtime,
+                                                      // status_message
 
 
 NS_DJINTERP

@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/text/font.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.18
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -131,12 +131,12 @@ TABLE OF CONTENTS
 #include <utility>      // std::move, std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"  // framework root
+#include "../djinterp.hpp"              // framework root
 #include "../meta/type_traits.hpp"  // is_detected<> (used by the font traits)
 #include "../util/color/color_rgb.hpp"  // native rgb (default font color type)
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, uint16_t,
-                                                    // uint32_t
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
+                                                    // uint16_t, uint32_t
 
 
 NS_DJINTERP

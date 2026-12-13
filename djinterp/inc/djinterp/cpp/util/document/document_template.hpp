@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -98,10 +98,10 @@ TABLE OF CONTENTS
 #include <utility>     // std::move
 #include <vector>      // std::vector
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../djinterp.hpp"                   // framework root
 #include "../../text/text_template.hpp"  // DTextTemplate (the token layer)
 #include "./templates/document_attributes.hpp"  // DDocAttributes, doc_attr_*
-#include "./templates/document_renderer.hpp"  // DDocumentRenderer
+#include "./templates/document_renderer.hpp"    // DDocumentRenderer
 
 
 NS_DJINTERP

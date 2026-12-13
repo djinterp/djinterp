@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -914,8 +914,9 @@ NS_END  // djinterp
 //==============================================================================
 
 // djinterp
-#include "./markdown_template_traits.hpp"  // void_t, clean_t
-#include "./markdown_template.hpp"  // is_heading_block_kind, is_list_block_kind
+#include "./markdown_template_traits.hpp"    // void_t, clean_t
+#include "./markdown_template.hpp"           // is_heading_block_kind,
+                                             // is_list_block_kind
 #include "./markdown_template_concepts.hpp"  // DMarkdownString, DMarkdownSize
 
 #endif  // floor, for now

@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_stream.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -106,10 +106,10 @@ TABLE OF CONTENTS
 #include <functional>  // std::less: the move's pointer test
 #include <iterator>    // std::output_iterator_tag
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "../../../c/util/ostream/ostream.h"  // struct dj_ostream
+#include "../../djinterp.hpp"                         // framework root
+#include "../../../c/util/ostream/ostream.h"          // struct dj_ostream
 #include "../../../c/util/ostream/ostream_console.h"  // d_ostream_init_console
-#include "../../../c/util/ostream/ostream_file.h"  // d_ostream_open_file
+#include "../../../c/util/ostream/ostream_file.h"     // d_ostream_open_file
 #include "../../../config/c/util/ostream/cfg_ostream.h"  // D_CFG_OSTREAM_BUFFER_SIZE
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t, INT64_MAX

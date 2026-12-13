@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/text/css/sass/sass_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -68,7 +68,8 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../djinterp.hpp"  // framework root
-#include "./sass.hpp"  // DSassString, has_render_to_scss_source_method, ...
+#include "./sass.hpp"             // DSassString,
+                                  // has_render_to_scss_source_method, ...
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 

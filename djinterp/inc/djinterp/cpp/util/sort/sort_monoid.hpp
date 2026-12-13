@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/util/sort/sort_monoid.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -92,8 +92,8 @@ TABLE OF CONTENTS
 #include "../../functional/semigroup.hpp"  // semigroup_traits, mappend
 #include "../../functional/monoid.hpp"     // monoid_traits, mempty, mconcat
 #include "../../functional/foldable.hpp"   // the Foldable mconcat folds
-#include "./merge_sort.hpp"                // merge_sort, which establishes
-                                           // a run's order
+#include "./merge_sort.hpp"                // merge_sort,
+                                           // which establishes a run's order
 
 
 NS_DJINTERP

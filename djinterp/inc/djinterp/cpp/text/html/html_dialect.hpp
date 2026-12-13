@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/text/html/html_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -82,8 +82,9 @@ TABLE OF CONTENTS
 // std
 #include <type_traits>  // std::enable_if, std::is_same, std::is_same
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "./html.hpp"  // DHtmlVersion, is_xhtml_version, html_doctype_string
+#include "../../djinterp.hpp"      // framework root
+#include "./html.hpp"              // DHtmlVersion, is_xhtml_version,
+                                   // html_doctype_string
 #include "../xml/xml_dialect.hpp"  // DXmlDialect, DXmlDialectFlag
 
 

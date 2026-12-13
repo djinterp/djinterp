@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/table_model_render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -107,7 +107,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../djinterp.hpp"      // framework root
 #include "../document_format.hpp"     // DDocumentFormat, format_is_markup
-#include "./document_attributes.hpp"  // DDocAttributes, doc_attr_*, DTextAlignment
+#include "./document_attributes.hpp"  // DDocAttributes, doc_attr_*,
+                                      // DTextAlignment
 #include "./document_renderer.hpp"    // DDocumentRenderer
 
 

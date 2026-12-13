@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -89,8 +89,9 @@ TABLE OF CONTENTS
 #include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
-#include "./document_attributes.hpp"  // DDocAttributes, attr_*, DTextAlignment
+#include "../../../djinterp.hpp"           // framework root
+#include "./document_attributes.hpp"       // DDocAttributes, attr_*,
+                                           // DTextAlignment
 #include "../../output/output_stream.hpp"  // DOutputStream: write_to
 
 

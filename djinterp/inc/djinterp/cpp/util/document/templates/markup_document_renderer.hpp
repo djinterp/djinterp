@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/markup_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -112,8 +112,7 @@ TABLE OF CONTENTS
                                                      // D_OVERRIDE
 #include "../../../text/markup_string_template.hpp"  // DXmlEscapePolicy,
                                                      // DHtmlEscapePolicy
-#include "../../output/output_stream.hpp"            // DOutputStream:
-                                                     // write_to
+#include "../../output/output_stream.hpp"            // DOutputStream: write_to
 
 
 NS_DJINTERP
@@ -1453,7 +1452,8 @@ private:
                          "title");
 
         // whatever else the dialect declared
-        for (_i = size_type(0); _i < m_profile.extra_attribute_keys.size();
+        for (_i = size_type(0);
+             _i < m_profile.extra_attribute_keys.size();
              ++_i)
         {
             append_attribute(_out,

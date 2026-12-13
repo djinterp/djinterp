@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/cpp/util/compress/compress_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 #include <cstddef>  // size_t
 #include <string>   // std::string
 // djinterp
-#include "../../djinterp.hpp"                          // framework root
+#include "../../djinterp.hpp"  // framework root
 #include "../../../c/util/compress/compress_common.h"  // the one definition of the knob set
 
 
