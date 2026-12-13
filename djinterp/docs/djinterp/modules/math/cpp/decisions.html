@@ -165,8 +165,8 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s630">djinterp math: the
-lane's decisions, S1 to S630</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s632">djinterp math: the
+lane's decisions, S1 to S632</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
@@ -290,10 +290,12 @@ log2 and log10 correctly rounded on log's phases, and the plain double
 log2 and log10 ours, which stand by his rulings of 2026.12.11 at 17:00,
 each as recommended. S626 to S630 are chunk 85's, the double log1p
 correctly rounded on log's phases, and the plain double log1p ours,
-open. His word of 2026.11.14 on the language's names, which kept them
-flat in <code>djinterp::math</code>, is S397's. Where a later decision
-changes an earlier one, the later one says so; the earlier one stays
-here as it was taken.</p>
+open; S631 and S632 are chunk 86's, the window's two changes to the
+generator kept and chunks 83 to 85 cut again over the owner's main of
+2026.12.11, open. His word of 2026.11.14 on the language's names, which
+kept them flat in <code>djinterp::math</code>, is S397's. Where a later
+decision changes an earlier one, the later one says so; the earlier one
+stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -338,8 +340,8 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 29 flagged decisions, the outstanding ones,
-come first, in 11 groups by what they concern, the most urgent first in
+a significant drawback. The 28 flagged decisions, the outstanding ones,
+come first, in ten groups by what they concern, the most urgent first in
 each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
 C1 to C6 and N1 to N6, are in the consolidation's record
@@ -348,14 +350,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk85_2026.12.11/tools/decisions_c85.py</code>.</p>
+<code>_handoffs/math98_chunk86_2026.12.12/tools/decisions_c86.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 29 flagged decisions: those whose review recommends what is not
+<p>The 28 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c85.md</code>'s, in chunk 85's record.</p>
+<code>decisions_outstanding_c86.md</code>'s, in chunk 86's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -540,22 +542,7 @@ chunk 83 (S616 to S619), the first of exp's and log's kin; the double
 log2 and log10 in chunk 84 (S621 to S624), on log's phases; the double
 log1p in chunk 85 (S626 to S629), on log's phases too.</li>
 </ul>
-<h3 id="17-the-generator-and-the-trees-passes">1.7 The generator and the
-tree's passes</h3>
-<ul>
-<li>S606. When: accepted 2026.12.11 (05:12), A: math's generated headers
-take the tree's decisions 101 (empty lines) and 102 (the banner tags) by
-the generator, in math's own zip before the last commit of the window
-that lands them, once their rules are final, unless the passes take
-those headers themselves, as the owner's note asks where it can be. A
-proposal, accepted; the generator's part waits on 101's and 102's final
-rules and on whether the passes take math's generated headers
-themselves. Recommended: as proposed, once the owner rules 101 and 102.
-Ruled 2026.12.11 (05:12): A, as recommended, with his note that the
-tree-wide passes' owners fix their script, or the headers, where they
-can.</li>
-</ul>
-<h3 id="18-the-reduction-and-the-wraps">1.8 The reduction and the
+<h3 id="17-the-reduction-and-the-wraps">1.7 The reduction and the
 wraps</h3>
 <ul>
 <li>S561. When: when Lefèvre's lists for the sine on [2.57, 2^11) and
@@ -570,7 +557,7 @@ Lefèvre's lists, with S561's. Recommended: as taken; the runs of the
 tangent there read with the sine's when Lefèvre's lists are to hand.
 Ruled 2026.12.05 (18:57): A, as recommended.</li>
 </ul>
-<h3 id="19-the-logarithms">1.9 The logarithms</h3>
+<h3 id="18-the-logarithms">1.8 The logarithms</h3>
 <ul>
 <li>S624. When: when a published list of log10's hardest cases is to
 hand, with S561's; minor. Minor: log10's hardest cases to be read from a
@@ -582,7 +569,7 @@ hand, with S624's; minor. Minor: log1p's hardest cases to be read from a
 published list, with S624's. Recommended: as taken; log1p's runs read
 from a published list when one is to hand. Taken.</li>
 </ul>
-<h3 id="110-the-stumpff-functions">1.10 The Stumpff functions</h3>
+<h3 id="19-the-stumpff-functions">1.9 The Stumpff functions</h3>
 <ul>
 <li>S573. When: when the doubles whose square root lies nearest a
 multiple of pi/2 are searched for, if the claim is to be proven; minor.
@@ -591,7 +578,7 @@ Recommended: as taken; a search for the doubles whose s lies nearest a
 multiple of pi/2, if the claim is to be proven. Ruled 2026.12.05
 (07:27): A, as recommended.</li>
 </ul>
-<h3 id="111-the-c-cores-layout">1.11 The C core's layout</h3>
+<h3 id="110-the-c-cores-layout">1.10 The C core's layout</h3>
 <ul>
 <li>S596. When: at the next step that touches <code>tangent.h</code> or
 the exponential's helpers; minor. Minor; the plan's two files and the
@@ -17778,10 +17765,10 @@ math's files, <code>--check</code> failing until math's next zip; the
 generator running the passes' scripts. Recommended: as proposed, once
 the owner rules 101 and 102. Ruled 2026.12.11 (05:12): A, as
 recommended, with his note that the tree-wide passes' owners fix their
-script, or the headers, where they can. <strong>Flag:</strong> a
-proposal, accepted; the generator's part waits on 101's and 102's final
-rules and on whether the passes take math's generated headers
-themselves.</p>
+script, or the headers, where they can. Done in the window of 2026.12.11
+(<code>3ed8f3cd</code>, <code>17190b32</code>): the generator takes both
+rules itself, the empty lines by the CI script's own fix and the tag in
+its banner, as his note asked; kept in chunk 86 (S631).</p>
 </blockquote>
 <h3 id="s607-to-s612-chunk-81-20261211">S607 to S612: chunk 81,
 2026.12.11</h3>
@@ -18752,6 +18739,104 @@ with expm1 beside exp, whose phases chunk 86 is to put it on; against, a
 zip that needs five before it. The alternatives: a new part for log1p
 and expm1; waiting for them to land, days of the window lost.
 Recommended: as taken. Taken.</p>
+</blockquote>
+<h3 id="s631-and-s632-chunk-86-20261212">S631 and S632: chunk 86,
+2026.12.12</h3>
+<p>The record:
+<code>_handoffs/math98_chunk86_2026.12.12/README.md</code>.</p>
+<p>Chunk 86's decisions, S631 and S632: the window's two changes to the
+generator, reviewed, and chunks 83 to 85 cut again over the owner's main
+of 2026.12.11, <code>e49b0483</code>, which holds chunks 80 to 82, as
+the relay of that evening asks: "Cut your chunks over the pushed main
+from now on". No new code: the three chunks' work as delivered on
+2026.12.11, its decisions, S616 to S630, as taken. Chunk 85's decisions
+are still open.</p>
+<p><strong>S631. The window's two changes to the generator, in the
+owner's main, kept as written. <code>driver.py</code> passes every
+header it writes through <code>scripts/ci/blank_lines.py</code>'s own
+fix, loaded from the tree, so that the generator and the empty-line rule
+cannot disagree (decision 185's note, S606's script);
+<code>common.py</code>'s banner title is <code>* djinterp [math]</code>,
+as decision 102 rules. Over main, <code>--check</code> passes, and the
+generator, with chunks 83's to 85's changes, writes their headers as the
+rule and the tag ask.</strong> Read in main's commits
+<code>3ed8f3cd</code> and <code>17190b32</code>: the fix runs after the
+fold, on each header's whole text, and changes no other line; the title
+is the only line of <code>common.py</code> changed. They do S606's part,
+the generator taking decisions 101 and 102, which leaves the outstanding
+decisions: 28. Beside them, one finding on the pass itself:
+<code>blank_lines.py --fix . &lt;files&gt;</code> fixes every file it is
+named, whatever its kind, where a folder it walks yields only C and C++
+sources. Named the generator's <code>.py</code> files, it takes out the
+second empty line between their definitions and moves those around the
+rules in the C text they hold: 82 lines out and 4 in, over the five in
+chunks 80's to 82's zips. Math runs it over its <code>.h</code> and
+<code>.c</code> files alone; the note to the window asks that a named
+file be filtered as a walked one is, by its extension and
+<code>is_data</code>.</p>
+<ul>
+<li>Alternative: the generator writing the empty lines in its own text:
+a second statement of the rule, which is how the 90 headers came to
+differ.</li>
+<li>Alternative: <code>[c][math]</code> kept in the generator's banner:
+against 102 as ruled, and the style check, which now checks every tag
+exactly.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one statement of the empty-line
+rule, the CI script's, which the generator applies to what it writes, so
+that the two cannot drift apart again; the tag as decision 102 ruled it,
+which the style check now checks exactly; neither change touches a line
+the generator wrote before but those two rules'. Against: the generator
+now loads a CI script from the tree, and a change to that script changes
+the headers at the next run; which is the point. The alternatives: the
+rule written into the generator's own text, the drift that left 90
+headers different; the old tag, against the ruling. Recommended: as
+taken. Taken.</p>
+</blockquote>
+<p><strong>S632. Chunks 83, 84 and 85 cut again over the owner's main of
+2026.12.11, <code>e49b0483</code> (tree <code>c95a034d</code>), each
+over the one before, and chunk 86's pages after them; the four zips
+replace 2026.12.11's three, chunk 83's among them, held for Monday
+12-14's window. Each chunk's files as delivered: its C files,
+<code>math_common.h</code>, the tests and the references, through
+<code>blank_lines.py --fix</code> and
+<code>banner_tags.py --write</code>, a references header that the tags'
+pass skips as generated given <code>[math]</code> by hand; its generator
+files whole; its headers written by the generator over main; its pages
+whole. Nothing else differs: over the three chunks, 9 files, 11 lines
+added and 25 taken out, every one an empty line or a banner's title. The
+window lays each as cut, and the passes find nothing left to
+change.</strong> <code>tools/recut_c86.py</code> makes each and checks
+that main touched none of a chunk's files but by the passes; laying
+chunk 85's tip's files over main by hand, the passes and the generator
+give the same tree, file for file. The <code>--base-of</code> of each
+names <code>e49b04834</code> and the re-cut zips before it. S620's,
+S625's and S630's cuts, on chunk 82's to 84's tips over
+<code>ccf716e09</code>, are this one's now. Its files: chunk 86's zip
+holds the module's three pages, with S631 and S632. The double expm1,
+which S630 named for chunk 86, is chunk 87's.</p>
+<ul>
+<li>Alternative: 2026.12.11's zips laid as they are, the window running
+the two passes over each and the generator after: chunk 83's headers
+carry <code>[c][math]</code> and the old empty lines, so the generator's
+<code>--check</code> fails until it is run, and the passes must be kept
+off the <code>.py</code> files.</li>
+<li>Alternative: one zip for the three chunks: one commit where the
+history has three, each with its message.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the three chunks' zips over the
+main the window will lay them on, so that each lays as cut: no pass for
+the window to run over them, no generator run to make
+<code>--check</code> pass, and nothing for the passes to touch in the
+generator's <code>.py</code> files; the same work, file for file, but
+the empty lines and the banners' titles, checked two ways. Against:
+chunk 83's zip, already held for Monday, is replaced, and the window
+must take the new one in its place. The alternatives: the old zips laid
+with the passes and the generator run after, which works but asks more
+of the window and can misfire on the <code>.py</code> files; one zip for
+the three, one commit for three. Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>
