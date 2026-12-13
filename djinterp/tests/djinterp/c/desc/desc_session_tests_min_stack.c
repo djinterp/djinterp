@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_min_stack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -245,7 +245,8 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_probes[] =
 
 // the top compared with a number or a sum (DS64 A): yes or no, said back
 // in the words desc writes; an empty stack says so; a sum with no value, and
-// what is no number, refused
+// what is no number, refused. "greater than" and "between" read as the
+// relation first (DS66 A), so the sum's own why is the one said
 static const struct dj_tests_desc_exchange dj_internal_tests_desc_compared[] =
 {
     { "is the top greater than 5?",
@@ -271,7 +272,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_compared[] =
     { "is the top of the stack less than 13.5?",
                                   "Yes, the top of the stack is less than "
                                   "13.5." },
-    { "is the top at least 1 divided by 0?",
+    { "is the top greater than 1 divided by 0?",
                                   "1 divided by 0 has no value: it divides "
                                   "by 0." },
     { "is the top greater than the file?",

@@ -497,7 +497,7 @@ namespace en {
     static const DConstruction<lang::english> ci_adj_most = { "ci.adj.most", "CITEM" };
     // CITEM ci.adj.as : as {adj.base} as {ITEM} => (adj $1 (as $2))
     static const DConstruction<lang::english> ci_adj_as = { "ci.adj.as", "CITEM" };
-    // CITEM ci.rel.gt : greater than {ITEM} => (rel > $1)
+    // CITEM ci.rel.gt rank=-1 : greater than {ITEM} => (rel > $1)
     static const DConstruction<lang::english> ci_rel_gt = { "ci.rel.gt", "CITEM" };
     // CITEM ci.rel.gt.more read : more than {ITEM} => (rel > $1)
     static const DConstruction<lang::english> ci_rel_gt_more = { "ci.rel.gt.more", "CITEM" };
@@ -511,7 +511,7 @@ namespace en {
     static const DConstruction<lang::english> ci_rel_le = { "ci.rel.le", "CITEM" };
     // CITEM ci.rel.eq : equal to {ITEM} => (rel = $1)
     static const DConstruction<lang::english> ci_rel_eq = { "ci.rel.eq", "CITEM" };
-    // CITEM ci.rel.between : between {ITEM} and {ITEM} => (rel between $1 $2)
+    // CITEM ci.rel.between rank=-1 : between {ITEM} and {ITEM} => (rel betwee...
     static const DConstruction<lang::english> ci_rel_between = { "ci.rel.between", "CITEM" };
     // NP np : {DET} {many PRE} {noun.new.sg} {many POSTS} => (np $3 $1 $2... ...
     static const DConstruction<lang::english> np = { "np", "NP" };

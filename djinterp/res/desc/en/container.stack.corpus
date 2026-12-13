@@ -17,6 +17,8 @@ how many numbers are on the stack?
 is the stack empty?
 is the top at least 5?
 is the top less than 2 plus 3?
+is the top greater than 5?
+is the top between 1 and 9?
 
 ## statements
 the stack holds 5

@@ -41,18 +41,18 @@
 * D_CFG_DESC_PACK_ENTRIES (4,096), D_CFG_DESC_PACK_CONSTRUCTIONS (512),
 * D_CFG_DESC_PACK_MESSAGES (256) and D_CFG_DESC_PACK_SENTENCES (1,024). The
 * width: D_CFG_DESC_FEATURE_BITS (32 or 64, by default the narrowest the built
-* languages need). The style's defaults: D_CFG_DESC_STYLE_*. The ties' defaults:
-* D_CFG_DESC_TIES (1), D_CFG_DESC_TIE_RULES ("near") and D_CFG_DESC_TIE_OFFER
-* (1); and D_CFG_DESC_TIE_TEXT (256), the room desc's djin keeps for the rules'
-* text. The tree's: D_CFG_DESC_TREE ("", none), the tree whose lexicons the
-* djin's sessions read over the built-in ones (DS51 B), and
-* D_CFG_DESC_TREE_TEXT (2,048), the room the djin keeps for its path.
+* languages need). The style's defaults: D_CFG_DESC_STYLE_*. The ties'
+* defaults: D_CFG_DESC_TIES (1), D_CFG_DESC_TIE_RULES ("rank,near") and
+* D_CFG_DESC_TIE_OFFER (1); and D_CFG_DESC_TIE_TEXT (256), the room desc's
+* djin keeps for the rules' text. The tree's: D_CFG_DESC_TREE ("", none), the
+* tree whose lexicons the djin's sessions read over the built-in ones (DS51
+* B), and D_CFG_DESC_TREE_TEXT (2,048), the room the djin keeps for its path.
 *
 *
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -504,11 +504,14 @@ TABLE OF CONTENTS
 //   configuration: the rules that part a tie, in order, as text: their names
 // (near, far, fewer, more, shallow, deep, order, rank, known, heard,
 // machine, first) joined by commas. Each keeps, of the readings still tied,
-// the ones it likes best; a tie the rules leave is refused. "near" by
-// default: each phrase, clause and list goes with the nearest word that can
-// take it.
+// the ones it likes best; a tie the rules leave is refused. "rank,near" by
+// default (DS66 A): first the reading whose lines a grammar ranks first
+// (rank=; the relations "greater than 5" and "between 1 and 5" over great's
+// comparative and where a thing is), and no line of English's grammar is
+// ranked but those, so the rest is near's: each phrase, clause and list
+// goes with the nearest word that can take it.
 #ifndef D_CFG_DESC_TIE_RULES
-    #define D_CFG_DESC_TIE_RULES "near"
+    #define D_CFG_DESC_TIE_RULES "rank,near"
 #endif  // D_CFG_DESC_TIE_RULES
 
 // 1.5.3

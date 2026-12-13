@@ -529,17 +529,18 @@ x the box is bigger
 x the box is big than the file
 x the box is the big
 
-## a complement that relates a thing to a number, a sum or a thing (DS63 A)
+## a complement that relates a thing to a number, a sum or a thing (DS63 A);
+## "greater than" and "between" read another way too, and are ranked first
+## (DS66 A)
+the top is greater than 5
+the top is more than 5 => the top is greater than 5
+is the top greater than 2 plus 3?
 the top is less than 5
 the top is fewer than 5 => the top is less than 5
 the top is at least 5
 the top is at most 5
 the top is equal to 5
 the top is bigger than 5 and between 1 and 9
-## "greater than" is great's comparative too, and "between X and Y" after be
-## is where a thing is too, which the near rule reads first: two readings
-## DS66 is to part, kept on record until then. "more than 5" is written
-## "greater than 5", so it waits on DS66 as well
-~ the top is greater than 5
-~ is the top greater than 2 plus 3?
 the top is between 1 and 5
+is the top between 1 and 5?
+the box is between the door and the wall
