@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -110,6 +110,7 @@ TABLE OF CONTENTS
 #include "../ssh/ssh_wire.h"                 // dj_ssh_reader, dj_ssh_writer
 #include "../net_common.h"                   // dj_net_error
 #include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "./sftp_common_codes.h"             // its enums' values
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                       // uint64_t
@@ -214,35 +215,36 @@ D_EXTERN_C_BEGIN
 // 2.1.1
 // dj_sftp_packet_type
 //   enum: the packet types of version 3, requests then responses.
+// Values: sftp_common_codes.h, 1.
 enum dj_sftp_packet_type
 {
-    D_SFTP_FXP_INIT           = 1,
-    D_SFTP_FXP_VERSION        = 2,
-    D_SFTP_FXP_OPEN           = 3,
-    D_SFTP_FXP_CLOSE          = 4,
-    D_SFTP_FXP_READ           = 5,
-    D_SFTP_FXP_WRITE          = 6,
-    D_SFTP_FXP_LSTAT          = 7,
-    D_SFTP_FXP_FSTAT          = 8,
-    D_SFTP_FXP_SETSTAT        = 9,
-    D_SFTP_FXP_FSETSTAT       = 10,
-    D_SFTP_FXP_OPENDIR        = 11,
-    D_SFTP_FXP_READDIR        = 12,
-    D_SFTP_FXP_REMOVE         = 13,
-    D_SFTP_FXP_MKDIR          = 14,
-    D_SFTP_FXP_RMDIR          = 15,
-    D_SFTP_FXP_REALPATH       = 16,
-    D_SFTP_FXP_STAT           = 17,
-    D_SFTP_FXP_RENAME         = 18,
-    D_SFTP_FXP_READLINK       = 19,
-    D_SFTP_FXP_SYMLINK        = 20,
-    D_SFTP_FXP_STATUS         = 101,
-    D_SFTP_FXP_HANDLE         = 102,
-    D_SFTP_FXP_DATA           = 103,
-    D_SFTP_FXP_NAME           = 104,
-    D_SFTP_FXP_ATTRS          = 105,
-    D_SFTP_FXP_EXTENDED       = 200,
-    D_SFTP_FXP_EXTENDED_REPLY = 201
+    D_SFTP_FXP_INIT           = D_SFTP_FXP_INIT_V,
+    D_SFTP_FXP_VERSION        = D_SFTP_FXP_VERSION_V,
+    D_SFTP_FXP_OPEN           = D_SFTP_FXP_OPEN_V,
+    D_SFTP_FXP_CLOSE          = D_SFTP_FXP_CLOSE_V,
+    D_SFTP_FXP_READ           = D_SFTP_FXP_READ_V,
+    D_SFTP_FXP_WRITE          = D_SFTP_FXP_WRITE_V,
+    D_SFTP_FXP_LSTAT          = D_SFTP_FXP_LSTAT_V,
+    D_SFTP_FXP_FSTAT          = D_SFTP_FXP_FSTAT_V,
+    D_SFTP_FXP_SETSTAT        = D_SFTP_FXP_SETSTAT_V,
+    D_SFTP_FXP_FSETSTAT       = D_SFTP_FXP_FSETSTAT_V,
+    D_SFTP_FXP_OPENDIR        = D_SFTP_FXP_OPENDIR_V,
+    D_SFTP_FXP_READDIR        = D_SFTP_FXP_READDIR_V,
+    D_SFTP_FXP_REMOVE         = D_SFTP_FXP_REMOVE_V,
+    D_SFTP_FXP_MKDIR          = D_SFTP_FXP_MKDIR_V,
+    D_SFTP_FXP_RMDIR          = D_SFTP_FXP_RMDIR_V,
+    D_SFTP_FXP_REALPATH       = D_SFTP_FXP_REALPATH_V,
+    D_SFTP_FXP_STAT           = D_SFTP_FXP_STAT_V,
+    D_SFTP_FXP_RENAME         = D_SFTP_FXP_RENAME_V,
+    D_SFTP_FXP_READLINK       = D_SFTP_FXP_READLINK_V,
+    D_SFTP_FXP_SYMLINK        = D_SFTP_FXP_SYMLINK_V,
+    D_SFTP_FXP_STATUS         = D_SFTP_FXP_STATUS_V,
+    D_SFTP_FXP_HANDLE         = D_SFTP_FXP_HANDLE_V,
+    D_SFTP_FXP_DATA           = D_SFTP_FXP_DATA_V,
+    D_SFTP_FXP_NAME           = D_SFTP_FXP_NAME_V,
+    D_SFTP_FXP_ATTRS          = D_SFTP_FXP_ATTRS_V,
+    D_SFTP_FXP_EXTENDED       = D_SFTP_FXP_EXTENDED_V,
+    D_SFTP_FXP_EXTENDED_REPLY = D_SFTP_FXP_EXTENDED_REPLY_V
 };
 
 // 2.1.2
@@ -264,15 +266,15 @@ enum dj_sftp_status_code
 
 // 2.1.3
 // dj_sftp_open_flag
-//   enum: the bits of SSH_FXP_OPEN's pflags.
+//   enum: the bits of SSH_FXP_OPEN's pflags. Values: sftp_common_codes.h, 2.
 enum dj_sftp_open_flag
 {
-    D_SFTP_OPEN_READ      = 0x01,  // open for reading
-    D_SFTP_OPEN_WRITE     = 0x02,  // open for writing
-    D_SFTP_OPEN_APPEND    = 0x04,  // every write goes to the end
-    D_SFTP_OPEN_CREATE    = 0x08,  // create the file if it is missing
-    D_SFTP_OPEN_TRUNCATE  = 0x10,  // empty an existing file
-    D_SFTP_OPEN_EXCLUSIVE = 0x20   // with CREATE: fail if the file exists
+    D_SFTP_OPEN_READ      = D_SFTP_OPEN_READ_V,
+    D_SFTP_OPEN_WRITE     = D_SFTP_OPEN_WRITE_V,
+    D_SFTP_OPEN_APPEND    = D_SFTP_OPEN_APPEND_V,
+    D_SFTP_OPEN_CREATE    = D_SFTP_OPEN_CREATE_V,
+    D_SFTP_OPEN_TRUNCATE  = D_SFTP_OPEN_TRUNCATE_V,
+    D_SFTP_OPEN_EXCLUSIVE = D_SFTP_OPEN_EXCLUSIVE_V
 };
 
 // 2.1.4
