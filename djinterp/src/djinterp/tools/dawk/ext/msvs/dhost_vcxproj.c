@@ -2642,6 +2642,9 @@ d_internal_vcxproj_remove_item(
  * @param[out]    _out     receives the element's handle, or -1.
  * @param[in]     _before  whether it goes before the sibling the handle names.
  * @return true, always.
+ *
+ * Long as the handle and the arguments are checked, the arguments copied, the
+ * element added and the copies freed, each a few lines.
  */
 static
 bool

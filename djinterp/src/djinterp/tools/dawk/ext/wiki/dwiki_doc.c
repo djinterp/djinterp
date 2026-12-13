@@ -1047,15 +1047,20 @@ typedef void (*dj_internal_fn_span)(const struct dj_wiki* _wiki,
                                     size_t*              _out_end);
 
 // 4.1.3
+// dj_internal_fn_count
+//   function: how many records of a kind a page has.
+typedef size_t (*dj_internal_fn_count)(const struct dj_wiki* _wiki);
+
+// 4.1.4
 // dj_internal_kind
 //   struct: a kind of record: its name, how many a page has, its span,
 //   and its comparison.
 struct dj_internal_kind
 {
-    const char*        name;
-    size_t             (*count)(const struct dj_wiki* _wiki);
-    dj_internal_fn_span span;
-    dj_internal_fn_same same;
+    const char*          name;
+    dj_internal_fn_count count;
+    dj_internal_fn_span  span;
+    dj_internal_fn_same  same;
 };
 
 /**
@@ -2818,6 +2823,9 @@ d_internal_headings_spaced(
  *                          start.
  * @param[in]     _added    how many sections more the page must have after.
  * @return true when kept; false otherwise, the document saying why.
+ *
+ * Long as the text is given the line endings the page needs, put in place, and
+ * checked to make the sections asked for, each a few lines.
  */
 static
 bool

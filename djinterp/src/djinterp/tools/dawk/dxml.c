@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/dawk/dxml.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dxml.h"  // corresponding header
 // std
@@ -376,6 +376,8 @@ d_xml_is(
 d_xml_attribute
   Walks the attributes as name, `=`, quoted value; an attribute without a
 quoted value ends the walk, since the rest cannot be read reliably.
+  Long as an attribute's name, its `=` and its quoted value are each read in
+turn, in one walk.
 */
 bool
 d_xml_attribute(

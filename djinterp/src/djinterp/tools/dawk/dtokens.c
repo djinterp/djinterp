@@ -812,6 +812,36 @@ d_internal_clang_next(
 }
 
 /**
+ * @brief Reads the dump's next record that is not blank.
+ *
+ * @param[in,out] _at     where to read from; moved past the record.
+ * @param[in]     _end    the dump's end.
+ * @param[out]    _token  receives the record.
+ * @return true for a record; false at the end of the dump.
+ */
+static
+bool
+d_internal_clang_advance(
+    const char**                    _at,
+    const char*                     _end,
+    struct dj_internal_clang_token* _token
+)
+{
+    bool more = false;
+
+    // past each blank record to the first that is not
+    do
+    {
+        more = d_internal_clang_next(_at,
+                                     _end,
+                                     _token);
+    } while ( (more) &&
+              (d_internal_clang_blank(_token)) );
+
+    return more;
+}
+
+/**
  * @brief A disagreement, once: where, what parse's lexer read, what Clang did.
  *
  * @param[in,out] _report  the stream a difference is said on.
@@ -994,16 +1024,9 @@ d_internal_clang_compare(
     bool                           more    = false;
     size_t                         i       = 0u;
 
-    // D_INTERNAL_CLANG_ADVANCE
-    //   macro: reads the next token that is not blank into `next`, setting
-    // `more` to whether there was one.
-    #define D_INTERNAL_CLANG_ADVANCE()                                        \
-        do                                                                    \
-        {                                                                     \
-            more = d_internal_clang_next(&at, end, &next);                    \
-        } while ( (more) && (d_internal_clang_blank(&next)) )
-
-    D_INTERNAL_CLANG_ADVANCE();
+    more = d_internal_clang_advance(&at,
+                                    end,
+                                    &next);
 
     // ours, token by token, against Clang's
     for (; i < _file->count; ++i)
@@ -1026,7 +1049,9 @@ d_internal_clang_compare(
                     (next.line == token->span.line) &&
                     (next.column < last) )
             {
-                D_INTERNAL_CLANG_ADVANCE();
+                more = d_internal_clang_advance(&at,
+                                                end,
+                                                &next);
             }
 
             continue;
@@ -1047,10 +1072,10 @@ d_internal_clang_compare(
             return false;
         }
 
-        D_INTERNAL_CLANG_ADVANCE();
+        more = d_internal_clang_advance(&at,
+                                        end,
+                                        &next);
     }
-
-    #undef D_INTERNAL_CLANG_ADVANCE
 
     // Clang has tokens that ours did not
     if (more)
@@ -2602,6 +2627,9 @@ d_internal_moved_expect_bracket(
  * head begins on; `else`, `while` or `catch` under the `}` before it; inside a
  * `(` or `[`, as d_internal_moved_expect_bracket says; a statement a level in
  * from its block's line, or from its label's.
+ *
+ * Long as each place the layout gives a token is tried in turn, a few lines
+ * each.
  */
 static
 bool

@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_articulate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_articulate.h"  // corresponding header
 // std
@@ -1112,6 +1112,9 @@ d_internal_slide_id(
  *
  * Scenes are the <scene> elements inside <sceneLst>, so the question banks'
  * scenes, which are elsewhere, are not slides of the story.
+ *
+ * Long as the story part is read a tag at a time, the scene list, each scene
+ * and each slide id in it taken as they are met.
  */
 static
 bool
@@ -1483,7 +1486,6 @@ d_internal_build(
 
 // 5.1    Small things
 //------------------------------------------------------------------------------
-
 /**
  * @brief A copy of a string; NULL when memory ran out.
  *
@@ -2820,7 +2822,6 @@ d_internal_map_slide(
 
 // 5.4    The story part's assets
 //------------------------------------------------------------------------------
-
 /**
  * @brief The audio assets of the story part, and its captions: each <audio>
  *        with a GUID, its display name, its captions' GUID and its stream
@@ -3450,7 +3451,6 @@ d_internal_build_layers(
 
 // 5.5    Lengths in the model
 //------------------------------------------------------------------------------
-
 /**
  * @brief A layer's timeline made long enough to hold what ends at _end, in the
  *        model: never shorter, and to the timeline's step.
@@ -3593,7 +3593,6 @@ d_internal_measured(
 
 // 5.6    Adding
 //------------------------------------------------------------------------------
-
 /**
  * @brief The addition, not yet saved, that made a media part; NULL for none.
  *
@@ -3851,7 +3850,6 @@ d_internal_add_audio(
 
 // 5.7    Saving
 //------------------------------------------------------------------------------
-
 /**
  * @brief An added clip's asset, as the story part lists its audio: allocated,
  *        or NULL when memory ran out.
@@ -5134,6 +5132,9 @@ d_internal_close(
  * @param[out]    _problem    receives why it failed.
  * @param[in]     _capacity   the size of `_problem`.
  * @return true when opened; false otherwise, `_problem` saying why.
+ *
+ * Long as the package is opened, its slides found and ordered and its slide
+ * parts kept, each a few lines, with the state let go on a failure.
  */
 static
 bool
@@ -5636,6 +5637,9 @@ d_internal_rewrite(
  * @param[out]    _problem   receives why it failed.
  * @param[in]     _capacity  the size of `_problem`.
  * @return true when applied; false otherwise, `_problem` saying why.
+ *
+ * Long as each XML part's changes are applied, then any checksum no part held
+ * reported.
  */
 static
 bool

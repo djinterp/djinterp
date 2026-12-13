@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dzip.h"  // corresponding header
 // std
@@ -809,9 +809,9 @@ d_internal_dynamic(
         return false;
     }
 
-    short                     lengths[D_INTERNAL_MAX_LITERALS +
-                                      D_INTERNAL_MAX_DISTANCES];
-    struct dj_internal_huffman code_lengths = {0};
+    short                      lengths[D_INTERNAL_MAX_LITERALS +
+                                       D_INTERNAL_MAX_DISTANCES] = {0};
+    struct dj_internal_huffman code_lengths                      = {0};
 
     // the code-length code's lengths come three bits each, in a fixed order
     for (int at = 0; at < 19; ++at)
@@ -1861,6 +1861,9 @@ d_internal_write_entry(
  * @param[in]     _offsets  where each entry begins.
  * @param[in,out] _out      the stream the archive is written to.
  * @return true when written; false when a write fails.
+ *
+ * Long as each directory record is written, then the end record's fields set
+ * one after another.
  */
 static
 bool

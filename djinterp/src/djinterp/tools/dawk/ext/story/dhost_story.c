@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_story.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_story.h"  // corresponding header
 // std
@@ -1697,6 +1697,9 @@ d_story_layer_length(
  *
  * So a file named for the layer "Bonnes pratiques" can call it
  * bonnes-pratiques, and "Epuisement" epuisement.
+ *
+ * Long as the table of Latin-1 letters is laid out here, then each kind of byte
+ * folded in turn.
  */
 static
 bool
@@ -3423,7 +3426,9 @@ d_internal_story_sounds(
 }
 
 // D_INTERNAL_SOUND_TEXT
-//   macro: a host function giving one text of a sound: (n, l, k).
+//   macro: a host function giving one text of a sound: (n, l, k).  A macro,
+//   as it writes a host function for each accessor, the functions alike but
+//   for their names and what they call.
 #define D_INTERNAL_SOUND_TEXT(_fn, _name, _accessor)                           \
     static bool _fn(void*                 _user,                               \
                     struct dj_awk_value** _args,                               \
@@ -3450,7 +3455,8 @@ d_internal_story_sounds(
     }
 
 // D_INTERNAL_SOUND_NUMBER
-//   macro: a host function giving one number of a sound: (n, l, k).
+//   macro: a host function giving one number of a sound: (n, l, k).  A
+//   macro for the reason D_INTERNAL_SOUND_TEXT is one.
 #define D_INTERNAL_SOUND_NUMBER(_fn, _name, _accessor)                         \
     static bool _fn(void*                 _user,                               \
                     struct dj_awk_value** _args,                               \

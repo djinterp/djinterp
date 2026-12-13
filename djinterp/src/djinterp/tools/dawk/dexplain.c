@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/dawk/dexplain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dexplain.h"  // corresponding header
 // std
@@ -633,7 +633,8 @@ d_internal_word_of(
 }
 
 // D_INTERNAL_COUNT_OF
-//   macro: how many elements the array `_array` holds.
+//   macro: how many elements the array `_array` holds.  A macro, as only the
+//   array itself, not a pointer it decays to, knows its size.
 #define D_INTERNAL_COUNT_OF(_array) (sizeof(_array) / sizeof((_array)[0]))
 
 /**

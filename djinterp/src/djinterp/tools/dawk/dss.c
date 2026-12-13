@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/dss.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dss.h"  // corresponding header
 // std
@@ -260,6 +260,9 @@ d_internal_intern_grow(
  *
  * Equal text always yields the same identifier, which is what lets the matcher
  * compare names as integers.
+ *
+ * Long as the table is grown, the text's slot found and the text stored, each a
+ * few lines.
  */
 static
 uint32_t
@@ -1782,6 +1785,9 @@ d_internal_value(
  * Values are appended contiguously, so a run is a first index and a count; a
  * nested call therefore has to complete before the caller records its own
  * range, which the recursion already guarantees.
+ *
+ * Long as the terms are read to the declaration's end into a list of their own,
+ * then appended as one run.
  */
 static
 bool

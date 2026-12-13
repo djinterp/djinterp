@@ -2505,6 +2505,9 @@ d_internal_sln_open(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true; false for a call that cannot mean anything, `_problem` saying
  *         why.
+ *
+ * Long as both forms of a solution are begun here: a .slnx's root, and a .sln's
+ * header and Global's four sections.
  */
 static
 bool
@@ -4091,6 +4094,9 @@ d_internal_sln_add_config_fn(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true; false for a call that cannot mean anything, `_problem` saying
  *         why.
+ *
+ * Long as both forms of a solution are changed here: a .sln's lines, and a
+ * .slnx's build type or platform.
  */
 static
 bool

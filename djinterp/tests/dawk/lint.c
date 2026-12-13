@@ -47,7 +47,7 @@ d_tests_lint_source_of(
     const char* _path
 )
 {
-    static struct dj_source source;
+    static struct dj_source source = {0};
 
     d_source_init(&source,
                   _text,
@@ -74,7 +74,7 @@ d_tests_lint_input_of(
     const char* _path
 )
 {
-    static struct dj_token_node_input input;
+    static struct dj_token_node_input input = {0};
 
     input.source = d_tests_lint_source_of(_text,
                                           _length,
@@ -191,6 +191,9 @@ main
 after it, then each rule's count.
   Returns 0 when the sheet parses, whatever it finds; 2 when too few names are
 given or the sheet does not parse.
+  Nested six deep where a failed declaration is reported by its property,
+inside the walk over each node, each rule and each declaration, for each file
+named.
 */
 int
 main(

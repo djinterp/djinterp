@@ -68,7 +68,7 @@ d_tests_dext_source_of(
     const char* _path
 )
 {
-    static struct dj_source source;
+    static struct dj_source source = {0};
 
     d_source_init(&source,
                   _text,
@@ -95,7 +95,7 @@ d_tests_dext_input_of(
     const char* _path
 )
 {
-    static struct dj_token_node_input input;
+    static struct dj_token_node_input input = {0};
 
     input.source = d_tests_dext_source_of(_text,
                                           _length,
@@ -620,11 +620,11 @@ d_tests_dext_shipped(void)
         return;
     }
 
-    static char  sheet[65536];
-    const size_t length = fread(sheet,
-                                1,
-                                sizeof sheet - 1,
-                                file);
+    static char  sheet[65536] = {0};
+    const size_t length       = fread(sheet,
+                                      1,
+                                      sizeof sheet - 1,
+                                      file);
 
     (void)fclose(file);
     sheet[length] = 0;
@@ -816,11 +816,11 @@ d_tests_dext_shipped_parses(void)
         return;
     }
 
-    static char  text[1 << 16];
-    const size_t length = fread(text,
-                                1,
-                                sizeof text - 1,
-                                file);
+    static char  text[1 << 16] = {0};
+    const size_t length        = fread(text,
+                                       1,
+                                       sizeof text - 1,
+                                       file);
 
     (void)fclose(file);
 

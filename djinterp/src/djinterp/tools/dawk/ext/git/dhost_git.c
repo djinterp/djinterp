@@ -5580,12 +5580,16 @@ d_internal_commit_field(
                                            _commit);
         case 3:  return d_internal_set_number(_out,
                                               (double)_commit->parent_count);
-        case 4: case 5: case 6: case 7:
-                 return d_internal_person_field(_out,
+        case 4:
+        case 5:
+        case 6:
+        case 7:  return d_internal_person_field(_out,
                                                 &_commit->author,
                                                 _field - 4u);
-        case 8: case 9: case 10: case 11:
-                 return d_internal_person_field(_out,
+        case 8:
+        case 9:
+        case 10:
+        case 11: return d_internal_person_field(_out,
                                                 &_commit->committer,
                                                 _field - 8u);
         case 12: return d_internal_set_bytes(_out,
@@ -5782,30 +5786,31 @@ d_internal_git_tag(
     {
         case 0:  set = d_internal_set_hex(_out,
                                           repo,
-                                          &oid);             break;
+                                          &oid);                  break;
         case 1:  set = d_internal_set_hex(_out,
                                           repo,
-                                          &tag.object);      break;
+                                          &tag.object);           break;
         case 2:  set = d_internal_set_text(_out,
                                            d_git_object_type_name(
-                                               tag.type));         break;
+                                               tag.type));        break;
         case 3:  set = d_internal_set_bytes(_out,
                                             tag.name,
-                                            tag.name_length);            break;
-        case 4: case 5: case 6: case 7:
-                 set = (tag.has_tagger)
+                                            tag.name_length);     break;
+        case 4:
+        case 5:
+        case 6:
+        case 7:  set = (tag.has_tagger)
                        ? d_internal_person_field(_out,
                                                  &tag.tagger,
                                                  which - 4u)
                        : d_internal_set_text(_out,
-                                             "");
-                       break;
+                                             "");                 break;
         case 8:  set = d_internal_set_bytes(_out,
                                             tag.message,
-                                            tag.message_length);         break;
+                                            tag.message_length);  break;
         default: set = d_internal_unknown_field(host,
                                                 _out,
-                                                field);      break;
+                                                field);           break;
     }
 
     d_git_object_release(&object);
@@ -6234,7 +6239,7 @@ d_internal_git_ref(
                                           repo,
                                           &oid);              break;
         case 1:  set = d_internal_set_text(_out,
-                                           target);                 break;
+                                           target);           break;
         case 2:  set = (d_git_repo_rev(repo,
                                        peel,
                                        &oid))
@@ -6243,8 +6248,7 @@ d_internal_git_ref(
                                             &oid)
                        : d_internal_repo_fail(host,
                                               _out,
-                                              repo);
-                       break;
+                                              repo);          break;
         default: set = d_internal_unknown_field(host,
                                                 _out,
                                                 field);       break;

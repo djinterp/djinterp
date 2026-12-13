@@ -3564,6 +3564,9 @@ d_internal_wiki_insert_section(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true; false for a call that cannot mean anything, `_problem` saying
  *         why.
+ *
+ * Long as the page, the parent, the new section's level and its place are each
+ * found in turn before it is added.
  */
 static
 bool

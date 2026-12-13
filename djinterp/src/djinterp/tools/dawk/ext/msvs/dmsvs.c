@@ -24,7 +24,8 @@
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memcpy, memset, memcmp, strlen, strchr
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dxml.h"  // d_xml_next, d_xml_decode
+#include "../../../../../../inc/djinterp/tools/dawk/dxml.h"  // d_xml_next,
+                                                             // d_xml_decode
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
                                                              // uint8_t
@@ -805,6 +806,9 @@ d_internal_attributes_problem(
  * @param[out]    _value_length  receives its length.
  * @return true when read; false, `*_at` as it was, when that name does not come
  *         next.
+ *
+ * Long as the space, the name, the `=` and the quoted value are each read in
+ * turn, a few lines each.
  */
 static
 bool

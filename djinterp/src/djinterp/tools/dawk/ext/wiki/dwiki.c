@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -1971,6 +1971,9 @@ d_internal_name_anchors(
  *
  * @param[in,out] _wiki  the records.
  * @return true when made; false when memory runs out.
+ *
+ * Long as the sections are counted, made from their headings, and each given
+ * its end, in three passes.
  */
 static
 bool

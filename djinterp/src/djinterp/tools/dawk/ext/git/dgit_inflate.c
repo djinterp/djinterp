@@ -609,8 +609,8 @@ d_internal_fixed(
     struct dj_internal_inflate* _inflate
 )
 {
-    static struct dj_internal_huffman literals;
-    static struct dj_internal_huffman distances;
+    static struct dj_internal_huffman literals  = {0};
+    static struct dj_internal_huffman distances = {0};
     static bool                       built     = false;
 
     // the codes, built once

@@ -138,6 +138,8 @@ prints none, and names instead each rule of the sheet that no file made fire.
   Returns 0 when it ran, or when no rule went uncovered; 1 when one did; 2 when
 too few names are given, the sheet cannot be read, parsed or bound, or memory
 runs out.
+  Nested six deep where the findings grow, inside the walk over each node, each
+rule and each declaration, for each file named.
 */
 int
 main(

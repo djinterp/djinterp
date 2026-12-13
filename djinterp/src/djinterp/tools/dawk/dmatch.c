@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dmatch.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
@@ -77,6 +77,9 @@ d_internal_same_name(
  * A numeric operator on a non-numeric value never matches, rather than
  * comparing as text: the two readings disagree and the silent one is the wrong
  * one to pick.
+ *
+ * Long as a dispatch on the predicate's operator is, each operator compared on
+ * numbers or on text in a few lines.
  */
 static
 bool

@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dmsvs_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h"  // corresponding header
 // std
@@ -524,6 +524,9 @@ d_internal_same_name(
  * @param[in]     _start  the splice's start.
  * @param[in]     _end    its end.
  * @return true when carried; false when memory runs out.
+ *
+ * Long as the elements before, within and after the splice are each followed in
+ * turn.
  */
 static
 bool

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/dawk/dregistry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dregistry.h"  // corresponding header
 // std
@@ -91,6 +91,8 @@ d_registry_derive
 derivation that needs a source this build does not have - commit history,
 for instance - returns false, and the property is reported as unevaluated
 rather than silently passing.
+  Long as a dispatch on the derivation's function is, each function a few
+lines.
 */
 bool
 d_registry_derive(

@@ -3609,6 +3609,9 @@ d_internal_builtin(
  * @param[in]     _node  the call node.
  * @param[out]    _out   receives the result.
  * @return true if the call completed; false otherwise, with the error raised.
+ *
+ * Long as the function is found, its arity checked, its arguments evaluated and
+ * its result taken, each a few lines.
  */
 static
 bool
@@ -3972,6 +3975,9 @@ d_internal_eval
 case returns.
   Long as awk has kinds of expression: each is a few lines, and splitting the
 switch would scatter one table.
+  Nested eight deep where division tests for zero: inside the dispatch on the
+node's kind, the binary case's two dispatches on the operator, each case its
+own block.
 */
 static
 bool
@@ -5256,6 +5262,8 @@ d_internal_exec
   One case a statement kind; a loop, a function or a rule ends through the
 interpreter's flow, which each case checks.
   Long as awk has kinds of statement, for the reason d_internal_eval is.
+  Nested five deep where a for loop's step is run and checked, inside the
+loop's case of the dispatch on the statement's kind.
 */
 static
 bool
@@ -7125,6 +7133,8 @@ d_internal_run_rules(
 /*
 d_awk_interp_new
   Creates an interpreter over a parsed program.
+  Long as each special variable POSIX defines is given its default here, one
+after another, with ARGV.
 */
 struct dj_awk_interp*
 d_awk_interp_new(

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/drepair.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/drepair.h"  // corresponding header
 // std
@@ -327,6 +327,9 @@ d_internal_summary_column(
  * rule with another - unless the rule states the comment `unmeasured`, of a
  * line no rule measures. The audit is asked as well as the check here, since it
  * is the gate every repair of dcheck's passes.
+ *
+ * Long as the line is read, the comment's column found, the line built and
+ * checked, and the audit asked, each a few lines.
  */
 static
 size_t

@@ -23,7 +23,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_markdown.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <stdlib.h>  // malloc, realloc, free
@@ -1673,6 +1673,9 @@ d_internal_label_length(
  * @param[out] _out_start  receives where its text starts.
  * @param[out] _out_stop   receives where its text stops.
  * @return true for a destination; false otherwise.
+ *
+ * Long as both forms of a destination are read here: in angle brackets, and
+ * bare with its parentheses counted.
  */
 static
 bool
@@ -1901,6 +1904,9 @@ d_internal_find_reference(
  * @param[in]  _at     where to read.
  * @param[out] _parts  receives where its parts are.
  * @return where its line ends; 0 for no definition.
+ *
+ * Long as the label, the destination, the title and the rest of the line are
+ * each read in turn.
  */
 static
 size_t
@@ -3486,6 +3492,9 @@ d_internal_start_item(
  *                         may be NULL.
  * @param[in]  _most       how many cells `_out_cells` has room for.
  * @return how many cells.
+ *
+ * Long as a row is read a cell at a time: its end found, its space trimmed and
+ * its span given.
  */
 static
 size_t
@@ -5360,6 +5369,9 @@ d_internal_autolink(
  * @param[in] _length  the text's length.
  * @param[in] _at      where to read.
  * @return where it ends; 0 for none.
+ *
+ * Long as each kind of inline HTML is recognised in turn: a comment, an
+ * instruction, CDATA and a declaration, then a tag.
  */
 static
 size_t

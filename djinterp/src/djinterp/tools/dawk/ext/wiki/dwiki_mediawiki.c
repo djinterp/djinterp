@@ -9078,16 +9078,14 @@ d_internal_write_escape(
             case '\'': code = (at[1] == '\'') ? "&#39;" : NULL; break;
             case '~':  code = ( (at[1] == '~') &&
                                 (at[2] == '~') )
-                                  ? "&#126;" : NULL;
-                                  break;
+                                  ? "&#126;" : NULL; break;
             case '_':  code = (at[1] == '_') ? "&#95;" : NULL; break;
             case ':':  code = ( (line_start) ||
                                 ( (at[1] == '/') &&
                                   (at[2] == '/') ) ||
                                 (d_internal_ends_protocol(_text,
                                                           at)) )
-                                  ? "&#58;" : NULL;
-                                  break;
+                                  ? "&#58;" : NULL; break;
             default:   break;
         }
 

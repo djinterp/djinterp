@@ -10,7 +10,7 @@
 * path:      /src/djinterp/tools/dawk/dedit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dedit.h"  // corresponding header
 // std
@@ -774,6 +774,8 @@ d_edit_replace_lines
 terminator in one walk, then writes the file once: what came before, the
 new text with each `\n` spelled as the run's first line ended, the run's own
 last terminator, and what came after.
+  Long as the run is found, its line break chosen and the file written back
+once, each a few lines, so that no ending it was not asked about changes.
 */
 bool
 d_edit_replace_lines(

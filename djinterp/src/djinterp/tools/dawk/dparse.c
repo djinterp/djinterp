@@ -961,6 +961,9 @@ d_internal_is_lvalue(
  *                     reported; its line is the node's.
  * @return true if the call is well formed; false otherwise, with the error
  *         recorded.
+ *
+ * Long as the arity table every builtin has is laid out here, then the two
+ * arguments that are places checked.
  */
 static
 bool

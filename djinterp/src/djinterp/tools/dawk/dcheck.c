@@ -1290,6 +1290,41 @@ d_internal_origin(
 }
 
 /**
+ * @brief Writes "file:line", where a line of the combined sheet came from.
+ *
+ * @param[in]  _x      the expansion.
+ * @param[in]  _line   the combined sheet's line, counted from 1.
+ * @param[out] _where  receives the text.
+ * @param[in]  _size   the size of `_where`.
+ */
+static
+void
+d_internal_where(
+    const struct dj_internal_expansion* _x,
+    uint32_t                            _line,
+    char*                               _where,
+    size_t                              _size
+)
+{
+    const char* file  = NULL;
+    uint32_t    line  = 0;
+    const char* layer = NULL;
+
+    d_internal_origin(_x,
+                      _line,
+                      &file,
+                      &line,
+                      &layer);
+    (void)snprintf(_where,
+                   _size,
+                   "%s:%u",
+                   file,
+                   line);
+
+    return;
+}
+
+/**
  * @brief Appends a sheet to the combined text, replacing each `@import "path"
  *        [layer(name)];` line with the imported sheet's own expansion.
  *
@@ -1628,6 +1663,55 @@ d_internal_expansion_free(
 }
 
 /**
+ * @brief The index in `_order` of the layer `_name`, copied in at the end when
+ *        it is new and there is room.
+ *
+ * @param[in,out] _order   the layer names in precedence order, each copied
+ *                         out whole.
+ * @param[in,out] _named   how many `_order` holds, counted up by a name
+ *                         copied in.
+ * @param[in]     _name    the name, not terminated.
+ * @param[in]     _length  the name's length, in characters.
+ * @return the name's index; `*_named` when it is new and there is no room.
+ */
+static
+size_t
+d_internal_layer_index(
+    char        _order[][64],
+    size_t*     _named,
+    const char* _name,
+    size_t      _length
+)
+{
+    // a name already in the order keeps its place
+    for (size_t at = 0; at < *_named; ++at)
+    {
+        if ( (strlen(_order[at]) == _length) &&
+             (strncmp(_order[at],
+                      _name,
+                      _length) == 0) )
+        {
+            return at;
+        }
+    }
+
+    const size_t index = *_named;
+
+    // a new name joins the end, when there is room for it
+    if ( (index < 128u) &&
+         (_length < 64u) )
+    {
+        (void)memcpy(_order[index],
+                     _name,
+                     _length);
+        _order[index][_length] = '\0';
+        ++*_named;
+    }
+
+    return index;
+}
+
+/**
  * @brief Gives every rule its layer rank.
  *
  * @param[in,out] _sheet  the combined sheet.
@@ -1637,9 +1721,6 @@ d_internal_expansion_free(
  * or an import's layer() - and later layers outrank earlier ones.  Unlayered
  * rules outrank every layer, as in CSS. Only called when layers are in force:
  * otherwise every rank stays zero and ranking reduces to first match.
- *
- * Long as the layers' names are gathered, ordered by precedence and given to
- * each rule in one pass, its macro beside it.
  */
 static
 void
@@ -1652,31 +1733,6 @@ d_internal_assign_layers(
     // the middle of a prelude does not know where its name ends
     char   order[128][64] = {0};
     size_t named          = 0;
-
-    // D_INTERNAL_LAYER_INDEX
-    //   macro: sets `out` to the index in `order` of the layer `name`, of
-    // `length` characters, copying the name in at the end when it is new
-    // and there is room.
-    #define D_INTERNAL_LAYER_INDEX(name, length, out)                         \
-        do                                                                    \
-        {                                                                     \
-            (out) = named;                                                    \
-            for (size_t k_ = 0; k_ < named; ++k_)                             \
-            {                                                                 \
-                if ((strlen(order[k_]) == (length)) &&                        \
-                    (strncmp(order[k_], (name), (length)) == 0))              \
-                {                                                             \
-                    (out) = k_;                                               \
-                    break;                                                    \
-                }                                                             \
-            }                                                                 \
-            if (((out) == named) && (named < 128u) && ((length) < 64u))       \
-            {                                                                 \
-                (void)memcpy(order[named], (name), (length));                 \
-                order[named][(length)] = '\0';                                \
-                ++named;                                                      \
-            }                                                                 \
-        } while (0)
 
     // declared order first: every @layer statement, in sheet order
     for (size_t at = 0; at < d_dss_at_rule_count(_sheet); ++at)
@@ -1720,12 +1776,10 @@ d_internal_assign_layers(
                 break;
             }
 
-            size_t unused = 0;
-
-            D_INTERNAL_LAYER_INDEX(start,
-                                   (size_t)(scan - start),
-                                   unused);
-            (void)unused;
+            (void)d_internal_layer_index(order,
+                                         &named,
+                                         start,
+                                         (size_t)(scan - start));
         }
     }
 
@@ -1749,11 +1803,10 @@ d_internal_assign_layers(
 
         if (layer)
         {
-            size_t index = 0;
-
-            D_INTERNAL_LAYER_INDEX(layer,
-                                   strlen(layer),
-                                   index);
+            const size_t index = d_internal_layer_index(order,
+                                                        &named,
+                                                        layer,
+                                                        strlen(layer));
 
             rank = (uint32_t)index + 1u;
         }
@@ -1762,8 +1815,6 @@ d_internal_assign_layers(
                                    at,
                                    rank);
     }
-
-    #undef D_INTERNAL_LAYER_INDEX
 
     return;
 }
@@ -2038,20 +2089,6 @@ main(
     // "file:line" for a line of the combined sheet
     char where[D_CHECK_PATH_MAX + 32] = {0};
 
-    // D_INTERNAL_WHERE
-    //   macro: writes into `where` the "file:line" of the combined sheet's
-    // line `line_`.
-    #define D_INTERNAL_WHERE(line_)                                           \
-        do                                                                    \
-        {                                                                     \
-            const char* file_  = NULL;                                        \
-            uint32_t    at_    = 0;                                           \
-            const char* layer_ = NULL;                                        \
-            d_internal_origin(&expansion, (line_), &file_, &at_, &layer_);    \
-            (void)layer_;                                                     \
-            (void)snprintf(where, sizeof(where), "%s:%u", file_, at_);       \
-        } while (0)
-
     struct dj_dss_error        error = {0};
     struct dj_dss_sheet* const sheet = d_dss_parse(source,
                                                    read,
@@ -2059,7 +2096,10 @@ main(
 
     if (!sheet)
     {
-        D_INTERNAL_WHERE(error.line);
+        d_internal_where(&expansion,
+                         error.line,
+                         where,
+                         sizeof(where));
         (void)fprintf(stderr,
                       "%s:%u: %s\n",
                       where,
@@ -2113,7 +2153,10 @@ main(
 
             if (!space)
             {
-                D_INTERNAL_WHERE(at_rule->line);
+                d_internal_where(&expansion,
+                                 at_rule->line,
+                                 where,
+                                 sizeof(where));
                 (void)fprintf(stderr,
                               "%s: @set needs a name and a value\n",
                               where);
@@ -2139,7 +2182,10 @@ main(
                             problem,
                             sizeof(problem)))
         {
-            D_INTERNAL_WHERE(at_rule->line);
+            d_internal_where(&expansion,
+                             at_rule->line,
+                             where,
+                             sizeof(where));
             (void)fprintf(stderr,
                           "%s: %s\n",
                           where,
@@ -2213,7 +2259,10 @@ main(
                             &bad_line,
                             &bad_name))
     {
-        D_INTERNAL_WHERE(bad_line);
+        d_internal_where(&expansion,
+                         bad_line,
+                         where,
+                         sizeof(where));
         (void)fprintf(stderr,
                       "%s: selector '%s' is not supported and "
                       "would match nothing\n",
@@ -2237,7 +2286,10 @@ main(
                                &unknown_name,
                                &unknown_why))
         {
-            D_INTERNAL_WHERE(unknown_line);
+            d_internal_where(&expansion,
+                             unknown_line,
+                             where,
+                             sizeof(where));
             (void)fprintf(stderr,
                           "%s: property '%s' is refused: %s\n",
                           where,
@@ -2273,7 +2325,10 @@ main(
                                     declaration->first_value)->text),
                                     &unused)) )
             {
-                D_INTERNAL_WHERE(declaration->line);
+                d_internal_where(&expansion,
+                                 declaration->line,
+                                 where,
+                                 sizeof(where));
                 (void)fprintf(stderr,
                               "%s: severity must be off, advise, "
                               "warn or error\n",
