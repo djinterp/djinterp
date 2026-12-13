@@ -5,7 +5,7 @@
     #include <io.h>  // _findfirst
 #endif
 
-// d_value
+// dj_value
 //   variable: positive above: the #endif closes the includes, and one
 // empty line follows it.
-int d_value = 0;
+int dj_value = 0;

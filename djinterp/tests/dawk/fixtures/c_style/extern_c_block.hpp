@@ -8,7 +8,7 @@ extern "C"
     d_block_indented(
         int _a
     );
-    int d_block_indented_too;
+    int dj_block_indented_too;
 }
 
 extern "C"
@@ -24,10 +24,10 @@ extern "C" {
 #endif
 
 #if defined(D_GUARD_FIXTURE_FEATURE)
-int d_guard_featured;
+int dj_guard_featured;
 #endif
 
-int d_guard_plain;
+int dj_guard_plain;
 
 #if D_ENV_LANG_USING_CPP
 }

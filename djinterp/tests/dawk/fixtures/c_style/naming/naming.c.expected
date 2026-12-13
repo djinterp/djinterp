@@ -3,5 +3,7 @@ tests/dawk/fixtures/c_style/naming/naming.c:19:7: a union djinterp defines is dj
 tests/dawk/fixtures/c_style/naming/naming.c:27:6: an enum djinterp defines is dj_-prefixed
 tests/dawk/fixtures/c_style/naming/naming.c:50:9: a macro djinterp defines is D_-prefixed
 tests/dawk/fixtures/c_style/naming/naming.c:54:1: a typedef may not hide a struct, union or enum
-tests/dawk/fixtures/c_style/naming/naming.c:66:9: a parameter's name begins with one underscore
-tests/dawk/fixtures/c_style/naming/naming.c:76:1: a void function ends with an explicit return
+tests/dawk/fixtures/c_style/naming/naming.c:62:18: a name djinterp declares is dj_-prefixed, but a function's
+tests/dawk/fixtures/c_style/naming/naming.c:66:12: a name djinterp declares is dj_-prefixed, but a function's
+tests/dawk/fixtures/c_style/naming/naming.c:78:9: a parameter's name begins with one underscore
+tests/dawk/fixtures/c_style/naming/naming.c:88:1: a void function ends with an explicit return

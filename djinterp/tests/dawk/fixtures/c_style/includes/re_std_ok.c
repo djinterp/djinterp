@@ -9,4 +9,4 @@
 #include "../../re_std/cstdint/dstdint.h"  // uint32_t
 
 
-int d_value = 0;
+int dj_value = 0;

@@ -49,13 +49,25 @@ enum bad_enum
 //   macro: positive -- no D_ prefix.
 #define BAD_MACRO 2
 
-// d_hidden
+// dj_hidden
 //   type: positive -- hides a struct.
-typedef struct dj_good d_hidden;
+typedef struct dj_good dj_hidden;
 
-// d_callback
+// dj_callback
 //   type: negative -- a function pointer.
-typedef int (*d_callback)(int _value);
+typedef int (*dj_callback)(int _value);
+
+// d_bad_size
+//   type: positive -- a typedef's name takes dj_, not d_.
+typedef unsigned d_bad_size;
+
+// d_bad_count
+//   variable: positive -- a file-scope name takes dj_, not d_.
+static int d_bad_count = 0;
+
+// dj_good_count
+//   variable: negative.
+static int dj_good_count = 0;
 
 /*
 d_named

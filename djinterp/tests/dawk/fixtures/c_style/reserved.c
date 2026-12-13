@@ -6,9 +6,9 @@
 struct dj_reserved
 {
     int __count;                  // positive
-    int d_ok__not;                // positive
+    int dj_ok__not;                // positive
     int _Upper;                   // positive
-    int d_ok;                     // negative
+    int dj_ok;                     // negative
 };
 
 int

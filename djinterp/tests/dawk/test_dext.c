@@ -11,7 +11,7 @@
 * path:      /tests/dawk/test_dext.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 // djinterp
 #include "../../inc/djinterp/tools/dawk/dmatch.h"              // d_match_rule
@@ -648,7 +648,7 @@ d_tests_dext_shipped(void)
                                           "    int _x;\n};\n") == 1,
                   "sheet: a bad tag");
     d_tests_check(d_tests_dext_violations(sheet,
-                                          "typedef struct d_x d_x_t;\n") == 1,
+                                          "typedef struct dj_x dj_x_t;\n") == 1,
                   "sheet: a hiding typedef");
     d_tests_check(d_tests_dext_violations(sheet,
                                           "/*\nd_f\n  planted.\n*/\n"
