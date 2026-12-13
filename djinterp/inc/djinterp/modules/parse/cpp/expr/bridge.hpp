@@ -6,11 +6,11 @@
 *   to_expression() builds v1's expression<OpId, Atom> from a v2 subtree,
 * iteratively, by the face's fold: each application through the caller's
 * `op_of`, each leaf through its `atom_of`, both given the node's
-* DNodeView. So math's folds, its simplifier and lane D's layout keep their
-* v1 term while math's parser moves to v2 (design 17.1, step 3). v1's term
-* is an alias no argument deduces through, so OpId and Atom are given:
-* to_expression<OpId, Atom>(...). A node a chain shares is built once, and
-* v1's nodes, held by shared pointer, share it too.
+* DNodeView. So math's folds, its simplifier and the document layout keep
+* their v1 term while math's parser moves to v2 (design 17.1, step 3).
+* v1's term is an alias no argument deduces through, so OpId and Atom are
+* given: to_expression<OpId, Atom>(...). A node a chain shares is built
+* once, and v1's nodes, held by shared pointer, share it too.
 *   from_operator_signature() defines a v1 table's operators in a v2
 * signature, for a language moving its table: prefix, infix and postfix
 * rows with their precedence (both bind the higher tighter), associativity,

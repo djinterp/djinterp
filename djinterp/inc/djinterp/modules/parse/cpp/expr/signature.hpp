@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/signature.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -78,7 +78,7 @@ NS_EXPR
 //   class: a mixfix operator's descriptor (signature.h 2.1.1), zeroed, with
 // builders: bracket() for the common two parts, list() to make its hole a
 // list, rows() for a list in rows, with_tail() for an operand after the last
-// part, in() for the mode its holes are read in (F18).
+// part, in() for the mode its holes are read in (design decision 18).
 class DMixfix : public ::dj_parse_expr_mixfix
 {
 public:

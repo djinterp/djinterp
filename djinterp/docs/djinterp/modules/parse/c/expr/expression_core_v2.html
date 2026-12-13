@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Expression core v2: the design</title>
+ 
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />   <title>Expression core v2: the design</title>
   <style>
     html {
       color: #1a1a1a;
@@ -183,41 +183,41 @@
       { position: relative; left: -4em; counter-increment: source-line; }
     pre.numberSource code > span > a:first-child::before
       { content: counter(source-line);
-        position: relative; left: -1em; text-align: right; vertical-align: baseline;
-        border: none; display: inline-block;
+        position: relative; left: -1em; text-align: right; vertical-align:
+baseline;         border: none; display: inline-block;
         -webkit-touch-callout: none; -webkit-user-select: none;
         -khtml-user-select: none; -moz-user-select: none;
         -ms-user-select: none; user-select: none;
         padding: 0 4px; width: 4em;
         color: #aaaaaa;
       }
-    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; 
+padding-left: 4px; }     div.sourceCode
       {   }
     @media screen {
-    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-    }
+    pre > code.sourceCode > span > a:first-child::before { text-decoration:
+underline; }     }
     code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-    code span.at { color: #7d9029; } /* Attribute */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /*
+Annotation */     code span.at { color: #7d9029; } /* Attribute */
     code span.bn { color: #40a070; } /* BaseN */
     code span.bu { color: #008000; } /* BuiltIn */
     code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
     code span.ch { color: #4070a0; } /* Char */
     code span.cn { color: #880000; } /* Constant */
     code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
-    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-    code span.dt { color: #902000; } /* DataType */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /*
+CommentVar */     code span.do { color: #ba2121; font-style: italic; } /*
+Documentation */     code span.dt { color: #902000; } /* DataType */
     code span.dv { color: #40a070; } /* DecVal */
     code span.er { color: #ff0000; font-weight: bold; } /* Error */
     code span.ex { } /* Extension */
     code span.fl { color: #40a070; } /* Float */
     code span.fu { color: #06287e; } /* Function */
     code span.im { color: #008000; font-weight: bold; } /* Import */
-    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
-    code span.op { color: #666666; } /* Operator */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /*
+Information */     code span.kw { color: #007020; font-weight: bold; } /*
+Keyword */     code span.op { color: #666666; } /* Operator */
     code span.ot { color: #007020; } /* Other */
     code span.pp { color: #bc7a00; } /* Preprocessor */
     code span.sc { color: #4070a0; } /* SpecialChar */
@@ -225,28 +225,28 @@
     code span.st { color: #4070a0; } /* String */
     code span.va { color: #19177c; } /* Variable */
     code span.vs { color: #4070a0; } /* VerbatimString */
-    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-  </style>
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /*
+Warning */   </style>
 </head>
 <body>
 <h1 id="expression-core-v2-the-design">Expression core v2: the
 design</h1>
-<p>Lane F, for agreement with lanes E, G and H and the math session by
-Friday 2026-11-06. The design is the contract: anything that changes it
-after Friday goes back to the lanes it touches.</p>
+<p>Parse's design, for agreement with option_env, the command language,
+dawk and the math session by Friday 2026-11-06. The design is the contract:
+anything that changes it after Friday goes back to the lanes it touches.</p>
 <p><strong>Status, Friday 11-13.</strong> The C core is built and
 tested: term, signature, parser with its sub-parse and hole modes,
 diagnostics, folds, walks, the renderer, the default scanner and the
 caller's scratch, with every case of sections 6.3 and 6.4 in its suite,
 on DTest 2.0's C face. Friday 11-13 adds the <code>parse</code> settings
-group on lane E's option_env (section 11), the C++98 face and the bridge
+group on option_env (section 11), the C++98 face and the bridge
 to v1 (section 13), and the face's suite, which holds the face to the C
 API node for node (section 14). Section 21 lists what is there, what is
-measured, and what building it changed in this text. Lanes E, G and H
-answered section 20 on 11-05 and since; their answers are folded in, and
-decisions F15 to F19 came of them. The owner ruled S190 for core v2 on
-11-08. The round trip at 100,000 terms and the fuzz harness, as suites
-of their own, move to week 3 (section 18).</p>
+measured, and what building it changed in this text. The owners of
+option_env, the command language and dawk answered section 20 on 11-05
+and since; their answers are folded in, and decisions 15 to 19 came of them. The
+owner ruled S190 for core v2 on 11-08. The round trip at 100,000 terms and the
+fuzz harness, as suites of their own, move to week 3 (section 18).</p>
 <h2 id="0-what-this-settles">0. What this settles</h2>
 <p><strong>The parser holds postfix operators with operands, and
 calls.</strong> A call <code>f(a, b)</code> and an index
@@ -337,7 +337,6 @@ asked</td>
 <thead>
 <tr class="header">
 <th>Client</th>
-<th>Lane</th>
 <th>What it needs from the core</th>
 <th>Where it comes from</th>
 </tr>
@@ -345,7 +344,6 @@ asked</td>
 <tbody>
 <tr class="odd">
 <td>math's expression language</td>
-<td>math session</td>
 <td>the table above: roles by position, calls, indexing, transpose and
 factorial, bars, matrix literals with rows, chains, implied
 multiplication, errors at characters, a depth guard</td>
@@ -354,22 +352,22 @@ S207, S209, S213 to S215, S243, S250, S252</td>
 </tr>
 <tr class="even">
 <td>the command language and its DSL</td>
-<td>G</td>
 <td>non-associative comparison (<code>a == b == c</code> refused), a
 command as a primary that takes the arguments after its verb, `</td>
-<td><code>and</code>;<code>as n-ary pipelines and sequences, spans for</code>d_cli_report_at<code>; in December, the grammar's own predicates (explicit </code>and<code>, </code>or<code>, </code>not<code>and comparisons over command primaries) and blocks</code>{
-... }` by the sub-parse, with no juxtaposition</td>
+<td><code>and</code>;<code>as n-ary pipelines and sequences, spans
+for</code>d_cli_report_at<code>; in December, the grammar's own predicates
+(explicit </code>and<code>, </code>or<code>, </code>not<code>and comparisons
+over command primaries) and blocks</code>{ ... }` by the sub-parse, with no
+juxtaposition</td>
 </tr>
 <tr class="odd">
 <td>bitwisedom's integer expressions</td>
-<td>G</td>
 <td>C's operators at C's precedence, calls <code>BIT(n)</code>,
 <code>GENMASK(h, l)</code>, positions for errors</td>
 <td><code>tools/bitwisedom/expr.hpp</code></td>
 </tr>
 <tr class="even">
 <td>dawk's awk expressions</td>
-<td>H</td>
 <td>concatenation by juxtaposition, which must ask whether the next
 token can begin an operand; non-associative relations; <code>&gt;</code>
 not a comparison inside <code>print</code>'s list; <code>/re/</code> or
@@ -379,14 +377,12 @@ postfix</td>
 </tr>
 <tr class="odd">
 <td>options, the registry, desc and logging</td>
-<td>E</td>
-<td>diagnostics in the message-code registry; knobs and options in E's
-pattern; nothing printed by the core</td>
-<td>E's brief; the owner's standing rule on knobs and options</td>
+<td>diagnostics in the message-code registry; knobs and options in
+option_env's pattern; nothing printed by the core</td>
+<td>option_env's brief; the owner's standing rule on knobs and options</td>
 </tr>
 <tr class="even">
 <td>vparse's notation readers</td>
-<td>F</td>
 <td>PEG's <code>/</code>, sequence by juxtaposition, prefix
 <code>&amp;</code> <code>!</code>, postfix <code>*</code> <code>+</code>
 <code>?</code>; EBNF's `</td>
@@ -394,9 +390,8 @@ pattern; nothing printed by the core</td>
 </tr>
 <tr class="odd">
 <td>text's template language</td>
-<td>D</td>
 <td>member access, filters, calls, subscripts</td>
-<td>lane D's templates, when they want it</td>
+<td>the document layer's templates, when they want it</td>
 </tr>
 </tbody>
 </table>
@@ -453,7 +448,7 @@ is the climber, and it adds the C core.</p>
                                                 working</code></pre>
 <p>The C core reuses the foundation (<code>FOUNDATION.html</code>): its
 diagnostic sink and span (<code>diagnostic.h</code>), its growth policy
-(<code>storage.h</code>), and lane A's checked arithmetic
+(<code>storage.h</code>), and the core's checked arithmetic
 (<code>c/dckdint.h</code>). It holds no global state.</p>
 <h2 id="4-the-term">4. The term</h2>
 <h3 id="41-nodes">4.1 Nodes</h3>
@@ -524,7 +519,7 @@ and a diagnostic about the group itself points at them.</li>
 <code>d_parse_expr_term_hole</code>, <code>d_parse_expr_term_copy</code>
 (a subtree of one term into another, its nodes renumbered) and
 <code>d_parse_expr_term_assign</code> (a whole term into another, arena
-for arena, the face's copy; F38). A language's own pass after the parse
+for arena, the face's copy; decision 38). A language's own pass after the parse
 (math's <code>piecewise</code>, a simplifier) writes a new term with
 these, as v1's rewrites write a new <code>expression</code>. Equality
 (<code>d_parse_expr_term_equal</code>, spans and <code>_GROUPED</code>
@@ -532,7 +527,7 @@ ignored unless asked) and a digest
 (<code>d_parse_expr_term_digest</code>, <code>fold.h</code>: 32-bit
 FNV-1a over the subtree as a depth-first walk meets it, each node's
 kind, flags without <code>_GROUPED</code>, operator, number of children
-and a leaf's value, so spans and groups do not change it; F38) serve the
+and a leaf's value, so spans and groups do not change it; decision 38) serve the
 parity tests and caches.</p>
 <h2 id="5-the-signature">5. The signature</h2>
 <p>A signature is the language: its operators and, for each token class,
@@ -613,7 +608,7 @@ id where none is); <code>?:</code> is <code>cond(a, b, c)</code>. A
 a list hole (and no rows), it is a group for one item and its own node
 for any other count: awk's <code>(i, j) in arr</code> is
 <code>in(group(i, j), arr)</code>, and a tuple is the same shape. The
-language's check refuses the node where it does not take one (F16).</p>
+language's check refuses the node where it does not take one (decision 16).</p>
 <p>Every form math's parser layer reads by hand is one row:</p>
 <table>
 <thead>
@@ -736,7 +731,7 @@ that bind tighter than that operator are reduced, so its
 <code>_left</code> is the operand that operator would take:
 <code>$i++</code> hands <code>++</code> the <code>$i</code>, and
 <code>"a" "b" | getline</code> hands <code>| getline</code> the whole
-concatenation (F15). With no operator named, it is given what is on
+concatenation (decision 15). With no operator named, it is given what is on
 top.</li>
 <li>The <strong>closing tokens</strong> and <strong>separators</strong>
 need no role: a mixfix operator's parts declare them, and the parser
@@ -751,7 +746,7 @@ The language's hook, <code>may_juxtapose(ctx, term, left, token)</code>,
 refuses where it must: math refuses between two numbers (S196); awk's
 concatenation takes it as it comes. A <code>_NO_JUXTAPOSE</code> role
 never begins a juxtaposed operand. Math's implied multiplication is the
-operator <code>mul</code> at 60, present only when G5's option is on
+operator <code>mul</code> at 60, present only when math's option for it is on
 (math builds two signatures, or one with the operator in a mode). The
 node is flagged <code>_JUXTAPOSED</code>, and its span covers both
 operands as any infix node's does (invariant 4); where a diagnostic
@@ -851,7 +846,7 @@ in a group, not in the call);</li>
 <code>unclosed</code>, at its first part, the innermost one reported, as
 math has it; and, with <code>D_PARSE_EXPR_OPTION_STOP</code>, any token
 the expression cannot go on with, which is left unread in the result's
-<code>next</code> (F17): the <code>;</code>, the newline, the
+<code>next</code> (decision 17): the <code>;</code>, the newline, the
 <code>)</code> of a statement's own <code>if (</code>, the next
 statement's word. Inside an open bracket it ends the parse the same way,
 and the bracket is <code>unclosed</code>; a closing part of another kind
@@ -1007,7 +1002,7 @@ they are options or operands; <code>|</code> (20) and <code>;</code>
 <li><code>not a and b</code>: <code>and(not(a), b)</code> with
 <code>not</code> at 50 above <code>and</code> at 40.</li>
 </ul>
-<p>awk, as dawk's <code>dparse.c</code> has it (lane H's review of
+<p>awk, as dawk's <code>dparse.c</code> has it (dawk's review of
 11-05). Its ladder, lowest first, with the precedences the suite gives
 it:</p>
 <table>
@@ -1159,7 +1154,7 @@ followed by <code>getline</code> (whose role declines), and the
 statement parser reads the redirection. Inside brackets
 <code>&gt;</code> compares again (<code>print (a &gt; b)</code>): each
 mixfix names the mode its holes are read in, <code>hole_mode</code>, 0
-for the mode outside (F18, built 11-10 with the sub-parse).</li>
+for the mode outside (decision 18, built 11-10 with the sub-parse).</li>
 <li><strong><code>^</code> above a sign, its right operand free to begin
 with one</strong>: <code>-2^2</code> is <code>neg(pow(2, 2))</code>,
 <code>2^-3</code> reads, <code>2^-3^2</code> is
@@ -1167,7 +1162,7 @@ with one</strong>: <code>-2^2</code> is <code>neg(pow(2, 2))</code>,
 <li><strong>A call only where <code>(</code> touches its name.</strong>
 dawk's lexer makes the adjacent name a class of its own, so its table
 gives <code>(</code> no call role after an ordinary operand and
-<code>x (y)</code> is a concatenation (F4); the core's
+<code>x (y)</code> is a concatenation (decision 4); the core's
 <code>_ADJACENT</code> flag does the same from a token's spacing, as the
 suite has it: <code>f(x)</code> is <code>call(f, x)</code>,
 <code>f (x)</code> is <code>concat(f, x)</code>. A builtin that takes a
@@ -1182,7 +1177,7 @@ first (<code>a b -1</code> is <code>concat(a, sub(b, 1))</code>);
 <code>getline</code> may not (<code>_NO_JUXTAPOSE</code>);
 <code>in</code> has no operand role. <code>/=</code> is divide-assign in
 operator position and begins a regular expression in operand position:
-the source's (F4). A newline ends an expression except after
+the source's (decision 4). A newline ends an expression except after
 <code>&amp;&amp;</code>, <code>||</code>, <code>,</code> or a backslash:
 the source skips the ones that do not end it, and
 <code>D_PARSE_EXPR_OPTION_STOP</code> ends the expression at the ones
@@ -1202,7 +1197,7 @@ It may peek at and take tokens (<code>d_parse_expr_peek</code>,
 for the parse's; a mode is one bit, and a parse's own is 1 unless its
 options give another, so a hook's own is another bit, 2 or 4), so a hook
 can have its source read a block raw, as awk's is between its braces
-(F19); since the parser cannot read a token again, a hook takes what it
+(decision 19); since the parser cannot read a token again, a hook takes what it
 read in another mode before it returns, and a hook that leaves one stops
 the parse. The nodes it builds may be of an operator no role begins,
 defined for its form and spelling so that the renderer writes it: the
@@ -1230,7 +1225,7 @@ errors against the allowance. A hook that ran a sub-parse may not
 decline, since what it read cannot be read again: doing so stops the
 parse with a bad-argument failure, as a token left read in another mode
 does.</li>
-<li><strong>Modes in brackets</strong> (F18, built 11-10). A mixfix
+<li><strong>Modes in brackets</strong> (decision 18, built 11-10). A mixfix
 operator's <code>hole_mode</code> is the mode its holes are read in, one
 bit, 0 for the mode outside it. The parse switches to it at the opening
 part and back at the closing one; at its last part when it has a tail,
@@ -1436,7 +1431,7 @@ fact <code>message</code>.</p>
 gives the 1-based line, counting <code>\n</code>, <code>\r\n</code> and
 a lone <code>\r</code> each as one break, and the 1-based column in
 characters (Unicode code points, as the style guide counts a line's
-length). The lane G kit's <code>d_cli_report_at</code> takes them:
+length). The cli kit's <code>d_cli_report_at</code> takes them:
 <code>g.vp:2:12: error: ...</code> (cli-taken 80).</p>
 <h3 id="73-which-error-first">7.3 Which error first</h3>
 <p>The parse goes on after an error, so that it can find one further
@@ -1487,15 +1482,15 @@ an explicit stack, an <code>enter</code> that may skip a node's children
 command language skips a pipeline's later stages after its first
 failure, and <code>and</code>'s right side after a false left, so
 <code>f1 | b ; d</code> still runs <code>d</code>; it stops only to
-abandon a script (lane G's probe of 11-10, seven cases under ASan and
+abandon a script (the interpreter's probe of 11-10, seven cases under ASan and
 UBSan).</p>
 <h2 id="9-rendering">9. Rendering</h2>
 <p><code>d_parse_expr_render</code> writes a term back as text, through
 a write function (<code>size_t (*)(void*, const char*, size_t)</code>,
-which lane D's stream takes), or into a buffer as <code>snprintf</code>
-writes (<code>d_parse_expr_render_buffer</code>), with an atom writer
-for the leaves (by default, the leaf's span's text where the source is
-given and holds it, nothing for an empty span, and otherwise its value
+which the document layer's stream takes), or into a buffer as
+<code>snprintf</code> writes (<code>d_parse_expr_render_buffer</code>), with an
+atom writer for the leaves (by default, the leaf's span's text where the source
+is given and holds it, nothing for an empty span, and otherwise its value
 in decimal). It is iterative too, and the bracket rule below is the
 parser's own decision (one function, shared), so the two cannot
 drift.</p>
@@ -1573,22 +1568,22 @@ the source fails there.</li>
 language whose tokens differ by either brings its own. Math keeps its
 own lexer (its numbers are <code>decimal.h</code>'s grammar, S189), and
 the command language its own reader (its option shapes and word parts,
-G's P1 to P8); the scanner is for bitwisedom, the templates, vparse's
+the reader's P1 to P8); the scanner is for bitwisedom, the templates, vparse's
 notations and tests.</p>
 <h2 id="11-control-knobs-and-options">11. Control: knobs and
 options</h2>
 <p>Each setting that takes a default and an override is a knob that sets
 the default and an option that overrides it, the owner's rule, in lane
-E's knob-and-option pattern (agreed 11-05, its API frozen 11-13). Three
+option_env's knob-and-option pattern (agreed 11-05, its API frozen 11-13). Three
 are rows of a program-wide <code>parse</code> group, flat rows in a djin
-named <code>parse</code> (agreed with lane E 11-10: a scope in
+named <code>parse</code> (agreed 11-10: a scope in
 <code>option_env</code> is a context within a frame, not a group of
 names), each defaulting to its knob:</p>
 <ul>
 <li><code>expr_max_depth</code>:
 <code>D_OPTION_ENV_INT_RANGE_KNOB_NAMED</code>, 1 to 65535, with the
 named value <code>unbounded</code>
-(<code>D_PARSE_EXPR_DEPTH_UNBOUNDED</code>), which lane E's named INT
+(<code>D_PARSE_EXPR_DEPTH_UNBOUNDED</code>), which option_env's named INT
 rows bring in its window of 11-11;</li>
 <li><code>expr_max_errors</code>:
 <code>D_OPTION_ENV_INT_RANGE_KNOB</code>, 1 to 65535;</li>
@@ -1621,7 +1616,7 @@ threads, and its header says so (promise 8);
 <code>d_parse_unregister()</code> takes it off again, and
 <code>d_parse_djin()</code> gives the djin to a caller that reads
 it.</p>
-<p>The core does not call the option layer (F33). It reads the settings
+<p>The core does not call the option layer (decision 33). It reads the settings
 in force through one function,
 <code>d_parse_expr_settings(&amp;settings)</code>: the knobs, unless a
 reader has been installed with
@@ -1721,7 +1716,7 @@ records</td>
 <td></td>
 <td><code>flags</code></td>
 <td><code>D_PARSE_EXPR_OPTION_STOP</code>: end at a token the expression
-cannot go on with (F17)</td>
+cannot go on with (decision 17)</td>
 </tr>
 </tbody>
 </table>
@@ -1766,7 +1761,7 @@ every level from ISO strict C++98 to C++26. Each class holds its C
 structure and calls the C functions, so nothing is computed twice and
 the parity tests compare like with like. The names are the C++ style
 guide's: classes <code>D</code> and Pascal case, functions and members
-in snake case (F34).</p>
+in snake case (decision 34).</p>
 <ul>
 <li><code>DSignature</code> (<code>signature.hpp</code>): builder
 methods <code>atom</code>, <code>token</code>, <code>prefix</code>,
@@ -1792,7 +1787,7 @@ the copy cannot be held), movable from C++11.</li>
 (<code>parse.hpp</code>) returns a <code>DResult</code>: the term, the
 status, the error's domain, code, span and index, the token the parse
 ended at, and the diagnostics as <code>DDiagnostic</code> copies with
-their messages (F36), so a result is a plain value. With the caller's
+their messages (decision 36), so a result is a plain value. With the caller's
 sink the diagnostics stay there. A source is a C source (the default
 scanner's, through <code>DScanner</code>), an array or vector of tokens,
 or any object with a <code>next</code> member of the C shape's
@@ -1801,13 +1796,13 @@ arguments: a C++98 class, or a callable through
 the C options, zeroed.</li>
 <li><code>fold&lt;Value&gt;(term, root, algebra, out, flags)</code>
 (<code>fold.hpp</code>): the algebra any object with
-<code>Value operator()(DNodeView, const Value* children, std::size_t count)</code>,
-the values held in a <code>std::vector&lt;Value&gt;</code>, each reached
-node once, in arena order, no recursion;
+<code>Value operator()(DNodeView, const Value* children, std::size_t
+count)</code>, the values held in a <code>std::vector&lt;Value&gt;</code>, each
+reached node once, in arena order, no recursion;
 <code>walk(term, root, visitor)</code> with <code>enter</code> and
 <code>leave</code>, depth first on an explicit stack. Both are C++ of
 their own over the same rules as the C fold and walk, not the C ones
-under a thunk, so an algebra or a visitor may throw (F35); the parity
+under a thunk, so an algebra or a visitor may throw (decision 35); the parity
 suite holds them to the C ones node for node.</li>
 <li><code>render(signature, term, root, out, options)</code> into a
 <code>std::string</code>, and <code>render_to(..., writer)</code>
@@ -1823,7 +1818,7 @@ zeroed.</li>
 <p>A source, a writer or an atom writer is called from inside the C
 parser or renderer; what it throws stops at the face and is a failure
 there (a fatal parse, a render that returns false), so no exception
-crosses a C frame (F37). <code>expr.hpp</code> is the umbrella for all
+crosses a C frame (decision 37). <code>expr.hpp</code> is the umbrella for all
 of it.</p>
 <p>Above C++98, and only as additions: move constructors and
 <code>noexcept</code> from C++11, lambdas and initializer lists from
@@ -1831,12 +1826,12 @@ C++11. Nothing that changes a result depends on the level, and the suite
 says so at each one.</p>
 <p>The <strong>bridge</strong> (<code>bridge.hpp</code>, C++11 and up,
 v1's floor; below it the file is empty):
-<code>to_expression&lt;OpId, Atom&gt;(term, root, op_of, atom_of, out, flags)</code>
-builds v1's <code>expression&lt;OpId, Atom&gt;</code> from a v2 subtree
-by the face's fold, each application through
+<code>to_expression&lt;OpId, Atom&gt;(term, root, op_of, atom_of, out,
+flags)</code> builds v1's <code>expression&lt;OpId, Atom&gt;</code> from a v2
+subtree by the face's fold, each application through
 <code>op_of(DNodeView)</code> and each leaf through
 <code>atom_of(DNodeView)</code>, so math's folds, its simplifier and
-lane D's layout keep their v1 term. OpId and Atom are given, since v1's
+the document layout keep their v1 term. OpId and Atom are given, since v1's
 term is an alias no argument deduces through. A node a chain shares is
 built once, and v1's nodes, held by shared pointer, share it too. A term
 with holes is refused unless <code>D_PARSE_EXPR_FOLD_HOLES</code> is
@@ -1848,7 +1843,7 @@ tighter), associativity, spelling and algebraic flags, a word's spelling
 flagged <code>D_PARSE_EXPR_OP_WORD</code>. The token classes are the
 language's own, so it adds its roles and seals; a nullary or matchfix
 row has no form one spelling can give, and is left to the caller and
-counted (F39).</p>
+counted (decision 39).</p>
 <h2 id="14-tests">14. Tests</h2>
 <table>
 <thead>
@@ -1874,7 +1869,7 @@ caller's scratch, each fixed-storage form</td>
 <code>tests/.../modules/parse/cpp/expr/expr_face_tests*</code>, leaf
 <code>build/.../modules/parse/cpp/expr/</code>)</td>
 <td>ISO strict C++98, C++98 to C++26</td>
-<td>three blocks (F40). <code>face</code>: the face's own rules
+<td>three blocks (decision 40). <code>face</code>: the face's own rules
 (storage, copies and moves, the builder's refusals, C++ sources, the
 result's copies, writers, folds and walks, a callback's throw).
 <code>parity</code>: a calculator built by the C API and by the face,
@@ -1912,7 +1907,7 @@ character, but where 7.3's difference is the reason</td>
 </tr>
 <tr class="even">
 <td>the command grammar's</td>
-<td>C++, lane G's, in
+<td>C++, the interpreter's, in
 <code>tests/djinterp/modules/interp/cpp/</code></td>
 <td>the command grammar's examples, on the interpreter's table</td>
 </tr>
@@ -1961,13 +1956,13 @@ style guide derives a guard from every segment
 (<code>..._C_MODULES_PARSE_...</code>) and a tag from the top directory
 (<code>[c]</code>); all 171 of the tree's headers under a
 <code>modules/</code> directory leave it out of their guards, and its
-parse banners say <code>[c/parse]</code>. When lane A settles which is
+parse banners say <code>[c/parse]</code>. When the owner settles which is
 right, these follow in the same sweep.</p>
 <p><strong>v1</strong>:</p>
 <ul>
 <li><code>expression.hpp</code>, <code>expression_ops.hpp</code>,
 <code>expression_static.hpp</code>, <code>expression_render.hpp</code>:
-kept, the C++11 algebraic view over a term (math, lane D's layout);
+kept, the C++11 algebraic view over a term (math, the document layout);
 preview in 0.8; reached from v2 by the bridge.</li>
 <li><code>expression_parse.hpp</code>, the climber: deprecated in 0.8
 (its banner says so, and points at v2); retired when math has moved, in
@@ -2060,7 +2055,7 @@ and the lexer (already), with <code>parse_error</code> given a span and
 copies retired; the BNF parsers keep their API and gain the sink as an
 optional second channel. 0.9 (December): the BNF family as parsegen
 frontends, <code>dj_parse_grammar</code> retired, and parse's outer
-layers fixed as lane B's suites find faults. Each step is a delivery of
+layers fixed as the test module's suites find faults. Each step is a delivery of
 its own, so nothing waits on the whole.</p>
 <h2 id="17-adoption-by-client">17. Adoption, by client</h2>
 <h3 id="171-math-the-math-session">17.1 Math (the math session)</h3>
@@ -2123,7 +2118,7 @@ operators with operands and calls); <strong>S209</strong> and
 <tr class="even">
 <td>none</td>
 <td>operator</td>
-<td>juxtaposition, with G5's option</td>
+<td>juxtaposition, with math's option</td>
 <td><code>mul</code></td>
 <td>60</td>
 <td>left</td>
@@ -2214,7 +2209,7 @@ operators with operands and calls); <strong>S209</strong> and
 <td>`</td>
 <td>`</td>
 <td>operand</td>
-<td>mixfix, one item, with G5's option</td>
+<td>mixfix, one item, with math's option</td>
 <td><code>abs</code></td>
 <td></td>
 </tr>
@@ -2241,22 +2236,23 @@ recursion, the shared operand folded once), its renderer onto v2's
 which the option exists; <code>too_deep</code> as a new status; a call's
 term has its callee as its first child (<code>call(f, x)</code>), which
 the bridge turns into math's <code>expr_op</code> with its name.</p>
-<h3 id="172-lane-g-the-command-language-the-dsl-bitwisedom">17.2 Lane G:
-the command language, the DSL, bitwisedom</h3>
-<p>Lane G agreed to core v2 for the command language on 11-05. Week 2: G
+<h3 id="172-the-command-language-the-dsl-bitwisedom">17.2 The command
+language, the DSL, bitwisedom</h3>
+<p>The interpreter agreed to core v2 for the command language on 11-05.
+Week 2: it
 builds its source (the reader, its P1 to P8) and its table on the C core
 as delivered: 11-06's until Wednesday 11-11's window, which brings the
 scanner, the sub-parse and the caller's scratch. The reader fills
 <code>dj_parse_expr_token</code> itself, with its own classes; the
 scanner (section 10) has no record or numbering to share. Week 3 (16 to
-22): the two are joined, with lane F: the table of
+22): the two are joined, with parse: the table of
 <code>djinterp.peg</code>'s section III (<code>;</code> 10 and
 <code>|</code> 20 flattening, <code>or</code> 30 and <code>and</code>
-40, which G flattens too, <code>not</code> 50 prefix, the comparisons 60
-non-associative), the command as a custom role on <code>WORD</code> in
-operand position building <code>cmd(verb, arg1, ..., argN)</code>, each
-word a leaf whose span is the word as written, groups. The spine moved
-to lane G's interpreter module as <code>interp/spine.hpp</code> (G's
+40, which the interpreter flattens too, <code>not</code> 50 prefix, the
+comparisons 60 non-associative), the command as a custom role on
+<code>WORD</code> in operand position building <code>cmd(verb, arg1, ...,
+argN)</code>, each word a leaf whose span is the word as written, groups. The
+spine moved to the interpreter module as <code>interp/spine.hpp</code> (its
 11-09 r2, in Wednesday 11-11's window, with parse's
 <code>functional_cli.hpp</code> deleted in the same window); until the
 join it still includes parse's C++ combinators (<code>parse.hpp</code>,
@@ -2264,15 +2260,15 @@ join it still includes parse's C++ combinators (<code>parse.hpp</code>,
 <code>parser/combinators.hpp</code>), and after it only core v2's
 headers. A pipeline's first failure skips its later stages (the walk's
 SKIP), and STOP ends the walk, which the interpreter uses only to
-abandon a script (lane G's request F5, met as section 8 has it; G's
-probe of 11-10). December, by Friday 12-04: the grammar's own
+abandon a script (the interpreter's request, met as section 8 has it;
+its probe of 11-10). December, by Friday 12-04: the grammar's own
 predicates, explicit <code>and</code>, <code>or</code>, <code>not</code>
 and comparisons over command primaries, and blocks,
-<code>{ Sequence }</code> (G's P8), as an apply node among a command's
+<code>{ Sequence }</code> (the reader's P8), as an apply node among a command's
 arguments, read by the sub-parse with <code>}</code> among its ends; the
 language has no juxtaposition and no <code>if ... then ... else</code>.
-G drafted the edits to <code>djinterp.peg</code> and its ABNF and EBNF
-companions for P1 to P8 (a <code>NEWLINE</code> token, words of parts,
+The interpreter drafted the edits to <code>djinterp.peg</code> and its ABNF and
+EBNF companions for P1 to P8 (a <code>NEWLINE</code> token, words of parts,
 <code>!Joins</code> on the shapes, numbers before short options,
 <code>{ }</code> as metacharacters, <code>Block</code>, and notes 7 to
 11 for the orders the ABNF and EBNF cannot state); parse delivers them
@@ -2285,36 +2281,37 @@ its node. The command language's table and its suite live in the
 interpreter's module (<code>tests/djinterp/modules/interp/cpp/</code>),
 the table being the interpreter's; this suite keeps its own CLI-like
 cases.</p>
-<h3 id="173-lane-h-dawk">17.3 Lane H: dawk</h3>
+<h3 id="173-dawk">17.3 dawk</h3>
 <p>Section 6.4 shows awk's expressions on v2, with the eight constructs
-lane H's review of 11-05 found 6.4 missing; each is in the suite with
+dawk's review of 11-05 found 6.4 missing; each is in the suite with
 its term, <code>getline &lt; file</code> and <code>print</code>'s scoped
 mode among them since the sub-parse and <code>hole_mode</code> were
-built on 11-10. Lane H moves dawk's expressions onto core v2 in
-December, when awk becomes a dialect of the DSL, and until then dawk's
+built on 11-10. dawk's expressions move onto core v2 in December,
+when awk becomes a dialect of the DSL, and until then dawk's
 suite is the reference core v2's awk table is checked against.</p>
 <p>The syntax items dawk's checker reads are parse's too, outside core
-v2: <code>pp_of</code> (F20), the include guard recognized exactly
-(F21), the namespace macros a caller names (F22), C++ heads (F23; from
-11-11 a macro's call in a template head is the head's, lane H's
+v2: <code>pp_of</code> (decision 20), the include guard recognized exactly
+(decision 21), the namespace macros a caller names (decision 22), C++ heads
+(decision 23; from 11-11 a macro's call in a template head is the head's, as in
 <code>net/client.hpp</code>), and, from 11-11, the level of a block
-among a label's statements (F24), which lands in one commit with lane
-H's removal of dawk's own correction
+among a label's statements (decision 24), which lands in one commit with
+the removal of dawk's own correction
 (<code>d_internal_down_a_case</code>). Their suite is
 <code>parse_syntax</code>
 (<code>tests/.../parse/syntax/syntax_tests*</code>).</p>
-<h3 id="174-lane-e">17.4 Lane E</h3>
+<h3 id="174-options-the-registry-and-logging">17.4 Options, the registry
+and logging</h3>
 <p>Answered 11-05: domain 4 and its ten codes are agreed, named as in
 7.1; a note carries its error's code (done); section 11's settings are
-rows of a <code>parse</code> group in E's pattern (built 11-12 on
-option_env's named INT rows, which E delivered 11-11; the rows as
+rows of a <code>parse</code> group in option_env's pattern (built 11-12 on
+option_env's named INT rows, delivered 11-11; the rows as
 section 11 gives them, agreed 11-10); a describer for a signature
 (identity, state, each operator's spellings, role, precedence,
 association and arity, its bytes) in December, once desc's describer
 interface is frozen. The core logs nothing and prints nothing: the log
 reaches parse's diagnostics as a subscriber, through the sink's hook.
-For the code registry in week 3, E proposes (11-10) five shared syntax
-classes rather than one per code, graded rejected:
+For the code registry in week 3, five shared syntax classes rather than
+one per code were proposed (11-10), graded rejected:
 <code>syntax.unexpected</code> (unexpected), <code>syntax.missing</code>
 (missing_operand), <code>syntax.unbalanced</code> (unclosed, unopened,
 mismatched), <code>syntax.ambiguous</code> (non_associative) and
@@ -2322,7 +2319,7 @@ mismatched), <code>syntax.ambiguous</code> (non_associative) and
 <code>quantity.depth</code>, rejected, <code>refused</code> as
 <code>resource.memory</code>, failed, <code>bad_signature</code> as
 <code>argument.invalid</code>, rejected. The code names stay parse's.
-Lane C is asked to agree by 11-13; parse's table follows.</p>
+Agreement is asked for by 11-13; parse's table follows.</p>
 <h2 id="18-schedule">18. Schedule</h2>
 <table>
 <thead>
@@ -2344,25 +2341,25 @@ checked</td>
 <tr class="odd">
 <td>Wed 11-11</td>
 <td>(Monday's, moved) the scanner; the sub-parse and
-<code>hole_mode</code> (F18); the caller's scratch; parse's four C
-suites on DTest 2.0's C face; F24 with lane H</td>
+<code>hole_mode</code> (decision 18); the caller's scratch; parse's four C
+suites on DTest 2.0's C face; decision 24 with dawk</td>
 </tr>
 <tr class="even">
 <td>Fri 11-13</td>
 <td>(Wednesday's, moved) the C++98 face; the bridge; the parity suite,
 as the face's suite. Interfaces agreed; the <code>parse</code> settings
-group on lane E's option_env; parse polish begun: the stale copies
+group on option_env; parse polish begun: the stale copies
 retired (<code>parse/vparse</code>, <code>parsegen/peg.cpp</code>,
 <code>parsers/cpp/c.hpp</code>), <code>parse_bnf.h</code>'s path and
 <code>traversable.hpp</code>'s floor fixed, <code>stress.cpp</code>
-marked as a lexer's data (lane A's ruling)</td>
+marked as a lexer's data (the owner's ruling)</td>
 </tr>
 <tr class="odd">
 <td>week 3</td>
 <td>the round trip at 100,000 terms and the fuzz harness, as suites of
 their own (moved from 11-13); parse's long functions
 (<code>syntax_item.c</code>, <code>css_match</code>); parsegen's and
-vparse's notation readers on v2; the command grammar with lane G;
+vparse's notation readers on v2; the command grammar with the interpreter;
 vparse's long functions split; the five held guard renames, once math's
 chunk 46 lands</td>
 </tr>
@@ -2385,8 +2382,10 @@ bit whoever reported</td>
 </tbody>
 </table>
 <h2 id="19-decisions">19. Decisions</h2>
-<p>Each with its alternatives; the recommendation is the one taken.</p>
-<p><strong>F1. The term is a flat arena in post-order, linked by
+<p>Each with its alternatives; the recommendation is the one taken. Each
+keeps the number it was taken under, and is cited by it elsewhere in
+this text.</p>
+<p><strong>1. The term is a flat arena in post-order, linked by
 index.</strong></p>
 <ul>
 <li><em>For:</em> copies, hashes and serialises whole, as the
@@ -2400,7 +2399,7 @@ no serialisation, and the depth bound by recursion again.</li>
 <li><em>Alternative, v1's term in C++ over a C parser:</em> no C term,
 so no C folds and no parity at the term.</li>
 </ul>
-<p><strong>F2. The parser is operator precedence over explicit stacks,
+<p><strong>2. The parser is operator precedence over explicit stacks,
 with a role per token class and position.</strong></p>
 <ul>
 <li><em>For:</em> linear, no recursion, any depth; roles by position are
@@ -2414,49 +2413,49 @@ around.</li>
 and a table needs a generator step before every change of a language's
 table.</li>
 </ul>
-<p><strong>F3. Diagnostics go into the foundation's sink, in a domain of
+<p><strong>3. Diagnostics go into the foundation's sink, in a domain of
 their own, the leftmost error first, with recovery.</strong>
 <em>For:</em> one report per pipeline; the S209 rule made general.
 <em>Against:</em> math's bracket-first order changes, which the option
 keeps where needed. <em>Alternative, the first error only:</em> cheaper,
 and an unclosed bracket further left is missed.</p>
-<p><strong>F4. Tokens are pulled, and the source told the
+<p><strong>4. Tokens are pulled, and the source told the
 position.</strong> <em>For:</em> awk's <code>/</code>, math's bars and
 any lexer that must know whether an operand ends here. <em>Against:</em>
 a callback per token. <em>Alternative, an array only:</em> those lexers
 need a pass of their own again. The array form is given too.</p>
-<p><strong>F5. Names: <code>d_parse_expr_</code>,
+<p><strong>5. Names: <code>d_parse_expr_</code>,
 <code>dj_parse_expr_</code>, <code>D_PARSE_EXPR_</code>,
 <code>djinterp::parse::expr</code>, directories
 <code>expr/</code>.</strong> <em>For:</em> the siblings' pattern
 (<code>d_parse_diag_</code>, <code>d_parse_machine_</code>);
-<code>D_EXPR_</code> is already the math lane's macro prefix
+<code>D_EXPR_</code> is already math's macro prefix
 (<code>D_EXPR_RELATION_OP</code> in
 <code>math/function/function.hpp</code>); <code>expr/</code> keeps v2
 apart from v1's <code>expression/</code>. <em>Against:</em> long names.
 <em>Alternative, <code>d_expr_</code> and <code>expression/</code>:</em>
 shorter, and two prefixes and two generations in one directory.</p>
-<p><strong>F6. 32-bit values throughout.</strong> <em>For:</em> the face
+<p><strong>6. 32-bit values throughout.</strong> <em>For:</em> the face
 compiles at ISO strict C++98 on every target. <em>Against:</em> a leaf
 holds an index, not a pointer or a 64-bit number. <em>Alternative, a
 64-bit payload:</em> the face then has a 64-bit floor, as
 <code>pool.h</code> has.</p>
-<p><strong>F7. A depth guard as a knob of 1000 and an option, over a
+<p><strong>7. A depth guard as a knob of 1000 and an option, over a
 core that needs none.</strong> <em>For:</em> S250's review; recursing
 consumers protected on a 1 MB stack. <em>Against:</em> a sum of more
 than 1000 terms is refused by default, and the option is the way past
 it. <em>Alternative, unbounded by default:</em> the core is safe, and
 v1's <code>cata</code> overflows a small stack on a deep enough
 term.</p>
-<p><strong>F8. v1's term and folds stay, as the C++11 algebraic view,
+<p><strong>8. v1's term and folds stay, as the C++11 algebraic view,
 with a bridge; its climber is deprecated in 0.8.</strong> <em>For:</em>
-math's folds and lane D's layout unchanged; math moves at its pace.
+math's folds and the document layout unchanged; math moves at its pace.
 <em>Against:</em> two term types until math's folds move.
-<em>Alternative, retire v1 in 0.8:</em> math and lane D rewrite in
+<em>Alternative, retire v1 in 0.8:</em> math and the document layout rewrite in
 November.</p>
-<p><strong>F9. Style #80: one architecture, joined from the bottom (16,
+<p><strong>9. Style #80: one architecture, joined from the bottom (16,
 A).</strong></p>
-<p><strong>F10. The depth guard is 1 to 65535, or unbounded.</strong> A
+<p><strong>10. The depth guard is 1 to 65535, or unbounded.</strong> A
 node keeps its depth in the 16 bits its 24-byte layout has free.
 <em>For:</em> the node stays 24 bytes; no consumer that recurses can use
 a bound near 65535 frames on an ordinary stack. <em>Against:</em> no
@@ -2465,7 +2464,7 @@ depth:</em> the node grows to 28 bytes, a sixth more per node, for a
 range nobody uses. <em>Alternative, a guard above 65535 clamped or read
 as none:</em> silent, and it either refuses terms the caller allowed or
 drops the protection asked for.</p>
-<p><strong>F11. A closing part that nothing open awaits, inside an open
+<p><strong>11. A closing part that nothing open awaits, inside an open
 operator, is one <code>mismatched</code> error, and closes the
 innermost.</strong> <em>For:</em> one slip, one error, at the character
 (<code>(1 + 2]</code>), and the parse goes on in step with the text.
@@ -2475,7 +2474,7 @@ which. <em>Alternative, <code>unopened</code> at the token and
 <code>unclosed</code> at the end:</em> two errors for one slip, the
 second far from it.</p>
 <p>Five more came of the lanes' review on 11-05 (H, E, G).</p>
-<p><strong>F15. A custom role in operator position may name its
+<p><strong>15. A custom role in operator position may name its
 operator, and is then called after the reductions that operator would
 make.</strong> <em>For:</em> the hook is given the operand the operator
 would take (<code>$i++</code>'s <code>$i</code>, the whole concatenation
@@ -2488,7 +2487,7 @@ tighter precedence could tell, and roles are tried in their order.
 of what the predicate sees, and a second way to write what a custom role
 already is. <em>Alternative, a reduce call in the hook interface:</em>
 every hook then reasons about frames.</p>
-<p><strong>F16. A transparent operator with a list hole is a group for
+<p><strong>16. A transparent operator with a list hole is a group for
 one item and its own node for any other count.</strong> <em>For:</em>
 <code>(a)</code> stays the bracket-free node of invariant 5, and awk's
 <code>(i, j)</code> (a tuple, elsewhere) is a node a check can place.
@@ -2498,7 +2497,7 @@ apart by the node's kind, a leaf or an application of the group's id.
 have to choose before it has seen the comma. <em>Alternative, a node for
 every group:</em> every client then steps through bracket nodes, which
 invariant 5 exists to spare it.</p>
-<p><strong>F17. <code>D_PARSE_EXPR_OPTION_STOP</code> ends an expression
+<p><strong>17. <code>D_PARSE_EXPR_OPTION_STOP</code> ends an expression
 at a token it cannot go on with, and the result gives the token
 back.</strong> <em>For:</em> a statement's parser (awk's, the DSL's
 blocks, C's <code>if (</code>) hands the core an expression and takes
@@ -2511,7 +2510,7 @@ there:</em> the source cannot know what the table continues with, and
 the statement parser loses the token. <em>Alternative, a set of ending
 classes per parse:</em> each language lists its terminators and misses
 one at a time.</p>
-<p><strong>F18. A mixfix's holes are read in the mode it names
+<p><strong>18. A mixfix's holes are read in the mode it names
 (<code>hole_mode</code>, 0 for the mode outside).</strong> <em>For:</em>
 <code>print (a &gt; b)</code> compares while <code>print a &gt; b</code>
 redirects, by the table, and a sub-parse's mode reaches no further than
@@ -2520,19 +2519,19 @@ its brackets. <em>Against:</em> one more field in the descriptor.
 wrong where the statement parser starts the parse in
 <code>print</code>'s mode, as dawk's would. (Built 11-10, with the
 sub-parse.)</p>
-<p><strong>F19. <code>peek</code> and <code>take</code> read in a mode
+<p><strong>19. <code>peek</code> and <code>take</code> read in a mode
 of the hook's, and a hook may not leave behind a token read in another
 mode.</strong> <em>For:</em> a source reads awk's block raw when a hook
-asks for it, unaware of hooks, as lane G recommends; the rule follows
+asks for it, unaware of hooks, as the interpreter recommends; the rule follows
 from a pull source, which cannot read a token twice. <em>Against:</em> a
 hook must take what it read raw. <em>Alternative, the sub-parse's mode
 alone:</em> a raw block is not an expression. <em>Alternative, letting a
 hook change its source's state between takes:</em> the source then knows
 of hooks, and the parser must promise how far it reads ahead.</p>
-<p>F20 to F32 are the syntax layer's and the deliveries' (lane F's
+<p>Decisions 20 to 32 are the syntax layer's and the deliveries' (parse's
 handoffs of 11-06 and 11-11). Eight more came of building the settings
 group and the face, 11-12.</p>
-<p><strong>F33. The core reads the settings in force through a reader it
+<p><strong>33. The core reads the settings in force through a reader it
 is given, and calls no option code.</strong>
 <code>d_parse_expr_settings_from</code> installs the reader;
 <code>d_parse_register</code> installs the <code>parse</code> group's.
@@ -2546,7 +2545,7 @@ every client of the core links the option layer and its registry.
 <em>Alternative, the caller passing the settings in each parse's
 options:</em> every caller fetches them, and an option of 0 can no
 longer mean "the setting in force".</p>
-<p><strong>F34. The face's names are the C++ style guide's: classes
+<p><strong>34. The face's names are the C++ style guide's: classes
 <code>D</code> and Pascal case (<code>DTerm</code>,
 <code>DSignature</code>, <code>DNodeView</code>, <code>DResult</code>),
 functions in snake case (<code>parse</code>, <code>fold</code>,
@@ -2556,7 +2555,7 @@ design's draft names (<code>term</code>, <code>node_view</code>,
 <code>result</code>) move. <em>Alternative, the draft's lower-case
 names:</em> the guide keeps snake case for what the standard's protocols
 name, traits and <code>re_std</code>, and these are none of them.</p>
-<p><strong>F35. The face's fold and walk are C++ of their own over the C
+<p><strong>35. The face's fold and walk are C++ of their own over the C
 ones' rules, not the C fold and walk under a thunk.</strong>
 <em>For:</em> an algebra or a visitor may throw, and its exception
 unwinds no C frame; a value is any copyable type (a
@@ -2567,7 +2566,7 @@ and not, and a bad root. <em>Alternative, a thunk over
 <code>d_parse_expr_fold</code>:</em> values must then be trivially
 copyable bytes, and a throw must be caught at the thunk and the fold
 stopped, losing the exception.</p>
-<p><strong>F36. The face carries its own C++98 view of the diagnostics:
+<p><strong>36. The face carries its own C++98 view of the diagnostics:
 a result copies each record and its message.</strong> <em>For:</em> a
 result is a plain value at every level, outliving the sink it came from;
 the foundation's <code>diagnostic.hpp</code> keeps its C++11 floor.
@@ -2575,7 +2574,7 @@ the foundation's <code>diagnostic.hpp</code> keeps its C++11 floor.
 its own sink, and the result then holds no copies. <em>Alternative,
 bringing <code>diagnostic.hpp</code> down to C++98:</em> another lane's
 header ported for a view that still could not outlive its sink.</p>
-<p><strong>F37. What a source, a writer or an atom writer throws stops
+<p><strong>37. What a source, a writer or an atom writer throws stops
 at the face, and is that callback's failure.</strong> <em>For:</em> they
 are called from inside the C parser and renderer, whose frames an
 exception must not cross; the C shapes already have a failure
@@ -2584,16 +2583,16 @@ a throw onto it. <em>Against:</em> the exception's message is lost; a
 caller who needs it keeps it in the callback. <em>Alternative, letting
 it through:</em> undefined in C frames, and the parser's own state left
 behind.</p>
-<p><strong>F38. The C core gains <code>d_parse_expr_term_assign</code>
+<p><strong>38. The C core gains <code>d_parse_expr_term_assign</code>
 and <code>d_parse_expr_term_digest</code>.</strong> <em>For:</em> the
 face's copy is the C arena copied whole, indices and unreached nodes
-too, so parity holds for copies; C clients (math's memo, lane G's
+too, so parity holds for copies; C clients (math's memo, the interpreter's
 caches) get the digest the face has, spans and groups not changing it.
 <em>Against:</em> two functions more in C. <em>Alternative, the face
 copying by <code>d_parse_expr_term_copy</code> from the root:</em> the
 nodes renumber, and a copy is no longer the same arena. <em>Alternative,
 the digest in C++ only:</em> C callers write their own.</p>
-<p><strong>F39. The bridge takes its ids and atoms from the caller, and
+<p><strong>39. The bridge takes its ids and atoms from the caller, and
 leaves to it what v2 cannot take from one row.</strong>
 <code>to_expression&lt;OpId, Atom&gt;</code> maps each node through
 <code>op_of</code> and <code>atom_of</code>;
@@ -2607,12 +2606,12 @@ classes and sealing:</em> the classes would not be the lexer's.
 <em>Alternative, a nullary row as an atom, a matchfix row as a
 mixfix:</em> an atom needs a class, and a mixfix two parts where v1's
 row has one spelling.</p>
-<p><strong>F40. The face's suite is one module of three blocks,
+<p><strong>40. The face's suite is one module of three blocks,
 <code>face</code>, <code>parity</code> and <code>bridge</code>, at every
 C++ level, the bridge's tests skipped below C++11.</strong>
 <em>For:</em> one set of fixtures (the calculator built both ways, the C
-parse), as F25 has it for the syntax suites; a skipped test says why
-(F26). The C units it stands on are built once, at C99. <em>Alternative,
+parse), as decision 25 has it for the syntax suites; a skipped test says why
+(decision 26). The C units it stands on are built once, at C99. <em>Alternative,
 the three suites this design first named (<code>t_parse_expr_cpp</code>,
 <code>t_parse_expr_parity</code> and a bridge suite):</em> three copies
 of the fixtures.</p>
@@ -2623,23 +2622,23 @@ of the fixtures.</p>
 the owner 11-08: core v2; S209 and S252 follow it.</em> With chunk 46
 (Thursday night or Friday): whether the error order of 7.3 should be
 math's default (the option exists either way); the depth guard's default
-(1000, or the bound chunk 33's probe measured), within F10's range;
-whether F11's reading of <code>(1 + 2]</code> suits (it maps to
+(1000, or the bound chunk 33's probe measured), within decision 10's range;
+whether decision 11's reading of <code>(1 + 2]</code> suits (it maps to
 <code>unbalanced</code> either way, now at the <code>]</code> alone).
 The first two become the knobs' and the settings group's defaults; until
 they come, 1000 and <code>leftmost</code>. <em>11-12: chunk 46 has not
-landed; the five v1 guard renames wait for it (F29).</em></li>
-<li><strong>Lane G:</strong> the two questions of 17.2; whether week 3
-suits the command grammar. <em>Answered 11-05 (17.2); F19 came of it.
-11-10: the grammar's edits for P1 to P8, whole; the walk's skip meets
-its F5 (section 8).</em></li>
-<li><strong>Lane H:</strong> whether awk's grammar has a construct 6.4
-misses. <em>Answered 11-05: eight, now in 6.4 (F15 to F18 came of them).
-11-08: F24 lands with H's removal of <code>d_internal_down_a_case</code>
+landed; the five v1 guard renames wait for it (decision 29).</em></li>
+<li><strong>The command language:</strong> the two questions of 17.2; whether
+week 3 suits the command grammar. <em>Answered 11-05 (17.2); decision 19 came of
+it. 11-10: the grammar's edits for P1 to P8, whole; the walk's skip meets
+its request (section 8).</em></li>
+<li><strong>dawk:</strong> whether awk's grammar has a construct 6.4
+misses. <em>Answered 11-05: eight, now in 6.4 (decisions 15 to 18 came of them).
+11-08: decision 24 lands with the removal of <code>d_internal_down_a_case</code>
 (17.3).</em></li>
-<li><strong>Lane E:</strong> the domain and codes of 17.4. <em>Answered
-11-05 (17.4, 11), and 11-10: the settings rows of section 11, and the
-syntax classes of 17.4.</em></li>
+<li><strong>Options and the registry:</strong> the domain and codes of 17.4.
+<em>Answered 11-05 (17.4, 11), and 11-10: the settings rows of section 11, and
+the syntax classes of 17.4.</em></li>
 </ul>
 <h2 id="21-the-build-in-this-delivery">21. The build in this
 delivery</h2>
@@ -2708,7 +2707,7 @@ renderer share</td>
 <tr class="even">
 <td><code>inc/.../parse/settings.h</code>,
 <code>src/.../parse/settings.c</code></td>
-<td>the <code>parse</code> group of section 11 on lane E's option_env:
+<td>the <code>parse</code> group of section 11 on option_env:
 three rows, register, unregister, the reader</td>
 </tr>
 <tr class="odd">
@@ -2726,8 +2725,8 @@ three rows, register, unregister, the reader</td>
 <td><code>tests/.../parse/expr/expr_tests*</code>, leaf
 <code>build/.../parse/expr/</code></td>
 <td>the C suite, <code>parse_expr</code>, on DTest 2.0's C face: five
-blocks, sixteen tests; every case of 6.3 and 6.4 (dawk's ladder and lane
-H's eight among them), every code of 7.1, recovery, both error orders,
+blocks, sixteen tests; every case of 6.3 and 6.4 (dawk's ladder and its
+review's eight among them), every code of 7.1, recovery, both error orders,
 the guard, a full arena on caller storage, the stop option, the
 sub-parse and hole modes, a hook's own mode, the command language
 rendered back, 3,000 random round trips, the renderings named in 9,
@@ -2738,8 +2737,8 @@ scratch</td>
 <td><code>tests/.../parse/syntax/syntax_tests*</code>,
 <code>tests/.../parse/overflow/overflow_tests*</code>, leaves beside the
 expression suite's</td>
-<td>parse's other two C suites on the same face: the syntax items (F20
-to F24) and the allocation sites' refusals</td>
+<td>parse's other two C suites on the same face: the syntax items (decisions 20
+to 24) and the allocation sites' refusals</td>
 </tr>
 <tr class="odd">
 <td><code>tests/.../modules/parse/c/settings/settings_tests*</code>, its
@@ -2789,7 +2788,7 @@ sub-parse's barrier in the innermost bracket,
 <code>getfile(concat(f, x))</code>; without longest-first,
 <code>x&lt;&lt;y</code> scans <code>&lt;</code> <code>&lt;</code>;
 without the digit rule, <code>3.e</code> scans as one number; without
-F24, the blocks among a label's statements stand a level out.</li>
+decision 24, the blocks among a label's statements stand a level out.</li>
 <li>11-05's measures stand: 840,000 random terms (every form of math's
 table, depth 1 to 6) rendered and read back as themselves; each rule of
 11-05 failing its cases when taken out.</li>
@@ -2823,11 +2822,11 @@ draft of Monday 11-02 sees what moved.</p>
 <li>5.4: a juxtaposed node's span covers both operands.</li>
 <li>5.5: sealing's refusals, as built.</li>
 <li>6.2: a closing part nothing awaits, inside an open operator, is one
-<code>mismatched</code> (F11); an outer operator's part re-reads its
+<code>mismatched</code> (decision 11); an outer operator's part re-reads its
 token.</li>
 <li>6.5: the hook interface, as built.</li>
 <li>6.6: the guard is checked at open operators and at built nodes, and
-is 1 to 65535 or unbounded (F10).</li>
+is 1 to 65535 or unbounded (decision 10).</li>
 <li>7.1: <code>capacity</code> against <code>out of memory</code>; notes
 as continuations.</li>
 <li>8: the fold takes a mark per node.</li>
@@ -2838,15 +2837,15 @@ edge, found by the round trip.</li>
 <p>And from building the face and the settings group, 11-12:</p>
 <ul>
 <li>4.3: <code>d_parse_expr_term_assign</code>, and the digest's
-definition (F38).</li>
-<li>11: the core reads the settings through a reader it is given (F33);
+definition (decision 38).</li>
+<li>11: the core reads the settings through a reader it is given (decision 33);
 the knob <code>D_CFG_PARSE_SETTINGS</code>.</li>
 <li>12: the token's and the term's layout asserted; the face's classes
 that are their C structures asserted to add nothing.</li>
-<li>13: the face as built: its names (F34), its own fold and walk (F35),
-its own copy of the diagnostics (F36), throws stopped at C frames (F37),
-and the bridge's arguments (F39).</li>
-<li>14: the face's suites as one (F40); the settings suite.</li>
+<li>13: the face as built: its names (decision 34), its own fold and walk
+(decision 35), its own copy of the diagnostics (decision 36), throws stopped at
+C frames (decision 37), and the bridge's arguments (decision 39).</li>
+<li>14: the face's suites as one (decision 40); the settings suite.</li>
 </ul>
 <p>And from building week 2's part, 11-10:</p>
 <ul>
@@ -2862,22 +2861,22 @@ builds without the heap.</li>
 </ul>
 <p>And from the lanes' review of 11-05:</p>
 <ul>
-<li>1, 17.2: lane G's December language corrected: explicit predicates
+<li>1, 17.2: the interpreter's December language corrected: explicit predicates
 and blocks, no juxtaposition, no <code>if ... then ... else</code>.</li>
-<li>5.2: a transparent operator with a list (F16).</li>
+<li>5.2: a transparent operator with a list (decision 16).</li>
 <li>5.3, 6.2: a declined role falls through to juxtaposition; a custom
-role may name its operator (F15); the stop option (F17).</li>
+role may name its operator (decision 15); the stop option (decision 17).</li>
 <li>5.5, 6.5: an operator only a hook builds is allowed;
-<code>peek</code> and <code>take</code> in a mode (F19); the sub-parse's
-shape, and <code>hole_mode</code> (F18).</li>
-<li>6.4: dawk's whole ladder and lane H's eight constructs.</li>
+<code>peek</code> and <code>take</code> in a mode (decision 19); the sub-parse's
+shape, and <code>hole_mode</code> (decision 18).</li>
+<li>6.4: dawk's whole ladder and its review's eight constructs.</li>
 <li>6.6, 7.1: <code>too_deep</code> at the operator past the guard; the
 registry's names; a note under its error's code;
 <code>non_associative</code> names both operators.</li>
-<li>11: the settings as lane E's <code>parse</code> group rows; the
+<li>11: the settings as option_env's <code>parse</code> group rows; the
 error allowance 1 to 65535; the <code>flags</code> option.</li>
 </ul>
-<p>And from lane G's check of the merged deliveries, 11-06:</p>
+<p>And from the interpreter's check of the merged deliveries, 11-06:</p>
 <ul>
 <li>6.5: a mode is one bit, and a parse's own is 1, so a hook's own is
 another.</li>
