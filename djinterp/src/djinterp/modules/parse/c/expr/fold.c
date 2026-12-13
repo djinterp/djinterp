@@ -11,15 +11,16 @@
 * path:      /src/djinterp/modules/parse/c/expr/fold.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/fold.h"  // corresponding header
 // std
-#include <stdlib.h>  // malloc, realloc, free
+#include <stdlib.h>  // malloc, free
 #include <string.h>  // memcpy, memset
 // djinterp
 #include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
 #include "../../../../../../inc/djinterp/modules/parse/config/c/cfg_parse.h"  // D_INTERNAL_PARSE_EXPR_HEAP
+#include "./expr_internal.h"  // d_internal_expr_stack_room
 
 
 // D_INTERNAL_FOLD_LOCAL_FRAMES
@@ -247,50 +248,22 @@ d_internal_walk_push(
     uint32_t                             _parent
 )
 {
-    // room, doubling onto the heap
+    // room, doubling onto the heap where the build has one
     if (*_count >= *_capacity)
     {
-#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
-        size_t elements = 0u;
-        size_t bytes    = 0u;
+        void* data = *_stack;
 
-        // double the stack, its size checked for overflow
-        if ( (d_ckd_mul(&elements,
-                        (size_t)*_capacity,
-                        2u))                  ||
-             (elements > (size_t)0xFFFFFFFFu) ||
-             (d_ckd_mul(&bytes,
-                        elements,
-                        sizeof(struct dj_internal_walk_frame))) )
+        // the stack could not grow
+        if (!d_internal_expr_stack_room(&data,
+                                        _local,
+                                        *_count,
+                                        _capacity,
+                                        sizeof(**_stack)))
         {
             return false;
         }
 
-        void* grown = (*_stack == _local) ? malloc(bytes)
-                                          : realloc(*_stack,
-                                                    bytes);
-
-        // no memory to grow into
-        if (!grown)
-        {
-            return false;
-        }
-
-        // the first growth copies the stack out of its local room
-        if (*_stack == _local)
-        {
-            memcpy(grown,
-                   _local,
-                   (size_t)*_count * sizeof(struct dj_internal_walk_frame));
-        }
-
-        *_stack    = (struct dj_internal_walk_frame*)grown;
-        *_capacity = (uint32_t)elements;
-#else
-        (void)_local;
-
-        return false;
-#endif  // D_INTERNAL_PARSE_EXPR_HEAP
+        *_stack = (struct dj_internal_walk_frame*)data;
     }
 
     (*_stack)[*_count].node   = _node;

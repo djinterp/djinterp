@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/term.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/term.h"  // corresponding header
 // std
@@ -149,6 +149,67 @@ d_parse_expr_term_release(
     return;
 }
 
+#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
+
+/**
+ * @brief Grows one of a term's arrays by the foundation's policy.
+ *
+ * @param[in]     _data      the array.
+ * @param[in,out] _capacity  its capacity, raised on success.
+ * @param[in]     _required  how many elements it must hold.
+ * @param[in]     _size      the size of one element.
+ * @param[in]     _owned     whether the term allocated the array.
+ * @return the array's new address, or NULL when it could not grow.
+ */
+static void*
+d_internal_expr_term_grow(
+    void*     _data,
+    uint32_t* _capacity,
+    uint32_t  _required,
+    uint32_t  _size,
+    bool      _owned
+)
+{
+    return d_parse_grow(_data,
+                        _capacity,
+                        _required,
+                        _size,
+                        (_owned) ? 1 : 0);
+}
+
+#else
+
+/**
+ * @brief Refuses to grow one of a term's arrays: without the heap, a term
+ *        holds what its caller's storage holds.
+ *
+ * @param[in]     _data      the array.
+ * @param[in,out] _capacity  its capacity, left as it is.
+ * @param[in]     _required  how many elements it would have to hold.
+ * @param[in]     _size      the size of one element.
+ * @param[in]     _owned     whether the term allocated the array.
+ * @return NULL.
+ */
+static void*
+d_internal_expr_term_grow(
+    void*     _data,
+    uint32_t* _capacity,
+    uint32_t  _required,
+    uint32_t  _size,
+    bool      _owned
+)
+{
+    (void)_data;
+    (void)_capacity;
+    (void)_required;
+    (void)_size;
+    (void)_owned;
+
+    return NULL;
+}
+
+#endif  // D_INTERNAL_PARSE_EXPR_HEAP
+
 /**
  * @brief Makes room for more nodes.
  *
@@ -180,15 +241,14 @@ d_internal_expr_room_for_nodes(
         return true;
     }
 
-#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
-    const int owned = ((_term->flags & D_PARSE_EXPR_TERM_OWNS_NODES) != 0u)
-                      ? 1
-                      : 0;
-    void*     grown = d_parse_grow(_term->nodes,
-                                   &_term->node_capacity,
-                                   (uint32_t)needed,
-                                   (uint32_t)sizeof(struct dj_parse_expr_node),
-                                   owned);
+    // grow, where the term owns its nodes and the build has the heap
+    void* const grown =
+        d_internal_expr_term_grow(_term->nodes,
+                                  &_term->node_capacity,
+                                  (uint32_t)needed,
+                                  (uint32_t)sizeof(*_term->nodes),
+                                  ((_term->flags &
+                                    D_PARSE_EXPR_TERM_OWNS_NODES) != 0u));
 
     // check if the growth was possible
     if (!grown)
@@ -199,9 +259,6 @@ d_internal_expr_room_for_nodes(
     _term->nodes = (struct dj_parse_expr_node*)grown;
 
     return true;
-#else
-    return false;
-#endif  // D_INTERNAL_PARSE_EXPR_HEAP
 }
 
 /**
@@ -235,15 +292,14 @@ d_internal_expr_room_for_args(
         return true;
     }
 
-#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
-    const int owned = ((_term->flags & D_PARSE_EXPR_TERM_OWNS_ARGS) != 0u)
-                      ? 1
-                      : 0;
-    void*     grown = d_parse_grow(_term->args,
-                                   &_term->arg_capacity,
-                                   (uint32_t)needed,
-                                   (uint32_t)sizeof(uint32_t),
-                                   owned);
+    // grow, where the term owns its indices and the build has the heap
+    void* const grown =
+        d_internal_expr_term_grow(_term->args,
+                                  &_term->arg_capacity,
+                                  (uint32_t)needed,
+                                  (uint32_t)sizeof(*_term->args),
+                                  ((_term->flags &
+                                    D_PARSE_EXPR_TERM_OWNS_ARGS) != 0u));
 
     // check if the growth was possible
     if (!grown)
@@ -254,9 +310,6 @@ d_internal_expr_room_for_args(
     _term->args = (uint32_t*)grown;
 
     return true;
-#else
-    return false;
-#endif  // D_INTERNAL_PARSE_EXPR_HEAP
 }
 
 /**
@@ -725,10 +778,12 @@ d_parse_expr_term_copy_with(
                                        map);
 }
 
+#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
+
 /*
 d_parse_expr_term_copy
-  As d_parse_expr_term_copy_with, its scratch from the heap; a build without
-the heap copies nothing, and copies with d_parse_expr_term_copy_with.
+  As d_parse_expr_term_copy_with, its scratch from the heap: a mark for each
+node up to `_node` and a map of their new indices, freed before it returns.
 */
 uint32_t
 d_parse_expr_term_copy(
@@ -746,7 +801,6 @@ d_parse_expr_term_copy(
         return D_PARSE_EXPR_NO_NODE;
     }
 
-#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
     size_t mark_bytes = 0u;
     size_t map_bytes  = 0u;
 
@@ -783,10 +837,30 @@ d_parse_expr_term_copy(
     free(map);
 
     return root;
-#else
-    return D_PARSE_EXPR_NO_NODE;
-#endif  // D_INTERNAL_PARSE_EXPR_HEAP
 }
+
+#else
+
+/*
+d_parse_expr_term_copy
+  A build without the heap has no scratch to copy with, and copies nothing;
+d_parse_expr_term_copy_with copies with the caller's.
+*/
+uint32_t
+d_parse_expr_term_copy(
+    struct dj_parse_expr_term*       _to,
+    const struct dj_parse_expr_term* _from,
+    uint32_t                         _node
+)
+{
+    (void)_to;
+    (void)_from;
+    (void)_node;
+
+    return D_PARSE_EXPR_NO_NODE;
+}
+
+#endif  // D_INTERNAL_PARSE_EXPR_HEAP
 
 /**
  * @brief Checks one node against the invariants.
@@ -921,6 +995,102 @@ d_internal_expr_nodes_match(
                  (_a->length == _b->length) ) ) );
 }
 
+#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
+
+/**
+ * @brief Grows the stack of pairs onto the heap.
+ *
+ * @param[in,out] _stack     the stack of pairs; moves to the heap.
+ * @param[in]     _local     the caller's own stack, never freed here.
+ * @param[in,out] _capacity  the stack's room, in pairs, raised on success.
+ * @param[in]     _top       the pairs on it, copied across.
+ * @param[in]     _needed    the pairs it must hold.
+ * @return true when it grew; false when its size does not fit or there is no
+ *         memory, the stack left as it was.
+ *
+ * The stack at least doubles, so a deep comparison grows it a few times
+ * rather than once a level.
+ */
+static bool
+d_internal_expr_grow_pairs(
+    uint32_t**      _stack,
+    const uint32_t* _local,
+    uint32_t*       _capacity,
+    uint32_t        _top,
+    size_t          _needed
+)
+{
+    size_t pairs = (_needed > 2u * (size_t)*_capacity)
+                   ? _needed
+                   : 2u * (size_t)*_capacity;
+    size_t bytes = 0u;
+
+    // refuse a stack whose size does not fit
+    if ( (pairs > (size_t)0xFFFFFFFFu) ||
+         (d_ckd_mul(&bytes,
+                    pairs,
+                    2u * sizeof(uint32_t))) )
+    {
+        return false;
+    }
+
+    uint32_t* grown = (uint32_t*)malloc(bytes);
+
+    // check if the stack could grow
+    if (!grown)
+    {
+        return false;
+    }
+
+    memcpy(grown,
+           *_stack,
+           (size_t)_top * 2u * sizeof(uint32_t));
+
+    // the caller's own stack stays; a heap one is replaced
+    if (*_stack != _local)
+    {
+        free(*_stack);
+    }
+
+    *_stack    = grown;
+    *_capacity = (uint32_t)pairs;
+
+    return true;
+}
+
+#else
+
+/**
+ * @brief Refuses to grow the stack of pairs: without the heap, a comparison
+ *        holds what the caller's own stack holds.
+ *
+ * @param[in,out] _stack     the stack of pairs, left as it is.
+ * @param[in]     _local     the caller's own stack.
+ * @param[in,out] _capacity  the stack's room, left as it is.
+ * @param[in]     _top       the pairs on it.
+ * @param[in]     _needed    the pairs it would have to hold.
+ * @return false.
+ */
+static bool
+d_internal_expr_grow_pairs(
+    uint32_t**      _stack,
+    const uint32_t* _local,
+    uint32_t*       _capacity,
+    uint32_t        _top,
+    size_t          _needed
+)
+{
+    (void)_stack;
+    (void)_local;
+    (void)_capacity;
+    (void)_top;
+    (void)_needed;
+
+    return false;
+}
+
+#endif  // D_INTERNAL_PARSE_EXPR_HEAP
+
 /**
  * @brief Pushes the pairs of two matching applications' children.
  *
@@ -949,7 +1119,7 @@ d_internal_expr_push_pairs(
 {
     size_t needed = 0u;
 
-    // the pairs must fit, the stack growing where it can
+    // the pairs' count must fit
     if (d_ckd_add(&needed,
                   (size_t)*_top,
                   (size_t)_an->count))
@@ -957,47 +1127,15 @@ d_internal_expr_push_pairs(
         return false;
     }
 
-    if (needed > (size_t)*_capacity)
+    // the pairs must fit, the stack growing where it can
+    if ( (needed > (size_t)*_capacity) &&
+         (!d_internal_expr_grow_pairs(_stack,
+                                      _local,
+                                      _capacity,
+                                      *_top,
+                                      needed)) )
     {
-#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
-        size_t pairs = (needed > 2u * (size_t)*_capacity)
-                       ? needed
-                       : 2u * (size_t)*_capacity;
-        size_t bytes = 0u;
-
-        // refuse a stack whose size does not fit
-        if ( (pairs > (size_t)0xFFFFFFFFu)                          ||
-             (d_ckd_mul(&bytes,
-                        pairs,
-                        2u * sizeof(uint32_t))) )
-        {
-            return false;
-        }
-
-        uint32_t* grown = (uint32_t*)malloc(bytes);
-
-        // check if the stack could grow
-        if (!grown)
-        {
-            return false;
-        }
-
-        memcpy(grown,
-               *_stack,
-               (size_t)*_top * 2u * sizeof(uint32_t));
-
-        if (*_stack != _local)
-        {
-            free(*_stack);
-        }
-
-        *_stack    = grown;
-        *_capacity = (uint32_t)pairs;
-#else
-        (void)_local;
-
         return false;
-#endif  // D_INTERNAL_PARSE_EXPR_HEAP
     }
 
     for (uint32_t c = 0u; c < _an->count; ++c)

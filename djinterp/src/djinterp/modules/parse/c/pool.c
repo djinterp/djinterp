@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parse/c/pool.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/pool.h"  // corresponding header
 // std
@@ -189,6 +189,35 @@ d_parse_pool_internal_reserve(
     return 0;
 }
 
+#else
+
+/**
+ * @brief Checks that one more blob of a given length fits: without the
+ *        pool's heap, a pool holds what its caller's storage holds.
+ *
+ * @param[in] _pool    the pool.
+ * @param[in] _length  the length of the blob about to be stored.
+ * @return 0 when the blob and its entry fit; -1 when they do not, rather
+ *         than overrun the caller's storage.
+ */
+static int
+d_parse_pool_internal_reserve(
+    struct dj_parse_pool* _pool,
+    uint32_t              _length
+)
+{
+    // without growth, refuse rather than overrun the caller's storage
+    if ( (!_pool->bytes)                               ||
+         (!_pool->entries)                             ||
+         ((_pool->capacity - _pool->used) < _length)   ||
+         (_pool->count >= _pool->entry_capacity)       )
+    {
+        return -1;
+    }
+
+    return 0;
+}
+
 #endif  // D_INTERNAL_PARSE_POOL_HEAP
 
 /*
@@ -323,22 +352,12 @@ d_parse_pool_intern(
         return existing;
     }
 
-#if (D_INTERNAL_PARSE_POOL_HEAP == 1)
+    // room for the blob and its entry, grown where the pool has a heap
     if (d_parse_pool_internal_reserve(_pool,
                                       _length) != 0)
     {
         return D_PARSE_POOL_NONE;
     }
-#else
-    // without growth, refuse rather than overrun the caller's storage
-    if ( (!_pool->bytes)                               ||
-         (!_pool->entries)                             ||
-         ((_pool->capacity - _pool->used) < _length)   ||
-         (_pool->count >= _pool->entry_capacity)       )
-    {
-        return D_PARSE_POOL_NONE;
-    }
-#endif  // D_INTERNAL_PARSE_POOL_HEAP
 
     const uint32_t index = _pool->count;
 

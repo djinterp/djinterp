@@ -1,12 +1,14 @@
 /*******************************************************************************
 * djinterp [parse.expr]                                          expr_internal.h
 *
-* Expression core v2: what the parser and the renderer share, and nothing
-* else sees.
+* Expression core v2: what the parser, the walker and the renderer share,
+* and nothing else sees.
 *   The renderer decides where brackets go by asking the parser's own rule:
 * would the operator after a child, or the child's own operator, group
 * otherwise than the term says? One rule, in one place, is what keeps a
 * rendered term reading back as itself.
+*   Their stacks grow by one function as well, so that a build without the
+* heap refuses a full stack in one place.
 *
 *
 * path:      /src/djinterp/modules/parse/c/expr/expr_internal.h
@@ -23,11 +25,16 @@ TABLE OF CONTENTS
     1.  Frame kinds
     2.  Decisions
     3.  d_internal_expr_decide
+2.  THE SHARED STACKS
+    -----------------
+    1.  d_internal_expr_stack_room
 */
 
 #ifndef DJINTERP_C_PARSE_EXPR_INTERNAL_H
 #define DJINTERP_C_PARSE_EXPR_INTERNAL_H 1
 
+// std
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/signature.h"  // dj_parse_expr_op
 // re_std
@@ -104,6 +111,37 @@ d_internal_expr_decide(
     const struct dj_parse_expr_op* _open,
     const struct dj_parse_expr_op* _op,
     bool                           _postfix
+);
+
+
+//==============================================================================
+// 2.  THE SHARED STACKS
+//==============================================================================
+
+// 2.1    d_internal_expr_stack_room
+//------------------------------------------------------------------------------
+/**
+ * @brief Makes room on a stack for one more element.
+ *
+ * @param[in,out] _data      the stack's array; moves to the heap when it
+ *                           grows.
+ * @param[in]     _local     its owner's own array for it, never freed.
+ * @param[in]     _count     the elements it holds.
+ * @param[in,out] _capacity  its room, raised when it grows.
+ * @param[in]     _stride    an element's size.
+ * @return true when there is room for one more element.
+ *
+ * The parser's stacks, a walk's stack and the renderer's tasks each start in
+ * their owner's own array. With D_INTERNAL_PARSE_EXPR_HEAP a full stack moves
+ * to the heap, doubling; without it, a full stack has no room.
+ */
+bool
+d_internal_expr_stack_room(
+    void**      _data,
+    const void* _local,
+    uint32_t    _count,
+    uint32_t*   _capacity,
+    size_t      _stride
 );
 
 #endif  // DJINTERP_C_PARSE_EXPR_INTERNAL_H

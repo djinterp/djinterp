@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/render.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/render.h"  // corresponding header
 
@@ -27,11 +27,11 @@
 
 // std
 #include <stdio.h>   // snprintf
-#include <stdlib.h>  // malloc, realloc, free
-#include <string.h>  // memcpy, strlen, strchr
+#include <stdlib.h>  // free
+#include <string.h>  // memset, strlen, strchr
 // djinterp
-#include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
-#include "./expr_internal.h"                           // d_internal_expr_decide
+#include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add
+#include "./expr_internal.h"                           // d_internal_expr_*
 
 
 // task kinds: a node; text as given; an infix operator's spelling, spaced;
@@ -292,52 +292,21 @@ d_internal_render_push(
     // room, or the render fails
     if (_r->count >= _r->capacity)
     {
-#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
-        size_t elements = 0u;
-        size_t bytes    = 0u;
+        void* data = _r->tasks;
 
-        // double the stack, its size checked for overflow
-        if ( (d_ckd_mul(&elements,
-                        (size_t)_r->capacity,
-                        2u))                  ||
-             (elements > (size_t)0xFFFFFFFFu) ||
-             (d_ckd_mul(&bytes,
-                        elements,
-                        sizeof(struct dj_internal_render_task))) )
+        // the stack could not grow
+        if (!d_internal_expr_stack_room(&data,
+                                        _r->local,
+                                        _r->count,
+                                        &_r->capacity,
+                                        sizeof(*_r->tasks)))
         {
             _r->failed = true;
 
             return;
         }
 
-        void* grown = (_r->tasks == _r->local)
-                      ? malloc(bytes)
-                      : realloc(_r->tasks,
-                                bytes);
-
-        // no memory to grow into
-        if (!grown)
-        {
-            _r->failed = true;
-
-            return;
-        }
-
-        // the first growth copies the stack out of its local room
-        if (_r->tasks == _r->local)
-        {
-            memcpy(grown,
-                   _r->local,
-                   (size_t)_r->count * sizeof(struct dj_internal_render_task));
-        }
-
-        _r->tasks    = (struct dj_internal_render_task*)grown;
-        _r->capacity = (uint32_t)elements;
-#else
-        _r->failed = true;
-
-        return;
-#endif  // D_INTERNAL_PARSE_EXPR_HEAP
+        _r->tasks = (struct dj_internal_render_task*)data;
     }
 
     _r->tasks[_r->count].kind     = _kind;

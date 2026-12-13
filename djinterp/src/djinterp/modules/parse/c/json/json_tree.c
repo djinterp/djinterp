@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parse/c/json/json_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json_tree.h"  // corresponding header
 // std
@@ -76,6 +76,67 @@ d_internal_json_tree_full(
     return false;
 }
 
+#if (D_INTERNAL_PARSE_JSON_HEAP == 1)
+
+/**
+ * @brief Grows one of the tree's arrays by the shared policy.
+ *
+ * @param[in]     _data      the array.
+ * @param[in,out] _capacity  its capacity, raised on success.
+ * @param[in]     _required  how many elements it must hold.
+ * @param[in]     _size      the size of one element.
+ * @param[in]     _owned     whether the tree owns the array.
+ * @return the array's new address, or NULL when it could not grow.
+ */
+static void*
+d_internal_json_tree_grow(
+    void*     _data,
+    uint32_t* _capacity,
+    uint32_t  _required,
+    uint32_t  _size,
+    bool      _owned
+)
+{
+    return d_parse_grow(_data,
+                        _capacity,
+                        _required,
+                        _size,
+                        _owned);
+}
+
+#else
+
+/**
+ * @brief Refuses to grow one of the tree's arrays: without the reader's heap,
+ *        a tree holds what its caller's storage holds.
+ *
+ * @param[in]     _data      the array.
+ * @param[in,out] _capacity  its capacity, left as it is.
+ * @param[in]     _required  how many elements it would have to hold.
+ * @param[in]     _size      the size of one element.
+ * @param[in]     _owned     whether the tree owns the array.
+ * @return NULL.
+ */
+static void*
+d_internal_json_tree_grow(
+    void*     _data,
+    uint32_t* _capacity,
+    uint32_t  _required,
+    uint32_t  _size,
+    bool      _owned
+)
+{
+    (void)_data;
+    (void)_capacity;
+    (void)_required;
+    (void)_size;
+    (void)_owned;
+
+    return NULL;
+}
+
+#endif  // D_INTERNAL_PARSE_JSON_HEAP
+
 /**
  * @brief Makes room for `_bytes` more bytes of text; false where there is none.
  *
@@ -101,26 +162,24 @@ d_internal_json_tree_room(
         return true;
     }
 
-#if (D_INTERNAL_PARSE_JSON_HEAP == 1)
+    // grow the text, where the heap is there to grow it
+    void* const grown =
+        d_internal_json_tree_grow(_tree->text,
+                                  &_tree->text_capacity,
+                                  _tree->text_used + _bytes,
+                                  1u,
+                                  ((_tree->flags &
+                                    D_PARSE_JSON_TREE_OWNS_TEXT) != 0u));
+
+    // the text could not grow
+    if (grown == NULL)
     {
-        void* grown =
-            d_parse_grow(_tree->text,
-                         &_tree->text_capacity,
-                         _tree->text_used + _bytes,
-                         1u,
-                         ((_tree->flags & D_PARSE_JSON_TREE_OWNS_TEXT) != 0u));
-
-        // the text grew; keep its new address
-        if (grown != NULL)
-        {
-            _tree->text = (char*)grown;
-
-            return true;
-        }
+        return false;
     }
-#endif  // D_INTERNAL_PARSE_JSON_HEAP
 
-    return false;
+    _tree->text = (char*)grown;
+
+    return true;
 }
 
 /**
@@ -191,14 +250,13 @@ d_internal_json_tree_new(
     // full: grow the nodes, where the heap is there to grow them
     if (_tree->count >= _tree->capacity)
     {
-#if (D_INTERNAL_PARSE_JSON_HEAP == 1)
-        void* grown =
-            d_parse_grow(_tree->nodes,
-                         &_tree->capacity,
-                         _tree->count + 1u,
-                         (uint32_t)sizeof(struct dj_parse_json_node),
-                         ((_tree->flags & D_PARSE_JSON_TREE_OWNS_NODES) !=
-                          0u));
+        void* const grown =
+            d_internal_json_tree_grow(_tree->nodes,
+                                      &_tree->capacity,
+                                      _tree->count + 1u,
+                                      (uint32_t)sizeof(*_tree->nodes),
+                                      ((_tree->flags &
+                                        D_PARSE_JSON_TREE_OWNS_NODES) != 0u));
 
         // the nodes could not grow
         if (grown == NULL)
@@ -207,9 +265,6 @@ d_internal_json_tree_new(
         }
 
         _tree->nodes = (struct dj_parse_json_node*)grown;
-#else
-        return D_PARSE_JSON_NO_NODE;
-#endif  // D_INTERNAL_PARSE_JSON_HEAP
     }
 
     _tree->count += 1u;
@@ -585,7 +640,7 @@ d_parse_json_tree_init_heap(
                        NULL,
                        &_tree->capacity,
                        (uint32_t)D_PARSE_JSON_TREE_DEFAULT_NODES,
-                       (uint32_t)sizeof(struct dj_parse_json_node),
+                       (uint32_t)sizeof(*_tree->nodes),
                        1);
     _tree->text  = (char*)d_parse_grow(NULL,
                                        &_tree->text_capacity,
