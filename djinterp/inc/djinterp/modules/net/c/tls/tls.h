@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/net/c/tls/tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -190,6 +190,7 @@ TABLE OF CONTENTS
 #include "../../config/c/tls/cfg_tls.h"      // D_INTERNAL_TLS_*
 #include "../net_common.h"                   // dj_net_error
 #include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "./tls_codes.h"                     // its enums' values
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
                                                       // uint16_t, uint32_t,
@@ -436,15 +437,15 @@ d_tls_error_to_net(
 // dj_tls_version
 //   enum: a protocol version, valued by its wire code point. SSL 3.0 is named
 // so it can be reported and refused; it is never negotiated (RFC 7568), and
-// SSL 2.0 is not named at all.
+// SSL 2.0 is not named at all. Values: tls_codes.h, 1.
 enum dj_tls_version
 {
-    D_TLS_VERSION_NONE   = 0,
-    D_TLS_VERSION_SSL3   = 0x0300,
-    D_TLS_VERSION_TLS1_0 = 0x0301,
-    D_TLS_VERSION_TLS1_1 = 0x0302,
-    D_TLS_VERSION_TLS1_2 = 0x0303,
-    D_TLS_VERSION_TLS1_3 = 0x0304
+    D_TLS_VERSION_NONE   = D_TLS_VERSION_NONE_V,
+    D_TLS_VERSION_SSL3   = D_TLS_VERSION_SSL3_V,
+    D_TLS_VERSION_TLS1_0 = D_TLS_VERSION_TLS1_0_V,
+    D_TLS_VERSION_TLS1_1 = D_TLS_VERSION_TLS1_1_V,
+    D_TLS_VERSION_TLS1_2 = D_TLS_VERSION_TLS1_2_V,
+    D_TLS_VERSION_TLS1_3 = D_TLS_VERSION_TLS1_3_V
 };
 
 // 3.1.2
@@ -506,42 +507,47 @@ enum dj_tls_content_type
 // dj_tls_alert
 //   enum: alert descriptions (RFC 8446 section 6). Values retired by TLS 1.3
 // are kept, since a TLS 1.2 peer may still send them; they are marked below.
+// Values: tls_codes.h, 2.
 enum dj_tls_alert
 {
-    D_TLS_ALERT_CLOSE_NOTIFY                    = 0,
-    D_TLS_ALERT_UNEXPECTED_MESSAGE              = 10,
-    D_TLS_ALERT_BAD_RECORD_MAC                  = 20,
-    D_TLS_ALERT_DECRYPTION_FAILED               = 21,   // retired
-    D_TLS_ALERT_RECORD_OVERFLOW                 = 22,
-    D_TLS_ALERT_DECOMPRESSION_FAILURE           = 30,   // retired
-    D_TLS_ALERT_HANDSHAKE_FAILURE               = 40,
-    D_TLS_ALERT_NO_CERTIFICATE                  = 41,   // retired
-    D_TLS_ALERT_BAD_CERTIFICATE                 = 42,
-    D_TLS_ALERT_UNSUPPORTED_CERTIFICATE         = 43,
-    D_TLS_ALERT_CERTIFICATE_REVOKED             = 44,
-    D_TLS_ALERT_CERTIFICATE_EXPIRED             = 45,
-    D_TLS_ALERT_CERTIFICATE_UNKNOWN             = 46,
-    D_TLS_ALERT_ILLEGAL_PARAMETER               = 47,
-    D_TLS_ALERT_UNKNOWN_CA                      = 48,
-    D_TLS_ALERT_ACCESS_DENIED                   = 49,
-    D_TLS_ALERT_DECODE_ERROR                    = 50,
-    D_TLS_ALERT_DECRYPT_ERROR                   = 51,
-    D_TLS_ALERT_EXPORT_RESTRICTION              = 60,   // retired
-    D_TLS_ALERT_PROTOCOL_VERSION                = 70,
-    D_TLS_ALERT_INSUFFICIENT_SECURITY           = 71,
-    D_TLS_ALERT_INTERNAL_ERROR                  = 80,
-    D_TLS_ALERT_INAPPROPRIATE_FALLBACK          = 86,
-    D_TLS_ALERT_USER_CANCELED                   = 90,
-    D_TLS_ALERT_NO_RENEGOTIATION                = 100,  // retired
-    D_TLS_ALERT_MISSING_EXTENSION               = 109,
-    D_TLS_ALERT_UNSUPPORTED_EXTENSION           = 110,
-    D_TLS_ALERT_CERTIFICATE_UNOBTAINABLE        = 111,  // retired
-    D_TLS_ALERT_UNRECOGNIZED_NAME               = 112,
-    D_TLS_ALERT_BAD_CERTIFICATE_STATUS_RESPONSE = 113,
-    D_TLS_ALERT_BAD_CERTIFICATE_HASH_VALUE      = 114,  // retired
-    D_TLS_ALERT_UNKNOWN_PSK_IDENTITY            = 115,
-    D_TLS_ALERT_CERTIFICATE_REQUIRED            = 116,
-    D_TLS_ALERT_NO_APPLICATION_PROTOCOL         = 120
+    D_TLS_ALERT_CLOSE_NOTIFY             = D_TLS_ALERT_CLOSE_NOTIFY_V,
+    D_TLS_ALERT_UNEXPECTED_MESSAGE       = D_TLS_ALERT_UNEXPECTED_MESSAGE_V,
+    D_TLS_ALERT_BAD_RECORD_MAC           = D_TLS_ALERT_BAD_RECORD_MAC_V,
+    D_TLS_ALERT_DECRYPTION_FAILED        = D_TLS_ALERT_DECRYPTION_FAILED_V,
+    D_TLS_ALERT_RECORD_OVERFLOW          = D_TLS_ALERT_RECORD_OVERFLOW_V,
+    D_TLS_ALERT_DECOMPRESSION_FAILURE    = D_TLS_ALERT_DECOMPRESSION_FAILURE_V,
+    D_TLS_ALERT_HANDSHAKE_FAILURE        = D_TLS_ALERT_HANDSHAKE_FAILURE_V,
+    D_TLS_ALERT_NO_CERTIFICATE           = D_TLS_ALERT_NO_CERTIFICATE_V,
+    D_TLS_ALERT_BAD_CERTIFICATE          = D_TLS_ALERT_BAD_CERTIFICATE_V,
+    D_TLS_ALERT_UNSUPPORTED_CERTIFICATE =
+        D_TLS_ALERT_UNSUPPORTED_CERTIFICATE_V,
+    D_TLS_ALERT_CERTIFICATE_REVOKED      = D_TLS_ALERT_CERTIFICATE_REVOKED_V,
+    D_TLS_ALERT_CERTIFICATE_EXPIRED      = D_TLS_ALERT_CERTIFICATE_EXPIRED_V,
+    D_TLS_ALERT_CERTIFICATE_UNKNOWN      = D_TLS_ALERT_CERTIFICATE_UNKNOWN_V,
+    D_TLS_ALERT_ILLEGAL_PARAMETER        = D_TLS_ALERT_ILLEGAL_PARAMETER_V,
+    D_TLS_ALERT_UNKNOWN_CA               = D_TLS_ALERT_UNKNOWN_CA_V,
+    D_TLS_ALERT_ACCESS_DENIED            = D_TLS_ALERT_ACCESS_DENIED_V,
+    D_TLS_ALERT_DECODE_ERROR             = D_TLS_ALERT_DECODE_ERROR_V,
+    D_TLS_ALERT_DECRYPT_ERROR            = D_TLS_ALERT_DECRYPT_ERROR_V,
+    D_TLS_ALERT_EXPORT_RESTRICTION       = D_TLS_ALERT_EXPORT_RESTRICTION_V,
+    D_TLS_ALERT_PROTOCOL_VERSION         = D_TLS_ALERT_PROTOCOL_VERSION_V,
+    D_TLS_ALERT_INSUFFICIENT_SECURITY    = D_TLS_ALERT_INSUFFICIENT_SECURITY_V,
+    D_TLS_ALERT_INTERNAL_ERROR           = D_TLS_ALERT_INTERNAL_ERROR_V,
+    D_TLS_ALERT_INAPPROPRIATE_FALLBACK   = D_TLS_ALERT_INAPPROPRIATE_FALLBACK_V,
+    D_TLS_ALERT_USER_CANCELED            = D_TLS_ALERT_USER_CANCELED_V,
+    D_TLS_ALERT_NO_RENEGOTIATION         = D_TLS_ALERT_NO_RENEGOTIATION_V,
+    D_TLS_ALERT_MISSING_EXTENSION        = D_TLS_ALERT_MISSING_EXTENSION_V,
+    D_TLS_ALERT_UNSUPPORTED_EXTENSION    = D_TLS_ALERT_UNSUPPORTED_EXTENSION_V,
+    D_TLS_ALERT_CERTIFICATE_UNOBTAINABLE =
+        D_TLS_ALERT_CERTIFICATE_UNOBTAINABLE_V,
+    D_TLS_ALERT_UNRECOGNIZED_NAME        = D_TLS_ALERT_UNRECOGNIZED_NAME_V,
+    D_TLS_ALERT_BAD_CERTIFICATE_STATUS_RESPONSE =
+        D_TLS_ALERT_BAD_CERTIFICATE_STATUS_RESPONSE_V,
+    D_TLS_ALERT_BAD_CERTIFICATE_HASH_VALUE =
+        D_TLS_ALERT_BAD_CERTIFICATE_HASH_VALUE_V,
+    D_TLS_ALERT_UNKNOWN_PSK_IDENTITY     = D_TLS_ALERT_UNKNOWN_PSK_IDENTITY_V,
+    D_TLS_ALERT_CERTIFICATE_REQUIRED     = D_TLS_ALERT_CERTIFICATE_REQUIRED_V,
+    D_TLS_ALERT_NO_APPLICATION_PROTOCOL  = D_TLS_ALERT_NO_APPLICATION_PROTOCOL_V
 };
 
 // 3.3.3
