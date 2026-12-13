@@ -23,6 +23,11 @@
 * command the parse reached, the parse's command, the output and error, and
 * the value the command is given and the one it comes to, both tagged values
 * (c/util/dvalue.h). The status is what `run` returns.
+*   A command may take blocks, the `{ ... }` of the command language
+* (DESIGN.html, 6.2): a block of the language, which the command runs on an
+* item through the call's `run_block`, or a raw block, text in the djin's own
+* dialect, whose end the command's `block_end` finds, as awk's scanner does
+* (tools/dawk/dscan.h). The call gives a command its blocks, in order.
 *
 *   The set is written by one thread at a time: register before the program
 * starts its threads. On the option core's 64-bit floor, as option_env.h is.
@@ -41,14 +46,15 @@
 *
 * CONFIGURATION
 * -------------
-*   D_DJIN_ABI is the record's interface, checked at registration; the option
-* core's 64-bit floor decides whether the set is built.
+*   D_DJIN_ABI is the records' interface, checked at registration: 3 since a
+* command's record took its blocks (12-13). The option core's 64-bit floor
+* decides whether the set is built.
 *
 *
 * path:      /inc/djinterp/modules/interp/c/djin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -56,10 +62,12 @@ TABLE OF CONTENTS
 =================
 1.  THE RECORDS
     -----------
-    1.  dj_djin_command
-    2.  dj_djin
-    3.  dj_djin_call
-    4.  D_DJIN_ABI, D_DJIN_COMMAND, D_DJIN
+    1.  dj_djin_block_kind
+    2.  dj_djin_command
+    3.  dj_djin
+    4.  dj_djin_block
+    5.  dj_djin_call
+    6.  D_DJIN_ABI, D_DJIN_COMMAND, D_DJIN_COMMAND_BLOCK, D_DJIN
 2.  THE SET
     -------
     1.  dj_djin_status
@@ -76,7 +84,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_INTERP_DJIN_H 1
 
 // std
-#include <stddef.h>  // size_t
+#include <stdbool.h>  // bool
+#include <stddef.h>   // size_t
 // djinterp
 #include "../../../c/djinterp.h"                    // framework root
 #include "../../../c/option/option_env.h"           // struct dj_option_env
@@ -91,38 +100,74 @@ TABLE OF CONTENTS
 D_EXTERN_C_BEGIN
 
 // the kit's program, the argument parser's command, a command's call
-// (1.3), the tagged value (c/util/dvalue.h), and desc's sink
+// (1.5) and its blocks (1.4), the tagged value (c/util/dvalue.h), desc's
+// sink, and parse's span and diagnostic sink (parse/c/diagnostic.h)
 struct dj_cli_program;
 struct dj_arg_command;
 struct dj_djin_call;
+struct dj_djin_block;
 struct dj_value;
 struct dj_desc_sink;
+struct dj_parse_span;
+struct dj_parse_diag_sink;
 
 
 //==============================================================================
 // 1.  THE RECORDS
 //==============================================================================
 
-// 1.1    dj_djin_command
+// 1.1    dj_djin_block_kind
+//------------------------------------------------------------------------------
+// dj_djin_block_kind
+//   enum: the blocks a command takes, as its record's `block` holds it.
+// NONE, a command that takes none, is what a record built with
+// D_DJIN_COMMAND holds. LANGUAGE, a block of the command language, a
+// sequence the command runs on an item through the call's `run_block`. RAW,
+// text in the djin's own dialect, which the command's `block_end` reads to
+// its closing brace, so that a brace inside one of the dialect's strings
+// closes nothing.
+enum dj_djin_block_kind
+{
+    D_DJIN_BLOCK_NONE     = 0,  // takes no block
+    D_DJIN_BLOCK_LANGUAGE = 1,  // a block of the command language
+    D_DJIN_BLOCK_RAW      = 2   // text in the djin's own dialect
+};
+
+// 1.2    dj_djin_command
 //------------------------------------------------------------------------------
 // dj_djin_command
 //   struct: a command a djin registers: its verb, a lowercase word (R1,
 // cli-taken 66) of letters, digits and '-', starting with a letter; the
 // line the command list shows; the function that defines its options and
-// operands through the kit; and the function that runs it. `define` and
-// `run` may be null while a djin has no command to run yet. The record grows
-// by `size`, as the kit's records do.
+// operands through the kit; the function that runs it; and the blocks it
+// takes, a dj_djin_block_kind, with, for a raw block, the function that finds
+// where one ends. `define` and `run` may be null while a djin has no command
+// to run yet. A djin's commands are an array, read at the build's size, so a
+// record of another size is out of shape: a new member moves D_DJIN_ABI.
+//   `block_end` is given the bytes after a raw block's opening brace, which
+// need not end in a NUL, how many there are, where they start in their
+// source for the sink's span (or null), and parse's diagnostic sink (or
+// null). It returns `true` with `*_end` the offset of the brace that closes
+// the block; or `false`, reporting why to the sink, with
+// D_PARSE_DIAG_FLAG_INCOMPLETE when the text ends inside the block, so that
+// a prompt waits for more. awk's scanner, d_awk_scan_block, is one.
 struct dj_djin_command
 {
-    uint32_t    size;     // sizeof(struct dj_djin_command), as built
-    const char* name;     // "run"
-    const char* summary;  // one line
+    uint32_t    size;       // sizeof(struct dj_djin_command), as built
+    const char* name;       // "run"
+    const char* summary;    // one line
     int       (*define)(struct dj_cli_program* _program,
                         struct dj_arg_command* _command);
     int       (*run)(struct dj_djin_call* _call);
+    uint32_t    block;      // a dj_djin_block_kind
+    bool      (*block_end)(const char*                 _text,
+                           size_t                      _length,
+                           const struct dj_parse_span* _at,
+                           struct dj_parse_diag_sink*  _diag,
+                           size_t*                     _end);
 };
 
-// 1.2    dj_djin
+// 1.3    dj_djin
 //------------------------------------------------------------------------------
 // dj_djin
 //   struct: a djin: its name, a lowercase identifier (letters, digits and
@@ -145,7 +190,28 @@ struct dj_djin
                                             struct dj_desc_sink*  _sink);
 };
 
-// 1.3    dj_djin_call
+// 1.4    dj_djin_block
+//------------------------------------------------------------------------------
+// dj_djin_block
+//   struct: a block a command is given, in its call: its kind, LANGUAGE or
+// RAW; its text, between its braces, as written, and how many bytes it has;
+// where it stood among the command's operands, as how many came before it;
+// where its text starts in its source, for the command's own reports, or
+// null; and the interpreter's handle for it, which `run_block` takes back.
+// The interpreter owns every one, for the call's length. The record grows by
+// `size`: a member joins at its end, read only where `size` covers it.
+struct dj_djin_block
+{
+    uint32_t                    size;      // sizeof(struct dj_djin_block)
+    uint32_t                    kind;      // a dj_djin_block_kind
+    const char*                 text;      // between the braces; no NUL
+    size_t                      length;    // its bytes
+    size_t                      argument;  // operands before it
+    const struct dj_parse_span* at;        // where text starts, or null
+    void*                       handle;    // the interpreter's own
+};
+
+// 1.5    dj_djin_call
 //------------------------------------------------------------------------------
 // dj_djin_call
 //   struct: a command's call (DESIGN.html, 6.2), which the program fills and
@@ -162,38 +228,63 @@ struct dj_djin
 // command that leaves it nothing comes to the text it wrote, which a
 // pipeline's next stage takes as text. The status is what `run` returns, as
 // a kit command's is: 0 done and yes, 1 done and no, 2 trouble.
+//   Then the command's blocks, in the order written, none for a command
+// that takes none or a call from the command line; and `run_block`, which
+// runs a block of the language on an item: `_item` is the value the block's
+// sequence is given, or null for none, and `_out` a value the caller owns,
+// which the block's sequence leaves what it came to in. It returns the
+// sequence's status, 0, 1 or 2, as `run` does. It is null where no
+// interpreter runs the command, as on the command line, so a command that
+// takes a block of the language checks it before the call.
 //   The record grows by `size`, as the others do: a member joins at its
 // end, and a command reads one only where `size` covers it.
 struct dj_djin_call
 {
-    uint32_t                      size;     // sizeof(struct dj_djin_call)
-    struct dj_cli_program*        program;  // for reports, -q and -v
-    const struct dj_djin*         djin;     // the djin reached
-    const struct dj_djin_command* command;  // its command reached
-    struct dj_arg_command*        parsed;   // the parse's command
-    struct dj_pack_sink           out;      // standard output, watched
-    struct dj_pack_sink           err;      // standard error
-    const struct dj_value*        input;    // the value given, or null
-    struct dj_value*              output;   // the value it comes to
+    uint32_t                      size;         // sizeof, as filled
+    struct dj_cli_program*        program;      // for reports, -q and -v
+    const struct dj_djin*         djin;         // the djin reached
+    const struct dj_djin_command* command;      // its command reached
+    struct dj_arg_command*        parsed;       // the parse's command
+    struct dj_pack_sink           out;          // standard output, watched
+    struct dj_pack_sink           err;          // standard error
+    const struct dj_value*        input;        // the value given, or null
+    struct dj_value*              output;       // the value it comes to
+    const struct dj_djin_block*   blocks;       // its blocks, or null
+    size_t                        block_count;  // entries in blocks
+    int                         (*run_block)(
+                                      struct dj_djin_call*        _call,
+                                      const struct dj_djin_block* _block,
+                                      const struct dj_value*      _item,
+                                      struct dj_value*            _out);
 };
 
-// 1.4    D_DJIN_ABI, D_DJIN_COMMAND, D_DJIN
+// 1.6    D_DJIN_ABI, D_DJIN_COMMAND, D_DJIN_COMMAND_BLOCK, D_DJIN
 //------------------------------------------------------------------------------
 // D_DJIN_ABI
 //   constant: the records' layout version, which d_djin_register checks. It
-// moves at any change a record built before it would no longer fit: 2 since
-// `describe` took desc's sink (11-18), where 1 had it take `void*`. The call
-// record's definition (12-04) moved nothing: before it the record was
-// declared and not defined, so no command built against 2 could read a
-// member of it.
-#define D_DJIN_ABI 2u
+// moves at any change a record built before it would no longer fit: 3 since
+// a command's record took its blocks (12-13), its `block` and `block_end`,
+// which change the size a djin's array of commands is read at; 2 from
+// `describe` taking desc's sink (11-18), where 1 had it take `void*`. The
+// call record moved nothing, neither at its definition (12-04), before which
+// it was declared and not defined, nor at its blocks, which join at its end.
+#define D_DJIN_ABI 3u
 
 // D_DJIN_COMMAND
-//   macro: a brace initialiser for a command's record, for a constant table
-// (C++98 cannot build it member by member).
+//   macro: a brace initialiser for a command's record that takes no block,
+// for a constant table (C++98 cannot build it member by member).
 #define D_DJIN_COMMAND(_name, _summary, _define, _run)                       \
     { (uint32_t)sizeof(struct dj_djin_command), (_name), (_summary),         \
-      (_define), (_run) }
+      (_define), (_run), (uint32_t)D_DJIN_BLOCK_NONE, NULL }
+
+// D_DJIN_COMMAND_BLOCK
+//   macro: a brace initialiser for a command's record that takes blocks:
+// `_block` a dj_djin_block_kind, and `_block_end` the function that finds a
+// raw block's end, or NULL for a block of the language.
+#define D_DJIN_COMMAND_BLOCK(_name, _summary, _define, _run, _block,         \
+                             _block_end)                                     \
+    { (uint32_t)sizeof(struct dj_djin_command), (_name), (_summary),         \
+      (_define), (_run), (uint32_t)(_block), (_block_end) }
 
 // D_DJIN
 //   macro: a brace initialiser for a djin's record, at D_DJIN_ABI, for a
