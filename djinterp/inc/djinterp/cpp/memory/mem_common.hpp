@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/memory/mem_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -68,6 +68,9 @@ TABLE OF CONTENTS
     1.  memory_resource_c, releasing_resource and resettable_resource
 5.  THE COST LAW
     ------------
+6.  FAILING AN ALLOCATION
+    ---------------------
+    1.  fail_allocation and fail_array_length
 */
 
 #ifndef DJINTERP_MEMORY_MEM_COMMON_HPP
@@ -80,10 +83,13 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <cstdlib>      // std::abort
+#include <new>          // std::bad_alloc, std::bad_array_new_length
 #include <type_traits>  // std::true_type, std::false_type
 #include <utility>      // std::declval
 // djinterp
 #include "../djinterp.hpp"              // framework root
+#include "../../env/cpp/env_cpp98.h"    // D_ENV_CPP98_HAS_EXCEPTION
 #include "../../c/memory/mem_common.h"  // dj_mem_block, dj_mem_stats
 #include "../../c/memory/mem_source.h"  // dj_mem_stats, dj_mem_block
 
@@ -398,6 +404,49 @@ D_STATIC_ASSERT(sizeof(DMemBlock) == sizeof(::dj_mem_block),
 
 D_STATIC_ASSERT(sizeof(DMemStats) == sizeof(::dj_mem_stats),
                 "the C++ accounting block must be the C one");
+
+
+//==============================================================================
+// 6.  FAILING AN ALLOCATION
+//==============================================================================
+//   the C++ guide has every header build with exceptions off
+// (-fno-exceptions), where a throw does not compile. An allocator that cannot
+// serve a request fails through these: it throws where exceptions are on, as
+// the standard's allocators do, and calls std::abort() where they are off,
+// since it has no other way to refuse. D_ENV_CPP98_HAS_EXCEPTION says which.
+
+// 6.1    fail_allocation and fail_array_length
+//------------------------------------------------------------------------------
+
+NS_INTERNAL
+
+// fail_allocation
+//   function: fails an allocation: throws std::bad_alloc, or aborts where
+// exceptions are off.
+D_NORETURN D_INLINE
+void fail_allocation()
+{
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
+    throw std::bad_alloc();
+#else
+    std::abort();
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
+}
+
+// fail_array_length
+//   function: fails an array's allocation past max_size(): throws
+// std::bad_array_new_length, or aborts where exceptions are off.
+D_NORETURN D_INLINE
+void fail_array_length()
+{
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
+    throw std::bad_array_new_length();
+#else
+    std::abort();
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
+}
+
+NS_END  // internal
 
 NS_END  // djinterp
 

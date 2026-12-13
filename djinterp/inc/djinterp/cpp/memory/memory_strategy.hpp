@@ -28,6 +28,9 @@
 * its array by definition. Copying a handle copies the binding, never the
 * storage.
 *   It compiles at C++11, C++14, C++17, C++20, C++23 and C++26.
+*   With exceptions off (-fno-exceptions), an allocation that would throw
+* calls std::abort() instead, through mem_common.hpp's fail_allocation and
+* fail_array_length; the @throws below hold where exceptions are on.
 *
 * HOW TO USE
 * ----------
@@ -48,7 +51,7 @@
 * path:      /inc/djinterp/cpp/memory/memory_strategy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -179,7 +182,7 @@ public:
 
         if (!storage)
         {
-            throw std::bad_alloc();
+            internal::fail_allocation();
         }
 
         return static_cast<value_type*>(storage);
@@ -316,14 +319,14 @@ public:
     {
         if (_count != 1)
         {
-            throw std::bad_alloc();
+            internal::fail_allocation();
         }
 
         value_type* const slot = m_pool->acquire();
 
         if (!slot)
         {
-            throw std::bad_alloc();
+            internal::fail_allocation();
         }
 
         return slot;
@@ -458,7 +461,7 @@ public:
              (_count > Count) ||
              (m_used > (Count - _count)) )
         {
-            throw std::bad_alloc();
+            internal::fail_allocation();
         }
 
         value_type* const result = data() + m_used;
