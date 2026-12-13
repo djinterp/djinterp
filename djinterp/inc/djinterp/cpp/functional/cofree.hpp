@@ -1,107 +1,105 @@
 /*******************************************************************************
 * djinterp [functional]                                               cofree.hpp
 *
-* Cofree comonad: turn any functor into a comonad (C++).
+* The cofree comonad: a value paired with an F-shaped layer of more.
 *   The cofree comonad over a functor F is the dual of the free monad - where
 * Free was Pure-or-Roll, Cofree is *always* a value paired with a layer:
-*
 *     Cofree<F, A> = A :< F (Cofree<F, A>)
-*
-* Every node carries a head value of type A and a layer of F holding child
+*   Every node carries a head value of type A and a layer of F holding child
 * nodes; there is no empty case, so a focus can always be read. It models an
 * annotated / labelled tree (or, with F = maybe, a non-empty stream): the value
 * "here", and the F-shaped continuations "around". Given any F that is a
 * Functor, Cofree<F, _> is a Comonad, with extract reading the head and extend
 * re-decorating every node from its whole sub-tree.
-*
 *   As with Free, C++'s lack of higher-kinded types means F is a single-argument
 * template-template parameter and the self-reference is carried by
 * std::shared_ptr (shared_ptr<cofree> is complete while cofree is being
 * defined), so the tree lives on the heap and is not constexpr. F must be a
 * registered Functor (functor_traits), since map, extend, and the unfold builder
 * all map over the F layer.
-*
 *   Cofree<F, A> registers comonad_traits, functor_traits, and recursive_traits,
 * so the generic extract / extend / duplicate (comonad.hpp), functor_map, and
 * the universal cata (recursion.hpp) all work on it directly. unfold_cofree
-* coiteratively builds a cofree from a seed - the dual of fold_free
-* interpreting one.
-*
-*   FOLDABLE, TOO: THE ANNOTATED LAYER. One unrolled layer of a cofree is its
+* coiteratively builds a cofree from a seed - the dual of fold_free interpreting
+* one.
+*   Foldable, too: The annotated layer. One unrolled layer of a cofree is its
 * annotation paired with an F-layer of children - the environment pairing
-*
 *     DEnvLayer<B, F, X>  =  B x F<X>
-*
-* which is exactly the base functor of cofree<F, B>. Registering
+*   which is exactly the base functor of cofree<F, B>. Registering
 * recursive_traits<cofree<F, B>> over that base is what lets the universal cata
-* fold an ANNOTATED tree, the case recursion.hpp's own "an annotated AST" refers
-* to; annotated_cata is the ergonomic face, taking a binary algebra
-* (B, F<R>) -> R so a node's annotation and its already-folded children arrive
-* side by side. One fold, many algebras - now annotated: render, number,
-* collect, and type-check over a labelled tree are each one annotated_cata with
-* a different algebra, the structural recursion still written once.
-*
-*   WHY THESE LIVE HERE. A trait specialisation belongs with the type it
+* fold an annotated tree, the case recursion.hpp's own "an annotated AST" refers
+* to; annotated_cata is the ergonomic face, taking a binary algebra (B, F<R>) ->
+* R so a node's annotation and its already-folded children arrive side by side.
+* One fold, many algebras - now annotated: render, number, collect, and
+* type-check over a labelled tree are each one annotated_cata with a different
+* algebra, the structural recursion still written once.
+*   Why these live here. A trait specialisation belongs with the type it
 * specialises or with the trait itself, never in a third header that may or may
 * not be in the include set: a translation unit seeing cofree.hpp must get the
 * same is_recursive<cofree<...>> answer as every other, and a separate
 * registration header cannot guarantee that. Keeping all three of cofree's
 * instances in one place also matches how the rest of the layer is arranged -
 * recursion.hpp registers mu's traits, cofree.hpp registers cofree's.
-*
 *   The DEnvLayer machinery itself is generic: it names no client, so any
 * functor F gains a foldable annotated tree from this one header.
 *
-* USAGE:
-*   using namespace djinterp;
-*   // build a non-empty descending chain with F = maybe: 3 :< just(2 :< just(1 :< nothing))
-*   struct head_of { int operator()(int s) const { return s; } };
-*   struct next_of { maybe<int> operator()(int s) const {
-*       return s > 1 ? just(s - 1) : nothing<int>(); } };
-*   cofree<maybe, int> chain = unfold_cofree<maybe>(3, head_of{}, next_of{});
+* HOW TO USE
+* ----------
+*   Include it, build a cofree<F, A> with unfold_cofree<F>(seed, head, next),
+* read it with extract, extend or duplicate, map it with functor_map, and fold
+* it with cata or annotated_cata.
+*     using namespace djinterp;
+*     // build a non-empty descending chain with F = maybe:
+*     //     3 :< just(2 :< just(1 :< nothing))
+*     struct head_of { int operator()(int s) const { return s; } };
+*     struct next_of { maybe<int> operator()(int s) const {
+*         return s > 1 ? just(s - 1) : nothing<int>(); } };
+*     cofree<maybe, int> chain = unfold_cofree<maybe>(3, head_of{}, next_of{});
 *
-*   int here = extract(chain);                    // 3
-*   auto deeper = duplicate(chain);               // cofree<maybe, cofree<maybe,int>>
-*   auto doubled = functor_map(chain, [](int x){ return x * 2; });  // 6 :< just(4 :< ...)
+*     int here = extract(chain);                    // 3
+*     auto deeper = duplicate(chain);   // cofree<maybe, cofree<maybe,int>>
+*     auto doubled = functor_map(chain,
+*                                [](int x){ return x * 2; });
+*                                       // 6 :< just(4 :< ...)
 *
-*   // fold the annotated tree: sum the heads, children already folded to int
-*   int total = annotated_cata<int>(
-*       [](int _head, const maybe<int>& _folded) -> int
-*       {
-*           return _head + (_folded.has_value() ? _folded.value() : 0);
-*       },
-*       chain);                                   // 6
+*     // fold the annotated tree: sum the heads, children already folded to int
+*     int total = annotated_cata<int>(
+*         [](int _head, const maybe<int>& _folded) -> int
+*         {
+*             return _head + (_folded.has_value() ? _folded.value() : 0);
+*         },
+*         chain);                                   // 6
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/functional/cofree.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    THE COFREE COMONAD TYPE                      (cofree<F, A>)
-      -----------------------------------------------------------
-
-II.   COFREE OPERATIONS                             (map / extend / unfold)
-      ---------------------------------------------------------------------
-      1.    forward declarations
-      2.    per-layer step helpers                    (internal)
-      3.    cofree_map / cofree_extend / unfold_cofree
-
-III.  TYPECLASS REGISTRATION                        (functor_traits, comonad_traits)
-      ------------------------------------------------------------------------------
-
-IV.   THE ANNOTATED LAYER                           (DEnvLayer<B, F, X> + its Functor)
-      --------------------------------------------------------------------------------
-
-V.    RECURSION REGISTRATION                        (recursive_traits<cofree<F, B>>)
-      ------------------------------------------------------------------------------
-
-VI.   ANNOTATED FOLD                                (annotated_cata)
-      --------------------------------------------------------------
+1.  THE COFREE COMONAD TYPE  (cofree<F, A>)
+    ---------------------------------------
+2.  COFREE OPERATIONS
+    -----------------
+3.  TYPECLASS REGISTRATION
+    ----------------------
+4.  THE ANNOTATED LAYER  (DEnvLayer<B, F, X>)
+    -----------------------------------------
+5.  RECURSION REGISTRATION
+    ----------------------
+6.  ANNOTATED FOLD
+    --------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_COFREE_HPP
@@ -114,21 +112,22 @@ VI.   ANNOTATED FOLD                                (annotated_cata)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <memory>
-#include <type_traits>
-#include <utility>
+#include <memory>       // std::shared_ptr, std::make_shared
+#include <type_traits>  // std::decay, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"
-#include "./functor.hpp"
-#include "./comonad.hpp"
-#include "./recursion.hpp"   // recursive_traits, cata - sections V and VI
+#include "../djinterp.hpp"  // framework root
+#include "./functor.hpp"    // functor_map, functor_traits
+#include "./comonad.hpp"    // comonad_traits, extend, extract
+#include "./recursion.hpp"  // recursive_traits, cata - sections 5 and 6
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    THE COFREE COMONAD TYPE  (cofree<F, A>)               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  THE COFREE COMONAD TYPE  (cofree<F, A>)
+//==============================================================================
 
 // cofree
 //   class: the cofree comonad over a single-argument functor F. Every node is
@@ -189,9 +188,10 @@ private:
     layer_type m_layer;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   COFREE OPERATIONS                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  COFREE OPERATIONS
+//==============================================================================
 //   map, extend, and the unfold builder. Each maps over the F-layer
 // (functor_map, so F must be a registered Functor) and recurses into the child
 // nodes through their shared_ptr. As in free.hpp the step helpers and the
@@ -206,7 +206,10 @@ template<template<typename> class F,
 D_NODISCARD
 DCofree<F, typename std::decay<decltype(std::declval<Function&>()(
                             std::declval<const A&>()))>::type>
-cofree_map(const DCofree<F, A>& _node, Function _function);
+cofree_map(
+    const DCofree<F, A>& _node,
+    Function             _function
+);
 
 template<template<typename> class F,
          typename A,
@@ -214,7 +217,10 @@ template<template<typename> class F,
 D_NODISCARD
 DCofree<F, typename std::decay<decltype(std::declval<Function&>()(
                             std::declval<const DCofree<F, A>&>()))>::type>
-cofree_extend(const DCofree<F, A>& _node, Function _function);
+cofree_extend(
+    const DCofree<F, A>& _node,
+    Function             _function
+);
 
 template<template<typename> class F,
          typename Seed,
@@ -223,7 +229,11 @@ template<template<typename> class F,
 D_NODISCARD
 DCofree<F, typename std::decay<decltype(std::declval<HeadFn&>()(
                             std::declval<const Seed&>()))>::type>
-unfold_cofree(const Seed& _seed, HeadFn _head_fn, LayerFn _layer_fn);
+unfold_cofree(
+    const Seed& _seed,
+    HeadFn      _head_fn,
+    LayerFn     _layer_fn
+);
 
 // - 2. per-layer step helpers (internal) -----------------------------------
 
@@ -376,14 +386,15 @@ unfold_cofree
                 _head_fn, _layer_fn}));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  TYPECLASS REGISTRATION                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  TYPECLASS REGISTRATION
+//==============================================================================
 //   cofree<F, A> is a Functor and a Comonad. Comonad is not derivable from any
 // monad bridge, so both are registered explicitly - making the generic
 // functor_map and extract / extend / duplicate apply to a cofree directly.
-// Its third instance, recursive_traits, needs the base functor of section IV
-// and so is registered in section V.
+// Its third instance, recursive_traits, needs the base functor of section 4
+// and so is registered in section 5.
 
 // functor_traits<cofree<F, A>>
 template<template<typename> class F,
@@ -436,9 +447,10 @@ struct comonad_traits<DCofree<F, A>, void>
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   THE ANNOTATED LAYER  (DEnvLayer<B, F, X>)             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  THE ANNOTATED LAYER  (DEnvLayer<B, F, X>)
+//==============================================================================
 //   The base functor of cofree: one unrolled layer is an annotation paired with
 // an F-layer whose recursive holes are still open. Mapping it maps ONLY those
 // holes - the annotation is structure carried alongside, not contents - which
@@ -479,8 +491,7 @@ struct functor_traits<DEnvLayer<B, F, X>, void>
              typename Function>
     static
     DEnvLayer<B, F, typename std::decay<decltype(std::declval<Function&>()(
-        std::declval<const X&>()))>::type>
-    map(
+        std::declval<const X&>()))>::type> map(
         Env&&    _env,
         Function _function
     )
@@ -494,9 +505,10 @@ struct functor_traits<DEnvLayer<B, F, X>, void>
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    RECURSION REGISTRATION                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  RECURSION REGISTRATION
+//==============================================================================
 //   Register cofree as a foldable carrier: its base functor is DEnvLayer, and
 // project reads one node as its head paired with its layer, dereferencing the
 // shared_ptr children so the recursive holes become bare cofree values (what
@@ -534,9 +546,10 @@ struct recursive_traits<DCofree<F, B>, void>
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             VI.   ANNOTATED FOLD                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  ANNOTATED FOLD
+//==============================================================================
 
 // annotated_cata
 //   function: fold a cofree<F, B> with a BINARY algebra
@@ -551,7 +564,8 @@ template<typename                 Result,
          typename                 B,
          typename                 BinaryAlgebra>
 D_NODISCARD
-Result annotated_cata(
+Result
+annotated_cata(
     BinaryAlgebra        _algebra,
     const DCofree<F, B>& _value
 )

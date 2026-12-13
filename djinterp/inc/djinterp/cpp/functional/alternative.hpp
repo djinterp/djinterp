@@ -1,69 +1,75 @@
 /*******************************************************************************
 * djinterp [functional]                                          alternative.hpp
 *
-* Alternative protocol: a monoid on a functor - empty and choice (C++).
+* Alternative: an empty context and a choice between two.
 *   An Alternative is a context F<A> that carries a monoid structure at every
-* element type: a distinguished empty / failure value, and an associative
-* binary choice (Haskell's `<|>`) that picks between two contexts. Where Monoid
-* unified combining for ordinary values, Alternative unifies the per-type
-* notion of "fall back / try the other one" that already lives, under different
-* names, in maybe (or_else), and in the sequence types as concatenation: a
-* maybe chooses the first that holds a value; a view or a producer chooses by
-* running the first sequence and then the second.
-*
+* element type: a distinguished empty / failure value, and an associative binary
+* choice (Haskell's `<|>`) that picks between two contexts. Where Monoid unified
+* combining for ordinary values, Alternative unifies the per-type notion of
+* "fall back / try the other one" that already lives, under different names, in
+* maybe (or_else), and in the sequence types as concatenation: a maybe chooses
+* the first that holds a value; a view or a producer chooses by running the
+* first sequence and then the second.
 *   Because C++ has no native type classes, an Alternative is recognized by
-* specializing alternative_traits<F> with two operations - empty() and
-* choice(a, b). The free functions are aempty<F>() (the failure, F explicit,
-* like mempty) and alt(a, b) (the choice). asum folds a Foldable of
-* alternatives with alt from aempty - the Alternative counterpart of mconcat
-* ("take the first that succeeds").
-*
+* specializing alternative_traits<F> with two operations - empty() and choice(a,
+* b). The free functions are aempty<F>() (the failure, F explicit, like mempty)
+* and alt(a, b) (the choice). asum folds a Foldable of alternatives with alt
+* from aempty - the Alternative counterpart of mconcat ("take the first that
+* succeeds").
 *   Alternative is conceptually a refinement of Applicative, but the concept
 * here requires only alternative_traits, not a registered Applicative instance:
-* the sequence types (view, producer) carry the empty / choice structure
-* through their own empty / concat without otherwise being applicative in this
-* framework. maybe - which is applicative via the monad bridge - satisfies
-* both. result is intentionally NOT an Alternative: like Haskell's Either it has
-* no canonical empty (its failure carries a specific error, so there is no
-* identity err to choose).
-*
+* the sequence types (view, producer) carry the empty / choice structure through
+* their own empty / concat without otherwise being applicative in this
+* framework. maybe - which is applicative via the monad bridge - satisfies both.
+* result is intentionally not an Alternative: like Haskell's Either it has no
+* canonical empty (its failure carries a specific error, so there is no identity
+* err to choose).
 *   For a uniform Alternative such as maybe, empty() and choice() both return
 * F<A>, so they compose and asum is well-typed. For the lazy sequence families
 * the result of choice is a concat view / producer - a different type with the
-* same value_type, exactly as functor_map yields a transform view - so the
-* laws hold over observable elements rather than over the static type, and asum
-* is intended for the uniform case.
+* same value_type, exactly as functor_map yields a transform view - so the laws
+* hold over observable elements rather than over the static type, and asum is
+* intended for the uniform case.
 *
-* USAGE:
-*   using namespace djinterp;
-*   maybe<int> a = nothing<int>(), b = just(7);
-*   maybe<int> r = alt(a, b);                       // just(7)
-*   maybe<int> z = aempty<maybe<int> >();           // nothing
+* HOW TO USE
+* ----------
+*   Include it and choose with alt(a, b), name the failure with aempty<F>(), and
+* fold a Foldable of alternatives with asum; a type joins by specializing
+* alternative_traits.
+*     using namespace djinterp;
+*     maybe<int> a = nothing<int>(), b = just(7);
+*     maybe<int> r = alt(a, b);                       // just(7)
+*     maybe<int> z = aempty<maybe<int> >();           // nothing
 *
-*   // first option that holds a value, from a list of options:
-*   std::vector<maybe<int> > opts{ nothing<int>(), just(3), just(9) };
-*   maybe<int> first = asum(opts);                  // just(3)
+*     // first option that holds a value, from a list of options:
+*     std::vector<maybe<int> > opts{ nothing<int>(), just(3), just(9) };
+*     maybe<int> first = asum(opts);                  // just(3)
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/alternative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    ALTERNATIVE PROTOCOL
-      --------------------
-      1.    alternative_traits<F>                   (primary, undefined)
-      2.    is_alternative<T>                       (detection trait)
-
-II.   GENERIC ALTERNATIVE OPERATIONS
-      ------------------------------
-      1.    aempty<F>                               (the empty / failure)
-      2.    alt                                     (associative choice, <|>)
-      3.    asum                                    (choose across a foldable)
+1.  ALTERNATIVE PROTOCOL
+    --------------------
+2.  PREDICATE SFINAE STRUCTURAL TRAITS
+    ----------------------------------
+3.  GENERIC ALTERNATIVE OPERATIONS
+    ------------------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_ALTERNATIVE_HPP
@@ -76,19 +82,20 @@ II.   GENERIC ALTERNATIVE OPERATIONS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::decay, std::false_type, std::true_type
+#include <utility>      // std::forward
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // void_t
-#include "./foldable.hpp"
+#include "./foldable.hpp"            // Foldable, foldable_value_type_t
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    ALTERNATIVE PROTOCOL                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ALTERNATIVE PROTOCOL
+//==============================================================================
 
 // alternative_traits
 //   trait: primary template, undefined by default. Each concrete
@@ -117,7 +124,10 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename alternative_traits<T>::is_specialized{},
                 std::true_type{});
@@ -140,8 +150,7 @@ NS_END  // internal
 template<typename Type>
 struct is_alternative
     : internal::is_alternative_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_alternative_v
@@ -161,9 +170,10 @@ static constexpr bool is_alternative_v = is_alternative<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    PREDICATE SFINAE STRUCTURAL TRAITS                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PREDICATE SFINAE STRUCTURAL TRAITS
+//==============================================================================
 //   The inner value type of an alternative, mirroring functor_value_type /
 // foldable_value_type. Internal helpers carry a unique alternative_ prefix to
 // keep the umbrella build collision-free.
@@ -202,9 +212,10 @@ template<typename Alternative>
 using alternative_value_type_t =
     typename alternative_value_type<Alternative>::type;
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   GENERIC ALTERNATIVE OPERATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  GENERIC ALTERNATIVE OPERATIONS
+//==============================================================================
 //   aempty delegates to alternative_traits<F>::empty; alt to ::choice; asum
 // folds a Foldable through alt from aempty. All are D_CONSTEXPR and fold at
 // compile time wherever the instance's empty / choice and fold_left do.
@@ -218,7 +229,8 @@ using alternative_value_type_t =
 template<typename Alternative>
 D_NODISCARD
 D_CONSTEXPR
-auto aempty() -> decltype(alternative_traits<Alternative>::empty())
+auto
+aempty() -> decltype(alternative_traits<Alternative>::empty())
 {
     return alternative_traits<Alternative>::empty();
 }
@@ -235,10 +247,15 @@ template<typename AlternativeA,
          typename AlternativeB>
 D_NODISCARD
 D_CONSTEXPR
-auto alt(
+auto
+alt(
     AlternativeA&& _a,
     AlternativeB&& _b
-) -> decltype(alternative_traits<typename std::decay<AlternativeA>::type>::choice( std::forward<AlternativeA>(_a), std::forward<AlternativeB>(_b)))
+)
+-> decltype(
+    alternative_traits<typename std::decay<AlternativeA>::type>::choice(
+        std::forward<AlternativeA>(_a),
+        std::forward<AlternativeB>(_b)))
 {
     return alternative_traits<typename std::decay<AlternativeA>::type>::choice(
         std::forward<AlternativeA>(_a),
@@ -276,9 +293,9 @@ NS_END  // internal
 //
 //   Example: asum(vector<maybe<int>>{ nothing, just(3), just(9) }) -> just(3)
 template<typename Foldable>
-D_NODISCARD
-D_CONSTEXPR
-foldable_value_type_t<Foldable> asum(
+D_NODISCARD D_CONSTEXPR
+foldable_value_type_t<Foldable>
+asum(
     const Foldable& _fa
 )
 {

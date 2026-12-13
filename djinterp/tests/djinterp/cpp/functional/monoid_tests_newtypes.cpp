@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_newtypes.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 // djinterp [test]  monoid_tests_newtypes.cpp
-//   Section I - MONOID NEWTYPES (sum / product / all / any / min / max).
+//   Section 1 - MONOID NEWTYPES (sum / product / all / any / min / max).
 
 // std
 #include <type_traits>

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                            bifunctor.hpp
 *
-* Bifunctor protocol: map over both type parameters at once (C++).
+* Bifunctors: mapping both sides of a two-parameter type.
 *   A bifunctor is a two-parameter type constructor F<A, B> that is a functor in
 * each parameter independently: bimap(fab, f, g) applies f : A -> C to the first
 * and g : B -> D to the second, yielding F<C, D>. Where Functor unified the
@@ -9,57 +9,58 @@
 * both sides" of a two-parameter one - most visibly result, which already has
 * map (success side) and map_err (error side): bimap is exactly the two run
 * together, and the one-sided map_first / map_second recover each.
-*
 *   Because C++ has no native type classes, a bifunctor is recognized by
 * specializing bifunctor_traits<F> with a single bimap. map_first (map only the
 * first parameter) and map_second (map only the second) are then derived once,
 * generically, as bimap with identity on the other side.
-*
 *   The standard instances ship here, each over a two-parameter type: std::pair
 * and DKvPair (which have no functor-aware header of their own). result - whose
 * bimap unifies its own map / map_err - carries its instance in result.hpp.
 *
-* USAGE:
-*   using namespace djinterp;
-*   // map both sides of a result: double the value, tag the error
-*   result<int, const char*> r = ok<int, const char*>(21);
-*   auto r2 = bimap(r,
-*                   [](int x){ return x * 2; },
-*                   [](const char* e){ return std::string("err: ") + e; });
-*                                                 // ok(42)  (result<int,std::string>)
+* HOW TO USE
+* ----------
+*   Include it and map with bimap(fab, f, g), or one side with map_first or
+* map_second; std::pair and DKvPair are instances here, result in result.hpp,
+* and other types specialize bifunctor_traits.
+*     using namespace djinterp;
+*     // map both sides of a result: double the value, tag the error
+*     result<int, const char*> r = ok<int, const char*>(21);
+*     auto r2 = bimap(r,
+*                     [](int x){ return x * 2; },
+*                     [](const char* e){ return std::string("err: ") + e; });
+*                                     // ok(42), a result<int, std::string>
 *
-*   // map just one side of a pair:
-*   std::pair<int, int> p(3, 4);
-*   auto p2 = map_second(p, [](int y){ return y + 100; });   // (3, 104)
+*     // map just one side of a pair:
+*     std::pair<int, int> p(3, 4);
+*     auto p2 = map_second(p, [](int y){ return y + 100; });   // (3, 104)
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/bifunctor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
-      ---------------------------------------------
-
-I.    BIFUNCTOR PROTOCOL
-      ------------------
-      1.    bifunctor_traits<F>                     (primary, undefined)
-      2.    is_bifunctor<T>                         (detection trait)
-
-II.   GENERIC BIFUNCTOR OPERATIONS
-      ----------------------------
-      1.    bimap                                   (the one obligation, delegated)
-      2.    map_first                               (bimap with identity right)
-      3.    map_second                              (bimap with identity left)
-
-III.  INSTANCES
-      ---------
-      1.    std::pair<A, B>
-      2.    DKvPair<K, V>
+1.  BIFUNCTOR PROTOCOL
+    ------------------
+2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+    ---------------------------------------------
+3.  GENERIC BIFUNCTOR OPERATIONS
+    ----------------------------
+4.  INSTANCES
+    ---------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_BIFUNCTOR_HPP
@@ -72,19 +73,20 @@ III.  INSTANCES
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::decay, std::true_type, std::false_type
+#include <utility>      // std::declval, std::forward, std::pair, std::make_pair
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // void_t
-#include "../meta/kv_pair.hpp"
+#include "../meta/kv_pair.hpp"       // DKvPair
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    BIFUNCTOR PROTOCOL                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  BIFUNCTOR PROTOCOL
+//==============================================================================
 
 // bifunctor_traits
 //   trait: primary template, undefined by default. Each concrete bifunctor
@@ -115,7 +117,10 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename bifunctor_traits<T>::is_specialized{},
                 std::true_type{});
@@ -138,8 +143,7 @@ NS_END  // internal
 template<typename Type>
 struct is_bifunctor
     : internal::is_bifunctor_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_bifunctor_v
@@ -148,9 +152,10 @@ template<typename Type>
 static constexpr bool is_bifunctor_v = is_bifunctor<Type>::value;
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 //   The two parameter types of a bifunctor, plus the identity helper that
 // derives the one-sided maps, and the C++20 concept. Internal helpers carry a
 // unique bifunctor_ prefix to keep the umbrella build collision-free.
@@ -238,9 +243,10 @@ using bifunctor_second_type_t = typename bifunctor_second_type<Bifunctor>::type;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   GENERIC BIFUNCTOR OPERATIONS                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  GENERIC BIFUNCTOR OPERATIONS
+//==============================================================================
 //   bimap delegates to bifunctor_traits<F>::bimap; map_first / map_second are
 // bimap with identity on the other side. All are D_CONSTEXPR and fold at
 // compile time wherever the instance's bimap does.
@@ -254,11 +260,17 @@ template<typename Bifunctor,
          typename Second>
 D_NODISCARD
 D_CONSTEXPR
-auto bimap(
+auto
+bimap(
     Bifunctor&& _fab,
     First       _f,
     Second      _g
-) -> decltype(bifunctor_traits<typename std::decay<Bifunctor>::type>::bimap( std::forward<Bifunctor>(_fab), _f, _g))
+)
+-> decltype(
+    bifunctor_traits<typename std::decay<Bifunctor>::type>::bimap(
+        std::forward<Bifunctor>(_fab),
+        _f,
+        _g))
 {
     return bifunctor_traits<typename std::decay<Bifunctor>::type>::bimap(
         std::forward<Bifunctor>(_fab),
@@ -273,10 +285,15 @@ template<typename Bifunctor,
          typename Function>
 D_NODISCARD
 D_CONSTEXPR
-auto map_first(
+auto
+map_first(
     Bifunctor&& _fab,
     Function    _f
-) -> decltype(::djinterp::bimap( std::forward<Bifunctor>(_fab), _f, internal::DBifunctorIdentityHelper()))
+)
+-> decltype(
+    ::djinterp::bimap(std::forward<Bifunctor>(_fab),
+                      _f,
+                      internal::DBifunctorIdentityHelper()))
 {
     return ::djinterp::bimap(
         std::forward<Bifunctor>(_fab),
@@ -291,10 +308,15 @@ template<typename Bifunctor,
          typename Function>
 D_NODISCARD
 D_CONSTEXPR
-auto map_second(
+auto
+map_second(
     Bifunctor&& _fab,
     Function    _g
-) -> decltype(::djinterp::bimap( std::forward<Bifunctor>(_fab), internal::DBifunctorIdentityHelper(), _g))
+)
+-> decltype(
+    ::djinterp::bimap(std::forward<Bifunctor>(_fab),
+                      internal::DBifunctorIdentityHelper(),
+                      _g))
 {
     return ::djinterp::bimap(
         std::forward<Bifunctor>(_fab),
@@ -302,9 +324,10 @@ auto map_second(
         _g);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  INSTANCES                                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  INSTANCES
+//==============================================================================
 //   std::pair and DKvPair, the two standard two-parameter product types with
 // no functor-aware header of their own. result's instance lives in result.hpp.
 // Written in the explicit two-argument `<T, void>` form against the
@@ -328,11 +351,10 @@ struct bifunctor_traits<std::pair<A, B>, void>
         typename std::decay<decltype(std::declval<First&>()(
             std::declval<const A&>()))>::type,
         typename std::decay<decltype(std::declval<Second&>()(
-            std::declval<const B&>()))>::type>
-    bimap(
+            std::declval<const B&>()))>::type> bimap(
         const std::pair<A, B>& _p,
-        First                    _f,
-        Second                   _g
+        First                  _f,
+        Second                 _g
     )
     {
         return std::make_pair(_f(_p.first), _g(_p.second));
@@ -359,11 +381,10 @@ struct bifunctor_traits<DKvPair<Key, Value>, void>
         typename std::decay<decltype(std::declval<First&>()(
             std::declval<const Key&>()))>::type,
         typename std::decay<decltype(std::declval<Second&>()(
-            std::declval<const Value&>()))>::type>
-    bimap(
+            std::declval<const Value&>()))>::type> bimap(
         const DKvPair<Key, Value>& _kv,
-        First                        _f,
-        Second                       _g
+        First                      _f,
+        Second                     _g
     )
     {
         using mapped_key_t = typename std::decay<decltype(

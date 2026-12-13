@@ -1,34 +1,56 @@
 /*******************************************************************************
 * djinterp [functional]                                             pipeline.hpp
 *
-* Template function pipeline for chaining operations (C++).
-*   Provides a fully typed, SFINAE-constrained pipeline that holds
-* intermediate results and supports chainable map, filter, fold, for_each,
-* take, skip, take_while, skip_while, distinct, reverse, sort, flat_map,
-* zip, partition, and group_by operations.
+* A typed pipeline of map, filter, fold and the rest over a sequence.
+*   Provides a fully typed, SFINAE-constrained pipeline that holds intermediate
+* results and supports chainable map, filter, fold, for_each, take, skip,
+* take_while, skip_while, distinct, reverse, sort, flat_map, zip, partition, and
+* group_by operations.
+*   Unlike the C version which uses void* and element_size, this pipeline is
+* parameterized on the element type and performs all operations with full type
+* safety. Errors are tracked via an optional-like mechanism.
 *
-*   Unlike the C version which uses void* and element_size, this pipeline
-* is parameterized on the element type and performs all operations with
-* full type safety. Errors are tracked via an optional-like mechanism.
+* HOW TO USE
+* ----------
+*   Include it, start one with pipeline_from(container), chain its operations,
+* and read the result.
+*     auto result = DFunctionPipeline::from(my_vector)
+*         .filter([](int x) { return x > 0; })
+*         .map([](int x) { return x * 2; })
+*         .take(10)
+*         .to_vector();
 *
-* USAGE:
-*   auto result = DFunctionPipeline::from(my_vector)
-*       .filter([](int x) { return x > 0; })
-*       .map([](int x) { return x * 2; })
-*       .take(10)
-*       .to_vector();
+*     auto sum = DFunctionPipeline::from(data)
+*         .filter(is_valid)
+*         .map(extract_value)
+*         .fold(0, std::plus<int>{});
 *
-*   auto sum = DFunctionPipeline::from(data)
-*       .filter(is_valid)
-*       .map(extract_value)
-*       .fold(0, std::plus<int>{});
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/pipeline.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  PIPELINE CLASS
+    --------------
+2.  CONVENIENCE FACTORY
+    -------------------
+3.  PIPELINE SFINAE STRUCTURAL TRAITS & CONCEPTS
+    --------------------------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_PIPELINE_HPP
 #define DJINTERP_FUNCTIONAL_PIPELINE_HPP 1
@@ -40,15 +62,14 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <functional>
-#include <map>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <algorithm>    // std::move, std::sort
+#include <cstddef>      // std::size_t
+#include <map>          // std::map
+#include <type_traits>  // std::enable_if, std::decay, std::is_convertible
+#include <utility>      // std::forward, std::move, std::declval, std::make_pair
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"          // framework root
 #include "./functional_common.hpp"  // callable_result_t
 
 
@@ -64,9 +85,10 @@ NS_DJINTERP
 // reduce.hpp, producer.hpp). Stage callables are constrained through
 // functional_traits (is_callable / callable_result_t / is_predicate).
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    PIPELINE CLASS                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  PIPELINE CLASS
+//==============================================================================
 
 // DFunctionPipeline
 //   class: typed function pipeline for chaining operations.
@@ -82,10 +104,11 @@ private:
     int                m_error_code;
 
     // private constructor for internal use
-    explicit DFunctionPipeline(
+    explicit
+    DFunctionPipeline(
         std::vector<Type>&& _data,
-        bool                 _has_error  = false,
-        int                  _error_code = 0
+        bool                _has_error = false,
+        int                 _error_code = 0
     )
         : m_data(std::move(_data)),
           m_has_error(_has_error),
@@ -114,7 +137,10 @@ public:
                          std::declval<const Container&>()))>::type,
                      Type>::value
              >::type>
-    static DFunctionPipeline from(const Container& _input)
+    static
+    DFunctionPipeline from(
+        const Container& _input
+    )
     {
         return DFunctionPipeline(
             std::vector<Type>(std::begin(_input), std::end(_input)));
@@ -157,7 +183,10 @@ public:
              typename = typename std::enable_if<
                  (sizeof...(Args) > 0)
              >::type>
-    static DFunctionPipeline of(Args&&... _args)
+    static
+    DFunctionPipeline of(
+        Args&&... _args
+    )
     {
         std::vector<Type> data;
 
@@ -193,8 +222,8 @@ public:
              typename = typename std::enable_if<
                  is_callable<Fn, const Type&>::value
              >::type>
-    D_NODISCARD D_CONSTEXPR_CPP14 DFunctionPipeline<ResultType>
-    map(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    DFunctionPipeline<ResultType> map(
         Fn&& _fn
     ) const
     {
@@ -298,7 +327,9 @@ public:
              typename = typename std::enable_if<
                  is_callable<Fn, const Type&>::value
              >::type>
-    const DFunctionPipeline& for_each(Fn&& _fn) const
+    const DFunctionPipeline& for_each(
+        Fn&& _fn
+    ) const
     {
         if (!m_has_error)
         {
@@ -889,29 +920,41 @@ public:
     ///         iv.   ACCESSORS AND STATUS                                  ///
     ///////////////////////////////////////////////////////////////////////////
 
-    D_NODISCARD
-    D_CONSTEXPR
-    std::size_t size() const { return m_data.size(); }
+    D_NODISCARD D_CONSTEXPR
+    std::size_t size() const
+    {
+        return m_data.size();
+    }
+
+    D_NODISCARD D_CONSTEXPR
+    bool empty() const
+    {
+        return m_data.empty();
+    }
+
+    D_NODISCARD D_CONSTEXPR
+    bool has_error() const
+    {
+        return m_has_error;
+    }
+
+    D_NODISCARD D_CONSTEXPR
+    int error_code() const
+    {
+        return m_error_code;
+    }
+
+    D_NODISCARD D_CONSTEXPR
+    const std::vector<Type>& data() const
+    {
+        return m_data;
+    }
 
     D_NODISCARD
     D_CONSTEXPR
-    bool empty() const { return m_data.empty(); }
-
-    D_NODISCARD
-    D_CONSTEXPR
-    bool has_error() const { return m_has_error; }
-
-    D_NODISCARD
-    D_CONSTEXPR
-    int error_code() const { return m_error_code; }
-
-    D_NODISCARD
-    D_CONSTEXPR
-    const std::vector<Type>& data() const { return m_data; }
-
-    D_NODISCARD
-    D_CONSTEXPR
-    const Type& operator[](std::size_t _idx) const { return m_data[_idx]; }
+    const Type& operator[](
+        std::size_t _idx
+    ) const { return m_data[_idx]; }
 
     // begin/end for range-for support
     typename std::vector<Type>::const_iterator begin() const
@@ -921,9 +964,10 @@ public:
     { return m_data.end(); }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   CONVENIENCE FACTORY                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  CONVENIENCE FACTORY
+//==============================================================================
 
 // pipeline_from (free function)
 //   function: creates a pipeline from a container.
@@ -941,7 +985,9 @@ pipeline_from(
 // pipeline_from (raw array)
 //   function: creates a pipeline from a C-style array.
 template<typename Type>
-D_NODISCARD DFunctionPipeline<Type> pipeline_from(
+D_NODISCARD
+DFunctionPipeline<Type>
+pipeline_from(
     const Type* _data,
     std::size_t _count
 )
@@ -949,9 +995,10 @@ D_NODISCARD DFunctionPipeline<Type> pipeline_from(
     return DFunctionPipeline<Type>::from(_data, _count);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  PIPELINE SFINAE STRUCTURAL TRAITS & CONCEPTS          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  PIPELINE SFINAE STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 //   Detection vocabulary for DFunctionPipeline: whether a type is a pipeline,
 // what element type it carries, and whether a callable is a valid mapper /
 // predicate for a pipeline over a given element type. The mapper / predicate
@@ -1000,8 +1047,7 @@ NS_END  // internal
 template<typename Type>
 struct is_pipeline
     : internal::is_pipeline_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 // pipeline_value_type
 //   trait: the element type T of a DFunctionPipeline<T>. SFINAE-friendly:
@@ -1026,8 +1072,7 @@ template<typename Fn,
          typename Type>
 struct is_pipeline_mapper
     : is_callable<Fn, const Type&>
-{
-};
+{};
 
 // is_pipeline_predicate
 //   trait: true if Pred is callable as Pred(const Type&) with a
@@ -1037,8 +1082,7 @@ template<typename Pred,
          typename Type>
 struct is_pipeline_predicate
     : is_predicate<Pred, const Type&>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_pipeline_v

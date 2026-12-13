@@ -1,39 +1,80 @@
 /*******************************************************************************
 * djinterp [functional]                                           comparator.hpp
 *
-* First-class comparators with composable combinators (C++).
-*   A comparator is a binary callable returning true when its first
-* argument is "less than" its second, matching std::sort / std::set /
-* std::map conventions. This module elevates comparators to first-class
-* values: built from key functions, reversed, chained as tie-breakers,
-* and lifted across types.
+* Comparators as values: built from keys, reversed and chained.
+*   A comparator is a binary callable returning true when its first argument is
+* "less than" its second, matching std::sort / std::set / std::map conventions.
+* This module elevates comparators to first-class values: built from key
+* functions, reversed, chained as tie-breakers, and lifted across types.
+*   Dual-standard: the C++11+ implementation (perfect forwarding, D_CONSTEXPR,
+* decltype) is the primary path. A C++98 fallback is provided under #else:
+* const-ref construction, no constexpr, fixed result_type typedefs in place of
+* decltype, and explicit adapter types as the rhs of operator|. Both paths
+* expose identical symbols in djinterp. See the `cpp98 roadmap` workbook.
 *
-*   DUAL-STANDARD: the C++11+ implementation (perfect forwarding,
-* D_CONSTEXPR, decltype) is the primary path. A C++98 fallback is
-* provided under #else: const-ref construction, no constexpr, fixed
-* result_type typedefs in place of decltype, and explicit adapter
-* types as the RHS of operator|. Both paths expose identical symbols
-* in djinterp. See the `cpp98 roadmap` workbook.
+* HOW TO USE
+* ----------
+*   Include it and build a comparator with by_key, by_member or by_function,
+* reverse it with reversed, add tie-breakers with then or operator|, and pass it
+* where std::sort or std::map takes one.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it. It compiles at every level, C++98 by a
+* fallback with fewer features; its concepts need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/comparator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  PRIMITIVE COMPARATORS
+    ---------------------
+2.  COMBINATOR HELPERS
+    ------------------
+3.  FACTORIES
+    ---------
+4.  PIPELINE OPERATORS
+    ------------------
+5.  DERIVED PREDICATES
+    ------------------
+6.  STRUCTURAL TRAITS & CONCEPTS
+    ----------------------------
+7.  PRIMITIVE COMPARATOR HELPERS (C++98)
+    ------------------------------------
+8.  COMBINATOR HELPERS (C++98)
+    --------------------------
+9.  PIPELINE ADAPTERS (C++98)
+    -------------------------
+10. FACTORIES (C++98)
+    -----------------
+11. PIPELINE OPERATORS (C++98)
+    --------------------------
+12. DERIVED PREDICATES (C++98)
+    --------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_COMPARATOR_HPP
 #define DJINTERP_FUNCTIONAL_COMPARATOR_HPP 1
 
 // std
-#include <utility>
+#include <utility>  // std::forward, std::declval
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-#include <type_traits>
-#include "./function_traits.hpp"
-#include "./functional_common.hpp"  // is_unary_predicate, is_binary_predicate
+#include <type_traits>               // std::decay, std::false_type
+#include "./function_traits.hpp"     // function_traits
+#include "./functional_common.hpp"   // is_unary_predicate, is_binary_predicate
 #include "../meta/type_utility.hpp"  // clean (cv- and reference-stripping)
 #include "../meta/member_types.hpp"  // has_result_type, has_result_type_v
 #endif
@@ -369,7 +410,9 @@ NS_END  // internal
 // the supplied type. The default ordering; equivalent to
 // std::less<T>{} but expressed in the framework's style.
 template<typename T>
-D_NODISCARD D_CONSTEXPR internal::DNaturalHelper<T> natural()
+D_NODISCARD D_CONSTEXPR
+internal::DNaturalHelper<T>
+natural()
 {
     return internal::DNaturalHelper<T>{};
 }
@@ -383,7 +426,9 @@ D_NODISCARD D_CONSTEXPR internal::DNaturalHelper<T> natural()
 //   For pointer-to-data-member targets, prefer by_member,
 // which has better readability at call sites.
 template<typename KeyFn>
-D_NODISCARD D_CONSTEXPR internal::by_key_helper<typename std::decay<KeyFn>::type> by_key(
+D_NODISCARD D_CONSTEXPR
+internal::by_key_helper<typename std::decay<KeyFn>::type>
+by_key(
     KeyFn&& _key_fn
 )
 {
@@ -401,12 +446,15 @@ D_NODISCARD D_CONSTEXPR internal::by_key_helper<typename std::decay<KeyFn>::type
 //
 //   Example: by_member(&Person::age)
 template<typename Class,
-            typename Member>
-D_NODISCARD D_CONSTEXPR internal::by_key_helper<internal::member_accessor<Class, Member>> by_member(
+         typename Member>
+D_NODISCARD D_CONSTEXPR
+internal::by_key_helper<internal::member_accessor<Class, Member>>
+by_member(
     Member Class::* _member_ptr
 )
 {
-    return internal::by_key_helper<internal::member_accessor<Class, Member>>(internal::member_accessor<Class, Member>(_member_ptr));
+    return internal::by_key_helper<internal::member_accessor<Class, Member>>(
+        internal::member_accessor<Class, Member>(_member_ptr));
 }
 
 // by_function
@@ -415,11 +463,14 @@ D_NODISCARD D_CONSTEXPR internal::by_key_helper<internal::member_accessor<Class,
 // raw lambda comparator can be chained with the combinators
 // in this module (then, reversed, etc.).
 template<typename Fn>
-D_NODISCARD D_CONSTEXPR internal::by_function_helper<typename std::decay<Fn>::type> by_function(
+D_NODISCARD D_CONSTEXPR
+internal::by_function_helper<typename std::decay<Fn>::type>
+by_function(
     Fn&& _fn
 )
 {
-    return internal::by_function_helper<typename std::decay<Fn>::type>(std::forward<Fn>(_fn));
+    return internal::by_function_helper<typename std::decay<Fn>::type>(
+                                            std::forward<Fn>(_fn));
 }
 
 // reversed
@@ -428,7 +479,9 @@ D_NODISCARD D_CONSTEXPR internal::by_function_helper<typename std::decay<Fn>::ty
 // `cmp | reversed()` (no arguments) yields an adapter that
 // wraps its lhs.
 template<typename Comparator>
-D_NODISCARD D_CONSTEXPR internal::reversed_helper<typename std::decay<Comparator>::type> reversed(
+D_NODISCARD D_CONSTEXPR
+internal::reversed_helper<typename std::decay<Comparator>::type>
+reversed(
     Comparator&& _comparator
 )
 {
@@ -442,7 +495,8 @@ D_NODISCARD D_CONSTEXPR internal::reversed_helper<typename std::decay<Comparator
 // wraps cmp in a reversed_helper. Overload resolution picks
 // this form when no comparator is supplied.
 inline
-internal::reversed_adapter reversed()
+internal::reversed_adapter
+reversed()
 {
     return internal::reversed_adapter{};
 }
@@ -453,8 +507,9 @@ internal::reversed_adapter reversed()
 // reports equivalence, falls back to c2. Pipeline form:
 // c1 | then(c2).
 template<typename Primary,
-            typename Secondary>
-D_NODISCARD D_CONSTEXPR internal::then_helper<typename std::decay<Primary>::type,
+         typename Secondary>
+D_NODISCARD D_CONSTEXPR internal::then_helper<typename std::decay<
+    Primary>::type,
                         typename std::decay<Secondary>::type>
 then(
     Primary&&   _primary,
@@ -474,7 +529,9 @@ then(
 // operator| invokes its apply method with the primary on
 // the left-hand side.
 template<typename Secondary>
-D_NODISCARD D_CONSTEXPR internal::then_adapter<typename std::decay<Secondary>::type> then(
+D_NODISCARD D_CONSTEXPR
+internal::then_adapter<typename std::decay<Secondary>::type>
+then(
     Secondary&& _secondary
 )
 {
@@ -493,8 +550,9 @@ D_NODISCARD D_CONSTEXPR internal::then_adapter<typename std::decay<Secondary>::t
 //     auto people_cmp = lifted(natural<int>(),
 //                              [](const Person& p) { return p.age; });
 template<typename Comparator,
-            typename KeyFn>
-D_NODISCARD D_CONSTEXPR internal::lifted_helper<typename std::decay<Comparator>::type,
+         typename KeyFn>
+D_NODISCARD D_CONSTEXPR internal::lifted_helper<typename std::decay<
+    Comparator>::type,
                         typename std::decay<KeyFn>::type>
 lifted(
     Comparator&& _comparator,
@@ -524,12 +582,17 @@ NS_INTERNAL
     struct is_comparator_adapter_helper
     {
     private:
-        template<typename T, typename P>
-        static auto m_test(int) -> decltype(
+        template<typename T,
+                 typename P>
+        static
+        auto m_test(
+            int
+        ) -> decltype(
             std::declval<const T&>().apply(std::declval<P>()),
             std::true_type{});
 
-        template<typename, typename>
+        template<typename,
+                 typename>
         static
         std::false_type m_test(
             ...
@@ -555,7 +618,8 @@ NS_END  // internal
 template<typename Primary,
          typename Secondary>
 D_CONSTEXPR
-internal::then_helper<typename std::decay<Primary>::type, Secondary> operator|(
+internal::then_helper<typename std::decay<Primary>::type, Secondary>
+operator|(
     Primary&&                                _primary,
     const internal::then_adapter<Secondary>& _adapter
 )
@@ -567,7 +631,8 @@ internal::then_helper<typename std::decay<Primary>::type, Secondary> operator|(
 //   wraps the comparator in a reversed_helper.
 template<typename Primary>
 D_CONSTEXPR
-internal::reversed_helper<typename std::decay<Primary>::type> operator|(
+internal::reversed_helper<typename std::decay<Primary>::type>
+operator|(
     Primary&&                         _primary,
     const internal::reversed_adapter& _adapter
 )
@@ -688,7 +753,9 @@ NS_END  // internal
 //
 //   Example: equal_under(by_key(&Person::dept))(p1, p2)
 template<typename Comparator>
-D_NODISCARD D_CONSTEXPR internal::equal_under_helper<typename std::decay<Comparator>::type> equal_under(
+D_NODISCARD D_CONSTEXPR
+internal::equal_under_helper<typename std::decay<Comparator>::type>
+equal_under(
     Comparator&& _comparator
 )
 {
@@ -699,11 +766,11 @@ D_NODISCARD D_CONSTEXPR internal::equal_under_helper<typename std::decay<Compara
 
 // less_than
 //   function: builds a unary predicate by binding the second
-// argument of a comparator. less_than(cmp, x)(v) is true iff
-// cmp(v, x).
+// argument of a comparator. less_than(cmp, x)(v) is true iff cmp(v, x).
 template<typename Comparator,
          typename Bound>
-D_NODISCARD D_CONSTEXPR internal::less_than_helper<typename std::decay<Comparator>::type,
+D_NODISCARD D_CONSTEXPR internal::less_than_helper<typename std::decay<
+    Comparator>::type,
                             typename std::decay<Bound>::type>
 less_than(
     Comparator&& _comparator,
@@ -722,8 +789,9 @@ less_than(
 // argument of a comparator. greater_than(cmp, x)(v) is true
 // iff cmp(x, v) (i.e. v is greater than x under cmp).
 template<typename Comparator,
-            typename Bound>
-D_NODISCARD D_CONSTEXPR internal::greater_than_helper<typename std::decay<Comparator>::type,
+         typename Bound>
+D_NODISCARD D_CONSTEXPR internal::greater_than_helper<typename std::decay<
+    Comparator>::type,
                                 typename std::decay<Bound>::type>
 greater_than(
     Comparator&& _comparator,
@@ -769,7 +837,10 @@ NS_INTERNAL
     {
     private:
         template<typename F>
-        static auto m_test(int) -> decltype(
+        static
+        auto m_test(
+            int
+        ) -> decltype(
             static_cast<bool>(
                 std::declval<const F&>()(std::declval<const A&>(),
                                           std::declval<const B&>())),
@@ -905,7 +976,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  PRIMITIVE COMPARATOR HELPERS
+// 7.  PRIMITIVE COMPARATOR HELPERS (C++98)
 //==============================================================================
 
 NS_INTERNAL
@@ -939,7 +1010,8 @@ NS_INTERNAL
     public:
         typedef bool result_type;
 
-        explicit by_key_helper(
+        explicit
+        by_key_helper(
             const KeyFn& _key_fn
         )
             : m_key_fn(_key_fn)
@@ -969,7 +1041,8 @@ NS_INTERNAL
     public:
         typedef bool result_type;
 
-        explicit by_function_helper(
+        explicit
+        by_function_helper(
             const Fn& _fn
         )
             : m_fn(_fn)
@@ -1001,7 +1074,8 @@ NS_INTERNAL
         typedef Member result_type;
         typedef Class   argument_type;
 
-        explicit member_accessor(
+        explicit
+        member_accessor(
             Member Class::* _ptr
         )
             : m_ptr(_ptr)
@@ -1022,7 +1096,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  COMBINATOR HELPERS
+// 8.  COMBINATOR HELPERS (C++98)
 //==============================================================================
 
 NS_INTERNAL
@@ -1037,7 +1111,8 @@ NS_INTERNAL
     public:
         typedef bool result_type;
 
-        explicit reversed_helper(
+        explicit
+        reversed_helper(
             const Inner& _inner
         )
             : m_inner(_inner)
@@ -1139,7 +1214,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 3.  PIPELINE ADAPTERS
+// 9.  PIPELINE ADAPTERS (C++98)
 //==============================================================================
 
 NS_INTERNAL
@@ -1151,7 +1226,8 @@ NS_INTERNAL
     class then_adapter
     {
     public:
-        explicit then_adapter(
+        explicit
+        then_adapter(
             const Secondary& _secondary
         )
             : m_secondary(_secondary)
@@ -1189,19 +1265,21 @@ NS_END  // internal
 
 
 //==============================================================================
-// 4.  FACTORIES
+// 10.  FACTORIES (C++98)
 //==============================================================================
 
 // natural
 template<typename T>
-internal::DNaturalHelper<T> natural()
+internal::DNaturalHelper<T>
+natural()
 {
     return internal::DNaturalHelper<T>();
 }
 
 // by_key
 template<typename KeyFn>
-internal::by_key_helper<KeyFn> by_key(
+internal::by_key_helper<KeyFn>
+by_key(
     const KeyFn& _key_fn
 )
 {
@@ -1214,8 +1292,9 @@ internal::by_key_helper<KeyFn> by_key(
 // call site than spelling the equivalent by_key with a
 // hand-written accessor functor.
 template<typename Class,
-            typename Member>
-internal::by_key_helper<internal::member_accessor<Class, Member> > by_member(
+         typename Member>
+internal::by_key_helper<internal::member_accessor<Class, Member> >
+by_member(
     Member Class::* _member_ptr
 )
 {
@@ -1228,7 +1307,8 @@ internal::by_key_helper<internal::member_accessor<Class, Member> > by_member(
 //   function: builds a comparator from an arbitrary binary
 // callable returning bool.
 template<typename Fn>
-internal::by_function_helper<Fn> by_function(
+internal::by_function_helper<Fn>
+by_function(
     const Fn& _fn
 )
 {
@@ -1239,7 +1319,8 @@ internal::by_function_helper<Fn> by_function(
 //   function: wraps a comparator to produce the inverse
 // ordering.
 template<typename Comparator>
-internal::reversed_helper<Comparator> reversed(
+internal::reversed_helper<Comparator>
+reversed(
     const Comparator& _comparator
 )
 {
@@ -1249,7 +1330,8 @@ internal::reversed_helper<Comparator> reversed(
 // reversed (no-arg, adapter form)
 //   function: pipeline adapter; `cmp | reversed()` wraps cmp.
 inline
-internal::reversed_adapter reversed()
+internal::reversed_adapter
+reversed()
 {
     return internal::reversed_adapter();
 }
@@ -1257,8 +1339,9 @@ internal::reversed_adapter reversed()
 // then
 //   function: builds a tie-breaker chain.
 template<typename Primary,
-            typename Secondary>
-internal::then_helper<Primary, Secondary> then(
+         typename Secondary>
+internal::then_helper<Primary, Secondary>
+then(
     const Primary&   _primary,
     const Secondary& _secondary
 )
@@ -1271,7 +1354,8 @@ internal::then_helper<Primary, Secondary> then(
 //   function: pipeline adapter; `c1 | then(c2)` yields a
 // then_helper(c1, c2).
 template<typename Secondary>
-internal::then_adapter<Secondary> then(
+internal::then_adapter<Secondary>
+then(
     const Secondary& _secondary
 )
 {
@@ -1281,8 +1365,9 @@ internal::then_adapter<Secondary> then(
 // lifted
 //   function: composes a comparator with a key function.
 template<typename Comparator,
-            typename KeyFn>
-internal::lifted_helper<Comparator, KeyFn> lifted(
+         typename KeyFn>
+internal::lifted_helper<Comparator, KeyFn>
+lifted(
     const Comparator& _comparator,
     const KeyFn&      _key_fn
 )
@@ -1293,7 +1378,7 @@ internal::lifted_helper<Comparator, KeyFn> lifted(
 
 
 //==============================================================================
-// 5.  PIPELINE OPERATORS
+// 11.  PIPELINE OPERATORS (C++98)
 //==============================================================================
 
 // operator| (comparator | then_adapter)
@@ -1302,7 +1387,8 @@ internal::lifted_helper<Comparator, KeyFn> lifted(
 // firing on unrelated operands.
 template<typename Primary,
          typename Secondary>
-internal::then_helper<Primary, Secondary> operator|(
+internal::then_helper<Primary, Secondary>
+operator|(
     const Primary&                           _primary,
     const internal::then_adapter<Secondary>& _adapter
 )
@@ -1312,7 +1398,8 @@ internal::then_helper<Primary, Secondary> operator|(
 
 // operator| (comparator | reversed_adapter)
 template<typename Primary>
-internal::reversed_helper<Primary> operator|(
+internal::reversed_helper<Primary>
+operator|(
     const Primary&                    _primary,
     const internal::reversed_adapter& _adapter
 )
@@ -1322,7 +1409,7 @@ internal::reversed_helper<Primary> operator|(
 
 
 //==============================================================================
-// 6.  DERIVED PREDICATES
+// 12.  DERIVED PREDICATES (C++98)
 //==============================================================================
 
 NS_INTERNAL
@@ -1336,7 +1423,8 @@ NS_INTERNAL
     public:
         typedef bool result_type;
 
-        explicit equal_under_helper(
+        explicit
+        equal_under_helper(
             const Comparator& _comparator
         )
             : m_comparator(_comparator)
@@ -1388,8 +1476,7 @@ NS_INTERNAL
     };
 
     // greater_than_helper
-    //   helper: one-sided binder. greater_than(cmp, x)(v) is
-    // cmp(x, v).
+    //   helper: one-sided binder. greater_than(cmp, x)(v) is cmp(x, v).
     template<typename Comparator,
              typename Bound>
     class greater_than_helper
@@ -1422,7 +1509,8 @@ NS_END  // internal
 
 // equal_under
 template<typename Comparator>
-internal::equal_under_helper<Comparator> equal_under(
+internal::equal_under_helper<Comparator>
+equal_under(
     const Comparator& _comparator
 )
 {
@@ -1431,8 +1519,9 @@ internal::equal_under_helper<Comparator> equal_under(
 
 // less_than
 template<typename Comparator,
-            typename Bound>
-internal::less_than_helper<Comparator, Bound> less_than(
+         typename Bound>
+internal::less_than_helper<Comparator, Bound>
+less_than(
     const Comparator& _comparator,
     const Bound&      _bound
 )
@@ -1443,8 +1532,9 @@ internal::less_than_helper<Comparator, Bound> less_than(
 
 // greater_than
 template<typename Comparator,
-            typename Bound>
-internal::greater_than_helper<Comparator, Bound> greater_than(
+         typename Bound>
+internal::greater_than_helper<Comparator, Bound>
+greater_than(
     const Comparator& _comparator,
     const Bound&      _bound
 )

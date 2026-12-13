@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                           profunctor.hpp
 *
-* Profunctor protocol: dimap over a two-parameter arrow (C++).
+* Profunctors: adapting both the input and the output of an arrow.
 *   A profunctor is a two-parameter type P<A, B> that is *contravariant* in its
 * first parameter and *covariant* in its second - the shape of a computation
 * "from A to B". The one operation, dimap(p, pre, post), pre-composes pre : A'
@@ -11,52 +11,59 @@
 * parameters covariantly, Profunctor flips the first: you adapt the input by
 * mapping *into* the original domain, and adapt the output by mapping *out* of
 * the original codomain.
+*   Because C++ has no native type classes - and because a bare lambda does not
+* expose its domain and codomain as type parameters - this header ships a light
+* arrow wrapper, profn<F>, holding a callable and itself callable. It is the
+* canonical Profunctor: dimap composes a new arrow without unwrapping. A
+* profunctor is recognized by specializing profunctor_traits<P> with dimap; lmap
+* (adapt input only) and rmap (adapt output only) are derived once.
 *
-*   Because C++ has no native type classes - and because a bare lambda does
-* not expose its domain and codomain as type parameters - this header ships a
-* light arrow wrapper, profn<F>, holding a callable and itself callable. It is
-* the canonical Profunctor: dimap composes a new arrow without unwrapping. A
-* profunctor is recognized by specializing profunctor_traits<P> with dimap;
-* lmap (adapt input only) and rmap (adapt output only) are derived once.
+* HOW TO USE
+* ----------
+*   Include it, wrap a callable with make_profn, and adapt it with dimap(p, pre,
+* post), or lmap and rmap for one side.
+*     using namespace djinterp;
+*     auto length = make_profn([](const std::string& s)
+*                              { return (int)s.size(); });
+*     // adapt input (parse) and output (format) around the core arrow:
+*     auto adapted = dimap(length,
+*                          // pre:  int -> string
+*                          [](int n){ return std::string(n, 'x'); },
+*                          // post: int -> int
+*                          [](int n){ return n * 10; });
+*     int r = adapted(3);                       // length("xxx")*10 = 30
 *
-* USAGE:
-*   using namespace djinterp;
-*   auto length = make_profn([](const std::string& s){ return (int)s.size(); });
-*   // adapt input (parse) and output (format) around the core arrow:
-*   auto adapted = dimap(length,
-*                        [](int n){ return std::string(n, 'x'); },   // pre:  int -> string
-*                        [](int n){ return n * 10; });               // post: int -> int
-*   int r = adapted(3);                       // length("xxx")*10 = 30
+*     // pre only, then post only
+*     auto only_in  = lmap(length, [](int n){ return std::to_string(n); });
+*     auto only_out = rmap(length, [](int n){ return n + 1; });
 *
-*   auto only_in  = lmap(length, [](int n){ return std::to_string(n); }); // pre only
-*   auto only_out = rmap(length, [](int n){ return n + 1; });             // post only
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/profunctor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    THE ARROW WRAPPER                            (profn<F> + make_profn)
-      --------------------------------------------------------------------
-
-II.   PROFUNCTOR PROTOCOL
-      -------------------
-      1.    profunctor_traits<P>                     (primary, undefined)
-      2.    is_profunctor<T>                         (detection trait)
-
-III.  GENERIC PROFUNCTOR OPERATIONS
-      -----------------------------
-      1.    dimap                                    (adapt input and output)
-      2.    lmap                                     (adapt input only)
-      3.    rmap                                     (adapt output only)
-
-IV.   INSTANCE                                      (profn<F>)
-      --------------------------------------------------------
+1.  THE ARROW WRAPPER  (profn<F>)
+    -----------------------------
+2.  PROFUNCTOR PROTOCOL
+    -------------------
+3.  GENERIC PROFUNCTOR OPERATIONS
+    -----------------------------
+4.  INSTANCE  (profn<F>)
+    --------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_PROFUNCTOR_HPP
@@ -69,17 +76,18 @@ IV.   INSTANCE                                      (profn<F>)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::decay, std::true_type, std::false_type
+#include <utility>      // std::forward
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    THE ARROW WRAPPER  (profn<F>)                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  THE ARROW WRAPPER  (profn<F>)
+//==============================================================================
 
 // profn
 //   struct: a profunctor-wrapped callable - the canonical Profunctor. Holds a
@@ -91,8 +99,8 @@ struct DProfn
 {
     Fn m_fn;
 
-    D_CONSTEXPR
-    explicit DProfn(
+    D_CONSTEXPR explicit
+    DProfn(
         Fn _f
     )
         : m_fn(_f)
@@ -102,7 +110,9 @@ struct DProfn
     D_CONSTEXPR
     auto operator()(
         Arg&& _arg
-    ) const -> decltype(m_fn(std::forward<Arg>(_arg)))
+    ) const -> decltype( m_fn(
+        std::forward<Arg>(_arg)
+    ) )
     {
         return m_fn(std::forward<Arg>(_arg));
     }
@@ -111,18 +121,19 @@ struct DProfn
 // make_profn
 //   function: wraps a callable into a profn (deducing and decaying F).
 template<typename Fn>
-D_NODISCARD
-D_CONSTEXPR
-DProfn<typename std::decay<Fn>::type> make_profn(
+D_NODISCARD D_CONSTEXPR
+DProfn<typename std::decay<Fn>::type>
+make_profn(
     Fn&& _f
 )
 {
     return DProfn<typename std::decay<Fn>::type>(std::forward<Fn>(_f));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   PROFUNCTOR PROTOCOL                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PROFUNCTOR PROTOCOL
+//==============================================================================
 
 // profunctor_traits
 //   trait: primary template, undefined by default. Each concrete profunctor
@@ -150,7 +161,10 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename profunctor_traits<T>::is_specialized{},
                 std::true_type{});
@@ -198,7 +212,9 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             Arg&& _arg
-        ) const -> decltype(m_post(m_fn(m_pre(std::forward<Arg>(_arg)))))
+        ) const -> decltype( m_post(
+            m_fn(m_pre(std::forward<Arg>(_arg)))
+        ) )
         {
             return m_post(m_fn(m_pre(std::forward<Arg>(_arg))));
         }
@@ -212,8 +228,7 @@ NS_END  // internal
 template<typename Type>
 struct is_profunctor
     : internal::is_profunctor_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_profunctor_v
@@ -231,9 +246,10 @@ static constexpr bool is_profunctor_v = is_profunctor<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  GENERIC PROFUNCTOR OPERATIONS                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  GENERIC PROFUNCTOR OPERATIONS
+//==============================================================================
 //   dimap delegates to profunctor_traits<P>::dimap; lmap / rmap are dimap with
 // identity on the other side. All are D_CONSTEXPR.
 
@@ -245,11 +261,17 @@ template<typename Profunctor,
          typename Post>
 D_NODISCARD
 D_CONSTEXPR
-auto dimap(
+auto
+dimap(
     Profunctor&& _p,
     Pre          _pre,
     Post         _post
-) -> decltype(profunctor_traits<typename std::decay<Profunctor>::type>::dimap( std::forward<Profunctor>(_p), _pre, _post))
+)
+-> decltype(
+    profunctor_traits<typename std::decay<Profunctor>::type>::dimap(
+        std::forward<Profunctor>(_p),
+        _pre,
+        _post))
 {
     return profunctor_traits<typename std::decay<Profunctor>::type>::dimap(
         std::forward<Profunctor>(_p),
@@ -264,10 +286,15 @@ template<typename Profunctor,
          typename Pre>
 D_NODISCARD
 D_CONSTEXPR
-auto lmap(
+auto
+lmap(
     Profunctor&& _p,
     Pre          _pre
-) -> decltype(::djinterp::dimap( std::forward<Profunctor>(_p), _pre, internal::DProfunctorIdentityHelper()))
+)
+-> decltype(
+    ::djinterp::dimap(std::forward<Profunctor>(_p),
+                      _pre,
+                      internal::DProfunctorIdentityHelper()))
 {
     return ::djinterp::dimap(
         std::forward<Profunctor>(_p),
@@ -282,10 +309,15 @@ template<typename Profunctor,
          typename Post>
 D_NODISCARD
 D_CONSTEXPR
-auto rmap(
+auto
+rmap(
     Profunctor&& _p,
     Post         _post
-) -> decltype(::djinterp::dimap( std::forward<Profunctor>(_p), internal::DProfunctorIdentityHelper(), _post))
+)
+-> decltype(
+    ::djinterp::dimap(std::forward<Profunctor>(_p),
+                      internal::DProfunctorIdentityHelper(),
+                      _post))
 {
     return ::djinterp::dimap(
         std::forward<Profunctor>(_p),
@@ -293,9 +325,10 @@ auto rmap(
         _post);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   INSTANCE  (profn<F>)                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  INSTANCE  (profn<F>)
+//==============================================================================
 
 // profunctor_traits<profn<Fn>>
 //   instance: a function arrow is the canonical profunctor. dimap returns a

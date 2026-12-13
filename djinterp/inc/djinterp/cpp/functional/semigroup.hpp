@@ -1,40 +1,51 @@
 /*******************************************************************************
 * djinterp [functional]                                            semigroup.hpp
 *
-* Semigroup protocol and its associative combine (C++).
+* Semigroups: an associative combine, through mappend.
 *   A semigroup is a type T with one operation: an associative binary combine
-*   T x T -> T. "Associative" means combine(a, combine(b, c)) ==
+* T x T -> T. "Associative" means combine(a, combine(b, c)) ==
 * combine(combine(a, b), c); there is no required identity element (that is the
 * Monoid refinement, monoid.hpp). Where Functor unified the per-type map and
 * Foldable the per-type fold, Semigroup unifies the per-type combine: a view's
-* concat, a result's combine, string and vector concatenation, numeric
-* addition - all are the one associative operation under different names.
-*
+* concat, a result's combine, string and vector concatenation, numeric addition
+* - all are the one associative operation under different names.
 *   Because C++ has no native type classes, a semigroup is recognized by
 * specializing semigroup_traits<T> with a single static combine. The free
-* function mappend(a, b) dispatches to it. The name combine is deliberately
-* NOT used for the free function: accumulator.hpp already owns combine(...)
-* (variadic parallel folds), so the monoid vocabulary mappend / mempty /
-* mconcat is used throughout this layer to stay collision-free on the umbrella.
-*
+* function mappend(a, b) dispatches to it. The name combine is deliberately not
+* used for the free function: accumulator.hpp already owns combine(...)
+* (variadic parallel folds), so the monoid vocabulary mappend / mempty / mconcat
+* is used throughout this layer to stay collision-free on the umbrella.
 *   Concrete instances (string, vector, and the numeric / boolean newtypes in
 * namespace monoids) live in monoid.hpp, where each type's full algebra - its
-* semigroup combine together with its monoid identity - is defined in one
-* place. This header is the protocol and the associative operation alone.
+* semigroup combine together with its monoid identity - is defined in one place.
+* This header is the protocol and the associative operation alone.
 *
-* USAGE:
-*   // any two values of a semigroup type combine associatively:
-*   std::string s = mappend(std::string("foo"), std::string("bar"));  // "foobar"
+* HOW TO USE
+* ----------
+*   Include it and combine with mappend(a, b); a type joins by specializing
+* semigroup_traits, and monoid.hpp carries the standard instances.
+*     // any two values of a semigroup type combine associatively:
+*     std::string s = mappend(std::string("foo"),
+*                             std::string("bar"));        // "foobar"
 *
-*   // generic over any semigroup:
-*   template<typename S>
-*   S thrice(const S& _x) { return mappend(_x, mappend(_x, _x)); }
+*     // generic over any semigroup:
+*     template<typename S>
+*     S thrice(const S& _x) { return mappend(_x, mappend(_x, _x)); }
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/semigroup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -42,11 +53,8 @@ TABLE OF CONTENTS
 =================
 1.  SEMIGROUP PROTOCOL
     ------------------
-    1.    semigroup_traits<T>                     (primary, undefined)
-    2.    is_semigroup<T>                         (detection trait)
 2.  GENERIC SEMIGROUP OPERATION
     ---------------------------
-    1.    mappend                                 (associative combine)
 */
 
 #ifndef DJINTERP_FUNCTIONAL_SEMIGROUP_HPP
@@ -59,10 +67,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::decay, std::false_type, std::true_type
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
@@ -99,7 +106,10 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename semigroup_traits<T>::is_specialized{},
                 std::true_type{});
@@ -122,8 +132,7 @@ NS_END  // internal
 template<typename Type>
 struct is_semigroup
     : internal::is_semigroup_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_semigroup_v
@@ -161,10 +170,13 @@ static constexpr bool is_semigroup_v = is_semigroup<Type>::value;
 template<typename Semigroup>
 D_NODISCARD
 D_CONSTEXPR
-auto mappend(
+auto
+mappend(
     const Semigroup& _a,
     const Semigroup& _b
-) -> decltype(semigroup_traits<typename std::decay<Semigroup>::type>::combine( _a, _b))
+)
+-> decltype(
+    semigroup_traits<typename std::decay<Semigroup>::type>::combine( _a, _b))
 {
     return semigroup_traits<typename std::decay<Semigroup>::type>::combine(
         _a, _b);

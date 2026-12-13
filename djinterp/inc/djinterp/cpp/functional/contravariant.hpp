@@ -1,60 +1,69 @@
 /*******************************************************************************
 * djinterp [functional]                                        contravariant.hpp
 *
-* Contravariant functor protocol and its map, contramap (C++).
+* Contravariant functors: adapting a consumer of A to one of B.
 *   A contravariant functor is a type constructor F<T> that consumes values of
 * type T rather than producing them, together with one operation that runs a
 * plain function *before* the context instead of after:
-*
 *     contramap : (B -> A) -> F<A> -> F<B>
-*
 *   Where a (covariant) Functor's map post-composes - given F<A> and A -> B it
-* yields F<B> - a Contravariant pre-composes: given a consumer of A and a way
-* to turn a B into an A, it yields a consumer of B.  Predicates, comparators,
-* serializers, and "sinks" are the canonical instances: a predicate on A
-* becomes a predicate on B by mapping each B to an A first; an A -> string
-* writer becomes a B -> string writer by converting B to A up front.  This
-* header gives that shared shape one name so generic code can pre-adapt any of
-* them with a single call, contramap.
-*
+* yields F<B> - a Contravariant pre-composes: given a consumer of A and a way to
+* turn a B into an A, it yields a consumer of B. Predicates, comparators,
+* serializers, and "sinks" are the canonical instances: a predicate on A becomes
+* a predicate on B by mapping each B to an A first; an A -> string writer
+* becomes a B -> string writer by converting B to A up front. This header gives
+* that shared shape one name so generic code can pre-adapt any of them with a
+* single call, contramap.
 *   As with functor / applicative / monad, C++ has no native type classes, so a
 * contravariant functor is recognized by specializing contravariant_traits<F>
-* with the contramap operation (and the inner value_type).  There is no monad
+* with the contramap operation (and the inner value_type). There is no monad
 * bridge: contravariance is not derivable from a covariant construction, so
 * every instance is registered explicitly, exactly as comonad_traits is.
-*
-*   THE LAWS.  A lawful instance satisfies
-*
+*   The laws. A lawful instance satisfies
 *     contramap(id)                 == id
 *     contramap(g) . contramap(f)   == contramap(f . g)
-*
-* - identity is preserved, and composition is preserved *with the arrows
-* reversed* (the defining inversion of a contravariant functor).  The structural
-* traits and the C++20 Contravariant concept in Section 0 let generic code
+*   - identity is preserved, and composition is preserved *with the arrows
+* reversed* (the defining inversion of a contravariant functor). The structural
+* traits and the C++20 Contravariant concept in section 2 let generic code
 * constrain and introspect without first naming a concrete instance.
 *
-* USAGE:
-*   // a serializer is contravariant: A -> string
-*   to_string_of<long> show_long = ...;                 // knows how to show a long
-*   auto show_size = contramap(
-*       [](const std::string& s){ return (long)s.size(); },  // string -> long
-*       show_long);                                     // to_string_of<std::string>
-*   std::string s = show_size.run("hello");             // "5"
+* HOW TO USE
+* ----------
+*   Include it and pre-adapt with contramap(f, fa); a type joins by specializing
+* contravariant_traits.
+*     // a serializer is contravariant: A -> string
+*     to_string_of<long> show_long = ...;   // knows how to show a long
+*     auto show_size = contramap(
+*         [](const std::string& s){ return (long)s.size(); },  // string -> long
+*         show_long);                       // to_string_of<std::string>
+*     std::string s = show_size.run("hello");             // "5"
 *
-* CONTENTS
-*   0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
-*   I.    CONTRAVARIANT PROTOCOL
-*         1.  contravariant_traits<F>                  (primary, undefined)
-*         2.  is_contravariant<T>                       (detection trait)
-*   II.   GENERIC CONTRAVARIANT OPERATIONS
-*         1.  contramap                                 (the one operation)
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/contravariant.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CONTRAVARIANT PROTOCOL
+    ----------------------
+2.  PREDICATE SFINAE STRUCTURAL TRAITS
+    ----------------------------------
+3.  GENERIC CONTRAVARIANT OPERATIONS
+    --------------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_CONTRAVARIANT_HPP
 #define DJINTERP_FUNCTIONAL_CONTRAVARIANT_HPP 1
@@ -66,10 +75,10 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::decay, std::false_type, std::true_type
+#include <utility>      // std::forward
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // void_t
 
 
@@ -108,7 +117,10 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename contravariant_traits<T>::is_specialized{},
                 std::true_type{});
@@ -132,8 +144,7 @@ template<typename Type>
 struct is_contravariant
     : internal::is_contravariant_helper<
           typename std::decay<Type>::type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_contravariant_v
@@ -144,10 +155,10 @@ static constexpr bool is_contravariant_v = is_contravariant<Type>::value;
 
 
 //==============================================================================
-// 0.  PREDICATE SFINAE STRUCTURAL TRAITS
+// 2.  PREDICATE SFINAE STRUCTURAL TRAITS
 //==============================================================================
 //   Self-contained detection vocabulary for the contravariant protocol,
-// mirroring functor.hpp Section 0.  is_contravariant (above) answers "does a
+// mirroring functor.hpp's section 2.  is_contravariant (above) answers "does a
 // contravariant_traits specialization exist?"; the trait here answers "what is
 // the inner consumed type?".  Internal helpers carry a unique contravariant_
 // prefix so the umbrella build never collides them with like-named helpers in
@@ -193,7 +204,7 @@ using contravariant_value_type_t =
 
 
 //==============================================================================
-// 2.  GENERIC CONTRAVARIANT OPERATIONS
+// 3.  GENERIC CONTRAVARIANT OPERATIONS
 //==============================================================================
 
 // contramap
@@ -210,10 +221,15 @@ template<typename Function,
          typename Contravariant>
 D_NODISCARD
 D_CONSTEXPR
-auto contramap(
+auto
+contramap(
     Function&&      _g,
     Contravariant&& _fa
-) -> decltype(contravariant_traits< typename std::decay<Contravariant>::type>::contramap( std::forward<Function>(_g), std::forward<Contravariant>(_fa)))
+)
+-> decltype(
+    contravariant_traits< typename std::decay<Contravariant>::type>::contramap(
+        std::forward<Function>(_g),
+        std::forward<Contravariant>(_fa)))
 {
     return contravariant_traits<
         typename std::decay<Contravariant>::type>::contramap(

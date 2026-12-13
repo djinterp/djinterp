@@ -1,23 +1,21 @@
 /*******************************************************************************
 * djinterp [functional]                                          applicative.hpp
 *
-* Applicative protocol and its generic operations: ap and lift_a2 (C++).
-*   An applicative functor sits between Functor and Monad: it is a context
-* F<T> that, beyond plain map, can (1) lift a bare value into the context -
-* pure - and (2) apply a wrapped function to a wrapped argument - ap, the
-* operation written `<*>` in Haskell, F<(A -> B)> -> F<A> -> F<B>. From those
-* two, lift_a2 lifts an ordinary binary function (A, B) -> C to operate on two
-* contexts at once, F<A> -> F<B> -> F<C>, the applicative counterpart of the
-* monad layer's lift_m2.
-*
+* Applicative functors: pure, ap and lift_a2 over a context.
+*   An applicative functor sits between Functor and Monad: it is a context F<T>
+* that, beyond plain map, can (1) lift a bare value into the context - pure -
+* and (2) apply a wrapped function to a wrapped argument - ap, the operation
+* written `<*>` in Haskell, F<(A -> B)> -> F<A> -> F<B>. From those two, lift_a2
+* lifts an ordinary binary function (A, B) -> C to operate on two contexts at
+* once, F<A> -> F<B> -> F<C>, the applicative counterpart of the monad layer's
+* lift_m2.
 *   As with functor / monad, C++ has no native type classes, so an applicative
-* is recognized by specializing applicative_traits<F> with pure and ap (and
-* the inner value_type). pure and ap are the only per-type obligations; ap, of
-* necessity, names the same F for the wrapped function and the wrapped
-* argument, so a context already participates by exposing those two pieces.
-* lift_a2 is then derived once, generically, for every applicative - it is not
-* a per-type obligation.
-*
+* is recognized by specializing applicative_traits<F> with pure and ap (and the
+* inner value_type). pure and ap are the only per-type obligations; ap, of
+* necessity, names the same F for the wrapped function and the wrapped argument,
+* so a context already participates by exposing those two pieces. lift_a2 is
+* then derived once, generically, for every applicative - it is not a per-type
+* obligation.
 *   Every monad is an applicative. A single blanket specialization (keyed on
 * is_monad) derives pure from monad_unit and ap from monad_bind + monad_map, so
 * maybe, result, and any future monad are applicatives automatically, with no
@@ -26,42 +24,47 @@
 * expressed as functor_map followed by ap); the three are sibling protocol
 * headers in the monadic layer.
 *
-* USAGE:
-*   maybe<int> a = just(2);
-*   maybe<int> b = just(3);
-*   auto s = lift_a2(a, b, [](int x, int y){ return x + y; });   // just(5)
+* HOW TO USE
+* ----------
+*   Include it and lift a value with pure<F>(x), apply a wrapped function with
+* ap(f, x), or lift a binary function with lift_a2; every monad is an
+* applicative already, and other types specialize applicative_traits.
+*     maybe<int> a = just(2);
+*     maybe<int> b = just(3);
+*     auto s = lift_a2(a, b, [](int x, int y){ return x + y; });   // just(5)
 *
-*   // apply a wrapped function to a wrapped argument
-*   auto f = just(times2{});                 // maybe<times2>
-*   auto r = ap(f, just(21));                // just(42)
+*     // apply a wrapped function to a wrapped argument
+*     auto f = just(times2{});                 // maybe<times2>
+*     auto r = ap(f, just(21));                // just(42)
 *
-*   // lift a bare value into a chosen applicative
-*   auto p = pure<maybe<int>>(7);            // just(7)
+*     // lift a bare value into a chosen applicative
+*     auto p = pure<maybe<int>>(7);            // just(7)
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/applicative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
-      ---------------------------------------------
-
-I.    APPLICATIVE PROTOCOL
-      --------------------
-      1.    applicative_traits<F>                   (primary, undefined)
-      2.    applicative_traits<F> [monad bridge]    (every monad is applicative)
-      3.    is_applicative<T>                        (detection trait)
-
-II.   GENERIC APPLICATIVE OPERATIONS
-      ------------------------------
-      1.    pure<F>                                  (lift value into F)
-      2.    ap                                       (F<a->b> -> F<a> -> F<b>)
-      3.    lift_a2                                  (binary applicative lift)
+1.  APPLICATIVE PROTOCOL
+    --------------------
+2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+    ---------------------------------------------
+3.  GENERIC APPLICATIVE OPERATIONS
+    ------------------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_APPLICATIVE_HPP
@@ -74,20 +77,21 @@ II.   GENERIC APPLICATIVE OPERATIONS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::decay, std::enable_if, std::true_type
+#include <utility>      // std::forward, std::declval
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // void_t
-#include "./monad.hpp"
-#include "./functor.hpp"
+#include "./monad.hpp"               // monad_bind, monad_map, monad_unit
+#include "./functor.hpp"             // functor_map
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    APPLICATIVE PROTOCOL                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  APPLICATIVE PROTOCOL
+//==============================================================================
 
 NS_INTERNAL
 
@@ -112,8 +116,8 @@ NS_INTERNAL
                      !std::is_same<
                          typename std::decay<FaFwd>::type,
                          DApplicativeApBinder>::value>::type>
-        D_CONSTEXPR
-        explicit DApplicativeApBinder(
+        D_CONSTEXPR explicit
+        DApplicativeApBinder(
             FaFwd&& _fa
         )
             : m_fa(std::forward<FaFwd>(_fa))
@@ -123,7 +127,12 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             const Function& _function
-        ) const -> decltype(::djinterp::monad_map( std::declval<const FunctorA&>(), _function))
+        ) const
+        -> decltype(
+            ::djinterp:: monad_map(
+            std::declval<const FunctorA&>(),
+            _function
+        ) )
         {
             return ::djinterp::monad_map(m_fa, _function);
         }
@@ -175,7 +184,9 @@ struct applicative_traits<
     static D_CONSTEXPR
     auto pure(
         Value&& _value
-    ) -> decltype(::djinterp::monad_unit<Applicative>( std::forward<Value>(_value)))
+    )
+    -> decltype(
+        ::djinterp::monad_unit<Applicative>( std::forward<Value>(_value)))
     {
         return ::djinterp::monad_unit<Applicative>(
             std::forward<Value>(_value));
@@ -193,7 +204,13 @@ struct applicative_traits<
     auto ap(
         WrappedFn&& _ff,
         FunctorA&&  _fa
-    ) -> decltype(::djinterp::monad_bind( std::forward<WrappedFn>(_ff), internal::DApplicativeApBinder< typename std::decay<FunctorA>::type>( std::forward<FunctorA>(_fa))))
+    )
+    -> decltype(
+        ::djinterp::monad_bind(
+            std::forward<WrappedFn>(_ff),
+            internal::DApplicativeApBinder<
+                typename std::decay<FunctorA>::type>(
+                    std::forward<FunctorA>(_fa))))
     {
         return ::djinterp::monad_bind(
             std::forward<WrappedFn>(_ff),
@@ -214,7 +231,10 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename applicative_traits<T>::is_specialized{},
                 std::true_type{});
@@ -233,13 +253,11 @@ NS_END  // internal
 
 // is_applicative
 //   trait: true if Type has a specialization of applicative_traits (after
-// cv-ref stripping). Used to SFINAE-constrain generic applicative
-// operations.
+// cv-ref stripping). Used to SFINAE-constrain generic applicative operations.
 template<typename Type>
 struct is_applicative
     : internal::is_applicative_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_applicative_v
@@ -248,9 +266,10 @@ template<typename Type>
 static constexpr bool is_applicative_v = is_applicative<Type>::value;
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 //   Self-contained detection vocabulary for the applicative protocol, built
 // on the core ::void_t SFINAE sink declared in djinterp.hpp. is_applicative
 // (above, kept where the protocol is introduced) answers "does an
@@ -311,9 +330,10 @@ template<typename Applicative>
 using applicative_value_type_t =
     typename applicative_value_type<Applicative>::type;
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   GENERIC APPLICATIVE OPERATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  GENERIC APPLICATIVE OPERATIONS
+//==============================================================================
 //   DUAL DOMAIN. pure / ap delegate to applicative_traits<F>; lift_a2 is
 // derived from functor_map followed by ap and so is written once for every
 // applicative. For a monad context they fold exactly where monad_bind /
@@ -348,7 +368,10 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             const Second& _second
-        ) const -> decltype(std::declval<const Function&>()( std::declval<const First&>(), _second))
+        ) const
+        -> decltype(
+            std::declval<const Function&>()(std::declval<const First&>(),
+                                            _second))
         {
             return m_function(m_first, _second);
         }
@@ -375,8 +398,8 @@ NS_INTERNAL
                      !std::is_same<
                          typename std::decay<FnFwd>::type,
                          DApplicativeA2Curry>::value>::type>
-        D_CONSTEXPR
-        explicit DApplicativeA2Curry(
+        D_CONSTEXPR explicit
+        DApplicativeA2Curry(
             FnFwd&& _function
         )
             : m_function(std::forward<FnFwd>(_function))
@@ -384,7 +407,8 @@ NS_INTERNAL
 
         template<typename First>
         D_CONSTEXPR
-        DApplicativeA2Binder<Function, typename std::decay<First>::type> operator()(
+        DApplicativeA2Binder<Function,
+                             typename std::decay<First>::type> operator()(
             const First& _first
         ) const
         {
@@ -409,9 +433,11 @@ template<typename Applicative,
          typename Value>
 D_NODISCARD
 D_CONSTEXPR
-auto pure(
+auto
+pure(
     Value&& _value
-) -> decltype(applicative_traits<Applicative>::pure( std::forward<Value>(_value)))
+)
+-> decltype(applicative_traits<Applicative>::pure( std::forward<Value>(_value)))
 {
     return applicative_traits<Applicative>::pure(
         std::forward<Value>(_value));
@@ -427,10 +453,15 @@ template<typename WrappedFn,
          typename FunctorA>
 D_NODISCARD
 D_CONSTEXPR
-auto ap(
+auto
+ap(
     WrappedFn&& _ff,
     FunctorA&&  _fa
-) -> decltype(applicative_traits<typename std::decay<WrappedFn>::type>::ap( std::forward<WrappedFn>(_ff), std::forward<FunctorA>(_fa)))
+)
+-> decltype(
+    applicative_traits<typename std::decay<WrappedFn>::type>::ap(
+        std::forward<WrappedFn>(_ff),
+        std::forward<FunctorA>(_fa)))
 {
     return applicative_traits<typename std::decay<WrappedFn>::type>::ap(
         std::forward<WrappedFn>(_ff),
@@ -486,11 +517,20 @@ template<typename FunctorA,
          typename Function>
 D_NODISCARD
 D_CONSTEXPR
-auto lift_a2(
+auto
+lift_a2(
     FunctorA&& _fa,
     FunctorB&& _fb,
     Function&& _function
-) -> decltype(::djinterp::ap( ::djinterp::functor_map( std::declval<FunctorA>(), std::declval<internal::DApplicativeA2Curry< typename std::decay<Function>::type> >()), std::declval<FunctorB>()))
+)
+-> decltype(
+    ::djinterp::ap(
+        ::djinterp::functor_map(
+            std::declval<FunctorA>(),
+            std::declval<
+                internal::DApplicativeA2Curry<
+                    typename std::decay<Function>::type> >()),
+        std::declval<FunctorB>()))
 {
     return ::djinterp::ap(
         ::djinterp::functor_map(

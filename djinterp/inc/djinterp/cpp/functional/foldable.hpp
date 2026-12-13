@@ -1,66 +1,66 @@
 /*******************************************************************************
 * djinterp [functional]                                             foldable.hpp
 *
-* Foldable protocol and the generic folds (C++).
-*   A foldable here is a type constructor F<T> - a context holding zero or
-* more values of type T - that can be collapsed to a single accumulated
-* result by threading a binary reducer through its elements. Where Functor
-* unified the per-type map, Foldable unifies the per-type fold: maybe<T> and
-* result<T, E> fold over their zero-or-one carried value, a lazy view or a
-* producer folds over its sequence, and one generic fold_left expresses all of
-* them with a single call.
-*
+* Foldables: collapsing a context to one result with a reducer.
+*   A foldable here is a type constructor F<T> - a context holding zero or more
+* values of type T - that can be collapsed to a single accumulated result by
+* threading a binary reducer through its elements. Where Functor unified the
+* per-type map, Foldable unifies the per-type fold: maybe<T> and result<T, E>
+* fold over their zero-or-one carried value, a lazy view or a producer folds
+* over its sequence, and one generic fold_left expresses all of them with a
+* single call.
 *   Because C++ has no native type classes, a foldable is recognized by
 * specializing foldable_traits<F> with one operation, fold_left - the strict
 * left fold (acc, x) -> acc that matches reduce.hpp's runtime driver. That one
-* obligation is enough: fold_right, fold_map, length, emptiness, and the
-* any/all reductions are all derived once, generically, for every foldable.
+* obligation is enough: fold_right, fold_map, length, emptiness, and the any/all
+* reductions are all derived once, generically, for every foldable.
 * Specializations live in the concrete type's own header, exactly as the
 * monad_traits / functor_traits specializations do.
-*
 *   Unlike Functor and Applicative, Foldable has no monad bridge: a fold is not
 * expressible through unit and bind, so there is nothing to derive from
 * is_monad. Each foldable supplies its own one-line fold_left instead - maybe
 * and result over their carried value, view and producer over their sequence.
 * foldable.hpp therefore stands on the core header alone.
 *
-* USAGE:
-*   maybe<int> m = just(21);
-*   int n = fold_left(m, 0, [](int acc, int v){ return acc + v; });   // 21
+* HOW TO USE
+* ----------
+*   Include it and fold with fold_left, fold_right or fold_map, or ask length,
+* emptiness and the any/all reductions; a type joins by specializing
+* foldable_traits.
+*     maybe<int> m = just(21);
+*     int n = fold_left(m, 0, [](int acc, int v){ return acc + v; });   // 21
 *
-*   // generic over ANY foldable: maybe, result, view, producer, ...
-*   auto v   = fold_to_vector(some_view);          // std::vector<T>
-*   auto len = fold_length(some_producer);         // std::size_t
-*   bool ok  = fold_all(some_result,
-*                       [](int x){ return x > 0; });
+*     // generic over ANY foldable: maybe, result, view, producer, ...
+*     auto v   = fold_to_vector(some_view);          // std::vector<T>
+*     auto len = fold_length(some_producer);         // std::size_t
+*     bool ok  = fold_all(some_result,
+*                         [](int x){ return x > 0; });
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/foldable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
-      ---------------------------------------------
-
-I.    FOLDABLE PROTOCOL
-      -----------------
-      1.    foldable_traits<F>                      (primary, undefined)
-      2.    is_foldable<T>                          (detection trait)
-
-II.   GENERIC FOLDABLE OPERATIONS
-      ---------------------------
-      1.    fold_left                               (the one obligation, delegated)
-      2.    fold_right                              (derived; materialize + rev)
-      3.    fold_map                                (map each elem then combine)
-      4.    fold_to_vector                          (collect elements)
-      5.    fold_length                             (element count)
-      6.    fold_is_empty                           (no elements?)
-      7.    fold_any / fold_all                     (existential / universal)
+1.  FOLDABLE PROTOCOL
+    -----------------
+2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+    ---------------------------------------------
+3.  GENERIC FOLDABLE OPERATIONS
+    ---------------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_FOLDABLE_HPP
@@ -73,20 +73,21 @@ II.   GENERIC FOLDABLE OPERATIONS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::decay, std::true_type, std::false_type
+#include <utility>      // std::move, std::forward
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // void_t
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    FOLDABLE PROTOCOL                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  FOLDABLE PROTOCOL
+//==============================================================================
 
 // foldable_traits
 //   trait: primary template, undefined by default. Each concrete
@@ -119,7 +120,10 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename foldable_traits<T>::is_specialized{},
                 std::true_type{});
@@ -142,8 +146,7 @@ NS_END  // internal
 template<typename Type>
 struct is_foldable
     : internal::is_foldable_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_foldable_v
@@ -152,9 +155,10 @@ template<typename Type>
 static constexpr bool is_foldable_v = is_foldable<Type>::value;
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 //   Self-contained detection vocabulary for the foldable protocol, built on
 // the core ::void_t SFINAE sink declared in djinterp.hpp. is_foldable (above,
 // kept where the protocol is introduced) answers "does a foldable_traits
@@ -239,9 +243,10 @@ struct foldable_traits<std::vector<Type>, void>
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   GENERIC FOLDABLE OPERATIONS                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  GENERIC FOLDABLE OPERATIONS
+//==============================================================================
 //   DUAL DOMAIN. fold_left delegates to foldable_traits<F>::fold_left; under
 // C++20 it folds at compile time over a foldable whose elements live in a
 // constant expression, and runs at runtime otherwise - the same conditional-
@@ -260,11 +265,17 @@ template<typename Foldable,
          typename Function>
 D_NODISCARD
 D_CONSTEXPR
-auto fold_left(
+auto
+fold_left(
     Foldable&& _fa,
     Acc        _init,
     Function&& _function
-) -> decltype(foldable_traits<typename std::decay<Foldable>::type>::fold_left( std::forward<Foldable>(_fa), std::move(_init), std::forward<Function>(_function)))
+)
+-> decltype(
+    foldable_traits<typename std::decay<Foldable>::type>::fold_left(
+        std::forward<Foldable>(_fa),
+        std::move(_init),
+        std::forward<Function>(_function)))
 {
     return foldable_traits<typename std::decay<Foldable>::type>::fold_left(
         std::forward<Foldable>(_fa),
@@ -339,9 +350,9 @@ NS_END  // internal
 template<typename Foldable,
          typename Acc,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR_CPP14
-typename std::decay<Acc>::type fold_right(
+D_NODISCARD D_CONSTEXPR_CPP14
+typename std::decay<Acc>::type
+fold_right(
     const Foldable& _fa,
     Acc&&           _init,
     Function        _function
@@ -378,9 +389,9 @@ template<typename Foldable,
          typename Function,
          typename Monoid,
          typename Combine>
-D_NODISCARD
-D_CONSTEXPR
-Monoid fold_map(
+D_NODISCARD D_CONSTEXPR
+Monoid
+fold_map(
     const Foldable& _fa,
     Function        _function,
     Monoid          _empty,
@@ -404,9 +415,9 @@ Monoid fold_map(
 // producers, and the bridge any foldable can use to reach the eager helpers.
 // D_CONSTEXPR because it builds a std::vector.
 template<typename Foldable>
-D_NODISCARD
-D_CONSTEXPR
-std::vector<foldable_value_type_t<Foldable>> fold_to_vector(
+D_NODISCARD D_CONSTEXPR
+std::vector<foldable_value_type_t<Foldable>>
+fold_to_vector(
     const Foldable& _fa
 )
 {
@@ -423,9 +434,9 @@ std::vector<foldable_value_type_t<Foldable>> fold_to_vector(
 // maybe / result; the sequence length for a view / producer). An infinite
 // source must be bounded first.
 template<typename Foldable>
-D_NODISCARD
-D_CONSTEXPR
-std::size_t fold_length(
+D_NODISCARD D_CONSTEXPR
+std::size_t
+fold_length(
     const Foldable& _fa
 )
 {
@@ -441,9 +452,9 @@ std::size_t fold_length(
 //   function: true when a foldable yields no elements (nothing / err, or an
 // empty sequence). Does not short-circuit; an infinite source must be bounded.
 template<typename Foldable>
-D_NODISCARD
-D_CONSTEXPR
-bool fold_is_empty(
+D_NODISCARD D_CONSTEXPR
+bool
+fold_is_empty(
     const Foldable& _fa
 )
 {
@@ -460,9 +471,9 @@ bool fold_is_empty(
 // disjunction; does not short-circuit (every element is visited).
 template<typename Foldable,
          typename Predicate>
-D_NODISCARD
-D_CONSTEXPR
-bool fold_any(
+D_NODISCARD D_CONSTEXPR
+bool
+fold_any(
     const Foldable& _fa,
     Predicate       _predicate
 )
@@ -483,9 +494,9 @@ bool fold_any(
 // for an empty foldable). Folds the conjunction; does not short-circuit.
 template<typename Foldable,
          typename Predicate>
-D_NODISCARD
-D_CONSTEXPR
-bool fold_all(
+D_NODISCARD D_CONSTEXPR
+bool
+fold_all(
     const Foldable& _fa,
     Predicate       _predicate
 )

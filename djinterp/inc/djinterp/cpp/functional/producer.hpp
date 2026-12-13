@@ -1,98 +1,76 @@
 /*******************************************************************************
 * djinterp [functional]                                             producer.hpp
 *
-* First-class producers (sources) for functional dataflow (C++).
+* Producers: pull-driven sources of values as first-class values.
 *   A producer is a pull-driven source of values: a callable of signature
-* `DProducerStep<A>()` returning a maybe-value indicating whether more data
-* is available. This module elevates producers to first-class status with
-* combinators for iteration, unfolding, repetition, cycling, and
-* concatenation.
+* `DProducerStep<A>()` returning a maybe-value indicating whether more data is
+* available. This module elevates producers to first-class status with
+* combinators for iteration, unfolding, repetition, cycling, and concatenation.
 *   Producers are the dual of consumers: where consumers absorb values
 * indefinitely without producing them, producers emit values indefinitely
-* without absorbing them. Together with accumulators (state-folding sinks)
-* and transformers, they form a complete dataflow vocabulary.
-*
+* without absorbing them. Together with accumulators (state-folding sinks) and
+* transformers, they form a complete dataflow vocabulary.
 *   Producers are inherently lazy. Many of the producers in this module are
-* notionally infinite (`repeat`, `cycle`, `iterate`); they only become
-* finite when paired with a sink that takes a bounded prefix.
+* notionally infinite (`repeat`, `cycle`, `iterate`); they only become finite
+* when paired with a sink that takes a bounded prefix.
 *
-* USAGE:
-*   // explicit iteration via the producer interface
-*   auto fibs = iterate(std::make_pair(0, 1),
-*       [](std::pair<int,int> p){
-*           return std::make_pair(p.second, p.first + p.second);
-*       });
-*   for (int i = 0; i < 10; ++i)
-*   {
-*       auto step = fibs();             // step.has_value == true here
-*       std::cout << step.value.first << '\n';
-*   }
+* HOW TO USE
+* ----------
+*   Include it and make a producer with the factories (iterate, repeat, cycle,
+* unfold and the rest), combine and limit it, and drain it with the terminal
+* conveniences.
+*     // explicit iteration via the producer interface
+*     auto fibs = iterate(std::make_pair(0, 1),
+*         [](std::pair<int,int> p){
+*             return std::make_pair(p.second, p.first + p.second);
+*         });
+*     for (int i = 0; i < 10; ++i)
+*     {
+*         auto step = fibs();             // step.has_value == true here
+*         std::cout << step.value.first << '\n';
+*     }
 *
-*   // bounded consumption via take_n
-*   auto first_ten = take_n(fibs, 10).collect();
+*     // bounded consumption via take_n
+*     auto first_ten = take_n(fibs, 10).collect();
 *
-*   // sequencing: 1..3 then 100..102
-*   auto seq = concat(range(1, 4), range(100, 103));
+*     // sequencing: 1..3 then 100..102
+*     auto seq = concat(range(1, 4), range(100, 103));
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/producer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    PRODUCER STEP TYPE
-      ------------------
-      1.    DProducerStep<T>                    (has_value + value)
-
-II.   INTERNAL PRODUCER HELPER CLASSES
-      --------------------------------
-      1.    DIterateHelper                      (seed + step function)
-      2.    DUnfoldHelper                       (state -> maybe value)
-      3.    DRangeHelper                        (numeric range)
-      4.    DRepeatHelper                       (infinite single value)
-      5.    DRepeatNHelper                     (n-bounded single value)
-      6.    DCycleHelper                        (repeat container forever)
-      7.    DGenerateHelper                     (call nullary fn forever)
-      8.    DEmptyProducerHelper
-      9.    DSingleHelper                       (one-shot value)
-      10.   DTakeNHelper                       (first n then exhaust)
-      11.   DDropNHelper                       (skip first n)
-      12.   DConcatHelper                       (sequence two producers)
-      13.   DInterleaveHelper                   (alternate between two)
-      14.   DTransformHelper                    (apply f to outputs)
-      15.   DFilterHelper                       (keep matching outputs)
-
-III.  PRODUCER FACTORIES   (flat in djinterp)
-      ---------------------------------------
-      1.    iterate
-      2.    unfold
-      3.    range / iota
-      4.    repeat / repeat_n
-      5.    cycle
-      6.    generate
-      7.    empty
-      8.    single
-      9.    take_n / drop_n
-      10.   concat / interleave
-      11.   transform / filter
-      12.   from_container
-
-IV.   TERMINAL CONVENIENCES
-      ---------------------
-      1.    collect                             (drain to vector)
-      2.    for_each                            (apply consumer until exhaust)
-      3.    fold                                (drain via accumulator step)
-
-V.    PRODUCER TRAITS & CONCEPTS
-      --------------------------
-      1.    is_producer_step<T>                 (is T a DProducerStep?)
-      2.    is_producer<T>                      (does T model the protocol?)
-      3.    producer_value_type<T>              (the emitted value type)
-      4.    producer_step_type / producer       (C++20 concepts)
+1.  PRODUCER STEP TYPE
+    ------------------
+2.  INTERNAL PRODUCER HELPER CLASSES
+    --------------------------------
+3.  PRODUCER FACTORIES
+    ------------------
+4.  TERMINAL CONVENIENCES
+    ---------------------
+5.  PRODUCER TRAITS & CONCEPTS
+    --------------------------
+6.  COMPILE-TIME UNFOLD DRIVER
+    --------------------------
+7.  FUNCTOR INSTANCE
+    ----------------
+8.  FOLDABLE INSTANCE
+    -----------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_PRODUCER_HPP
@@ -105,25 +83,28 @@ V.    PRODUCER TRAITS & CONCEPTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <iterator>     // std::begin, std::end
+#include <type_traits>  // std::decay, std::true_type, std::enable_if
+#include <utility>      // std::forward, std::declval, std::move
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
-#include "./function_traits.hpp"
-#include "./functor.hpp"
-#include "./foldable.hpp"
-#include "../meta/carrier.hpp"      // val_t / type_t leaves for the compile-time unfold
-#include "../meta/value_list.hpp"   // materialization target of the compile-time unfold
+#include "../djinterp.hpp"        // framework root
+#include "./function_traits.hpp"  // function_traits
+#include "./functor.hpp"          // functor_traits
+#include "./foldable.hpp"         // fold_left, foldable_traits
+#include "../meta/carrier.hpp"    // val_t / type_t leaves for the compile-time
+                                  // unfold
+#include "../meta/value_list.hpp"  // materialization target of the compile-time
+                                   // unfold
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    PRODUCER STEP TYPE                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  PRODUCER STEP TYPE
+//==============================================================================
 
 // DProducerStep
 //   struct: result of one pull from a producer. has_value indicates
@@ -143,16 +124,16 @@ struct DProducerStep
         , value()
     {}
 
-    D_CONSTEXPR
-    explicit DProducerStep(
+    D_CONSTEXPR explicit
+    DProducerStep(
         const Type& _value
     )
         : has_value(true)
         , value(_value)
     {}
 
-    D_CONSTEXPR
-    explicit DProducerStep(
+    D_CONSTEXPR explicit
+    DProducerStep(
         Type&& _value
     )
         : has_value(true)
@@ -166,7 +147,8 @@ struct DProducerStep
 // non-reference value.
 template<typename Type>
 D_CONSTEXPR
-DProducerStep<typename std::decay<Type>::type> make_step(
+DProducerStep<typename std::decay<Type>::type>
+make_step(
     Type&& _value
 )
 {
@@ -179,14 +161,16 @@ DProducerStep<typename std::decay<Type>::type> make_step(
 // exhaustion to a downstream consumer.
 template<typename Type>
 D_CONSTEXPR
-DProducerStep<Type> no_step()
+DProducerStep<Type>
+no_step()
 {
     return DProducerStep<Type>();
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   INTERNAL PRODUCER HELPER CLASSES                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  INTERNAL PRODUCER HELPER CLASSES
+//==============================================================================
 
 NS_INTERNAL
     // DProducerBase
@@ -205,8 +189,7 @@ NS_INTERNAL
         //   pulls all remaining values into a vector by repeatedly
         // invoking the derived producer until exhaustion.
         template<typename D = Derived>
-        std::vector<typename D::value_type>
-        collect() const
+        std::vector<typename D::value_type> collect() const
         {
             const Derived& self = static_cast<const Derived&>(*this);
             std::vector<typename D::value_type> result;
@@ -861,9 +844,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  PRODUCER FACTORIES                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  PRODUCER FACTORIES
+//==============================================================================
 
 // NOTE: the producer factories below were previously nested in a
 // `namespace producers` sub-namespace; they are now flat in djinterp so
@@ -923,7 +907,8 @@ NS_END  // internal
     // closer to _end. _step may be negative for descending ranges.
     template<typename Int>
     D_CONSTEXPR
-    internal::DRangeHelper<Int> range(
+    internal::DRangeHelper<Int>
+    range(
         Int _start,
         Int _end,
         Int _step
@@ -936,7 +921,8 @@ NS_END  // internal
     //   function: half-open range [_start, _end) with step = 1.
     template<typename Int>
     D_CONSTEXPR
-    internal::DRangeHelper<Int> range(
+    internal::DRangeHelper<Int>
+    range(
         Int _start,
         Int _end
     )
@@ -949,7 +935,8 @@ NS_END  // internal
     // STL <numeric>/<ranges> naming convention.
     template<typename Int>
     D_CONSTEXPR
-    internal::DRangeHelper<Int> iota(
+    internal::DRangeHelper<Int>
+    iota(
         Int _start,
         Int _end
     )
@@ -962,7 +949,8 @@ NS_END  // internal
     // Pair with take_n or a bounded consumer to make it finite.
     template<typename Value>
     D_CONSTEXPR
-    internal::DRepeatHelper<typename std::decay<Value>::type> repeat(
+    internal::DRepeatHelper<typename std::decay<Value>::type>
+    repeat(
         Value&& _value
     )
     {
@@ -974,7 +962,8 @@ NS_END  // internal
     //   function: emits _value exactly _n times, then exhausts.
     template<typename Value>
     D_CONSTEXPR
-    internal::DRepeatNHelper<typename std::decay<Value>::type> repeat_n(
+    internal::DRepeatNHelper<typename std::decay<Value>::type>
+    repeat_n(
         Value&&     _value,
         std::size_t _n
     )
@@ -989,7 +978,8 @@ NS_END  // internal
     // the end is reached. Empty containers exhaust immediately.
     template<typename Container>
     D_CONSTEXPR
-    internal::DCycleHelper<typename std::decay<Container>::type> cycle(
+    internal::DCycleHelper<typename std::decay<Container>::type>
+    cycle(
         Container&& _container
     )
     {
@@ -1003,7 +993,8 @@ NS_END  // internal
     // on every pull and emits its result.
     template<typename Function>
     D_CONSTEXPR
-    internal::DGenerateHelper<typename std::decay<Function>::type> generate(
+    internal::DGenerateHelper<typename std::decay<Function>::type>
+    generate(
         Function&& _function
     )
     {
@@ -1017,7 +1008,8 @@ NS_END  // internal
     // must be explicit since there is no other source for it.
     template<typename Type>
     D_CONSTEXPR
-    internal::DEmptyProducerHelper<Type> empty()
+    internal::DEmptyProducerHelper<Type>
+    empty()
     {
         return internal::DEmptyProducerHelper<Type>{};
     }
@@ -1026,7 +1018,8 @@ NS_END  // internal
     //   function: producer that emits _value once and then exhausts.
     template<typename Value>
     D_CONSTEXPR
-    internal::DSingleHelper<typename std::decay<Value>::type> single(
+    internal::DSingleHelper<typename std::decay<Value>::type>
+    single(
         Value&& _value
     )
     {
@@ -1040,7 +1033,8 @@ NS_END  // internal
     // direct conversion to vector.
     template<typename Producer>
     D_CONSTEXPR
-    internal::DTakeNHelper<typename std::decay<Producer>::type> take_n(
+    internal::DTakeNHelper<typename std::decay<Producer>::type>
+    take_n(
         Producer&&  _producer,
         std::size_t _n
     )
@@ -1055,7 +1049,8 @@ NS_END  // internal
     // and forwards the rest.
     template<typename Producer>
     D_CONSTEXPR
-    internal::DDropNHelper<typename std::decay<Producer>::type> drop_n(
+    internal::DDropNHelper<typename std::decay<Producer>::type>
+    drop_n(
         Producer&&  _producer,
         std::size_t _n
     )
@@ -1192,7 +1187,8 @@ NS_END  // internal
     // from_container (factory)
     template<typename Container>
     D_CONSTEXPR
-    DFromContainerProducer<typename std::decay<Container>::type> from_container(
+    DFromContainerProducer<typename std::decay<Container>::type>
+    from_container(
         Container&& _container
     )
     {
@@ -1201,16 +1197,18 @@ NS_END  // internal
                 std::forward<Container>(_container));
     }
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   TERMINAL CONVENIENCES                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  TERMINAL CONVENIENCES
+//==============================================================================
 
 // collect
 //   function: drains a producer (which must be finite or already
-// bounded) into a std::vector. Pulls until the producer signals
-// exhaustion.
+// bounded) into a std::vector. Pulls until the producer signals exhaustion.
 template<typename Producer>
-D_NODISCARD std::vector<typename Producer::value_type> collect(
+D_NODISCARD
+std::vector<typename Producer::value_type>
+collect(
     Producer& _producer
 )
 {
@@ -1236,7 +1234,8 @@ D_NODISCARD std::vector<typename Producer::value_type> collect(
 // _consumer, until the producer signals exhaustion.
 template<typename Producer,
          typename Consumer>
-void for_each(
+void
+for_each(
     Producer& _producer,
     Consumer  _consumer
 )
@@ -1262,7 +1261,9 @@ void for_each(
 template<typename Producer,
          typename Acc,
          typename Step>
-D_NODISCARD Acc fold(
+D_NODISCARD
+Acc
+fold(
     Producer& _producer,
     Acc       _init,
     Step      _step
@@ -1283,9 +1284,10 @@ D_NODISCARD Acc fold(
     return _init;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    PRODUCER TRAITS & CONCEPTS                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  PRODUCER TRAITS & CONCEPTS
+//==============================================================================
 // SFINAE-friendly structural introspection of the producer protocol. A
 // "producer" is a const-invocable nullary callable whose result is a
 // DProducerStep<V>, and which advertises that V via a nested value_type.
@@ -1403,9 +1405,11 @@ struct producer_value_type
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-///////////////////////////////////////////////////////////////////////////////
-///             X.    COMPILE-TIME UNFOLD DRIVER                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+
+//==============================================================================
+// 6.  COMPILE-TIME UNFOLD DRIVER
+//==============================================================================
 //   The producers above are the RUNTIME source driver: a stateful pull source
 // whose unfold step has the shape  State -> DProducerStep<pair<Value, State>>
 // (see DUnfoldHelper), materialized eagerly by DProducerBase::collect().  This
@@ -1430,7 +1434,8 @@ struct producer_value_type
 //           else                       return none_t{};
 //       }
 //   };
-//   using first_five = unfold_ct_t<iota_step<5>, val_t<0>>;  // DValueList<0,1,2,3,4>
+//   using first_five = unfold_ct_t<iota_step<5>, val_t<0>>;  //
+// DValueList<0,1,2,3,4>
 
 // none_t
 //   compile-time unfold step result: the source is exhausted.
@@ -1501,9 +1506,10 @@ using unfold_ct_t = typename internal::unfold_ct_helper<
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-///////////////////////////////////////////////////////////////////////////////
-///             XI.   FUNCTOR INSTANCE                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 7.  FUNCTOR INSTANCE
+//==============================================================================
 //   A producer is a Functor: the flat transform(producer, f) is its map. This
 // teaches the generic functor_map (functor.hpp) to drive a producer through
 // the one canonical name, so the same call that maps a maybe / result / view
@@ -1532,7 +1538,10 @@ struct functor_traits<
     auto map(
         ProducerArg&& _producer,
         Function&&    _function
-    ) -> decltype(::djinterp::transform( std::forward<ProducerArg>(_producer), std::forward<Function>(_function)))
+    )
+    -> decltype(
+        ::djinterp::transform(std::forward<ProducerArg>(_producer),
+                              std::forward<Function>(_function)))
     {
         return ::djinterp::transform(
             std::forward<ProducerArg>(_producer),
@@ -1540,9 +1549,10 @@ struct functor_traits<
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             XII.  FOLDABLE INSTANCE                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 8.  FOLDABLE INSTANCE
+//==============================================================================
 //   A producer is a Foldable: its elements are collapsed by pulling the source
 // to exhaustion and threading the reducer through them. This teaches the
 // generic fold_left (foldable.hpp) - and therefore fold_to_vector,

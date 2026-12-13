@@ -1,104 +1,92 @@
 /*******************************************************************************
 * djinterp [functional]                                    functional_common.hpp
 *
-* Shared callable vocabulary for the functional module (C++).
+* The functional module's callable and predicate vocabulary.
 *   The combinator modules (filter, pipeline, DFnBuilder, and the accumulator /
 * comparator / extractor / transducer families that include this aggregator)
 * constrain and introspect on their callable arguments through three traits:
-*
-*    is_callable<F, Args...>       - can a const-lvalue F be called on Args?
-*    callable_result_t<F, Args...> - the type that call yields
-*    is_predicate<P, Args...>      - can P be called on Args, result -> bool?
-*
-* with is_predicate's arity forms (is_nullary_predicate, is_unary_predicate,
-* is_binary_predicate).  This is the module's ONE predicate vocabulary:
+*     is_callable<F, Args...>       - can a const-lvalue F be called on Args?
+*     callable_result_t<F, Args...> - the type that call yields
+*     is_predicate<P, Args...>      - can P be called on Args, result -> bool?
+*   with is_predicate's arity forms (is_nullary_predicate, is_unary_predicate,
+* is_binary_predicate). This is the module's one predicate vocabulary:
 * predicate.hpp, curry.hpp, consumer.hpp and comparator.hpp each used to define
 * is_predicate or its arity forms, with four parameter lists and four rules, so
 * no translation unit could include two of them; all four now use these.
-*
-*   These are EXPRESSION-probing traits: they succeed on generic lambdas and
+*   These are expression-probing traits: they succeed on generic lambdas and
 * other templated operator() callables, exactly the shapes the functional
-* combinators take.  They are thin reuses of the call-detection primitives in
+* combinators take. They are thin reuses of the call-detection primitives in
 * function_traits.hpp (is_invocable_with / call_result_t / is_invocable_r_with)
 * - this header is the functional-facing name layer over that detection, and it
-* re-exports function_traits.hpp so a single include carries both the declared-
-* shape introspection and this can-I-call-it vocabulary.
-*
+* re-exports function_traits.hpp so a single include carries both the
+* declared-shape introspection and this can-I-call-it vocabulary.
 *   Each trait carries its full triple, per the module convention: the trait
 * itself, a _v variable-template shorthand (C++14+), and a C++20 concept face
-* (Callable / Predicate) for code that prefers concept syntax.  The concept
-* faces were previously carried by a companion header, functional_concepts.hpp,
-* which this module ABSORBS: every other functional module (functor, monoid,
+* (Callable / Predicate) for code that prefers concept syntax. The concept faces
+* were previously carried by a companion header, functional_concepts.hpp, which
+* this module absorbs: every other functional module (functor, monoid,
 * semigroup, profunctor, traversable, ...) keeps its trait, its _v, and its
 * concept together, and the split forced consumers to include two headers to
-* obtain one vocabulary.  Only the GENERIC, cross-cutting concepts belong here;
+* obtain one vocabulary. Only the generic, cross-cutting concepts belong here;
 * the domain faces (Composable, Monad, ViewType, Comparator, ...) stay with the
 * combinators that define them, so this header is not an aggregate of every
-* functional concept, which would redeclare them.  Concept names follow the
+* functional concept, which would redeclare them. Concept names follow the
 * project convention: the PascalCase parallel of the trait, with a leading is_ /
 * has_ dropped.
+*   Note (reconstruction). The trait half of this file was reconstructed from
+* the interface its consumers reference and from the reuse relationship
+* documented in 'function_traits.hpp'; reconcile it with the in-tree original
+* before committing.
 *
-* NOTE (reconstruction):
-*   The trait half of this file was reconstructed from the interface its
-* consumers reference and from the reuse relationship documented in
-* 'function_traits.hpp'; reconcile it with the in-tree original before
-* committing.
+* HOW TO USE
+* ----------
+*   Include it and test is_callable<F, Args...>, callable_result_t and
+* is_predicate<P, Args...> (or the nullary, unary and binary forms), or
+* constrain with the Callable and Predicate concepts.
+*     auto pred = [](const int& x){ return x > 0; };
+*     is_callable<decltype(pred), const int&>::value;        // true
+*     callable_result_t<decltype(pred), const int&>;         // bool
+*     is_predicate<decltype(pred), const int&>::value;       // true
 *
-* USAGE:
-*   auto pred = [](const int& x){ return x > 0; };
-*   is_callable<decltype(pred), const int&>::value;        // true
-*   callable_result_t<decltype(pred), const int&>;         // bool
-*   is_predicate<decltype(pred), const int&>::value;       // true
+*     // the C++20 concept faces of the same vocabulary:
+*     template<Predicate<const int&> P>
+*     void keep_if(std::vector<int>&, P);
 *
-*   // the C++20 concept faces of the same vocabulary:
-*   template<Predicate<const int&> P>
-*   void keep_if(std::vector<int>&, P);
+*     template<typename F, typename T>
+*         requires Callable<F, const T&>
+*     auto apply_to(const T&, F);
 *
-*   template<typename F, typename T>
-*       requires Callable<F, const T&>
-*   auto apply_to(const T&, F);
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/functional_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.06
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  CALL TRAITS                        (reuse function_traits call detection)
-    -------------------------------------------------------------------------
-    1.    is_callable<F, Args...>        (can F be called on Args?)
-    2.    callable_result_t<F, Args...>  (the result of that call; absent
-                                         when it is ill-formed)
+1.  CALL TRAITS
+    -----------
 2.  PREDICATE TRAITS
     ----------------
-    1.    is_predicate<P, Args...>       (callable on Args, result -> bool)
-    2.    is_nullary_predicate<P>        (a predicate of no arguments)
-    3.    is_unary_predicate<P, Arg>     (a predicate of one argument)
-    4.    is_binary_predicate<P, A, B>   (a predicate of two arguments)
-    5.    is_predicate_contextual<P, Args...>
-                                         (result -> bool contextually, as
-                                          an if condition converts it)
-3.  CONVENIENCE ALIASES                (C++14 variable templates)
-    -------------------------------------------------------------
-    1.    is_callable<F, Args...>::value
-    2.    is_predicate<P, Args...>::value
-    3.    is_nullary_predicate / is_unary_predicate /
-          is_binary_predicate ::value
-    4.    is_predicate_contextual<P, Args...>::value
-4.  CONCEPT FACES                      (C++20)
-    ------------------------------------------
-    1.    Callable<F, Args...>           (face of is_callable)
-    2.    Predicate<P, Args...>          (face of is_predicate)
-    3.    PredicateContextual<P, Args...>
-                                         (face of is_predicate_contextual)
+3.  CONVENIENCE ALIASES
+    -------------------
+4.  CONCEPT FACES
+    -------------
 */
 
-#ifndef DJINTERP_FUNCTIONAL_FUNCTIONAL_COMMON_HPP
-#define DJINTERP_FUNCTIONAL_FUNCTIONAL_COMMON_HPP 1
+#ifndef DJINTERP_FUNCTIONAL_COMMON_HPP
+#define DJINTERP_FUNCTIONAL_COMMON_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
@@ -107,11 +95,11 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>                // std::integral_constant, declval
+#include <type_traits>  // std::integral_constant, declval
 // djinterp
-#include "../djinterp.hpp"         // framework root
-#include "../meta/type_utility.hpp"   // void_t
-#include "./function_traits.hpp"      // is_invocable_with, is_invocable_r_with
+#include "../djinterp.hpp"           // framework root
+#include "../meta/type_utility.hpp"  // void_t
+#include "./function_traits.hpp"     // is_invocable_with, is_invocable_r_with
 
 
 NS_DJINTERP
@@ -360,4 +348,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_FUNCTIONAL_FUNCTIONAL_COMMON_HPP
+#endif  // DJINTERP_FUNCTIONAL_COMMON_HPP

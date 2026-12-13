@@ -1,41 +1,63 @@
 /*******************************************************************************
 * djinterp [functional]                                           fn_builder.hpp
 *
-* Template fluent builder for constructing function chains (C++11+).
-*   A type-safe builder that accumulates transformers and predicates,
-* then executes the chain on input data. Fully typed via templates.
+* A typed builder that chains transformers and predicates.
+*   A type-safe builder that accumulates transformers and predicates, then
+* executes the chain on input data. Fully typed via templates.
+*   Refactored 2026-05-27: the chain is no longer a
+* std::function<vector(vector)>. Each operation now wraps its predecessor in a
+* stored-by-value typed step functor, so the builder carries a third template
+* parameter, Chain, naming the concrete composed chain type. This removes the
+* std::function indirection (heap allocation + indirect call per chain) and lets
+* the compiler inline the whole pipeline.
+*   A type-erased escape hatch, DBoxedFnBuilder, remains for callers who need a
+* single concrete builder type (heterogeneous storage, returning a builder
+* across an ABI boundary, runtime selection). It wraps the typed chain in a
+* std::function.
+*   Note: the chain produces std::vector at each stage, so execute() is not
+* constexpr before C++20 (constexpr std::vector). The chain *composition* is
+* compile-time in all modes; only the materialization is pegged to C++20.
 *
-*   REFACTORED 2026-05-27: the chain is no longer a
-* std::function<vector(vector)>. Each operation now wraps its
-* predecessor in a stored-by-value typed step functor, so the builder
-* carries a third template parameter, Chain, naming the concrete
-* composed chain type. This removes the std::function indirection
-* (heap allocation + indirect call per chain) and lets the compiler
-* inline the whole pipeline.
+* HOW TO USE
+* ----------
+*   Include it, start a DFnBuilder, add its maps and filters, and execute() the
+* chain on input data; DBoxedFnBuilder erases the chain type.
+*     auto result = DFnBuilder<int>::create()
+*         .map([](int x) { return x * 2; })
+*         .filter([](int x) { return x > 10; })
+*         .map([](int x) { return std::to_string(x); })
+*         .execute(input_vector);
 *
-*   A type-erased escape hatch, DBoxedFnBuilder, remains for callers
-* who need a single concrete builder type (heterogeneous storage,
-* returning a builder across an ABI boundary, runtime selection). It
-* wraps the typed chain in a std::function.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   Note: the chain produces std::vector at each stage, so execute()
-* is not constexpr before C++20 (constexpr std::vector). The chain
-* *composition* is compile-time in all modes; only the materialization
-* is pegged to C++20.
-*
-* USAGE:
-*   auto result = DFnBuilder<int>::create()
-*       .map([](int x) { return x * 2; })
-*       .filter([](int x) { return x > 10; })
-*       .map([](int x) { return std::to_string(x); })
-*       .execute(input_vector);
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/fn_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CHAIN STEP FUNCTORS
+    -------------------
+2.  FN_BUILDER CLASS
+    ----------------
+3.  CONVENIENCE FACTORY
+    -------------------
+4.  TYPE ERASURE  (escape hatch)
+    ----------------------------
+5.  FN_BUILDER SFINAE STRUCTURAL TRAITS & CONCEPTS
+    ----------------------------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_FN_BUILDER_HPP
 #define DJINTERP_FUNCTIONAL_FN_BUILDER_HPP 1
@@ -47,32 +69,34 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <functional>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <algorithm>    // std::move, std::reverse, std::sort
+#include <cstddef>      // std::size_t
+#include <functional>   // std::function
+#include <type_traits>  // std::enable_if, std::decay, std::false_type
+#include <utility>      // std::move, std::declval, std::forward
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"          // framework root
 #include "./functional_common.hpp"  // callable_result_t
 
 
 NS_DJINTERP
 
 //   DUAL DOMAIN (boundary).  Since the 2026-05-27 refactor each step is a
-// stored-by-value typed functor rather than a std::function, so BUILDING a chain
-// is constexpr-constructible - the chain's type is fixed during translation.
-// RUNNING the chain on input data is a runtime act (it consumes and produces
-// collections).  DFnBuilder is thus the value-domain RUNTIME executor of a
-// composed function chain; the COMPILE-TIME counterpart of the same map / filter
-// vocabulary is the transducer chain folding reduce_ct / a DValueList (see
-// transducer.hpp and reduce.hpp).  Step callables are constrained through
-// functional_traits (is_callable / callable_result_t / is_predicate).
+// stored-by-value typed functor rather than a std::function, so BUILDING a
+// chain is constexpr-constructible - the chain's type is fixed during
+// translation. RUNNING the chain on input data is a runtime act (it consumes
+// and produces collections).  DFnBuilder is thus the value-domain RUNTIME
+// executor of a composed function chain; the COMPILE-TIME counterpart of the
+// same map / filter vocabulary is the transducer chain folding reduce_ct / a
+// DValueList (see transducer.hpp and reduce.hpp).  Step callables are
+// constrained through functional_traits (is_callable / callable_result_t /
+// is_predicate).
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    CHAIN STEP FUNCTORS                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  CHAIN STEP FUNCTORS
+//==============================================================================
 // Each step functor takes a vector of the ORIGINAL input type and returns
 // a vector of the current element type. Steps are composed by storing the
 // predecessor chain by value and invoking it first.
@@ -100,7 +124,10 @@ NS_INTERNAL
     class DMapChain
     {
     public:
-        DMapChain(const Prev& _prev, const Fn& _fn)
+        DMapChain(
+            const Prev& _prev,
+            const Fn&   _fn
+        )
             : m_prev(_prev), m_fn(_fn) {}
 
         template<typename InputType>
@@ -134,7 +161,10 @@ NS_INTERNAL
     class DFilterChainStep
     {
     public:
-        DFilterChainStep(const Prev& _prev, const Pred& _pred)
+        DFilterChainStep(
+            const Prev& _prev,
+            const Pred& _pred
+        )
             : m_prev(_prev), m_pred(_pred) {}
 
         template<typename InputType>
@@ -164,7 +194,10 @@ NS_INTERNAL
     class DTakeChain
     {
     public:
-        DTakeChain(const Prev& _prev, std::size_t _n)
+        DTakeChain(
+            const Prev& _prev,
+            std::size_t _n
+        )
             : m_prev(_prev), m_n(_n) {}
 
         template<typename InputType>
@@ -194,7 +227,10 @@ NS_INTERNAL
     class DSkipChain
     {
     public:
-        DSkipChain(const Prev& _prev, std::size_t _n)
+        DSkipChain(
+            const Prev& _prev,
+            std::size_t _n
+        )
             : m_prev(_prev), m_n(_n) {}
 
         template<typename InputType>
@@ -227,7 +263,12 @@ NS_INTERNAL
     class DDistinctChain
     {
     public:
-        explicit DDistinctChain(const Prev& _prev) : m_prev(_prev) {}
+        explicit
+        DDistinctChain(
+            const Prev& _prev
+        )
+            : m_prev(_prev)
+        {}
 
         template<typename InputType>
         std::vector<CurrentType> operator()(
@@ -262,7 +303,12 @@ NS_INTERNAL
     class DReversedChain
     {
     public:
-        explicit DReversedChain(const Prev& _prev) : m_prev(_prev) {}
+        explicit
+        DReversedChain(
+            const Prev& _prev
+        )
+            : m_prev(_prev)
+        {}
 
         template<typename InputType>
         std::vector<CurrentType> operator()(
@@ -287,7 +333,10 @@ NS_INTERNAL
     class DSortedChain
     {
     public:
-        DSortedChain(const Prev& _prev, const Compare& _cmp)
+        DSortedChain(
+            const Prev&    _prev,
+            const Compare& _cmp
+        )
             : m_prev(_prev), m_cmp(_cmp) {}
 
         template<typename InputType>
@@ -314,7 +363,10 @@ NS_INTERNAL
     class DFlatMapChain
     {
     public:
-        DFlatMapChain(const Prev& _prev, const Fn& _fn)
+        DFlatMapChain(
+            const Prev& _prev,
+            const Fn&   _fn
+        )
             : m_prev(_prev), m_fn(_fn) {}
 
         template<typename InputType>
@@ -345,9 +397,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   FN_BUILDER CLASS                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  FN_BUILDER CLASS
+//==============================================================================
 
 // DFnBuilder
 //   class: fluent builder for typed function chains. InputType is the
@@ -356,13 +409,16 @@ NS_END  // internal
 // functor type (vector<InputType> -> vector<CurrentType>).
 template<typename InputType,
          typename CurrentType = InputType,
-         typename Chain = internal::DIdentityChain<InputType> >
+         typename Chain       = internal::DIdentityChain<InputType> >
 class DFnBuilder
 {
 public:
     typedef Chain chain_type;
 
-    explicit DFnBuilder(Chain _chain)
+    explicit
+    DFnBuilder(
+        Chain _chain
+    )
         : m_chain(std::move(_chain))
     {}
 
@@ -372,9 +428,9 @@ public:
 
     // create
     //   static: a new empty builder seeded with the identity chain.
-    static DFnBuilder<InputType, InputType,
-                      internal::DIdentityChain<InputType> >
-    create()
+    static
+    DFnBuilder<InputType, InputType,
+                      internal::DIdentityChain<InputType> > create()
     {
         return DFnBuilder<InputType, InputType,
                           internal::DIdentityChain<InputType> >(
@@ -392,8 +448,9 @@ public:
                  is_callable<Fn, const CurrentType&>::value>::type>
     D_NODISCARD
     DFnBuilder<InputType, ResultType,
-               internal::DMapChain<Chain, Fn, ResultType> >
-    map(Fn _fn) const
+               internal::DMapChain<Chain, Fn, ResultType> > map(
+        Fn _fn
+    ) const
     {
         typedef internal::DMapChain<Chain, Fn, ResultType> new_chain;
 
@@ -408,8 +465,9 @@ public:
                  is_callable<Fn, const CurrentType&>::value>::type>
     D_NODISCARD
     DFnBuilder<InputType, ResultType,
-               internal::DMapChain<Chain, Fn, ResultType> >
-    and_then(Fn _fn) const
+               internal::DMapChain<Chain, Fn, ResultType> > and_then(
+        Fn _fn
+    ) const
     {
         return map(std::move(_fn));
     }
@@ -420,8 +478,9 @@ public:
                  is_predicate<Pred, const CurrentType&>::value>::type>
     D_NODISCARD
     DFnBuilder<InputType, CurrentType,
-               internal::DFilterChainStep<Chain, Pred, CurrentType> >
-    filter(Pred _pred) const
+               internal::DFilterChainStep<Chain, Pred, CurrentType> > filter(
+        Pred _pred
+    ) const
     {
         typedef internal::DFilterChainStep<Chain, Pred, CurrentType>
             new_chain;
@@ -436,8 +495,9 @@ public:
                  is_predicate<Pred, const CurrentType&>::value>::type>
     D_NODISCARD
     DFnBuilder<InputType, CurrentType,
-               internal::DFilterChainStep<Chain, Pred, CurrentType> >
-    where(Pred _pred) const
+               internal::DFilterChainStep<Chain, Pred, CurrentType> > where(
+        Pred _pred
+    ) const
     {
         return filter(std::move(_pred));
     }
@@ -445,8 +505,9 @@ public:
     // take
     D_NODISCARD
     DFnBuilder<InputType, CurrentType,
-               internal::DTakeChain<Chain, CurrentType> >
-    take(std::size_t _n) const
+               internal::DTakeChain<Chain, CurrentType> > take(
+        std::size_t _n
+    ) const
     {
         typedef internal::DTakeChain<Chain, CurrentType> new_chain;
 
@@ -457,8 +518,9 @@ public:
     // skip
     D_NODISCARD
     DFnBuilder<InputType, CurrentType,
-               internal::DSkipChain<Chain, CurrentType> >
-    skip(std::size_t _n) const
+               internal::DSkipChain<Chain, CurrentType> > skip(
+        std::size_t _n
+    ) const
     {
         typedef internal::DSkipChain<Chain, CurrentType> new_chain;
 
@@ -469,8 +531,7 @@ public:
     // distinct
     D_NODISCARD
     DFnBuilder<InputType, CurrentType,
-               internal::DDistinctChain<Chain, CurrentType> >
-    distinct() const
+               internal::DDistinctChain<Chain, CurrentType> > distinct() const
     {
         typedef internal::DDistinctChain<Chain, CurrentType> new_chain;
 
@@ -481,8 +542,7 @@ public:
     // reversed
     D_NODISCARD
     DFnBuilder<InputType, CurrentType,
-               internal::DReversedChain<Chain, CurrentType> >
-    reversed() const
+               internal::DReversedChain<Chain, CurrentType> > reversed() const
     {
         typedef internal::DReversedChain<Chain, CurrentType> new_chain;
 
@@ -497,8 +557,9 @@ public:
                      const CurrentType&, const CurrentType&>::value>::type>
     D_NODISCARD
     DFnBuilder<InputType, CurrentType,
-               internal::DSortedChain<Chain, Compare, CurrentType> >
-    sorted(Compare _cmp) const
+               internal::DSortedChain<Chain, Compare, CurrentType> > sorted(
+        Compare _cmp
+    ) const
     {
         typedef internal::DSortedChain<Chain, Compare, CurrentType>
             new_chain;
@@ -518,8 +579,9 @@ public:
                  is_callable<Fn, const CurrentType&>::value>::type>
     D_NODISCARD
     DFnBuilder<InputType, ResultType,
-               internal::DFlatMapChain<Chain, Fn, ResultType> >
-    flat_map(Fn _fn) const
+               internal::DFlatMapChain<Chain, Fn, ResultType> > flat_map(
+        Fn _fn
+    ) const
     {
         typedef internal::DFlatMapChain<Chain, Fn, ResultType> new_chain;
 
@@ -533,8 +595,9 @@ public:
 
     // execute (vector)
     D_NODISCARD
-    std::vector<CurrentType>
-    execute(const std::vector<InputType>& _input) const
+    std::vector<CurrentType> execute(
+        const std::vector<InputType>& _input
+    ) const
     {
         return m_chain(_input);
     }
@@ -547,8 +610,9 @@ public:
                          std::declval<const Container&>()))>::type,
                      InputType>::value>::type>
     D_NODISCARD
-    std::vector<CurrentType>
-    execute(const Container& _input) const
+    std::vector<CurrentType> execute(
+        const Container& _input
+    ) const
     {
         std::vector<InputType> vec(std::begin(_input), std::end(_input));
 
@@ -557,8 +621,10 @@ public:
 
     // execute (raw array)
     D_NODISCARD
-    std::vector<CurrentType>
-    execute(const InputType* _data, std::size_t _count) const
+    std::vector<CurrentType> execute(
+        const InputType* _data,
+        std::size_t      _count
+    ) const
     {
         std::vector<InputType> vec(_data, _data + _count);
 
@@ -581,10 +647,11 @@ public:
                  is_callable<Fn, const Acc&,
                      const CurrentType&>::value>::type>
     D_NODISCARD
-    Acc
-    fold(const std::vector<InputType>& _input,
-         Acc                            _init,
-         Fn&&                          _fn) const
+    Acc fold(
+        const std::vector<InputType>& _input,
+        Acc                           _init,
+        Fn&&                          _fn
+    ) const
     {
         auto data = m_chain(_input);
 
@@ -599,16 +666,18 @@ public:
 
     // count (terminal)
     D_NODISCARD
-    std::size_t
-    count(const std::vector<InputType>& _input) const
+    std::size_t count(
+        const std::vector<InputType>& _input
+    ) const
     {
         return m_chain(_input).size();
     }
 
     // any (terminal)
     D_NODISCARD
-    bool
-    any(const std::vector<InputType>& _input) const
+    bool any(
+        const std::vector<InputType>& _input
+    ) const
     {
         return !m_chain(_input).empty();
     }
@@ -617,7 +686,10 @@ public:
     //   method: const access to the composed chain functor (for
     // introspection / boxing).
     D_NODISCARD
-    const Chain& chain() const { return m_chain; }
+    const Chain& chain() const
+    {
+        return m_chain;
+    }
 
     // Grant access to private members for type-changing operations.
     template<typename I, typename C, typename Ch>
@@ -627,23 +699,26 @@ private:
     Chain m_chain;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  CONVENIENCE FACTORY                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  CONVENIENCE FACTORY
+//==============================================================================
 
 // make_builder
 //   function: creates a new function chain builder for the given type.
 template<typename Type>
 D_NODISCARD
-DFnBuilder<Type, Type, internal::DIdentityChain<Type> > make_builder()
+DFnBuilder<Type, Type, internal::DIdentityChain<Type> >
+make_builder()
 {
     return DFnBuilder<Type, Type,
                       internal::DIdentityChain<Type> >::create();
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   TYPE ERASURE  (escape hatch)                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  TYPE ERASURE  (escape hatch)
+//==============================================================================
 
 // DBoxedFnBuilder
 //   class: type-erased builder of (vector<Input> -> vector<Output>).
@@ -662,7 +737,8 @@ public:
     // construct from any typed DFnBuilder whose CurrentType is
     // OutputType.
     template<typename Chain>
-    explicit DBoxedFnBuilder(
+    explicit
+    DBoxedFnBuilder(
         const DFnBuilder<InputType, OutputType, Chain>& _b
     )
         : m_chain(_b.chain())
@@ -698,16 +774,18 @@ template<typename InputType,
          typename OutputType,
          typename Chain>
 D_NODISCARD
-DBoxedFnBuilder<InputType, OutputType> box_builder(
+DBoxedFnBuilder<InputType, OutputType>
+box_builder(
     const DFnBuilder<InputType, OutputType, Chain>& _b
 )
 {
     return DBoxedFnBuilder<InputType, OutputType>(_b);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    FN_BUILDER SFINAE STRUCTURAL TRAITS & CONCEPTS        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  FN_BUILDER SFINAE STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 //   Detection vocabulary for the builder: whether a type is a typed
 // DFnBuilder or its type-erased DBoxedFnBuilder counterpart, what input and
 // current (output) element types a builder carries, and whether a callable is
@@ -777,8 +855,7 @@ NS_END  // internal
 template<typename Type>
 struct is_fn_builder
     : internal::is_fn_builder_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 // is_boxed_fn_builder
 //   trait: true if Type is a DBoxedFnBuilder<...> specialization (the
@@ -787,8 +864,7 @@ template<typename Type>
 struct is_boxed_fn_builder
     : internal::is_boxed_fn_builder_helper<
           typename std::decay<Type>::type>::type
-{
-};
+{};
 
 // fn_builder_input_type
 //   trait: the original input element type InputType of a builder.
@@ -830,19 +906,16 @@ template<typename Fn,
          typename Type>
 struct is_fn_builder_mapper
     : is_callable<Fn, const Type&>
-{
-};
+{};
 
 // is_fn_builder_predicate
 //   trait: true if Pred is callable as Pred(const Type&) with a
-// bool-convertible result - the shape accepted by DFnBuilder::filter and
-// where.
+// bool-convertible result - the shape accepted by DFnBuilder::filter and where.
 template<typename Pred,
          typename Type>
 struct is_fn_builder_predicate
     : is_predicate<Pred, const Type&>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_fn_builder_v / is_boxed_fn_builder_v

@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/c/functional/functional.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -325,8 +325,7 @@ TABLE OF CONTENTS
 
 // 1.1.10
 // D_FUNCTIONAL_FIND_IF
-//   macro: type-inferred find_if.  Returns void* to first match
-// or NULL.
+//   macro: type-inferred find_if.  Returns void* to first match or NULL.
 #define D_FUNCTIONAL_FIND_IF(type,                                             \
                              in,                                               \
                              count,                                            \
@@ -975,8 +974,7 @@ TABLE OF CONTENTS
 
 // 1.5.1
 // D_GEN_FUNCTIONAL_DEFINE_XFORM_ADD
-//   macro: generates a transformer that adds ADDEND to each
-// element.
+//   macro: generates a transformer that adds ADDEND to each element.
 #define D_GEN_FUNCTIONAL_DEFINE_XFORM_ADD(name,                                \
                            type,                                               \
                            addend)                                             \
@@ -1031,8 +1029,7 @@ TABLE OF CONTENTS
 
 // 1.5.3
 // D_GEN_FUNCTIONAL_DEFINE_XFORM_MUL
-//   macro: generates a transformer that multiplies each element
-// by FACTOR.
+//   macro: generates a transformer that multiplies each element by FACTOR.
 #define D_GEN_FUNCTIONAL_DEFINE_XFORM_MUL(name,                                \
                            type,                                               \
                            factor)                                             \
@@ -1058,8 +1055,7 @@ TABLE OF CONTENTS
 
 // 1.5.4
 // D_GEN_FUNCTIONAL_DEFINE_XFORM_DIV
-//   macro: generates a transformer that divides each element
-// by DIVISOR.
+//   macro: generates a transformer that divides each element by DIVISOR.
 #define D_GEN_FUNCTIONAL_DEFINE_XFORM_DIV(name,                                \
                            type,                                               \
                            divisor)                                            \
@@ -1598,8 +1594,7 @@ TABLE OF CONTENTS
 
 // 1.7.2
 // D_DEFINE_ACC_PRODUCT
-//   macro: generates an accumulator that computes a running
-// product.
+//   macro: generates an accumulator that computes a running product.
 #define D_DEFINE_ACC_PRODUCT(name,                                             \
                              type)                                             \
     D_INLINE bool                                                              \
@@ -1718,8 +1713,7 @@ TABLE OF CONTENTS
 // 1.7.7
 // D_DEFINE_ACC_COUNT
 //   macro: generates an accumulator that counts elements.
-// _accumulated is a pointer to size_t; the element value is
-// ignored.
+// _accumulated is a pointer to size_t; the element value is ignored.
 #define D_DEFINE_ACC_COUNT(name)                                               \
     D_INLINE bool                                                              \
     name                                                                       \
@@ -1974,8 +1968,7 @@ struct dj_acc_mean_state
 
 // 1.9.2
 // D_FUNCTIONAL_MAP_ANY
-//   macro: true if any element, after transformation to _tmp,
-// satisfies _test.
+//   macro: true if any element, after transformation to _tmp, satisfies _test.
 #define D_FUNCTIONAL_MAP_ANY(type,                                             \
                              in,                                               \
                              tmp,                                              \
@@ -2014,8 +2007,7 @@ struct dj_acc_mean_state
 
 // 1.9.4
 // D_FUNCTIONAL_MAP_NONE
-//   macro: true if no element, after transformation to _tmp,
-// satisfies _test.
+//   macro: true if no element, after transformation to _tmp, satisfies _test.
 #define D_FUNCTIONAL_MAP_NONE(type,                                            \
                               in,                                              \
                               tmp,                                             \
@@ -2319,8 +2311,7 @@ d_functional_last_index_of(
 
 // 1.11.7
 // D_FUNCTIONAL_PIPE_FOLD
-//   macro: pipeline fold with NULL context and typed accumulator
-// size.
+//   macro: pipeline fold with NULL context and typed accumulator size.
 #define D_FUNCTIONAL_PIPE_FOLD(type,                                           \
                                pipe,                                           \
                                init,                                           \

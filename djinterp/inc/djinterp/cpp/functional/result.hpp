@@ -1,89 +1,74 @@
 /*******************************************************************************
 * djinterp [functional]                                               result.hpp
 *
-* Result<T, E> - a monadic success-or-error type (C++).
-*   Represents the outcome of a fallible computation: either a value of
-* type Type (success / ok) or an error of type Error (err). Equivalent in
-* purpose to Rust's Result, Haskell's Either, std::expected (C++23). The
-* error type is explicit, unlike maybe<T>, so the caller knows what kind
-* of failure to handle.
-*   result<T, E> participates in the djinterp monad protocol on its
-* success type Type: bind, map, and the operator| combinators all propagate
-* the err case unchanged. To transform or inspect the error side, use
-* map_err, or_else, or pattern-match via match().
+* result<T, E>: a value or an error, inside the monad protocol.
+*   Represents the outcome of a fallible computation: either a value of type
+* Type (success / ok) or an error of type Error (err). Equivalent in purpose to
+* Rust's Result, Haskell's Either, std::expected (C++23). The error type is
+* explicit, unlike maybe<T>, so the caller knows what kind of failure to handle.
+*   result<T, E> participates in the djinterp monad protocol on its success type
+* Type: bind, map, and the operator| combinators all propagate the err case
+* unchanged. To transform or inspect the error side, use map_err, or_else, or
+* pattern-match via match().
+*   Storage uses a union (via aligned_storage) with a discriminator. Type and
+* Error need not be related; either may be void-like (use a unit type such as
+* struct{}). Both must be at least move-constructible.
 *
-*   Storage uses a union (via aligned_storage) with a discriminator. Type
-* and Error need not be related; either may be void-like (use a unit type
-* such as struct{}). Both must be at least move-constructible.
+* HOW TO USE
+* ----------
+*   Include it, make values with ok(x) and err(e), inspect them with is_ok,
+* value_or, expect or match, and chain them with map, map_err, and_then and the
+* operator| combinators.
+*     result<int, std::string> parse(std::string s)
+*     {
+*         try { return ok<int, std::string>(std::stoi(s)); }
+*         catch (...) { return err<int, std::string>("not a number"); }
+*     }
 *
-* USAGE:
-*   result<int, std::string> parse(std::string s)
-*   {
-*       try { return ok<int, std::string>(std::stoi(s)); }
-*       catch (...) { return err<int, std::string>("not a number"); }
-*   }
+*     auto r = parse("42")
+*            | bind_with([](int n) { return safe_div(100, n); })
+*            | map_with([](int n) { return n + 1; });
 *
-*   auto r = parse("42")
-*          | bind_with([](int n) { return safe_div(100, n); })
-*          | map_with([](int n) { return n + 1; });
+*     if (r.is_ok())  { use(r.value()); }
+*     else            { log(r.error()); }
 *
-*   if (r.is_ok())  { use(r.value()); }
-*   else            { log(r.error()); }
+*     int v = parse("oops").value_or(0);                 // 0
 *
-*   int v = parse("oops").value_or(0);                 // 0
+*     auto out = r.match(
+*         [](int v)              { return std::to_string(v); },
+*         [](const std::string& e) { return std::string("ERR: ") + e; });
 *
-*   auto out = r.match(
-*       [](int v)              { return std::to_string(v); },
-*       [](const std::string& e) { return std::string("ERR: ") + e; });
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/result.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    RESULT PRIMITIVE
-      ----------------
-      1.    result<T, E>                           (tagged union + interface)
-
-II.   RESULT SFINAE STRUCTURAL TRAITS & CONCEPTS
-      ------------------------------------------
-      1.    is_result<T>                           (detects result<U, F>)
-      2.    result_value_type<R> /                 (T / E extractors)
-
-      result_error_type<R>
-      3.    is_result_value_mapper<F, T>           (F callable (const T&))
-      4.    is_result_error_mapper<F, E>           (F callable (const E&))
-      5.    is_result_v / ..._mapper_v             (variable-template shorthands)
-      6.    result_type /                          (C++20 concept parallels)
-
-      result_value_mapper_for /
-
-      result_error_mapper_for
-
-III.  FACTORIES
-      ---------
-      1.    ok<T, E>(value)
-      2.    err<T, E>(error)
-
-IV.   COMBINATOR FACTORIES (pipeline form)
-      ------------------------------------
-      1.    or_value_with(default)                  (extract value or default)
-      2.    map_err_with(f)                         (transform error side)
-      3.    unwrap_with(message)                    (extract value or throw)
-
-V.    MONAD TRAITS SPECIALIZATION
-      ---------------------------
-
-VI.   FREE-FUNCTION HELPERS
-      ---------------------
-      1.    collect(container_of_result)            -> result<container, E>
-      2.    combine(r1, r2, f)                      (binary, both must be ok)
-      3.    to_maybe(result)                        (lossy: drops error)
+1.  RESULT PRIMITIVE
+    ----------------
+2.  RESULT SFINAE STRUCTURAL TRAITS & CONCEPTS
+    ------------------------------------------
+3.  FACTORIES
+    ---------
+4.  COMBINATOR FACTORIES
+    --------------------
+5.  MONAD TRAITS SPECIALIZATION
+    ---------------------------
+6.  FREE-FUNCTION HELPERS
+    ---------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_RESULT_HPP
@@ -96,28 +81,28 @@ VI.   FREE-FUNCTION HELPERS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <memory>
-#include <new>
-#include <stdexcept>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <memory>       // std::addressof, std::construct_at, std::destroy_at
+#include <new>          // placement new
+#include <stdexcept>    // std::runtime_error
+#include <string>       // std::string
+#include <type_traits>  // std::decay, std::true_type, std::enable_if
+#include <utility>      // std::declval, std::move, std::forward
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
-#include "./monad.hpp"
-#include "./maybe.hpp"
-#include "./foldable.hpp"
-#include "./traversable.hpp"
-#include "./bifunctor.hpp"
+#include "../djinterp.hpp"    // framework root
+#include "./monad.hpp"        // monad_traits
+#include "./maybe.hpp"        // DMaybe
+#include "./foldable.hpp"     // fold_left, foldable_traits
+#include "./traversable.hpp"  // traversable_traits, traverse
+#include "./bifunctor.hpp"    // bifunctor_traits, bimap
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    RESULT PRIMITIVE                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  RESULT PRIMITIVE
+//==============================================================================
 
 NS_INTERNAL
 
@@ -128,13 +113,21 @@ NS_INTERNAL
     struct DOkTag
     {
         struct DConstructTag {};
-        D_CONSTEXPR explicit DOkTag(DConstructTag) {}
+        D_CONSTEXPR explicit
+        DOkTag(
+            DConstructTag
+        )
+        {}
     };
 
     struct DErrTag
     {
         struct DConstructTag {};
-        D_CONSTEXPR explicit DErrTag(DConstructTag) {}
+        D_CONSTEXPR explicit
+        DErrTag(
+            DConstructTag
+        )
+        {}
     };
 
 NS_END  // internal
@@ -162,7 +155,8 @@ public:
     DResult() = delete;
 
     // constructor (ok, copy)
-    D_CONSTEXPR_CPP14 DResult(
+    D_CONSTEXPR_CPP14
+    DResult(
         internal::DOkTag,
         const Type& _value
     )
@@ -172,7 +166,8 @@ public:
     }
 
     // constructor (ok, move)
-    D_CONSTEXPR_CPP14 DResult(
+    D_CONSTEXPR_CPP14
+    DResult(
         internal::DOkTag,
         Type&& _value
     )
@@ -182,7 +177,8 @@ public:
     }
 
     // constructor (err, copy)
-    D_CONSTEXPR_CPP14 DResult(
+    D_CONSTEXPR_CPP14
+    DResult(
         internal::DErrTag,
         const Error& _error
     )
@@ -192,7 +188,8 @@ public:
     }
 
     // constructor (err, move)
-    D_CONSTEXPR_CPP14 DResult(
+    D_CONSTEXPR_CPP14
+    DResult(
         internal::DErrTag,
         Error&& _error
     )
@@ -202,7 +199,8 @@ public:
     }
 
     // constructor (copy)
-    D_CONSTEXPR_CPP14 DResult(
+    D_CONSTEXPR_CPP14
+    DResult(
         const DResult& _other
     )
         : m_is_ok(_other.m_is_ok)
@@ -218,7 +216,8 @@ public:
     }
 
     // constructor (move)
-    D_CONSTEXPR_CPP14 DResult(
+    D_CONSTEXPR_CPP14
+    DResult(
         DResult&& _other
     ) noexcept(std::is_nothrow_move_constructible<Type>::value &&
                std::is_nothrow_move_constructible<Error>::value)
@@ -242,8 +241,8 @@ public:
     }
 
     // assignment (copy)
-    D_CONSTEXPR_CPP14 DResult&
-    operator=(
+    D_CONSTEXPR_CPP14
+    DResult& operator=(
         const DResult& _other
     )
     {
@@ -285,10 +284,10 @@ public:
     }
 
     // assignment (move)
-    D_CONSTEXPR_CPP14 DResult&
-    operator=(
+    D_CONSTEXPR_CPP14
+    DResult& operator=(
         DResult&& _other
-    ) noexcept(std::is_nothrow_move_assignable<Type>::value     &&
+    ) noexcept(std::is_nothrow_move_assignable<Type>::value &&
                std::is_nothrow_move_assignable<Error>::value    &&
                std::is_nothrow_move_constructible<Type>::value  &&
                std::is_nothrow_move_constructible<Error>::value)
@@ -330,7 +329,8 @@ public:
 
     // is_ok
     //   method: whether this result holds a value.
-    D_NODISCARD D_CONSTEXPR bool is_ok() const noexcept
+    D_NODISCARD D_CONSTEXPR
+    bool is_ok() const noexcept
     {
         return m_is_ok;
     }
@@ -345,8 +345,7 @@ public:
 
     // value (const)
     //   method: returns the contained value. Behavior is
-    // undefined when is_err(); use value_or or unwrap for safe
-    // access.
+    // undefined when is_err(); use value_or or unwrap for safe access.
     D_NODISCARD D_CONSTEXPR const
     Type& value() const&
     {
@@ -354,13 +353,15 @@ public:
     }
 
     // value (mutable)
-    D_NODISCARD D_CONSTEXPR_CPP14 Type& value() &
+    D_NODISCARD D_CONSTEXPR_CPP14
+    Type& value() &
     {
         return *m_value_pointer();
     }
 
     // value (rvalue)
-    D_NODISCARD D_CONSTEXPR_CPP14 Type&& value() &&
+    D_NODISCARD D_CONSTEXPR_CPP14
+    Type&& value() &&
     {
         return std::move(*m_value_pointer());
     }
@@ -368,13 +369,15 @@ public:
     // error (const)
     //   method: returns the contained error. Behavior is
     // undefined when is_ok().
-    D_NODISCARD D_CONSTEXPR const Error& error() const&
+    D_NODISCARD D_CONSTEXPR
+    const Error& error() const&
     {
         return *m_error_pointer();
     }
 
     // error (mutable)
-    D_NODISCARD D_CONSTEXPR_CPP14 Error& error() &
+    D_NODISCARD D_CONSTEXPR_CPP14
+    Error& error() &
     {
         return *m_error_pointer();
     }
@@ -384,7 +387,8 @@ public:
     // _default. _default is evaluated unconditionally; for
     // expensive defaults use or_else with a lambda.
     template<typename U>
-    D_NODISCARD D_CONSTEXPR_CPP14 Type value_or(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    Type value_or(
         U&& _default
     ) const&
     {
@@ -399,7 +403,8 @@ public:
     // unwrap
     //   method: returns the contained value, or throws
     // std::runtime_error with the given message if err.
-    D_NODISCARD const Type& unwrap(
+    D_NODISCARD
+    const Type& unwrap(
         const std::string& _message
     ) const&
     {
@@ -416,9 +421,15 @@ public:
     // the result; if err, propagates the error unchanged into the
     // new result type.
     template<typename Function>
-    D_NODISCARD D_CONSTEXPR_CPP14 auto map(
+    D_NODISCARD
+    D_CONSTEXPR_CPP14
+    auto map(
         Function _function
-    ) const -> DResult<typename std::decay<decltype( _function(std::declval<const Type&>()))>::type, Error>
+    ) const
+    -> DResult<
+        typename std::decay<
+            decltype( _function(std::declval<const Type&>()))>::type,
+        Error>
     {
         using mapped_t = typename std::decay<decltype(
             _function(std::declval<const Type&>()))>::type;
@@ -441,9 +452,15 @@ public:
     // case is propagated unchanged. Useful for converting between
     // error type hierarchies.
     template<typename Function>
-    D_NODISCARD D_CONSTEXPR_CPP14 auto map_err(
+    D_NODISCARD
+    D_CONSTEXPR_CPP14
+    auto map_err(
         Function _function
-    ) const -> DResult<Type, typename std::decay<decltype( _function(std::declval<const Error&>()))>::type>
+    ) const
+    -> DResult<
+        Type,
+        typename std::decay<
+            decltype( _function(std::declval<const Error&>()))>::type>
     {
         using mapped_e = typename std::decay<decltype(
             _function(std::declval<const Error&>()))>::type;
@@ -466,9 +483,13 @@ public:
     // return a result whose error type matches this one; on err,
     // _function is not invoked and the error propagates.
     template<typename Function>
-    D_NODISCARD D_CONSTEXPR_CPP14 auto and_then(
+    D_NODISCARD
+    D_CONSTEXPR_CPP14
+    auto and_then(
         Function _function
-    ) const -> typename std::decay<decltype( _function(std::declval<const Type&>()))>::type
+    ) const
+    -> typename std::decay<
+        decltype( _function(std::declval<const Type&>()))>::type
     {
         using out_t = typename std::decay<decltype(
             _function(std::declval<const Type&>()))>::type;
@@ -489,9 +510,13 @@ public:
     // recovery function may return a result of the same shape
     // (offering an alternative ok value, or a different err).
     template<typename Function>
-    D_NODISCARD D_CONSTEXPR_CPP14 auto or_else(
+    D_NODISCARD
+    D_CONSTEXPR_CPP14
+    auto or_else(
         Function _function
-    ) const -> typename std::decay<decltype( _function(std::declval<const Error&>()))>::type
+    ) const
+    -> typename std::decay<
+        decltype( _function(std::declval<const Error&>()))>::type
     {
         using out_t = typename std::decay<decltype(
             _function(std::declval<const Error&>()))>::type;
@@ -512,10 +537,13 @@ public:
     // callables must return the same type.
     template<typename OnOk,
              typename OnErr>
-    D_NODISCARD D_CONSTEXPR_CPP14 auto match(
+    D_NODISCARD
+    D_CONSTEXPR_CPP14
+    auto match(
         OnOk  _on_ok,
         OnErr _on_err
-    ) const -> typename std::decay<decltype( _on_ok(std::declval<const Type&>()))>::type
+    ) const
+    -> typename std::decay<decltype( _on_ok(std::declval<const Type&>()))>::type
     {
         if (m_is_ok)
         {
@@ -537,7 +565,8 @@ public:
     // ok (conversion to maybe)
     //   method: returns just(value) if ok, nothing if err. Lossy:
     // drops the error information.
-    D_NODISCARD DMaybe<Type> ok() const
+    D_NODISCARD
+    DMaybe<Type> ok() const
     {
         if (m_is_ok)
         {
@@ -549,7 +578,8 @@ public:
 
     // err (conversion to maybe)
     //   method: returns just(error) if err, nothing if ok.
-    D_NODISCARD DMaybe<Error> err() const
+    D_NODISCARD
+    DMaybe<Error> err() const
     {
         if (!m_is_ok)
         {
@@ -572,8 +602,14 @@ private:
         Type              m_value;
         Error             m_error;
 
-        D_CONSTEXPR storage_t() noexcept : m_empty() {}
-        D_CONSTEXPR ~storage_t() {}
+        D_CONSTEXPR
+        storage_t() noexcept
+            : m_empty()
+        {}
+
+        D_CONSTEXPR
+        ~storage_t()
+        {}
     };
 
     storage_t m_union;
@@ -719,8 +755,10 @@ private:
     // Only the buffer corresponding to m_is_ok is active.
     union
     {
-        typename std::aligned_storage<sizeof(Type), alignof(Type)>::type m_value_storage;
-        typename std::aligned_storage<sizeof(Error), alignof(Error)>::type m_error_storage;
+        typename std::aligned_storage<sizeof(Type),
+                                      alignof(Type)>::type m_value_storage;
+        typename std::aligned_storage<sizeof(Error),
+                                      alignof(Error)>::type m_error_storage;
     };
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -737,11 +775,12 @@ using result = DResult<Type, Error>;
 ///////////////////////////////////////////////////////////////////////////////
 
 // operator== (result vs result)
-//   true if both are ok with equal values, or both are err with
-// equal errors.
+//   true if both are ok with equal values, or both are err with equal errors.
 template<typename Type,
          typename Error>
-D_NODISCARD bool operator==(
+D_NODISCARD
+bool
+operator==(
     const DResult<Type, Error>& _a,
     const DResult<Type, Error>& _b
 )
@@ -761,7 +800,9 @@ D_NODISCARD bool operator==(
 
 template<typename Type,
          typename Error>
-D_NODISCARD bool operator!=(
+D_NODISCARD
+bool
+operator!=(
     const DResult<Type, Error>& _a,
     const DResult<Type, Error>& _b
 )
@@ -769,9 +810,10 @@ D_NODISCARD bool operator!=(
     return !(_a == _b);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   RESULT SFINAE STRUCTURAL TRAITS & CONCEPTS            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  RESULT SFINAE STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 //   Self-contained detection vocabulary for result<T, E>: is a type a result,
 // what are its value / error types, and is a callable a valid value-side or
 // error-side handler for it.  These complement the generic monad traits in
@@ -825,7 +867,10 @@ NS_INTERNAL
     private:
         template<typename F,
                  typename A>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 static_cast<void>(
                     std::declval<const F&>()(
@@ -948,26 +993,28 @@ struct is_result_error_mapper
     concept result_error_mapper_for = is_result_error_mapper<Fn, Error>::value;
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  FACTORIES                                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  FACTORIES
+//==============================================================================
 //   DUAL DOMAIN.  Like maybe, result lifts uniformly: ok / err and the
 // map / map_err / and_then / or_else combinators carry carrier leaves (val_t /
 // type_t) as readily as ordinary values, and propagate the err case unchanged.
 // Under C++20 - where result's union storage and destructor are constexpr - a
-// carrier-holding result is a constant expression, so map / bind fold at compile
-// time (and monad_bind / monad_map over result do too; see monad.hpp).  On the
-// C++17 floor result has a non-trivial destructor and is therefore NOT a literal
-// type, so result is a runtime construct there.
+// carrier-holding result is a constant expression, so map / bind fold at
+// compile time (and monad_bind / monad_map over result do too; see monad.hpp).
+// On the C++17 floor result has a non-trivial destructor and is therefore NOT a
+// literal type, so result is a runtime construct there.
 
 // ok
 //   function: builds an ok result holding _value. Both Type and Error
-// must be specified explicitly because there is no error to
-// deduce from.
+// must be specified explicitly because there is no error to deduce from.
 template<typename Type,
          typename Error,
          typename Value>
-D_NODISCARD D_CONSTEXPR DResult<Type, Error> ok(
+D_NODISCARD D_CONSTEXPR
+DResult<Type, Error>
+ok(
     Value&& _value
 )
 {
@@ -982,7 +1029,9 @@ D_NODISCARD D_CONSTEXPR DResult<Type, Error> ok(
 template<typename Type,
          typename Error,
          typename Value>
-D_NODISCARD D_CONSTEXPR DResult<Type, Error> err(
+D_NODISCARD D_CONSTEXPR
+DResult<Type, Error>
+err(
     Value&& _error
 )
 {
@@ -991,9 +1040,10 @@ D_NODISCARD D_CONSTEXPR DResult<Type, Error> err(
         std::forward<Value>(_error));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   COMBINATOR FACTORIES                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  COMBINATOR FACTORIES
+//==============================================================================
 
 NS_INTERNAL
 
@@ -1001,8 +1051,7 @@ NS_INTERNAL
     //   helper: when piped against a result, extracts the value
     // or returns the stored default. (Renamed from or_else to
     // avoid colliding with the method on the class, since the
-    // method takes a recovery function rather than a default
-    // value.)
+    // method takes a recovery function rather than a default value.)
     template<typename Default>
     class DOrValueCombinator
     {
@@ -1064,7 +1113,8 @@ NS_INTERNAL
     class DUnwrapCombinator
     {
     public:
-        explicit DUnwrapCombinator(
+        explicit
+        DUnwrapCombinator(
             std::string _message
         )
             : m_message(std::move(_message))
@@ -1090,7 +1140,9 @@ NS_END  // internal
 // returns the contained value if ok, otherwise _default.
 //   Usage:  r | or_value_with(0)
 template<typename Default>
-D_NODISCARD D_CONSTEXPR internal::DOrValueCombinator<typename std::decay<Default>::type> or_value_with(
+D_NODISCARD D_CONSTEXPR
+internal::DOrValueCombinator<typename std::decay<Default>::type>
+or_value_with(
     Default&& _default
 )
 {
@@ -1105,7 +1157,9 @@ D_NODISCARD D_CONSTEXPR internal::DOrValueCombinator<typename std::decay<Default
 // through unchanged.
 //   Usage:  r | map_err_with([](int code) { return error_msg(code); })
 template<typename Function>
-D_NODISCARD D_CONSTEXPR internal::DMapErrCombinator<typename std::decay<Function>::type> map_err_with(
+D_NODISCARD D_CONSTEXPR
+internal::DMapErrCombinator<typename std::decay<Function>::type>
+map_err_with(
     Function&& _function
 )
 {
@@ -1118,7 +1172,8 @@ D_NODISCARD D_CONSTEXPR internal::DMapErrCombinator<typename std::decay<Function
 //   function: combinator that, when piped against a result,
 // returns the value or throws std::runtime_error(_message).
 inline
-internal::DUnwrapCombinator unwrap_with(
+internal::DUnwrapCombinator
+unwrap_with(
     std::string _message
 )
 {
@@ -1144,9 +1199,10 @@ operator|(
     return _combinator.apply(_r);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    MONAD TRAITS SPECIALIZATION                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  MONAD TRAITS SPECIALIZATION
+//==============================================================================
 
 // monad_traits<result<Type, Error>>
 //   specialization: makes result participate in the generic
@@ -1165,8 +1221,7 @@ struct monad_traits<DResult<Type, Error>>
 
     // unit
     //   lifts a value into result as an ok. The error type is
-    // preserved by rebind; no error can be produced by unit
-    // alone.
+    // preserved by rebind; no error can be produced by unit alone.
     static D_CONSTEXPR
     DResult<Type, Error> unit(
         Type _value
@@ -1189,7 +1244,9 @@ struct monad_traits<DResult<Type, Error>>
     auto bind(
         const DResult<Type, Error>& _r,
         Function                   _function
-    ) -> typename std::decay<decltype( _function(std::declval<const Type&>()))>::type
+    )
+    -> typename std::decay<
+        decltype( _function(std::declval<const Type&>()))>::type
     {
         return _r.and_then(_function);
     }
@@ -1277,14 +1334,22 @@ struct traversable_traits<
     auto traverse(
         const Result& _r,
         Function      _function
-    ) -> decltype(::djinterp::functor_map( _function(std::declval<const value_type&>()), internal::DTraversableOkHelper< applicative_value_type_t<decltype( _function(std::declval<const value_type&>()))>, error_type>()))
+    )
+    -> decltype(
+        ::djinterp::functor_map(
+            _function(std::declval<const value_type&>()),
+            internal::DTraversableOkHelper<
+                applicative_value_type_t<
+                    decltype( _function(std::declval<const value_type&>()))>,
+                error_type>()))
     {
         using effect_t = decltype(
             _function(std::declval<const value_type&>()));      // F<B>
         using inner_t  = applicative_value_type_t<effect_t>;     // B
         using wrap_t   = internal::DTraversableOkHelper<inner_t, error_type>;
+        // F<result<B,Error>>
         using result_t = decltype(::djinterp::functor_map(
-            std::declval<effect_t>(), std::declval<wrap_t>()));  // F<result<B,Error>>
+            std::declval<effect_t>(), std::declval<wrap_t>()));
 
         if (_r.is_ok())
         {
@@ -1319,15 +1384,19 @@ struct bifunctor_traits<
         const Result& _r,
         First         _f,
         Second        _g
-    ) -> decltype(std::declval<const Result&>().map(std::declval<First&>()) .map_err(std::declval<Second&>()))
+    )
+    -> decltype(
+        std::declval<const Result&>().map(std::declval<First&>()) .map_err(
+            std::declval<Second&>()))
     {
         return _r.map(_f).map_err(_g);
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             VI.   FREE-FUNCTION HELPERS                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  FREE-FUNCTION HELPERS
+//==============================================================================
 
 // collect (container of result)
 //   function: turns a container of result<T, E> into
@@ -1382,11 +1451,19 @@ template<typename A,
          typename B,
          typename Error,
          typename Function>
-D_NODISCARD auto combine(
+D_NODISCARD
+auto
+combine(
     const DResult<A, Error>& _ra,
     const DResult<B, Error>& _rb,
-    Function                _function
-) -> DResult<typename std::decay<decltype( _function(std::declval<const A&>(), std::declval<const B&>()))>::type, Error>
+    Function                 _function
+)
+-> DResult<
+    typename std::decay<
+        decltype(
+            _function(std::declval<const A&>(),
+                      std::declval<const B&>()))>::type,
+    Error>
 {
     using out_value_t = typename std::decay<decltype(
         _function(std::declval<const A&>(),
@@ -1418,7 +1495,9 @@ D_NODISCARD auto combine(
 // the failure reason.
 template<typename Type,
          typename Error>
-D_NODISCARD DMaybe<Type> to_maybe(
+D_NODISCARD
+DMaybe<Type>
+to_maybe(
     const DResult<Type, Error>& _r
 )
 {

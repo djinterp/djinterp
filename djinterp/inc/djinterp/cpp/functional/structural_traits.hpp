@@ -1,42 +1,75 @@
 /*******************************************************************************
 * djinterp [functional]                                    structural_traits.hpp
 *
-* Structural detection traits for functional dataflow:
+* Structural checks for the parse, scanner and pattern protocols.
 *   This header extends the functional-traits surface with structural checks
-* used by the consolidated parse/scanner/pattern layers when they are wired
-* onto the functional dataflow primitives (producer / consumer / view).
-* Where the older code enforced these shapes informally - e.g. a comment in
-* pattern_scanner.hpp asserting "patterns must additionally expose a
-* find(input, pos, result) method" - the contract is now machine-checkable.
+* used by the consolidated parse/scanner/pattern layers when they are wired onto
+* the functional dataflow primitives (producer / consumer / view). Where the
+* older code enforced these shapes informally - e.g. a comment in
+* pattern_scanner.hpp asserting "patterns must additionally expose a find(input,
+* pos, result) method" - the contract is now machine-checkable.
+*   Everything here is purely structural and degrades to C++11. It builds on
+* function_traits.hpp (callable introspection) and the shared member-detection
+* macros in meta/member_traits.hpp.
+*   Traits provided:
+*     has_find_method<T, In, Result>
+*         Does T expose `bool find(const In&, std::size_t&, Result&)`?  This
+*         is the "scan for the next occurrence" shape the pattern scanner
+*         pulls on repeatedly; detecting it lets pattern_scanner
+*         static_assert the requirement instead of failing deep inside a
+*         template instantiation.
+*     has_match_result_type<T>
+*         Does T expose a nested `match_result_type`?  (The pattern
+*         protocol's extraction-face result.)
+*     DProducesOptionalLike<T>
+*         Does T (a nullary callable) return something usable as an unfold
+*         step - i.e. contextually convertible to bool and dereferenceable?
+*         Recognises the maybe<>/pointer "more values?" protocol that drives
+*         a pull-based source.
+*     is_nullary_callable<T> / is_unary_callable<T, Arg>
+*         Arity-plus-invocability checks expressed once, reused by the
+*         source/sink role detectors.
 *
-*   Everything here is purely structural and degrades to C++11.  It builds
-* on function_traits.hpp (callable introspection) and the shared
-* member-detection macros in core/meta/member_traits.hpp.
+* HOW TO USE
+* ----------
+*   Include it and test has_find_method, has_match_result_type,
+* DProducesOptionalLike and the callable-arity traits, or constrain with the
+* protocol concepts.
 *
-* TRAITS PROVIDED
-*   has_find_method<T, In, Result>
-*       Does T expose `bool find(const In&, std::size_t&, Result&)`?  This is
-*       the "scan for the next occurrence" shape the pattern scanner pulls on
-*       repeatedly; detecting it lets pattern_scanner static_assert the
-*       requirement instead of failing deep inside a template instantiation.
-*   has_match_result_type<T>
-*       Does T expose a nested `match_result_type`?  (The pattern protocol's
-*       extraction-face result.)
-*   DProducesOptionalLike<T>
-*       Does T (a nullary callable) return something usable as an
-*       unfold step - i.e. contextually convertible to bool and
-*       dereferenceable?  Recognises the maybe<>/pointer "more values?"
-*       protocol that drives a pull-based source.
-*   is_nullary_callable<T>      / is_unary_callable<T, Arg>
-*       Arity-plus-invocability checks expressed once, reused by the
-*       source/sink role detectors.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/structural_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  has_match_result_type
+    ---------------------
+2.  has_find_method
+    ---------------
+3.  is_nullary_callable  /  is_unary_callable
+    -----------------------------------------
+4.  DProducesOptionalLike
+    ---------------------
+5.  is_binary_callable
+    ------------------
+6.  is_unfold_step
+    --------------
+7.  PROTOCOL CONCEPTS  (PascalCase)
+    -------------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_STRUCTURAL_TRAITS_HPP
 #define DJINTERP_FUNCTIONAL_STRUCTURAL_TRAITS_HPP 1
@@ -48,29 +81,31 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"
-#include "../meta/type_utility.hpp"  // void_t, clean_t
-#include "../meta/member_traits.hpp"
+#include "../djinterp.hpp"            // framework root
+#include "../meta/type_utility.hpp"   // void_t, clean_t
+#include "../meta/member_traits.hpp"  // D_DEFINE_HAS_MEMBER_TYPE
 
 
 NS_DJINTERP
 
-// ================================================================
-//  has_match_result_type
-// ================================================================
+
+//==============================================================================
+// 1.  has_match_result_type
+//==============================================================================
 // The pattern protocol exposes its extraction-face output as a
 // nested `match_result_type`.  Reuse the shared detector macro so
 // this stays consistent with the other member-typedef detectors.
 
 D_DEFINE_HAS_MEMBER_TYPE(match_result_type)
 
-// ================================================================
-//  has_find_method
-// ================================================================
+
+//==============================================================================
+// 2.  has_find_method
+//==============================================================================
 
 NS_INTERNAL
 
@@ -119,7 +154,9 @@ template<typename Type,
          typename Input,
          typename Result>
 struct has_find_method
-    : internal::has_find_method_helper<clean_t<Type>, clean_t<Input>, clean_t<Result>>
+    : internal::has_find_method_helper<clean_t<Type>,
+                                       clean_t<Input>,
+                                       clean_t<Result>>
 {};
 
 // has_find_method_v
@@ -132,9 +169,10 @@ struct has_find_method
         has_find_method<clean_t<Type>, clean_t<Input>, clean_t<Result>>::value;
 #endif
 
-// ================================================================
-//  is_nullary_callable  /  is_unary_callable
-// ================================================================
+
+//==============================================================================
+// 3.  is_nullary_callable  /  is_unary_callable
+//==============================================================================
 
 NS_INTERNAL
 
@@ -208,9 +246,10 @@ struct is_unary_callable
         is_unary_callable<clean_t<Type>, clean_t<Arg>>::value;
 #endif
 
-// ================================================================
-//  DProducesOptionalLike
-// ================================================================
+
+//==============================================================================
+// 4.  DProducesOptionalLike
+//==============================================================================
 
 NS_INTERNAL
 
@@ -255,9 +294,10 @@ struct DProducesOptionalLike
         DProducesOptionalLike<clean_t<Type>>::value;
 #endif
 
-// ================================================================
-//  is_binary_callable
-// ================================================================
+
+//==============================================================================
+// 5.  is_binary_callable
+//==============================================================================
 //   Completes the arity trilogy (nullary / unary / binary).  A reducer
 // step is binary - (acc, x) -> acc - so this is the structural floor the
 // Reducer protocol concept builds on.
@@ -315,9 +355,10 @@ struct is_binary_callable
                            clean_t<Arg1>>::value;
 #endif
 
-// ================================================================
-//  is_unfold_step
-// ================================================================
+
+//==============================================================================
+// 6.  is_unfold_step
+//==============================================================================
 
 NS_INTERNAL
 
@@ -369,9 +410,10 @@ struct is_unfold_step
         is_unfold_step<clean_t<Step>, clean_t<State>>::value;
 #endif
 
-// ================================================================
-//  protocol concepts  (PascalCase)
-// ================================================================
+
+//==============================================================================
+// 7.  PROTOCOL CONCEPTS  (PascalCase)
+//==============================================================================
 //   The dual-domain protocol faces.  PascalCase per the project's concept
 // naming convention (cf. passthrough.hpp's Passthrough), each defined over
 // the structural traits above so they degrade cleanly to C++11 (the traits

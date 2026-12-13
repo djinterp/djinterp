@@ -1,73 +1,73 @@
 /*******************************************************************************
 * djinterp [functional]                                      function_traits.hpp
 *
-* Compile-time introspection of callable types (C++).
-*   Extracts the arity, return type, argument types, and class type (for
-* member functions) of any callable: free functions, function pointers,
-* member function pointers, std::function, lambdas, and ordinary functor
-* types. Provides a uniform interface across all these forms.
-*
+* A callable's declared shape: arity, return and argument types.
+*   Extracts the arity, return type, argument types, and class type (for member
+* functions) of any callable: free functions, function pointers, member function
+* pointers, std::function, lambdas, and ordinary functor types. Provides a
+* uniform interface across all these forms.
 *   The primary template inspects T::operator() (the lambda case), and
 * specializations handle every other shape. Generic lambdas and templated
-* operator() are NOT inspectable - their signature depends on the
-* arguments and cannot be deduced ahead of call.
-*
+* operator() are not inspectable - their signature depends on the arguments and
+* cannot be deduced ahead of call.
 *   This module complements is_callable / callable_result_t in
-* functional_traits.hpp: those answer "can I call this with these
-* arguments?", while function_traits answers "what is the declared shape
-* of this callable?".
+* functional_common.hpp: those answer "can I call this with these arguments?",
+* while function_traits answers "what is the declared shape of this callable?".
 *
-* USAGE:
-*   auto f = [](int a, double b) -> std::string { return ""; };
+* HOW TO USE
+* ----------
+*   Include it and read function_traits<F>::arity, return_type_t<F> and arg_t<F,
+* N>; is_invocable_with and call_result_t answer whether a call is well-formed.
+*     auto f = [](int a, double b) -> std::string { return ""; };
 *
-*   function_traits<decltype(f)>::arity;            // 2
-*   function_traits<decltype(f)>::return_type;      // std::string
-*   function_traits<decltype(f)>::arg<0>::type;     // int
-*   function_traits<decltype(f)>::arg_t<1>;         // double
-*   function_traits<decltype(f)>::args_tuple;       // std::tuple<int, double>
+*     function_traits<decltype(f)>::arity;            // 2
+*     function_traits<decltype(f)>::return_type;      // std::string
+*     function_traits<decltype(f)>::arg<0>::type;     // int
+*     function_traits<decltype(f)>::arg_t<1>;         // double
+*     function_traits<decltype(f)>::args_tuple;       // std::tuple<int, double>
 *
-*   // Works on free functions too:
-*   int g(double, char);
-*   function_traits<decltype(&g)>::return_type;     // int
+*     // Works on free functions too:
+*     int g(double, char);
+*     function_traits<decltype(&g)>::return_type;     // int
 *
-*   // Member functions:
-*   struct S { int m(double) const; };
-*   function_traits<decltype(&S::m)>::class_type;   // S
+*     // Member functions:
+*     struct S { int m(double) const; };
+*     function_traits<decltype(&S::m)>::class_type;   // S
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/functional/function_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  PRIMARY TEMPLATE                   (inspects T::operator())
-    -----------------------------------------------------------
-2.  FUNCTION-TYPE SPECIALIZATION       (R(Args...))
-    -----------------------------------------------
-3.  FUNCTION-POINTER SPECIALIZATION    (R(*)(Args...))
-    --------------------------------------------------
-4.  MEMBER-FUNCTION SPECIALIZATIONS    (R(C::*)(Args...) etc.)
-    ----------------------------------------------------------
+1.  PRIMARY TEMPLATE
+    ----------------
+2.  FUNCTION-TYPE SPECIALIZATION
+    ----------------------------
+3.  FUNCTION-POINTER SPECIALIZATION
+    -------------------------------
+4.  MEMBER-FUNCTION SPECIALIZATIONS
+    -------------------------------
 5.  STD::FUNCTION SPECIALIZATION
     ----------------------------
 6.  CONVENIENCE ALIASES
     -------------------
-    1.    return_type_t<F>
-    2.    arg_t<F, N>
-    3.    arity_v<F>
-    4.    args_tuple_t<F>
 7.  PREDICATE TRAITS
     ----------------
-    1.    is_inspectable<F>              (can function_traits succeed?)
-8.  CALL DETECTION                     (works on generic / templated callables)
-    ---------------------------------------------------------------------------
-    1.    call_result_t<F, Args...>      (decltype of the call, or nonesuch)
-    2.    is_invocable_with<F, Args...>  (can F be called on Args?)
-    3.    is_invocable_r_with<R, F, Args...>
+8.  CALL DETECTION
+    --------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_FUNCTION_TRAITS_HPP
@@ -80,13 +80,13 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <functional>   // std::function
+#include <tuple>        // std::tuple, std::tuple_element
+#include <type_traits>  // std::decay, std::integral_constant, std::is_same
+#include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
@@ -102,8 +102,7 @@ NS_DJINTERP
 // std::function. The primary inspects T::operator() and inherits
 // from the corresponding member-function-pointer specialization.
 //   This is the lambda case: a lambda is a class with an
-// operator(), and decltype(&T::operator()) is a const member
-// function pointer.
+// operator(), and decltype(&T::operator()) is a const member function pointer.
 template<typename Type>
 struct function_traits
     : function_traits<decltype(&Type::operator())>
@@ -112,8 +111,7 @@ struct function_traits
 // function_traits (decay specialization)
 //   strips references and cv qualifiers from Type so users do not
 // have to manually decay before inspecting. Without this, passing
-// a const lambda or an lvalue lambda would fail to match the
-// primary template.
+// a const lambda or an lvalue lambda would fail to match the primary template.
 template<typename Type>
 struct function_traits<Type&>
     : function_traits<typename std::remove_reference<Type>::type>
@@ -138,7 +136,7 @@ struct function_traits<const Type>
 //   trait: specialization for the canonical function type
 // R(Args...). All other specializations forward to this one, so
 // changes to the interface need only be made here.
-template<typename Return,
+template<typename    Return,
          typename... Args>
 struct function_traits<Return(Args...)>
 {
@@ -191,7 +189,7 @@ struct function_traits<Return(Args...)>
 // function_traits (function pointer)
 //   trait: specialization for a pointer to a free function.
 // Delegates to the bare-function-type specialization.
-template<typename Return,
+template<typename    Return,
          typename... Args>
 struct function_traits<Return(*)(Args...)>
     : function_traits<Return(Args...)>
@@ -199,7 +197,7 @@ struct function_traits<Return(*)(Args...)>
 
 // function_traits (function reference)
 //   trait: specialization for a reference to a free function.
-template<typename Return,
+template<typename    Return,
          typename... Args>
 struct function_traits<Return(&)(Args...)>
     : function_traits<Return(Args...)>
@@ -213,8 +211,8 @@ struct function_traits<Return(&)(Args...)>
 // function_traits (non-const member function pointer)
 //   trait: specialization for &Class::member. Inherits return_type
 // and args from the bare function type, and adds class_type.
-template<typename Return,
-         typename Class,
+template<typename    Return,
+         typename    Class,
          typename... Args>
 struct function_traits<Return(Class::*)(Args...)>
     : function_traits<Return(Args...)>
@@ -228,8 +226,8 @@ struct function_traits<Return(Class::*)(Args...)>
 //   trait: as above, but for `void m() const`. This is the form
 // that lambdas resolve to (since the closure's operator() is
 // implicitly const unless declared `mutable`).
-template<typename Return,
-         typename Class,
+template<typename    Return,
+         typename    Class,
          typename... Args>
 struct function_traits<Return(Class::*)(Args...) const>
     : function_traits<Return(Args...)>
@@ -238,8 +236,8 @@ struct function_traits<Return(Class::*)(Args...) const>
 };
 
 // function_traits (volatile member function pointer)
-template<typename Return,
-         typename Class,
+template<typename    Return,
+         typename    Class,
          typename... Args>
 struct function_traits<Return(Class::*)(Args...) volatile>
     : function_traits<Return(Args...)>
@@ -248,8 +246,8 @@ struct function_traits<Return(Class::*)(Args...) volatile>
 };
 
 // function_traits (const volatile member function pointer)
-template<typename Return,
-         typename Class,
+template<typename    Return,
+         typename    Class,
          typename... Args>
 struct function_traits<Return(Class::*)(Args...) const volatile>
     : function_traits<Return(Args...)>
@@ -265,7 +263,7 @@ struct function_traits<Return(Class::*)(Args...) const volatile>
 // function_traits (std::function)
 //   trait: specialization for std::function<Sig>. Forwards to the
 // bare-function-type specialization extracted from the signature.
-template<typename Return,
+template<typename    Return,
          typename... Args>
 struct function_traits<std::function<Return(Args...)>>
     : function_traits<Return(Args...)>
@@ -284,8 +282,7 @@ using return_type_t = typename function_traits<Fn>::return_type;
 // arg_t
 //   alias: shorthand for function_traits<F>::template arg_t<N>.
 // Note: template-template aliasing in C++11 requires the inner
-// template to be accessed via template keyword in dependent
-// contexts.
+// template to be accessed via template keyword in dependent contexts.
 template<typename     Fn,
          std::size_t  N>
 using arg_t = typename function_traits<Fn>::template arg<N>::type;
@@ -320,7 +317,10 @@ NS_INTERNAL
     {
     private:
         template<typename F>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename function_traits<F>::return_type{},
                 std::true_type{});
@@ -340,8 +340,7 @@ NS_END  // internal
 // is_inspectable
 //   trait: true if function_traits<Fn> is well-formed and yields
 // usable type information. False for generic lambdas, overloaded
-// callables, and other cases where the signature is not uniquely
-// determined.
+// callables, and other cases where the signature is not uniquely determined.
 template<typename Fn>
 struct is_inspectable
     : internal::is_inspectable_helper<
@@ -375,7 +374,7 @@ NS_INTERNAL
     //   helper: yields the result type of calling a const-lvalue Fn on
     // Args (preserving their value categories), or call_nonesuch when that
     // call is ill-formed.
-    template<typename Fn,
+    template<typename    Fn,
              typename... Args>
     struct DCallResultHelper
     {
@@ -403,7 +402,7 @@ NS_END  // internal
 // internal::call_nonesuch when the call is ill-formed. Unlike return_type_t,
 // this works on generic lambdas and templated operator() because it probes a
 // concrete call rather than inspecting a declared signature.
-template<typename Fn,
+template<typename    Fn,
          typename... Args>
 using call_result_t =
     typename internal::DCallResultHelper<
@@ -415,7 +414,7 @@ using call_result_t =
 // that the argument types are supplied explicitly. A std::integral_constant,
 // as the standard traits are: value, value_type, type and the conversion to
 // bool, and a value that may be bound to a reference before C++17.
-template<typename Fn,
+template<typename    Fn,
          typename... Args>
 struct is_invocable_with
     : std::integral_constant<bool,
@@ -428,8 +427,8 @@ struct is_invocable_with
 // result is convertible to Return. A void Return matches any successful
 // call (mirroring the standard is_invocable_r treatment of void).
 //   A std::integral_constant, as is_invocable_with is.
-template<typename Return,
-         typename Fn,
+template<typename    Return,
+         typename    Fn,
          typename... Args>
 struct is_invocable_r_with
     : std::integral_constant<bool,

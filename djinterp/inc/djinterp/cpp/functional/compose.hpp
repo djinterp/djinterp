@@ -1,49 +1,89 @@
 /*******************************************************************************
 * djinterp [functional]                                              compose.hpp
 *
-* Template function composition and partial application (C++).
-*   SFINAE-constrained composed transformers, partial application
-* helpers, variadic composition chains, and a self-contained set of
-* predicate SFINAE structural traits + C++20 concepts describing the
-* composition vocabulary (invocability, composability, and the
-* structural surfaces of the composed-transformer and memoize helpers).
-*
-*   DUAL-STANDARD: the C++11+ implementation is the primary path. It
-* provides the binary primitives (compose / pipe / compose_transformer),
-* partial application, variadic compose_all / pipe_all chains, memoize,
-* tap, and the inline fix() Y-combinator, together with the predicate
-* traits and concepts in Section 0. A C++98 fallback under #else provides
-* the binary composition primitives (compose / pipe / compose_transformer)
-* and memoize only; variadic compose_all / pipe_all, the inline fix()
-* Y-combinator, and the predicate traits/concepts are RED in C++98
-* (parameter packs / generic lambdas / concepts) and are therefore
-* C++11+ only. See the `cpp98 roadmap` workbook.
-*
-*   RESULT TYPE: callable_result / callable_result_t come from
+* Function composition, partial application, memoize and fix.
+*   SFINAE-constrained composed transformers, partial application helpers,
+* variadic composition chains, and a self-contained set of predicate SFINAE
+* structural traits + C++20 concepts describing the composition vocabulary
+* (invocability, composability, and the structural surfaces of the
+* composed-transformer and memoize helpers).
+*   Dual-standard: the C++11+ implementation is the primary path. It provides
+* the binary primitives (compose / pipe / compose_transformer), partial
+* application, variadic compose_all / pipe_all chains, memoize, tap, and the
+* inline fix() Y-combinator, together with the predicate traits and concepts in
+* section 1. A C++98 fallback under #else provides the binary composition
+* primitives (compose / pipe / compose_transformer) and memoize only; variadic
+* compose_all / pipe_all, the inline fix() Y-combinator, and the predicate
+* traits/concepts are red in C++98 (parameter packs / generic lambdas /
+* concepts) and are therefore C++11+ only. See the `cpp98 roadmap` workbook.
+* For now the header's floor leaves it empty below C++11, so the fallback is
+* not compiled.
+*   Result type: callable_result / callable_result_t come from
 * functional_common.hpp, the module's one definition (SFINAE-friendly, as
-* std::invoke_result is); this header once carried its own copy, which no
-* unit could include beside the common header's.
-*
-*   DUAL-DOMAIN (compile-time + runtime): the composition path is constexpr
-* over by-value (decayed) literal storage, so a single compose body forwards
-* and applies without inspecting its operand domain.  With carrier-callable
-* leaves (see core/meta/carrier.hpp) the same compose / pipe / compose_all /
-* pipe_all / partial_back / tap / fix therefore FOLD AT COMPILE TIME over NTTP
-* value carriers and over type carriers, as well as running unchanged at
-* runtime - the "two-lift" resolution requires no second set of combinators:
+* std::invoke_result is); this header once carried its own copy, which no unit
+* could include beside the common header's.
+*   Dual-domain (compile-time + runtime): the composition path is constexpr over
+* by-value (decayed) literal storage, so a single compose body forwards and
+* applies without inspecting its operand domain. With carrier-callable leaves
+* (see meta/carrier.hpp) the same compose / pipe / compose_all / pipe_all /
+* partial_back / tap / fix therefore fold at compile time over NTTP value
+* carriers and over type carriers, as well as running unchanged at runtime - the
+* "two-lift" resolution requires no second set of combinators:
 *     compose(add_ptr, add_const)(type_c<int>)  -> type_t<const int*>
 *     compose(dbl, inc)(val<10>)                -> val_t<22>
 *     compose(inc, dbl)(10)                     == 21   (runtime / constexpr)
-* compose stays carrier-agnostic (it composes ANY callables); the carriers
-* live at the call site.  The sole non-constexpr factory is memoize, whose
+*   compose stays carrier-agnostic (it composes any callables); the carriers
+* live at the call site. The sole non-constexpr factory is memoize, whose
 * std::map result cache is inherently a runtime construct.
+*
+* HOW TO USE
+* ----------
+*   Include it and compose with compose(f, g) or pipe(f, g), chains with
+* compose_all and pipe_all, bind leading or trailing arguments with
+* partial_front and partial_back, and wrap with tap, memoize or fix.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/compose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+    ---------------------------------------------
+2.  COMPOSED TRANSFORMER
+    --------------------
+3.  FACTORIES (compose_transformer / compose / pipe)
+    ------------------------------------------------
+4.  VARIADIC COMPOSITION
+    --------------------
+5.  PARTIAL APPLICATION
+    -------------------
+6.  TAP (SIDE-EFFECT INJECTION)
+    ---------------------------
+7.  MEMOIZATION
+    -----------
+8.  FIXED-POINT COMBINATOR
+    ----------------------
+9.  COMPOSED TRANSFORMER (C++98)
+    ----------------------------
+10. FACTORIES (C++98)
+    -----------------
+11. MEMOIZE (C++98)
+    ---------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_COMPOSE_HPP
 #define DJINTERP_FUNCTIONAL_COMPOSE_HPP 1
@@ -55,11 +95,11 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <map>
-#include <utility>
+#include <cstddef>  // std::size_t
+#include <map>      // std::map
+#include <utility>  // std::forward, std::declval
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // void_t, self
 #include "../meta/type_traits.hpp"   // is_invocable, is_invocable_r
 #include "./functional_common.hpp"   // callable_result, callable_result_t
@@ -67,8 +107,7 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 // std (C++11+ primary path)
 // std
-#  include <functional>
-#  include <type_traits>
+#  include <type_traits>  // std::decay, std::false_type, std::true_type
 #endif
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -78,9 +117,10 @@
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 //   Self-contained detection vocabulary for the composition machinery.
 // Every predicate reduces to a `static constexpr bool value` (or, for
 // the type-yielding traits, a `::type`), built on the core ::void_t
@@ -100,8 +140,7 @@ NS_INTERNAL
     {};
 
     // is_composable_helper (well-formed specialization)
-    //   trait: true when Outer(Inner(Input)) is a valid call
-    // chain.
+    //   trait: true when Outer(Inner(Input)) is a valid call chain.
     template<typename Outer,
              typename Inner,
              typename Input>
@@ -172,8 +211,7 @@ NS_INTERNAL
     {};
 
     // is_unary_transformer_helper (invocable branch)
-    //   trait: when invocable, the value is whether the result is
-    // non-void.
+    //   trait: when invocable, the value is whether the result is non-void.
     template<typename Function,
              typename Input>
     struct is_unary_transformer_helper<true, Function, Input>
@@ -293,8 +331,7 @@ struct is_memoized
     concept unary_transformer = is_unary_transformer<Function, Input>::value;
 
     // composable
-    //   concept: satisfied when Outer(Inner(Input)) is a valid call
-    // chain.
+    //   concept: satisfied when Outer(Inner(Input)) is a valid call chain.
     template<typename Outer,
              typename Inner,
              typename Input>
@@ -314,9 +351,10 @@ struct is_memoized
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    COMPOSED TRANSFORMER                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  COMPOSED TRANSFORMER
+//==============================================================================
 
 NS_INTERNAL
     // composed_transformer_helper
@@ -343,7 +381,10 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             const Input& _input
-        ) const -> decltype(std::declval<const Second&>()( std::declval<const First&>()(_input)))
+        ) const
+        -> decltype(
+            std::declval<const Second&>()(
+                std::declval<const First&>()(_input)))
         {
             return m_second(m_first(_input));
         }
@@ -352,14 +393,26 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             Input&& _input
-        ) const -> decltype(std::declval<const Second&>()( std::declval<const First&>()( std::forward<Input>(_input))))
+        ) const
+        -> decltype(
+            std::declval<const Second&>()(
+                std::declval<const First&>()( std::forward<Input>(_input))))
         {
             return m_second(m_first(std::forward<Input>(_input)));
         }
 
         // accessors for introspection
-        D_CONSTEXPR const First&  first()  const { return m_first; }
-        D_CONSTEXPR const Second& second() const { return m_second; }
+        D_CONSTEXPR
+        const First& first() const
+        {
+            return m_first;
+        }
+
+        D_CONSTEXPR
+        const Second& second() const
+        {
+            return m_second;
+        }
 
     private:
         First   m_first;   // applied first (g in f(g(x)))
@@ -377,7 +430,10 @@ NS_INTERNAL
         template<typename FunctionFwd,
                  typename ArgFwd>
         D_CONSTEXPR
-        DPartialConsumerHelper(FunctionFwd&& _function, ArgFwd&& _arg)
+        DPartialConsumerHelper(
+            FunctionFwd&& _function,
+            ArgFwd&&      _arg
+        )
             : m_fn(std::forward<FunctionFwd>(_function))
             , m_bound(std::forward<ArgFwd>(_arg))
         {}
@@ -386,7 +442,10 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             Args&&... _args
-        ) const -> decltype(std::declval<const Function&>()( std::forward<Args>(_args)..., std::declval<const BoundArg&>()))
+        ) const
+        -> decltype(
+            std::declval<const Function&>()(std::forward<Args>(_args)...,
+                                            std::declval<const BoundArg&>()))
         {
             return m_fn(std::forward<Args>(_args)..., m_bound);
         }
@@ -413,7 +472,9 @@ NS_INTERNAL
                          typename std::decay<FunctionFwd>::type,
                          DTapHelper>::value>::type>
         explicit D_CONSTEXPR
-        DTapHelper(FunctionFwd&& _function)
+        DTapHelper(
+            FunctionFwd&& _function
+        )
             : m_fn(std::forward<FunctionFwd>(_function))
         {}
 
@@ -441,7 +502,10 @@ NS_INTERNAL
     {
     public:
         template<typename FunctionFwd>
-        explicit memoize_helper(FunctionFwd&& _function)
+        explicit
+        memoize_helper(
+            FunctionFwd&& _function
+        )
             : m_fn(std::forward<FunctionFwd>(_function))
         {}
 
@@ -482,9 +546,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   FACTORIES (compose_transformer / compose / pipe)      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  FACTORIES (compose_transformer / compose / pipe)
+//==============================================================================
 
 // compose_transformer
 //   function: creates a composed transformer that applies _first then
@@ -551,9 +616,10 @@ pipe
             std::forward<Second>(_second));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  VARIADIC COMPOSITION                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  VARIADIC COMPOSITION
+//==============================================================================
 //   compose_all / pipe_all are expressed as type-level folds over the
 // binary compose / pipe primitives. The fold structs decouple return-
 // type computation (ordinary class-template instantiation) from
@@ -673,7 +739,8 @@ NS_END  // internal
 // compose_all(f, g, h)(x) = f(g(h(x)))
 template<typename... Functions>
 D_CONSTEXPR
-typename internal::compose_all_fold<Functions...>::type compose_all(
+typename internal::compose_all_fold<Functions...>::type
+compose_all(
     Functions&&... _functions
 )
 {
@@ -686,7 +753,8 @@ typename internal::compose_all_fold<Functions...>::type compose_all(
 // pipe_all(f, g, h)(x) = h(g(f(x)))
 template<typename... Functions>
 D_CONSTEXPR
-typename internal::pipe_all_fold<Functions...>::type pipe_all(
+typename internal::pipe_all_fold<Functions...>::type
+pipe_all(
     Functions&&... _functions
 )
 {
@@ -694,9 +762,10 @@ typename internal::pipe_all_fold<Functions...>::type pipe_all(
         std::forward<Functions>(_functions)...);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   PARTIAL APPLICATION                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  PARTIAL APPLICATION
+//==============================================================================
 
 // partial_back
 //   function: partially applies the last argument of a function.
@@ -723,9 +792,10 @@ partial_back
 // Note: partial_front (bind_front) is already provided in functional.hpp
 // via stl::bind_front. partial_back is the complement.
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    TAP (SIDE-EFFECT INJECTION)                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  TAP (SIDE-EFFECT INJECTION)
+//==============================================================================
 
 // tap
 //   function: creates a pass-through function that executes a side-effect.
@@ -733,7 +803,8 @@ partial_back
 // Useful for debugging in composition chains.
 template<typename Function>
 D_CONSTEXPR
-internal::DTapHelper<typename std::decay<Function>::type> tap(
+internal::DTapHelper<typename std::decay<Function>::type>
+tap(
     Function&& _function
 )
 {
@@ -741,9 +812,10 @@ internal::DTapHelper<typename std::decay<Function>::type> tap(
         std::forward<Function>(_function));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             VI.   MEMOIZATION                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 7.  MEMOIZATION
+//==============================================================================
 
 // memoize
 //   function: wraps a pure function with a cache.
@@ -764,9 +836,10 @@ memoize
         );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             VII.  FIXED-POINT COMBINATOR                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 8.  FIXED-POINT COMBINATOR
+//==============================================================================
 
 NS_INTERNAL
     // DFixHelper
@@ -784,7 +857,9 @@ NS_INTERNAL
                          typename std::decay<FunctionFwd>::type,
                          DFixHelper>::value>::type>
         explicit D_CONSTEXPR
-        DFixHelper(FunctionFwd&& _function)
+        DFixHelper(
+            FunctionFwd&& _function
+        )
             : m_fn(std::forward<FunctionFwd>(_function))
         {}
 
@@ -792,7 +867,11 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             Args&&... _args
-        ) const -> decltype(std::declval<const Function&>()( std::declval<const DFixHelper&>(), std::forward<Args>(_args)...))
+        ) const
+        -> decltype(
+            std::declval<const Function&>()(
+                std::declval<const DFixHelper&>(),
+                std::forward<Args>(_args)...))
         {
             return m_fn(*this, std::forward<Args>(_args)...);
         }
@@ -812,7 +891,8 @@ NS_END  // internal
 //   factorial(5);  // 120
 template<typename Function>
 D_CONSTEXPR
-internal::DFixHelper<typename std::decay<Function>::type> fix(
+internal::DFixHelper<typename std::decay<Function>::type>
+fix(
     Function&& _function
 )
 {
@@ -832,9 +912,10 @@ NS_END  // djinterp
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    COMPOSED TRANSFORMER                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 9.  COMPOSED TRANSFORMER (C++98)
+//==============================================================================
 
 NS_INTERNAL
 
@@ -872,8 +953,15 @@ NS_INTERNAL
         }
 
         // accessors for introspection
-        const First&  first()  const { return m_first;  }
-        const Second& second() const { return m_second; }
+        const First& first() const
+        {
+            return m_first;
+        }
+
+        const Second& second() const
+        {
+            return m_second;
+        }
 
     private:
         First   m_first;
@@ -882,9 +970,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   FACTORIES                                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 10.  FACTORIES (C++98)
+//==============================================================================
 
 // compose_transformer
 //   function: builds a composed transformer that applies _first
@@ -892,7 +981,8 @@ NS_END  // internal
 // This is the pipe-order form: arguments read in execution order.
 template<typename First,
          typename Second>
-internal::composed_transformer_helper<First, Second> compose_transformer(
+internal::composed_transformer_helper<First, Second>
+compose_transformer(
     const First&  _first,
     const Second& _second
 )
@@ -906,7 +996,8 @@ internal::composed_transformer_helper<First, Second> compose_transformer(
 // _g is applied first (inner), _f second (outer).
 template<typename F,
          typename G>
-internal::composed_transformer_helper<G, F> compose(
+internal::composed_transformer_helper<G, F>
+compose(
     const F& _f,
     const G& _g
 )
@@ -920,7 +1011,8 @@ internal::composed_transformer_helper<G, F> compose(
 // compose_transformer.
 template<typename F,
          typename G>
-internal::composed_transformer_helper<F, G> pipe(
+internal::composed_transformer_helper<F, G>
+pipe(
     const F& _f,
     const G& _g
 )
@@ -928,9 +1020,10 @@ internal::composed_transformer_helper<F, G> pipe(
     return internal::composed_transformer_helper<F, G>(_f, _g);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  MEMOIZE                                               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 11.  MEMOIZE (C++98)
+//==============================================================================
 
 NS_INTERNAL
 
@@ -950,7 +1043,8 @@ NS_INTERNAL
         typedef Output result_type;
         typedef Input   argument_type;
 
-        explicit memoize_helper(
+        explicit
+        memoize_helper(
             const Function& _function
         )
             : m_fn(_function)
@@ -977,8 +1071,7 @@ NS_INTERNAL
         }
 
         // clear_cache
-        //   method: empties the cache. const because m_cache is
-        // mutable.
+        //   method: empties the cache. const because m_cache is mutable.
         void clear_cache() const
         {
             m_cache.clear();
@@ -1015,7 +1108,8 @@ NS_END  // internal
 template<typename Input,
          typename Output,
          typename Function>
-internal::memoize_helper<Function, Input, Output> memoize(
+internal::memoize_helper<Function, Input, Output>
+memoize(
     const Function& _function
 )
 {

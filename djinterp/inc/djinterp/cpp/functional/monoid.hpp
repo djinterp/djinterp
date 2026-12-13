@@ -1,77 +1,76 @@
 /*******************************************************************************
 * djinterp [functional]                                               monoid.hpp
 *
-* Monoid protocol, its identity-aware operations, and the standard instances.
+* Monoids: a semigroup with an identity, and folds through one.
 *   A monoid is a semigroup (an associative combine, semigroup.hpp) that also
 * has an identity element - a value mempty such that combine(mempty, x) ==
-* combine(x, mempty) == x. From the pair (combine, mempty) a whole collection
-* of values can be reduced to one: mconcat folds a Foldable of monoid values,
-* and fold_monoid maps each element of any Foldable into a monoid and folds.
-* This is where Foldable and the algebra of combining meet.
-*
+* combine(x, mempty) == x. From the pair (combine, mempty) a whole collection of
+* values can be reduced to one: mconcat folds a Foldable of monoid values, and
+* fold_monoid maps each element of any Foldable into a monoid and folds. This is
+* where Foldable and the algebra of combining meet.
 *   Because C++ has no native type classes, a monoid is recognized by
 * specializing monoid_traits<T> with a single static empty (the combine comes
 * from its semigroup_traits). mempty<T>() returns the identity (T explicit,
 * since it cannot be deduced); mconcat / fold_monoid then collapse a Foldable.
-*
-*   The standard instances live here, each defining a type's full algebra -
-* its semigroup combine and its monoid identity - in one place:
-*     - std::string            : concatenation,           identity "".
-*     - std::vector<T>          : concatenation,           identity {}.
-*     - sum<T>         : addition,                identity 0.
-*     - product<T>     : multiplication,          identity 1.
-*     - all            : logical AND,             identity true.
-*     - any            : logical OR,              identity false.
-*     - min<T>         : minimum,                 identity +inf (max).
-*     - max<T>         : maximum,                 identity -inf (lowest).
+*   The standard instances live here, each defining a type's full algebra - its
+* semigroup combine and its monoid identity - in one place:
+*     - std::string     : concatenation,   identity "".
+*     - std::vector<T>  : concatenation,   identity {}.
+*     - sum<T>          : addition,        identity 0.
+*     - product<T>      : multiplication,  identity 1.
+*     - all             : logical and,     identity true.
+*     - any             : logical or,      identity false.
+*     - min<T>          : minimum,         identity +inf (max).
+*     - max<T>          : maximum,         identity -inf (lowest).
 *   The newtypes live in namespace monoids so they do not collide with the
 * accumulator factories (sum / min / max / mean) that already exist flat in
 * djinterp; a scalar is a monoid in more than one way, so the wrapper names the
 * intended one. Each wraps a public `value`.
 *
-* USAGE:
-*   using namespace djinterp;
-*   auto total = mconcat(std::vector<sum<int> >{
-*                    sum<int>(1), sum<int>(2),
-*                    sum<int>(3) }).m_value;                    // 6
+* HOW TO USE
+* ----------
+*   Include it and name the identity with mempty<T>(), fold a Foldable of monoid
+* values with mconcat, or map and fold with fold_monoid; the monoids:: newtypes
+* pick the monoid a scalar means.
+*     using namespace djinterp;
+*     auto total = mconcat(std::vector<sum<int> >{
+*                      sum<int>(1), sum<int>(2),
+*                      sum<int>(3) }).m_value;                    // 6
 *
-*   // fold any Foldable through a monoid:
-*   maybe<int> m = just(5);
-*   int s = fold_monoid(m, [](int x){ return sum<int>(x); }).m_value;  // 5
+*     // fold any Foldable through a monoid:
+*     maybe<int> m = just(5);
+*     int s = fold_monoid(m, [](int x){ return sum<int>(x); }).m_value;  // 5
 *
-*   std::string j = mconcat(std::vector<std::string>{ "a", "b", "c" });       // "abc"
+*     std::string j = mconcat(std::vector<std::string>{ "a", "b", "c" });
+*                                                         // "abc"
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/monoid.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    MONOID NEWTYPES                              (namespace monoids)
-      ----------------------------------------------------------------
-      1.    sum<T> / product<T>
-      2.    all / any
-      3.    min<T> / max<T>
-
-II.   MONOID PROTOCOL
-      ---------------
-      1.    monoid_traits<T>                         (primary, undefined)
-      2.    is_monoid<T>                             (detection trait)
-
-III.  INSTANCES                                     (semigroup + monoid)
-      ------------------------------------------------------------------
-      1.    std::string, std::vector<T>
-      2.    the  newtypes
-
-IV.   GENERIC MONOID OPERATIONS
-      -------------------------
-      1.    mempty<T>                                (identity element)
-      2.    mconcat                                  (combine a foldable of M)
-      3.    fold_monoid                              (map into M, then mconcat)
+1.  MONOID NEWTYPES  (namespace monoids)
+    ------------------------------------
+2.  MONOID PROTOCOL
+    ---------------
+3.  INSTANCES  (semigroup + monoid)
+    -------------------------------
+4.  GENERIC MONOID OPERATIONS
+    -------------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_MONOID_HPP
@@ -84,22 +83,23 @@ IV.   GENERIC MONOID OPERATIONS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <limits>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <limits>       // std::numeric_limits
+#include <string>       // std::string
+#include <type_traits>  // std::true_type, std::decay, std::false_type
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
-#include "./semigroup.hpp"
-#include "./foldable.hpp"
+#include "../djinterp.hpp"  // framework root
+#include "./semigroup.hpp"  // mappend
+#include "./foldable.hpp"   // Foldable, foldable_value_type_t, fold_left
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    MONOID NEWTYPES  (namespace monoids)                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  MONOID NEWTYPES  (namespace monoids)
+//==============================================================================
 //   A scalar carries more than one monoid (int combines under + and under *;
 // bool under && and under ||), so the operation cannot be read off the type
 // alone. These newtypes name the intended one. Each wraps a public `value`;
@@ -117,8 +117,8 @@ struct DSum
         : m_value(Type())
     {}
 
-    D_CONSTEXPR
-    explicit DSum(
+    D_CONSTEXPR explicit
+    DSum(
         Type _value
     )
         : m_value(_value)
@@ -130,8 +130,7 @@ template<typename Type>
 using sum = DSum<Type>;
 
 // DProduct
-//   struct: the multiplicative monoid over Type - combine is *,
-// identity 1.
+//   struct: the multiplicative monoid over Type - combine is *, identity 1.
 template<typename Type>
 struct DProduct
 {
@@ -142,8 +141,8 @@ struct DProduct
         : m_value(Type(1))
     {}
 
-    D_CONSTEXPR
-    explicit DProduct(
+    D_CONSTEXPR explicit
+    DProduct(
         Type _value
     )
         : m_value(_value)
@@ -155,8 +154,7 @@ template<typename Type>
 using product = DProduct<Type>;
 
 // DAll
-//   struct: the conjunctive monoid over bool - combine is &&,
-// identity true.
+//   struct: the conjunctive monoid over bool - combine is &&, identity true.
 struct DAll
 {
     bool m_value;
@@ -166,8 +164,8 @@ struct DAll
         : m_value(true)
     {}
 
-    D_CONSTEXPR
-    explicit DAll(
+    D_CONSTEXPR explicit
+    DAll(
         bool _value
     )
         : m_value(_value)
@@ -178,8 +176,7 @@ struct DAll
 using all = DAll;
 
 // DAny
-//   struct: the disjunctive monoid over bool - combine is ||,
-// identity false.
+//   struct: the disjunctive monoid over bool - combine is ||, identity false.
 struct DAny
 {
     bool m_value;
@@ -189,8 +186,8 @@ struct DAny
         : m_value(false)
     {}
 
-    D_CONSTEXPR
-    explicit DAny(
+    D_CONSTEXPR explicit
+    DAny(
         bool _value
     )
         : m_value(_value)
@@ -209,8 +206,8 @@ struct DMin
 {
     Type m_value;
 
-    D_CONSTEXPR
-    explicit DMin(
+    D_CONSTEXPR explicit
+    DMin(
         Type _value
     )
         : m_value(_value)
@@ -230,8 +227,8 @@ struct DMax
 {
     Type m_value;
 
-    D_CONSTEXPR
-    explicit DMax(
+    D_CONSTEXPR explicit
+    DMax(
         Type _value
     )
         : m_value(_value)
@@ -242,9 +239,10 @@ struct DMax
 template<typename Type>
 using max = DMax<Type>;
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   MONOID PROTOCOL                                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  MONOID PROTOCOL
+//==============================================================================
 
 // monoid_traits
 //   trait: primary template, undefined by default. Each concrete monoid
@@ -271,7 +269,10 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename monoid_traits<T>::is_specialized{},
                 std::true_type{});
@@ -295,8 +296,7 @@ NS_END  // internal
 template<typename Type>
 struct is_monoid
     : internal::is_monoid_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_monoid_v
@@ -315,9 +315,10 @@ static constexpr bool is_monoid_v = is_monoid<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  INSTANCES  (semigroup + monoid)                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  INSTANCES  (semigroup + monoid)
+//==============================================================================
 //   Each type's full algebra in one place: a semigroup_traits (combine) and a
 // monoid_traits (identity). All are written in the explicit two-argument
 // `<T, void>` specialization form against the SFINAE-hooked primaries.
@@ -568,9 +569,10 @@ struct monoid_traits<DMax<Type>, void>
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   GENERIC MONOID OPERATIONS                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  GENERIC MONOID OPERATIONS
+//==============================================================================
 //   mempty delegates to monoid_traits<T>::empty. mconcat and fold_monoid fold
 // a Foldable (foldable.hpp) through the monoid, threading mempty as the seed
 // and mappend (semigroup.hpp) as the reducer. They are D_CONSTEXPR and fold at
@@ -584,9 +586,9 @@ struct monoid_traits<DMax<Type>, void>
 //
 //   Example: mempty<sum<int>>().m_value -> 0
 template<typename Monoid>
-D_NODISCARD
-D_CONSTEXPR
-Monoid mempty()
+D_NODISCARD D_CONSTEXPR
+Monoid
+mempty()
 {
     return monoid_traits<Monoid>::empty();
 }
@@ -620,9 +622,9 @@ NS_END  // internal
 //
 //   Example: mconcat(vector<sum<int>>{1,2,3}).m_value -> 6
 template<typename Foldable>
-D_NODISCARD
-D_CONSTEXPR
-foldable_value_type_t<Foldable> mconcat(
+D_NODISCARD D_CONSTEXPR
+foldable_value_type_t<Foldable>
+mconcat(
     const Foldable& _fa
 )
 {
