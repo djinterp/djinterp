@@ -69,6 +69,36 @@ d_deep(
 }
 
 /*
+d_deep_initializer
+  negative: four levels, an initializer's braces at the fourth.
+*/
+int
+d_deep_initializer(
+    int _a
+)
+{
+    int total = 0;
+
+    for (int a = 0; a < _a; ++a)
+    {
+        for (int b = 0; b < _a; ++b)
+        {
+            for (int c = 0; c < _a; ++c)
+            {
+                if (c > b)
+                {
+                    int pair[2] = {0};
+
+                    total += pair[0] + a;
+                }
+            }
+        }
+    }
+
+    return total;
+}
+
+/*
 d_long
   positive: more than a hundred lines.
 */

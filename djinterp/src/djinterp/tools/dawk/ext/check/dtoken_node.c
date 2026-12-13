@@ -2975,10 +2975,12 @@ d_internal_param_count(
 /**
  * @brief Gathers a function definition's body facts in one scan of the body.
  *
- * Nesting counts braces opened inside the body, so a statement directly in
- * it is at level zero; the split test looks for any item beginning in the
- * body that sits inside a conditional, which is the shape the guide's
- * Conditional Compilation section forbids.
+ * Nesting counts the braces an item begins inside, from the body, so a
+ * statement directly in it is at level zero.  It is read where an item
+ * begins, not at every token: an initializer's braces, `= {0}`, hold no
+ * item, and are no level of the guide's Brace nesting.  The split test looks
+ * for any item beginning in the body that sits inside a conditional, which is
+ * the shape the guide's Conditional Compilation section forbids.
  *
  * @param[in]  _build      the build.
  * @param[in]  _k          the function definition's item index.
@@ -3016,8 +3018,16 @@ d_internal_fn_facts(
 
     for (uint32_t at = body + 1u; at < end; ++at)
     {
-        const uint32_t depth = _build->depth[at] - _build->depth[body] - 1u;
         const uint32_t owner = _build->items.item_of[at];
+
+        // only where an item begins: nothing else is a level
+        if ( (owner == D_SYNTAX_NONE) ||
+             (_build->items.items[owner].first != at) )
+        {
+            continue;
+        }
+
+        const uint32_t depth = _build->depth[at] - _build->depth[body] - 1u;
 
         // the deepest nesting so far
         if (depth > _out_facts->nesting)
@@ -3026,9 +3036,7 @@ d_internal_fn_facts(
         }
 
         // an item that begins here inside a conditional splits the body
-        if ( (owner != D_SYNTAX_NONE)                     &&
-             (_build->items.items[owner].first == at)     &&
-             (_build->items.items[owner].pp_depth > 0u) )
+        if (_build->items.items[owner].pp_depth > 0u)
         {
             _out_facts->pp_split = true;
         }
