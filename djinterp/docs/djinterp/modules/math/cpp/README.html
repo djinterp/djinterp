@@ -700,12 +700,12 @@ bodies (chunk 38).</li>
 <code>d_internal_math_sqrt_pure_dbl</code>, is pure arithmetic and a
 constant expression from C++14: correctly rounded for sqrt, cbrt, hypot,
 fmod, remainder, the rounding functions and the double exp, exp2, log,
-sin, cos and tan, and within an ulp of the C library for the other
-transcendental functions. The library body,
+log2, log10, sin, cos and tan, and within an ulp of the C library for
+the other transcendental functions. The library body,
 <code>d_internal_math_sqrt_lib_dbl</code>, is the function as ruling 12
-left it: ours for the double exp, exp2, log, sin, cos and tan unless
-double is evaluated wider, the C library's elsewhere where it has the
-function (in C, and in C++ from C++11).</li>
+left it: ours for the double exp, exp2, log, log2, log10, sin, cos and
+tan unless double is evaluated wider, the C library's elsewhere where it
+has the function (in C, and in C++ from C++11).</li>
 <li>The knob <code>D_CFG_MATH_LIBRARY</code>
 (<code>math_common.h</code>) chooses the body for the whole program:
 undefined, as ruling 12 left each; 0, ours everywhere, the same bits on
@@ -2392,6 +2392,26 @@ double body rounded the hardest argument known the wrong way. The plain
 double exp2 is <code>exp2_pure</code>, as ruling 12 has it, 1.76 times
 glibc's instructions over the range, 1.98 on [-1, 1]; glibc's misrounds
 about 1 argument in 1,800 (S618). Cut on chunk 82's tip (S620).</p>
+<p><strong>The double log2 and log10 correctly rounded.</strong> Chunk
+84 (S621 to S625), the next of exp's and log's kin; the owner's rulings
+of 2026.12.11 at 12:24 accepted chunk 83's decisions, each as
+recommended. <code>log2_pure</code> and <code>log10_pure</code> take
+log's three phases and multiply each phase's value by 1/ln b, a pair of
+doubles in the first two and 224 bits in the third, each phase with its
+own test: a script checks each in exact rationals from the bounds of
+log's phases, the third within 2^-165.7 of log_b(x), and Lefevre and
+Muller's hardest argument of log2 lies 56.4 bits above it (S621, S624).
+Log's phases are split into their values and their tests, log's bits the
+same (S622). A call takes about 153 instructions where the long double
+bodies took 669 to 710, 95 to 98 built for fused multiply-adds, against
+glibc's 51 to 64 for log2 and 101 to 104 for log10. The plain double
+log2 and log10 are ours, as ruling 12 has it: log10 1.5 times glibc's
+instructions and as fast built for fused multiply-adds, where glibc's
+log10 misrounds 29 arguments in 100 on [1/2, 2]; log2 2.4 times, 3.0
+within 2^-10 of 1 (S623). exp2's section moves to
+<code>exponential_dbl.h</code>, so that
+<code>exponential_dbl_log.h</code> stays within 3,000 lines. Cut on
+chunk 83's tip (S625).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2461,9 +2481,9 @@ is unordered with everything, as a NaN is.</p>
     self_test.h        the double family&#39;s start-up self-test
     exponential/       exponential.h (umbrella): exp, log, exp2, log2,
                        log10, log1p, expm1; its kernels and its families&#39;
-                       parts, the double exp, log and exp2 correctly
-                       rounded (chunks 51, 52, 63, 66, 83), exp_fast and
-                       log_fast (chunks 65, 67, 68)
+                       parts, the double exp, log, exp2, log2 and log10
+                       correctly rounded (chunks 51, 52, 63, 66, 83, 84),
+                       exp_fast and log_fast (chunks 65, 67, 68)
     trigonometric/     circular.h (umbrella): the double reduction by pi/2
                        (reduction.h), the wraps into a turn (wrap.h), the
                        double sin, cos and sincos (sin_table.h,
@@ -3084,6 +3104,16 @@ the small arguments' sine, cosine and tangent (S589)</td>
 10:15): 192 to 194; chunk 83, the double exp2 on exp's phases
 (S523)</td>
 </tr>
+<tr class="even">
+<td>2026.12.11</td>
+<td>chunk 83's decisions as recommended (12:24): 195 to 199; chunk 84,
+the double log2 and log10 on log's phases (S523)</td>
+</tr>
+<tr class="odd">
+<td>2026.12.11</td>
+<td>the timeline brought up to date after chunk 84 ("let's update
+timeline", 15:28)</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -3158,10 +3188,11 @@ chunk 77's after chunk 76's (S580), and chunk 78's after chunk 77's
 main on 2026.12.05 (<code>a5e57bc2</code>) and chunks 75 to 79 on
 2026.12.09 (<code>e755cb99</code>), each as cut; chunk 80's goes over
 his main of 2026.12.10, <code>ccf716e0</code> (S605), chunk 81's after
-chunk 80's (S612), chunk 82's after chunk 81's (S615), and chunk 83's
-after chunk 82's (S620). From 2026.11.18 the lane's notes and deliveries
-go out once a day. From 2026.11.26 the module's documents are HTML pages
-in <code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
+chunk 80's (S612), chunk 82's after chunk 81's (S615), chunk 83's after
+chunk 82's (S620), and chunk 84's after chunk 83's (S625). From
+2026.11.18 the lane's notes and deliveries go out once a day. From
+2026.11.26 the module's documents are HTML pages in
+<code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
 file kinds has them; the lane keeps their Markdown with its records and
 writes each page from it by pandoc and the tree's hyphen pass, as his
 conversion did, the pages of his main coming out byte for byte

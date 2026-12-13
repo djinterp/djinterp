@@ -4,7 +4,7 @@ One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (FAMILIES, banner, instantiate, overload_section)
 from .self_test import (exp2_d_swap, exp_d_swap)
-from .log_d import (log_d_swap)
+from .log_d import (log2_d_swap, log_d_swap)
 
 
 # -----------------------------------------------------------------------------
@@ -1119,8 +1119,10 @@ def exponential():
         "from C++14; the library one calls the C library (std:: in C++), fast at",
         "run time. The double family's exp_c and log_c are correctly rounded, in",
         "double arithmetic alone, by three phases each with a proven bound",
-        "(sections 3.2 and 3.3), and its library exp and log are exp_c and log_c",
-        "(ruling 12, S478, S496), but where D_CFG_MATH_LIBRARY is 1 or double is",
+        "(sections 3.2 and 3.3), and so are its exp2_c, on exp's phases, and",
+        "log2_c and log10_c, on log's (sections 3.4 and 3.5, S616, S621); its",
+        "library exp, exp2, log, log2 and log10 are those (ruling 12, S478,",
+        "S496, S618, S623), but where D_CFG_MATH_LIBRARY is 1 or double is",
         "evaluated wider than double, where they are the C library's (S479,",
         "S497); its exp_fast and log_fast are e^x within 0.511 of an ulp and log",
         "x within 0.53 of one, at the C library's time, for a caller who wants",
@@ -1151,7 +1153,8 @@ def exponential():
         body = body.replace("@CEXPM1@", {"float": "expm1f", "double": "expm1", "long double": "expm1l"}[ctype])
         family = instantiate(body, suffix, ctype, prefix, prose)
         if suffix == "d":
-            family = log_d_swap(exp2_d_swap(exp_d_swap(family)))
+            family = log2_d_swap(log_d_swap(exp2_d_swap(exp_d_swap(
+                family))))
         text += family
     text += overload_section("5.  ONE NAME FOR EVERY FAMILY (C++)", EXPONENTIAL_OVERLOADS)
     text += EXPONENTIAL_TAIL

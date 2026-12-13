@@ -237,14 +237,17 @@ SPLITS = {
           "drop": ["elementary.h", "exponential_kernels.h"]}),
         ("exponential_dbl.h", r"^// 3\.  THE DOUBLE",
          "the double family's helpers and exponential, its correctly rounded "
-         "and fast exp among them",
+         "and fast exp among them, and exp2, on exp's phases (2026.12.11)",
          {"also": [r"^// dj_internal_math_exp_arg_dbl$",
                    r"^// d_internal_math_exp_side_dbl$",
                    r"^// d_internal_math_exp_phase3_from_dbl$",
-                   r"^// d_internal_math_exp_phase3_dbl$"]}),
+                   r"^// d_internal_math_exp_phase3_dbl$",
+                   r"^// 3\.4    Base-2 exponential$"]}),
         ("exponential_dbl_log.h", r"^// 3\.3    Natural logarithm",
          "the double family's logarithms, its correctly rounded and fast log "
-         "among them, and exp2 and expm1 with them (S502)"),
+         "among them, log2 and log10 on log's phases, and expm1 with them "
+         "(S502)",
+         {"also": [r"^// 3\.5    Base-2 and base-10 logarithms$"]}),
         ("exponential_ldbl.h", r"^// 4\.  THE LONG DOUBLE",
          "the long double family"),
         ("exponential_cpp.h", r"^// 5\.  ONE NAME",
@@ -258,7 +261,7 @@ PART_CREATED_AT = {"exponential_dbl_log.h": "2026.11.25"}
 PART_DATE = "2026.12.03"
 SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
-SPLIT_REVISED = {}
+SPLIT_REVISED = {"exponential.h": "2026.12.11"}
 # a part revised since PART_DATE: its own date
 PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.10",
                 "exponential_dbl.h": "2026.12.11",

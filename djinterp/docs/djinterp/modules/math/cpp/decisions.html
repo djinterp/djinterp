@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s620">djinterp math: the
-lane's decisions, S1 to S620</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s625">djinterp math: the
+lane's decisions, S1 to S625</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S615 stand, his own rulings of 2026.10.27 on complex numbers and
+to S620 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -284,10 +284,13 @@ first phase cheaper on [-pi/4, pi/4], as S589 proposed, their bits the
 same, which stand by his rulings of 2026.12.11 at 10:16, each as
 recommended. S616 to S620 are chunk 83's, the double exp2 correctly
 rounded on exp's phases, the next of S523's groups, and the plain double
-exp2 ours, as ruling 12 has it, open. His word of 2026.11.14 on the
-language's names, which kept them flat in <code>djinterp::math</code>,
-is S397's. Where a later decision changes an earlier one, the later one
-says so; the earlier one stays here as it was taken.</p>
+exp2 ours, as ruling 12 has it, which stand by his rulings of 2026.12.11
+at 12:24, each as recommended. S621 to S625 are chunk 84's, the double
+log2 and log10 correctly rounded on log's phases, and the plain double
+log2 and log10 ours, open. His word of 2026.11.14 on the language's
+names, which kept them flat in <code>djinterp::math</code>, is S397's.
+Where a later decision changes an earlier one, the later one says so;
+the earlier one stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -332,8 +335,8 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 27 flagged decisions, the outstanding ones,
-come first, in ten groups by what they concern, the most urgent first in
+a significant drawback. The 28 flagged decisions, the outstanding ones,
+come first, in 11 groups by what they concern, the most urgent first in
 each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
 C1 to C6 and N1 to N6, are in the consolidation's record
@@ -342,14 +345,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk83_2026.12.11/tools/decisions_c83.py</code>.</p>
+<code>_handoffs/math98_chunk84_2026.12.11/tools/decisions_c84.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 27 flagged decisions: those whose review recommends what is not
+<p>The 28 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c83.md</code>'s, in chunk 83's record.</p>
+<code>decisions_outstanding_c84.md</code>'s, in chunk 84's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -523,13 +526,15 @@ P3, step 45.</li>
 it: the double sine and cosine and the far reduction done in chunk 71
 (S525 to S527), the double tangent in chunk 78 (S581 to S588), the fixed
 point's carries and 2/pi's limbs in chunk 80 (S602, S603), the double
-exp2 in chunk 83 (S616 to S619). A plan, begun in chunk 71, the double
-sine and cosine and the far reduction (S525 to S527); each group done
-with its step. Recommended: the plan, in its order. The double tangent
-done in chunk 78 (S581 to S588); the fixed point's carries and 2/pi's
-limbs in chunk 80 (S602, S603), as S568 proposed, the fifth group's
-32-bit limbs not taken; the double exp2 in chunk 83 (S616 to S619), the
-first of exp's and log's kin.</li>
+exp2 in chunk 83 (S616 to S619), the double log2 and log10 in chunk 84
+(S621 to S624). A plan, begun in chunk 71, the double sine and cosine
+and the far reduction (S525 to S527); each group done with its step.
+Recommended: the plan, in its order. The double tangent done in chunk 78
+(S581 to S588); the fixed point's carries and 2/pi's limbs in chunk 80
+(S602, S603), as S568 proposed, the fifth group's 32-bit limbs not
+taken; the double exp2 in chunk 83 (S616 to S619), the first of exp's
+and log's kin; the double log2 and log10 in chunk 84 (S621 to S624), on
+log's phases.</li>
 </ul>
 <h3 id="17-the-generator-and-the-trees-passes">1.7 The generator and the
 tree's passes</h3>
@@ -561,7 +566,14 @@ Lefèvre's lists, with S561's. Recommended: as taken; the runs of the
 tangent there read with the sine's when Lefèvre's lists are to hand.
 Ruled 2026.12.05 (18:57): A, as recommended.</li>
 </ul>
-<h3 id="19-the-stumpff-functions">1.9 The Stumpff functions</h3>
+<h3 id="19-the-logarithms">1.9 The logarithms</h3>
+<ul>
+<li>S624. When: when a published list of log10's hardest cases is to
+hand, with S561's; minor. Minor: log10's hardest cases to be read from a
+published list, with S561's. Recommended: as taken; log10's runs read
+from a published list when one is to hand. Taken.</li>
+</ul>
+<h3 id="110-the-stumpff-functions">1.10 The Stumpff functions</h3>
 <ul>
 <li>S573. When: when the doubles whose square root lies nearest a
 multiple of pi/2 are searched for, if the claim is to be proven; minor.
@@ -570,7 +582,7 @@ Recommended: as taken; a search for the doubles whose s lies nearest a
 multiple of pi/2, if the claim is to be proven. Ruled 2026.12.05
 (07:27): A, as recommended.</li>
 </ul>
-<h3 id="110-the-c-cores-layout">1.10 The C core's layout</h3>
+<h3 id="111-the-c-cores-layout">1.11 The C core's layout</h3>
 <ul>
 <li>S596. When: at the next step that touches <code>tangent.h</code> or
 the exponential's helpers; minor. Minor; the plan's two files and the
@@ -14996,9 +15008,10 @@ the plan, in its order. The double tangent done in chunk 78 (S581 to
 S588); the fixed point's carries and 2/pi's limbs in chunk 80 (S602,
 S603), as S568 proposed, the fifth group's 32-bit limbs not taken; the
 double exp2 in chunk 83 (S616 to S619), the first of exp's and log's
-kin. <strong>Flag:</strong> a plan, begun in chunk 71, the double sine
-and cosine and the far reduction (S525 to S527); each group done with
-its step.</p>
+kin; the double log2 and log10 in chunk 84 (S621 to S624), on log's
+phases. <strong>Flag:</strong> a plan, begun in chunk 71, the double
+sine and cosine and the far reduction (S525 to S527); each group done
+with its step.</p>
 </blockquote>
 <h3 id="s524-to-s538-chunk-71-20261127">S524 to S538: chunk 71,
 2026.11.27</h3>
@@ -18163,7 +18176,8 @@ without fused multiply-adds, some 20 instructions of the 103. The
 alternatives: 2^d by a polynomial of its own, a new polynomial and proof
 in each phase for those 20 instructions; the long double body kept, five
 to six times the work and not correctly rounded; exp of x ln2 rounded,
-hundreds of ulps off. Recommended: as taken. Taken.</p>
+hundreds of ulps off. Recommended: as taken. Taken. Ruled 2026.12.11
+(12:24): A, as recommended.</p>
 </blockquote>
 <p><strong>S617. Exp's third phase split: its tail - e^r's series, the
 table value's product and the rounding at 53 bits or the least subnormal
@@ -18188,7 +18202,7 @@ alike.</li>
 third phase, exp's bits shown the same at 200,000,000 arguments in three
 builds and its third phase alone at 10,000,000 in two. Against: none of
 note. The alternative: a copy, two texts to keep alike. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.11 (12:24): A, as recommended.</p>
 </blockquote>
 <p><strong>S618. The plain double exp2 is <code>exp2_pure</code>, as
 ruling 12 has it for a function within about twice the C library's time:
@@ -18217,8 +18231,8 @@ instructions plain, 1.15 to 1.29 with fused multiply-adds; the library's
 misrounds about 1 argument in 1,800. Against: on [-1, 1], built without
 fused multiply-adds, at the edge of ruling 12's factor, 1.98. The
 alternative: the library's kept, some 40 in 100 fewer instructions, not
-correctly rounded, the platform's bits. Recommended: as taken.
-Taken.</p>
+correctly rounded, the platform's bits. Recommended: as taken. Taken.
+Ruled 2026.12.11 (12:24): A, as recommended.</p>
 </blockquote>
 <p><strong>S619. How the chunk proves itself:
 <code>proofs/exp2_phases.py</code>, in exact rationals, checks that
@@ -18262,8 +18276,8 @@ references, the common path at 10,000,000 arguments, and the phases
 against each other at 20,000,000 in two builds. Against: the proof a
 script of inequalities, not a machine-checked one, resting on Lefevre
 and Muller's search for the worst cases. The alternative: Gappa anew,
-the same inequalities over unchanged code. Recommended: as taken.
-Taken.</p>
+the same inequalities over unchanged code. Recommended: as taken. Taken.
+Ruled 2026.12.11 (12:24): A, as recommended.</p>
 </blockquote>
 <p><strong>S620. The delivery: chunk 83's zip, cut on chunk 82's tip,
 for the window after the interfaces' freeze, with chunk 80's, 81's and
@@ -18286,7 +18300,236 @@ lost; the zips share <code>split.py</code> and the pages, which
 <p><strong>Review.</strong> Taken: for, the double exp2 in the window,
 no interface changed; against, a zip that needs three before it. The
 alternative: waiting for them to land, days of the window lost.
+Recommended: as taken. Taken. Ruled 2026.12.11 (12:24): A, as
+recommended.</p>
+</blockquote>
+<h3 id="s621-to-s625-chunk-84-20261211">S621 to S625: chunk 84,
+2026.12.11</h3>
+<p>The record:
+<code>_handoffs/math98_chunk84_2026.12.11/README.md</code>.</p>
+<p>Chunk 84's decisions, S621 to S625: the double log2 and log10
+correctly rounded in double arithmetic, on log's phases, the next of
+exp's and log's kin in S523's order, and the plain double log2 and log10
+ours, as ruling 12 has it, after the interfaces' freeze of 2026.12.11
+and before the features' of 2026.12.18. His rulings of 2026.12.11 at
+12:24, each of chunk 83's five decisions as recommended, accept S616 to
+S620; they are recorded here, in the reviews. The chunk is cut on chunk
+83's tip, which his main does not hold yet, nor chunk 80's to 82's.
+Nothing here rests on a decision still open.</p>
+<p><strong>S621. <code>log2_pure</code> and <code>log10_pure</code> for
+double in double arithmetic, on log's phases: log_b(x) = log(x) c, c =
+1/ln b, a pair ch + cl within 2^-109.8 of it, relatively. The first
+phase normalizes log's estimate, whose low part may reach 2^-9 of its
+high one, by Fast2Sum, multiplies it by c with dd.h's product, within 7
+2^-106 of the exact one, and rounds where (err + 2^-100 |high|) ch (1 +
+2^-49) allows, err log's own bound. The second multiplies log's second
+pair, within 2^-101.4 of log(x), by c and rounds where 2^-100 of the
+result's high part allows. The third multiplies log's |log(x)| in fixed
+point by floor(2^224/ln b), 60 hex digits, and rounds the product once:
+within 2^-165.7 of log_b(x), relatively. The ends as log's: NaN and +inf
+themselves, 0 -inf, a negative NaN, a subnormal lifted by 2^54 first.
+Where double is evaluated wider than double, a 32-bit x87, both keep the
+long double kernel's bodies.</strong> Instructions a call
+(<code>raw/count_before.txt</code>, <code>raw/count_after.txt</code>),
+by gcc 13 at -O2 for x86-64, log2 before and after: by binades from
+2^-1000 to 2^1000, 677.0 to 153.0; on [1/2, 2], 675.9 to 153.4; within
+2^-10 of 1, 669.3 to 154.4; on [1, 10^6], 688.6 to 153.0; log10: 699.0
+to 153.1, 697.6 to 153.4, 691.3 to 153.7 and 709.6 to 153.1. At
+-march=x86-64-v3, with fused multiply-adds, log2 617.9 to 95.0, 612.0 to
+95.2, 610.5 to 95.8 and 614.6 to 95.0; log10 653.4 to 98.1, 647.3 to
+98.2, 646.0 to 98.4 and 649.6 to 98.1. The C library's at the same
+arguments, either build: log2 64.0, 63.3, 51.0 and 64.0; log10 103.8,
+103.8, 101.1 and 103.9. The first phase leaves about 1 argument in 8,000
+on [1/2, 2] to the second, 1 in 2,400 at 1 + d, d by binades down to
+2^-53, and almost none elsewhere; the second decides every argument the
+first leaves, of 40,000,000 of each base in two builds; the third takes
+only arguments within about 2^-100 of a rounding midpoint, such as the
+15 and 5 hard references. The long double bodies agreed with the new
+ones at 4,000,000 random arguments but for 7, at each of which the new
+result lies nearer the exact value; at the references they misround 11
+of log2's 15 hard ones, all 5 of log10's and one of log10's near
+ones.</p>
+<ul>
+<li>Alternative: log2 and log10 each with its own table and polynomial,
+as glibc's log2 has: some 40 instructions fewer, about log's own count,
+three new phases to build and prove for each base.</li>
+<li>Alternative: the long double bodies kept: four to seven times the
+work, and not correctly rounded.</li>
+<li>Alternative: log's result rounded, then times c rounded: two
+roundings, an ulp off often.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, log2 and log10 correctly rounded
+and proven at a quarter of the long double bodies' work, about 153
+instructions a call against 669 to 710, 95 to 98 built with fused
+multiply-adds; log's phases their own, so no new polynomial and no new
+proof of one, each scaled phase's test checked in exact rationals from
+log's bounds. Against: the product by 1/ln b and the normalization, some
+40 instructions over log's own. The alternatives: a table and polynomial
+for each base, three new phases to prove for each; the long double
+bodies kept, four to seven times the work and not correctly rounded;
+log's result times 1/ln b, two roundings. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S622. Log's three phases split, each into the value it
+computes and the test or rounding that decides it:
+<code>d_internal_math_ln_estimate_of_dbl</code> (the estimate, its low
+part and bound), <code>d_internal_math_ln_pair2_dbl</code> (the second
+pair), <code>d_internal_math_ln_fixed_of_dbl</code> (|log(x)| in fixed
+point and its sign) and <code>d_internal_math_ln_round_dbl</code>, so
+that log2's and log10's phases take the values and test their own
+products. Log's phases call the same parts; log's bits the
+same.</strong> <code>tools/check_c84.c</code> hashes log's results on
+chunk 83's tree and chunk 84's at 40,000,000 arguments in each of five
+regions, built plain, with fused multiply-adds and as C++17, and log's
+third phase alone at 2,000,000 in each, plain and with fused
+multiply-adds: every hash the same. Log's common path takes 111.1 to
+111.7 instructions a call where it took 113.1 to 113.7, and 78.1 to 78.4
+where 77.1 to 77.4 with fused multiply-adds: the code's layout, not its
+operations.</p>
+<ul>
+<li>Alternative: log2's and log10's own copies of log's phases: three
+texts to keep alike.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one text for log's phases and
+log2's and log10's, log's bits shown the same at 200,000,000 arguments
+in three builds and its third phase alone at 10,000,000 in two. Against:
+none of note. The alternative: copies, three texts to keep alike.
 Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S623. The plain double log2 and log10 are
+<code>log2_pure</code> and <code>log10_pure</code>, as ruling 12 has it
+for a function within about twice the C library's time. log10 takes 1.47
+to 1.52 times glibc's instructions, 0.94 to 0.97 built with fused
+multiply-adds; log2 2.39 to 2.42 times by binades, on [1/2, 2] and on
+[1, 10^6], and 3.03 within 2^-10 of 1, where glibc's log2 has a path of
+its own, 1.48 to 1.88 with fused multiply-adds. Where double is
+evaluated wider than double, a 32-bit x87, log2 is the C library's from
+C++11, as exp2 is (S618), and before C++11, which has no log2,
+<code>log2_pure</code>; log10 the C library's; under
+<code>D_CFG_MATH_LIBRARY</code> 1, the C library's (S536).
+<code>math_common.h</code>'s knob names them among the double functions
+ours by ruling 12, and <code>exponential.h</code>'s banner names exp2,
+log2 and log10 among the correctly rounded, exp2 left out since chunk
+83.</strong> At 50,000,000 random arguments in five regions
+(<code>raw/lib_counts.txt</code>), glibc's log2 differs from
+<code>log2_pure</code> at 36,953, about 3 in 1,000 on [1/2, 2] and 1 in
+100,000 over random patterns, and its log10 from <code>log10_pure</code>
+at 5,812,014, 29 in 100 on [1/2, 2], 28 in 100 at 1 + d and 2 in 1,000
+over random patterns; at every one ours is the logarithm correctly
+rounded, by MPFR at 53 bits, the first 2,000 of each base checked again
+by mpmath at 300 bits.</p>
+<ul>
+<li>Alternative: the C library's log2 kept, as ruling 12's factor read
+strictly would have it: 58 in 100 fewer instructions, not correctly
+rounded, the platform's bits; log10 ours alone.</li>
+<li>Alternative: both the C library's: log10's misroundings, 29
+arguments in 100 on [1/2, 2], kept.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the plain log2 and log10
+correctly rounded, the same bits wherever double is evaluated in double;
+log10 within ruling 12's factor, 1.47 to 1.52 times the C library's
+instructions plain and 0.94 to 0.97 with fused multiply-adds, the
+library's misrounding 29 in 100 on [1/2, 2]; log2 1.48 to 1.88 times
+with fused multiply-adds. Against: log2 built without fused
+multiply-adds 2.39 to 2.42 times the library's, past ruling 12's factor
+of two as exp's (2.1 to 2.6), log's (1.6 to 2.6) and the sine's (1.9 to
+2.7) were when they switched, and 3.03 within 2^-10 of 1, where glibc's
+log2 has a path of its own. The alternatives: the C library's log2 kept,
+58 in 100 fewer instructions, not correctly rounded; both the library's.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S624. How the chunk proves itself:
+<code>proofs/log2_log10_phases.py</code>, in exact rationals, checks
+that each scaled phase's test holds given chunks 52's, 54's and 66's
+bounds on log's phases: c's pair within 2^-110.07 of 1/ln2 and 2^-109.85
+of 1/ln10, and the third phase's digits floor(2^224/ln b); the first
+phase's bound, each of its two coefficients at least the worst case of
+the terms it covers, |high|'s 2^-99.47 for log2 where 2^-102.46 is
+needed and 2^-101.20 for log10 where 2^-104.19 is; the second within
+2^-101.031 of log_b(x), inside its test's 2^-100; the third within
+2^-165.80 for log2 and 2^-165.74 for log10. Lefevre and Muller's hardest
+argument of log2, their search of every normal double, at its six
+exponents, measured at 400 bits: the nearest image lies 2^-109.37 from a
+test number at 53 bits, 56.4 bits above the third phase's bound. For
+log10 no published list is to hand; the margin there rests on the third
+phase's bound and on the search below, a minor flag.</strong>
+<code>math_tests_log2_refs.h</code> and
+<code>math_tests_log10_refs.h</code>, by
+<code>tools/refs_log2_c84.py</code> at 400 bits: 2,365 and 2,413
+arguments, 2,048 random each, 256 each within 2^-66 of a midpoint, 15
+and 5 within 2^-102, and 46 and 104 edges - the powers of each base and
+their neighbours, and for log2 Lefevre and Muller's hardest at six
+exponents. The hard ones come from <code>tools/hard_log_c84.c</code>'s
+window search over a quarter of a binade each, log2's m in [1.5, 1.75)
+from 2^512 to 2^1023, where log2's ulp is 2^-43, and by symmetry below
+2^-512, log10's m in [1, 1.25) at 2^1000 and 2^-1000: 5 and 7 found
+within 2^-49 of a midpoint, in units of the ulp, each checked at 400
+bits. <code>t_exponential.c</code> checks <code>log2_pure</code> and
+<code>log10_pure</code> exactly at each, each phase alone, the second
+and third each reached for each base; the pure forms against the phases
+at 8,000,000 random arguments, half on [1/2, 2]; log2 at every power of
+2 and log10 at every power of 10 a double holds, exact; the plain log2
+and log10 the pure forms there; and, from C++14, five constants through
+the second and third phases with the run time's bits.
+<code>tools/check_c84.c</code> runs the phases alone against the pure
+forms at 20,000,000 arguments of each base, plain and with fused
+multiply-adds: none differs.</p>
+<ul>
+<li>Alternative: Gappa proofs for each scaled phase: the same
+inequalities, log's phases' code unchanged.</li>
+<li>Alternative: a search of every double's log10 for its hardest cases
+here: some 2^63 arguments, beyond the workspace; the published lists
+will settle it when they are to hand.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, each scaled phase's test checked
+in exact rationals against chunks 52's, 54's and 66's bounds on log's
+phases, so those proofs carry over; the published worst case of log2
+measured at 400 bits; every phase checked alone at the references, the
+pure forms against the phases at 8,000,000 arguments and at 40,000,000
+in two builds. Against: the proof a script of inequalities, not a
+machine-checked one; for log10 no published list of worst cases is to
+hand, so its margin rests on the third phase's bound, 2^-165.7, and the
+window search here, not on a search of every double. The alternatives:
+Gappa anew, the same inequalities; a search of every double here, beyond
+the workspace. Recommended: as taken; log10's runs read from a published
+list when one is to hand. Taken. <strong>Flag:</strong> minor: log10's
+hardest cases to be read from a published list, with S561's.</p>
+</blockquote>
+<p><strong>S625. The delivery: chunk 84's zip, cut on chunk 83's tip,
+for the window after the interfaces' freeze, with chunk 80's to 83's
+zips before it: the window's <code>--base-of</code> names chunk 84's
+zip, <code>ccf716e09</code> and those four zips, in order. No interface
+changes: the public names and signatures are as they were, and the new
+functions are internal; the plain log2's and log10's results are now
+correctly rounded. With log2's and log10's new section
+<code>exponential_dbl_log.h</code> would pass 3,000 lines: exp2's
+section moves to <code>exponential_dbl.h</code>, beside the exp phases
+it runs on, and the two parts hold 1,623 and 2,781.</strong> Its files:
+<code>exponential.h</code>, <code>exponential_dbl.h</code>,
+<code>exponential_dbl_log.h</code> and <code>math_common.h</code>; the
+generator's <code>log_d.py</code>, <code>exponential.py</code>,
+<code>banner_sections.py</code> and <code>split.py</code>;
+<code>t_exponential.c</code> and the new
+<code>math_tests_log2_refs.h</code> and
+<code>math_tests_log10_refs.h</code>; and the module's three pages.</p>
+<ul>
+<li>Alternative: a new part for exp2, log2 and log10: one more file and
+name for 600 lines.</li>
+<li>Alternative: waiting for chunks 80 to 83 to land: days of the window
+lost; the zips share the parts, <code>split.py</code> and the pages,
+which <code>--base-of</code> orders.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the double log2 and log10 in the
+window, no interface changed, and the exponential's parts within 3,000
+lines with exp2 beside the phases it runs on; against, a zip that needs
+four before it. The alternatives: a new part for exp2, log2 and log10;
+waiting for them to land, days of the window lost. Recommended: as
+taken. Taken.</p>
 </blockquote>
 </body>
 </html>

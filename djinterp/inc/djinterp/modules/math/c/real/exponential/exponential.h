@@ -12,8 +12,10 @@
 * from C++14; the library one calls the C library (std:: in C++), fast at
 * run time. The double family's exp_pure and log_pure are correctly rounded, in
 * double arithmetic alone, by three phases each with a proven bound
-* (sections 3.2 and 3.3), and its library exp and log are exp_pure and log_pure
-* (ruling 12, S478, S496), but where D_CFG_MATH_LIBRARY is 1 or double is
+* (sections 3.2 and 3.3), and so are its exp2_pure, on exp's phases, and
+* log2_pure and log10_pure, on log's (sections 3.4 and 3.5, S616, S621); its
+* library exp, exp2, log, log2 and log10 are those (ruling 12, S478,
+* S496, S618, S623), but where D_CFG_MATH_LIBRARY is 1 or double is
 * evaluated wider than double, where they are the C library's (S479,
 * S497); its exp_fast and log_fast are e^x within 0.511 of an ulp and log
 * x within 0.53 of one, at the C library's time, for a caller who wants
@@ -37,14 +39,14 @@
 *   Include it from C or C++; it includes its seven parts. d_math_exp_dbl,
 * _log, _exp2, _log2, _log10, _log1p and _expm1 each call their pure body,
 * which computes in pure arithmetic, or their library body, which calls the C
-* library, but for the double exp and log, whose library bodies are
-* d_internal_math_exp_pure_dbl and d_internal_math_log_pure_dbl, correctly
-* rounded, wherever double is evaluated in double (S478, S496); and
-* d_math_exp_fast_dbl and d_math_log_fast_dbl give e^x within 0.511 of an ulp
-* and log x within 0.53 of one, at the C library's time (S490, S500). Each name
-* comes for each family, its tag last, _f, _dbl or _ldbl: d_math_sqrt_f,
-* d_math_sqrt_dbl, d_math_sqrt_ldbl; in C++ the name without its tag,
-* d_math_sqrt, is overloaded on the three.
+* library, but for the double exp, exp2, log, log2 and log10, whose library
+* bodies are their pure ones, d_internal_math_exp_pure_dbl and the rest,
+* correctly rounded, wherever double is evaluated in double
+* (S478, S496, S618, S623); and d_math_exp_fast_dbl and d_math_log_fast_dbl give
+* e^x within 0.511 of an ulp and log x within 0.53 of one, at the C library's
+* time (S490, S500). Each name comes for each family, its tag last, _f, _dbl or
+* _ldbl: d_math_sqrt_f, d_math_sqrt_dbl, d_math_sqrt_ldbl; in C++ the name
+* without its tag, d_math_sqrt, is overloaded on the three.
 *
 * OPTIONS
 * -------
@@ -75,7 +77,7 @@
 * path:      /inc/djinterp/modules/math/c/real/exponential/exponential.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -128,10 +130,11 @@ fixed_point.h          the double family's fixed point, 2^e exact and a double
                        times 2^e, which the big float and the circular
                        functions use too (precision/, 2026.12.05)
 exponential_dbl.h      the double family's helpers and exponential, its
-                       correctly rounded and fast exp among them
+                       correctly rounded and fast exp among them, and exp2, on
+                       exp's phases (2026.12.11)
 exponential_dbl_log.h  the double family's logarithms, its correctly rounded
-                       and fast log among them, and exp2 and expm1 with them
-                       (S502)
+                       and fast log among them, log2 and log10 on log's phases,
+                       and expm1 with them (S502)
 exponential_ldbl.h     the long double family
 exponential_cpp.h      one name for every family (C++)
 */

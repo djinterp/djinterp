@@ -27,6 +27,16 @@
 * phases' value, bit for bit, at ten million random arguments and about its
 * ends, and the plain exp2 must be exp2_pure (ruling 12, S618); those
 * checks run last, so the others' random arguments are as they were.
+* log2_pure and log10_pure likewise (S621), at the 2,365 and 2,413
+* arguments of math_tests_log2_refs.h and math_tests_log10_refs.h - random
+* ones over the whole range, ones within 2^-66 and 2^-102 of a midpoint,
+* the powers of the base and their neighbours, and for log2 Lefevre and
+* Muller's hardest - their phases, log's scaled by 1/ln 2 or 1/ln 10, each
+* checked alone; at eight million random arguments, half of them in [1/2,
+* 2], they must give the phases' value, and the plain log2 and log10 must
+* be log2_pure and log10_pure (ruling 12, S623); log2 of every power of 2
+* and log10 of every power of 10 a double holds must be exact. Those checks
+* run after exp2's.
 * exp_pure's common path, 2^-53 < |x| <= 708 (S489), must give the three
 * phases' value, bit for bit, at ten million random arguments and about its
 * ends; exp_fast (S490) must be within an ulp
@@ -56,7 +66,8 @@
 * evaluated wider than double, a 32-bit x87, the double family's exp_pure and
 * log_pure refuse to compile (S418): their checks are skipped, the harness says
 * so, and the plain exp and log, and exp_fast and log_fast, must be the
-* library's (S479, S490, S497, S501), and the plain exp2 from C++11.
+* library's (S479, S490, S497, S501), the plain exp2 and log2 from C++11,
+* and the plain log10 (S623).
 * exp2_pure, log2_pure and log10_pure, three million arguments each, must be
 * within three ulps of exp2, log2 and log10
 * (glibc's log10 is up to two from the correctly rounded value); exact against
@@ -82,8 +93,8 @@
 *   With the argument "exhaustive" it checks every float, all 2^32 patterns
 * (its count wants a 64-bit long). Compiled as C++ from C++14, it checks too
 * that all seven functions are constant expressions, for every family, with
-* the bits they have at run time, double exp_pure, exp2_pure and log_pure
-* through each of their phases.
+* the bits they have at run time, double exp_pure, exp2_pure, log_pure,
+* log2_pure and log10_pure through each of their phases.
 * It needs no 64-bit integer - its random
 * numbers come from math_tests_random.h, the same in every build - so that
 * ISO-strict C++98 on a 32-bit target, where dj_math_umax has 32 bits, builds
@@ -116,6 +127,8 @@
 // tests
 #include "../../math_tests_exp_refs.h"   // g_ref_exp_d_random ... _edges
 #include "../../math_tests_exp2_refs.h"  // g_ref_exp2_d_random ... _edges
+#include "../../math_tests_log10_refs.h" // g_ref_log10_d_random ... _edges
+#include "../../math_tests_log2_refs.h"  // g_ref_log2_d_random ... _edges
 #include "../../math_tests_log_refs.h"   // g_ref_log_d_random ... _edges
 #include "../../math_tests_random.h"     // d_tests_seed, d_tests_below ...
 #include "../../math_tests_real_refs.h"  // g_ref_log1p ... g_wide_exp
@@ -1592,6 +1605,253 @@ d_tests_double_exp2_refs(void)
     return;
 }
 
+// d_tests_scaled_arg
+//   _x, positive and finite, reduced as log2_pure and log10_pure reduce it:
+// a subnormal lifted by 2^54.
+static struct dj_internal_math_ln_arg_dbl
+d_tests_scaled_arg(
+    double _x
+)
+{
+    return (_x < DBL_MIN)
+        ? d_internal_math_ln_arg_of_dbl(_x * 18014398509481984.0, -54)
+        : d_internal_math_ln_arg_of_dbl(_x, 0);
+}
+
+// d_tests_scaled_by_phases
+//   log_b(_x), b 10 where _ten, else 2, by its phases in turn (S621): the
+// first's value where it decides, else the second's, else the third's; for
+// _x positive and finite.
+static double
+d_tests_scaled_by_phases(
+    double _x,
+    bool   _ten
+)
+{
+    const struct dj_internal_math_ln_arg_dbl a = d_tests_scaled_arg(_x);
+    const struct dj_math_dd c = d_internal_math_ln_inverse_dbl(_ten);
+    const struct dj_internal_math_exp_result_dbl one =
+        d_internal_math_ln_scaled_phase1_dbl(a, c.high, c.low);
+    struct dj_internal_math_exp_result_dbl two;
+
+    if (one.decided)
+    {
+        return one.value;
+    }
+
+    two = d_internal_math_ln_scaled_phase2_dbl(a, c.high, c.low);
+
+    return two.decided ? two.value
+                       : d_internal_math_ln_scaled_phase3_dbl(a, _ten);
+}
+
+// d_tests_scaled_pure
+//   log2_pure(_x), or log10_pure(_x) where _ten.
+static double
+d_tests_scaled_pure(
+    double _x,
+    bool   _ten
+)
+{
+    return _ten ? d_internal_math_log10_pure_dbl(_x)
+                : d_internal_math_log2_pure_dbl(_x);
+}
+
+// d_tests_scaled_group
+//   one group of math_tests_log2_refs.h or math_tests_log10_refs.h: the pure
+// form exactly the reference at each point; and its phases one by one: a
+// value the first or the second decides is the reference, and the third's
+// is at every point. Counts in _phases[0 .. 2] the points each phase
+// decides, as the pure form takes them, and prints them.
+static void
+d_tests_scaled_group(
+    const char*                    _name,
+    const struct dj_tests_log_ref* _refs,
+    size_t                         _count,
+    bool                           _ten,
+    long*                          _phases
+)
+{
+    const struct dj_math_dd c = d_internal_math_ln_inverse_dbl(_ten);
+    size_t i = 0;
+
+    _phases[0] = 0;
+    _phases[1] = 0;
+    _phases[2] = 0;
+
+    for (i = 0; i < _count; ++i)
+    {
+        // stored, so that no compiler sees x and folds the pure form's work
+        volatile double x_v = d_tests_exp_value(_refs[i].x, _refs[i].x_e);
+        const double    x   = x_v;
+        const double    y   = d_tests_exp_value(_refs[i].y, _refs[i].y_e);
+        const struct dj_internal_math_ln_arg_dbl a = d_tests_scaled_arg(x);
+        const struct dj_internal_math_exp_result_dbl one =
+            d_internal_math_ln_scaled_phase1_dbl(a, c.high, c.low);
+        const struct dj_internal_math_exp_result_dbl two =
+            d_internal_math_ln_scaled_phase2_dbl(a, c.high, c.low);
+
+        D_TESTS_EXPECT(d_tests_same_dbl(d_tests_scaled_pure(x, _ten), y),
+                       _ten ? "d log10_pure correctly rounded at a reference"
+                            : "d log2_pure correctly rounded at a reference",
+                       x);
+        D_TESTS_EXPECT( (!one.decided) ||
+                        (d_tests_same_dbl(one.value, y)),
+                        _ten ? "d log10_pure's first phase, where it decides"
+                             : "d log2_pure's first phase, where it decides",
+                        x);
+        D_TESTS_EXPECT( (!two.decided) ||
+                        (d_tests_same_dbl(two.value, y)),
+                        _ten ? "d log10_pure's second phase, where it decides"
+                             : "d log2_pure's second phase, where it decides",
+                        x);
+        D_TESTS_EXPECT(
+            d_tests_same_dbl(d_internal_math_ln_scaled_phase3_dbl(a, _ten), y),
+            _ten ? "d log10_pure's third phase, at every point"
+                 : "d log2_pure's third phase, at every point", x);
+        ++_phases[one.decided ? 0 : (two.decided ? 1 : 2)];
+    }
+
+    printf("double: %s at %lu %s references: the first phase decides %ld, "
+           "the second %ld, the third %ld\n",
+           _ten ? "log10_pure" : "log2_pure", (unsigned long)_count, _name,
+           _phases[0], _phases[1], _phases[2]);
+
+    return;
+}
+
+// d_tests_double_log2_refs
+//   log2_pure and log10_pure at every reference of math_tests_log2_refs.h
+// and math_tests_log10_refs.h, their phases each reached (S621).
+static void
+d_tests_double_log2_refs(void)
+{
+    long phases[4][3];
+    int  t = 0;
+
+    for (t = 0; t < 2; ++t)
+    {
+        const bool ten = (t == 1);
+
+        d_tests_scaled_group("random",
+                             ten ? g_ref_log10_d_random : g_ref_log2_d_random,
+                             ten ? D_TESTS_COUNT(g_ref_log10_d_random)
+                                 : D_TESTS_COUNT(g_ref_log2_d_random),
+                             ten, phases[0]);
+        d_tests_scaled_group("near-midpoint",
+                             ten ? g_ref_log10_d_near : g_ref_log2_d_near,
+                             ten ? D_TESTS_COUNT(g_ref_log10_d_near)
+                                 : D_TESTS_COUNT(g_ref_log2_d_near),
+                             ten, phases[1]);
+        d_tests_scaled_group("hard",
+                             ten ? g_ref_log10_d_hard : g_ref_log2_d_hard,
+                             ten ? D_TESTS_COUNT(g_ref_log10_d_hard)
+                                 : D_TESTS_COUNT(g_ref_log2_d_hard),
+                             ten, phases[2]);
+        d_tests_scaled_group("edge",
+                             ten ? g_ref_log10_d_edges : g_ref_log2_d_edges,
+                             ten ? D_TESTS_COUNT(g_ref_log10_d_edges)
+                                 : D_TESTS_COUNT(g_ref_log2_d_edges),
+                             ten, phases[3]);
+
+        // the second phase decides the near ones, the third the hard ones
+        D_TESTS_EXPECT(phases[1][1] > 0,
+                       ten ? "d log10_pure's second phase is reached"
+                           : "d log2_pure's second phase is reached", 0);
+        D_TESTS_EXPECT(phases[2][2] > 0,
+                       ten ? "d log10_pure's third phase is reached"
+                           : "d log2_pure's third phase is reached", 0);
+    }
+
+    return;
+}
+
+// d_tests_double_log2_paths
+//   log2_pure and log10_pure (S621): the phases' value, bit for bit, at four
+// million random arguments each - random positive patterns, the subnormals
+// among them, and [1/2, 2] - and the plain names the pure forms there
+// (ruling 12, S623), but under D_CFG_MATH_LIBRARY 1, where they are the
+// library's from C++11; each power of 2's exponent its log2_pure, and 10^0
+// to 10^22's their log10_pure, exactly. Run last, after exp2's.
+static void
+d_tests_double_log2_paths(void)
+{
+    long i = 0;
+    int  k = 0;
+
+    for (i = 0; i < 8000000; ++i)
+    {
+        const bool ten = ((i % 2) == 1);
+        // stored, so x is a double, as d_tests_double's are
+        volatile double stored = 0.0;
+        double          x      = 0.0;
+        double          c      = 0.0;
+
+        if ((i % 4) < 2)
+        {
+            // a random positive pattern, the subnormals among them
+            d_tests_pattern_d(&x, 1);
+        }
+        else
+        {
+            stored = 0.5 + (1.5 * d_tests_unit());
+            x      = stored;
+        }
+
+        if ( (!(x > 0.0)) || (x == 1.0) || (x > DBL_MAX) )
+        {
+            continue;
+        }
+
+        c = d_tests_scaled_pure(x, ten);
+        D_TESTS_EXPECT(d_tests_same_dbl(c, d_tests_scaled_by_phases(x, ten)),
+                       ten ? "d log10_pure is its phases'"
+                           : "d log2_pure is its phases'", x);
+#if !D_MATH_LIBRARY_EVERYWHERE
+        D_TESTS_EXPECT(
+            d_tests_same_dbl(ten ? d_math_log10_dbl(x) : d_math_log2_dbl(x),
+                             c),
+            ten ? "d log10 is log10_pure" : "d log2 is log2_pure", x);
+#else
+        // the C library's under D_CFG_MATH_LIBRARY 1; but log2 log2_pure in
+        // C++ before C++11, which has none
+        D_TESTS_EXPECT(
+            d_tests_same_dbl(ten ? d_math_log10_dbl(x) : d_math_log2_dbl(x),
+                             ten ? g_log10(x)
+                                 : (D_TESTS_PLAIN_C99_IS_OURS ? c
+                                                              : g_log2(x))),
+            "d log2 and log10 are the library's under D_CFG_MATH_LIBRARY 1",
+            x);
+#endif  // !D_MATH_LIBRARY_EVERYWHERE
+    }
+
+    // the powers of 2 and of 10, exactly
+    for (k = -1074; k <= 1023; ++k)
+    {
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_log2_pure_dbl(
+                                            ldexp(1.0, k)),
+                                        (double)k),
+                       "d log2_pure of a power of 2 is its exponent", k);
+    }
+
+    {
+        double p = 1.0;
+
+        for (k = 0; k <= 22; ++k)
+        {
+            D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_log10_pure_dbl(p),
+                                            (double)k),
+                           "d log10_pure of 10^k is k, k from 0 to 22", k);
+            p *= 10.0;
+        }
+    }
+
+    printf("double: log2_pure and log10_pure are their phases' at 8000000 "
+           "arguments, and exact at the powers\n");
+
+    return;
+}
+
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
 // d_tests_double_bases
@@ -2130,16 +2390,25 @@ d_tests_specials(void)
 #else
     D_TESTS_EXPECT(d_tests_same_f(d_math_log_f(three_f), g_logf(three_f)),
                    "f log", 0);
-    D_TESTS_EXPECT(
-        (d_tests_same_dbl(d_math_log10_dbl(three), g_log10(three))) &&
-        (d_tests_same_f(d_math_log10_f(three_f), g_log10f(three_f))),
-        "log10 is the C library's", 0);
+    D_TESTS_EXPECT(d_tests_same_f(d_math_log10_f(three_f), g_log10f(three_f)),
+                   "f log10 is the C library's", 0);
+    // the double log10, log10_pure wherever double is evaluated in double
+    // (ruling 12, S623), as exp is
+#if ( !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE )
+    D_TESTS_EXPECT(d_tests_same_dbl(d_math_log10_dbl(three),
+                                    d_internal_math_log10_pure_dbl(three)),
+                   "d log10 is log10_pure", 0);
+#else
+    D_TESTS_EXPECT(d_tests_same_dbl(d_math_log10_dbl(three), g_log10(three)),
+                   "d log10 is the C library's where double is evaluated "
+                   "wider or D_CFG_MATH_LIBRARY is 1", 0);
+#endif  // ( !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE )
 #endif  // D_MATH_OURS
 
     // and exp2 and log2 too, but in C++ before C++11, which has neither,
-    // where they are exp2_pure and log2_pure; and the double exp2, which is
-    // exp2_pure wherever double is evaluated in double (ruling 12, S618),
-    // as exp is
+    // where they are exp2_pure and log2_pure; and the double exp2 and log2,
+    // exp2_pure and log2_pure wherever double is evaluated in double (ruling
+    // 12, S618, S623), as exp is
 #if D_TESTS_PLAIN_C99_IS_OURS
     D_TESTS_EXPECT(
         (d_tests_same_dbl(d_math_exp2_dbl(one_and_half),
@@ -2149,18 +2418,19 @@ d_tests_specials(void)
         "exp2 and log2 are exp2_pure and log2_pure before C++11", 0);
 #else
 #if ( !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE )
-    D_TESTS_EXPECT(d_tests_same_dbl(d_math_exp2_dbl(one_and_half),
-                                    d_internal_math_exp2_pure_dbl(
-                                        one_and_half)),
-                   "d exp2 is exp2_pure", 0);
+    D_TESTS_EXPECT(
+        (d_tests_same_dbl(d_math_exp2_dbl(one_and_half),
+                          d_internal_math_exp2_pure_dbl(one_and_half))) &&
+        (d_tests_same_dbl(d_math_log2_dbl(three),
+                          d_internal_math_log2_pure_dbl(three))),
+        "d exp2 and log2 are exp2_pure and log2_pure", 0);
 #else
-    D_TESTS_EXPECT(d_tests_same_dbl(d_math_exp2_dbl(one_and_half),
-                                    g_exp2(one_and_half)),
-                   "d exp2 is the C library's where double is evaluated "
-                   "wider or D_CFG_MATH_LIBRARY is 1", 0);
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_exp2_dbl(one_and_half),
+                                      g_exp2(one_and_half))) &&
+                    (d_tests_same_dbl(d_math_log2_dbl(three), g_log2(three))),
+                    "d exp2 and log2 are the C library's where double is "
+                    "evaluated wider or D_CFG_MATH_LIBRARY is 1", 0);
 #endif  // ( !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE )
-    D_TESTS_EXPECT(d_tests_same_dbl(d_math_log2_dbl(three), g_log2(three)),
-                   "log2 is the C library's", 0);
 #endif  // D_TESTS_PLAIN_C99_IS_OURS
 
     return;
@@ -2932,6 +3202,60 @@ d_tests_constant_evaluation_exp2_d(void)
     return;
 }
 
+// and log2_pure and log10_pure (S621): math_tests_log2_refs.h's and
+// math_tests_log10_refs.h's near, which the second phase decides; hard,
+// which only the third decides
+static constexpr double g_clog2_two  =
+    d_internal_math_log2_pure_dbl(1.3905951842380752e+56);
+static constexpr double g_clog2_three =
+    d_internal_math_log2_pure_dbl(1.3863512154803061e+308);
+static constexpr double g_clog2_three_below =
+    d_internal_math_log2_pure_dbl(2.3130827619869481e-241);
+static constexpr double g_clog10_two =
+    d_internal_math_log10_pure_dbl(0.80626605960553166);
+static constexpr double g_clog10_three =
+    d_internal_math_log10_pure_dbl(9.5876429821960408e-302);
+
+static_assert(g_clog2_two == 186.50367581215497,
+              "log2_pure where its second phase decides");
+static_assert(g_clog2_three == 1023.6251460186006,
+              "log2_pure near the top where only its third phase decides");
+static_assert(g_clog2_three_below == -799.37485398139938,
+              "log2_pure below 1 where only its third phase decides");
+static_assert(g_clog10_two == -0.093521621778565142,
+              "log10_pure where its second phase decides");
+static_assert(g_clog10_three == -301.0182881462851,
+              "log10_pure where only its third phase decides");
+
+// d_tests_constant_evaluation_log2_d
+//   the double log2_pure's and log10_pure's constants are the run time's
+// results, bit for bit, through each of their phases, as exp_pure's are.
+static void
+d_tests_constant_evaluation_log2_d(void)
+{
+    volatile double two2     = 1.3905951842380752e+56;
+    volatile double hard2    = 1.3863512154803061e+308;
+    volatile double hard2_lo = 2.3130827619869481e-241;
+    volatile double two10    = 0.80626605960553166;
+    volatile double hard10   = 9.5876429821960408e-302;
+
+    D_TESTS_EXPECT(
+        (d_tests_same_dbl(g_clog2_two,
+                          d_internal_math_log2_pure_dbl(two2))) &&
+        (d_tests_same_dbl(g_clog2_three,
+                          d_internal_math_log2_pure_dbl(hard2))) &&
+        (d_tests_same_dbl(g_clog2_three_below,
+                          d_internal_math_log2_pure_dbl(hard2_lo))) &&
+        (d_tests_same_dbl(g_clog10_two,
+                          d_internal_math_log10_pure_dbl(two10))) &&
+        (d_tests_same_dbl(g_clog10_three,
+                          d_internal_math_log10_pure_dbl(hard10))),
+        "constant evaluation agrees with the run time: d log2_pure and "
+        "log10_pure, through each of their phases", 0);
+
+    return;
+}
+
 // d_tests_constant_evaluation_log_d
 //   the double log_pure's constants are the run time's results, bit for bit,
 // through each of its phases, as exp_pure's are.
@@ -2996,6 +3320,7 @@ d_tests_constant_evaluation(void)
     d_tests_constant_evaluation_exp_d();
     d_tests_constant_evaluation_exp2_d();
     d_tests_constant_evaluation_log_d();
+    d_tests_constant_evaluation_log2_d();
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
     D_TESTS_EXPECT(
@@ -3117,6 +3442,8 @@ main(int _argc, char** _argv)
 #if !D_MATH_DBL_EVAL_WIDE
     d_tests_double_exp2_refs();
     d_tests_double_exp2_paths();
+    d_tests_double_log2_refs();
+    d_tests_double_log2_paths();
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
     printf("t_exponential: %ld checks, %ld failures\n", g_checks, g_failures);
