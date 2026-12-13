@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/c/djinterp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -219,11 +219,11 @@ TABLE OF CONTENTS
 
 // 1.2.12
 // D_KEYWORD_MESSAGE
-//   keyword: resolves to `message`.
+//   keyword: resolves to `msg`.
 // Used for variables, macros, namespaces, etc. that convey (usually string-
 // based) human-readable information that is conveyed to the user, often
 // (but not limited to) debugging and error-handling.
-#define D_KEYWORD_MESSAGE            message
+#define D_KEYWORD_MESSAGE            msg
 
 // 1.2.13
 // D_KEYWORD_OPTION

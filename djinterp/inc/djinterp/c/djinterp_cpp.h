@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/c/djinterp_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -234,7 +234,7 @@ TABLE OF CONTENTS
 
 // 1.2.12
 // NS_MESSAGE
-//   namespace: the `message` namespace for variables, macros,
+//   namespace: the `msg` namespace for variables, macros,
 // and types that convey (usually string-based) human-readable
 // information. Often (but not limited to) debugging and
 // error-handling.
