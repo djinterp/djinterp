@@ -9,7 +9,7 @@
 * path:      /build/cmake/config/testing/djinterp/c/util/dregex/dregex_sizes_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, stderr
@@ -27,30 +27,40 @@ main(
     char* _argv[]
 )
 {
-    struct dj_test_suite_options options;
-    struct dj_test_suite*        suite;
-    int                          rc;
+    struct dj_test_suite_options options = {0};
 
     d_test_suite_options_init(&options);
-    rc = d_test_suite_options_parse(&options, _argc, _argv);
 
-    if (rc != 0)
+    const int parsed = d_test_suite_options_parse(&options,
+                                                  _argc,
+                                                  _argv);
+
+    // options that end the run: help asked for, or an option refused
+    if (parsed != 0)
     {
-        return (rc > 0) ? D_TEST_SUITE_EXIT_PASSED : D_TEST_SUITE_EXIT_ERROR;
+        return (parsed > 0)
+                 ? D_TEST_SUITE_EXIT_PASSED
+                 : D_TEST_SUITE_EXIT_ERROR;
     }
 
-    suite = d_test_suite_new();
+    struct dj_test_suite* const suite = d_test_suite_new();
 
+    // no suite, nothing to run
     if (!suite)
     {
-        fprintf(stderr, "fatal: could not create the test suite\n");
+        fprintf(stderr,
+                "fatal: could not create the test suite\n");
 
         return D_TEST_SUITE_EXIT_ERROR;
     }
 
-    d_test_suite_set_options(suite, &options);
+    d_test_suite_set_options(suite,
+                             &options);
     d_tests_dregex_sizes(suite);
-    rc = d_test_suite_run(suite, NULL);
+
+    const int rc = d_test_suite_run(suite,
+                                    NULL);
+
     d_test_suite_free(suite);
 
     return rc;

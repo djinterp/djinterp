@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/util/dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dregex.h"  // corresponding header
 // std
@@ -2565,6 +2565,9 @@ d_internal_capture_progress(
  * @param[in,out] _pc        the program counter.
  * @param[in,out] _position  the input position.
  * @return What the instruction did (dj_internal_step).
+ *
+ * Long as a dispatch on the instruction is: each opcode of the capture pass
+ * stepped in a few lines.
  */
 static
 enum dj_internal_step
@@ -3357,6 +3360,8 @@ d_internal_capture_state_new(
 /*
 d_regex_search_groups
   Locates a match and reports the extent of each capturing group.
+  Long as the window is fixed, the groups found in it and the buffers both
+passes share freed, each a few lines.
 NOTE:
   The simulation fixes the overall extent first, so this pass only chooses
   among the parses of one window.  Group assignment follows GNU regex, which

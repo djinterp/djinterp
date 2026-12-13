@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/util/dregex/dregex_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./dregex_tests.h"  // corresponding header
 // std
@@ -978,8 +978,8 @@ d_tests_groups(void)
                    4);
 
     // a pattern beyond the group limit is rejected rather than truncated
-    char many[(D_REGEX_GROUP_MAX * 3) + 8];
-    size_t used = 0;
+    char   many[(D_REGEX_GROUP_MAX * 3) + 8] = {0};
+    size_t used                              = 0;
 
     for (int group = 0; group < (D_REGEX_GROUP_MAX + 1); ++group)
     {

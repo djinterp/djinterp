@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/c/util/dregex/dregex_sizes_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./dregex_sizes_tests.h"  // corresponding header
 // djinterp
@@ -31,7 +31,8 @@
 static struct dj_test_suite* g_suite = NULL;
 
 // D_TESTS_DREGEX_SIZES_CHECK
-//   macro: records one check, named by what it checks, with its line.
+//   macro: records one check, named by what it checks, with its line.  A
+//   macro, so that __FILE__ and __LINE__ are the check's own.
 #define D_TESTS_DREGEX_SIZES_CHECK(_passed, _what)                            \
     (void)d_test_suite_check(g_suite, (_passed), (_what), __FILE__, __LINE__)
 
