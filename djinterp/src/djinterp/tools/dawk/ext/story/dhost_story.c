@@ -3438,18 +3438,22 @@ d_internal_story_sounds(
 //   as it writes a host function for each accessor, the functions alike but
 //   for their names and what they call.
 #define D_INTERNAL_SOUND_TEXT(_fn, _name, _accessor)                           \
-    static bool _fn(void*                 _user,                               \
-                    struct dj_awk_value** _args,                               \
-                    size_t                _count,                              \
-                    struct dj_awk_value*  _out,                                \
-                    char*                 _problem,                            \
-                    size_t                _capacity)                           \
+    static                                                                     \
+    bool                                                                       \
+    _fn(                                                                       \
+        void*                 _user,                                           \
+        struct dj_awk_value** _args,                                           \
+        size_t                _count,                                          \
+        struct dj_awk_value*  _out,                                            \
+        char*                 _problem,                                        \
+        size_t                _capacity                                        \
+    )                                                                          \
     {                                                                          \
         struct dj_host_story* const host = _user;                              \
                                                                                \
         (void)_count;                                                          \
                                                                                \
-        if (!d_internal_needs_story(host, _name, _problem, _capacity))        \
+        if (!d_internal_needs_story(host, _name, _problem, _capacity))         \
         {                                                                      \
             return false;                                                      \
         }                                                                      \
@@ -3466,18 +3470,22 @@ d_internal_story_sounds(
 //   macro: a host function giving one number of a sound: (n, l, k).  A
 //   macro for the reason D_INTERNAL_SOUND_TEXT is one.
 #define D_INTERNAL_SOUND_NUMBER(_fn, _name, _accessor)                         \
-    static bool _fn(void*                 _user,                               \
-                    struct dj_awk_value** _args,                               \
-                    size_t                _count,                              \
-                    struct dj_awk_value*  _out,                                \
-                    char*                 _problem,                            \
-                    size_t                _capacity)                           \
+    static                                                                     \
+    bool                                                                       \
+    _fn(                                                                       \
+        void*                 _user,                                           \
+        struct dj_awk_value** _args,                                           \
+        size_t                _count,                                          \
+        struct dj_awk_value*  _out,                                            \
+        char*                 _problem,                                        \
+        size_t                _capacity                                        \
+    )                                                                          \
     {                                                                          \
         struct dj_host_story* const host = _user;                              \
                                                                                \
         (void)_count;                                                          \
                                                                                \
-        if (!d_internal_needs_story(host, _name, _problem, _capacity))        \
+        if (!d_internal_needs_story(host, _name, _problem, _capacity))         \
         {                                                                      \
             return false;                                                      \
         }                                                                      \
