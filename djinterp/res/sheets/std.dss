@@ -109,13 +109,34 @@ file[lang="c++"] identifier[text=std] + punctuator[text="::"] + identifier:is([t
     severity:  error;
 }
 
-#  ── C++11's constexpr, and C++14's ────────────────────────────────
-#  D_CONSTEXPR is `constexpr` from C++11, whose constexpr function is
-#  one return statement: a loop in one is ill-formed until C++14.  The
-#  root's D_CONSTEXPR_CPP14 is `constexpr` from C++14 and nothing below
-#  it, the spelling such a function takes.  A member of a class
-#  template is a function like any other.
-file[lang="c++"] fn-def[pp-depth=0]:has(> identifier[text=D_CONSTEXPR]):has(statement:is([kind=for], [kind=while], [kind=do])) {
-    violation: "a D_CONSTEXPR function that loops, which C++11 cannot be constant: D_CONSTEXPR_CPP14";
+#  ── constexpr's levels ────────────────────────────────────────────
+#  The root's constexpr family names the standard whose rules a
+#  function's body meets (ruled 2026.12.13): D_CONSTEXPR and its
+#  compounds, and D_CONSTEXPR_REQ, are C++11's, under which a constexpr
+#  function is one return statement; D_CONSTEXPR_CPP14, _CPP17, _CPP20
+#  and _CPP23, each alone or with _INLINE, are `constexpr` from that
+#  standard and nothing below it.  A body that uses what only a later
+#  standard lets a constexpr function hold names that standard: a loop,
+#  C++14; a try block, C++20; a goto, or a static or thread_local
+#  local, C++23.  The census finds the rest (an uninitialized local, a
+#  virtual call), since a declared name's type is not the sheet's to
+#  know, and what a conditional guards in the body, as a header both
+#  languages compile keeps a C branch C++ never sees.  A member of a
+#  class template is a function like any other, and a header both
+#  languages compile is held to the same rules.
+file fn-def[pp-depth=0]:has(> identifier:is([text=D_CONSTEXPR], [text=D_STATIC_CONSTEXPR], [text=D_CONSTEXPR_INLINE], [text=D_STATIC_CONSTEXPR_INLINE], [text=D_CONSTEXPR_REQ])):has(statement:is([kind=for], [kind=while], [kind=do]):not([pp-depth>0])) {
+    violation: "a constexpr function of C++11's rules that loops, which C++11 cannot make constant: D_CONSTEXPR_CPP14";
+    severity:  error;
+}
+file fn-def[pp-depth=0]:has(> identifier:is([text=D_CONSTEXPR], [text=D_STATIC_CONSTEXPR], [text=D_CONSTEXPR_INLINE], [text=D_STATIC_CONSTEXPR_INLINE], [text=D_CONSTEXPR_REQ], [text=D_CONSTEXPR_CPP14], [text=D_CONSTEXPR_CPP17], [text=D_CONSTEXPR_CPP14_INLINE], [text=D_CONSTEXPR_CPP17_INLINE])):has(statement[kind=try]:not([pp-depth>0])) {
+    violation: "a constexpr function below C++20's rules with a try block, which only C++20 can make constant: D_CONSTEXPR_CPP20";
+    severity:  error;
+}
+file fn-def[pp-depth=0]:has(> identifier:is([text=D_CONSTEXPR], [text=D_STATIC_CONSTEXPR], [text=D_CONSTEXPR_INLINE], [text=D_STATIC_CONSTEXPR_INLINE], [text=D_CONSTEXPR_REQ], [text=D_CONSTEXPR_CPP14], [text=D_CONSTEXPR_CPP17], [text=D_CONSTEXPR_CPP14_INLINE], [text=D_CONSTEXPR_CPP17_INLINE], [text=D_CONSTEXPR_CPP20], [text=D_CONSTEXPR_CPP20_INLINE])):has(statement[kind=goto]:not([pp-depth>0])) {
+    violation: "a constexpr function below C++23's rules with a goto, which only C++23 can make constant: D_CONSTEXPR_CPP23";
+    severity:  error;
+}
+file fn-def[pp-depth=0]:has(> identifier:is([text=D_CONSTEXPR], [text=D_STATIC_CONSTEXPR], [text=D_CONSTEXPR_INLINE], [text=D_STATIC_CONSTEXPR_INLINE], [text=D_CONSTEXPR_REQ], [text=D_CONSTEXPR_CPP14], [text=D_CONSTEXPR_CPP17], [text=D_CONSTEXPR_CPP14_INLINE], [text=D_CONSTEXPR_CPP17_INLINE], [text=D_CONSTEXPR_CPP20], [text=D_CONSTEXPR_CPP20_INLINE])):has(declaration:not([pp-depth>0]):has(> keyword:is([text=static], [text=thread_local]))) {
+    violation: "a constexpr function below C++23's rules with a static or thread_local local, which only C++23 can hold: D_CONSTEXPR_CPP23";
     severity:  error;
 }
