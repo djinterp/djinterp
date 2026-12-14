@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/ftps/ftps.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"  // corresponding header
 // std
@@ -290,9 +290,9 @@ d_ftps_internal_transport_error(
     return d_tls_session_transport_error(session);
 }
 
-// g_ftps_tls
+// dj_internal_ftps_tls
 //   constant: the TLS layer's functions, the same for every client.
-static const struct dj_ftp_security_ops g_ftps_tls =
+static const struct dj_ftp_security_ops dj_internal_ftps_tls =
 {
     "TLS",
     d_ftps_internal_honours,
@@ -364,7 +364,7 @@ d_ftps_client_init(
                       _options);
     _client->tls = _tls;
     d_ftp_client_set_security(&_client->ftp,
-                              &g_ftps_tls,
+                              &dj_internal_ftps_tls,
                               _client);
 
     return;

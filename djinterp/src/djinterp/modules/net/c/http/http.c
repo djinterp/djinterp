@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/http/http.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/http/http.h"  // corresponding header
 // std
@@ -131,7 +131,7 @@ static const struct dj_http_reason REASONS[] =
  */
 static
 bool
-d_http_is_tchar(
+d_internal_is_tchar(
     char _c
 )
 {
@@ -457,7 +457,7 @@ d_http_is_token(
     for (size_t i = 0u; i < _text.length; ++i)
     {
         // a byte no token may hold
-        if (!d_http_is_tchar(_text.data[i]))
+        if (!d_internal_is_tchar(_text.data[i]))
         {
             return false;
         }

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_resolve.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -61,7 +61,7 @@ static const struct dj_net_url_dot_rule DOT_RULES[] =
  */
 static
 size_t
-d_net_url_last_slash(
+d_internal_url_last_slash(
     const char* _path,
     size_t      _out
 )
@@ -89,7 +89,7 @@ d_net_url_last_slash(
  */
 static
 const struct dj_net_url_dot_rule*
-d_net_url_dot_rule_at(
+d_internal_url_dot_rule_at(
     const char* _path,
     size_t      _in,
     size_t      _end
@@ -130,7 +130,7 @@ d_net_url_dot_rule_at(
  */
 static
 size_t
-d_net_url_remove_dots(
+d_internal_url_remove_dots(
     char*  _path,
     size_t _length
 )
@@ -141,9 +141,10 @@ d_net_url_remove_dots(
     // until the input is used up
     while (in < _length)
     {
-        const struct dj_net_url_dot_rule* rule = d_net_url_dot_rule_at(_path,
-                                                                       in,
-                                                                       _length);
+        const struct dj_net_url_dot_rule* rule = d_internal_url_dot_rule_at(
+                                                     _path,
+                                                     in,
+                                                     _length);
 
         // steps A to D: consume the pattern, perhaps leaving a '/'
         if (rule)
@@ -156,8 +157,8 @@ d_net_url_remove_dots(
                 _path[in] = '/';
             }
 
-            out = (rule->pop) ? d_net_url_last_slash(_path,
-                                                     out)
+            out = (rule->pop) ? d_internal_url_last_slash(_path,
+                                                          out)
                               : out;
 
             continue;
@@ -192,7 +193,7 @@ d_net_url_remove_dots(
  */
 static
 void
-d_net_url_drop_dots(
+d_internal_url_drop_dots(
     struct dj_net_url_writer* _writer,
     size_t                    _start
 )
@@ -201,7 +202,7 @@ d_net_url_drop_dots(
     if ( (_writer->buffer) &&
          (_writer->length < _writer->capacity) )
     {
-        _writer->length = _start + d_net_url_remove_dots(
+        _writer->length = _start + d_internal_url_remove_dots(
                                        _writer->buffer + _start,
                                        _writer->length - _start);
     }
@@ -221,7 +222,7 @@ d_net_url_drop_dots(
  */
 static
 void
-d_net_url_merge(
+d_internal_url_merge(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _base,
     const struct dj_net_url*  _reference
@@ -240,19 +241,19 @@ d_net_url_merge(
     if ( (_base->has_authority) &&
          (_base->path.length == 0u) )
     {
-        d_net_url_put_char(_writer,
-                           '/');
+        d_internal_url_put_char(_writer,
+                                '/');
     }
     else
     {
-        d_net_url_put(_writer,
-                      d_net_url_view(_base->path,
-                                     0u,
-                                     keep));
+        d_internal_url_put(_writer,
+                           d_internal_url_view(_base->path,
+                                               0u,
+                                               keep));
     }
 
-    d_net_url_put(_writer,
-                  _reference->path);
+    d_internal_url_put(_writer,
+                       _reference->path);
 
     return;
 }
@@ -270,7 +271,7 @@ d_net_url_merge(
  */
 static
 void
-d_net_url_resolve_path(
+d_internal_url_resolve_path(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _base,
     const struct dj_net_url*  _reference,
@@ -285,8 +286,8 @@ d_net_url_resolve_path(
     if ( (!_own_authority) &&
          (_reference->path.length == 0u) )
     {
-        d_net_url_put(_writer,
-                      _base->path);
+        d_internal_url_put(_writer,
+                           _base->path);
 
         return;
     }
@@ -295,18 +296,18 @@ d_net_url_resolve_path(
     if ( (_own_authority) ||
          (absolute) )
     {
-        d_net_url_put(_writer,
-                      _reference->path);
+        d_internal_url_put(_writer,
+                           _reference->path);
     }
     else
     {
-        d_net_url_merge(_writer,
-                        _base,
-                        _reference);
+        d_internal_url_merge(_writer,
+                             _base,
+                             _reference);
     }
 
-    d_net_url_drop_dots(_writer,
-                        start);
+    d_internal_url_drop_dots(_writer,
+                             start);
 
     return;
 }
@@ -358,30 +359,30 @@ d_net_url_resolve(
                              (_reference->path.length > 0u) ||
                              (_reference->has_query) );
 
-    d_net_url_put(&out,
-                  (own_scheme) ? _reference->scheme
-                               : _base->scheme);
-    d_net_url_put_char(&out,
-                       ':');
+    d_internal_url_put(&out,
+                       (own_scheme) ? _reference->scheme
+                                    : _base->scheme);
+    d_internal_url_put_char(&out,
+                            ':');
 
     // the chosen authority, when it exists
     if (authority->has_authority)
     {
-        d_net_url_put_authority(&out,
-                                authority);
+        d_internal_url_put_authority(&out,
+                                     authority);
     }
 
-    d_net_url_resolve_path(&out,
-                           _base,
-                           _reference,
-                           own_authority);
-    d_net_url_put_tail(&out,
-                       (own_query) ? _reference
-                                   : _base,
-                       _reference);
+    d_internal_url_resolve_path(&out,
+                                _base,
+                                _reference,
+                                own_authority);
+    d_internal_url_put_tail(&out,
+                            (own_query) ? _reference
+                                        : _base,
+                            _reference);
 
-    return d_net_url_finish(&out,
-                            _length);
+    return d_internal_url_finish(&out,
+                                 _length);
 }
 
 /**
@@ -397,7 +398,7 @@ d_net_url_resolve(
  */
 static
 void
-d_net_url_put_normal(
+d_internal_url_put_normal(
     struct dj_net_url_writer* _writer,
     struct dj_pack_text       _text,
     bool                      _lower
@@ -421,18 +422,18 @@ d_net_url_put_normal(
             c  = (char)value;
 
             // an escaped reserved or other byte stays escaped
-            if (!d_net_url_is_unreserved(c))
+            if (!d_internal_url_is_unreserved(c))
             {
-                d_net_url_put_escape(_writer,
-                                     (unsigned char)value);
+                d_internal_url_put_escape(_writer,
+                                          (unsigned char)value);
 
                 continue;
             }
         }
 
-        d_net_url_put_char(_writer,
-                           (_lower) ? d_net_ascii_lower(c)
-                                    : c);
+        d_internal_url_put_char(_writer,
+                                (_lower) ? d_net_ascii_lower(c)
+                                         : c);
     }
 
     return;
@@ -449,36 +450,36 @@ d_net_url_put_normal(
  */
 static
 void
-d_net_url_put_normal_host(
+d_internal_url_put_normal_host(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _url
 )
 {
     const size_t zone = (_url->host_kind == D_NET_URL_HOST_IPV6)
-                            ? d_net_url_find_char(_url->host,
-                                                  0u,
-                                                  _url->host.length,
-                                                  '%')
+                            ? d_internal_url_find_char(_url->host,
+                                                       0u,
+                                                       _url->host.length,
+                                                       '%')
                             : _url->host.length;
 
     // IPvFuture's text has no defined case
     if (_url->host_kind == D_NET_URL_HOST_IPVFUTURE)
     {
-        d_net_url_put(_writer,
-                      _url->host);
+        d_internal_url_put(_writer,
+                           _url->host);
 
         return;
     }
 
-    d_net_url_put_normal(_writer,
-                         d_net_url_view(_url->host,
-                                        0u,
-                                        zone),
-                         true);
-    d_net_url_put(_writer,
-                  d_net_url_view(_url->host,
-                                 zone,
-                                 _url->host.length));
+    d_internal_url_put_normal(_writer,
+                              d_internal_url_view(_url->host,
+                                                  0u,
+                                                  zone),
+                              true);
+    d_internal_url_put(_writer,
+                       d_internal_url_view(_url->host,
+                                           zone,
+                                           _url->host.length));
 
     return;
 }
@@ -494,7 +495,7 @@ d_net_url_put_normal_host(
  */
 static
 void
-d_net_url_put_normal_authority(
+d_internal_url_put_normal_authority(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _url
 )
@@ -504,29 +505,29 @@ d_net_url_put_normal_authority(
     // the port text, in canonical decimal
     char port[D_NET_PORT_TEXT_MAX + 1] = { 0 };
 
-    d_net_url_put_char(_writer,
-                       '/');
-    d_net_url_put_char(_writer,
-                       '/');
+    d_internal_url_put_char(_writer,
+                            '/');
+    d_internal_url_put_char(_writer,
+                            '/');
 
     // userinfo keeps its case
     if (_url->has_userinfo)
     {
-        d_net_url_put_normal(_writer,
-                             _url->userinfo,
-                             false);
-        d_net_url_put_char(_writer,
-                           '@');
+        d_internal_url_put_normal(_writer,
+                                  _url->userinfo,
+                                  false);
+        d_internal_url_put_char(_writer,
+                                '@');
     }
 
-    d_net_url_put_bracket(_writer,
-                          _url,
-                          '[');
-    d_net_url_put_normal_host(_writer,
-                              _url);
-    d_net_url_put_bracket(_writer,
-                          _url,
-                          ']');
+    d_internal_url_put_bracket(_writer,
+                               _url,
+                               '[');
+    d_internal_url_put_normal_host(_writer,
+                                   _url);
+    d_internal_url_put_bracket(_writer,
+                               _url,
+                               ']');
 
     // a port that says something
     if ( (_url->has_port)              &&
@@ -539,10 +540,10 @@ d_net_url_put_normal_authority(
                                                             port,
                                                             sizeof(port)) };
 
-        d_net_url_put_char(_writer,
-                           ':');
-        d_net_url_put(_writer,
-                      text);
+        d_internal_url_put_char(_writer,
+                                ':');
+        d_internal_url_put(_writer,
+                           text);
     }
 
     return;
@@ -557,7 +558,7 @@ d_net_url_put_normal_authority(
  */
 static
 void
-d_net_url_put_normal_tail(
+d_internal_url_put_normal_tail(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _url
 )
@@ -565,21 +566,21 @@ d_net_url_put_normal_tail(
     // the query
     if (_url->has_query)
     {
-        d_net_url_put_char(_writer,
-                           '?');
-        d_net_url_put_normal(_writer,
-                             _url->query,
-                             false);
+        d_internal_url_put_char(_writer,
+                                '?');
+        d_internal_url_put_normal(_writer,
+                                  _url->query,
+                                  false);
     }
 
     // the fragment
     if (_url->has_fragment)
     {
-        d_net_url_put_char(_writer,
-                           '#');
-        d_net_url_put_normal(_writer,
-                             _url->fragment,
-                             false);
+        d_internal_url_put_char(_writer,
+                                '#');
+        d_internal_url_put_normal(_writer,
+                                  _url->fragment,
+                                  false);
     }
 
     return;
@@ -615,45 +616,45 @@ d_net_url_normalize(
     // the scheme, lowercased, and its ':'
     if (_url->scheme.length > 0u)
     {
-        d_net_url_put_normal(&out,
-                             _url->scheme,
-                             true);
-        d_net_url_put_char(&out,
-                           ':');
+        d_internal_url_put_normal(&out,
+                                  _url->scheme,
+                                  true);
+        d_internal_url_put_char(&out,
+                                ':');
     }
 
     // the authority
     if (_url->has_authority)
     {
-        d_net_url_put_normal_authority(&out,
-                                       _url);
+        d_internal_url_put_normal_authority(&out,
+                                            _url);
     }
 
     const size_t path = out.length;
 
-    d_net_url_put_normal(&out,
-                         _url->path,
-                         false);
+    d_internal_url_put_normal(&out,
+                              _url->path,
+                              false);
 
     // an empty web path is "/"
     if ( (_url->has_authority)       &&
          (_url->path.length == 0u)   &&
          (d_net_url_internal_is_web_scheme(_url->scheme)) )
     {
-        d_net_url_put_char(&out,
-                           '/');
+        d_internal_url_put_char(&out,
+                                '/');
     }
 
     // dot segments go only from an absolute reference
     if (d_net_url_is_absolute(_url))
     {
-        d_net_url_drop_dots(&out,
-                            path);
+        d_internal_url_drop_dots(&out,
+                                 path);
     }
 
-    d_net_url_put_normal_tail(&out,
-                              _url);
+    d_internal_url_put_normal_tail(&out,
+                                   _url);
 
-    return d_net_url_finish(&out,
-                            _length);
+    return d_internal_url_finish(&out,
+                                 _length);
 }

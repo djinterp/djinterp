@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/net_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -36,7 +36,7 @@
  */
 static
 size_t
-d_net_url_find(
+d_internal_url_find(
     struct dj_pack_text _text,
     size_t              _start,
     const char*         _set
@@ -74,7 +74,7 @@ d_net_url_find(
  */
 static
 enum dj_net_url_error
-d_net_url_scan(
+d_internal_url_scan(
     struct dj_pack_text   _part,
     size_t                _offset,
     dj_net_url_allows     _allows,
@@ -125,7 +125,7 @@ d_net_url_scan(
  */
 static
 bool
-d_net_url_take_octet(
+d_internal_url_take_octet(
     struct dj_pack_text _text,
     size_t*             _pos
 )
@@ -159,7 +159,7 @@ d_net_url_take_octet(
  */
 static
 bool
-d_net_url_is_ipv4(
+d_internal_url_is_ipv4(
     struct dj_pack_text _text
 )
 {
@@ -169,8 +169,8 @@ d_net_url_is_ipv4(
     for (unsigned int octet = 0u; octet < 4u; ++octet)
     {
         // a malformed octet ends it
-        if (!d_net_url_take_octet(_text,
-                                  &pos))
+        if (!d_internal_url_take_octet(_text,
+                                       &pos))
         {
             return false;
         }
@@ -204,7 +204,7 @@ d_net_url_is_ipv4(
  */
 static
 bool
-d_net_url_ipv6_step(
+d_internal_url_ipv6_step(
     struct dj_pack_text _text,
     size_t*             _pos,
     bool*               _compressed,
@@ -260,7 +260,7 @@ d_net_url_ipv6_step(
  */
 static
 bool
-d_net_url_is_ipv6(
+d_internal_url_is_ipv6(
     struct dj_pack_text _text
 )
 {
@@ -299,19 +299,20 @@ d_net_url_is_ipv6(
         {
             return ( ( (compressed) ? (groups <= 5u)
                                     : (groups == 6u) ) &&
-                     (d_net_url_is_ipv4(d_net_url_view(_text,
-                                                       start,
-                                                       _text.length))) );
+                     (d_internal_url_is_ipv4(d_internal_url_view(
+                                                 _text,
+                                                 start,
+                                                 _text.length))) );
         }
 
         groups += 1u;
 
         // an empty group, or a malformed separator
         if ( (pos == start) ||
-             (!d_net_url_ipv6_step(_text,
-                                   &pos,
-                                   &compressed,
-                                   &done)) )
+             (!d_internal_url_ipv6_step(_text,
+                                        &pos,
+                                        &compressed,
+                                        &done)) )
         {
             return false;
         }
@@ -330,7 +331,7 @@ d_net_url_is_ipv6(
  */
 static
 bool
-d_net_url_is_future(
+d_internal_url_is_future(
     struct dj_pack_text _inner
 )
 {
@@ -352,13 +353,13 @@ d_net_url_is_future(
         return false;
     }
 
-    return (d_net_url_scan(d_net_url_view(_inner,
-                                          pos + 1u,
-                                          _inner.length),
-                           0u,
-                           d_net_url_allows_future,
-                           D_NET_URL_ERROR_IP_LITERAL,
-                           &unused) == D_NET_URL_OK);
+    return (d_internal_url_scan(d_internal_url_view(_inner,
+                                                    pos + 1u,
+                                                    _inner.length),
+                                0u,
+                                d_internal_url_allows_future,
+                                D_NET_URL_ERROR_IP_LITERAL,
+                                &unused) == D_NET_URL_OK);
 }
 
 /**
@@ -371,7 +372,7 @@ d_net_url_is_future(
  */
 static
 enum dj_net_url_host
-d_net_url_literal_kind(
+d_internal_url_literal_kind(
     struct dj_pack_text _inner
 )
 {
@@ -380,36 +381,37 @@ d_net_url_literal_kind(
          ( (_inner.data[0] == 'v') ||
            (_inner.data[0] == 'V') ) )
     {
-        return (d_net_url_is_future(_inner)) ? D_NET_URL_HOST_IPVFUTURE
+        return (d_internal_url_is_future(_inner)) ? D_NET_URL_HOST_IPVFUTURE
                                               : D_NET_URL_HOST_NONE;
     }
 
-    const size_t zone   = d_net_url_find_char(_inner,
-                                              0u,
-                                              _inner.length,
-                                              '%');
+    const size_t zone   = d_internal_url_find_char(_inner,
+                                                   0u,
+                                                   _inner.length,
+                                                   '%');
     size_t       unused = 0u;
 
     // no zone: the whole literal is the address
     if (zone == _inner.length)
     {
-        return (d_net_url_is_ipv6(_inner)) ? D_NET_URL_HOST_IPV6
-                                           : D_NET_URL_HOST_NONE;
+        return (d_internal_url_is_ipv6(_inner)) ? D_NET_URL_HOST_IPV6
+                                                : D_NET_URL_HOST_NONE;
     }
 
     const bool zoned = ( (zone + 3u < _inner.length) &&
                          (_inner.data[zone + 1u] == '2') &&
                          (_inner.data[zone + 2u] == '5') &&
-                         (d_net_url_is_ipv6(d_net_url_view(_inner,
-                                                           0u,
-                                                           zone))) &&
-                         (d_net_url_scan(d_net_url_view(_inner,
-                                                        zone + 3u,
-                                                        _inner.length),
-                                         0u,
-                                         d_net_url_allows_zone,
-                                         D_NET_URL_ERROR_IP_LITERAL,
-                                         &unused) == D_NET_URL_OK) );
+                         (d_internal_url_is_ipv6(d_internal_url_view(_inner,
+                                                                     0u,
+                                                                     zone))) &&
+                         (d_internal_url_scan(d_internal_url_view(
+                                                  _inner,
+                                                  zone + 3u,
+                                                  _inner.length),
+                                              0u,
+                                              d_internal_url_allows_zone,
+                                              D_NET_URL_ERROR_IP_LITERAL,
+                                              &unused) == D_NET_URL_OK) );
 
     return (zoned) ? D_NET_URL_HOST_IPV6
                    : D_NET_URL_HOST_NONE;
@@ -433,16 +435,16 @@ d_net_url_literal_kind(
  */
 static
 enum dj_net_url_error
-d_net_url_take_scheme(
+d_internal_url_take_scheme(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
     size_t*             _pos,
     size_t*             _error_at
 )
 {
-    const size_t colon = d_net_url_find(_text,
-                                        0u,
-                                        ":/?#");
+    const size_t colon = d_internal_url_find(_text,
+                                             0u,
+                                             ":/?#");
 
     // no colon before the first delimiter: a relative reference
     if ( (colon == _text.length) ||
@@ -471,9 +473,9 @@ d_net_url_take_scheme(
         }
     }
 
-    _out->scheme = d_net_url_view(_text,
-                                  0u,
-                                  colon);
+    _out->scheme = d_internal_url_view(_text,
+                                       0u,
+                                       colon);
     *_pos = colon + 1u;
 
     return (colon == 0u) ? D_NET_URL_ERROR_SCHEME
@@ -495,7 +497,7 @@ d_net_url_take_scheme(
  */
 static
 enum dj_net_url_error
-d_net_url_take_port(
+d_internal_url_take_port(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
     size_t              _colon,
@@ -534,9 +536,9 @@ d_net_url_take_port(
     }
 
     _out->has_port  = true;
-    _out->port_text = d_net_url_view(_text,
-                                     _colon + 1u,
-                                     _end);
+    _out->port_text = d_internal_url_view(_text,
+                                          _colon + 1u,
+                                          _end);
     _out->port      = (dj_net_port)value;
 
     return D_NET_URL_OK;
@@ -558,7 +560,7 @@ d_net_url_take_port(
  */
 static
 enum dj_net_url_error
-d_net_url_take_literal(
+d_internal_url_take_literal(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
     size_t              _start,
@@ -566,10 +568,10 @@ d_net_url_take_literal(
     size_t*             _error_at
 )
 {
-    const size_t close = d_net_url_find_char(_text,
-                                             _start,
-                                             _end,
-                                             ']');
+    const size_t close = d_internal_url_find_char(_text,
+                                                  _start,
+                                                  _end,
+                                                  ']');
 
     // an unclosed bracket
     if (close == _end)
@@ -579,10 +581,10 @@ d_net_url_take_literal(
         return D_NET_URL_ERROR_IP_LITERAL;
     }
 
-    const struct dj_pack_text  inner = d_net_url_view(_text,
-                                                      _start + 1u,
-                                                      close);
-    const enum dj_net_url_host kind  = d_net_url_literal_kind(inner);
+    const struct dj_pack_text  inner = d_internal_url_view(_text,
+                                                           _start + 1u,
+                                                           close);
+    const enum dj_net_url_host kind  = d_internal_url_literal_kind(inner);
 
     // not an address, or something other than a port after the bracket
     if ( (kind == D_NET_URL_HOST_NONE) ||
@@ -598,11 +600,11 @@ d_net_url_take_literal(
     _out->host      = inner;
     _out->host_kind = kind;
 
-    return d_net_url_take_port(_text,
-                               _out,
-                               close + 1u,
-                               _end,
-                               _error_at);
+    return d_internal_url_take_port(_text,
+                                    _out,
+                                    close + 1u,
+                                    _end,
+                                    _error_at);
 }
 
 /**
@@ -621,7 +623,7 @@ d_net_url_take_literal(
  */
 static
 enum dj_net_url_error
-d_net_url_take_host(
+d_internal_url_take_host(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
     size_t              _start,
@@ -633,25 +635,26 @@ d_net_url_take_host(
     if ( (_start < _end) &&
          (_text.data[_start] == '[') )
     {
-        return d_net_url_take_literal(_text,
-                                      _out,
-                                      _start,
-                                      _end,
-                                      _error_at);
+        return d_internal_url_take_literal(_text,
+                                           _out,
+                                           _start,
+                                           _end,
+                                           _error_at);
     }
 
-    const size_t                colon = d_net_url_find_char(_text,
+    const size_t                colon = d_internal_url_find_char(_text,
+                                                                 _start,
+                                                                 _end,
+                                                                 ':');
+    const struct dj_pack_text   name  = d_internal_url_view(_text,
                                                             _start,
-                                                            _end,
-                                                            ':');
-    const struct dj_pack_text   name  = d_net_url_view(_text,
-                                                       _start,
-                                                       colon);
-    const enum dj_net_url_error found = d_net_url_scan(name,
-                                                       _start,
-                                                       d_net_url_allows_name,
-                                                       D_NET_URL_ERROR_HOST,
-                                                       _error_at);
+                                                            colon);
+    const enum dj_net_url_error found = d_internal_url_scan(
+                                            name,
+                                            _start,
+                                            d_internal_url_allows_name,
+                                            D_NET_URL_ERROR_HOST,
+                                            _error_at);
 
     // a character no name may hold
     if (found != D_NET_URL_OK)
@@ -660,14 +663,14 @@ d_net_url_take_host(
     }
 
     _out->host      = name;
-    _out->host_kind = (d_net_url_is_ipv4(name)) ? D_NET_URL_HOST_IPV4
-                                                : D_NET_URL_HOST_NAME;
+    _out->host_kind = (d_internal_url_is_ipv4(name)) ? D_NET_URL_HOST_IPV4
+                                                     : D_NET_URL_HOST_NAME;
 
-    return d_net_url_take_port(_text,
-                               _out,
-                               colon,
-                               _end,
-                               _error_at);
+    return d_internal_url_take_port(_text,
+                                    _out,
+                                    colon,
+                                    _end,
+                                    _error_at);
 }
 
 /**
@@ -687,7 +690,7 @@ d_net_url_take_host(
  */
 static
 enum dj_net_url_error
-d_net_url_take_authority_body(
+d_internal_url_take_authority_body(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
     size_t              _first,
@@ -697,10 +700,10 @@ d_net_url_take_authority_body(
 {
     const size_t first = _first;
     const size_t end   = _end;
-    const size_t at    = d_net_url_find_char(_text,
-                                             first,
-                                             end,
-                                             '@');
+    const size_t at    = d_internal_url_find_char(_text,
+                                                  first,
+                                                  end,
+                                                  '@');
 
     _out->has_authority = true;
     _out->host_kind     = D_NET_URL_HOST_NAME;
@@ -708,12 +711,12 @@ d_net_url_take_authority_body(
     // userinfo, before the '@'
     if (at < end)
     {
-        const enum dj_net_url_error user = d_net_url_scan(
-                                               d_net_url_view(_text,
-                                                              first,
-                                                              at),
+        const enum dj_net_url_error user = d_internal_url_scan(
+                                               d_internal_url_view(_text,
+                                                                   first,
+                                                                   at),
                                                first,
-                                               d_net_url_allows_userinfo,
+                                               d_internal_url_allows_userinfo,
                                                D_NET_URL_ERROR_USERINFO,
                                                _error_at);
 
@@ -724,17 +727,17 @@ d_net_url_take_authority_body(
         }
 
         _out->has_userinfo = true;
-        _out->userinfo     = d_net_url_view(_text,
-                                            first,
-                                            at);
+        _out->userinfo     = d_internal_url_view(_text,
+                                                 first,
+                                                 at);
     }
 
-    return d_net_url_take_host(_text,
-                               _out,
-                               (at < end) ? at + 1u
-                                          : first,
-                               end,
-                               _error_at);
+    return d_internal_url_take_host(_text,
+                                    _out,
+                                    (at < end) ? at + 1u
+                                               : first,
+                                    end,
+                                    _error_at);
 }
 
 /**
@@ -751,7 +754,7 @@ d_net_url_take_authority_body(
  */
 static
 enum dj_net_url_error
-d_net_url_take_authority(
+d_internal_url_take_authority(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
     size_t*             _pos,
@@ -768,17 +771,17 @@ d_net_url_take_authority(
         return D_NET_URL_OK;
     }
 
-    const size_t end = d_net_url_find(_text,
-                                      start + 2u,
-                                      "/?#");
+    const size_t end = d_internal_url_find(_text,
+                                           start + 2u,
+                                           "/?#");
 
     *_pos = end;
 
-    return d_net_url_take_authority_body(_text,
-                                         _out,
-                                         start + 2u,
-                                         end,
-                                         _error_at);
+    return d_internal_url_take_authority_body(_text,
+                                              _out,
+                                              start + 2u,
+                                              end,
+                                              _error_at);
 }
 
 /**
@@ -797,46 +800,47 @@ d_net_url_take_authority(
  */
 static
 enum dj_net_url_error
-d_net_url_take_rest(
+d_internal_url_take_rest(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
     size_t              _pos,
     size_t*             _error_at
 )
 {
-    const size_t          path_end = d_net_url_find(_text,
-                                                    _pos,
-                                                    "?#");
-    enum dj_net_url_error result   = d_net_url_scan(d_net_url_view(_text,
-                                                                   _pos,
-                                                                   path_end),
-                                                    _pos,
-                                                    d_net_url_allows_path,
-                                                    D_NET_URL_ERROR_PATH,
-                                                    _error_at);
+    const size_t          path_end = d_internal_url_find(_text,
+                                                         _pos,
+                                                         "?#");
+    enum dj_net_url_error result   = d_internal_url_scan(
+                                         d_internal_url_view(_text,
+                                                             _pos,
+                                                             path_end),
+                                         _pos,
+                                         d_internal_url_allows_path,
+                                         D_NET_URL_ERROR_PATH,
+                                         _error_at);
     size_t                next     = path_end;
 
-    _out->path = d_net_url_view(_text,
-                                _pos,
-                                path_end);
+    _out->path = d_internal_url_view(_text,
+                                     _pos,
+                                     path_end);
 
     // a query, up to any '#'
     if ( (result == D_NET_URL_OK) &&
          (next < _text.length)    &&
          (_text.data[next] == '?') )
     {
-        next            = d_net_url_find(_text,
-                                         next + 1u,
-                                         "#");
+        next            = d_internal_url_find(_text,
+                                              next + 1u,
+                                              "#");
         _out->has_query = true;
-        _out->query     = d_net_url_view(_text,
-                                         path_end + 1u,
-                                         next);
-        result          = d_net_url_scan(_out->query,
-                                         path_end + 1u,
-                                         d_net_url_allows_query,
-                                         D_NET_URL_ERROR_QUERY,
-                                         _error_at);
+        _out->query     = d_internal_url_view(_text,
+                                              path_end + 1u,
+                                              next);
+        result          = d_internal_url_scan(_out->query,
+                                              path_end + 1u,
+                                              d_internal_url_allows_query,
+                                              D_NET_URL_ERROR_QUERY,
+                                              _error_at);
     }
 
     // a fragment, to the end
@@ -844,14 +848,14 @@ d_net_url_take_rest(
          (next < _text.length) )
     {
         _out->has_fragment = true;
-        _out->fragment     = d_net_url_view(_text,
-                                            next + 1u,
-                                            _text.length);
-        result             = d_net_url_scan(_out->fragment,
-                                            next + 1u,
-                                            d_net_url_allows_query,
-                                            D_NET_URL_ERROR_FRAGMENT,
-                                            _error_at);
+        _out->fragment     = d_internal_url_view(_text,
+                                                 next + 1u,
+                                                 _text.length);
+        result             = d_internal_url_scan(_out->fragment,
+                                                 next + 1u,
+                                                 d_internal_url_allows_query,
+                                                 D_NET_URL_ERROR_FRAGMENT,
+                                                 _error_at);
     }
 
     return result;
@@ -891,27 +895,27 @@ d_net_url_parse(
     _out->text = text;
     *at        = 0u;
 
-    enum dj_net_url_error result = d_net_url_take_scheme(text,
-                                                         _out,
-                                                         &pos,
-                                                         at);
+    enum dj_net_url_error result = d_internal_url_take_scheme(text,
+                                                              _out,
+                                                              &pos,
+                                                              at);
 
     // the authority, then everything after it
     if (result == D_NET_URL_OK)
     {
-        result = d_net_url_take_authority(text,
-                                          _out,
-                                          &pos,
-                                          at);
+        result = d_internal_url_take_authority(text,
+                                               _out,
+                                               &pos,
+                                               at);
     }
 
     // the path, query, and fragment
     if (result == D_NET_URL_OK)
     {
-        result = d_net_url_take_rest(text,
-                                     _out,
-                                     pos,
-                                     at);
+        result = d_internal_url_take_rest(text,
+                                          _out,
+                                          pos,
+                                          at);
     }
 
     // a refused reference leaves nothing half-parsed
@@ -958,7 +962,7 @@ d_net_url_parse_authority(
     _out->text = text;
     *at        = 0u;
 
-    const enum dj_net_url_error result = d_net_url_take_authority_body(
+    const enum dj_net_url_error result = d_internal_url_take_authority_body(
                                              text,
                                              _out,
                                              0u,
@@ -1018,25 +1022,25 @@ d_net_url_format(
     // the scheme and its ':'
     if (_url->scheme.length > 0u)
     {
-        d_net_url_put(&out,
-                      _url->scheme);
-        d_net_url_put_char(&out,
-                           ':');
+        d_internal_url_put(&out,
+                           _url->scheme);
+        d_internal_url_put_char(&out,
+                                ':');
     }
 
     // the authority
     if (_url->has_authority)
     {
-        d_net_url_put_authority(&out,
-                                _url);
+        d_internal_url_put_authority(&out,
+                                     _url);
     }
 
-    d_net_url_put(&out,
-                  _url->path);
-    d_net_url_put_tail(&out,
-                       _url,
-                       _url);
+    d_internal_url_put(&out,
+                       _url->path);
+    d_internal_url_put_tail(&out,
+                            _url,
+                            _url);
 
-    return d_net_url_finish(&out,
-                            _length);
+    return d_internal_url_finish(&out,
+                                 _length);
 }

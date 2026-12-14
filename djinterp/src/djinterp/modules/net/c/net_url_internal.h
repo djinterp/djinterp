@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -64,7 +64,7 @@ TABLE OF CONTENTS
 static
 inline
 bool
-d_net_url_is_unreserved(
+d_internal_url_is_unreserved(
     char _c
 )
 {
@@ -86,7 +86,7 @@ d_net_url_is_unreserved(
 static
 inline
 bool
-d_net_url_is_sub_delim(
+d_internal_url_is_sub_delim(
     char _c
 )
 {
@@ -119,12 +119,12 @@ d_net_url_is_sub_delim(
 static
 inline
 bool
-d_net_url_is_pchar(
+d_internal_url_is_pchar(
     char _c
 )
 {
-    return ( (d_net_url_is_unreserved(_c)) ||
-             (d_net_url_is_sub_delim(_c))  ||
+    return ( (d_internal_url_is_unreserved(_c)) ||
+             (d_internal_url_is_sub_delim(_c))  ||
              (_c == ':')                   ||
              (_c == '@') );
 }
@@ -146,12 +146,12 @@ typedef bool (*dj_net_url_allows)(char _c);
 static
 inline
 bool
-d_net_url_allows_userinfo(
+d_internal_url_allows_userinfo(
     char _c
 )
 {
-    return ( (d_net_url_is_unreserved(_c)) ||
-             (d_net_url_is_sub_delim(_c))  ||
+    return ( (d_internal_url_is_unreserved(_c)) ||
+             (d_internal_url_is_sub_delim(_c))  ||
              (_c == ':')                   ||
              (_c == '%') );
 }
@@ -166,12 +166,12 @@ d_net_url_allows_userinfo(
 static
 inline
 bool
-d_net_url_allows_name(
+d_internal_url_allows_name(
     char _c
 )
 {
-    return ( (d_net_url_is_unreserved(_c)) ||
-             (d_net_url_is_sub_delim(_c))  ||
+    return ( (d_internal_url_is_unreserved(_c)) ||
+             (d_internal_url_is_sub_delim(_c))  ||
              (_c == '%') );
 }
 
@@ -184,11 +184,11 @@ d_net_url_allows_name(
 static
 inline
 bool
-d_net_url_allows_path(
+d_internal_url_allows_path(
     char _c
 )
 {
-    return ( (d_net_url_is_pchar(_c)) ||
+    return ( (d_internal_url_is_pchar(_c)) ||
              (_c == '/')              ||
              (_c == '%') );
 }
@@ -203,11 +203,11 @@ d_net_url_allows_path(
 static
 inline
 bool
-d_net_url_allows_query(
+d_internal_url_allows_query(
     char _c
 )
 {
-    return ( (d_net_url_allows_path(_c)) ||
+    return ( (d_internal_url_allows_path(_c)) ||
              (_c == '?') );
 }
 
@@ -221,11 +221,11 @@ d_net_url_allows_query(
 static
 inline
 bool
-d_net_url_allows_zone(
+d_internal_url_allows_zone(
     char _c
 )
 {
-    return ( (d_net_url_is_unreserved(_c)) ||
+    return ( (d_internal_url_is_unreserved(_c)) ||
              (_c == '%') );
 }
 
@@ -239,12 +239,12 @@ d_net_url_allows_zone(
 static
 inline
 bool
-d_net_url_allows_future(
+d_internal_url_allows_future(
     char _c
 )
 {
-    return ( (d_net_url_is_unreserved(_c)) ||
-             (d_net_url_is_sub_delim(_c))  ||
+    return ( (d_internal_url_is_unreserved(_c)) ||
+             (d_internal_url_is_sub_delim(_c))  ||
              (_c == ':') );
 }
 
@@ -267,7 +267,7 @@ d_net_url_allows_future(
 static
 inline
 struct dj_pack_text
-d_net_url_view(
+d_internal_url_view(
     struct dj_pack_text _text,
     size_t              _start,
     size_t              _end
@@ -291,7 +291,7 @@ d_net_url_view(
 static
 inline
 size_t
-d_net_url_find_char(
+d_internal_url_find_char(
     struct dj_pack_text _text,
     size_t              _start,
     size_t              _end,
@@ -340,7 +340,7 @@ struct dj_net_url_writer
 static
 inline
 void
-d_net_url_put(
+d_internal_url_put(
     struct dj_net_url_writer* _writer,
     struct dj_pack_text       _piece
 )
@@ -369,7 +369,7 @@ d_net_url_put(
 static
 inline
 void
-d_net_url_put_char(
+d_internal_url_put_char(
     struct dj_net_url_writer* _writer,
     char                      _c
 )
@@ -377,8 +377,8 @@ d_net_url_put_char(
     const struct dj_pack_text piece = { &_c,
                                        1u };
 
-    d_net_url_put(_writer,
-                  piece);
+    d_internal_url_put(_writer,
+                       piece);
 
     return;
 }
@@ -392,19 +392,19 @@ d_net_url_put_char(
 static
 inline
 void
-d_net_url_put_escape(
+d_internal_url_put_escape(
     struct dj_net_url_writer* _writer,
     unsigned char             _byte
 )
 {
-    d_net_url_put_char(_writer,
-                       '%');
-    d_net_url_put_char(_writer,
-                       d_net_hex_digit((unsigned int)(_byte >> 4u),
-                                       D_NET_HEX_UPPER));
-    d_net_url_put_char(_writer,
-                       d_net_hex_digit((unsigned int)(_byte & 0x0fu),
-                                       D_NET_HEX_UPPER));
+    d_internal_url_put_char(_writer,
+                            '%');
+    d_internal_url_put_char(_writer,
+                            d_net_hex_digit((unsigned int)(_byte >> 4u),
+                                            D_NET_HEX_UPPER));
+    d_internal_url_put_char(_writer,
+                            d_net_hex_digit((unsigned int)(_byte & 0x0fu),
+                                            D_NET_HEX_UPPER));
 
     return;
 }
@@ -421,7 +421,7 @@ d_net_url_put_escape(
 static
 inline
 enum dj_net_url_error
-d_net_url_finish(
+d_internal_url_finish(
     struct dj_net_url_writer* _writer,
     size_t*                   _length
 )
@@ -453,7 +453,7 @@ d_net_url_finish(
 static
 inline
 void
-d_net_url_put_bracket(
+d_internal_url_put_bracket(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _url,
     char                      _bracket
@@ -463,8 +463,8 @@ d_net_url_put_bracket(
     if ( (_url->host_kind == D_NET_URL_HOST_IPV6) ||
          (_url->host_kind == D_NET_URL_HOST_IPVFUTURE) )
     {
-        d_net_url_put_char(_writer,
-                           _bracket);
+        d_internal_url_put_char(_writer,
+                                _bracket);
     }
 
     return;
@@ -480,41 +480,41 @@ d_net_url_put_bracket(
 static
 inline
 void
-d_net_url_put_authority(
+d_internal_url_put_authority(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _url
 )
 {
-    d_net_url_put_char(_writer,
-                       '/');
-    d_net_url_put_char(_writer,
-                       '/');
+    d_internal_url_put_char(_writer,
+                            '/');
+    d_internal_url_put_char(_writer,
+                            '/');
 
     // userinfo, when present, even empty
     if (_url->has_userinfo)
     {
-        d_net_url_put(_writer,
-                      _url->userinfo);
-        d_net_url_put_char(_writer,
-                           '@');
+        d_internal_url_put(_writer,
+                           _url->userinfo);
+        d_internal_url_put_char(_writer,
+                                '@');
     }
 
-    d_net_url_put_bracket(_writer,
-                          _url,
-                          '[');
-    d_net_url_put(_writer,
-                  _url->host);
-    d_net_url_put_bracket(_writer,
-                          _url,
-                          ']');
+    d_internal_url_put_bracket(_writer,
+                               _url,
+                               '[');
+    d_internal_url_put(_writer,
+                       _url->host);
+    d_internal_url_put_bracket(_writer,
+                               _url,
+                               ']');
 
     // a port, when present, even empty
     if (_url->has_port)
     {
-        d_net_url_put_char(_writer,
-                           ':');
-        d_net_url_put(_writer,
-                      _url->port_text);
+        d_internal_url_put_char(_writer,
+                                ':');
+        d_internal_url_put(_writer,
+                           _url->port_text);
     }
 
     return;
@@ -530,7 +530,7 @@ d_net_url_put_authority(
 static
 inline
 void
-d_net_url_put_tail(
+d_internal_url_put_tail(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _query,
     const struct dj_net_url*  _fragment
@@ -539,19 +539,19 @@ d_net_url_put_tail(
     // the query's source may differ from the fragment's in resolution
     if (_query->has_query)
     {
-        d_net_url_put_char(_writer,
-                           '?');
-        d_net_url_put(_writer,
-                      _query->query);
+        d_internal_url_put_char(_writer,
+                                '?');
+        d_internal_url_put(_writer,
+                           _query->query);
     }
 
     // the fragment
     if (_fragment->has_fragment)
     {
-        d_net_url_put_char(_writer,
-                           '#');
-        d_net_url_put(_writer,
-                      _fragment->fragment);
+        d_internal_url_put_char(_writer,
+                                '#');
+        d_internal_url_put(_writer,
+                           _fragment->fragment);
     }
 
     return;

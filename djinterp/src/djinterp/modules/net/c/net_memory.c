@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/net_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_memory.h"  // corresponding header
 // std
@@ -36,7 +36,7 @@
  */
 static
 void
-d_net_ring_take(
+d_internal_ring_take(
     struct dj_net_ring* _ring,
     unsigned char*      _out,
     size_t              _count
@@ -68,7 +68,7 @@ d_net_ring_take(
  */
 static
 void
-d_net_ring_put(
+d_internal_ring_put(
     struct dj_net_ring*  _ring,
     const unsigned char* _data,
     size_t               _count
@@ -100,7 +100,7 @@ d_net_ring_put(
  */
 static
 size_t
-d_net_limit(
+d_internal_limit(
     size_t _count,
     size_t _chunk
 )
@@ -131,7 +131,7 @@ d_net_limit(
  */
 static
 struct dj_net_io_result
-d_net_pipe_read(
+d_internal_pipe_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -164,12 +164,12 @@ d_net_pipe_read(
 
     const size_t wanted = (_size < end->inbound->size) ? _size
                                                        : end->inbound->size;
-    const size_t count  = d_net_limit(wanted,
-                                      end->chunk);
+    const size_t count  = d_internal_limit(wanted,
+                                           end->chunk);
 
-    d_net_ring_take(end->inbound,
-                    (unsigned char*)_buffer,
-                    count);
+    d_internal_ring_take(end->inbound,
+                         (unsigned char*)_buffer,
+                         count);
 
     return d_net_io_result_make(count,
                                 D_NET_OK);
@@ -192,7 +192,7 @@ d_net_pipe_read(
  */
 static
 struct dj_net_io_result
-d_net_pipe_write(
+d_internal_pipe_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -224,13 +224,13 @@ d_net_pipe_write(
                                     D_NET_ERROR_WOULD_BLOCK);
     }
 
-    const size_t count = d_net_limit((_size < room) ? _size
-                                                    : room,
-                                     end->chunk);
+    const size_t count = d_internal_limit((_size < room) ? _size
+                                                         : room,
+                                          end->chunk);
 
-    d_net_ring_put(end->outbound,
-                   (const unsigned char*)_data,
-                   count);
+    d_internal_ring_put(end->outbound,
+                        (const unsigned char*)_data,
+                        count);
 
     return d_net_io_result_make(count,
                                 D_NET_OK);
@@ -244,7 +244,7 @@ d_net_pipe_write(
  */
 static
 bool
-d_net_pipe_is_open(
+d_internal_pipe_is_open(
     const struct dj_net_connection* _connection
 )
 {
@@ -260,7 +260,7 @@ d_net_pipe_is_open(
  */
 static
 void
-d_net_pipe_shut(
+d_internal_pipe_shut(
     struct dj_net_pipe_end* _end,
     bool                    _reading,
     bool                    _writing
@@ -291,15 +291,15 @@ d_net_pipe_shut(
  */
 static
 void
-d_net_pipe_close(
+d_internal_pipe_close(
     struct dj_net_connection* _connection
 )
 {
     struct dj_net_pipe_end* const end = (struct dj_net_pipe_end*)_connection;
 
-    d_net_pipe_shut(end,
-                    true,
-                    true);
+    d_internal_pipe_shut(end,
+                         true,
+                         true);
     end->inbound->abandoned = true;
     end->open               = false;
 
@@ -317,7 +317,7 @@ d_net_pipe_close(
  */
 static
 enum dj_net_error
-d_net_pipe_shutdown(
+d_internal_pipe_shutdown(
     struct dj_net_connection* _connection,
     enum dj_net_shutdown      _mode
 )
@@ -330,9 +330,9 @@ d_net_pipe_shutdown(
         return D_NET_ERROR_CLOSED;
     }
 
-    d_net_pipe_shut(end,
-                    (_mode != D_NET_SHUTDOWN_WRITE),
-                    (_mode != D_NET_SHUTDOWN_READ));
+    d_internal_pipe_shut(end,
+                         (_mode != D_NET_SHUTDOWN_WRITE),
+                         (_mode != D_NET_SHUTDOWN_READ));
 
     return D_NET_OK;
 }
@@ -346,7 +346,7 @@ d_net_pipe_shutdown(
  */
 static
 bool
-d_net_pipe_available(
+d_internal_pipe_available(
     const struct dj_net_connection* _connection,
     size_t*                         _out_count
 )
@@ -373,15 +373,15 @@ the storage being the caller's.
 */
 static const struct dj_net_connection_vtable PIPE_OPERATIONS =
 {
-    d_net_pipe_read,
-    d_net_pipe_write,
-    d_net_pipe_is_open,
-    d_net_pipe_close,
-    d_net_pipe_shutdown,
+    d_internal_pipe_read,
+    d_internal_pipe_write,
+    d_internal_pipe_is_open,
+    d_internal_pipe_close,
+    d_internal_pipe_shutdown,
     NULL,
     NULL,
     NULL,
-    d_net_pipe_available
+    d_internal_pipe_available
 };
 
 /**
@@ -392,7 +392,7 @@ static const struct dj_net_connection_vtable PIPE_OPERATIONS =
  */
 static
 bool
-d_net_pipe_side_ok(
+d_internal_pipe_side_ok(
     enum dj_net_pipe_side _side
 )
 {
@@ -463,7 +463,7 @@ d_net_pipe_connection(
 {
     // no pipe, or no such end
     if ( (!_pipe) ||
-         (!d_net_pipe_side_ok(_side)) )
+         (!d_internal_pipe_side_ok(_side)) )
     {
         return NULL;
     }
@@ -484,7 +484,7 @@ d_net_pipe_set_chunk(
 {
     // a pipe and a real end, or nothing to change
     if ( (_pipe) &&
-         (d_net_pipe_side_ok(_side)) )
+         (d_internal_pipe_side_ok(_side)) )
     {
         _pipe->ends[_side].chunk = _chunk;
     }
@@ -512,7 +512,7 @@ d_net_pipe_set_chunk(
  */
 static
 struct dj_net_io_result
-d_net_memory_read(
+d_internal_memory_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -538,9 +538,9 @@ d_net_memory_read(
                                         : D_NET_OK);
     }
 
-    const size_t count = d_net_limit((_size < remaining) ? _size
-                                                         : remaining,
-                                     memory->chunk);
+    const size_t count = d_internal_limit((_size < remaining) ? _size
+                                                              : remaining,
+                                          memory->chunk);
 
     memcpy(_buffer,
            memory->input + memory->input_offset,
@@ -567,7 +567,7 @@ d_net_memory_read(
  */
 static
 struct dj_net_io_result
-d_net_memory_write(
+d_internal_memory_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -613,7 +613,7 @@ d_net_memory_write(
  */
 static
 bool
-d_net_memory_is_open(
+d_internal_memory_is_open(
     const struct dj_net_connection* _connection
 )
 {
@@ -629,7 +629,7 @@ d_net_memory_is_open(
  */
 static
 void
-d_net_memory_close(
+d_internal_memory_close(
     struct dj_net_connection* _connection
 )
 {
@@ -648,7 +648,7 @@ d_net_memory_close(
  */
 static
 bool
-d_net_memory_available(
+d_internal_memory_available(
     const struct dj_net_connection* _connection,
     size_t*                         _out_count
 )
@@ -674,15 +674,15 @@ no destroy.
 */
 static const struct dj_net_connection_vtable MEMORY_OPERATIONS =
 {
-    d_net_memory_read,
-    d_net_memory_write,
-    d_net_memory_is_open,
-    d_net_memory_close,
+    d_internal_memory_read,
+    d_internal_memory_write,
+    d_internal_memory_is_open,
+    d_internal_memory_close,
     NULL,
     NULL,
     NULL,
     NULL,
-    d_net_memory_available
+    d_internal_memory_available
 };
 
 /*

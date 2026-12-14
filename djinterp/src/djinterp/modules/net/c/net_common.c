@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/net_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // corresponding header
 // std
@@ -31,7 +31,7 @@
  */
 static
 void
-d_net_set_count(
+d_internal_set_count(
     size_t* _out_count,
     size_t  _count
 )
@@ -54,7 +54,7 @@ d_net_set_count(
  */
 static
 void
-d_net_clear_text(
+d_internal_clear_text(
     char*  _buffer,
     size_t _capacity
 )
@@ -77,7 +77,7 @@ d_net_clear_text(
  */
 static
 size_t
-d_net_decimal_length(
+d_internal_decimal_length(
     unsigned int _value
 )
 {
@@ -102,7 +102,7 @@ d_net_decimal_length(
  */
 static
 bool
-d_net_text_is_valid(
+d_internal_text_is_valid(
     struct dj_pack_text _text
 )
 {
@@ -122,7 +122,7 @@ d_net_text_is_valid(
  */
 static
 bool
-d_net_text_contains(
+d_internal_text_contains(
     struct dj_pack_text _text,
     char                _character
 )
@@ -149,7 +149,7 @@ d_net_text_contains(
  */
 static
 struct dj_pack_text
-d_net_text_slice(
+d_internal_text_slice(
     struct dj_pack_text _text,
     size_t              _begin,
     size_t              _end
@@ -173,7 +173,7 @@ d_net_text_slice(
  */
 static
 bool
-d_net_split_bracketed(
+d_internal_split_bracketed(
     struct dj_pack_text  _text,
     struct dj_pack_text* _host,
     struct dj_pack_text* _port
@@ -198,12 +198,12 @@ d_net_split_bracketed(
         return false;
     }
 
-    *_host = d_net_text_slice(_text,
-                              1u,
-                              end);
-    *_port = d_net_text_slice(_text,
-                              end + 2u,
-                              _text.length);
+    *_host = d_internal_text_slice(_text,
+                                   1u,
+                                   end);
+    *_port = d_internal_text_slice(_text,
+                                   end + 2u,
+                                   _text.length);
 
     return true;
 }
@@ -222,7 +222,7 @@ d_net_split_bracketed(
  */
 static
 bool
-d_net_split_plain(
+d_internal_split_plain(
     struct dj_pack_text  _text,
     struct dj_pack_text* _host,
     struct dj_pack_text* _port
@@ -243,15 +243,15 @@ d_net_split_plain(
         return false;
     }
 
-    *_host = d_net_text_slice(_text,
-                              0u,
-                              cursor - 1u);
-    *_port = d_net_text_slice(_text,
-                              cursor,
-                              _text.length);
+    *_host = d_internal_text_slice(_text,
+                                   0u,
+                                   cursor - 1u);
+    *_port = d_internal_text_slice(_text,
+                                   cursor,
+                                   _text.length);
 
-    return (!d_net_text_contains(*_host,
-                                 ':'));
+    return (!d_internal_text_contains(*_host,
+                                      ':'));
 }
 
 /**
@@ -264,7 +264,7 @@ d_net_split_plain(
  */
 static
 bool
-d_net_split(
+d_internal_split(
     struct dj_pack_text  _text,
     struct dj_pack_text* _host,
     struct dj_pack_text* _port
@@ -273,14 +273,14 @@ d_net_split(
     // a leading bracket announces an IPv6 literal
     if (_text.data[0] == '[')
     {
-        return d_net_split_bracketed(_text,
-                                     _host,
-                                     _port);
+        return d_internal_split_bracketed(_text,
+                                          _host,
+                                          _port);
     }
 
-    return d_net_split_plain(_text,
-                             _host,
-                             _port);
+    return d_internal_split_plain(_text,
+                                  _host,
+                                  _port);
 }
 
 /**
@@ -294,7 +294,7 @@ d_net_split(
  */
 static
 bool
-d_net_protocol_is_valid(
+d_internal_protocol_is_valid(
     enum dj_net_protocol _protocol
 )
 {
@@ -317,7 +317,7 @@ d_net_protocol_is_valid(
  */
 static
 bool
-d_net_connection_query(
+d_internal_connection_query(
     const struct dj_net_connection* _connection,
     dj_net_connection_endpoint_fn   _query,
     struct dj_net_endpoint*         _out
@@ -425,7 +425,7 @@ d_net_port_parse(
 {
     // parameter validation
     if ( (!_out_port) ||
-         (!d_net_text_is_valid(_text)) )
+         (!d_internal_text_is_valid(_text)) )
     {
         return D_NET_ERROR_INVALID_ARGUMENT;
     }
@@ -475,15 +475,15 @@ d_net_port_format(
     size_t      _capacity
 )
 {
-    const size_t length = d_net_decimal_length(_port);
+    const size_t length = d_internal_decimal_length(_port);
     unsigned int rest   = _port;
 
     // the digits and the terminator must fit, or nothing is written
     if ( (!_buffer) ||
          (length >= _capacity) )
     {
-        d_net_clear_text(_buffer,
-                         _capacity);
+        d_internal_clear_text(_buffer,
+                              _capacity);
 
         return length;
     }
@@ -621,16 +621,16 @@ d_net_endpoint_set(
 {
     // parameter validation
     if ( (!_endpoint)                            ||
-         (!d_net_text_is_valid(_host))           ||
-         (!d_net_protocol_is_valid(_protocol)) )
+         (!d_internal_text_is_valid(_host))           ||
+         (!d_internal_protocol_is_valid(_protocol)) )
     {
         return D_NET_ERROR_INVALID_ARGUMENT;
     }
 
     // the host must fit, and must not end early at an embedded terminator
     if ( (_host.length > D_NET_HOST_MAX) ||
-         (d_net_text_contains(_host,
-                              '\0')) )
+         (d_internal_text_contains(_host,
+                                   '\0')) )
     {
         return D_NET_ERROR_ADDRESS_INVALID;
     }
@@ -662,7 +662,7 @@ d_net_endpoint_set_local(
 {
     // parameter validation
     if ( (!_endpoint) ||
-         (!d_net_text_is_valid(_path)) )
+         (!d_internal_text_is_valid(_path)) )
     {
         return D_NET_ERROR_INVALID_ARGUMENT;
     }
@@ -694,7 +694,7 @@ d_net_endpoint_parse_parts(
     // parameter validation
     if ( (!_out_host) ||
          (!_out_port) ||
-         (!d_net_text_is_valid(_text)) )
+         (!d_internal_text_is_valid(_text)) )
     {
         return D_NET_ERROR_INVALID_ARGUMENT;
     }
@@ -710,12 +710,12 @@ d_net_endpoint_parse_parts(
     dj_net_port         value = 0u;
 
     // the text must take a form, around a host that is present and whole
-    if ( (!d_net_split(_text,
-                       &host,
-                       &port))         ||
+    if ( (!d_internal_split(_text,
+                            &host,
+                            &port))         ||
          (host.length == 0u)           ||
-         (d_net_text_contains(host,
-                              '\0')) )
+         (d_internal_text_contains(host,
+                                   '\0')) )
     {
         return D_NET_ERROR_ADDRESS_INVALID;
     }
@@ -787,7 +787,7 @@ d_net_endpoint_parse(
  */
 static
 void
-d_net_endpoint_write_text(
+d_internal_endpoint_write_text(
     struct dj_pack_text _host,
     dj_net_port         _port,
     bool                _local,
@@ -847,14 +847,14 @@ d_net_endpoint_format_parts(
     size_t               _capacity
 )
 {
-    const size_t host_length = (d_net_text_is_valid(_host)) ? _host.length
-                                                            : 0u;
+    const size_t host_length = (d_internal_text_is_valid(_host)) ? _host.length
+                                                                 : 0u;
 
     // brackets, a colon, and five digits are the most a host gains
     if (host_length > (SIZE_MAX - 8u))
     {
-        d_net_clear_text(_buffer,
-                         _capacity);
+        d_internal_clear_text(_buffer,
+                              _capacity);
 
         return SIZE_MAX;
     }
@@ -862,28 +862,29 @@ d_net_endpoint_format_parts(
     const struct dj_pack_text host    = { _host.data, host_length };
     const bool                local   = (_protocol == D_NET_PROTOCOL_UNIX);
     const bool                bracket = ( (!local) &&
-                                          (d_net_text_contains(host,
-                                                               ':')) );
+                                          (d_internal_text_contains(host,
+                                                                    ':')) );
 
     // the host, its brackets, and a colon and port unless it is a path
     const size_t length = host_length + ((bracket) ? 2u : 0u) +
-                          ((local) ? 0u : (1u + d_net_decimal_length(_port)));
+                          ((local) ? 0u
+                                   : (1u + d_internal_decimal_length(_port)));
 
     // the whole text and its terminator must fit, or nothing is written
     if ( (!_buffer) ||
          (length >= _capacity) )
     {
-        d_net_clear_text(_buffer,
-                         _capacity);
+        d_internal_clear_text(_buffer,
+                              _capacity);
 
         return length;
     }
 
-    d_net_endpoint_write_text(host,
-                              _port,
-                              local,
-                              bracket,
-                              _buffer);
+    d_internal_endpoint_write_text(host,
+                                   _port,
+                                   local,
+                                   bracket,
+                                   _buffer);
 
     return length;
 }
@@ -902,8 +903,8 @@ d_net_endpoint_format(
     // parameter validation
     if (!_endpoint)
     {
-        d_net_clear_text(_buffer,
-                         _capacity);
+        d_internal_clear_text(_buffer,
+                              _capacity);
 
         return 0u;
     }
@@ -1121,7 +1122,7 @@ d_net_connection_shutdown(
 
 /*
 d_net_connection_remote_endpoint
-  See d_net_connection_query.
+  See d_internal_connection_query.
 */
 bool
 d_net_connection_remote_endpoint(
@@ -1132,19 +1133,19 @@ d_net_connection_remote_endpoint(
     // parameter validation happens in the query
     if (!d_net_connection_is_complete(_connection))
     {
-        return d_net_connection_query(NULL,
-                                      NULL,
-                                      _out);
+        return d_internal_connection_query(NULL,
+                                           NULL,
+                                           _out);
     }
 
-    return d_net_connection_query(_connection,
-                                  _connection->vtable->remote_endpoint,
-                                  _out);
+    return d_internal_connection_query(_connection,
+                                       _connection->vtable->remote_endpoint,
+                                       _out);
 }
 
 /*
 d_net_connection_local_endpoint
-  See d_net_connection_query.
+  See d_internal_connection_query.
 */
 bool
 d_net_connection_local_endpoint(
@@ -1155,14 +1156,14 @@ d_net_connection_local_endpoint(
     // parameter validation happens in the query
     if (!d_net_connection_is_complete(_connection))
     {
-        return d_net_connection_query(NULL,
-                                      NULL,
-                                      _out);
+        return d_internal_connection_query(NULL,
+                                           NULL,
+                                           _out);
     }
 
-    return d_net_connection_query(_connection,
-                                  _connection->vtable->local_endpoint,
-                                  _out);
+    return d_internal_connection_query(_connection,
+                                       _connection->vtable->local_endpoint,
+                                       _out);
 }
 
 /*
@@ -1244,8 +1245,8 @@ d_net_read_exactly(
     size_t*                   _out_read
 )
 {
-    d_net_set_count(_out_read,
-                    0u);
+    d_internal_set_count(_out_read,
+                         0u);
 
     // parameter validation
     if ( (!_connection) ||
@@ -1267,8 +1268,8 @@ d_net_read_exactly(
                                   _size - done);
 
         done += result.count;
-        d_net_set_count(_out_read,
-                        done);
+        d_internal_set_count(_out_read,
+                             done);
 
         // a failure ends the read
         if (result.error != D_NET_OK)
@@ -1299,8 +1300,8 @@ d_net_write_all(
     size_t*                   _out_written
 )
 {
-    d_net_set_count(_out_written,
-                    0u);
+    d_internal_set_count(_out_written,
+                         0u);
 
     // parameter validation
     if ( (!_connection) ||
@@ -1322,8 +1323,8 @@ d_net_write_all(
                                    _size - done);
 
         done += result.count;
-        d_net_set_count(_out_written,
-                        done);
+        d_internal_set_count(_out_written,
+                             done);
 
         // a failure ends the write
         if (result.error != D_NET_OK)
@@ -1353,8 +1354,8 @@ d_net_read_all(
     size_t*                   _out_total
 )
 {
-    d_net_set_count(_out_total,
-                    0u);
+    d_internal_set_count(_out_total,
+                         0u);
 
     // parameter validation
     if ( (!_connection) ||
@@ -1384,8 +1385,8 @@ d_net_read_all(
         }
 
         total += result.count;
-        d_net_set_count(_out_total,
-                        total);
+        d_internal_set_count(_out_total,
+                             total);
 
         // a failure, or the end of the stream, ends the read
         if ( (result.error != D_NET_OK) ||
@@ -1408,8 +1409,8 @@ d_net_pump(
     size_t*                   _out_total
 )
 {
-    d_net_set_count(_out_total,
-                    0u);
+    d_internal_set_count(_out_total,
+                         0u);
 
     // parameter validation
     if ( (!_source) ||
@@ -1437,8 +1438,8 @@ d_net_pump(
                                                           &written);
 
         total += written;
-        d_net_set_count(_out_total,
-                        total);
+        d_internal_set_count(_out_total,
+                             total);
 
         // the sink's failure takes precedence: its bytes are the ones lost
         if (sent != D_NET_OK)
@@ -1538,8 +1539,8 @@ d_net_read_frame(
     size_t*                   _out_length
 )
 {
-    d_net_set_count(_out_length,
-                    0u);
+    d_internal_set_count(_out_length,
+                         0u);
 
     // parameter validation
     if ( (!_connection) ||
@@ -1565,8 +1566,8 @@ d_net_read_frame(
 
     const size_t length = (size_t)d_net_frame_header_decode(header);
 
-    d_net_set_count(_out_length,
-                    length);
+    d_internal_set_count(_out_length,
+                         length);
 
     // the buffer's capacity is the ceiling
     if (length > _capacity)
@@ -1595,7 +1596,7 @@ d_net_read_frame(
  */
 static
 enum dj_net_error
-d_net_read_to_sink(
+d_internal_read_to_sink(
     struct dj_net_connection* _connection,
     struct dj_pack_sink       _sink,
     size_t                    _length
@@ -1638,7 +1639,7 @@ d_net_read_to_sink(
 /*
 d_net_read_frame_sink
   Reads the header, refuses a length above the ceiling before any of the
-payload is read, then hands the payload to d_net_read_to_sink.
+payload is read, then hands the payload to d_internal_read_to_sink.
 */
 enum dj_net_error
 d_net_read_frame_sink(
@@ -1648,8 +1649,8 @@ d_net_read_frame_sink(
     size_t*                   _out_length
 )
 {
-    d_net_set_count(_out_length,
-                    0u);
+    d_internal_set_count(_out_length,
+                         0u);
 
     // parameter validation
     if ( (!_connection) ||
@@ -1674,8 +1675,8 @@ d_net_read_frame_sink(
 
     const size_t length = (size_t)d_net_frame_header_decode(header);
 
-    d_net_set_count(_out_length,
-                    length);
+    d_internal_set_count(_out_length,
+                         length);
 
     // a length above the ceiling is refused before its payload is read
     if (length > _max)
@@ -1683,9 +1684,9 @@ d_net_read_frame_sink(
         return D_NET_ERROR_MESSAGE_TOO_LARGE;
     }
 
-    return d_net_read_to_sink(_connection,
-                              _sink,
-                              length);
+    return d_internal_read_to_sink(_connection,
+                                   _sink,
+                                   length);
 }
 
 /*
