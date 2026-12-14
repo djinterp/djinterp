@@ -64,7 +64,7 @@ d_tests_ftp_held(
 
 // D_TESTS_FTP_CHECK
 //   macro: one check of the open test, recorded with its condition's text,
-// file and line.
+// file and line.  A macro, so that the text and the line are the caller's.
 #define D_TESTS_FTP_CHECK(c)                                                   \
     d_tests_ftp_held(d_test_suite_check(g_suite,                               \
                                         ((c) ? true : false),                  \

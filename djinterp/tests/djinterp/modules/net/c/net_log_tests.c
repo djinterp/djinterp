@@ -25,7 +25,8 @@
 //==============================================================================
 
 // D_TESTS_NET_LOG_CHECK
-//   macro: records one check against the open test.
+//   macro: records one check against the open test.  A macro, so that
+// D_TEST_CHECK takes the caller's condition and line.
 #define D_TESTS_NET_LOG_CHECK(_cond)  D_TEST_CHECK(g_suite, _cond)
 
 // g_suite

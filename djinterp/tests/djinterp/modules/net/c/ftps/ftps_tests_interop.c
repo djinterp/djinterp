@@ -80,7 +80,7 @@ d_tests_ftps_interop_held(
 
 // D_TESTS_FTP_INTEROP_CHECK
 //   macro: one check of the open test, recorded with its condition's text,
-// file and line.
+// file and line.  A macro, so that the text and the line are the caller's.
 #define D_TESTS_FTP_INTEROP_CHECK(c)                                           \
     d_tests_ftps_interop_held(                                                 \
         d_test_suite_check(g_suite,                                            \

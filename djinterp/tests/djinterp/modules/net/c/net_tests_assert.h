@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_assert.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_NET_TESTS_ASSERT_H
@@ -54,7 +54,8 @@ d_tests_net_assert(
 );
 
 // D_TESTS_NET_ASSERT
-//   macro: d_tests_net_assert at the caller's file and line.
+//   macro: d_tests_net_assert at the caller's file and line.  A macro, so
+// that __FILE__ and __LINE__ are the caller's.
 #define D_TESTS_NET_ASSERT(_condition, _test_name, _message, _suite)         \
     d_tests_net_assert((_condition), (_test_name), (_message), (_suite),     \
                        __FILE__, __LINE__)
