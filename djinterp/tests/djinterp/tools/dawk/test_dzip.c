@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dzip.h"  // corresponding header
 // std
@@ -487,8 +487,10 @@ d_tests_saving(
                   (was) );
 
     // every entry not replaced reads as it did
-    for (size_t at = 0; ( (same)                  &&
-                          (at < d_zip_count(was)) ); ++at)
+    for (size_t at = 0;
+         ( (same)                  &&
+           (at < d_zip_count(was)) );
+         ++at)
     {
         const char* const name   = d_zip_name(was,
                                               at);

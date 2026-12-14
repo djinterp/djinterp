@@ -41,8 +41,8 @@
 #include <string.h>  // memcmp, memcpy, memset, strchr, strcmp, strlen
 #include <time.h>    // clock
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"                // d_fs_names
-#include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_doc.h"   // dj_git_doc
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
+#include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_doc.h"  // dj_git_doc
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // dj_git_text
 
 
@@ -633,8 +633,10 @@ d_tests_config_file(void)
                      "read to its end");
 
     // each entry's key and value, as git config --list gives them
-    for (size_t at = 0u; ( (at < 8u)               &&
-                           (at < text.entry_count) ); ++at)
+    for (size_t at = 0u;
+         ( (at < 8u)               &&
+           (at < text.entry_count) );
+         ++at)
     {
         (void)snprintf(what,
                        sizeof(what),
@@ -730,8 +732,7 @@ d_tests_config_refusals(void)
     char what[128] = {0};
 
     // each, at the line git names
-    for (size_t at = 0u; at < (sizeof(refusals) / sizeof(refusals[0]));
-         ++at)
+    for (size_t at = 0u; at < (sizeof(refusals) / sizeof(refusals[0])); ++at)
     {
         struct dj_git_text text     = {0};
         char               want[64] = {0};
@@ -1314,8 +1315,10 @@ d_tests_attributing(void)
                       true) };
 
     // each path, as git gave it
-    for (size_t at = 0u; ( (read)    &&
-                           (at < 6u) ); ++at)
+    for (size_t at = 0u;
+         ( (read)    &&
+           (at < 6u) );
+         ++at)
     {
         d_tests_attribute_values(scopes,
                                  4u,
@@ -3636,8 +3639,9 @@ d_tests_log_is(
         for (size_t at = 0u; at < oids.count; ++at)
         {
             // which of the history's it is
-            for (size_t which = 0u; ( (which < 5u) &&
-                                      (used < 60u) );
+            for (size_t which = 0u;
+                 ( (which < 5u) &&
+                   (used < 60u) );
                  ++which)
             {
                 // this one
@@ -4041,8 +4045,10 @@ d_tests_status_is(
                           &status))
     {
         // each line
-        for (size_t at = 0u; ( (at < status.count) &&
-                               (used < 900u) ); ++at)
+        for (size_t at = 0u;
+             ( (at < status.count) &&
+               (used < 900u) );
+             ++at)
         {
             used += (size_t)snprintf(&got[used],
                                      sizeof(got) - used,
@@ -4997,8 +5003,10 @@ d_tests_corpus_repo(
                                           * sizeof(*revisions));
 
     // each ref that leads somewhere, a revision to walk from
-    for (size_t at = 0u; ( (revisions)       &&
-                           (at < refs.count) ); ++at)
+    for (size_t at = 0u;
+         ( (revisions)       &&
+           (at < refs.count) );
+         ++at)
     {
         // one that names a commit
         if (refs.items[at].resolved)
@@ -5023,8 +5031,10 @@ d_tests_corpus_repo(
     }
 
     // each commit, parsed, and its tree read
-    for (size_t at = 0u; ( (at < commits.count) &&
-                           (left > 0u) ); ++at)
+    for (size_t at = 0u;
+         ( (at < commits.count) &&
+           (left > 0u) );
+         ++at)
     {
         struct dj_git_object object = {0};
         struct dj_git_commit commit = {0};
@@ -5356,13 +5366,12 @@ d_tests_fresh(
     size_t                          length   = 0u;
     const char* const               text     = d_git_doc_text(_doc,
                                                               &length);
-    bool                            same     = d_git_text_read(
-                                                   &fresh,
-                                                   text,
-                                                   length,
-                                                   records->kind,
-                                                   why,
-                                                   sizeof(why));
+    bool                            same     = d_git_text_read(&fresh,
+                                                               text,
+                                                               length,
+                                                               records->kind,
+                                                               why,
+                                                               sizeof(why));
 
     same = ( (same) &&
              (fresh.line_count == records->line_count) &&
@@ -5372,8 +5381,10 @@ d_tests_fresh(
              (fresh.broken == records->broken) );
 
     // each line's kind and place
-    for (size_t at = 0u; ( (same)                  &&
-                           (at < fresh.line_count) ); ++at)
+    for (size_t at = 0u;
+         ( (same)                  &&
+           (at < fresh.line_count) );
+         ++at)
     {
         same = ( (fresh.lines[at].kind == records->lines[at].kind) &&
                  (fresh.lines[at].start == records->lines[at].start) &&
@@ -5449,17 +5460,15 @@ d_tests_fuzz_change(
                                           (d_tests_random(2u) == 0u));
         case 6:  return d_git_doc_set_state(
             _doc,
-            d_tests_random(
-                d_git_doc_records(_doc)->pattern_count
-                + 1u),
+            d_tests_random(d_git_doc_records(_doc)->pattern_count
+                           + 1u),
             names[d_tests_random(4u)],
             (enum dj_git_text_state)d_tests_random(4u),
             "lf");
         default: return d_git_doc_remove_state(
             _doc,
-            d_tests_random(
-                d_git_doc_records(_doc)->pattern_count
-                + 1u),
+            d_tests_random(d_git_doc_records(_doc)->pattern_count
+                           + 1u),
             names[d_tests_random(4u)]);
     }
 }
@@ -5501,8 +5510,10 @@ d_tests_fuzz_text(
     _counts->files++;
 
     // each change, the text begun again when it grows long
-    for (size_t round = 0u; ( (doc)          &&
-                              (round < 300u) ); ++round)
+    for (size_t round = 0u;
+         ( (doc)          &&
+           (round < 300u) );
+         ++round)
     {
         struct dj_tests_snapshot before  = {0};
         size_t                   start   = 0u;
@@ -5910,8 +5921,10 @@ d_tests_oracle_log(
            sizeof(options));
 
     // each argument: an option, or a revision
-    for (int at = 0; ( (revisions)   &&
-                       (at < _count) ); ++at)
+    for (int at = 0;
+         ( (revisions)   &&
+           (at < _count) );
+         ++at)
     {
         // a table of the options
         if (strcmp(_args[at],
@@ -5947,8 +5960,10 @@ d_tests_oracle_log(
                                           &oids)) );
 
     // each commit, a line
-    for (size_t at = 0u; ( (walked)          &&
-                           (at < oids.count) ); ++at)
+    for (size_t at = 0u;
+         ( (walked)          &&
+           (at < oids.count) );
+         ++at)
     {
         d_tests_print_oid(_repo,
                           &oids.items[at],
@@ -6076,8 +6091,9 @@ d_tests_oracle_work(
         const size_t count = d_git_repo_index_count(_repo);
 
         // each entry, a line
-        for (size_t at = 0u; ( (count != D_GIT_REPO_NONE) &&
-                               (at < count) );
+        for (size_t at = 0u;
+             ( (count != D_GIT_REPO_NONE) &&
+               (at < count) );
              ++at)
         {
             const struct dj_git_index_entry* const entry =

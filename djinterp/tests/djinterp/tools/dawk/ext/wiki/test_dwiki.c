@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/wiki/test_dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -36,7 +36,7 @@
 #include <stdlib.h>  // malloc, free, qsort
 #include <string.h>  // strcmp, strlen, strstr, memcmp, memcpy, memset
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"                 // d_fs_names
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki_doc.h"  // dj_wiki_doc
 
 
@@ -3865,8 +3865,10 @@ d_tests_verify(
     }
 
     // the document's records, then the old page's outside the change
-    for (int kind = 0; ( (kind < 4) &&
-                         (!wrong) ); ++kind)
+    for (int kind = 0;
+         ( (kind < 4) &&
+           (!wrong) );
+         ++kind)
     {
         const struct dj_tests_change whole   = { length + 1u, length + 1u,
                                                 length + 1u };

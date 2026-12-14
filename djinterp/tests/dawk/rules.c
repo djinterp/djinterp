@@ -18,9 +18,9 @@
 * path:      /tests/dawk/rules.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "../../inc/djinterp/tools/dawk/ext/check/dext_c.h"    // d_ext_c_build
+#include "../../inc/djinterp/tools/dawk/ext/check/dext_c.h"  // d_ext_c_build
 // djinterp
 #include "../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"  // d_ext_cpp_build
 // std
@@ -283,8 +283,10 @@ main(
             malloc(capacity * sizeof(*findings));
 
         // each node, against each rule, while there is room for findings
-        for (uint32_t node = 0u; ( (findings)               &&
-                                   (node < (uint32_t)count) ); ++node)
+        for (uint32_t node = 0u;
+             ( (findings)               &&
+               (node < (uint32_t)count) );
+             ++node)
         {
             for (size_t at = 0u; at < rules; ++at)
             {
@@ -302,7 +304,8 @@ main(
                 }
 
                 // each of the rule's declarations
-                for (uint32_t which = 0u; which < rule->declaration_count;
+                for (uint32_t which = 0u;
+                     which < rule->declaration_count;
                      ++which)
                 {
                     const struct dj_dss_declaration* const declaration =
@@ -377,8 +380,10 @@ main(
                   d_internal_by_position);
 
             // unless --uncovered: each finding, in order
-            for (size_t at = 0u; ( (!uncovered) &&
-                                   (at < found) ); ++at)
+            for (size_t at = 0u;
+                 ( (!uncovered) &&
+                   (at < found) );
+                 ++at)
             {
                 (void)printf("%s:%u:%u: %s\n",
                              _argv[arg],
@@ -396,8 +401,10 @@ main(
     int status = 0;
 
     // the rules no file made fire, by their line in the sheet
-    for (size_t at = 0u; ( (uncovered)  &&
-                           (at < rules) ); ++at)
+    for (size_t at = 0u;
+         ( (uncovered)  &&
+           (at < rules) );
+         ++at)
     {
         // a rule no file made fire
         if (fired[at] == 0u)

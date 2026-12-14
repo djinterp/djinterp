@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/make/test_dmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake.h"  // corresponding header
 // std
@@ -107,8 +107,10 @@ d_tests_lines(
                                    (lines.count == _count) );
 
     // each line's places, while they agree
-    for (size_t index = 0; ( (same)           &&
-                             (index < _count) ); index++)
+    for (size_t index = 0;
+         ( (same)           &&
+           (index < _count) );
+         index++)
     {
         const struct dj_make_line* const line  = &lines.lines[index];
         const size_t* const              place = _places + (index * 5u);
@@ -399,8 +401,10 @@ d_tests_put(
     size_t at = strlen(_out);
 
     // each byte, while there is room for it and an escape
-    for (size_t index = 0; ( (index < _length) &&
-                             (at + 3u < _room) ); index++)
+    for (size_t index = 0;
+         ( (index < _length) &&
+           (at + 3u < _room) );
+         index++)
     {
         const char byte = _text[index];
 
@@ -2151,19 +2155,20 @@ d_tests_fuzz(
             continue;
         }
 
-        struct dj_make_doc* const doc = d_make_doc_make(
-            path,
-            text,
-            length,
-            d_make_guess(text,
-                         length),
-            NULL);
+        struct dj_make_doc* const doc = d_make_doc_make(path,
+                                                        text,
+                                                        length,
+                                                        d_make_guess(text,
+                                                                     length),
+                                                        NULL);
 
         free(text);
 
         // each change, while the file reads
-        for (size_t at = 0; ( (doc)         &&
-                              (at < _count) ); at++)
+        for (size_t at = 0;
+             ( (doc)         &&
+               (at < _count) );
+             at++)
         {
             size_t            before_length = 0;
             const char* const now           = d_make_doc_text(doc,

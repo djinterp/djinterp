@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/check/test_dext_cmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_cmake.h"  // corresponding header
 // std
@@ -29,11 +29,11 @@
     #include <sys/stat.h>  // mkdir
 #endif  // _WIN32
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dbanner.h"   // d_banner_build
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"       // d_fs_kind_of
-#include "../../../../../../inc/djinterp/tools/dawk/dmatch.h"    // d_match_rule
+#include "../../../../../../inc/djinterp/tools/dawk/dbanner.h"  // d_banner_build
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"     // d_fs_kind_of
+#include "../../../../../../inc/djinterp/tools/dawk/dmatch.h"  // d_match_rule
 #include "../../../../../../inc/djinterp/tools/dawk/dsection.h"  // d_section_build_marked
-#include "../../../../../../inc/djinterp/tools/dawk/dss.h"       // d_dss_parse
+#include "../../../../../../inc/djinterp/tools/dawk/dss.h"     // d_dss_parse
 
 
 // D_TESTS_MKDIR

@@ -13,9 +13,12 @@
 *                                                            revised: 2026.12.14
 *******************************************************************************/
 // djinterp
-#include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // d_match_rule, d_match_unsupported
-#include "../../../../inc/djinterp/tools/dawk/dnode.h"   // dj_node_tree, d_node_add
-#include "../../../../inc/djinterp/tools/dawk/dss.h"     // dj_dss_sheet, d_dss_parse
+#include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // d_match_rule,
+                                                         // d_match_unsupported
+#include "../../../../inc/djinterp/tools/dawk/dnode.h"   // dj_node_tree,
+                                                         // d_node_add
+#include "../../../../inc/djinterp/tools/dawk/dss.h"     // dj_dss_sheet,
+                                                         // d_dss_parse
 // std
 #include <stdio.h>   // printf, snprintf
 #include <string.h>  // strcmp, strlen, strncat

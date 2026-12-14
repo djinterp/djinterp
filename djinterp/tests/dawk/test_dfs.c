@@ -12,13 +12,13 @@
 * path:      /tests/dawk/test_dfs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "../../inc/djinterp/tools/dawk/dfs.h"    // d_fs_kind_of, d_fs_names
+#include "../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_kind_of, d_fs_names
 // std
-#include <stdio.h>                                // printf
-#include <stdlib.h>                               // free, qsort
-#include <string.h>                               // strcmp, strlen, strchr
+#include <stdio.h>   // printf
+#include <stdlib.h>  // free, qsort
+#include <string.h>  // strcmp, strlen, strchr
 // djinterp
 #include "../../inc/djinterp/tools/dawk/dtree.h"  // d_awk_source_tree_init
 
@@ -120,8 +120,10 @@ d_internal_holds(
     bool same = (count == _expected_count);
 
     // name by name, while they agree
-    for (size_t at = 0u; ( (same)       &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (same)       &&
+           (at < count) );
+         ++at)
     {
         same = (strcmp(names[at],
                        _expected[at]) == 0);

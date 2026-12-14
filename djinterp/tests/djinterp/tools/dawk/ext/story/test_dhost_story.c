@@ -37,8 +37,8 @@
 #include <stdlib.h>  // free, malloc, strtoul
 #include <string.h>  // strcmp, strlen, strstr, memcmp, memcpy, memset
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dzip.h"                        // d_zip_new
-#include "../../../../../../inc/djinterp/tools/dawk/ext/story/daudio.h"            // d_audio_facts
+#include "../../../../../../inc/djinterp/tools/dawk/dzip.h"  // d_zip_new
+#include "../../../../../../inc/djinterp/tools/dawk/ext/story/daudio.h"  // d_audio_facts
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_articulate.h"  // d_articulate_driver
 
 
@@ -1618,8 +1618,10 @@ d_tests_slide_xml(
         d_tests_say(_xml,
                     "<sldLayerLst>");
 
-        for (unsigned k = 0; ( (k < 2u)          &&
-                               (slide->layer[k]) ); ++k)
+        for (unsigned k = 0;
+             ( (k < 2u)          &&
+               (slide->layer[k]) );
+             ++k)
         {
             const struct dj_tests_clip* const clip =
                 &CLIPS[slide->layer_clip[k]];
@@ -1836,8 +1838,10 @@ d_tests_make_course(
                              "story/slideLayouts/_rels/slideLayout1.xml.rels",
                              buffer)) );
 
-    for (size_t at = 0; ( (ok)                      &&
-                          (at < D_TESTS_CLIP_COUNT) ); ++at)
+    for (size_t at = 0;
+         ( (ok)                      &&
+           (at < D_TESTS_CLIP_COUNT) );
+         ++at)
     {
         size_t               length = 0;
         unsigned char* const bytes  = d_tests_silence(CLIPS[at].frames,

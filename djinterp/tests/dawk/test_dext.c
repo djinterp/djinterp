@@ -11,13 +11,13 @@
 * path:      /tests/dawk/test_dext.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 // djinterp
-#include "../../inc/djinterp/tools/dawk/dmatch.h"              // d_match_rule
-#include "../../inc/djinterp/tools/dawk/dproperty.h"           // d_property_evaluate
-#include "../../inc/djinterp/tools/dawk/dss.h"                 // d_dss_parse
-#include "../../inc/djinterp/tools/dawk/ext/check/dext_c.h"    // d_ext_c_build
+#include "../../inc/djinterp/tools/dawk/dmatch.h"            // d_match_rule
+#include "../../inc/djinterp/tools/dawk/dproperty.h"  // d_property_evaluate
+#include "../../inc/djinterp/tools/dawk/dss.h"               // d_dss_parse
+#include "../../inc/djinterp/tools/dawk/ext/check/dext_c.h"  // d_ext_c_build
 #include "../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"  // d_ext_cpp_build
 // std
 #include <stdbool.h>  // bool, true, false

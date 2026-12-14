@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/msvs/test_dmsvs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // corresponding header
 // std
@@ -692,8 +692,7 @@ d_tests_writing(void)
     };
 
     // each path, from its directory
-    for (size_t at = 0; at < (sizeof(relatives) / sizeof(relatives[0]));
-         ++at)
+    for (size_t at = 0; at < (sizeof(relatives) / sizeof(relatives[0])); ++at)
     {
         char* const relative = d_msvs_relative(relatives[at].directory,
                                                relatives[at].path,
@@ -980,7 +979,8 @@ d_tests_sound_solution(
 
     // every project's record and every folder's
     for (size_t which = 0;
-         which < (_msvs->project_count + _msvs->folder_count); ++which)
+         which < (_msvs->project_count + _msvs->folder_count);
+         ++which)
     {
         const bool   project = (which < _msvs->project_count);
         const size_t at      = (project) ? which
@@ -1358,8 +1358,10 @@ d_tests_dump(
                                       sizeof(why));
 
     // each element of the tree, as Python's printer prints it
-    for (size_t at = 0; ( (read)                    &&
-                          (at < msvs.element_count) ); ++at)
+    for (size_t at = 0;
+         ( (read)                    &&
+           (at < msvs.element_count) );
+         ++at)
     {
         const struct dj_msvs_element* const e     = &msvs.elements[at];
         const char*                         name  = &text[e->name];
