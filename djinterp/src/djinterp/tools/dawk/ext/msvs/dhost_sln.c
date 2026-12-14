@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dhost_sln.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_sln.h"  // corresponding header
 // std
@@ -529,7 +529,7 @@ d_internal_type_of(
     const char* _path
 )
 {
-    // d_internal_kind
+    // dj_internal_kind
     //   struct: an ending, and the type it marks.
     struct dj_internal_kind
     {

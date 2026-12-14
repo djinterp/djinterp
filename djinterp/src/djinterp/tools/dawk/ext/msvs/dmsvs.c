@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dmsvs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // corresponding header
 // std
@@ -4466,7 +4466,7 @@ d_msvs_escape(
     char*       _out
 )
 {
-    // d_internal_reference
+    // dj_internal_reference
     //   struct: a byte, what stands for it, and whether only a value needs it.
     struct dj_internal_reference
     {
