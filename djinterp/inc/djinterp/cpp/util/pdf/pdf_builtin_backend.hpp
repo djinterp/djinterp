@@ -195,33 +195,130 @@ NS_INTERNAL
         }
     }
 
+#if D_INTERNAL_PDF_OS_WINDOWS
+
+    /**
+     * @brief Breaks a time down into local time, with localtime_s.
+     *
+     * @param[in]  _time   the time.
+     * @param[out] _parts  receives its parts.
+     * @return true if the C library could break it down.
+     */
+    inline
+    bool
+    pdf_local_time(
+        const std::time_t& _time,
+        std::tm&           _parts
+    )
+    {
+        return (::localtime_s(&_parts,
+                              &_time) == 0);
+    }
+
+#else  // !D_INTERNAL_PDF_OS_WINDOWS
+
+    /**
+     * @brief Breaks a time down into local time, with std::localtime.
+     *
+     * @param[in]  _time   the time.
+     * @param[out] _parts  receives its parts.
+     * @return true if the C library could break it down.
+     */
+    inline
+    bool
+    pdf_local_time(
+        const std::time_t& _time,
+        std::tm&           _parts
+    )
+    {
+        const std::tm* const local = std::localtime(&_time);
+
+        if (local == nullptr)
+        {
+            return false;
+        }
+
+        _parts = *local;
+
+        return true;
+    }
+
+#endif  // D_INTERNAL_PDF_OS_WINDOWS
+
     /**
      * @brief Gives the local time now as a PDF date string, "D:YYYYMMDDHHmmSS".
      *
-     * @return the date string.
+     * @return the date string; empty where the C library cannot break the time
+     *         down or it does not take those 16 characters, as the C writer's
+     *         d_pdf_creation_date.
      */
     inline
     std::string
     pdf_creation_date()
     {
-        std::time_t now = std::time(nullptr);
-        std::tm     tmv;
-        char        buf[32];
+        const std::time_t now   = std::time(nullptr);
+        std::tm           parts = std::tm();
+        char              buf[32];  // filled before it is read
 
-    #if D_INTERNAL_PDF_OS_WINDOWS
-        ::localtime_s(&tmv,
-                      &now);
-    #else
-        tmv = *std::localtime(&now);
-    #endif
-
-        std::strftime(buf,
-                      sizeof(buf),
-                      "D:%Y%m%d%H%M%S",
-                      &tmv);
+        if ( (!pdf_local_time(now,
+                              parts)) ||
+             (std::strftime(buf,
+                            sizeof(buf),
+                            "D:%Y%m%d%H%M%S",
+                            &parts) != 16u) )
+        {
+            return std::string();
+        }
 
         return std::string(buf);
     }
+
+#if D_ENV_COMPILER_MSVC_FAMILY
+
+    /**
+     * @brief Opens a file to write in binary, with fopen_s: the Microsoft
+     *        runtime deprecates fopen (an error under /sdl).
+     *
+     * @param[in] _path  the file's path; not null.
+     * @return the file, or nullptr if it will not open.
+     */
+    inline
+    std::FILE*
+    pdf_open_write(
+        const char* _path
+    )
+    {
+        std::FILE* fp = nullptr;
+
+        if (::fopen_s(&fp,
+                      _path,
+                      "wb") != 0)
+        {
+            return nullptr;
+        }
+
+        return fp;
+    }
+
+#else  // !D_ENV_COMPILER_MSVC_FAMILY
+
+    /**
+     * @brief Opens a file to write in binary, with std::fopen.
+     *
+     * @param[in] _path  the file's path; not null.
+     * @return the file, or nullptr if it will not open.
+     */
+    inline
+    std::FILE*
+    pdf_open_write(
+        const char* _path
+    )
+    {
+        return std::fopen(_path,
+                          "wb");
+    }
+
+#endif  // D_ENV_COMPILER_MSVC_FAMILY
 
     /**
      * @brief Records where an object starts and writes its "N 0 obj" marker.
@@ -1003,20 +1100,7 @@ public:
             return false;
         }
 
-    #if D_ENV_COMPILER_MSVC_FAMILY
-        // the Microsoft runtime deprecates fopen (an error under /sdl)
-        std::FILE* fp = nullptr;
-
-        if (::fopen_s(&fp,
-                      _path,
-                      "wb") != 0)
-        {
-            fp = nullptr;
-        }
-    #else
-        std::FILE* fp = std::fopen(_path,
-                                   "wb");
-    #endif
+        std::FILE* const fp = internal::pdf_open_write(_path);
 
         if (!fp)
         {
