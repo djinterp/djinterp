@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/dawk/dcheck.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
@@ -1009,7 +1009,7 @@ d_internal_claim_for(
     return;
 }
 
-// dj_check_settings
+// dj_internal_check_settings
 //   the settings this driver registers.  Each is read somewhere below; a
 // setting nothing reads is not registered.
 static const char* const dj_internal_resolve_choices[] = { "first", "all",
@@ -1022,7 +1022,7 @@ static const char* const dj_internal_level_choices[]   = { "off", "advise",
 static const char* const dj_internal_files_choices[]   = { "headers", "all",
                                                            "cmake", NULL };
 
-static const struct dj_setting_def dj_check_settings[] =
+static const struct dj_setting_def dj_internal_check_settings[] =
 {
     { "fix", D_SETTING_BOOL, "false", NULL, NULL, 0, 0, NULL,
       "apply repairs, rather than only report what fails" },
@@ -1949,9 +1949,9 @@ main(
 
     if ( (!settings) ||
          (!d_settings_register(settings,
-                               dj_check_settings,
-                               sizeof(dj_check_settings)
-                               / sizeof(dj_check_settings[0]))) )
+                               dj_internal_check_settings,
+                               sizeof(dj_internal_check_settings)
+                               / sizeof(dj_internal_check_settings[0]))) )
     {
         (void)fprintf(stderr,
                       "dcheck: cannot build the settings registry\n");

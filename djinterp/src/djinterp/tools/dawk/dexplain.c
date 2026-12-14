@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/dawk/dexplain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dexplain.h"  // corresponding header
 // std
@@ -407,7 +407,7 @@ d_internal_keep(
 
 // 3.1    Keywords
 //------------------------------------------------------------------------------
-static const struct dj_internal_word g_keywords[] =
+static const struct dj_internal_word dj_internal_keywords[] =
 {
     { "BEGIN", "BEGIN: before any input is read",
       "A rule headed BEGIN runs once, before dawk reads the first line of "
@@ -483,7 +483,7 @@ static const struct dj_internal_word g_keywords[] =
 
 // 3.2    Builtin functions
 //------------------------------------------------------------------------------
-static const struct dj_internal_word g_builtins[] =
+static const struct dj_internal_word dj_internal_builtins[] =
 {
     { "length", "length: how many characters",
       "length(text) is the number of characters in the text; length alone, "
@@ -556,7 +556,7 @@ static const struct dj_internal_word g_builtins[] =
 
 // 3.3    Special variables
 //------------------------------------------------------------------------------
-static const struct dj_internal_word g_specials[] =
+static const struct dj_internal_word dj_internal_specials[] =
 {
     { "NR", "NR: the line number",
       "How many lines have been read so far, across every input file: while "
@@ -649,8 +649,8 @@ d_internal_special(
     const char* _name
 )
 {
-    return d_internal_word_of(g_specials,
-                              D_INTERNAL_COUNT_OF(g_specials),
+    return d_internal_word_of(dj_internal_specials,
+                              D_INTERNAL_COUNT_OF(dj_internal_specials),
                               _name);
 }
 
@@ -681,7 +681,7 @@ d_internal_host_doc_of(
 
 // 3.4    Names for the machine
 //------------------------------------------------------------------------------
-static const char* const g_role_names[D_AWK_ROLE_COUNT] =
+static const char* const dj_internal_role_names[D_AWK_ROLE_COUNT] =
 {
     "keyword", "special-pattern", "builtin-function", "host-function",
     "user-function", "unknown-function", "special-variable", "variable",
@@ -701,7 +701,7 @@ d_awk_role_name(
 {
     return ( ((int)_role >= 0)          &&
              (_role < D_AWK_ROLE_COUNT) )
-               ? g_role_names[_role]
+               ? dj_internal_role_names[_role]
                : "unknown";
 }
 
@@ -4673,8 +4673,8 @@ d_internal_keyword_detail(
 )
 {
     const struct dj_internal_word* const word =
-        d_internal_word_of(g_keywords,
-                           D_INTERNAL_COUNT_OF(g_keywords),
+        d_internal_word_of(dj_internal_keywords,
+                           D_INTERNAL_COUNT_OF(dj_internal_keywords),
                            _name);
 
     return (word) ? word->detail : "";
@@ -5294,8 +5294,8 @@ d_internal_statement_detail(
     if (keyword)
     {
         const struct dj_internal_word* const word =
-            d_internal_word_of(g_keywords,
-                               D_INTERNAL_COUNT_OF(g_keywords),
+            d_internal_word_of(dj_internal_keywords,
+                               D_INTERNAL_COUNT_OF(dj_internal_keywords),
                                keyword);
 
         d_internal_put(_t,
@@ -7764,8 +7764,8 @@ d_internal_keyword_token(
     name[length] = '\0';
 
     const struct dj_internal_word* const word =
-        d_internal_word_of(g_keywords,
-                           D_INTERNAL_COUNT_OF(g_keywords),
+        d_internal_word_of(dj_internal_keywords,
+                           D_INTERNAL_COUNT_OF(dj_internal_keywords),
                            name);
 
     // the words for the keyword
@@ -7954,8 +7954,8 @@ d_internal_say_token(
         case D_AWK_TOK_BUILTIN:
         {
             const struct dj_internal_word* const word =
-                d_internal_word_of(g_builtins,
-                                   D_INTERNAL_COUNT_OF(g_builtins),
+                d_internal_word_of(dj_internal_builtins,
+                                   D_INTERNAL_COUNT_OF(dj_internal_builtins),
                                    name);
 
             token->role = D_AWK_ROLE_BUILTIN_FUNCTION;

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/ext/make/dmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake.h"  // corresponding header
 // std
@@ -31,7 +31,7 @@
 //==============================================================================
 
 // the names of the makes, in the order of dj_make_dialect
-static const char* const g_dialect_names[] =
+static const char* const dj_internal_dialect_names[] =
 {
     "gnu",
     "posix",
@@ -40,7 +40,7 @@ static const char* const g_dialect_names[] =
 };
 
 // BSD's directives, each read after a `.` that begins a line
-static const char* const g_bsd_directives[] =
+static const char* const dj_internal_bsd_directives[] =
 {
     "include",  "-include", "sinclude", "dinclude", "if",       "ifdef",
     "ifndef",   "ifmake",   "ifnmake",  "elif",     "elifdef",  "elifndef",
@@ -50,7 +50,7 @@ static const char* const g_bsd_directives[] =
 };
 
 // NMake's directives, each read after a `!` that begins a line, in any case
-static const char* const g_nmake_directives[] =
+static const char* const dj_internal_nmake_directives[] =
 {
     "if",        "ifdef",       "ifndef",  "else",    "elseif",
     "elseifdef", "elseifndef",  "endif",   "include", "message",
@@ -58,14 +58,14 @@ static const char* const g_nmake_directives[] =
 };
 
 // GNU's directives that no other make reads, each a line's first word
-static const char* const g_gnu_directives[] =
+static const char* const dj_internal_gnu_directives[] =
 {
     "define", "endef",    "ifeq",     "ifneq", "ifdef", "ifndef",
     "undefine", "override", "vpath",  NULL
 };
 
 // GNU's functions, each called as `$(name ...` or `${name ...`
-static const char* const g_gnu_functions[] =
+static const char* const dj_internal_gnu_functions[] =
 {
     "abspath",  "addprefix",  "addsuffix", "and",      "basename",
     "call",     "dir",        "error",     "eval",     "file",
@@ -87,13 +87,13 @@ d_make_dialect_name(
 )
 {
     // a value past the table names nothing
-    if ((size_t)_dialect >= (sizeof(g_dialect_names) /
-                             sizeof(g_dialect_names[0])))
+    if ((size_t)_dialect >= (sizeof(dj_internal_dialect_names) /
+                             sizeof(dj_internal_dialect_names[0])))
     {
         return "";
     }
 
-    return g_dialect_names[_dialect];
+    return dj_internal_dialect_names[_dialect];
 }
 
 /*
@@ -113,14 +113,15 @@ d_make_dialect_of(
         return false;
     }
 
-    const size_t count = sizeof(g_dialect_names) / sizeof(g_dialect_names[0]);
+    const size_t count = sizeof(dj_internal_dialect_names) /
+                         sizeof(dj_internal_dialect_names[0]);
 
     // each make's name, in turn
     for (size_t index = 0; index < count; index++)
     {
         // the name found
         if (strcmp(_name,
-                   g_dialect_names[index]) == 0)
+                   dj_internal_dialect_names[index]) == 0)
         {
             *_out = (enum dj_make_dialect)index;
 
@@ -540,7 +541,7 @@ d_internal_calls_gnu(
             if ( (after < _end) &&
                  ( (_text[after] == ' ') ||
                    (_text[after] == '\t') ) &&
-                 (d_internal_word_in(g_gnu_functions,
+                 (d_internal_word_in(dj_internal_gnu_functions,
                                      _text + name,
                                      after - name,
                                      false)) )
@@ -609,7 +610,8 @@ d_internal_line_dialect(
         if ( (d_internal_name_ends(_text,
                                    after,
                                    end)) &&
-             (d_internal_word_in(bsd ? g_bsd_directives : g_nmake_directives,
+             (d_internal_word_in(bsd ? dj_internal_bsd_directives
+                                     : dj_internal_nmake_directives,
                                  _text + at,
                                  after - at,
                                  !bsd)) )
@@ -633,7 +635,7 @@ d_internal_line_dialect(
                                                  end);
 
         // one of GNU's directives, then a blank, a parenthesis or the end
-        if ( (d_internal_word_in(g_gnu_directives,
+        if ( (d_internal_word_in(dj_internal_gnu_directives,
                                  _text + at,
                                  after - at,
                                  false)) &&
@@ -1277,7 +1279,7 @@ d_make_reference_end(
 //==============================================================================
 
 // the kinds' names, in the order of dj_make_kind
-static const char* const g_kind_names[] =
+static const char* const dj_internal_kind_names[] =
 {
     "assignment",
     "define",
@@ -1300,12 +1302,13 @@ d_make_kind_name(
 )
 {
     // a value past the table names nothing
-    if ((size_t)_kind >= (sizeof(g_kind_names) / sizeof(g_kind_names[0])))
+    if ((size_t)_kind >= (sizeof(dj_internal_kind_names) /
+                          sizeof(dj_internal_kind_names[0])))
     {
         return "";
     }
 
-    return g_kind_names[_kind];
+    return dj_internal_kind_names[_kind];
 }
 
 /*

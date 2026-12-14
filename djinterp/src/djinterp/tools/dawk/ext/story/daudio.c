@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/daudio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/daudio.h"  // corresponding header
 // std
@@ -42,9 +42,9 @@ struct dj_internal_frame
     size_t        info;
 };
 
-// g_bitrates
+// dj_internal_bitrates
 //   constant: kilobits a second by [MPEG 1 or not][layer - 1][index].
-static const unsigned g_bitrates[2][3][16] =
+static const unsigned dj_internal_bitrates[2][3][16] =
 {
     {   // MPEG 2 and 2.5
         { 0, 32, 48, 56, 64, 80, 96, 112, 128, 144, 160, 176, 192, 224, 256,
@@ -62,10 +62,10 @@ static const unsigned g_bitrates[2][3][16] =
     }
 };
 
-// g_rates
+// dj_internal_rates
 //   constant: samples a second by [version][index], version as the header
 //   writes it.
-static const unsigned long g_rates[4][3] =
+static const unsigned long dj_internal_rates[4][3] =
 {
     { 11025, 12000, 8000 },   // MPEG 2.5
     { 0, 0, 0 },              // reserved
@@ -120,9 +120,10 @@ d_internal_frame(
 
     const unsigned      layer = 4u - coded;
     const bool          one   = (version == 3u);
-    const unsigned long rate  = g_rates[version][rated];
+    const unsigned long rate  = dj_internal_rates[version][rated];
     const unsigned long bits  =
-        (unsigned long)g_bitrates[one ? 1 : 0][layer - 1u][index] * 1000ul;
+        (unsigned long)dj_internal_bitrates[one ? 1 : 0][layer - 1u][index] *
+        1000ul;
 
     _out->version  = version;
     _out->layer    = layer;

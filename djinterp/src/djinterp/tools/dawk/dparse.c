@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/dawk/dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
@@ -78,16 +78,16 @@ struct dj_internal_parser
     size_t                 content_end;
 };
 
-// g_error
+// dj_internal_error
 //   the last parse's diagnostic, one for each thread: a front end may
 // explain a program on one thread while another runs one, each parse with
 // its own words (2026.12.03). D_THREAD_LOCAL is the framework's, which C99
 // has only as the compiler's own; a compiler with no thread-local storage
 // keeps one for every thread, as before.
 #if D_THREAD_LOCAL_AVAILABLE
-    static D_THREAD_LOCAL char g_error[256];
+    static D_THREAD_LOCAL char dj_internal_error[256];
 #else
-    static char g_error[256];
+    static char dj_internal_error[256];
 #endif
 
 /**
@@ -219,8 +219,8 @@ d_internal_error_at(
     // scripts grep for it.
     if (!_p->failed)
     {
-        snprintf(g_error,
-                 sizeof(g_error),
+        snprintf(dj_internal_error,
+                 sizeof(dj_internal_error),
                  "%s:%zu:%zu: syntax error: %s",
                  _p->origin ? _p->origin : "-",
                  _line,
@@ -3476,7 +3476,7 @@ d_awk_parse(
     const char* _origin
 )
 {
-    g_error[0] = '\0';
+    dj_internal_error[0] = '\0';
 
     struct dj_internal_parser parser = {0};
 
@@ -3511,8 +3511,8 @@ d_awk_parse(
         d_awk_lexer_free(parser.lexer);
         free(parser.program);
         free(parser.line_starts);
-        snprintf(g_error,
-                 sizeof(g_error),
+        snprintf(dj_internal_error,
+                 sizeof(dj_internal_error),
                  "out of memory");
 
         return NULL;
@@ -3706,5 +3706,5 @@ thread.
 const char*
 d_awk_parse_error(void)
 {
-    return (g_error[0] == '\0') ? NULL : g_error;
+    return (dj_internal_error[0] == '\0') ? NULL : dj_internal_error;
 }

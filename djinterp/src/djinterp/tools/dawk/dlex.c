@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dlex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dlex.h"  // corresponding header
 // std
@@ -67,7 +67,7 @@ struct dj_internal_keyword
 // `func` as a synonym, but reserving it breaks the perfectly legal program
 // `BEGIN { func = 5 }`, which mawk runs.  Fidelity wins; if the synonym is
 // ever wanted it belongs behind a non-POSIX flag rather than in this table.
-static const struct dj_internal_keyword g_keywords[] =
+static const struct dj_internal_keyword dj_internal_keywords[] =
 {
     { "BEGIN",    D_AWK_TOK_BEGIN    },
     { "END",      D_AWK_TOK_END      },
@@ -90,7 +90,7 @@ static const struct dj_internal_keyword g_keywords[] =
     { "getline",  D_AWK_TOK_GETLINE  }
 };
 
-static const char* const g_builtins[] =
+static const char* const dj_internal_builtins[] =
 {
     "length", "substr", "index", "split", "sub", "gsub", "match", "sprintf",
     "sin", "cos", "atan2", "exp", "log", "sqrt", "int", "rand", "srand",
@@ -539,24 +539,30 @@ d_internal_scan_word(
     _out_token->length = span;
 
     // a reserved word wins over a name
-    for (size_t at = 0; at < (sizeof(g_keywords) / sizeof(g_keywords[0])); ++at)
+    for (size_t at = 0;
+         at < (sizeof(dj_internal_keywords) /
+               sizeof(dj_internal_keywords[0]));
+         ++at)
     {
-        if ( (strlen(g_keywords[at].text) == span) &&
-             (strncmp(g_keywords[at].text,
+        if ( (strlen(dj_internal_keywords[at].text) == span) &&
+             (strncmp(dj_internal_keywords[at].text,
                       _lexer->scratch,
                       span) == 0) )
         {
-            _out_token->kind = g_keywords[at].kind;
+            _out_token->kind = dj_internal_keywords[at].kind;
 
             return true;
         }
     }
 
     // a builtin name is distinguished so the parser can check its arity
-    for (size_t at = 0; at < (sizeof(g_builtins) / sizeof(g_builtins[0])); ++at)
+    for (size_t at = 0;
+         at < (sizeof(dj_internal_builtins) /
+               sizeof(dj_internal_builtins[0]));
+         ++at)
     {
-        if ( (strlen(g_builtins[at]) == span) &&
-             (strncmp(g_builtins[at],
+        if ( (strlen(dj_internal_builtins[at]) == span) &&
+             (strncmp(dj_internal_builtins[at],
                       _lexer->scratch,
                       span) == 0) )
         {
