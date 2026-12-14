@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/text/ostream_format.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_format.h"  // corresponding header
 // std
@@ -169,10 +169,61 @@ d_internal_format_c_point(
     return _length - (width - 1u);
 }
 
-#if (D_INTERNAL_FORMAT_OBJECTS == 1)
+/**
+ * @brief Formats a double in the program's locale.
+ *
+ * @param[out] _out        the buffer.
+ * @param[in]  _capacity   its size.
+ * @param[in]  _value      the value; finite.
+ * @param[in]  _style      'g', 'f' or 'e'.
+ * @param[in]  _precision  the precision.
+ * @return what snprintf returned.
+ *
+ * A literal format per style, so the compiler checks each.
+ */
+static
+int
+d_internal_format_plain(
+    char*  _out,
+    size_t _capacity,
+    double _value,
+    char   _style,
+    int    _precision
+)
+{
+    switch (_style)
+    {
+        case 'f':
+        {
+            return snprintf(_out,
+                            _capacity,
+                            "%.*f",
+                            _precision,
+                            _value);
+        }
+        case 'e':
+        {
+            return snprintf(_out,
+                            _capacity,
+                            "%.*e",
+                            _precision,
+                            _value);
+        }
+        default:
+        {
+            return snprintf(_out,
+                            _capacity,
+                            "%.*g",
+                            _precision,
+                            _value);
+        }
+    }
+}
+
+#if (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_POSIX)
 
 /**
- * @brief Makes the platform's numeric locale object for a name.
+ * @brief Makes a numeric locale object for a name, with newlocale.
  *
  * @param[in] _name  the locale's name.
  * @return the object, or NULL with errno set.
@@ -183,20 +234,16 @@ d_internal_format_locale_make(
     const char* _name
 )
 {
-#if (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_POSIX)
     const locale_t made = newlocale(LC_NUMERIC_MASK,
                                     _name,
                                     (locale_t)0);
 
     return (made == (locale_t)0) ? NULL : (void*)made;
-#else
-    return (void*)_create_locale(LC_NUMERIC,
-                                 _name);
-#endif
 }
 
 /**
- * @brief Releases a locale object d_internal_format_locale_make made.
+ * @brief Releases a locale object d_internal_format_locale_make made, with
+ *        freelocale.
  *
  * @param[in] _handle  the object; not NULL.
  */
@@ -206,16 +253,10 @@ d_internal_format_locale_free(
     void* _handle
 )
 {
-#if (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_POSIX)
     freelocale((locale_t)_handle);
-#else
-    _free_locale((_locale_t)_handle);
-#endif
 
     return;
 }
-
-#endif  // D_INTERNAL_FORMAT_OBJECTS
 
 /**
  * @brief Formats a double, in the program's locale or in a locale object.
@@ -229,9 +270,8 @@ d_internal_format_locale_free(
  * @return what snprintf returned; negative when the locale could not be
  *         used, with errno set.
  *
- * A literal format per style, so the compiler checks each. Under POSIX the
- * object is this thread's locale for the one call and the thread's own is
- * put back; under the Microsoft CRT the object goes to _snprintf_s_l.
+ * The object is this thread's locale for the one call, and the thread's own
+ * is put back.
  */
 static
 int
@@ -244,106 +284,208 @@ d_internal_format_double(
     void*  _handle
 )
 {
-#if (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_POSIX)
-    locale_t previous = (locale_t)0;
-
-    if (_handle != NULL)
+    if (_handle == NULL)
     {
-        previous = uselocale((locale_t)_handle);
-
-        if (previous == (locale_t)0)
-        {
-            return -1;
-        }
+        return d_internal_format_plain(_out,
+                                       _capacity,
+                                       _value,
+                                       _style,
+                                       _precision);
     }
+
+    const locale_t previous = uselocale((locale_t)_handle);
+
+    if (previous == (locale_t)0)
+    {
+        return -1;
+    }
+
+    const int length = d_internal_format_plain(_out,
+                                               _capacity,
+                                               _value,
+                                               _style,
+                                               _precision);
+
+    (void)uselocale(previous);
+
+    return length;
+}
+
 #elif (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_WINDOWS)
-    if (_handle != NULL)
+
+/**
+ * @brief Makes a numeric locale object for a name, with the Microsoft CRT's
+ *        _create_locale.
+ *
+ * @param[in] _name  the locale's name.
+ * @return the object, or NULL with errno set.
+ */
+static
+void*
+d_internal_format_locale_make(
+    const char* _name
+)
+{
+    return (void*)_create_locale(LC_NUMERIC,
+                                 _name);
+}
+
+/**
+ * @brief Releases a locale object d_internal_format_locale_make made, with
+ *        _free_locale.
+ *
+ * @param[in] _handle  the object; not NULL.
+ */
+static
+void
+d_internal_format_locale_free(
+    void* _handle
+)
+{
+    _free_locale((_locale_t)_handle);
+
+    return;
+}
+
+/**
+ * @brief Formats a double, in the program's locale or in a locale object.
+ *
+ * @param[out] _out        the buffer.
+ * @param[in]  _capacity   its size.
+ * @param[in]  _value      the value; finite.
+ * @param[in]  _style      'g', 'f' or 'e'.
+ * @param[in]  _precision  the precision.
+ * @param[in]  _handle     a locale object, or NULL for the program's locale.
+ * @return what _snprintf_s_l or snprintf returned.
+ *
+ * The object goes to _snprintf_s_l, a literal format per style, so the
+ * compiler checks each.
+ */
+static
+int
+d_internal_format_double(
+    char*  _out,
+    size_t _capacity,
+    double _value,
+    char   _style,
+    int    _precision,
+    void*  _handle
+)
+{
+    if (_handle == NULL)
     {
-        const _locale_t loc = (_locale_t)_handle;
-
-        switch (_style)
-        {
-            case 'f':
-            {
-                return _snprintf_s_l(_out,
-                                     _capacity,
-                                     _TRUNCATE,
-                                     "%.*f",
-                                     loc,
-                                     _precision,
-                                     _value);
-            }
-            case 'e':
-            {
-                return _snprintf_s_l(_out,
-                                     _capacity,
-                                     _TRUNCATE,
-                                     "%.*e",
-                                     loc,
-                                     _precision,
-                                     _value);
-            }
-            default:
-            {
-                return _snprintf_s_l(_out,
-                                     _capacity,
-                                     _TRUNCATE,
-                                     "%.*g",
-                                     loc,
-                                     _precision,
-                                     _value);
-            }
-        }
+        return d_internal_format_plain(_out,
+                                       _capacity,
+                                       _value,
+                                       _style,
+                                       _precision);
     }
-#else
-    (void)_handle;
-#endif
 
-    int length;
+    const _locale_t loc = (_locale_t)_handle;
 
     switch (_style)
     {
         case 'f':
         {
-            length = snprintf(_out,
-                              _capacity,
-                              "%.*f",
-                              _precision,
-                              _value);
-
-            break;
+            return _snprintf_s_l(_out,
+                                 _capacity,
+                                 _TRUNCATE,
+                                 "%.*f",
+                                 loc,
+                                 _precision,
+                                 _value);
         }
         case 'e':
         {
-            length = snprintf(_out,
-                              _capacity,
-                              "%.*e",
-                              _precision,
-                              _value);
-
-            break;
+            return _snprintf_s_l(_out,
+                                 _capacity,
+                                 _TRUNCATE,
+                                 "%.*e",
+                                 loc,
+                                 _precision,
+                                 _value);
         }
         default:
         {
-            length = snprintf(_out,
-                              _capacity,
-                              "%.*g",
-                              _precision,
-                              _value);
-
-            break;
+            return _snprintf_s_l(_out,
+                                 _capacity,
+                                 _TRUNCATE,
+                                 "%.*g",
+                                 loc,
+                                 _precision,
+                                 _value);
         }
     }
-
-#if (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_POSIX)
-    if (_handle != NULL)
-    {
-        (void)uselocale(previous);
-    }
-#endif
-
-    return length;
 }
+
+#else  // D_CFG_OSTREAM_FORMAT_LOCALE_REWRITE
+
+/**
+ * @brief Makes nothing: this build has no locale objects.
+ *
+ * @param[in] _name  the locale's name.
+ * @return NULL, with errno as it was.
+ */
+static
+void*
+d_internal_format_locale_make(
+    const char* _name
+)
+{
+    (void)_name;
+
+    return NULL;
+}
+
+/**
+ * @brief Releases nothing: this build has no locale objects.
+ *
+ * @param[in] _handle  the object, of which there are none.
+ */
+static
+void
+d_internal_format_locale_free(
+    void* _handle
+)
+{
+    (void)_handle;
+
+    return;
+}
+
+/**
+ * @brief Formats a double in the program's locale: this build has no locale
+ *        objects.
+ *
+ * @param[out] _out        the buffer.
+ * @param[in]  _capacity   its size.
+ * @param[in]  _value      the value; finite.
+ * @param[in]  _style      'g', 'f' or 'e'.
+ * @param[in]  _precision  the precision.
+ * @param[in]  _handle     NULL, as there are no objects.
+ * @return what snprintf returned.
+ */
+static
+int
+d_internal_format_double(
+    char*  _out,
+    size_t _capacity,
+    double _value,
+    char   _style,
+    int    _precision,
+    void*  _handle
+)
+{
+    (void)_handle;
+
+    return d_internal_format_plain(_out,
+                                   _capacity,
+                                   _value,
+                                   _style,
+                                   _precision);
+}
+
+#endif  // D_INTERNAL_OSTREAM_FORMAT_LOCALE
 
 #if (D_INTERNAL_FORMAT_SHARED == 1)
 
@@ -351,6 +493,88 @@ d_internal_format_double(
 //   the C locale object every C-form double shares: made by the first call
 // that needs it, published with a compare-and-swap, never released.
 static void* dj_internal_format_c_object = NULL;
+
+#if ( (defined(__GNUC__)) ||                                                   \
+      (defined(__clang__)) )
+
+/**
+ * @brief The published C locale object, read with the compilers' atomic
+ *        builtins.
+ *
+ * @return the object, or NULL while none is published.
+ */
+static
+void*
+d_internal_format_c_seen(void)
+{
+    return __atomic_load_n(&dj_internal_format_c_object,
+                           __ATOMIC_ACQUIRE);
+}
+
+/**
+ * @brief Publishes a C locale object, with the compilers' atomic builtins,
+ *        unless one is published already.
+ *
+ * @param[in] _made  the object to publish; not NULL.
+ * @return NULL when _made was published; otherwise the object already there.
+ */
+static
+void*
+d_internal_format_c_publish(
+    void* _made
+)
+{
+    void* expected = NULL;
+
+    if (__atomic_compare_exchange_n(&dj_internal_format_c_object,
+                                    &expected,
+                                    _made,
+                                    0,
+                                    __ATOMIC_ACQ_REL,
+                                    __ATOMIC_ACQUIRE))
+    {
+        return NULL;
+    }
+
+    return expected;
+}
+
+#else  // the Microsoft compiler's interlocked intrinsics
+
+/**
+ * @brief The published C locale object, read with
+ *        _InterlockedCompareExchangePointer.
+ *
+ * @return the object, or NULL while none is published.
+ */
+static
+void*
+d_internal_format_c_seen(void)
+{
+    return _InterlockedCompareExchangePointer(&dj_internal_format_c_object,
+                                              NULL,
+                                              NULL);
+}
+
+/**
+ * @brief Publishes a C locale object, with
+ *        _InterlockedCompareExchangePointer, unless one is published already.
+ *
+ * @param[in] _made  the object to publish; not NULL.
+ * @return NULL when _made was published; otherwise the object already there.
+ */
+static
+void*
+d_internal_format_c_publish(
+    void* _made
+)
+{
+    return _InterlockedCompareExchangePointer(&dj_internal_format_c_object,
+                                              _made,
+                                              NULL);
+}
+
+#endif  // __GNUC__ || __clang__
 
 /**
  * @brief The shared C locale object, made and published on first use.
@@ -364,18 +588,7 @@ static
 void*
 d_internal_format_c_shared(void)
 {
-    void* expected = NULL;
-
-#if ( (defined(__GNUC__)) ||                                                   \
-      (defined(__clang__)) )
-    void* const seen = __atomic_load_n(&dj_internal_format_c_object,
-                                       __ATOMIC_ACQUIRE);
-#else
-    void* const seen = _InterlockedCompareExchangePointer(
-                           &dj_internal_format_c_object,
-                           NULL,
-                           NULL);
-#endif
+    void* const seen = d_internal_format_c_seen();
 
     if (seen != NULL)
     {
@@ -389,34 +602,81 @@ d_internal_format_c_shared(void)
         return NULL;
     }
 
-#if ( (defined(__GNUC__)) ||                                                   \
-      (defined(__clang__)) )
-    if (__atomic_compare_exchange_n(&dj_internal_format_c_object,
-                                    &expected,
-                                    made,
-                                    0,
-                                    __ATOMIC_ACQ_REL,
-                                    __ATOMIC_ACQUIRE))
-    {
-        return made;
-    }
-#else
-    expected = _InterlockedCompareExchangePointer(&dj_internal_format_c_object,
-                                                  made,
-                                                  NULL);
+    void* const winner = d_internal_format_c_publish(made);
 
-    if (expected == NULL)
+    if (winner == NULL)
     {
         return made;
     }
-#endif
 
     d_internal_format_locale_free(made);
 
-    return expected;
+    return winner;
 }
 
-#endif  // D_INTERNAL_FORMAT_SHARED
+/**
+ * @brief The C locale object a C-form double is formatted through: the
+ *        shared one.
+ *
+ * @return the object, or NULL when it could not be made.
+ */
+static
+void*
+d_internal_format_c_acquire(void)
+{
+    return d_internal_format_c_shared();
+}
+
+/**
+ * @brief Gives back what d_internal_format_c_acquire gave: the shared object
+ *        is kept.
+ *
+ * @param[in] _handle  the object.
+ */
+static
+void
+d_internal_format_c_release(
+    void* _handle
+)
+{
+    (void)_handle;
+
+    return;
+}
+
+#else  // !(D_INTERNAL_FORMAT_SHARED == 1)
+
+/**
+ * @brief The C locale object a C-form double is formatted through: one made
+ *        for the call.
+ *
+ * @return the object, or NULL where this build makes none or it could not be
+ *         made.
+ */
+static
+void*
+d_internal_format_c_acquire(void)
+{
+    return d_internal_format_locale_make("C");
+}
+
+/**
+ * @brief Releases what d_internal_format_c_acquire made for the call.
+ *
+ * @param[in] _handle  the object; not NULL.
+ */
+static
+void
+d_internal_format_c_release(
+    void* _handle
+)
+{
+    d_internal_format_locale_free(_handle);
+
+    return;
+}
+
+#endif  // D_INTERNAL_FORMAT_SHARED == 1
 
 /**
  * @brief Formats a double in the C form.
@@ -442,12 +702,7 @@ d_internal_format_c_form(
     int    _precision
 )
 {
-#if (D_INTERNAL_FORMAT_OBJECTS == 1)
-    #if (D_INTERNAL_FORMAT_SHARED == 1)
-    void* const handle = d_internal_format_c_shared();
-    #else
-    void* const handle = d_internal_format_locale_make("C");
-    #endif
+    void* const handle = d_internal_format_c_acquire();
 
     if (handle != NULL)
     {
@@ -458,13 +713,10 @@ d_internal_format_c_form(
                                                     _precision,
                                                     handle);
 
-    #if (D_INTERNAL_FORMAT_SHARED == 0)
-        d_internal_format_locale_free(handle);
-    #endif
+        d_internal_format_c_release(handle);
 
         return length;
     }
-#endif
 
     const int length = d_internal_format_double(_out,
                                                 _capacity,
@@ -824,17 +1076,19 @@ d_ostream_locale_init(
         return 1;
     }
 
-#if (D_INTERNAL_FORMAT_OBJECTS == 1)
     errno = 0;
 
     void* const made = d_internal_format_locale_make(_name);
 
     if (made == NULL)
     {
-        // a locale the platform lacks, whatever it called it
+        // a locale the platform lacks, whatever it called it; none at all
+        // where the build makes no objects
         if (errno != ENOMEM)
         {
-            errno = ENOENT;
+            errno = (D_INTERNAL_FORMAT_OBJECTS == 1)
+                        ? ENOENT
+                        : D_INTERNAL_FORMAT_ENOTSUP;
         }
 
         return 0;
@@ -843,11 +1097,6 @@ d_ostream_locale_init(
     _locale->handle = made;
 
     return 1;
-#else
-    errno = D_INTERNAL_FORMAT_ENOTSUP;
-
-    return 0;
-#endif
 }
 
 /*
@@ -864,12 +1113,10 @@ d_ostream_locale_close(
         return;
     }
 
-#if (D_INTERNAL_FORMAT_OBJECTS == 1)
     if (_locale->handle != NULL)
     {
         d_internal_format_locale_free(_locale->handle);
     }
-#endif
 
     _locale->handle = NULL;
     _locale->is_c   = 0;
@@ -1206,6 +1453,8 @@ d_internal_grouping_take(
                : ERANGE;
 }
 
+#if (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_POSIX)
+
 /**
  * @brief Takes a record from a named locale's conventions, through a locale
  *        object of its own.
@@ -1214,10 +1463,8 @@ d_internal_grouping_take(
  * @param[in]  _name      the locale's name.
  * @return 0, or an errno value as d_ostream_grouping_from_locale's.
  *
- * Under POSIX the object is this thread's locale while localeconv reads it,
- * and the thread's own is put back. The Microsoft CRT's localeconv reads no
- * locale object, so the thread is given a locale of its own for the read
- * and the thread's setting is put back; the program's locale is untouched.
+ * The object is this thread's locale while localeconv reads it, and the
+ * thread's own is put back.
  */
 static
 int32_t
@@ -1226,7 +1473,6 @@ d_internal_grouping_named(
     const char*                 _name
 )
 {
-#if (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_POSIX)
     const locale_t made = newlocale(LC_NUMERIC_MASK,
                                     _name,
                                     (locale_t)0);
@@ -1253,7 +1499,29 @@ d_internal_grouping_named(
     freelocale(made);
 
     return status;
+}
+
 #elif (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_WINDOWS)
+
+/**
+ * @brief Takes a record from a named locale's conventions, through a locale
+ *        of the thread's own.
+ *
+ * @param[out] _grouping  the record.
+ * @param[in]  _name      the locale's name.
+ * @return 0, or an errno value as d_ostream_grouping_from_locale's.
+ *
+ * The Microsoft CRT's localeconv reads no locale object, so the thread is
+ * given a locale of its own for the read and the thread's setting is put
+ * back; the program's locale is untouched.
+ */
+static
+int32_t
+d_internal_grouping_named(
+    struct dj_ostream_grouping* _grouping,
+    const char*                 _name
+)
+{
     char          saved[256];
     int32_t       status = ENOENT;
     const int     config = _configthreadlocale(_ENABLE_PER_THREAD_LOCALE);
@@ -1288,13 +1556,32 @@ d_internal_grouping_named(
     }
 
     return status;
-#else
+}
+
+#else  // D_CFG_OSTREAM_FORMAT_LOCALE_REWRITE
+
+/**
+ * @brief Takes no record: this build has no locale objects to read a named
+ *        locale through.
+ *
+ * @param[out] _grouping  the record; untouched.
+ * @param[in]  _name      the locale's name.
+ * @return D_INTERNAL_FORMAT_ENOTSUP.
+ */
+static
+int32_t
+d_internal_grouping_named(
+    struct dj_ostream_grouping* _grouping,
+    const char*                 _name
+)
+{
     (void)_grouping;
     (void)_name;
 
     return D_INTERNAL_FORMAT_ENOTSUP;
-#endif
 }
+
+#endif  // D_INTERNAL_OSTREAM_FORMAT_LOCALE
 
 /*
 d_ostream_grouping_from_locale
