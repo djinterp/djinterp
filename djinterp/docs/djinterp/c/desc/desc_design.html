@@ -1048,8 +1048,9 @@ the containers' module (decision 31).</li>
 <li>The fact record's members: as <code>desc.h</code> has them, a byte
 each for importance and truth, since sharing one would not make the
 record smaller (64 bytes either way on x86-64). A djin's
-<code>describe</code> slot takes the sink, and the djin ABI is 2
-(option_env's decision 55).</li>
+<code>describe</code> slot takes the sink; it came with djin ABI 2
+(option_env's decision 55), and the ABI is 3 since a djin's command
+may take blocks (2026-12-13).</li>
 <li>The layers: desc.h's nine, and no others; a module adds keys.</li>
 <li>Where a describer is found: decision 33 (c), above.</li>
 <li>Which modules get describers first: decision 34 (a), above.</li>
