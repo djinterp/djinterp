@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dtoken_node.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dtoken_node.h"  // corresponding header
 // std
@@ -81,14 +81,14 @@
 #define D_INTERNAL_SCOPE_DEPTH_MAX 32
 
 // 1.1.7
-// D_INTERNAL_SCOPE_OPEN, D_INTERNAL_SCOPE_CLOSE, D_INTERNAL_SCOPE_MACROS
-//   constant: djinterp's namespace macros, for parse to read as a namespace's
+// dj_internal_scope_open, dj_internal_scope_close, dj_internal_scope_macros
+//   table: djinterp's namespace macros, for parse to read as a namespace's
 // opening and closing in C++.  c/djinterp_cpp.h defines D_NAMESPACE, NS_END
 // and the framework's own; a module defines its own beside its code, as
 // net_common.hpp does NS_NET, so a module that adds one adds it here too.
 // The list is djinterp's; a sheet setting can give another project its own
-// when one needs it (H18).
-static const char* const D_INTERNAL_SCOPE_OPEN[] =
+// when one needs it (ruled 2026.11.11).
+static const char* const dj_internal_scope_open[] =
 {
     "D_NAMESPACE",
     // c/djinterp_cpp.h
@@ -102,15 +102,15 @@ static const char* const D_INTERNAL_SCOPE_OPEN[] =
     "NS_PARSEGEN",  "NS_VPARSE",    "NS_WEB",
     NULL
 };
-static const char* const D_INTERNAL_SCOPE_CLOSE[] =
+static const char* const dj_internal_scope_close[] =
 {
     "NS_END",
     NULL
 };
-static const struct dj_syntax_options D_INTERNAL_SCOPE_MACROS =
+static const struct dj_syntax_options dj_internal_scope_macros =
 {
-    D_INTERNAL_SCOPE_OPEN,
-    D_INTERNAL_SCOPE_CLOSE
+    dj_internal_scope_open,
+    dj_internal_scope_close
 };
 
 // 1.2    Types
@@ -1693,7 +1693,7 @@ d_internal_extern_indents(
  *         `namespace` block (d_internal_namespace_indents), an `extern "C"`
  *         block (d_internal_extern_indents) or a namespace macro
  *         (d_internal_macro_scopes). A block down a case is parse's to count
- *         (lane F's F24).
+ *         (parse's decision 24).
  */
 static
 unsigned
@@ -3521,9 +3521,9 @@ d_internal_contract(
  *         `D_NORETURN`; false otherwise.
  *
  * Parse's items carry no such flag, and which spellings count is the
- * checker's to say, so the head is read here (lane F, 11-05). Only the tokens
- * before the declared name are read: every spelling stands there, and a
- * parameter named `noreturn` says nothing about its function.
+ * checker's to say, so the head is read here (agreed with parse, 2026.11.05).
+ * Only the tokens before the declared name are read: every spelling stands
+ * there, and a parameter named `noreturn` says nothing about its function.
  */
 static
 bool
@@ -4520,7 +4520,7 @@ d_internal_release(
  * @brief Recognizes a grouped build's items.
  *
  * In C++, djinterp's namespace macros open and close namespaces as the
- * keyword does, so parse is told their spellings (D_INTERNAL_SCOPE_MACROS).
+ * keyword does, so parse is told their spellings (dj_internal_scope_macros).
  *
  * @param[in,out] _build  the build, lexed and grouped.
  * @return true when the items were recognized, false if memory ran out.
@@ -4536,7 +4536,7 @@ d_internal_recognize(
                                      &_build->groups,
                                      _build->source->text,
                                      (d_internal_is_cpp(_build))
-                                         ? &D_INTERNAL_SCOPE_MACROS
+                                         ? &dj_internal_scope_macros
                                          : NULL,
                                      &_build->items);
 }

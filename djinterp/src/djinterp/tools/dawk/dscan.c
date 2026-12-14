@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/dawk/dscan.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dscan.h"  // corresponding header
 // djinterp
@@ -22,10 +22,10 @@
 // THE CODES
 //==============================================================================
 
-// D_INTERNAL_SCAN_MESSAGES
-//   constant: each code's static text, in dj_awk_scan_diag's order; the
+// dj_internal_scan_messages
+//   table: each code's static text, in dj_awk_scan_diag's order; the
 // lexer's own words for those it shares.
-static const char* const D_INTERNAL_SCAN_MESSAGES[] =
+static const char* const dj_internal_scan_messages[] =
 {
     "the text ends before the block's closing brace",
     "unterminated string literal",
@@ -330,7 +330,7 @@ d_awk_scan_block(
 
     if (end.status != D_AWK_BLOCK_CLOSED)
     {
-        end.message = D_INTERNAL_SCAN_MESSAGES[end.code];
+        end.message = dj_internal_scan_messages[end.code];
         d_internal_scan_report(_diag,
                                _at,
                                &end,

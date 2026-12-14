@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/dtokens.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"  // corresponding header
 // std
@@ -232,13 +232,13 @@ d_tokens_free(
 // 2.  NAMES
 //==============================================================================
 
-// D_INTERNAL_TOKENS_PUNCTUATORS
-//   constant: each punctuator's primary spelling, and Clang's name for it.
+// dj_internal_tokens_punctuators
+//   table: each punctuator's primary spelling, and Clang's name for it.
 static const struct
 {
     const char* spelling;
     const char* name;
-} D_INTERNAL_TOKENS_PUNCTUATORS[] =
+} dj_internal_tokens_punctuators[] =
 {
     { "{",   "l_brace" },             { "}",   "r_brace" },
     { "[",   "l_square" },            { "]",   "r_square" },
@@ -366,14 +366,14 @@ d_tokens_clang_name(
     // the punctuator's spelling, in Clang's table
     for (size_t at = 0u;
          ( (spelling)                                        &&
-           (at < (sizeof(D_INTERNAL_TOKENS_PUNCTUATORS) /
-                  sizeof(D_INTERNAL_TOKENS_PUNCTUATORS[0]))) );
+           (at < (sizeof(dj_internal_tokens_punctuators) /
+                  sizeof(dj_internal_tokens_punctuators[0]))) );
          ++at)
     {
-        if (strcmp(D_INTERNAL_TOKENS_PUNCTUATORS[at].spelling,
+        if (strcmp(dj_internal_tokens_punctuators[at].spelling,
                    spelling) == 0)
         {
-            return D_INTERNAL_TOKENS_PUNCTUATORS[at].name;
+            return dj_internal_tokens_punctuators[at].name;
         }
     }
 
