@@ -44,9 +44,9 @@
 * library's wherever it has the function; in C++ the pure one in a constant
 * evaluation wherever the compiler can tell one. It compiles as C, and as C++
 * from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (math_common.h's D_MATH_FN). Where double is evaluated wider than
-* double, a 32-bit x87, the double family's correctly rounded forms need -msse2
-* -mfpmath=sse (math_common.h's D_MATH_DBL_EVAL_WIDE).
+* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE). Where double is evaluated
+* wider than double, a 32-bit x87, the double family's correctly rounded forms
+* need -msse2 -mfpmath=sse (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/linear_algebra/vector/vector.h

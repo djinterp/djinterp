@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../core/sqrt.h"         // d_internal_math_sqrt_pure_dbl
 #include "../core/float_order.h"  // d_internal_math_veltkamp_dbl
-#include "../core/math_common.h"  // D_MATH_FN, D_MATH_DBL_FMA
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE, D_MATH_DBL_FMA
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -113,7 +113,7 @@ struct dj_math_dd
 
 // d_math_dd_of
 //   _x as a pair, { _x, 0 }.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_of(
     double _x
 )
@@ -128,7 +128,7 @@ d_math_dd_of(
 // d_math_dd_value
 //   _x rounded to double: high + low, which is high for a normalized pair but
 // where low is exactly half an ulp.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_dd_value(
     struct dj_math_dd _x
 )
@@ -138,7 +138,7 @@ d_math_dd_value(
 
 // d_math_dd_neg
 //   -_x, exactly.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_neg(
     struct dj_math_dd _x
 )
@@ -162,7 +162,7 @@ d_math_dd_neg(
 // d_math_dd_two_sum
 //   _a + _b exactly, as high + low, high its rounding: Knuth's 2Sum, six
 // operations, for any doubles whose sum is finite.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_two_sum(
     double _a,
     double _b
@@ -185,7 +185,7 @@ d_math_dd_two_sum(
 //   _a + _b exactly, as high + low, high its rounding: Dekker's Fast2Sum,
 // three operations, exact where _a is 0 or its exponent is at least _b's, as
 // it is where |_a| >= |_b|.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_fast_two_sum(
     double _a,
     double _b
@@ -211,7 +211,7 @@ d_math_dd_fast_two_sum(
 // product, each factor split by Veltkamp's constant 2^27 + 1; both exact, so
 // both give the same bits (math_common.h, section 5). Exact where the product
 // is 0 or of magnitude 2^-969 to 2^1023, and each factor below 2^995.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_two_product(
     double _a,
     double _b
@@ -267,7 +267,7 @@ d_math_dd_two_product(
 
 // d_math_dd_add_d
 //   _x + _y: DWPlusFP, within 2u^2 / (1 - 2u) (< 2u^2 + 5u^3).
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_add_d(
     struct dj_math_dd _x,
     double            _y
@@ -280,7 +280,7 @@ d_math_dd_add_d(
 
 // d_math_dd_add
 //   _x + _y: AccurateDWPlusDW, within 3u^2 / (1 - 4u) (< 3u^2 + 13u^3).
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_add(
     struct dj_math_dd _x,
     struct dj_math_dd _y
@@ -295,7 +295,7 @@ d_math_dd_add(
 
 // d_math_dd_sub_d
 //   _x - _y, as d_math_dd_add_d of -_y.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_sub_d(
     struct dj_math_dd _x,
     double            _y
@@ -306,7 +306,7 @@ d_math_dd_sub_d(
 
 // d_math_dd_sub
 //   _x - _y, as d_math_dd_add of -_y.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_sub(
     struct dj_math_dd _x,
     struct dj_math_dd _y
@@ -320,7 +320,7 @@ d_math_dd_sub(
 
 // d_math_dd_mul_d
 //   _x * _y: DWTimesFP2, within 3u^2; fused, DWTimesFP3, within 2u^2.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_mul_d(
     struct dj_math_dd _x,
     double            _y
@@ -334,7 +334,7 @@ d_math_dd_mul_d(
 
 // d_math_dd_mul
 //   _x * _y: DWTimesDW1, within 7u^2; fused, DWTimesDW2, within 5u^2.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_mul(
     struct dj_math_dd _x,
     struct dj_math_dd _y
@@ -354,7 +354,7 @@ d_math_dd_mul(
 //   _x / _y: Joldes, Muller and Popescu's DWDivFP, th = xh / y and the
 // remainder x - th y taken exactly, then divided by y; within 12u^2
 // (Gappa).
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_div_d(
     struct dj_math_dd _x,
     double            _y
@@ -373,7 +373,7 @@ d_math_dd_div_d(
 //   _x / _y: th = xh / yh, the remainder x - th y as a pair, by
 // d_math_dd_mul_d and d_math_dd_sub, then divided by yh; within 38u^2
 // (Gappa).
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_div(
     struct dj_math_dd _x,
     struct dj_math_dd _y
@@ -393,7 +393,7 @@ d_math_dd_div(
 // (elementary.h), then one Newton step, (x - s^2) / (2s), with s^2 taken
 // exactly; within 32u^2 (Gappa). sqrt of 0 is 0, of a negative or NaN
 // high part NaN.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_dd_sqrt(
     struct dj_math_dd _x
 )

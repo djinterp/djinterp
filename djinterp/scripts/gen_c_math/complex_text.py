@@ -67,7 +67,7 @@ CPLX_ARITH = r"""
 
 // d_internal_cplx_@S@_make
 //   the complex number _x + _y i.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_make(
     @T@ _x,
     @T@ _y
@@ -83,7 +83,7 @@ d_internal_cplx_@S@_make(
 
 // d_internal_cplx_@S@_is_inf
 //   whether _x is an infinity of either sign.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_cplx_@S@_is_inf(
     @T@ _x
 )
@@ -95,7 +95,7 @@ d_internal_cplx_@S@_is_inf(
 // d_internal_cplx_@S@_copysign
 //   |_x| with the sign of _s, a zero's and a NaN's sign bit among them as
 // tangent.h's negative reads them.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cplx_@S@_copysign(
     @T@ _x,
     @T@ _s
@@ -110,7 +110,7 @@ d_internal_cplx_@S@_copysign(
 //   |_x| by comparison, a constant expression, and +0 for either zero, as a
 // magnitude is: elementary.h's own leaves a -0 as it is, which a part built
 // of a magnitude would carry.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cplx_@S@_abs(
     @T@ _x
 )
@@ -120,7 +120,7 @@ d_internal_cplx_@S@_abs(
 
 // d_internal_cplx_@S@_two_sum
 //   _a + _b exactly, as high + low: Knuth's two-sum.
-D_MATH_FN struct dj_internal_math_@S@_pair
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_pair
 d_internal_cplx_@S@_two_sum(
     @T@ _a,
     @T@ _b
@@ -145,7 +145,7 @@ d_internal_cplx_@S@_two_sum(
 // 2^(EMAX/2 - P) in magnitude and their product, where it is not 0, at least
 // 2^(EMIN + 2P), as the scalings below keep them, so that nothing overflows
 // and the low part is exact.
-D_MATH_FN struct dj_internal_math_@S@_pair
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_pair
 d_internal_cplx_@S@_product(
     @T@ _a,
     @T@ _b
@@ -189,7 +189,7 @@ d_internal_cplx_@S@_product(
 // register's bits or lose them as the compiler spills it - so the products
 // are taken exactly in long double, whose operations the target rounds in
 // their own type, and their sum as one more pair.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_cplx_@S@_dot_wide(
     @T@ _a,
     @T@ _b,
@@ -219,7 +219,7 @@ d_internal_cplx_@S@_dot_wide(
 //   (_u.high + _u.low) / (_n.high + _n.low), _n.high in [1, 8), rounded once
 // to @T@, as d_internal_cplx_@S@_over takes it, in long double: a zero q
 // itself, of its sign (S382).
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cplx_@S@_over_wide(
     struct dj_internal_math_pair_ldbl _u,
     struct dj_internal_math_pair_ldbl _n
@@ -260,7 +260,7 @@ d_internal_cplx_@S@_over_wide(
 // terms: the two products exact, their high parts summed exactly, and the
 // rest below. Where the exact sum is 0 the textbook formula's zero is taken,
 // so that its sign is IEEE's.
-D_MATH_FN struct dj_internal_math_@S@_pair
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_pair
 d_internal_cplx_@S@_dot_pair(
     @T@ _a,
     @T@ _b,
@@ -291,7 +291,7 @@ d_internal_cplx_@S@_dot_pair(
 // part (d_internal_cplx_@S@_dot_pair); where a target evaluates float and
 // double wider than their types, as a 32-bit x87 does, the long double pair
 // of d_internal_cplx_@S@_dot_wide rounded once.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cplx_@S@_dot(
     @T@ _a,
     @T@ _b,
@@ -317,7 +317,7 @@ d_internal_cplx_@S@_dot(
 // A zero is q itself, the numerator's formula's zero over n, of its sign
 // (S382); a quotient too near the subnormals for Dekker's product is q less
 // q n_lo / n.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cplx_@S@_over(
     struct dj_internal_math_@S@_pair _u,
     struct dj_internal_math_@S@_pair _n
@@ -353,7 +353,7 @@ d_internal_cplx_@S@_over(
 // d_internal_cplx_@S@_exponent
 //   the binade E of a finite nonzero _x, 2^E <= |_x| < 2^(E + 1): a
 // subnormal scaled into the normal range first.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_cplx_@S@_exponent(
     @T@ _x
 )
@@ -369,7 +369,7 @@ d_internal_cplx_@S@_exponent(
 //   _x 2^_k, rounded once: in steps of at most 2^(EMAX - 1), so that no step
 // overflows or underflows before the last, which rounds where the result is
 // subnormal.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cplx_@S@_scale(
     @T@ _x,
     int _k
@@ -397,7 +397,7 @@ d_internal_cplx_@S@_scale(
 // d_internal_cplx_@S@_magnitude_exponent
 //   the binade of the larger part's magnitude of _z, both parts finite and
 // one nonzero.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_cplx_@S@_magnitude_exponent(
     struct dj_cplx_@S@ _z
 )
@@ -412,7 +412,7 @@ d_internal_cplx_@S@_magnitude_exponent(
 //   whether every part of _z lies where Dekker's products of the parts with
 // another value's of the same reach neither overflow nor lose their low
 // parts: from 2^(EMIN/2 + P) to 2^(EMAX/2 - P), or 0.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_cplx_@S@_safe(
     struct dj_cplx_@S@ _z
 )
@@ -432,7 +432,7 @@ d_internal_cplx_@S@_safe(
 
 // d_internal_cplx_@S@_finite
 //   whether both parts of _z are finite.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_cplx_@S@_finite(
     struct dj_cplx_@S@ _z
 )
@@ -445,7 +445,7 @@ d_internal_cplx_@S@_finite(
 
 // d_internal_cplx_@S@_scaled_by
 //   both parts of _z times 2^_k, each rounded once.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_scaled_by(
     struct dj_cplx_@S@ _z,
     int                _k
@@ -460,7 +460,7 @@ d_internal_cplx_@S@_scaled_by(
 //   _z _w, both finite: each operand scaled to a larger part in [1, 2) where
 // either leaves the safe range, the parts by d_internal_cplx_@S@_dot, the
 // result scaled back.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_mul_finite(
     struct dj_cplx_@S@ _z,
     struct dj_cplx_@S@ _w
@@ -501,7 +501,7 @@ d_internal_cplx_@S@_mul_finite(
 // d_internal_cplx_@S@_unit_or_zero
 //   +-1 for an infinity and +-0 for any other value, the sign _x's: Annex G's
 // boxing of an infinite operand (G.5.1, example 1).
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cplx_@S@_unit_or_zero(
     @T@ _x
 )
@@ -513,7 +513,7 @@ d_internal_cplx_@S@_unit_or_zero(
 
 // d_internal_cplx_@S@_zero_if_nan
 //   _x, or +-0 for a NaN, its sign bit kept.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cplx_@S@_zero_if_nan(
     @T@ _x
 )
@@ -525,7 +525,7 @@ d_internal_cplx_@S@_zero_if_nan(
 //   function: _x + _y i, each part as given, a signed zero, an infinity or a
 // NaN among them - what C11's CMPLX makes and the sum _x + _y i, for a NaN
 // or an infinite _y, cannot.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_make(
     @T@ _x,
     @T@ _y
@@ -537,7 +537,7 @@ d_cplx_@S@_make(
 
 // d_cplx_@S@_real, d_cplx_@S@_imag
 //   function: the real and the imaginary part of _z (C99's creal, cimag).
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_cplx_@S@_real(
     struct dj_cplx_@S@ _z
 )
@@ -545,7 +545,7 @@ d_cplx_@S@_real(
     return _z.part[0];
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_cplx_@S@_imag(
     struct dj_cplx_@S@ _z
 )
@@ -557,7 +557,7 @@ d_cplx_@S@_imag(
 //   function: the conjugate, the imaginary part negated (C99's conj); the
 // projection onto the Riemann sphere, every infinity to +inf + i(+-0), the
 // zero's sign the imaginary part's (C99's cproj); and the negation.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_conj(
     struct dj_cplx_@S@ _z
 )
@@ -566,7 +566,7 @@ d_cplx_@S@_conj(
                                     -_z.part[1]);
 }
 
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_proj(
     struct dj_cplx_@S@ _z
 )
@@ -583,7 +583,7 @@ d_cplx_@S@_proj(
     return _z;
 }
 
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_neg(
     struct dj_cplx_@S@ _z
 )
@@ -594,7 +594,7 @@ d_cplx_@S@_neg(
 
 // d_cplx_@S@_add, d_cplx_@S@_sub
 //   function: _z + _w and _z - _w, part by part.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_add(
     struct dj_cplx_@S@ _z,
     struct dj_cplx_@S@ _w
@@ -604,7 +604,7 @@ d_cplx_@S@_add(
                                     _z.part[1] + _w.part[1]);
 }
 
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_sub(
     struct dj_cplx_@S@ _z,
     struct dj_cplx_@S@ _w
@@ -618,7 +618,7 @@ d_cplx_@S@_sub(
 //   function: _z _w, each part within 2 ulps where no part of the operands
 // is an infinity or a NaN; and where the formula's terms give NaN for both
 // parts while an operand is infinite, the infinity Annex G recovers (G.5.1).
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_mul(
     struct dj_cplx_@S@ _z,
     struct dj_cplx_@S@ _w
@@ -683,7 +683,7 @@ d_cplx_@S@_mul(
 // exponents. Where a target evaluates float and double wider than their
 // types, n and the numerator are long double pairs, as in
 // d_internal_cplx_@S@_dot_wide, and each quotient the _over_wide one's.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_div_finite(
     struct dj_cplx_@S@ _z,
     struct dj_cplx_@S@ _w
@@ -751,7 +751,7 @@ d_internal_cplx_@S@_div_finite(
 // for both parts, the infinity or the zero Annex G recovers (G.5.1): an
 // infinity for a nonzero _z over 0, an infinity for an infinite _z over a
 // finite _w, a zero for a finite _z over an infinite _w.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_div(
     struct dj_cplx_@S@ _z,
     struct dj_cplx_@S@ _w
@@ -826,7 +826,7 @@ d_cplx_@S@_div(
 // _z - _x and _x - _z keep _z's imaginary part, its zero's sign among it;
 // _z _x and _z / _x scale both parts, so that an infinite _z by a finite _x
 // is no NaN; _x / _z is _x over _z, as d_cplx_@S@_div gives it.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_add_real(
     struct dj_cplx_@S@ _z,
     @T@                _x
@@ -836,7 +836,7 @@ d_cplx_@S@_add_real(
                                     _z.part[1]);
 }
 
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_sub_real(
     struct dj_cplx_@S@ _z,
     @T@                _x
@@ -846,7 +846,7 @@ d_cplx_@S@_sub_real(
                                     _z.part[1]);
 }
 
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_real_sub(
     @T@                _x,
     struct dj_cplx_@S@ _z
@@ -856,7 +856,7 @@ d_cplx_@S@_real_sub(
                                     -_z.part[1]);
 }
 
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_mul_real(
     struct dj_cplx_@S@ _z,
     @T@                _x
@@ -866,7 +866,7 @@ d_cplx_@S@_mul_real(
                                     _z.part[1] * _x);
 }
 
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_div_real(
     struct dj_cplx_@S@ _z,
     @T@                _x
@@ -876,7 +876,7 @@ d_cplx_@S@_div_real(
                                     _z.part[1] / _x);
 }
 
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_real_div(
     @T@                _x,
     struct dj_cplx_@S@ _z
@@ -889,7 +889,7 @@ d_cplx_@S@_real_div(
 // d_cplx_@S@_equal
 //   function: whether _z and _w are equal part by part, as == finds them: a
 // NaN part equals nothing, and -0 equals +0.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_cplx_@S@_equal(
     struct dj_cplx_@S@ _z,
     struct dj_cplx_@S@ _w
@@ -1988,7 +1988,7 @@ d_internal_cplx_@S@_acosh@KS@(
 //   1 - _a^2 - _b^2, _a and _b nonnegative and finite: the squares exact,
 // their high parts summed with -1 exactly, so that the cancellation near
 // the unit circle loses nothing but the last rounding.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cplx_@S@_one_less_squares@KS@(
     @T@ _a,
     @T@ _b
@@ -2200,7 +2200,7 @@ CPLX_TURNS = r"""
 // d_internal_cplx_@S@_turned
 //   i _z's coordinates: (-y, x), so that sin z = -i sinh(iz), cos z =
 // cosh(iz) and tan z = -i tanh(iz) take the hyperbolic kernels.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_turned(
     struct dj_cplx_@S@ _z
 )
@@ -2210,7 +2210,7 @@ d_internal_cplx_@S@_turned(
 
 // d_internal_cplx_@S@_unturned
 //   -i _z's coordinates: (y, -x).
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_unturned(
     struct dj_cplx_@S@ _z
 )
@@ -2221,7 +2221,7 @@ d_internal_cplx_@S@_unturned(
 // d_internal_cplx_@S@_swapped
 //   (y, x): asin and atan by asinh and atanh, as Hull, Fairgrieve and Tang
 // and FreeBSD's catrig.c take them.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_swapped(
     struct dj_cplx_@S@ _z
 )

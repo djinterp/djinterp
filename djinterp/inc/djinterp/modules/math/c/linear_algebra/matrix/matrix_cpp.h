@@ -42,7 +42,7 @@ TABLE OF CONTENTS
 #include <stddef.h>          // size_t
 // djinterp
 #include "../../../config/c/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
-#include "../../core/math_common.h"     // D_MATH_FN
+#include "../../core/math_common.h"     // D_CONSTEXPR_CPP14_INLINE
 #include "../vector/vector.h"           // d_vector_fill_*, _dot_*, the
                                         // compensated
                                         // sums
@@ -70,7 +70,7 @@ TABLE OF CONTENTS
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_identity(
     float* _out,
     size_t _n
@@ -79,7 +79,7 @@ d_matrix_identity(
     return d_matrix_identity_f(_out, _n);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_diagonal(
     float*       _out,
     const float* _diagonal,
@@ -89,7 +89,7 @@ d_matrix_diagonal(
     return d_matrix_diagonal_f(_out, _diagonal, _n);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_row(
     float*       _out,
     const float* _a,
@@ -100,7 +100,7 @@ d_matrix_row(
     return d_matrix_row_f(_out, _a, _i, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_col(
     float*       _out,
     const float* _a,
@@ -112,7 +112,7 @@ d_matrix_col(
     return d_matrix_col_f(_out, _a, _j, _rows, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_transpose(
     float*       _out,
     const float* _a,
@@ -123,7 +123,7 @@ d_matrix_transpose(
     return d_matrix_transpose_f(_out, _a, _rows, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply(
     float*       _out,
     const float* _a,
@@ -136,7 +136,7 @@ d_matrix_multiply(
     return d_matrix_multiply_f(_out, _a, _b, _rows, _inner, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_fast(
     float*       _out,
     const float* _a,
@@ -149,7 +149,7 @@ d_matrix_multiply_fast(
     return d_matrix_multiply_fast_f(_out, _a, _b, _rows, _inner, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_vector(
     float*       _out,
     const float* _a,
@@ -161,7 +161,7 @@ d_matrix_multiply_vector(
     return d_matrix_multiply_vector_f(_out, _a, _v, _rows, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_vector_fast(
     float*       _out,
     const float* _a,
@@ -173,7 +173,7 @@ d_matrix_multiply_vector_fast(
     return d_matrix_multiply_vector_fast_f(_out, _a, _v, _rows, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_power(
     float*       _out,
     float*       _scratch,
@@ -185,7 +185,7 @@ d_matrix_power(
     return d_matrix_power_f(_out, _scratch, _a, _n, _exponent);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_power_fast(
     float*       _out,
     float*       _scratch,
@@ -197,7 +197,7 @@ d_matrix_power_fast(
     return d_matrix_power_fast_f(_out, _scratch, _a, _n, _exponent);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_matrix_trace(
     const float* _a,
     size_t       _n
@@ -206,7 +206,7 @@ d_matrix_trace(
     return d_matrix_trace_f(_a, _n);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_matrix_trace_fast(
     const float* _a,
     size_t       _n
@@ -215,7 +215,7 @@ d_matrix_trace_fast(
     return d_matrix_trace_fast_f(_a, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_is_symmetric(
     const float* _a,
     size_t       _n,
@@ -225,7 +225,7 @@ d_matrix_is_symmetric(
     return d_matrix_is_symmetric_f(_a, _n, _tolerance);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_is_identity(
     const float* _a,
     size_t       _n,
@@ -235,7 +235,7 @@ d_matrix_is_identity(
     return d_matrix_is_identity_f(_a, _n, _tolerance);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_matrix_determinant(
     const float* _a,
     float*       _scratch,
@@ -245,7 +245,7 @@ d_matrix_determinant(
     return d_matrix_determinant_f(_a, _scratch, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_inverse(
     float*       _out,
     float*       _scratch,
@@ -256,7 +256,7 @@ d_matrix_inverse(
     return d_matrix_inverse_f(_out, _scratch, _a, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_solve_fast(
     float*       _x,
     float*       _scratch,
@@ -269,7 +269,7 @@ d_matrix_solve_fast(
     return d_matrix_solve_fast_f(_x, _scratch, _a, _b, _n, _m);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_solve(
     float*       _x,
     float*       _scratch,
@@ -283,7 +283,7 @@ d_matrix_solve(
     return d_matrix_solve_f(_x, _scratch, _pivots, _a, _b, _n, _m);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_submatrix(
     float*       _out,
     const float* _a,
@@ -295,7 +295,7 @@ d_matrix_submatrix(
     return d_matrix_submatrix_f(_out, _a, _n, _row, _col);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_matrix_cofactor(
     const float* _a,
     float*       _scratch,
@@ -307,7 +307,7 @@ d_matrix_cofactor(
     return d_matrix_cofactor_f(_a, _scratch, _n, _row, _col);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_cofactor_matrix(
     float*       _out,
     const float* _a,
@@ -319,7 +319,7 @@ d_matrix_cofactor_matrix(
     return d_matrix_cofactor_matrix_f(_out, _a, _scratch, _n, _adjugate);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_rotation_2d(
     float* _out,
     float  _c,
@@ -329,7 +329,7 @@ d_matrix_rotation_2d(
     return d_matrix_rotation_2d_f(_out, _c, _s);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_rotation_3d(
     float* _out,
     size_t _axis,
@@ -340,7 +340,7 @@ d_matrix_rotation_3d(
     return d_matrix_rotation_3d_f(_out, _axis, _c, _s);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_rotation_axis(
     float*       _out,
     const float* _k,
@@ -351,7 +351,7 @@ d_matrix_rotation_axis(
     return d_matrix_rotation_axis_f(_out, _k, _c, _s);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_identity(
     double* _out,
     size_t  _n
@@ -360,7 +360,7 @@ d_matrix_identity(
     return d_matrix_identity_dbl(_out, _n);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_diagonal(
     double*       _out,
     const double* _diagonal,
@@ -370,7 +370,7 @@ d_matrix_diagonal(
     return d_matrix_diagonal_dbl(_out, _diagonal, _n);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_row(
     double*       _out,
     const double* _a,
@@ -381,7 +381,7 @@ d_matrix_row(
     return d_matrix_row_dbl(_out, _a, _i, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_col(
     double*       _out,
     const double* _a,
@@ -393,7 +393,7 @@ d_matrix_col(
     return d_matrix_col_dbl(_out, _a, _j, _rows, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_transpose(
     double*       _out,
     const double* _a,
@@ -404,7 +404,7 @@ d_matrix_transpose(
     return d_matrix_transpose_dbl(_out, _a, _rows, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply(
     double*       _out,
     const double* _a,
@@ -417,7 +417,7 @@ d_matrix_multiply(
     return d_matrix_multiply_dbl(_out, _a, _b, _rows, _inner, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_fast(
     double*       _out,
     const double* _a,
@@ -430,7 +430,7 @@ d_matrix_multiply_fast(
     return d_matrix_multiply_fast_dbl(_out, _a, _b, _rows, _inner, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_vector(
     double*       _out,
     const double* _a,
@@ -442,7 +442,7 @@ d_matrix_multiply_vector(
     return d_matrix_multiply_vector_dbl(_out, _a, _v, _rows, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_vector_fast(
     double*       _out,
     const double* _a,
@@ -454,7 +454,7 @@ d_matrix_multiply_vector_fast(
     return d_matrix_multiply_vector_fast_dbl(_out, _a, _v, _rows, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_power(
     double*       _out,
     double*       _scratch,
@@ -466,7 +466,7 @@ d_matrix_power(
     return d_matrix_power_dbl(_out, _scratch, _a, _n, _exponent);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_power_fast(
     double*       _out,
     double*       _scratch,
@@ -478,7 +478,7 @@ d_matrix_power_fast(
     return d_matrix_power_fast_dbl(_out, _scratch, _a, _n, _exponent);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_matrix_trace(
     const double* _a,
     size_t        _n
@@ -487,7 +487,7 @@ d_matrix_trace(
     return d_matrix_trace_dbl(_a, _n);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_matrix_trace_fast(
     const double* _a,
     size_t        _n
@@ -496,7 +496,7 @@ d_matrix_trace_fast(
     return d_matrix_trace_fast_dbl(_a, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_is_symmetric(
     const double* _a,
     size_t        _n,
@@ -506,7 +506,7 @@ d_matrix_is_symmetric(
     return d_matrix_is_symmetric_dbl(_a, _n, _tolerance);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_is_identity(
     const double* _a,
     size_t        _n,
@@ -516,7 +516,7 @@ d_matrix_is_identity(
     return d_matrix_is_identity_dbl(_a, _n, _tolerance);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_matrix_determinant(
     const double* _a,
     double*       _scratch,
@@ -526,7 +526,7 @@ d_matrix_determinant(
     return d_matrix_determinant_dbl(_a, _scratch, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_inverse(
     double*       _out,
     double*       _scratch,
@@ -537,7 +537,7 @@ d_matrix_inverse(
     return d_matrix_inverse_dbl(_out, _scratch, _a, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_solve_fast(
     double*       _x,
     double*       _scratch,
@@ -550,7 +550,7 @@ d_matrix_solve_fast(
     return d_matrix_solve_fast_dbl(_x, _scratch, _a, _b, _n, _m);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_solve(
     double*       _x,
     double*       _scratch,
@@ -564,7 +564,7 @@ d_matrix_solve(
     return d_matrix_solve_dbl(_x, _scratch, _pivots, _a, _b, _n, _m);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_submatrix(
     double*       _out,
     const double* _a,
@@ -576,7 +576,7 @@ d_matrix_submatrix(
     return d_matrix_submatrix_dbl(_out, _a, _n, _row, _col);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_matrix_cofactor(
     const double* _a,
     double*       _scratch,
@@ -588,7 +588,7 @@ d_matrix_cofactor(
     return d_matrix_cofactor_dbl(_a, _scratch, _n, _row, _col);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_cofactor_matrix(
     double*       _out,
     const double* _a,
@@ -600,7 +600,7 @@ d_matrix_cofactor_matrix(
     return d_matrix_cofactor_matrix_dbl(_out, _a, _scratch, _n, _adjugate);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_rotation_2d(
     double* _out,
     double  _c,
@@ -610,7 +610,7 @@ d_matrix_rotation_2d(
     return d_matrix_rotation_2d_dbl(_out, _c, _s);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_rotation_3d(
     double* _out,
     size_t  _axis,
@@ -621,7 +621,7 @@ d_matrix_rotation_3d(
     return d_matrix_rotation_3d_dbl(_out, _axis, _c, _s);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_rotation_axis(
     double*       _out,
     const double* _k,
@@ -632,7 +632,7 @@ d_matrix_rotation_axis(
     return d_matrix_rotation_axis_dbl(_out, _k, _c, _s);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_identity(
     long double* _out,
     size_t       _n
@@ -641,7 +641,7 @@ d_matrix_identity(
     return d_matrix_identity_ldbl(_out, _n);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_diagonal(
     long double*       _out,
     const long double* _diagonal,
@@ -651,7 +651,7 @@ d_matrix_diagonal(
     return d_matrix_diagonal_ldbl(_out, _diagonal, _n);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_row(
     long double*       _out,
     const long double* _a,
@@ -662,7 +662,7 @@ d_matrix_row(
     return d_matrix_row_ldbl(_out, _a, _i, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_col(
     long double*       _out,
     const long double* _a,
@@ -674,7 +674,7 @@ d_matrix_col(
     return d_matrix_col_ldbl(_out, _a, _j, _rows, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_transpose(
     long double*       _out,
     const long double* _a,
@@ -685,7 +685,7 @@ d_matrix_transpose(
     return d_matrix_transpose_ldbl(_out, _a, _rows, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply(
     long double*       _out,
     const long double* _a,
@@ -698,7 +698,7 @@ d_matrix_multiply(
     return d_matrix_multiply_ldbl(_out, _a, _b, _rows, _inner, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_fast(
     long double*       _out,
     const long double* _a,
@@ -711,7 +711,7 @@ d_matrix_multiply_fast(
     return d_matrix_multiply_fast_ldbl(_out, _a, _b, _rows, _inner, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_vector(
     long double*       _out,
     const long double* _a,
@@ -723,7 +723,7 @@ d_matrix_multiply_vector(
     return d_matrix_multiply_vector_ldbl(_out, _a, _v, _rows, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_vector_fast(
     long double*       _out,
     const long double* _a,
@@ -735,7 +735,7 @@ d_matrix_multiply_vector_fast(
     return d_matrix_multiply_vector_fast_ldbl(_out, _a, _v, _rows, _cols);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_power(
     long double*       _out,
     long double*       _scratch,
@@ -747,7 +747,7 @@ d_matrix_power(
     return d_matrix_power_ldbl(_out, _scratch, _a, _n, _exponent);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_power_fast(
     long double*       _out,
     long double*       _scratch,
@@ -759,7 +759,7 @@ d_matrix_power_fast(
     return d_matrix_power_fast_ldbl(_out, _scratch, _a, _n, _exponent);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_matrix_trace(
     const long double* _a,
     size_t             _n
@@ -768,7 +768,7 @@ d_matrix_trace(
     return d_matrix_trace_ldbl(_a, _n);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_matrix_trace_fast(
     const long double* _a,
     size_t             _n
@@ -777,7 +777,7 @@ d_matrix_trace_fast(
     return d_matrix_trace_fast_ldbl(_a, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_is_symmetric(
     const long double* _a,
     size_t             _n,
@@ -787,7 +787,7 @@ d_matrix_is_symmetric(
     return d_matrix_is_symmetric_ldbl(_a, _n, _tolerance);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_is_identity(
     const long double* _a,
     size_t             _n,
@@ -797,7 +797,7 @@ d_matrix_is_identity(
     return d_matrix_is_identity_ldbl(_a, _n, _tolerance);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_matrix_determinant(
     const long double* _a,
     long double*       _scratch,
@@ -807,7 +807,7 @@ d_matrix_determinant(
     return d_matrix_determinant_ldbl(_a, _scratch, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_inverse(
     long double*       _out,
     long double*       _scratch,
@@ -818,7 +818,7 @@ d_matrix_inverse(
     return d_matrix_inverse_ldbl(_out, _scratch, _a, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_solve_fast(
     long double*       _x,
     long double*       _scratch,
@@ -831,7 +831,7 @@ d_matrix_solve_fast(
     return d_matrix_solve_fast_ldbl(_x, _scratch, _a, _b, _n, _m);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_solve(
     long double*       _x,
     long double*       _scratch,
@@ -845,7 +845,7 @@ d_matrix_solve(
     return d_matrix_solve_ldbl(_x, _scratch, _pivots, _a, _b, _n, _m);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_submatrix(
     long double*       _out,
     const long double* _a,
@@ -857,7 +857,7 @@ d_matrix_submatrix(
     return d_matrix_submatrix_ldbl(_out, _a, _n, _row, _col);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_matrix_cofactor(
     const long double* _a,
     long double*       _scratch,
@@ -869,7 +869,7 @@ d_matrix_cofactor(
     return d_matrix_cofactor_ldbl(_a, _scratch, _n, _row, _col);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_cofactor_matrix(
     long double*       _out,
     const long double* _a,
@@ -881,7 +881,7 @@ d_matrix_cofactor_matrix(
     return d_matrix_cofactor_matrix_ldbl(_out, _a, _scratch, _n, _adjugate);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_rotation_2d(
     long double* _out,
     long double  _c,
@@ -891,7 +891,7 @@ d_matrix_rotation_2d(
     return d_matrix_rotation_2d_ldbl(_out, _c, _s);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_rotation_3d(
     long double* _out,
     size_t       _axis,
@@ -902,7 +902,7 @@ d_matrix_rotation_3d(
     return d_matrix_rotation_3d_ldbl(_out, _axis, _c, _s);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_rotation_axis(
     long double*       _out,
     const long double* _k,

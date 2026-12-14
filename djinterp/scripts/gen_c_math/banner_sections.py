@@ -18,7 +18,7 @@ TWICE = ("None at run time: each function is one name, and which of its "
          "whole program (CONFIGURATION).")
 BUILD = ("it compiles as C, and as C++ from ISO strict C++98; its pure "
          "bodies and kernels are constant expressions from C++14 "
-         "(math_common.h's D_MATH_FN).")
+         "(the root's D_CONSTEXPR_CPP14_INLINE).")
 KNOB = ("math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole "
         "program the body each function's name calls: undefined, each as "
         "ruling 12 left it; 0, the pure ones, the same bits on every "
@@ -29,7 +29,7 @@ LEVELS = "None of its own but " + KNOB + BUILD[0].upper() + BUILD[1:]
 # a header whose functions have one body each, pure arithmetic
 PURE = ("None of its own: it compiles as C, and as C++ from ISO strict "
         "C++98; its functions are constant expressions from C++14 "
-        "(math_common.h's D_MATH_FN).")
+        "(the root's D_CONSTEXPR_CPP14_INLINE).")
 WIDE = (" Where double is evaluated wider than double, a 32-bit x87, the "
         "double family's correctly rounded forms need -msse2 -mfpmath=sse "
         "(math_common.h's D_MATH_DBL_EVAL_WIDE).")
@@ -185,7 +185,7 @@ SECTIONS = {
         "0 for the sine's, cosine's and tangent's last phase alone (S587). It "
         "compiles as C, "
         "and as C++ from ISO strict C++98; its functions are constant "
-        "expressions from C++14 (math_common.h's D_MATH_FN). Where "
+        "expressions from C++14 (the root's D_CONSTEXPR_CPP14_INLINE). Where "
         "double is evaluated wider than double, a 32-bit x87, "
         "d_math_reduce_half_pi_dbl and its forms in doubles need -msse2 "
         "-mfpmath=sse, d_math_reduce_half_pi_fixed_dbl, the wraps and sin_c, "
@@ -204,7 +204,7 @@ SECTIONS = {
         "is one way, on integers.",
         "None of its own. It compiles as C, and as C++ from ISO strict "
         "C++98; its functions are constant expressions from C++14 "
-        "(math_common.h's D_MATH_FN), and give the same bits wherever they "
+        "(the root's D_CONSTEXPR_CPP14_INLINE), and give the same bits wherever they "
         "compile, the 32-bit x87 among them."),
     "stumpff.h": (
         "Include it from C or C++. d_math_stumpff_dbl(k, z) gives the "
@@ -219,7 +219,7 @@ SECTIONS = {
         "bits either way.",
         "None of its own. It compiles as C, and as C++ from ISO strict C++98; "
         "its functions are constant expressions from C++14 (math_common.h's "
-        "D_MATH_FN). Where double is evaluated wider than double, a 32-bit "
+        "D_CONSTEXPR_CPP14_INLINE). Where double is evaluated wider than double, a 32-bit "
         "x87, its functions need -msse2 -mfpmath=sse, as "
         "d_math_reduce_half_pi_dbl does (math_common.h's "
         "D_MATH_DBL_EVAL_WIDE)."),
@@ -236,7 +236,7 @@ SECTIONS = {
         "None of its own but " + KNOB + "It compiles as C, and as C++ "
         "from ISO strict C++98, where copysign's and is_finite's library "
         "bodies are their pure ones; every function but the library bodies "
-        "is a constant expression from C++14 (math_common.h's D_MATH_FN). "
+        "is a constant expression from C++14 (the root's D_CONSTEXPR_CPP14_INLINE). "
         "It assumes subnormals, as float_order.h does."),
     "vector.h": (
         "Include it from C or C++; it includes its four parts. A vector "

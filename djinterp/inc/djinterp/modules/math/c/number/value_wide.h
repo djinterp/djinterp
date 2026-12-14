@@ -51,11 +51,11 @@
 * kind that handled it.
 *
 *   ONE TEXT, BOTH LANGUAGES. The exact arithmetic, the comparison and the
-* rounding are pure arithmetic (D_MATH_FN), constant expressions from C++14.
-* The table's entries and the constructors allocate, or read a box, and run
-* at run time: the constructors D_MATH_FN_RT, and the entries, which only
-* calls through the table reach, D_MATH_FN_ENTRY, which no compiler is told
-* it must inline.
+* rounding are pure arithmetic (D_CONSTEXPR_CPP14_INLINE), constant expressions
+* from C++14. The table's entries and the constructors allocate, or read a box,
+* and run at run time: the constructors D_INLINE, and the entries, which only
+* calls through the table reach, D_MATH_FN_ENTRY, which no compiler is told it
+* must inline.
 *
 * HOW TO USE
 * ----------
@@ -80,7 +80,7 @@
 * path:      /inc/djinterp/modules/math/c/number/value_wide.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -123,8 +123,8 @@ TABLE OF CONTENTS
 #include <stddef.h>          // size_t, NULL
 #include <stdlib.h>          // malloc, free: the allocation hooks' defaults
 // djinterp
-#include "../core/math_common.h"  // D_MATH_FN, D_MATH_FN_RT, D_MATH_FN_ENTRY,
-                                  // dj_math_imax, dj_math_umax
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE, D_INLINE,
+                                  // D_MATH_FN_ENTRY, dj_math_imax, dj_math_umax
 #include "./rational.h"           // dj_rational, d_internal_rational_pack, _rounded,
                                   // _build_ld
 #include "./value.h"              // dj_math_value, dj_math_boxed_kind, the ranks
@@ -219,7 +219,7 @@ D_STATIC_ASSERT( ( (LDBL_MAX_EXP > (int)(2u * D_MATH_WIDE_BITS)) &&
 //   |_a| * |_b|, into _out's D_INTERNAL_MATH_VALUE_WIDE_RATIO_LIMBS limbs:
 // the limbs above the two operands' lengths are 0, and the product of those
 // lengths is wide.h's.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_value_wide_product(
     dj_math_wide_limb*  _out,
     struct dj_math_wide _a,
@@ -244,7 +244,7 @@ d_internal_math_value_wide_product(
 
 // d_internal_math_value_wide_zero
 //   0, as a ratio: 0 / 1.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_value_wide_zero(
     struct dj_internal_math_value_wide_ratio* _out
 )
@@ -265,7 +265,7 @@ d_internal_math_value_wide_zero(
 
 // d_internal_math_value_wide_divided
 //   |_x| / _g, _g a divisor of it: the quotient, exact.
-D_MATH_FN struct dj_math_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_math_wide
 d_internal_math_value_wide_divided(
     struct dj_math_wide _x,
     struct dj_math_wide _g
@@ -287,7 +287,7 @@ d_internal_math_value_wide_divided(
 // _b's denominator 1, a factor of _a's divides n_a + n_b d_a only where it
 // divides n_a, which it does not. Each cross term is below 2^(256 + w), and
 // their sum fits a ratio's limbs.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_value_wide_sum(
     struct dj_internal_math_value_wide_ratio* _out,
     struct dj_internal_math_value_wide_term   _a,
@@ -346,7 +346,7 @@ d_internal_math_value_wide_sum(
 //   _a * _b, exactly, into *_out. Knuth's form: with g1 = gcd(n_a, d_b) and
 // g2 = gcd(n_b, d_a), the product is ((n_a / g1)(n_b / g2)) / ((d_a / g2)
 // (d_b / g1)), reduced already; its numerator is below 2^512.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_value_wide_times(
     struct dj_internal_math_value_wide_ratio* _out,
     struct dj_internal_math_value_wide_term   _a,
@@ -388,7 +388,7 @@ d_internal_math_value_wide_times(
 // Knuth's form, one denominator being 1: with g = gcd(n_a, n_b), the
 // quotient is ((n_a / g) d_b) / (d_a (n_b / g)), reduced already, since d_a
 // and d_b, one of them 1, have no common factor.
-D_MATH_FN enum dj_math_wide_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_wide_status
 d_internal_math_value_wide_over(
     struct dj_internal_math_value_wide_ratio* _out,
     struct dj_internal_math_value_wide_term   _a,
@@ -429,7 +429,7 @@ d_internal_math_value_wide_over(
 //   _a _op _b, exactly, into *_out, for the four operations, one of _a and
 // _b an integer: D_MATH_WIDE_OK, or for a quotient over 0
 // D_MATH_WIDE_POLE, or D_MATH_WIDE_INVALID for 0 / 0, *_out as it was.
-D_MATH_FN enum dj_math_wide_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_wide_status
 d_internal_math_value_wide_exact(
     struct dj_internal_math_value_wide_ratio* _out,
     enum dj_math_value_op                     _op,
@@ -464,7 +464,7 @@ d_internal_math_value_wide_exact(
 //   -1, 0 or 1 as _a is below, equal to or above _b, exactly: the signs,
 // and for like signs the cross products, n_a d_b against n_b d_a, the
 // denominators being positive.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_value_wide_order(
     struct dj_internal_math_value_wide_term _a,
     struct dj_internal_math_value_wide_term _b
@@ -511,7 +511,7 @@ d_internal_math_value_wide_order(
 // the direction. _num is moved up by s bits, until it has P + 2 bits more
 // than _den, so that the quotient has P + 2 bits or P + 3; the quotient's
 // rounding is then the ratio's, its place s lower.
-D_MATH_FN struct dj_internal_rational_rounded
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_rounded
 d_internal_math_value_wide_round_ratio(
     const dj_math_wide_limb* _num,
     size_t                   _nn,
@@ -560,7 +560,7 @@ d_internal_math_value_wide_round_ratio(
 
 // d_internal_math_value_wide_nearest
 //   the long double nearest *_r, which is not 0, ties to even.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_value_wide_nearest(
     const struct dj_internal_math_value_wide_ratio* _r
 )
@@ -583,7 +583,7 @@ d_internal_math_value_wide_nearest(
 // whether _x is a value of the kind: boxed, whole, and of its rank, under any
 // copy of its table.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_math_value_is_wide(
     struct dj_math_value _x
 )
@@ -599,7 +599,7 @@ d_math_value_is_wide(
 
 // d_internal_math_value_wide_held
 //   the integer a value of the kind holds.
-D_MATH_FN_RT struct dj_math_wide
+D_INLINE struct dj_math_wide
 d_internal_math_value_wide_held(
     struct dj_math_value _x
 )
@@ -611,7 +611,7 @@ d_internal_math_value_wide_held(
 //   a value of the kind, under the table _type, holding _x in a box of its
 // own with one holder: the caller's, to release. D_MATH_VALUE_ERROR_MEMORY
 // where no storage is given.
-D_MATH_FN_RT struct dj_math_value
+D_INLINE struct dj_math_value
 d_internal_math_value_wide_box_of(
     const struct dj_math_boxed_kind* _type,
     struct dj_math_wide              _x
@@ -679,7 +679,7 @@ d_internal_math_value_wide_release(
 // integer, inline where its terms fit the family; and otherwise the long
 // double nearest it, flagged inexact (G2). An integer past the first test
 // has more than 256 bits, so its terms do not fit the family either.
-D_MATH_FN_RT struct dj_math_value
+D_INLINE struct dj_math_value
 d_internal_math_value_wide_result(
     const struct dj_math_boxed_kind*                _type,
     const struct dj_internal_math_value_wide_ratio* _r
@@ -740,7 +740,7 @@ d_internal_math_value_wide_result(
 // integer or rational; or a boxed number that is exact and that its own
 // table converts to one of those. False, *_out as it was, for anything else:
 // no number, an inexact one, or an exact one past the family.
-D_MATH_FN_RT bool
+D_INLINE bool
 d_internal_math_value_wide_read(
     struct dj_internal_math_value_wide_term* _out,
     struct dj_math_value                     _x
@@ -981,7 +981,7 @@ d_internal_math_value_wide_text(
 // number, and its entries, with no exact entry, as its traits say every
 // value is exact. In C, each translation unit's own copy.
 
-D_MATH_FN_RT const struct dj_math_boxed_kind*
+D_INLINE const struct dj_math_boxed_kind*
 d_math_value_wide_kind(void)
 {
     static const struct dj_math_boxed_kind table = {
@@ -1007,7 +1007,7 @@ d_math_value_wide_kind(void)
 // caller's, to give back with d_math_value_release. D_MATH_VALUE_ERROR_MEMORY
 // where no storage is given. A negative 0 is 0.
 
-D_MATH_FN_RT struct dj_math_value
+D_INLINE struct dj_math_value
 d_math_value_from_wide(
     struct dj_math_wide _x
 )
@@ -1025,7 +1025,7 @@ d_math_value_from_wide(
 // exact number that is an integer of the family, inline or a boxed kind's.
 // False, and *_out as it was, for anything else.
 
-D_MATH_FN_RT bool
+D_INLINE bool
 d_math_value_to_wide(
     struct dj_math_wide* _out,
     struct dj_math_value _x

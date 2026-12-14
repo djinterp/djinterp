@@ -45,13 +45,13 @@
 * -------------
 *   None of its own: it is C, and compiles as C from C89's headers on and as
 * C++ from C++98; its kernels are constant expressions from C++14
-* (math_common.h's D_MATH_FN).
+* (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/interval/interval.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -96,7 +96,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>          // size_t, NULL
 // djinterp
-#include "../core/math_common.h"  // D_MATH_FN, dj_math_imax, dj_math_umax
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE, dj_math_imax,
+                                  // dj_math_umax
 
 
 //==============================================================================
@@ -153,7 +154,7 @@ struct dj_interval_umax
 
 // d_internal_interval_gcd
 //   the greatest common divisor of two positive integers (both families).
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_interval_gcd(
     dj_math_umax _a,
     dj_math_umax _b
@@ -177,7 +178,7 @@ d_internal_interval_gcd(
 // d_internal_interval_mulmod
 //   (_a * _b) mod _m without overflowing dj_math_umax, _m > 0: doubling and
 // adding, each step reduced, so no intermediate exceeds _m twice.
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_interval_mulmod(
     dj_math_umax _a,
     dj_math_umax _b,
@@ -207,7 +208,7 @@ d_internal_interval_mulmod(
 // d_internal_interval_inverse
 //   the inverse of _a modulo _m, for _a and _m coprime and _m > 0: extended
 // Euclid with its coefficients kept modulo _m, so none is negative.
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_interval_inverse(
     dj_math_umax _a,
     dj_math_umax _m
@@ -247,7 +248,7 @@ d_internal_interval_inverse(
 // Chinese remainder theorem, then the least solution lifted into both
 // ranges. Values are offsets from a common origin; steps are positive.
 // Every product is checked before it is formed.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_interval_lattice_meet(
     dj_math_umax _a0,
     dj_math_umax _a_step,
@@ -327,7 +328,7 @@ d_internal_interval_lattice_meet(
 //   the member reached from _from toward _to by whole steps: _from plus
 // (_to - _from) / _step steps, the quotient truncated toward zero, as signed
 // arithmetic computes it. _step must be positive.
-D_MATH_FN dj_math_imax
+D_CONSTEXPR_CPP14_INLINE dj_math_imax
 d_internal_interval_imax_snap(
     dj_math_imax _from,
     dj_math_imax _to,
@@ -352,7 +353,7 @@ d_internal_interval_imax_snap(
 // d_internal_interval_imax_terms
 //   (_value - _origin) and (_end - _origin) as long doubles, each difference
 // exact before its one rounding; {0, 1} when _end == _origin.
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_internal_interval_imax_terms(
     dj_math_imax _origin,
     dj_math_imax _end,
@@ -382,7 +383,7 @@ d_internal_interval_imax_terms(
 // d_internal_interval_imax_is_void
 //   true when the interval is empty on the real line: reversed bounds, or one
 // point with either bound open.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_interval_imax_is_void(
     struct dj_interval_imax _interval
 )
@@ -397,7 +398,7 @@ d_internal_interval_imax_is_void(
 // make assembles an interval from its parts, checking nothing; is_valid is
 // true when lower <= upper and the step is not negative.
 
-D_MATH_FN struct dj_interval_imax
+D_CONSTEXPR_CPP14_INLINE struct dj_interval_imax
 d_interval_imax_make(
     dj_math_imax _lower,
     dj_math_imax _upper,
@@ -415,7 +416,7 @@ d_interval_imax_make(
     return result;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_imax_is_valid(
     struct dj_interval_imax _interval
 )
@@ -424,7 +425,7 @@ d_interval_imax_is_valid(
              (_interval.step >= 0) );
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_imax_is_discrete(
     struct dj_interval_imax _interval
 )
@@ -440,7 +441,7 @@ d_interval_imax_is_discrete(
 // interval is the last whole step at or below inclusive_upper. count
 // saturates at D_MATH_UMAX_MAX.
 
-D_MATH_FN dj_math_imax
+D_CONSTEXPR_CPP14_INLINE dj_math_imax
 d_interval_imax_inclusive_lower(
     struct dj_interval_imax _interval
 )
@@ -456,7 +457,7 @@ d_interval_imax_inclusive_lower(
     return _interval.lower;
 }
 
-D_MATH_FN dj_math_imax
+D_CONSTEXPR_CPP14_INLINE dj_math_imax
 d_interval_imax_inclusive_upper(
     struct dj_interval_imax _interval
 )
@@ -472,7 +473,7 @@ d_interval_imax_inclusive_upper(
     return _interval.upper;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_imax_is_empty(
     struct dj_interval_imax _interval
 )
@@ -492,7 +493,7 @@ d_interval_imax_is_empty(
     return (span < opens);
 }
 
-D_MATH_FN dj_math_imax
+D_CONSTEXPR_CPP14_INLINE dj_math_imax
 d_interval_imax_first(
     struct dj_interval_imax _interval
 )
@@ -500,7 +501,7 @@ d_interval_imax_first(
     return d_interval_imax_inclusive_lower(_interval);
 }
 
-D_MATH_FN dj_math_imax
+D_CONSTEXPR_CPP14_INLINE dj_math_imax
 d_interval_imax_last(
     struct dj_interval_imax _interval
 )
@@ -517,7 +518,7 @@ d_interval_imax_last(
     return d_interval_imax_inclusive_upper(_interval);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_imax_count(
     struct dj_interval_imax _interval
 )
@@ -544,7 +545,7 @@ d_interval_imax_count(
 // contains honours both bounds and, for a discrete interval, the stride from
 // the first member; contains_in_range honours the bounds alone.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_imax_contains_in_range(
     struct dj_interval_imax _interval,
     dj_math_imax            _value
@@ -562,7 +563,7 @@ d_interval_imax_contains_in_range(
     return (left_ok && right_ok);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_imax_contains(
     struct dj_interval_imax _interval,
     dj_math_imax            _value
@@ -593,7 +594,7 @@ d_interval_imax_contains(
 // down to a whole step; clamp_nearest rounds to whichever whole step is
 // nearer, a tie going down.
 
-D_MATH_FN dj_math_imax
+D_CONSTEXPR_CPP14_INLINE dj_math_imax
 d_interval_imax_clamp(
     struct dj_interval_imax _interval,
     dj_math_imax            _value
@@ -625,7 +626,7 @@ d_interval_imax_clamp(
     return _value;
 }
 
-D_MATH_FN dj_math_imax
+D_CONSTEXPR_CPP14_INLINE dj_math_imax
 d_interval_imax_clamp_nearest(
     struct dj_interval_imax _interval,
     dj_math_imax            _value
@@ -675,7 +676,7 @@ d_interval_imax_clamp_nearest(
 // by 1); index_of is a member's index, or count() for a value that is not a
 // member.
 
-D_MATH_FN dj_math_imax
+D_CONSTEXPR_CPP14_INLINE dj_math_imax
 d_interval_imax_at(
     struct dj_interval_imax _interval,
     dj_math_umax            _index
@@ -689,7 +690,7 @@ d_interval_imax_at(
                            (_index * stride) );
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_imax_index_of(
     struct dj_interval_imax _interval,
     dj_math_imax            _value
@@ -720,7 +721,7 @@ d_interval_imax_index_of(
 // discrete intervals, a value on both strides, found by the Chinese
 // remainder theorem in a few dozen operations however wide the intervals.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_imax_overlaps(
     struct dj_interval_imax _left,
     struct dj_interval_imax _right
@@ -739,7 +740,7 @@ d_interval_imax_overlaps(
                d_interval_imax_inclusive_upper(_right)) );
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_imax_overlaps_continuous(
     struct dj_interval_imax _left,
     struct dj_interval_imax _right
@@ -768,7 +769,7 @@ d_interval_imax_overlaps_continuous(
     return (left_ok && right_ok);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_imax_intersects(
     struct dj_interval_imax _left,
     struct dj_interval_imax _right
@@ -808,7 +809,7 @@ d_interval_imax_intersects(
 // - 1 (the _effective form for a continuous interval). normalize and its forms
 // divide the terms, in long double.
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_imax_normalize_terms(
     struct dj_interval_imax _interval,
     dj_math_imax            _value
@@ -819,7 +820,7 @@ d_interval_imax_normalize_terms(
                                           _value);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_imax_normalize_effective_terms(
     struct dj_interval_imax _interval,
     dj_math_imax            _value
@@ -831,7 +832,7 @@ d_interval_imax_normalize_effective_terms(
                _value);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_imax_normalize_discrete_terms(
     struct dj_interval_imax _interval,
     dj_math_imax            _value
@@ -875,7 +876,7 @@ d_interval_imax_normalize_discrete_terms(
     return result;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_imax_normalize(
     struct dj_interval_imax _interval,
     dj_math_imax            _value
@@ -887,7 +888,7 @@ d_interval_imax_normalize(
     return (terms.numerator / terms.denominator);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_imax_normalize_effective(
     struct dj_interval_imax _interval,
     dj_math_imax            _value
@@ -899,7 +900,7 @@ d_interval_imax_normalize_effective(
     return (terms.numerator / terms.denominator);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_imax_normalize_discrete(
     struct dj_interval_imax _interval,
     dj_math_imax            _value
@@ -926,7 +927,7 @@ d_interval_imax_normalize_discrete(
 // d_internal_interval_umax_snap
 //   the member reached from _from toward _to by whole steps, the quotient
 // truncated toward zero. _step must be positive.
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_interval_umax_snap(
     dj_math_umax _from,
     dj_math_umax _to,
@@ -945,7 +946,7 @@ d_internal_interval_umax_snap(
 // d_internal_interval_umax_terms
 //   (_value - _origin) and (_end - _origin) as long doubles, each difference
 // exact before its one rounding; {0, 1} when _end == _origin.
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_internal_interval_umax_terms(
     dj_math_umax _origin,
     dj_math_umax _end,
@@ -973,7 +974,7 @@ d_internal_interval_umax_terms(
 // d_internal_interval_umax_is_void
 //   true when the interval is empty on the real line: reversed bounds, or one
 // point with either bound open.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_interval_umax_is_void(
     struct dj_interval_umax _interval
 )
@@ -988,7 +989,7 @@ d_internal_interval_umax_is_void(
 // make assembles an interval from its parts, checking nothing; is_valid is
 // true when lower <= upper.
 
-D_MATH_FN struct dj_interval_umax
+D_CONSTEXPR_CPP14_INLINE struct dj_interval_umax
 d_interval_umax_make(
     dj_math_umax _lower,
     dj_math_umax _upper,
@@ -1006,7 +1007,7 @@ d_interval_umax_make(
     return result;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_umax_is_valid(
     struct dj_interval_umax _interval
 )
@@ -1014,7 +1015,7 @@ d_interval_umax_is_valid(
     return (_interval.lower <= _interval.upper);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_umax_is_discrete(
     struct dj_interval_umax _interval
 )
@@ -1026,7 +1027,7 @@ d_interval_umax_is_discrete(
 //------------------------------------------------------------------------------
 // as for the signed family (2.3).
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_umax_inclusive_lower(
     struct dj_interval_umax _interval
 )
@@ -1042,7 +1043,7 @@ d_interval_umax_inclusive_lower(
     return _interval.lower;
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_umax_inclusive_upper(
     struct dj_interval_umax _interval
 )
@@ -1058,7 +1059,7 @@ d_interval_umax_inclusive_upper(
     return _interval.upper;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_umax_is_empty(
     struct dj_interval_umax _interval
 )
@@ -1077,7 +1078,7 @@ d_interval_umax_is_empty(
     return (span < opens);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_umax_first(
     struct dj_interval_umax _interval
 )
@@ -1085,7 +1086,7 @@ d_interval_umax_first(
     return d_interval_umax_inclusive_lower(_interval);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_umax_last(
     struct dj_interval_umax _interval
 )
@@ -1102,7 +1103,7 @@ d_interval_umax_last(
     return d_interval_umax_inclusive_upper(_interval);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_umax_count(
     struct dj_interval_umax _interval
 )
@@ -1126,7 +1127,7 @@ d_interval_umax_count(
 //------------------------------------------------------------------------------
 // as for the signed family (2.4).
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_umax_contains_in_range(
     struct dj_interval_umax _interval,
     dj_math_umax            _value
@@ -1144,7 +1145,7 @@ d_interval_umax_contains_in_range(
     return (left_ok && right_ok);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_umax_contains(
     struct dj_interval_umax _interval,
     dj_math_umax            _value
@@ -1172,7 +1173,7 @@ d_interval_umax_contains(
 //------------------------------------------------------------------------------
 // as for the signed family (2.5).
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_umax_clamp(
     struct dj_interval_umax _interval,
     dj_math_umax            _value
@@ -1202,7 +1203,7 @@ d_interval_umax_clamp(
     return _value;
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_umax_clamp_nearest(
     struct dj_interval_umax _interval,
     dj_math_umax            _value
@@ -1250,7 +1251,7 @@ d_interval_umax_clamp_nearest(
 //------------------------------------------------------------------------------
 // as for the signed family (2.6).
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_umax_at(
     struct dj_interval_umax _interval,
     dj_math_umax            _index
@@ -1261,7 +1262,7 @@ d_interval_umax_at(
     return (d_interval_umax_inclusive_lower(_interval) + (_index * stride));
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_umax_index_of(
     struct dj_interval_umax _interval,
     dj_math_umax            _value
@@ -1283,7 +1284,7 @@ d_interval_umax_index_of(
 //------------------------------------------------------------------------------
 // as for the signed family (2.7).
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_umax_overlaps(
     struct dj_interval_umax _left,
     struct dj_interval_umax _right
@@ -1302,7 +1303,7 @@ d_interval_umax_overlaps(
                d_interval_umax_inclusive_upper(_right)) );
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_umax_overlaps_continuous(
     struct dj_interval_umax _left,
     struct dj_interval_umax _right
@@ -1331,7 +1332,7 @@ d_interval_umax_overlaps_continuous(
     return (left_ok && right_ok);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_umax_intersects(
     struct dj_interval_umax _left,
     struct dj_interval_umax _right
@@ -1367,7 +1368,7 @@ d_interval_umax_intersects(
 //------------------------------------------------------------------------------
 // as for the signed family (2.8).
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_umax_normalize_terms(
     struct dj_interval_umax _interval,
     dj_math_umax            _value
@@ -1378,7 +1379,7 @@ d_interval_umax_normalize_terms(
                                           _value);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_umax_normalize_effective_terms(
     struct dj_interval_umax _interval,
     dj_math_umax            _value
@@ -1390,7 +1391,7 @@ d_interval_umax_normalize_effective_terms(
                _value);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_umax_normalize_discrete_terms(
     struct dj_interval_umax _interval,
     dj_math_umax            _value
@@ -1430,7 +1431,7 @@ d_interval_umax_normalize_discrete_terms(
     return result;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_umax_normalize(
     struct dj_interval_umax _interval,
     dj_math_umax            _value
@@ -1442,7 +1443,7 @@ d_interval_umax_normalize(
     return (terms.numerator / terms.denominator);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_umax_normalize_effective(
     struct dj_interval_umax _interval,
     dj_math_umax            _value
@@ -1454,7 +1455,7 @@ d_interval_umax_normalize_effective(
     return (terms.numerator / terms.denominator);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_umax_normalize_discrete(
     struct dj_interval_umax _interval,
     dj_math_umax            _value
@@ -1481,7 +1482,7 @@ d_interval_umax_normalize_discrete(
 // d_internal_interval_put_char
 //   writes _char at _position while room remains for it and the terminator;
 // returns the position after it, written or not.
-D_MATH_FN_RT size_t
+D_INLINE size_t
 d_internal_interval_put_char(
     char*  _buffer,
     size_t _capacity,
@@ -1501,7 +1502,7 @@ d_internal_interval_put_char(
 
 // d_internal_interval_put_umax
 //   writes _value in decimal at _position; returns the position after it.
-D_MATH_FN_RT size_t
+D_INLINE size_t
 d_internal_interval_put_umax(
     char*        _buffer,
     size_t       _capacity,
@@ -1539,7 +1540,7 @@ d_internal_interval_put_umax(
 // d_internal_interval_put_imax
 //   writes _value in decimal at _position, a minus sign first when it is
 // negative; returns the position after it.
-D_MATH_FN_RT size_t
+D_INLINE size_t
 d_internal_interval_put_imax(
     char*        _buffer,
     size_t       _capacity,
@@ -1572,7 +1573,7 @@ d_internal_interval_put_imax(
 // d_internal_interval_finish
 //   terminates the text at _length, or at the last byte when it did not
 // fit; returns _length.
-D_MATH_FN_RT size_t
+D_INLINE size_t
 d_internal_interval_finish(
     char*  _buffer,
     size_t _capacity,
@@ -1606,7 +1607,7 @@ d_internal_interval_finish(
  * @param[in]  _interval  the interval to write.
  * @return the length of the whole text, not counting the terminator.
  */
-D_MATH_FN_RT size_t
+D_INLINE size_t
 d_interval_imax_format(
     char*                   _buffer,
     size_t                  _capacity,
@@ -1655,7 +1656,7 @@ d_interval_imax_format(
  * @param[in]  _interval  the interval to write.
  * @return the length of the whole text, not counting the terminator.
  */
-D_MATH_FN_RT size_t
+D_INLINE size_t
 d_interval_umax_format(
     char*                   _buffer,
     size_t                  _capacity,

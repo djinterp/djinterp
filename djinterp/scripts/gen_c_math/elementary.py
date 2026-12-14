@@ -97,7 +97,7 @@ struct dj_internal_math_pair_ldbl
 // d_internal_math_two_sum_ldbl
 //   _a + _b exactly, as high + low: Knuth's two-sum, which needs no order
 // between the operands' magnitudes.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_two_sum_ldbl(
     long double _a,
     long double _b
@@ -122,7 +122,7 @@ d_internal_math_two_sum_ldbl(
 // double's precision (float_order.h); both exact, so both give the same bits
 // (math_common.h, section 5). The factors must be normal (or zero) and their
 // product far from overflow.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_product_exact_ldbl(
     long double _a,
     long double _b
@@ -172,7 +172,7 @@ d_internal_math_product_exact_ldbl(
 //   2/pi's digit _index, base 2^24, from the binary point: 2/pi = the sum of
 // digit(j) 2^(-24 (j + 1)) over j >= 0. 0 for a negative _index, 2/pi having
 // no integer part.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_two_over_pi_digit_ldbl(
     int _index
 )
@@ -219,7 +219,7 @@ struct dj_internal_math_reduced_ldbl
 //   the greatest integer at most _v, for 0 <= _v < 2^(P-2): _v rounded to an
 // integer by adding and subtracting 1.5 2^(P-1) (LDBL_EPSILON being 2^(1-P)),
 // then lowered if that rounded up.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_floor_small_ldbl(
     long double _v
 )
@@ -233,7 +233,7 @@ d_internal_math_floor_small_ldbl(
 
 // d_internal_math_reduce_far_ldbl
 //   _x reduced by pi/2 by Payne and Hanek's method, for |_x| >= 1 and finite.
-D_MATH_FN struct dj_internal_math_reduced_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_reduced_ldbl
 d_internal_math_reduce_far_ldbl(
     long double _x
 )
@@ -383,7 +383,7 @@ d_internal_math_reduce_far_ldbl(
 // d_internal_math_reduce_ldbl
 //   _x reduced by pi/2, _x finite: Cody and Waite's way below 2^20 quarter
 // turns, Payne and Hanek's past them and within 2^-53 of a multiple of pi/2.
-D_MATH_FN struct dj_internal_math_reduced_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_reduced_ldbl
 d_internal_math_reduce_ldbl(
     long double _x
 )
@@ -472,7 +472,7 @@ struct dj_internal_math_sin_cos_ldbl
 
 // d_internal_math_sin_cos_of_ldbl
 //   _x reduced by pi/2, and the sine and cosine of what remains; _x finite.
-D_MATH_FN struct dj_internal_math_sin_cos_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_sin_cos_ldbl
 d_internal_math_sin_cos_of_ldbl(
     long double _x
 )
@@ -525,7 +525,7 @@ d_internal_math_sin_cos_of_ldbl(
 // d_internal_math_trig_ldbl
 //   sin(_x) when _cosine is false, cos(_x) when it is true, as high + low;
 // _x finite.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_trig_ldbl(
     long double _x,
     bool        _cosine
@@ -571,7 +571,7 @@ d_internal_math_trig_ldbl(
 // product can neither overflow nor lose its low part. Below 2^(2P) of the
 // normal range's bottom the quotient goes alone: its own rounding is then
 // the result's.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_ratio_ldbl(
     long double _n_hi,
     long double _n_lo,
@@ -612,7 +612,7 @@ d_internal_math_ratio_ldbl(
 //   _quarters pi/2 + atan(_u), or _quarters pi/2 - atan(_u) when _minus is
 // true, as high + low, for _u = _u_hi + _u_lo in [0, 1] and _quarters 0, 1
 // or 2.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_atan_reduced_ldbl(
     long double _u_hi,
     long double _u_lo,
@@ -710,7 +710,7 @@ d_internal_math_atan_reduced_ldbl(
 
 // the kernel takes its root in long double, the long double family's
 // (section 4.2; core/sqrt.h, which comes before this part)
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_sqrt_c_ldbl(
     long double _x
 );
@@ -718,7 +718,7 @@ d_math_sqrt_c_ldbl(
 // d_internal_math_cathetus_ldbl
 //   sqrt(1 - _a^2) as high + low, for 0 <= _a <= 1: the other leg of a right
 // triangle whose hypotenuse is 1 and one leg _a.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_cathetus_ldbl(
     long double _a
 )
@@ -755,7 +755,7 @@ d_internal_math_cathetus_ldbl(
 
 // d_internal_math_asin_of_ldbl
 //   asin(_x) as high + low, for -1 <= _x <= 1.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_asin_of_ldbl(
     long double _x
 )
@@ -792,7 +792,7 @@ d_internal_math_asin_of_ldbl(
 
 // d_internal_math_acos_of_ldbl
 //   acos(_x) as high + low, for -1 <= _x <= 1.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_acos_of_ldbl(
     long double _x
 )
@@ -852,7 +852,7 @@ ELEMENTARY_TEMPLATE = r"""
 @PAIR@
 // d_internal_math_@S@_nan
 //   a quiet NaN: a constant expression where the build defines NAN.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_nan(void)
 {
 #if defined(NAN)
@@ -870,7 +870,7 @@ d_internal_math_@S@_nan(void)
 // and exp(2^-53) - and then _lo's sign decides. A finite _hi past the
 // type's range is an infinity, but for the midpoint above the largest finite
 // value with the sum below it, which rounds there. A long double is _hi.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_round_pair(
     long double _hi,
     long double _lo
@@ -934,7 +934,7 @@ d_internal_math_@S@_round_pair(
 // d_internal_math_@S@_abs
 //   |_x| by comparison, as the C++ headers took it (a -0 stays -0); a
 // constant expression, where fabs is not.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_abs(
     @T@ _x
 )
@@ -948,7 +948,7 @@ d_internal_math_@S@_abs(
 // the factors split by Veltkamp's constant 2^ceil(P/2) + 1 (float_order.h);
 // both exact, so both give the same bits (math_common.h, section 5). _c must
 // be normal and its square finite.
-D_MATH_FN struct dj_internal_math_@S@_pair
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_pair
 d_internal_math_@S@_square_exact(
     @T@ _c
 )
@@ -987,7 +987,7 @@ struct dj_internal_math_@S@_wide
 
 // d_internal_math_@S@_limb_bits
 //   the bits of dj_math_umax.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_@S@_limb_bits(void)
 {
     return (int)(sizeof(dj_math_umax) * 8u);
@@ -995,7 +995,7 @@ d_internal_math_@S@_limb_bits(void)
 
 // d_internal_math_@S@_wide_shift
 //   _value * 2^_shift as two limbs, for 0 < _shift < the limb's bits.
-D_MATH_FN struct dj_internal_math_@S@_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_wide
 d_internal_math_@S@_wide_shift(
     dj_math_umax _value,
     int          _shift
@@ -1013,7 +1013,7 @@ d_internal_math_@S@_wide_shift(
 // d_internal_math_@S@_wide_square
 //   _a * _a as two limbs: _a split into half-limbs, so each partial product
 // fits one limb, and the cross term added twice with its carries.
-D_MATH_FN struct dj_internal_math_@S@_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_wide
 d_internal_math_@S@_wide_square(
     dj_math_umax _a
 )
@@ -1043,7 +1043,7 @@ d_internal_math_@S@_wide_square(
 
 // d_internal_math_@S@_wide_less
 //   whether _a < _b.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_@S@_wide_less(
     struct dj_internal_math_@S@_wide _a,
     struct dj_internal_math_@S@_wide _b
@@ -1061,7 +1061,7 @@ d_internal_math_@S@_wide_less(
 // m S being an integer too. Integer arithmetic is the same under every
 // floating-point evaluation method - an x87's excess precision, which
 // breaks Dekker's product, included - and in constant evaluation.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_sqrt_settle(
     @T@ _m,
     @T@ _root
@@ -1115,7 +1115,7 @@ struct dj_internal_math_@S@_digits
 
 // d_internal_math_@S@_digit_count
 //   the digits a dj_internal_math_@S@_digits holds.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_@S@_digit_count(void)
 {
     return (2 * ((@P@ + 17) / 16));
@@ -1125,7 +1125,7 @@ d_internal_math_@S@_digit_count(void)
 //   the whole part of _value, from 0 to below 2^64, in digits: its two
 // 32-bit halves first, each a whole number that converts exactly, whatever
 // precision the build evaluates the family in.
-D_MATH_FN struct dj_internal_math_@S@_digits
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_digits
 d_internal_math_@S@_digits_of(
     @T@ _value
 )
@@ -1147,7 +1147,7 @@ d_internal_math_@S@_digits_of(
 // d_internal_math_@S@_digits_value
 //   _a as a value of the family, from the most significant digit down:
 // exact while _a lies below 2^P, as every partial sum does then.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_digits_value(
     struct dj_internal_math_@S@_digits _a
 )
@@ -1166,7 +1166,7 @@ d_internal_math_@S@_digits_value(
 // d_internal_math_@S@_digits_step
 //   _a + 1 where _up, and else _a - 1, _a above 0: a carry or a borrow taken
 // up the digits.
-D_MATH_FN struct dj_internal_math_@S@_digits
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_digits
 d_internal_math_@S@_digits_step(
     struct dj_internal_math_@S@_digits _a,
     @DG_BOOL@ _up
@@ -1209,7 +1209,7 @@ d_internal_math_@S@_digits_step(
 // d_internal_math_@S@_digits_shift
 //   _a * 2^_bits: each digit moved up _bits / 16 places and _bits % 16 bits,
 // what passes 16 bits carried into the next. The product must fit.
-D_MATH_FN struct dj_internal_math_@S@_digits
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_digits
 d_internal_math_@S@_digits_shift(
     struct dj_internal_math_@S@_digits _a,
     @DG_INTP@ _bits
@@ -1236,7 +1236,7 @@ d_internal_math_@S@_digits_shift(
 //   the digits, the lowest, that sqrt_settle_digits takes its residual in:
 // P + 9 bits or more, so that the residual, below 2^(P+4) in size, keeps its
 // sign in their top bit.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_@S@_low_digit_count(void)
 {
     return ((@P@ + 24) / 16);
@@ -1246,7 +1246,7 @@ d_internal_math_@S@_low_digit_count(void)
 //   _a + _b where _up, and else _a - _b, in the low digits alone, modulo
 // 2^16 to their count: a digit at a time, the carry or the borrow taken into
 // the next, and the one out of the top dropped. The digits above are 0.
-D_MATH_FN struct dj_internal_math_@S@_digits
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_digits
 d_internal_math_@S@_digits_low_add(
     struct dj_internal_math_@S@_digits _a,
     struct dj_internal_math_@S@_digits _b,
@@ -1285,7 +1285,7 @@ d_internal_math_@S@_digits_low_add(
 // products of two digits that land there, each added in with the digit
 // already there and the carry, which stays below 2^32; the carry out of the
 // top dropped.
-D_MATH_FN struct dj_internal_math_@S@_digits
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_digits
 d_internal_math_@S@_digits_low_square(
     struct dj_internal_math_@S@_digits _a
 )
@@ -1315,7 +1315,7 @@ d_internal_math_@S@_digits_low_square(
 // d_internal_math_@S@_digits_negative
 //   whether the low digits, read in two's complement, are below 0: the top
 // bit of the top one.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_@S@_digits_negative(
     struct dj_internal_math_@S@_digits _a
 )
@@ -1325,7 +1325,7 @@ d_internal_math_@S@_digits_negative(
 
 // d_internal_math_@S@_digits_less
 //   whether _a < _b: the most significant digit that differs decides.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_@S@_digits_less(
     struct dj_internal_math_@S@_digits _a,
     struct dj_internal_math_@S@_digits _b
@@ -1357,7 +1357,7 @@ d_internal_math_@S@_digits_less(
 // far as they reach. R starts from the root's whole part, which a root held
 // in a wider register than the family's leaves within a step or two of it.
 // For a precision P up to 63, so that M and R lie below 2^64.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_sqrt_settle_digits(
     @T@ _m,
     @T@ _root
@@ -1433,7 +1433,7 @@ d_internal_math_@S@_sqrt_settle_digits(
 // bits or more - by the residual m - root^2, taken exactly by Dekker's
 // product, against the midpoints with the root's neighbours: arithmetic
 // that is its own evaluation format, so that no excess precision intervenes.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_sqrt_unit(
     @T@ _m
 )
@@ -1501,7 +1501,7 @@ d_internal_math_@S@_sqrt_unit(
 // stores it, so that it is the family's, as sqrt_c's is. -0 stays -0, a
 // negative or NaN gives NaN, +inf stays +inf.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_sqrt_c(
     @T@ _x
 )
@@ -1537,7 +1537,7 @@ d_math_@S@_sqrt_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_sqrt(
     @T@ _x
 )
@@ -1570,7 +1570,7 @@ d_math_@S@_sqrt(
 // A value outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps
 // a zero's sign, and acos(1) is +0.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_asin_c(
     @T@ _x
 )
@@ -1597,7 +1597,7 @@ d_math_@S@_asin_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_asin(
     @T@ _x
 )
@@ -1609,7 +1609,7 @@ d_math_@S@_asin(
 #endif
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_acos_c(
     @T@ _x
 )
@@ -1629,7 +1629,7 @@ d_math_@S@_acos_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_acos(
     @T@ _x
 )
@@ -1650,7 +1650,7 @@ d_math_@S@_acos(
 // midpoint, and so within an ulp of sin and cos, which are the C library's.
 // NaN and an infinity give NaN; -0 stays -0 for sin.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_sin_c(
     @T@ _x
 )
@@ -1676,7 +1676,7 @@ d_math_@S@_sin_c(
     }
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_cos_c(
     @T@ _x
 )
@@ -1696,7 +1696,7 @@ d_math_@S@_cos_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_sin(
     @T@ _x
 )
@@ -1708,7 +1708,7 @@ d_math_@S@_sin(
 #endif
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_cos(
     @T@ _x
 )
@@ -1776,7 +1776,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./float_order.h"   // d_math_next_up_*,
                              // d_internal_math_binade_of_*
-#include "./math_common.h"   // D_MATH_FN
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
 """
 
 ELEMENTARY_TAIL = r"""
@@ -1788,16 +1788,16 @@ ELEMENTARY_TAIL = r"""
 CIRCULAR_DOUBLE = ("d_math_sin_c_dbl", "d_math_sin_dbl", "d_math_cos_c_dbl",
                    "d_math_cos_dbl")
 ELEMENTARY_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_sqrt_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_sqrt_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_asin_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_asin_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_acos_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_acos_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_sin_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_sin_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_cos_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_cos_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_sqrt_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_sqrt_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_asin_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_asin_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_acos_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_acos_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_sin_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_sin_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_cos_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_cos_dbl", [("@T@", "_x")]),
 ]
 
 

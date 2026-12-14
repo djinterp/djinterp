@@ -25,7 +25,7 @@ PLANE_TEMPLATE = r"""
 // d_plane_@S@_cross
 //   a.x b.y - b.x a.y: the shoelace term, twice the signed area the segment
 // ab sweeps about the origin.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_plane_@S@_cross(
     const @T@* _a,
     const @T@* _b
@@ -42,7 +42,7 @@ d_plane_@S@_cross(
 // segment straddles the ray's line (one end above, the other not - a
 // half-open rule, so a vertex on the line counts once), and the crossing
 // lies to the right of _p.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_@S@_ray_crosses(
     const @T@* _p,
     const @T@* _a,
@@ -76,7 +76,7 @@ d_plane_@S@_ray_crosses(
 // d_plane_@S@_polygon_contains
 //   whether _p lies inside the polygon: the +x ray from it crosses an odd
 // number of edges, each edge taken from vertex i to the one before it.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_@S@_polygon_contains(
     const @T@* _xy,
     size_t     _n,
@@ -101,7 +101,7 @@ d_plane_@S@_polygon_contains(
 
 // d_plane_@S@_polygon_area
 //   |Σ cross(v_i, v_(i+1))| / 2, the shoelace formula.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_plane_@S@_polygon_area(
     const @T@* _xy,
     size_t     _n
@@ -127,7 +127,7 @@ d_plane_@S@_polygon_area(
 // d_plane_@S@_polygon_centroid
 //   the polygon's centroid into _out, Σ (v_i + v_(i+1)) cross / (3 Σ
 // cross) per coordinate; false, _out untouched, where the area is zero.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_@S@_polygon_centroid(
     @T@*       _out,
     const @T@* _xy,
@@ -198,7 +198,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>          // size_t
 // djinterp
-#include "./math_common.h"   // D_MATH_FN
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
 """
 
 PLANE_TAIL = r"""
@@ -208,11 +208,11 @@ PLANE_TAIL = r"""
 
 _PC = lambda n: ("const @T@*", n)
 PLANE_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_plane_cross_dbl", [_PC("_a"), _PC("_b")]),
-    ("D_MATH_FN", "bool", "d_plane_ray_crosses_dbl", [_PC("_p"), _PC("_a"), _PC("_b")]),
-    ("D_MATH_FN", "bool", "d_plane_polygon_contains_dbl", [_PC("_xy"), ("size_t", "_n"), _PC("_p")]),
-    ("D_MATH_FN", "@T@", "d_plane_polygon_area_dbl", [_PC("_xy"), ("size_t", "_n")]),
-    ("D_MATH_FN", "bool", "d_plane_polygon_centroid_dbl", [("@T@*", "_out"), _PC("_xy"), ("size_t", "_n")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_plane_cross_dbl", [_PC("_a"), _PC("_b")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_plane_ray_crosses_dbl", [_PC("_p"), _PC("_a"), _PC("_b")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_plane_polygon_contains_dbl", [_PC("_xy"), ("size_t", "_n"), _PC("_p")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_plane_polygon_area_dbl", [_PC("_xy"), ("size_t", "_n")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_plane_polygon_centroid_dbl", [("@T@*", "_out"), _PC("_xy"), ("size_t", "_n")]),
 ]
 
 

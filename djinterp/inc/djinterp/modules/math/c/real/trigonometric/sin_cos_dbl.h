@@ -46,7 +46,8 @@
 #include "../../precision/fixed_point.h"     // d_internal_math_exp_fixed_*_dbl,
                                              // d_internal_math_exp_pow2_dbl
 #include "../../core/float_order.h"          // d_internal_math_binade_of_dbl
-#include "../../core/math_common.h"          // D_MATH_FN, D_MATH_DBL_EVAL_WIDE
+#include "../../core/math_common.h"          // D_CONSTEXPR_CPP14_INLINE,
+                                             // D_MATH_DBL_EVAL_WIDE
 // d_internal_math_remainder_pure_dbl, d_internal_math_fmod_pure_dbl
 #include "../../core/remainder.h"
 // the parts before this one whose names it uses
@@ -92,7 +93,7 @@ struct dj_internal_math_sincos_result
 // r's sign, which a random argument would mispredict: the table's pairs are
 // read at an index _cos moves, and i = 0, whose pairs are 0 and 1, takes the
 // same text, its products and sums by 0 and 1 exact.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_internal_math_sincos_pair_dbl(
     struct dj_math_dd _r,
     bool              _cos,
@@ -144,7 +145,7 @@ d_internal_math_sincos_pair_dbl(
 // d_internal_math_sincos_pair_dbl gives at (_a, 0), but for a zero low
 // part's sign, and its bound. Called with _cos a constant, so that the
 // index's offset and the signs fold away.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_internal_math_sincos_small_pair_dbl(
     double _a,
     bool   _cos
@@ -182,7 +183,7 @@ d_internal_math_sincos_small_pair_dbl(
 // d_internal_math_sincos_decide_dbl
 //   the pair _v rounded where its bound, 2^-67 of its high part either side,
 // rounds one way; not decided where it does not.
-D_MATH_FN struct dj_internal_math_sincos_result
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_sincos_result
 d_internal_math_sincos_decide_dbl(
     struct dj_math_dd _v
 )
@@ -210,7 +211,7 @@ d_internal_math_sincos_decide_dbl(
 // exact, P1 and P2 of 33 bits, their difference kept by two_sum, k P3 below
 // it: r within 2^-98 of x - k pi/2, |r| <= 201.5/256. Where |r| < 2^-10 the
 // quadrant is -1: the caller takes the pairs' path, whose bound holds there.
-D_MATH_FN struct dj_internal_math_angle_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_angle_dbl
 d_internal_math_reduce_near_dbl(
     double _x
 )
@@ -243,7 +244,7 @@ d_internal_math_reduce_near_dbl(
 // pi/4; by the path the knobs name past it, which by default is the near
 // path below 2^20 where |r| >= 2^-10, the pairs' path below 2^31 and the far
 // path past it (cfg_circular.h).
-D_MATH_FN struct dj_internal_math_angle_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_angle_dbl
 d_internal_math_sincos_angle_dbl(
     double _x
 )
@@ -276,7 +277,7 @@ d_internal_math_sincos_angle_dbl(
 // d_internal_math_sincos_first_dbl
 //   the first phase from _a: sin x or, _cos true, cos x, decided where the
 // pair and its bound round alike; |x| >= 2^-26 for sin, 2^-27 for cos.
-D_MATH_FN struct dj_internal_math_sincos_result
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_sincos_result
 d_internal_math_sincos_first_dbl(
     struct dj_internal_math_angle_dbl _a,
     bool                              _cos
@@ -307,7 +308,7 @@ d_internal_math_sincos_first_dbl(
 
 // d_internal_math_sincos_series_dbl
 //   sin(_t) or, _cos true, cos(_t), in units of 2^-224, _t <= pi/4 2^224.
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_sincos_series_dbl(
     struct dj_internal_math_exp_fixed_dbl _t,
     bool                                  _cos
@@ -405,7 +406,7 @@ d_internal_math_sincos_last_dbl(
 
 // d_internal_math_sincos_dbl
 //   sin(_x) or, _cos true, cos(_x), _x finite.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_sincos_dbl(
     double _x,
     bool   _cos
@@ -455,7 +456,7 @@ d_internal_math_sincos_dbl(
     return d_internal_math_sincos_last_dbl(_x, _cos);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_sin_pure_dbl(
     double _x
 )
@@ -470,7 +471,7 @@ d_internal_math_sin_pure_dbl(
     return d_internal_math_sincos_dbl(_x, false);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_cos_pure_dbl(
     double _x
 )
@@ -488,7 +489,7 @@ d_internal_math_cos_pure_dbl(
 // d_math_sincos_dbl
 //   sin(_x) into *_sin and cos(_x) into *_cos, each the bits sin_pure and
 // cos_pure give; the argument reduced once for the first phase of both.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_math_sincos_dbl(
     double  _x,
     double* _sin,
@@ -558,7 +559,7 @@ d_math_sincos_dbl(
 // time (chunk 71); where D_CFG_MATH_LIBRARY is 1, or double is evaluated
 // wider than double, the C library's, as exp's.
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_sin_lib_dbl(
     double _x
 )
@@ -594,7 +595,7 @@ d_math_sin_dbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_cos_lib_dbl(
     double _x
 )

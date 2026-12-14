@@ -47,7 +47,7 @@ struct dj_internal_math_sinh_cosh_ldbl
 // d_internal_math_sinh_cosh_of_ldbl
 //   sinh(_a) and cosh(_a), for _a from 2^-(P/2 + 1) - where the squares are
 // exact - to (EMAX + 2) ln 2, where the exponential's k still fits an int.
-D_MATH_FN struct dj_internal_math_sinh_cosh_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_sinh_cosh_ldbl
 d_internal_math_sinh_cosh_of_ldbl(
     long double _a
 )
@@ -182,7 +182,7 @@ d_internal_math_sinh_cosh_of_ldbl(
 //   sqrt(_s.high + _s.low), _s.high positive and normal, as high + low: the
 // long double root t, and the residual (_s.high - t^2 + _s.low) / (2t), t^2
 // by Dekker's exact product.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_sqrt_pair_ldbl(
     struct dj_internal_math_pair_ldbl _s
 )
@@ -202,7 +202,7 @@ d_internal_math_sqrt_pair_ldbl(
 // d_internal_math_log_of_pair_ldbl
 //   log(_w.high + _w.low), _w.high positive and normal, as high + low: the
 // logarithm's core of the high part, and the low part over it.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_log_of_pair_ldbl(
     struct dj_internal_math_pair_ldbl _w
 )
@@ -218,7 +218,7 @@ d_internal_math_log_of_pair_ldbl(
 // d_internal_math_log_twice_ldbl
 //   log(2 _a), _a positive and normal, as a pair: _a's exponent one more, so
 // that 2a is never formed and the largest long double has its own.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_log_twice_ldbl(
     long double _a
 )
@@ -232,7 +232,7 @@ d_internal_math_log_twice_ldbl(
 // d_internal_math_asinh_of_ldbl
 //   asinh(_a), _a finite, from 2^-(P/2 + 1), below which the family's value
 // is _a's own, as a pair.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_asinh_of_ldbl(
     long double _a
 )
@@ -292,7 +292,7 @@ d_internal_math_asinh_of_ldbl(
 
 // d_internal_math_acosh_of_ldbl
 //   acosh(_x), _x above 1 and finite, as a pair.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_acosh_of_ldbl(
     long double _x
 )
@@ -344,7 +344,7 @@ d_internal_math_acosh_of_ldbl(
 
 // d_internal_math_atanh_of_ldbl
 //   atanh(_a), _a in [2^-(P/2 + 1), 1), as a pair.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_atanh_of_ldbl(
     long double _a
 )
@@ -384,7 +384,7 @@ HYPERBOLIC_TEMPLATE = r"""
 //   _value 2^_exponent rounded once to the family, for a pair _value of at
 // least 2^-(P/2 + 1) and below 2 and a result in the normal range or past it:
 // the pair rounded, then scaled exactly; +inf past the largest finite value.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_scale_pair(
     struct dj_internal_math_pair_ldbl _value,
     int                             _exponent
@@ -414,7 +414,7 @@ d_internal_math_@S@_scale_pair(
 // the infinities; past the largest finite result it is +-inf; NaN gives NaN.
 // sinh is the C library's.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_sinh_c(
     @T@ _x
 )
@@ -453,7 +453,7 @@ d_math_@S@_sinh_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_sinh(
     @T@ _x
 )
@@ -473,7 +473,7 @@ d_math_@S@_sinh(
 // finite result it is +inf, the infinities among them; NaN gives NaN. cosh
 // is the C library's.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_cosh_c(
     @T@ _x
 )
@@ -508,7 +508,7 @@ d_math_@S@_cosh_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_cosh(
     @T@ _x
 )
@@ -529,7 +529,7 @@ d_math_@S@_cosh(
 // it is +-1, 1 - tanh lying below 2^-(P + 3), and so are the infinities; NaN
 // gives NaN. tanh is the C library's.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_tanh_c(
     @T@ _x
 )
@@ -572,7 +572,7 @@ d_math_@S@_tanh_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_tanh(
     @T@ _x
 )
@@ -592,7 +592,7 @@ d_math_@S@_tanh(
 // them, and so are the infinities; NaN gives NaN. asinh is the C library's;
 // C++ before C++11 has none, and there asinh is asinh_c.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_asinh_c(
     @T@ _x
 )
@@ -618,7 +618,7 @@ d_math_@S@_asinh_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_asinh(
     @T@ _x
 )
@@ -641,7 +641,7 @@ d_math_@S@_asinh(
 // or NaN gives NaN. acosh is the C library's; C++ before C++11 has none, and
 // there acosh is acosh_c.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_acosh_c(
     @T@ _x
 )
@@ -668,7 +668,7 @@ d_math_@S@_acosh_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_acosh(
     @T@ _x
 )
@@ -691,7 +691,7 @@ d_math_@S@_acosh(
 // them; +-1 gives +-inf, and a value past them, or NaN, gives NaN. atanh is
 // the C library's; C++ before C++11 has none, and there atanh is atanh_c.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_atanh_c(
     @T@ _x
 )
@@ -728,7 +728,7 @@ d_math_@S@_atanh_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_atanh(
     @T@ _x
 )
@@ -798,7 +798,7 @@ TABLE OF CONTENTS
 #include "./exponential.h"   // d_internal_math_exp_split_of_ldbl,
                              // _log1p_of_ldbl
 #include "./float_order.h"   // d_internal_math_pow2_*
-#include "./math_common.h"   // D_MATH_FN
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
 """
 
 HYPERBOLIC_TAIL = r"""
@@ -807,18 +807,18 @@ HYPERBOLIC_TAIL = r"""
 """
 
 HYPERBOLIC_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_sinh_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_sinh_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_cosh_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_cosh_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_tanh_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_tanh_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_asinh_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_asinh_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_acosh_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_acosh_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_atanh_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_atanh_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_sinh_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_sinh_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_cosh_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_cosh_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_tanh_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_tanh_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_asinh_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_asinh_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_acosh_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_acosh_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_atanh_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_atanh_dbl", [("@T@", "_x")]),
 ]
 
 

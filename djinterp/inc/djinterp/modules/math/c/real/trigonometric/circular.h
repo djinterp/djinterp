@@ -84,11 +84,12 @@
 * or the fixed path, at every x; and D_CFG_MATH_SINCOS_FIRST_PHASE, 1, or 0 for
 * the sine's, cosine's and tangent's last phase alone (S587). It compiles as C,
 * and as C++ from ISO strict C++98; its functions are constant expressions from
-* C++14 (math_common.h's D_MATH_FN). Where double is evaluated wider than
-* double, a 32-bit x87, d_math_reduce_half_pi_dbl and its forms in doubles need
-* -msse2 -mfpmath=sse, d_math_reduce_half_pi_fixed_dbl, the wraps and sin_pure,
-* cos_pure and tan_pure take their fixed path, which gives the same bits, and
-* sin, cos and tan call the C library's (math_common.h's D_MATH_DBL_EVAL_WIDE).
+* C++14 (the root's D_CONSTEXPR_CPP14_INLINE). Where double is evaluated wider
+* than double, a 32-bit x87, d_math_reduce_half_pi_dbl and its forms in doubles
+* need -msse2 -mfpmath=sse, d_math_reduce_half_pi_fixed_dbl, the wraps and
+* sin_pure, cos_pure and tan_pure take their fixed path, which gives the same
+* bits, and sin, cos and tan call the C library's (math_common.h's
+* D_MATH_DBL_EVAL_WIDE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/circular.h

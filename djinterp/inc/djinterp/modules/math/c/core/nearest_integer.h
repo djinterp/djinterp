@@ -40,7 +40,7 @@
 * library's wherever it has the function; in C++ the pure one in a constant
 * evaluation wherever the compiler can tell one. It compiles as C, and as C++
 * from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (math_common.h's D_MATH_FN).
+* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/core/nearest_integer.h
@@ -78,7 +78,8 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_EPSILON ... LDBL_EPSILON
 #include <math.h>            // floorf ... roundl
 // djinterp
-#include "./math_common.h"   // D_MATH_FN, dj_math_umax, D_MATH_UMAX_MAX
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE, dj_math_umax,
+                             // D_MATH_UMAX_MAX
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -101,7 +102,7 @@ TABLE OF CONTENTS
 //   true for a value that floor, ceil, trunc and round all leave as it is:
 // NaN, a zero, and from 2^(P-1) up, where every value is an integer - the
 // infinities among them. 2^(P-1) is 1 / FLT_EPSILON, exactly.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_own_integer_f(
     float _x
 )
@@ -120,7 +121,7 @@ d_internal_math_own_integer_f(
 // where P - 1 <= W. Past 2^W - a quad's long double, or a family under a
 // 32-bit dj_math_umax - _a is taken W bits at a time from the top: each part
 // a whole multiple of a power of 2^W, each difference exact.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_whole_f(
     float _a
 )
@@ -178,7 +179,7 @@ d_internal_math_whole_f(
 // bodies are the C library's, exact too: the two agree bit for bit. C++ before
 // C++11 has no trunc or round, so there their library bodies are these.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_floor_pure_f(
     float _x
 )
@@ -202,7 +203,7 @@ d_internal_math_floor_pure_f(
     }
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_ceil_pure_f(
     float _x
 )
@@ -226,7 +227,7 @@ d_internal_math_ceil_pure_f(
     }
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_trunc_pure_f(
     float _x
 )
@@ -244,7 +245,7 @@ d_internal_math_trunc_pure_f(
     }
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_round_pure_f(
     float _x
 )
@@ -265,7 +266,7 @@ d_internal_math_round_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_floor_lib_f(
     float _x
 )
@@ -299,7 +300,7 @@ d_math_floor_f(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_ceil_lib_f(
     float _x
 )
@@ -333,7 +334,7 @@ d_math_ceil_f(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_trunc_lib_f(
     float _x
 )
@@ -370,7 +371,7 @@ d_math_trunc_f(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_round_lib_f(
     float _x
 )
@@ -419,7 +420,7 @@ d_math_round_f(
 //   true for a value that floor, ceil, trunc and round all leave as it is:
 // NaN, a zero, and from 2^(P-1) up, where every value is an integer - the
 // infinities among them. 2^(P-1) is 1 / DBL_EPSILON, exactly.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_own_integer_dbl(
     double _x
 )
@@ -438,7 +439,7 @@ d_internal_math_own_integer_dbl(
 // where P - 1 <= W. Past 2^W - a quad's long double, or a family under a
 // 32-bit dj_math_umax - _a is taken W bits at a time from the top: each part
 // a whole multiple of a power of 2^W, each difference exact.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_whole_dbl(
     double _a
 )
@@ -496,7 +497,7 @@ d_internal_math_whole_dbl(
 // bodies are the C library's, exact too: the two agree bit for bit. C++ before
 // C++11 has no trunc or round, so there their library bodies are these.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_floor_pure_dbl(
     double _x
 )
@@ -520,7 +521,7 @@ d_internal_math_floor_pure_dbl(
     }
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_ceil_pure_dbl(
     double _x
 )
@@ -544,7 +545,7 @@ d_internal_math_ceil_pure_dbl(
     }
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_trunc_pure_dbl(
     double _x
 )
@@ -562,7 +563,7 @@ d_internal_math_trunc_pure_dbl(
     }
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_round_pure_dbl(
     double _x
 )
@@ -583,7 +584,7 @@ d_internal_math_round_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_floor_lib_dbl(
     double _x
 )
@@ -617,7 +618,7 @@ d_math_floor_dbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_ceil_lib_dbl(
     double _x
 )
@@ -651,7 +652,7 @@ d_math_ceil_dbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_trunc_lib_dbl(
     double _x
 )
@@ -688,7 +689,7 @@ d_math_trunc_dbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_round_lib_dbl(
     double _x
 )
@@ -737,7 +738,7 @@ d_math_round_dbl(
 //   true for a value that floor, ceil, trunc and round all leave as it is:
 // NaN, a zero, and from 2^(P-1) up, where every value is an integer - the
 // infinities among them. 2^(P-1) is 1 / LDBL_EPSILON, exactly.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_own_integer_ldbl(
     long double _x
 )
@@ -756,7 +757,7 @@ d_internal_math_own_integer_ldbl(
 // where P - 1 <= W. Past 2^W - a quad's long double, or a family under a
 // 32-bit dj_math_umax - _a is taken W bits at a time from the top: each part
 // a whole multiple of a power of 2^W, each difference exact.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_whole_ldbl(
     long double _a
 )
@@ -814,7 +815,7 @@ d_internal_math_whole_ldbl(
 // bodies are the C library's, exact too: the two agree bit for bit. C++ before
 // C++11 has no trunc or round, so there their library bodies are these.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_floor_pure_ldbl(
     long double _x
 )
@@ -838,7 +839,7 @@ d_internal_math_floor_pure_ldbl(
     }
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_ceil_pure_ldbl(
     long double _x
 )
@@ -862,7 +863,7 @@ d_internal_math_ceil_pure_ldbl(
     }
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_trunc_pure_ldbl(
     long double _x
 )
@@ -880,7 +881,7 @@ d_internal_math_trunc_pure_ldbl(
     }
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_round_pure_ldbl(
     long double _x
 )
@@ -901,7 +902,7 @@ d_internal_math_round_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_floor_lib_ldbl(
     long double _x
 )
@@ -935,7 +936,7 @@ d_math_floor_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_ceil_lib_ldbl(
     long double _x
 )
@@ -969,7 +970,7 @@ d_math_ceil_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_trunc_lib_ldbl(
     long double _x
 )
@@ -1006,7 +1007,7 @@ d_math_trunc_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_round_lib_ldbl(
     long double _x
 )
@@ -1053,7 +1054,7 @@ d_math_round_ldbl(
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_floor_pure(
     float _x
 )
@@ -1061,7 +1062,7 @@ d_internal_math_floor_pure(
     return d_internal_math_floor_pure_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_ceil_pure(
     float _x
 )
@@ -1069,7 +1070,7 @@ d_internal_math_ceil_pure(
     return d_internal_math_ceil_pure_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_trunc_pure(
     float _x
 )
@@ -1077,7 +1078,7 @@ d_internal_math_trunc_pure(
     return d_internal_math_trunc_pure_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_round_pure(
     float _x
 )
@@ -1117,7 +1118,7 @@ d_math_round(
     return d_math_round_f(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_floor_pure(
     double _x
 )
@@ -1125,7 +1126,7 @@ d_internal_math_floor_pure(
     return d_internal_math_floor_pure_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_ceil_pure(
     double _x
 )
@@ -1133,7 +1134,7 @@ d_internal_math_ceil_pure(
     return d_internal_math_ceil_pure_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_trunc_pure(
     double _x
 )
@@ -1141,7 +1142,7 @@ d_internal_math_trunc_pure(
     return d_internal_math_trunc_pure_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_round_pure(
     double _x
 )
@@ -1181,7 +1182,7 @@ d_math_round(
     return d_math_round_dbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_floor_pure(
     long double _x
 )
@@ -1189,7 +1190,7 @@ d_internal_math_floor_pure(
     return d_internal_math_floor_pure_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_ceil_pure(
     long double _x
 )
@@ -1197,7 +1198,7 @@ d_internal_math_ceil_pure(
     return d_internal_math_ceil_pure_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_trunc_pure(
     long double _x
 )
@@ -1205,7 +1206,7 @@ d_internal_math_trunc_pure(
     return d_internal_math_trunc_pure_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_round_pure(
     long double _x
 )

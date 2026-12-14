@@ -35,8 +35,9 @@
 * CONFIGURATION
 * -------------
 *   None of its own. It compiles as C, and as C++ from ISO strict C++98; its
-* functions are constant expressions from C++14 (math_common.h's D_MATH_FN),
-* and give the same bits wherever they compile, the 32-bit x87 among them.
+* functions are constant expressions from C++14 (the root's
+* D_CONSTEXPR_CPP14_INLINE), and give the same bits wherever they compile, the
+* 32-bit x87 among them.
 *
 *
 * path:      /inc/djinterp/modules/math/c/precision/big_float.h
@@ -64,7 +65,7 @@ TABLE OF CONTENTS
 #include "./fixed_point.h"        // dj_internal_math_exp_fixed_dbl,
                                   // d_internal_math_exp_pow2_dbl
 #include "../core/float_order.h"  // d_internal_math_binade_of_dbl
-#include "../core/math_common.h"  // D_MATH_FN, D_MATH_FN_KERNEL
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE, D_MATH_FN_KERNEL
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -107,7 +108,7 @@ struct dj_internal_math_big_dbl
 
 // d_internal_math_big_limb_dbl
 //   _z[_i], 0 outside [0, _n).
-D_MATH_FN unsigned long
+D_CONSTEXPR_CPP14_INLINE unsigned long
 d_internal_math_big_limb_dbl(
     const unsigned long* _z,
     int                  _n,
@@ -231,7 +232,7 @@ d_internal_math_big_of_dbl(
 // d_internal_math_big_of_fixed_dbl
 //   _f 2^(_scale - 224) of sign _negative, the fixed point of exponential_dbl.h
 // times a power of 2, exactly.
-D_MATH_FN struct dj_internal_math_big_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_big_dbl
 d_internal_math_big_of_fixed_dbl(
     struct dj_internal_math_exp_fixed_dbl _f,
     bool                                  _negative,
@@ -244,7 +245,7 @@ d_internal_math_big_of_fixed_dbl(
 
 // d_internal_math_big_is_zero_dbl
 //   whether _w is 0.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_big_is_zero_dbl(
     struct dj_internal_math_big_dbl _w
 )
@@ -254,7 +255,7 @@ d_internal_math_big_is_zero_dbl(
 
 // d_internal_math_big_neg_dbl
 //   -_w, exactly.
-D_MATH_FN struct dj_internal_math_big_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_big_dbl
 d_internal_math_big_neg_dbl(
     struct dj_internal_math_big_dbl _w
 )
@@ -266,7 +267,7 @@ d_internal_math_big_neg_dbl(
 
 // d_internal_math_big_scale_dbl
 //   _w 2^_e, exactly.
-D_MATH_FN struct dj_internal_math_big_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_big_dbl
 d_internal_math_big_scale_dbl(
     struct dj_internal_math_big_dbl _w,
     int                             _e
@@ -452,7 +453,7 @@ d_internal_math_big_add_dbl(
 
 // d_internal_math_big_sub_dbl
 //   _a - _b, as big_add.
-D_MATH_FN struct dj_internal_math_big_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_big_dbl
 d_internal_math_big_sub_dbl(
     struct dj_internal_math_big_dbl _a,
     struct dj_internal_math_big_dbl _b
@@ -597,7 +598,7 @@ d_internal_math_big_div_dbl(
 
 // d_internal_math_big_bit_dbl
 //   bit _k of _w's significand, 0 below bit 0.
-D_MATH_FN unsigned long
+D_CONSTEXPR_CPP14_INLINE unsigned long
 d_internal_math_big_bit_dbl(
     struct dj_internal_math_big_dbl _w,
     int                             _k

@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/modules/math/cpp/calculus/elementary.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -106,8 +106,8 @@ NS_INTERNAL
 
     // fn_log, fn_atan
     //   the C core's kernels, as expression.hpp's fn_exp and fn_sin: constant
-    // expressions from C++14, where the kernels are (D_MATH_FN), and run-time
-    // calls of the same kernels below it.
+    // expressions from C++14, where the kernels are (D_CONSTEXPR_CPP14_INLINE),
+    // and run-time calls of the same kernels below it.
     struct fn_log
     {
         template<typename X>

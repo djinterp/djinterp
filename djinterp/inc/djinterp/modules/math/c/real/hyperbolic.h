@@ -41,7 +41,7 @@
 * library's wherever it has the function; in C++ the pure one in a constant
 * evaluation wherever the compiler can tell one. It compiles as C, and as C++
 * from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (math_common.h's D_MATH_FN).
+* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/hyperbolic.h
@@ -103,7 +103,7 @@ TABLE OF CONTENTS
 #include "./exponential/exponential.h"  // d_internal_math_exp_split_of_ldbl,
                                         // _log1p_of_ldbl
 #include "../core/float_order.h"        // d_internal_math_pow2_*
-#include "../core/math_common.h"        // D_MATH_FN
+#include "../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -149,7 +149,7 @@ struct dj_internal_math_sinh_cosh_ldbl
 // d_internal_math_sinh_cosh_of_ldbl
 //   sinh(_a) and cosh(_a), for _a from 2^-(P/2 + 1) - where the squares are
 // exact - to (EMAX + 2) ln 2, where the exponential's k still fits an int.
-D_MATH_FN struct dj_internal_math_sinh_cosh_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_sinh_cosh_ldbl
 d_internal_math_sinh_cosh_of_ldbl(
     long double _a
 )
@@ -284,7 +284,7 @@ d_internal_math_sinh_cosh_of_ldbl(
 //   sqrt(_s.high + _s.low), _s.high positive and normal, as high + low: the
 // long double root t, and the residual (_s.high - t^2 + _s.low) / (2t), t^2
 // by Dekker's exact product.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_sqrt_pair_ldbl(
     struct dj_internal_math_pair_ldbl _s
 )
@@ -304,7 +304,7 @@ d_internal_math_sqrt_pair_ldbl(
 // d_internal_math_log_of_pair_ldbl
 //   log(_w.high + _w.low), _w.high positive and normal, as high + low: the
 // logarithm's core of the high part, and the low part over it.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_log_of_pair_ldbl(
     struct dj_internal_math_pair_ldbl _w
 )
@@ -320,7 +320,7 @@ d_internal_math_log_of_pair_ldbl(
 // d_internal_math_log_twice_ldbl
 //   log(2 _a), _a positive and normal, as a pair: _a's exponent one more, so
 // that 2a is never formed and the largest long double has its own.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_log_twice_ldbl(
     long double _a
 )
@@ -334,7 +334,7 @@ d_internal_math_log_twice_ldbl(
 // d_internal_math_asinh_of_ldbl
 //   asinh(_a), _a finite, from 2^-(P/2 + 1), below which the family's value
 // is _a's own, as a pair.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_asinh_of_ldbl(
     long double _a
 )
@@ -394,7 +394,7 @@ d_internal_math_asinh_of_ldbl(
 
 // d_internal_math_acosh_of_ldbl
 //   acosh(_x), _x above 1 and finite, as a pair.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_acosh_of_ldbl(
     long double _x
 )
@@ -446,7 +446,7 @@ d_internal_math_acosh_of_ldbl(
 
 // d_internal_math_atanh_of_ldbl
 //   atanh(_a), _a in [2^-(P/2 + 1), 1), as a pair.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_atanh_of_ldbl(
     long double _a
 )
@@ -484,7 +484,7 @@ d_internal_math_atanh_of_ldbl(
 //   _value 2^_exponent rounded once to the family, for a pair _value of at
 // least 2^-(P/2 + 1) and below 2 and a result in the normal range or past it:
 // the pair rounded, then scaled exactly; +inf past the largest finite value.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_scale_pair_f(
     struct dj_internal_math_pair_ldbl _value,
     int                               _exponent
@@ -514,7 +514,7 @@ d_internal_math_scale_pair_f(
 // infinities; past the largest finite result it is +-inf; NaN gives NaN. sinh
 // is the C library's.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_sinh_pure_f(
     float _x
 )
@@ -553,7 +553,7 @@ d_internal_math_sinh_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_sinh_lib_f(
     float _x
 )
@@ -595,7 +595,7 @@ d_math_sinh_f(
 // finite result it is +inf, the infinities among them; NaN gives NaN. cosh
 // is the C library's.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_cosh_pure_f(
     float _x
 )
@@ -630,7 +630,7 @@ d_internal_math_cosh_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_cosh_lib_f(
     float _x
 )
@@ -673,7 +673,7 @@ d_math_cosh_f(
 // it is +-1, 1 - tanh lying below 2^-(P + 3), and so are the infinities; NaN
 // gives NaN. tanh is the C library's.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_tanh_pure_f(
     float _x
 )
@@ -716,7 +716,7 @@ d_internal_math_tanh_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_tanh_lib_f(
     float _x
 )
@@ -758,7 +758,7 @@ d_math_tanh_f(
 // them, and so are the infinities; NaN gives NaN. asinh is the C library's;
 // C++ before C++11 has none, and there asinh is asinh_pure.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_asinh_pure_f(
     float _x
 )
@@ -784,7 +784,7 @@ d_internal_math_asinh_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_asinh_lib_f(
     float _x
 )
@@ -829,7 +829,7 @@ d_math_asinh_f(
 // or NaN gives NaN. acosh is the C library's; C++ before C++11 has none, and
 // there acosh is acosh_pure.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_acosh_pure_f(
     float _x
 )
@@ -856,7 +856,7 @@ d_internal_math_acosh_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_acosh_lib_f(
     float _x
 )
@@ -901,7 +901,7 @@ d_math_acosh_f(
 // them; +-1 gives +-inf, and a value past them, or NaN, gives NaN. atanh is
 // the C library's; C++ before C++11 has none, and there atanh is atanh_pure.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_atanh_pure_f(
     float _x
 )
@@ -938,7 +938,7 @@ d_internal_math_atanh_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_atanh_lib_f(
     float _x
 )
@@ -987,7 +987,7 @@ d_math_atanh_f(
 //   _value 2^_exponent rounded once to the family, for a pair _value of at
 // least 2^-(P/2 + 1) and below 2 and a result in the normal range or past it:
 // the pair rounded, then scaled exactly; +inf past the largest finite value.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_scale_pair_dbl(
     struct dj_internal_math_pair_ldbl _value,
     int                               _exponent
@@ -1017,7 +1017,7 @@ d_internal_math_scale_pair_dbl(
 // infinities; past the largest finite result it is +-inf; NaN gives NaN. sinh
 // is the C library's.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_sinh_pure_dbl(
     double _x
 )
@@ -1056,7 +1056,7 @@ d_internal_math_sinh_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_sinh_lib_dbl(
     double _x
 )
@@ -1098,7 +1098,7 @@ d_math_sinh_dbl(
 // finite result it is +inf, the infinities among them; NaN gives NaN. cosh
 // is the C library's.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_cosh_pure_dbl(
     double _x
 )
@@ -1133,7 +1133,7 @@ d_internal_math_cosh_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_cosh_lib_dbl(
     double _x
 )
@@ -1176,7 +1176,7 @@ d_math_cosh_dbl(
 // it is +-1, 1 - tanh lying below 2^-(P + 3), and so are the infinities; NaN
 // gives NaN. tanh is the C library's.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_tanh_pure_dbl(
     double _x
 )
@@ -1219,7 +1219,7 @@ d_internal_math_tanh_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_tanh_lib_dbl(
     double _x
 )
@@ -1261,7 +1261,7 @@ d_math_tanh_dbl(
 // them, and so are the infinities; NaN gives NaN. asinh is the C library's;
 // C++ before C++11 has none, and there asinh is asinh_pure.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_asinh_pure_dbl(
     double _x
 )
@@ -1287,7 +1287,7 @@ d_internal_math_asinh_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_asinh_lib_dbl(
     double _x
 )
@@ -1332,7 +1332,7 @@ d_math_asinh_dbl(
 // or NaN gives NaN. acosh is the C library's; C++ before C++11 has none, and
 // there acosh is acosh_pure.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_acosh_pure_dbl(
     double _x
 )
@@ -1359,7 +1359,7 @@ d_internal_math_acosh_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_acosh_lib_dbl(
     double _x
 )
@@ -1404,7 +1404,7 @@ d_math_acosh_dbl(
 // them; +-1 gives +-inf, and a value past them, or NaN, gives NaN. atanh is
 // the C library's; C++ before C++11 has none, and there atanh is atanh_pure.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_atanh_pure_dbl(
     double _x
 )
@@ -1441,7 +1441,7 @@ d_internal_math_atanh_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_atanh_lib_dbl(
     double _x
 )
@@ -1490,7 +1490,7 @@ d_math_atanh_dbl(
 //   _value 2^_exponent rounded once to the family, for a pair _value of at
 // least 2^-(P/2 + 1) and below 2 and a result in the normal range or past it:
 // the pair rounded, then scaled exactly; +inf past the largest finite value.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_scale_pair_ldbl(
     struct dj_internal_math_pair_ldbl _value,
     int                               _exponent
@@ -1520,7 +1520,7 @@ d_internal_math_scale_pair_ldbl(
 // infinities; past the largest finite result it is +-inf; NaN gives NaN. sinh
 // is the C library's.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_sinh_pure_ldbl(
     long double _x
 )
@@ -1559,7 +1559,7 @@ d_internal_math_sinh_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_sinh_lib_ldbl(
     long double _x
 )
@@ -1601,7 +1601,7 @@ d_math_sinh_ldbl(
 // finite result it is +inf, the infinities among them; NaN gives NaN. cosh
 // is the C library's.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_cosh_pure_ldbl(
     long double _x
 )
@@ -1636,7 +1636,7 @@ d_internal_math_cosh_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_cosh_lib_ldbl(
     long double _x
 )
@@ -1679,7 +1679,7 @@ d_math_cosh_ldbl(
 // it is +-1, 1 - tanh lying below 2^-(P + 3), and so are the infinities; NaN
 // gives NaN. tanh is the C library's.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_tanh_pure_ldbl(
     long double _x
 )
@@ -1723,7 +1723,7 @@ d_internal_math_tanh_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_tanh_lib_ldbl(
     long double _x
 )
@@ -1765,7 +1765,7 @@ d_math_tanh_ldbl(
 // them, and so are the infinities; NaN gives NaN. asinh is the C library's;
 // C++ before C++11 has none, and there asinh is asinh_pure.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_asinh_pure_ldbl(
     long double _x
 )
@@ -1791,7 +1791,7 @@ d_internal_math_asinh_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_asinh_lib_ldbl(
     long double _x
 )
@@ -1836,7 +1836,7 @@ d_math_asinh_ldbl(
 // or NaN gives NaN. acosh is the C library's; C++ before C++11 has none, and
 // there acosh is acosh_pure.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_acosh_pure_ldbl(
     long double _x
 )
@@ -1863,7 +1863,7 @@ d_internal_math_acosh_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_acosh_lib_ldbl(
     long double _x
 )
@@ -1908,7 +1908,7 @@ d_math_acosh_ldbl(
 // them; +-1 gives +-inf, and a value past them, or NaN, gives NaN. atanh is
 // the C library's; C++ before C++11 has none, and there atanh is atanh_pure.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_atanh_pure_ldbl(
     long double _x
 )
@@ -1945,7 +1945,7 @@ d_internal_math_atanh_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_atanh_lib_ldbl(
     long double _x
 )
@@ -1992,7 +1992,7 @@ d_math_atanh_ldbl(
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_sinh_pure(
     float _x
 )
@@ -2008,7 +2008,7 @@ d_math_sinh(
     return d_math_sinh_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_cosh_pure(
     float _x
 )
@@ -2024,7 +2024,7 @@ d_math_cosh(
     return d_math_cosh_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_tanh_pure(
     float _x
 )
@@ -2040,7 +2040,7 @@ d_math_tanh(
     return d_math_tanh_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_asinh_pure(
     float _x
 )
@@ -2056,7 +2056,7 @@ d_math_asinh(
     return d_math_asinh_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_acosh_pure(
     float _x
 )
@@ -2072,7 +2072,7 @@ d_math_acosh(
     return d_math_acosh_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_atanh_pure(
     float _x
 )
@@ -2088,7 +2088,7 @@ d_math_atanh(
     return d_math_atanh_f(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_sinh_pure(
     double _x
 )
@@ -2104,7 +2104,7 @@ d_math_sinh(
     return d_math_sinh_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_cosh_pure(
     double _x
 )
@@ -2120,7 +2120,7 @@ d_math_cosh(
     return d_math_cosh_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_tanh_pure(
     double _x
 )
@@ -2136,7 +2136,7 @@ d_math_tanh(
     return d_math_tanh_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_asinh_pure(
     double _x
 )
@@ -2152,7 +2152,7 @@ d_math_asinh(
     return d_math_asinh_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_acosh_pure(
     double _x
 )
@@ -2168,7 +2168,7 @@ d_math_acosh(
     return d_math_acosh_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_atanh_pure(
     double _x
 )
@@ -2184,7 +2184,7 @@ d_math_atanh(
     return d_math_atanh_dbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_sinh_pure(
     long double _x
 )
@@ -2200,7 +2200,7 @@ d_math_sinh(
     return d_math_sinh_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_cosh_pure(
     long double _x
 )
@@ -2216,7 +2216,7 @@ d_math_cosh(
     return d_math_cosh_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_tanh_pure(
     long double _x
 )
@@ -2232,7 +2232,7 @@ d_math_tanh(
     return d_math_tanh_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_asinh_pure(
     long double _x
 )
@@ -2248,7 +2248,7 @@ d_math_asinh(
     return d_math_asinh_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_acosh_pure(
     long double _x
 )
@@ -2264,7 +2264,7 @@ d_math_acosh(
     return d_math_acosh_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_atanh_pure(
     long double _x
 )

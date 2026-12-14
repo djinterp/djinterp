@@ -44,7 +44,7 @@
 #include "../core/float_order.h"              // d_internal_math_pow2_*,
                                               // _binade_of_*
 #include "../real/hyperbolic.h"               // ours of sinh and atanh
-#include "../core/math_common.h"              // D_MATH_FN
+#include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE
 #include "../core/nearest_integer.h"          // ours of floor
 #include "../real/power.h"                    // ours of hypot and pow
 #include "../real/trigonometric/tangent.h"    // ours of atan2;
@@ -716,7 +716,7 @@ d_internal_complex_acosh_kernel_pure_ldbl(
 //   1 - _a^2 - _b^2, _a and _b nonnegative and finite: the squares exact,
 // their high parts summed with -1 exactly, so that the cancellation near
 // the unit circle loses nothing but the last rounding.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_complex_one_less_squares_pure_ldbl(
     long double _a,
     long double _b

@@ -27,7 +27,7 @@ DECOMP_TEMPLATE = r"""
 // first, among equals). _perm receives the row permutation and *_sign its
 // parity (+1 or -1). Returns whether some pivot column was zero, the matrix
 // singular; that column is then skipped, U's diagonal zero there.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_decomp_@S@_lu(
     @T@*    _lu,
     size_t  _n,
@@ -121,7 +121,7 @@ d_decomp_@S@_lu(
 // d_decomp_@S@_lu_solve
 //   solves A _x = _b from d_decomp_@S@_lu's factors: _b permuted, forward
 // through L (unit diagonal), back through U. _x and _b must not overlap.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_@S@_lu_solve(
     const @T@*    _lu,
     const size_t* _perm,
@@ -170,7 +170,7 @@ d_decomp_@S@_lu_solve(
 // d_decomp_@S@_lu_det
 //   the determinant from the factors: the parity times U's diagonal, in
 // order.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_decomp_@S@_lu_det(
     const @T@* _lu,
     size_t     _n,
@@ -191,7 +191,7 @@ d_decomp_@S@_lu_det(
 // d_decomp_@S@_cholesky_solve
 //   solves A _x = _b from a Cholesky factor _l (A = L L^T): forward through
 // L, back through L^T. _x and _b must not overlap.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_@S@_cholesky_solve(
     const @T@* _l,
     size_t     _n,
@@ -238,7 +238,7 @@ d_decomp_@S@_cholesky_solve(
 
 // d_decomp_@S@_cholesky_det
 //   the determinant from a Cholesky factor: L's diagonal product, squared.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_decomp_@S@_cholesky_det(
     const @T@* _l,
     size_t     _n
@@ -258,7 +258,7 @@ d_decomp_@S@_cholesky_det(
 // d_decomp_@S@_forward_sub
 //   solves L _x = _b for the n-by-n lower triangle of _l (its diagonal
 // general, not unit), row by row. _x and _b must not overlap.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_@S@_forward_sub(
     const @T@* _l,
     size_t     _n,
@@ -291,7 +291,7 @@ d_decomp_@S@_forward_sub(
 // general), last row first. _u may be the first n rows of a taller
 // row-major matrix of n columns, as an R from QR is. _x and _b must not
 // overlap.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_@S@_back_sub(
     const @T@* _u,
     size_t     _n,
@@ -322,7 +322,7 @@ d_decomp_@S@_back_sub(
 // d_decomp_@S@_qt_mul
 //   _c = (Q^T _b)[0:n] for the m-by-m _q: each of the first n columns of Q
 // against _b, summed over the rows in order.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_@S@_qt_mul(
     const @T@* _q,
     size_t     _m,
@@ -411,7 +411,7 @@ struct dj_internal_decomp_@S@_scaling
 // binade, found exactly (float_order.h), after a lift by 2^P where that
 // magnitude is subnormal. Not finite, or zero, when an entry is NaN or
 // infinite, or every entry is zero; pre and power are then 1.
-D_MATH_FN struct dj_internal_decomp_@S@_scaling
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_decomp_@S@_scaling
 d_internal_decomp_@S@_scaling_of(
     const @T@* _a,
     size_t     _count
@@ -546,7 +546,7 @@ d_decomp_@S@_balance_back(
 //   the swap balancing makes to isolate an eigenvalue: columns _i and _j in
 // rows 0 to _l, then rows _i and _j in columns _k to n - 1 - a similarity
 // by a permutation.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_@S@_swap_isolated(
     @T@*   _a,
     size_t _n,
@@ -1090,7 +1090,7 @@ d_internal_decomp_@S@_small_solve(
 //   eigenvalue _j, _re + _im i, put where the caller asked: into _values[_j]
 // unless _values is NULL, its real part into _real[_j] unless _real is NULL,
 // and *_complex set where _im is not zero, unless _complex is NULL.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_@S@_put(
     struct dj_cplx_@S@* _values,
     @T@*                _real,
@@ -1125,7 +1125,7 @@ d_internal_decomp_@S@_put(
 // t3 = t1 v3, to the three entries at _x, _x + _step and _x + 2 _step, or
 // with _three false the reflector of (1, v2) to the first two: each entry
 // less its share of their sum, as LAPACK's dlahqr writes it.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_@S@_reflect3(
     @T@*   _x,
     size_t _step,
@@ -1168,7 +1168,7 @@ d_internal_decomp_@S@_reflect3(
 // d_internal_decomp_@S@_rotate
 //   the plane rotation (x, y) -> (cs x + sn y, cs y - sn x) of the _count
 // pairs _x[0], _y[0], _x[_stride], _y[_stride], ..., as BLAS's drot.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_@S@_rotate(
     @T@*   _x,
     @T@*   _y,
@@ -1203,7 +1203,7 @@ DECOMP_FORMS = r"""
 //   Householder QR of the m-by-n _r (m >= n) in place, A = Q R: _q, the
 // m-by-m identity on entry, receives Q, and _r becomes R. _v is scratch of m
 // elements. A column already zero below the diagonal is left as it is.
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_decomp_@S@_qr@F@(
     @T@*   _q,
     @T@*   _r,
@@ -1326,7 +1326,7 @@ d_decomp_@S@_qr@F@(
 // singular values, descending (the first largest, among equals); _u the
 // normalized columns, a zero one for a zero singular value. U's and V's
 // columns follow their values in the sort.
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_decomp_@S@_svd@F@(
     @T@*   _work,
     @T@*   _u,
@@ -1532,7 +1532,7 @@ d_decomp_@S@_svd@F@(
 // most 100 sweeps. _work is consumed; _vectors, the n-by-n identity on
 // entry, receives the eigenvectors as columns; _values the eigenvalues,
 // ascending (the first smallest, among equals), the columns following.
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_decomp_@S@_sym_eigen@F@(
     @T@*   _work,
     @T@*   _values,
@@ -1709,7 +1709,7 @@ d_decomp_@S@_sym_eigen@F@(
 //   the Cholesky factor of the symmetric n-by-n _a (its lower triangle
 // read) into _l, zero on entry: A = L L^T. Returns whether A is positive
 // definite; at the first non-positive pivot it stops, _l filled to there.
-D_MATH_FN@RT@ bool
+@FNQ@ bool
 d_decomp_@S@_cholesky@F@(
     @T@*       _l,
     const @T@* _a,

@@ -45,10 +45,10 @@
 * CONFIGURATION
 * -------------
 *   None of its own. It compiles as C, and as C++ from ISO strict C++98; its
-* functions are constant expressions from C++14 (math_common.h's D_MATH_FN).
-* Where double is evaluated wider than double, a 32-bit x87, its functions need
-* -msse2 -mfpmath=sse, as d_math_reduce_half_pi_dbl does (math_common.h's
-* D_MATH_DBL_EVAL_WIDE).
+* functions are constant expressions from C++14 (math_common.h's
+* D_CONSTEXPR_CPP14_INLINE). Where double is evaluated wider than double, a
+* 32-bit x87, its functions need -msse2 -mfpmath=sse, as
+* d_math_reduce_half_pi_dbl does (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/stumpff.h
@@ -103,7 +103,8 @@ TABLE OF CONTENTS
 #include "../precision/fixed_point.h"       // d_internal_math_exp_fixed_*_dbl,
                                             // d_internal_math_exp_series_dbl
 #include "../core/float_order.h"            // d_internal_math_binade_of_dbl
-#include "../core/math_common.h"            // D_MATH_FN, D_MATH_FN_KERNEL,
+#include "../core/math_common.h"            // D_CONSTEXPR_CPP14_INLINE,
+                                            // D_MATH_FN_KERNEL,
                                             // D_MATH_DBL_EVAL_WIDE
 
 
@@ -404,7 +405,7 @@ struct dj_internal_math_stumpff_base_dbl
 
 // d_internal_math_two_over_pi_fixed_dbl
 //   2/pi 2^224, rounded down, its limbs written by the generator.
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_two_over_pi_fixed_dbl(void)
 {
     const struct dj_internal_math_exp_fixed_dbl result =
@@ -792,7 +793,7 @@ constexpr double dj_internal_math_stumpff_constants<Unused>::value[104];
 // d_internal_math_stumpff_constant_dbl
 //   the table's pair _index, from 0 to 51. In C a function's own table, so
 // that a translation unit that never reaches it holds none.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_internal_math_stumpff_constant_dbl(
     int _index
 )
@@ -814,7 +815,7 @@ d_internal_math_stumpff_constant_dbl(
 
 // d_internal_math_stumpff_inverse_factorial_dbl
 //   1/_n! as a pair, _n from 0 to 7.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_internal_math_stumpff_inverse_factorial_dbl(
     int _n
 )
@@ -824,7 +825,7 @@ d_internal_math_stumpff_inverse_factorial_dbl(
 
 // d_internal_math_stumpff_ratio_dbl
 //   1/(_n (_n + 1)) as a pair, _n from 1 to 44.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_internal_math_stumpff_ratio_dbl(
     int _n
 )
@@ -851,7 +852,7 @@ struct dj_internal_math_stumpff_bounded_dbl
 // round alike. Rounding to nearest is monotonic, so the exact value, which
 // lies between the ends, rounds as they do. Every value here is normal: the
 // ranges hold none near the subnormals or past the largest double.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_stumpff_decide_dbl(
     struct dj_internal_math_stumpff_bounded_dbl _c,
     double*                                     _out
@@ -1125,7 +1126,7 @@ d_internal_math_stumpff_hyperbola1_dbl(
 //   c_k = 1/k! - _z c_(k+2) from _c, c_(k+2), and its bound, 0 <= _k <= 5,
 // |_z| < 4: _c's error times |z|, the product's and the sum's 3 u^2 of their
 // values and the constant's u^2, each taken as 4 u^2 of a high part.
-D_MATH_FN struct dj_internal_math_stumpff_bounded_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_stumpff_bounded_dbl
 d_internal_math_stumpff_down_dbl(
     struct dj_internal_math_stumpff_bounded_dbl _c,
     int                                         _k,
@@ -1154,7 +1155,7 @@ d_internal_math_stumpff_down_dbl(
 
 // d_internal_math_stumpff_up_dbl
 //   c_k from _c, c_(k-2), and its bound, 2 <= _k <= 7, |_z| >= 4.
-D_MATH_FN struct dj_internal_math_stumpff_bounded_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_stumpff_bounded_dbl
 d_internal_math_stumpff_up_dbl(
     struct dj_internal_math_stumpff_bounded_dbl _c,
     int                                         _k,
@@ -1183,7 +1184,7 @@ d_internal_math_stumpff_up_dbl(
 // d_internal_math_stumpff_in_range1_dbl
 //   whether the first phase computes at _z: |z| < 4, 4 <= z < 2^52, or
 // -2^18 <= z <= -4.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_stumpff_in_range1_dbl(
     double _z
 )
@@ -1194,7 +1195,7 @@ d_internal_math_stumpff_in_range1_dbl(
 // d_internal_math_stumpff_base_of1_dbl
 //   c0, c1 and c2 of _z and their bounds, |_z| >= 4, in the first phase's
 // range.
-D_MATH_FN struct dj_internal_math_stumpff_base1_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_stumpff_base1_dbl
 d_internal_math_stumpff_base_of1_dbl(
     double _z
 )
@@ -1464,7 +1465,7 @@ d_internal_math_stumpff_closed_dbl(
 
 // d_internal_math_stumpff_special_dbl
 //   whether _z needs no computation, and then c_k(_z) in *_value.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_stumpff_special_dbl(
     int     _k,
     double  _z,
@@ -1504,7 +1505,7 @@ d_internal_math_stumpff_special_dbl(
 // c0, c1 and c2 where z >= 4, within 2^-216 of itself over |cos s|, |sin s|
 // or 1 - cos s, s = sqrt z; at c0's zero below 4, 2^-192. See section 5.3
 // for the special values.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_stumpff_dbl(
     int    _k,
     double _z
@@ -1547,7 +1548,7 @@ d_math_stumpff_dbl(
 // stumpff gives it, from one square root and one reduction: the first
 // phase's, and the big float's for each value it does not decide; the count
 // written, 0 where _count is outside [1, 8].
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_math_stumpff_each_dbl(
     double  _z,
     int     _count,

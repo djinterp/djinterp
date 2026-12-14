@@ -249,7 +249,7 @@ constexpr double dj_internal_math_exp_table_dbl<Unused>::value[512];
 // at 4 j + 1, the high part rounded to a multiple of 2^-25 at 4 j + 2, and the
 // rest of the high part at 4 j + 3, each exact as written. In C a function's
 // own table, so that a translation unit that never reaches it holds none.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_exp_t_dbl(
     int _index
 )
@@ -268,7 +268,7 @@ d_internal_math_exp_t_dbl(
 // can read a double's - a union in C, gcc's and clang's __builtin_bit_cast
 // in C++, a constant expression there - and by float_order.h's squarings
 // elsewhere.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_exp_pow2_dbl(
     int _e
 )
@@ -319,7 +319,7 @@ struct dj_internal_math_exp_result_dbl
 // exact, L1 and L2 of 35 bits; so x - k L1 - k L2 is exactly r1 + r2's first
 // form, and k L3 adds below 2^-114. j and e are k's remainder and quotient
 // by 128, taken from k + 2^18, which is positive.
-D_MATH_FN struct dj_internal_math_exp_arg_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_arg_dbl
 d_internal_math_exp_arg_of_dbl(
     double _x
 )
@@ -350,7 +350,7 @@ d_internal_math_exp_arg_of_dbl(
 // d_internal_math_exp_times_pow2_dbl
 //   _y 2^_e, exact, where the result is normal: _e from -1022 to 1024, 1024
 // only where _y < 1.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_exp_times_pow2_dbl(
     double _y,
     int    _e
@@ -364,7 +364,7 @@ d_internal_math_exp_times_pow2_dbl(
 // d_internal_math_exp_side_dbl
 //   where _d lies against -1/2 and 1/2: -1 below, 1 above, 0 between, 2 at
 // either.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_exp_side_dbl(
     double _d
 )
@@ -385,7 +385,7 @@ d_internal_math_exp_side_dbl(
 // Fast2Sum; z = y 2^(e + 1074), below 2^52, is scaled exactly; n0, the
 // integer nearest zh, is exact by the shift, and zh - n0 by Sterbenz's
 // lemma.
-D_MATH_FN struct dj_internal_math_exp_result_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_result_dbl
 d_internal_math_exp_subnormal_dbl(
     double _yh,
     double _yl,
@@ -423,7 +423,7 @@ d_internal_math_exp_subnormal_dbl(
 // _yh + _yl, _yh in [0.99, 2.01]: decided where both ends of the interval
 // round alike, in the normal range directly and below it by
 // d_internal_math_exp_sub.
-D_MATH_FN struct dj_internal_math_exp_result_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_result_dbl
 d_internal_math_exp_decide_dbl(
     double _yh,
     double _yl,
@@ -467,7 +467,7 @@ struct dj_internal_math_exp_estimate_dbl
 // Fast2Sum. Within 2^-63.5 of exp(x), relatively (proofs/exp_phase1.g): err
 // is 2^-63 times the result's high part. Where k is 0, T is 1 and the bound
 // shrinks with x^2: 2^-46 z + 2^-52 (|lo| + |b|) (proofs/exp_phase1_n0.g).
-D_MATH_FN struct dj_internal_math_exp_estimate_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_estimate_dbl
 d_internal_math_exp_estimate_of_dbl(
     struct dj_internal_math_exp_arg_dbl _a
 )
@@ -508,7 +508,7 @@ d_internal_math_exp_estimate_of_dbl(
 // d_internal_math_exp_phase1_dbl
 //   exp(x) from _a in doubles: the estimate, rounded where its bound allows,
 // in the normal range or the subnormals'.
-D_MATH_FN struct dj_internal_math_exp_result_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_result_dbl
 d_internal_math_exp_phase1_dbl(
     struct dj_internal_math_exp_arg_dbl _a
 )
@@ -525,7 +525,7 @@ d_internal_math_exp_phase1_dbl(
 // 2^-110.3, its tail in doubles and its first coefficients as pairs; then
 // + rL (1 + E). Exp's second phase takes T (1 + it), and expm1's its own
 // sum (S634).
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_internal_math_exp_er2_dbl(
     struct dj_internal_math_exp_arg_dbl _a
 )
@@ -564,7 +564,7 @@ d_internal_math_exp_er2_dbl(
 // 2^-101.2 of exp(x) 2^-e, absolutely, the result in [0.99, 2.01]
 // (proofs/exp_phase2.g): tested against 2^-100. The second phase rounds it;
 // stumpff.h's first phase takes it as it is (S607).
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_internal_math_exp_pair2_dbl(
     struct dj_internal_math_exp_arg_dbl _a
 )
@@ -579,7 +579,7 @@ d_internal_math_exp_pair2_dbl(
 // d_internal_math_exp_phase2_dbl
 //   exp(x) from _a in pairs of doubles, exp_pair2's pair rounded where its
 // bound, 2^-100 of it, allows.
-D_MATH_FN struct dj_internal_math_exp_result_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_result_dbl
 d_internal_math_exp_phase2_dbl(
     struct dj_internal_math_exp_arg_dbl _a
 )
@@ -630,7 +630,7 @@ struct dj_internal_math_exp_fixed_dbl
 
 // d_internal_math_exp_digit_dbl
 //   the value of the hexadecimal digit at _at of the third phase's digits.
-D_MATH_FN unsigned long
+D_CONSTEXPR_CPP14_INLINE unsigned long
 d_internal_math_exp_digit_dbl(
     int _at
 )
@@ -645,7 +645,7 @@ d_internal_math_exp_digit_dbl(
 // d_internal_math_exp_fixed_read_dbl
 //   the value of _count digits at _at, the last of weight 2^(16 _shift):
 // limbs from the last digit up, each of 4 digits.
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_exp_fixed_read_dbl(
     int _at,
     int _count,
@@ -669,7 +669,7 @@ d_internal_math_exp_fixed_read_dbl(
 
 // d_internal_math_exp_fixed_carry_dbl
 //   _limbs carried, from the first, so that each but the last is below 2^16.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_exp_fixed_carry_dbl(
     unsigned long* _limbs,
     int            _count
@@ -695,7 +695,7 @@ d_internal_math_exp_fixed_carry_dbl(
 // lands split in halves, so a column takes 16 low and 16 high halves at
 // most, below 2^21, which a 32-bit integer holds: the columns are carried
 // once, at the end, and give the digits a carry after each row gave (S602).
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_exp_fixed_mul_dbl(
     struct dj_internal_math_exp_fixed_dbl _a,
     struct dj_internal_math_exp_fixed_dbl _b
@@ -730,7 +730,7 @@ d_internal_math_exp_fixed_mul_dbl(
 
 // d_internal_math_exp_fixed_div_dbl
 //   _a / _k, truncated, _k small.
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_exp_fixed_div_dbl(
     struct dj_internal_math_exp_fixed_dbl _a,
     unsigned long                       _k
@@ -753,7 +753,7 @@ d_internal_math_exp_fixed_div_dbl(
 
 // d_internal_math_exp_fixed_add_dbl
 //   _a + _b, exactly.
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_exp_fixed_add_dbl(
     struct dj_internal_math_exp_fixed_dbl _a,
     struct dj_internal_math_exp_fixed_dbl _b
@@ -773,7 +773,7 @@ d_internal_math_exp_fixed_add_dbl(
 
 // d_internal_math_exp_fixed_sub_dbl
 //   _a - _b, exactly, _a >= _b.
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_exp_fixed_sub_dbl(
     struct dj_internal_math_exp_fixed_dbl _a,
     struct dj_internal_math_exp_fixed_dbl _b
@@ -795,7 +795,7 @@ d_internal_math_exp_fixed_sub_dbl(
 
 // d_internal_math_exp_fixed_less_dbl
 //   whether _a < _b.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_exp_fixed_less_dbl(
     struct dj_internal_math_exp_fixed_dbl _a,
     struct dj_internal_math_exp_fixed_dbl _b
@@ -818,7 +818,7 @@ d_internal_math_exp_fixed_less_dbl(
 //   |_x| times 2^224, exactly, for 2^-105 <= |_x| < 2^16, whose bits all
 // lie between 2^-224 and 2^16: peeled 16 at a time from the top, each
 // division by a power of 2 exact.
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_exp_fixed_of_dbl(
     double _x
 )
@@ -844,7 +844,7 @@ d_internal_math_exp_fixed_of_dbl(
 
 // d_internal_math_exp_fixed_bit_dbl
 //   bit _k of _a, 0 below bit 0.
-D_MATH_FN unsigned long
+D_CONSTEXPR_CPP14_INLINE unsigned long
 d_internal_math_exp_fixed_bit_dbl(
     struct dj_internal_math_exp_fixed_dbl _a,
     int                                 _k
@@ -855,7 +855,7 @@ d_internal_math_exp_fixed_bit_dbl(
 
 // d_internal_math_exp_fixed_bits_dbl
 //   the number of bits of _a.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_exp_fixed_bits_dbl(
     struct dj_internal_math_exp_fixed_dbl _a
 )
@@ -882,7 +882,7 @@ d_internal_math_exp_fixed_bits_dbl(
 // d_internal_math_exp_fixed_round_dbl
 //   _a rounded to the nearest multiple of 2^_s, ties to even, as that
 // multiple's integer, below 2^54: a double, exactly.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_exp_fixed_round_dbl(
     struct dj_internal_math_exp_fixed_dbl _a,
     int                                 _s
@@ -917,7 +917,7 @@ d_internal_math_exp_fixed_round_dbl(
 // summed until a term is 0, its positive and negative terms apart, each
 // term truncated, below its exact value by at most 1.5 units, and the terms
 // dropped below 1.007 units in all (proofs/exp_phase3.py).
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_exp_series_dbl(
     struct dj_internal_math_exp_fixed_dbl _r,
     bool                                _negative
@@ -957,7 +957,7 @@ d_internal_math_exp_series_dbl(
 // |_k|, in two 16-bit parts, then 16 bits dropped; below the exact value by
 // less than 2^18 2^-240 + 2^-224. A column takes four halves at most, below
 // 2^18, so the columns are carried once, at the end (S602).
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_exp_ln2_times_dbl(
     double _k
 )
@@ -995,7 +995,7 @@ d_internal_math_exp_ln2_times_dbl(
 //   2^(_j/128) e^r times 2^224, r = _r 2^-224 of sign _negative, |r| <
 // 2^-8, in fixed point: e^r by its series, times the table value. The third
 // phases of exp, exp2 (S617) and expm1 (S634) take it.
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_exp_fixed_y_dbl(
     struct dj_internal_math_exp_fixed_dbl _r,
     bool                                  _negative,
@@ -1010,7 +1010,7 @@ d_internal_math_exp_fixed_y_dbl(
 // d_internal_math_exp_fixed_round_to_dbl
 //   _y 2^(_e - 224) rounded at 53 bits, or at the least subnormal, as the
 // exact value is, _y not 0.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_exp_fixed_round_to_dbl(
     struct dj_internal_math_exp_fixed_dbl _y,
     int                                   _e
@@ -1041,7 +1041,7 @@ d_internal_math_exp_fixed_round_to_dbl(
 // 2^-8, in fixed point: exp_fixed_y's value rounded at 53 bits, or at the
 // least subnormal, as the exact value is. The third phases of exp and exp2
 // (S617) share it, each with its own r.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_exp_phase3_from_dbl(
     struct dj_internal_math_exp_fixed_dbl _r,
     bool                                  _negative,
@@ -1059,7 +1059,7 @@ d_internal_math_exp_phase3_from_dbl(
 // d_internal_math_exp_phase3_from_dbl, within 51.4 units of 2^-224 of the
 // exact value; rounded as the exact value is: no rounding boundary is known
 // to lie so close (section 3.2's note).
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_exp_phase3_dbl(
     double                            _x,
     struct dj_internal_math_exp_arg_dbl _a
@@ -1101,7 +1101,7 @@ d_internal_math_exp_slow_dbl(
 // most 130743, so e runs from -1022 to 1021, and e^x is at least 2^-1021.4:
 // the first phase's value low 2^e, low in [0.99, 2.01], is normal and
 // finite, the product exact.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_exp_c_dbl(
     double _x
 )
@@ -1169,7 +1169,7 @@ d_math_exp_c_dbl(
 // d_math_exp_dbl
 //   e^_x, correctly rounded: exp_c; the C library's where double is
 // evaluated wider than double; see above.
-D_MATH_FN_RT double
+D_INLINE double
 d_math_exp_dbl(
     double _x
 )
@@ -1191,7 +1191,7 @@ d_math_exp_dbl(
 // T (1 + p) is thi + (tlo + thi p), within 2^-58.5 of it before its last
 // rounding where it is at least 1, and 2^-59.7 where it is below; the
 // product by 2^e is exact, the result normal and finite, as exp_c's is.
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_exp_fast_own_dbl(
     double _x
 )
@@ -1233,7 +1233,7 @@ d_internal_math_exp_fast_own_dbl(
 
 // d_internal_math_exp_library_dbl
 //   e^_x by the C library (std::exp in C++).
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_exp_library_dbl(
     double _x
 )
@@ -1249,7 +1249,7 @@ d_internal_math_exp_library_dbl(
 //   e^_x at the C library's time: the own formula, within 0.511 of an ulp,
 // or the C library's exp, as D_CFG_MATH_EXP_FAST says (cfg_exponential.h);
 // the C library's where double is evaluated wider than double; see above.
-D_MATH_FN_RT double
+D_INLINE double
 d_math_exp_fast_dbl(
     double _x
 )
@@ -1267,7 +1267,7 @@ d_math_exp_fast_dbl(
 // where it is D_CFG_MATH_FAST_LIBRARY, the own formula for any other value,
 // D_CFG_MATH_FAST_OWN among them, whatever D_CFG_MATH_EXP_FAST says; the C
 // library's where double is evaluated wider than double.
-D_MATH_FN_RT double
+D_INLINE double
 d_math_exp_fast_with_dbl(
     double _x,
     int    _form
@@ -1320,7 +1320,7 @@ EXP2_D_SECTION = r"""// 3.4    Base-2 exponential
 // it, and |d| <= 2^-8 takes 53 bits at most; where k is 0, d is x; then
 // r1 + r2 = d ln2: d H exactly, by dd.h's product, and d L, ln2 = H + L but
 // for 2^-110.4: within 2^-114.5 of it (proofs/exp2_phases.py).
-D_MATH_FN struct dj_internal_math_exp_arg_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_arg_dbl
 d_internal_math_exp2_arg_of_dbl(
     double _x
 )
@@ -1348,7 +1348,7 @@ d_internal_math_exp2_arg_of_dbl(
 // d_internal_math_exp2_phase1_dbl
 //   2^x from _a in doubles: exp's estimate, rounded where 2^-63 of its high
 // part either side allows, in the normal range or the subnormals'.
-D_MATH_FN struct dj_internal_math_exp_result_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_result_dbl
 d_internal_math_exp2_phase1_dbl(
     struct dj_internal_math_exp_arg_dbl _a
 )
@@ -1367,7 +1367,7 @@ d_internal_math_exp2_phase1_dbl(
 // ln2/128's digits, below the exact |r| by less than 1.01 units of 2^-224;
 // then exp's d_internal_math_exp_phase3_from_dbl, within 47.2 units of the
 // exact value, rounded as the exact value is.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_exp2_phase3_dbl(
     double                              _x,
     struct dj_internal_math_exp_arg_dbl _a
@@ -1405,7 +1405,7 @@ d_internal_math_exp2_slow_dbl(
 // low 2^e, low in [0.99, 2.01], is normal and finite, the product exact.
 // Elsewhere the ends, and near them the first phase's own rounding, the
 // subnormals' among it.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_exp2_c_dbl(
     double _x
 )
@@ -1488,7 +1488,7 @@ d_math_exp2_c_dbl(
 #endif  // D_MATH_DBL_EVAL_WIDE
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_math_exp2_dbl(
     double _x
 )
@@ -1573,7 +1573,7 @@ struct dj_internal_math_expm1_estimate_dbl
 // (e^r - 1 - r - r^2/2)/r^3, and r2 (1 + r1), in doubles. Where r2 is 0,
 // within |r1| (2^-51 r1^2 + 2^-84) of e^r1 - 1 before low's rounding, and
 // within 2^-77 of e^r - 1 elsewhere (proofs/expm1_phases.py).
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_internal_math_expm1_p_dbl(
     double _r1,
     double _r2
@@ -1607,7 +1607,7 @@ d_internal_math_expm1_p_dbl(
 //   e^x - 1 for |_x| < 0.00271, where exp's k is 0 and r = x: p itself,
 // within |x| (2^-51 x^2 + 2^-84) + 2^-52 |p.low|, which takes low's rounding
 // and the test's (proofs/expm1_phases.py); scale 0.
-D_MATH_FN struct dj_internal_math_expm1_estimate_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_expm1_estimate_dbl
 d_internal_math_expm1_near_dbl(
     double _x
 )
@@ -1630,7 +1630,7 @@ d_internal_math_expm1_near_dbl(
 //   2^-_e where _e >= 1, 0 past 1022, where it lies below every bound here,
 // and 1 elsewhere: what expm1 takes from the exponential's scaled value; and
 // _f, that value's own scale, 1 where _e >= 1 and 2^_e elsewhere.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_expm1_frame_dbl(
     int     _e,
     double* _f
@@ -1658,7 +1658,7 @@ d_internal_math_expm1_frame_dbl(
 // |s.low| besides where e <= -1 (proofs/expm1_phases.py). It decides where the
 // 1 cancels little of e^x, and less and less often as k nears 0:
 // expm1_estimate_of then.
-D_MATH_FN struct dj_internal_math_expm1_estimate_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_expm1_estimate_dbl
 d_internal_math_expm1_from_exp_dbl(
     struct dj_internal_math_exp_arg_dbl _a
 )
@@ -1710,7 +1710,7 @@ d_internal_math_expm1_from_exp_dbl(
 // 26-bit part, summed exactly by Fast2Sum; the rest, f (t2 qh + thi (ql +
 // p.low) + tlo (1 + p.high)), in doubles: within f 2^-74
 // (proofs/expm1_phases.py); scale 0.
-D_MATH_FN struct dj_internal_math_expm1_estimate_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_expm1_estimate_dbl
 d_internal_math_expm1_estimate_of_dbl(
     struct dj_internal_math_exp_arg_dbl _a
 )
@@ -1741,7 +1741,7 @@ d_internal_math_expm1_estimate_of_dbl(
 // d_internal_math_expm1_test_dbl
 //   _o rounded where its bound allows: decided, and the value, or not
 // decided; the result normal and finite, the scale at most 1024.
-D_MATH_FN struct dj_internal_math_exp_result_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_result_dbl
 d_internal_math_expm1_test_dbl(
     struct dj_internal_math_expm1_estimate_dbl _o
 )
@@ -1767,7 +1767,7 @@ d_internal_math_expm1_test_dbl(
 // tail in doubles the largest share near 0.0027; elsewhere (f thi - c + f
 // tlo) + f T E, within 2^-100 of it and f 2^-100 besides
 // (proofs/expm1_phases.py); each rounded where its bound allows.
-D_MATH_FN struct dj_internal_math_exp_result_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_result_dbl
 d_internal_math_expm1_phase2_dbl(
     struct dj_internal_math_exp_arg_dbl _a
 )
@@ -1805,7 +1805,7 @@ d_internal_math_expm1_phase2_dbl(
 
 // d_internal_math_exp_fixed_shr_dbl
 //   _a 2^-_n, truncated, _n from 0 to 63.
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_exp_fixed_shr_dbl(
     struct dj_internal_math_exp_fixed_dbl _a,
     int                                   _n
@@ -1836,7 +1836,7 @@ d_internal_math_exp_fixed_shr_dbl(
 // past e = 224, where it lies below a unit; and where e <= 0, y 2^e
 // truncated, less 2^224 exactly, its sign apart: within @B3@ of e^x - 1,
 // relatively (proofs/expm1_phases.py).
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_expm1_phase3_dbl(
     double                              _x,
     struct dj_internal_math_exp_arg_dbl _a
@@ -1897,7 +1897,7 @@ d_internal_math_expm1_slow_dbl(
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_expm1_c_dbl(
     double _x
 )
@@ -2028,7 +2028,7 @@ d_math_expm1_c_dbl(
 #endif  // D_MATH_DBL_EVAL_WIDE
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_math_expm1_dbl(
     double _x
 )

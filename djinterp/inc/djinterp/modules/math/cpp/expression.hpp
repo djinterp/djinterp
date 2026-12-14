@@ -32,17 +32,16 @@
 *     one call has one answer at every level (N3, S430); abs is exact.
 *
 * LEVELS (step 29, 5a; S430)
-*   C++11 is the floor, and the header is empty below it (N1). From C++11
-* the nodes, the leaves, + - * / and unary minus, squared, abs and dot are
-* constant expressions; exp, sin, cos, tan and sqrt are from C++14, where the
-* C core's kernels are (D_MATH_FN), and evaluate at run time below it. The
+*   C++11 is the floor, and the header is empty below it (N1). From C++11 the
+* nodes, the leaves, + - * / and unary minus, squared, abs and dot are constant
+* expressions; exp, sin, cos, tan and sqrt are from C++14, where the C core's
+* kernels are (D_CONSTEXPR_CPP14_INLINE), and evaluate at run time below it. The
 * named placeholders x, y, z, t, r, rho, theta and phi live in the namespace
-* djinterp::math::variables, so that no local of those names in a function
-* of djinterp::math shadows them (S403, ruled 2026.11.16); var<I, T>, a
-* variable template, is from C++14. On a 32-bit x87, where double is
-* evaluated wider, exp is refused at compile time, as the double family's
-* correctly rounded functions are (S418, S426).
-*
+* djinterp::math::variables, so that no local of those names in a function of
+* djinterp::math shadows them (S403, ruled 2026.11.16); var<I, T>, a variable
+* template, is from C++14. On a 32-bit x87, where double is evaluated wider, exp
+* is refused at compile time, as the double family's correctly rounded functions
+* are (S418, S426).
 * HOW TO USE
 * ----------
 *   Include it, or math.hpp, from C++11, and bring the placeholders in with
@@ -64,7 +63,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expression.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                                created: TBA
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -273,7 +272,8 @@ NS_INTERNAL
     // ---- unary operation functors -----------------------------------------
 
     // The transcendental functors are constant expressions from C++14, where
-    // the C core's kernels are (D_MATH_FN), and run-time calls below it.
+    // the C core's kernels are (D_CONSTEXPR_CPP14_INLINE), and run-time calls
+    // below it.
     struct op_neg
     {
         template<typename X>

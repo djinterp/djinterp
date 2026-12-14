@@ -47,7 +47,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../core/float_order.h"  // d_math_next_up_*,
                                   // d_internal_math_binade_of_*
-#include "../core/math_common.h"  // D_MATH_FN
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "../core/sqrt.h"
 #include "./trigonometric/trigonometric_kernels.h"
@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_sqrt_pure(
     float _x
 )
@@ -89,7 +89,7 @@ d_math_sqrt(
     return d_math_sqrt_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_asin_pure(
     float _x
 )
@@ -105,7 +105,7 @@ d_math_asin(
     return d_math_asin_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_acos_pure(
     float _x
 )
@@ -121,7 +121,7 @@ d_math_acos(
     return d_math_acos_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_sin_pure(
     float _x
 )
@@ -137,7 +137,7 @@ d_math_sin(
     return d_math_sin_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_cos_pure(
     float _x
 )
@@ -153,7 +153,7 @@ d_math_cos(
     return d_math_cos_f(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_sqrt_pure(
     double _x
 )
@@ -169,7 +169,7 @@ d_math_sqrt(
     return d_math_sqrt_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_asin_pure(
     double _x
 )
@@ -185,7 +185,7 @@ d_math_asin(
     return d_math_asin_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_acos_pure(
     double _x
 )
@@ -201,7 +201,7 @@ d_math_acos(
     return d_math_acos_dbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_sqrt_pure(
     long double _x
 )
@@ -217,7 +217,7 @@ d_math_sqrt(
     return d_math_sqrt_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_asin_pure(
     long double _x
 )
@@ -233,7 +233,7 @@ d_math_asin(
     return d_math_asin_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_acos_pure(
     long double _x
 )
@@ -249,7 +249,7 @@ d_math_acos(
     return d_math_acos_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_sin_pure(
     long double _x
 )
@@ -265,7 +265,7 @@ d_math_sin(
     return d_math_sin_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_cos_pure(
     long double _x
 )

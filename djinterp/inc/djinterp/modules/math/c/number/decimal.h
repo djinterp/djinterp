@@ -50,13 +50,13 @@
 * -------------
 *   None of its own: it is C, and compiles as C from C89's headers on and as
 * C++ from C++98; its kernels are constant expressions from C++14
-* (math_common.h's D_MATH_FN).
+* (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/number/decimal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 #include <math.h>            // HUGE_VAL
 #include <stddef.h>          // size_t, NULL
 // djinterp
-#include "../core/math_common.h"  // D_MATH_FN, dj_math_umax
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE, dj_math_umax
 #include "../core/float_order.h"  // d_internal_math_pow2_f ... _ld_pow2
 #include "./rational.h"           // the two-word helpers
 
@@ -191,7 +191,7 @@ struct dj_internal_math_decimal_bits
 
 // d_internal_math_decimal_trim
 //   drops trailing zero digits; 0 has no digits and its point at 0.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_decimal_trim(
     struct dj_internal_math_decimal* _d
 )
@@ -216,7 +216,7 @@ d_internal_math_decimal_trim(
 //   _d / 2^_k, _k from 1 to D_INTERNAL_MATH_DECIMAL_MAX_SHIFT: long division
 // from the left, each quotient digit written where the digits already read
 // were. A remainder n stays below 2^_k, so n * 10 + 9 fits a word.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_decimal_shift_right(
     struct dj_internal_math_decimal* _d,
     unsigned                         _k
@@ -300,7 +300,7 @@ d_internal_math_decimal_shift_right(
 //   _d * 2^_k, _k from 1 to D_INTERNAL_MATH_DECIMAL_MAX_SHIFT: the carry out
 // of the top found first, which says how many digits the product gains;
 // then each digit multiplied, from the right, into its place.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_decimal_shift_left(
     struct dj_internal_math_decimal* _d,
     unsigned                         _k
@@ -371,7 +371,7 @@ d_internal_math_decimal_shift_left(
 // d_internal_math_decimal_shift
 //   _d * 2^_k, _k of either sign, in shifts of at most
 // D_INTERNAL_MATH_DECIMAL_MAX_SHIFT bits.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_decimal_shift(
     struct dj_internal_math_decimal* _d,
     long                             _k
@@ -407,7 +407,7 @@ d_internal_math_decimal_shift(
 // toward 1 without passing it: with 2^n at most 10^_i, the largest such n
 // that one shift may move, and 1 for a point at 0. 3321/1000 is a little
 // under log2(10), so n never passes floor(_i log2(10)).
-D_MATH_FN unsigned
+D_CONSTEXPR_CPP14_INLINE unsigned
 d_internal_math_decimal_pow_shift(
     long _i
 )
@@ -433,7 +433,7 @@ d_internal_math_decimal_pow_shift(
 // does, a 5 with anything after it does, and a lone 5 does where the digit
 // before it is odd, ties to even. A dropped nonzero digit is something
 // after. A cut before the first digit leaves less than 1/10: no.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_decimal_round_up(
     const struct dj_internal_math_decimal* _d,
     long                                   _cut
@@ -462,7 +462,7 @@ d_internal_math_decimal_round_up(
 //   _d's integer part, in two words; the caller keeps it below 2^(2w).
 // *_exact says whether nothing follows it, *_up whether what follows rounds
 // it up, to nearest, ties to even.
-D_MATH_FN struct dj_internal_rational_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_wide
 d_internal_math_decimal_integer(
     const struct dj_internal_math_decimal* _d,
     bool*                                  _exact,
@@ -500,7 +500,7 @@ d_internal_math_decimal_integer(
 
 // d_internal_math_decimal_is_digit
 //   whether _c is a decimal digit, 0 to 9.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_decimal_is_digit(
     char _c
 )
@@ -515,7 +515,7 @@ d_internal_math_decimal_is_digit(
 // exponent. _a is at most the text's length, so it cannot overflow; _b is
 // held at the largest size_t. The place is held within
 // D_INTERNAL_MATH_DECIMAL_PLACE_MAX of 0.
-D_MATH_FN long
+D_CONSTEXPR_CPP14_INLINE long
 d_internal_math_decimal_place(
     size_t _a,
     bool   _a_below,
@@ -556,7 +556,7 @@ d_internal_math_decimal_place(
 //   a significant digit, _value, read into *_d where there is room for it;
 // where there is none, a nonzero one marks *_d truncated. Nothing where _d
 // is NULL.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_decimal_keep(
     struct dj_internal_math_decimal* _d,
     unsigned char                    _value
@@ -584,7 +584,7 @@ d_internal_math_decimal_keep(
 // and whether it is negative into *_below, each only where a digit follows
 // the e and its sign. Returns where the number ends: past the exponent's
 // last digit, or _end where it has none.
-D_MATH_FN size_t
+D_CONSTEXPR_CPP14_INLINE size_t
 d_internal_math_decimal_read_exponent(
     const char* _text,
     size_t      _length,
@@ -638,7 +638,7 @@ d_internal_math_decimal_read_exponent(
 // where not NULL. Returns the length of the longest decimal number there, 0
 // if there is none. An e is part of the number only where a digit follows
 // it, its sign between.
-D_MATH_FN size_t
+D_CONSTEXPR_CPP14_INLINE size_t
 d_internal_math_decimal_read(
     struct dj_internal_math_decimal* _d,
     bool*                            _negative,
@@ -752,7 +752,7 @@ d_internal_math_decimal_read(
 //   _d, positive, shifted by powers of two into [1/2, 1): down below 1, then
 // up to 1/2 or more. Returns the shifts' sum, the power of two _d was
 // divided by.
-D_MATH_FN long
+D_CONSTEXPR_CPP14_INLINE long
 d_internal_math_decimal_scale(
     struct dj_internal_math_decimal* _d
 )
@@ -792,7 +792,7 @@ d_internal_math_decimal_scale(
 // counted; below the normal range, down onto the subnormal grid; then P bits
 // up, and its integer part, rounded, is the mantissa. A mantissa of P ones
 // that rounds up is 2^(P - 1), a binade up.
-D_MATH_FN struct dj_internal_math_decimal_bits
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_decimal_bits
 d_internal_math_decimal_round(
     struct dj_internal_math_decimal* _d,
     unsigned                         _precision,
@@ -903,7 +903,7 @@ d_internal_math_decimal_round(
 // the length of the decimal number at the start of _text, the longest
 // there; 0 where there is none.
 
-D_MATH_FN size_t
+D_CONSTEXPR_CPP14_INLINE size_t
 d_math_decimal_length(
     const char* _text,
     size_t      _length
@@ -923,7 +923,7 @@ d_math_decimal_length(
 // exactly: the mantissa's two words each convert without rounding, and two
 // powers of two, each normal, put it in place, subnormal or not.
 
-D_MATH_FN enum dj_math_decimal_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_decimal_status
 d_math_decimal_to_f(
     float*      _out,
     const char* _text,
@@ -975,7 +975,7 @@ d_math_decimal_to_f(
     return bits.status;
 }
 
-D_MATH_FN enum dj_math_decimal_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_decimal_status
 d_math_decimal_to_d(
     double*     _out,
     const char* _text,
@@ -1027,7 +1027,7 @@ d_math_decimal_to_d(
     return bits.status;
 }
 
-D_MATH_FN enum dj_math_decimal_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_decimal_status
 d_math_decimal_to_ld(
     long double* _out,
     const char*  _text,

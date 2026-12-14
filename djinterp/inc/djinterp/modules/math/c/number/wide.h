@@ -30,11 +30,11 @@
 * intermediates of twice the width that the boxed kind will need (step 9's
 * third part), and a wider integer later, are written over them.
 *
-*   ONE TEXT, BOTH LANGUAGES. As in the rest of the C core, every kernel is
-* pure arithmetic (D_MATH_FN): a header inline in C and below C++14, and a
-* constant expression from C++14, the ones that store through a pointer
+*   ONE TEXT, BOTH LANGUAGES. As in the rest of the C core, every kernel is pure
+* arithmetic (D_CONSTEXPR_CPP14_INLINE): a header inline in C and below C++14,
+* and a constant expression from C++14, the ones that store through a pointer
 * included, where it points at the evaluation's own object. Only
-* d_math_wide_to_text, which writes into a buffer, is not (D_MATH_FN_RT).
+* d_math_wide_to_text, which writes into a buffer, is not (D_INLINE).
 *
 *   TO FLOATING POINT. d_math_wide_to_f, _to_d and _to_ld give the nearest
 * float, double or long double, ties to even, whatever the environment's
@@ -63,13 +63,13 @@
 * -------------
 *   None of its own: it is C, and compiles as C from C89's headers on and as
 * C++ from C++98; its kernels are constant expressions from C++14
-* (math_common.h's D_MATH_FN).
+* (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/number/wide.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -137,8 +137,9 @@ TABLE OF CONTENTS
 #include <math.h>            // HUGE_VAL
 #include <stddef.h>          // size_t, NULL
 // djinterp
-#include "../core/math_common.h"  // D_MATH_FN, D_MATH_FN_RT, dj_math_imax,
-                                  // dj_math_umax, D_MATH_UMAX_MAX, D_MATH_IMAX_MAX
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE, D_INLINE,
+                                  // dj_math_imax, dj_math_umax,
+                                  // D_MATH_UMAX_MAX, D_MATH_IMAX_MAX
 #include "./rational.h"           // dj_rational, the two-word helpers,
                                   // dj_internal_rational_rounded, _build_f ... _ld
 // re_std
@@ -265,7 +266,7 @@ enum dj_math_wide_status
 
 // d_internal_math_wide_length
 //   the limbs _x needs, its _n limbs less the high ones that are 0: 0 for 0.
-D_MATH_FN size_t
+D_CONSTEXPR_CPP14_INLINE size_t
 d_internal_math_wide_length(
     const dj_math_wide_limb* _x,
     size_t                   _n
@@ -285,7 +286,7 @@ d_internal_math_wide_length(
 
 // d_internal_math_wide_bits
 //   the bits _x needs: 0 for 0, otherwise its top bit's place plus one.
-D_MATH_FN size_t
+D_CONSTEXPR_CPP14_INLINE size_t
 d_internal_math_wide_bits(
     const dj_math_wide_limb* _x,
     size_t                   _n
@@ -321,7 +322,7 @@ d_internal_math_wide_bits(
 // d_internal_math_wide_cmp
 //   _a against _b, _n limbs each: -1, 0 or 1 as _a is below, equal to or
 // above _b. The highest limb that differs decides.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_wide_cmp(
     const dj_math_wide_limb* _a,
     const dj_math_wide_limb* _b,
@@ -350,7 +351,7 @@ d_internal_math_wide_cmp(
 // d_internal_math_wide_add
 //   _a + _b, _n limbs each, into _out's _n limbs, which may be either
 // operand's; returns the carry out of the top limb, 0 or 1.
-D_MATH_FN dj_math_wide_limb
+D_CONSTEXPR_CPP14_INLINE dj_math_wide_limb
 d_internal_math_wide_add(
     dj_math_wide_limb*       _out,
     const dj_math_wide_limb* _a,
@@ -378,7 +379,7 @@ d_internal_math_wide_add(
 //   _a - _b, _n limbs each, into _out's _n limbs, which may be either
 // operand's; returns the borrow out of the top limb, 0 or 1. Where it is 1,
 // _out holds _a - _b + 2^(n h), h the bits in a limb.
-D_MATH_FN dj_math_wide_limb
+D_CONSTEXPR_CPP14_INLINE dj_math_wide_limb
 d_internal_math_wide_sub(
     dj_math_wide_limb*       _out,
     const dj_math_wide_limb* _a,
@@ -410,7 +411,7 @@ d_internal_math_wide_sub(
 // d_internal_math_wide_mul_1
 //   _a * _m + _carry, _a of _n limbs, into _out's _n limbs, which may be
 // _a's; returns the limb carried out of the top.
-D_MATH_FN dj_math_wide_limb
+D_CONSTEXPR_CPP14_INLINE dj_math_wide_limb
 d_internal_math_wide_mul_1(
     dj_math_wide_limb*       _out,
     const dj_math_wide_limb* _a,
@@ -440,7 +441,7 @@ d_internal_math_wide_mul_1(
 // both operands: the schoolbook product, a row for each of _a's limbs, each
 // step a limb times a limb, plus the row's carry and the limb already there,
 // within a word.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_wide_mul(
     dj_math_wide_limb*       _out,
     const dj_math_wide_limb* _a,
@@ -487,7 +488,7 @@ d_internal_math_wide_mul(
 // d_internal_math_wide_shl
 //   _a * 2^_s, _a of _n limbs and _s below a limb's bits, into _out's _n
 // limbs, which may be _a's; returns the bits shifted out of the top limb.
-D_MATH_FN dj_math_wide_limb
+D_CONSTEXPR_CPP14_INLINE dj_math_wide_limb
 d_internal_math_wide_shl(
     dj_math_wide_limb*       _out,
     const dj_math_wide_limb* _a,
@@ -513,7 +514,7 @@ d_internal_math_wide_shl(
 // d_internal_math_wide_shr
 //   _a / 2^_s, rounded down, _a of _n limbs and _s below a limb's bits, into
 // _out's _n limbs, which may be _a's.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_wide_shr(
     dj_math_wide_limb*       _out,
     const dj_math_wide_limb* _a,
@@ -545,7 +546,7 @@ d_internal_math_wide_shr(
 //   _a / _d, _a of _n limbs and _d a nonzero limb: the quotient into _q's _n
 // limbs, which may be _a's, and the remainder returned. Each step divides
 // the remainder so far, which is below _d, and the next limb, within a word.
-D_MATH_FN dj_math_wide_limb
+D_CONSTEXPR_CPP14_INLINE dj_math_wide_limb
 d_internal_math_wide_divmod_1(
     dj_math_wide_limb*       _q,
     const dj_math_wide_limb* _a,
@@ -579,7 +580,7 @@ d_internal_math_wide_divmod_1(
 // below zero. _v, _nb limbs, is the normalized divisor, its top bit set, and
 // _u the normalized dividend, of which the step leaves the remainder so far
 // in the limbs _j to _j + _nb - 1. Returns the quotient limb.
-D_MATH_FN dj_math_wide_limb
+D_CONSTEXPR_CPP14_INLINE dj_math_wide_limb
 d_internal_math_wide_divmod_step(
     dj_math_wide_limb*       _u,
     const dj_math_wide_limb* _v,
@@ -671,7 +672,7 @@ d_internal_math_wide_divmod_step(
 // away nearly every excess (Knuth's step D3); the guess times the divisor is
 // then taken from the dividend, and where that goes below zero, the guess
 // was one too large still, and the divisor is added back (D6).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_wide_divmod(
     dj_math_wide_limb*       _q,
     dj_math_wide_limb*       _r,
@@ -739,7 +740,7 @@ d_internal_math_wide_divmod(
 // d_internal_math_wide_limb_at
 //   the bits of _x, _n limbs, from _place up, a limb's worth, as a word;
 // the bits past the top are 0.
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_math_wide_limb_at(
     const dj_math_wide_limb* _x,
     size_t                   _n,
@@ -758,7 +759,7 @@ d_internal_math_wide_limb_at(
 
 // d_internal_math_wide_any_below
 //   whether any bit of _x, _n limbs, below _place is set.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_wide_any_below(
     const dj_math_wide_limb* _x,
     size_t                   _n,
@@ -793,7 +794,7 @@ d_internal_math_wide_any_below(
 // P bits; otherwise the mantissa is its top P bits, and the bit below them,
 // and whether anything is set below that, round it. A mantissa of P ones
 // that rounds up is 2^(P - 1), a binade up.
-D_MATH_FN struct dj_internal_rational_rounded
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_rounded
 d_internal_math_wide_round(
     const dj_math_wide_limb* _x,
     size_t                   _n,
@@ -884,7 +885,7 @@ d_internal_math_wide_round(
 //------------------------------------------------------------------------------
 // _x as a wide integer; every value of the family is one.
 
-D_MATH_FN struct dj_math_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_math_wide
 d_math_wide_from_umax(
     dj_math_umax _x
 )
@@ -898,7 +899,7 @@ d_math_wide_from_umax(
     return result;
 }
 
-D_MATH_FN struct dj_math_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_math_wide
 d_math_wide_from_imax(
     dj_math_imax _x
 )
@@ -916,7 +917,7 @@ d_math_wide_from_imax(
 // whether _x is in the one form: every limb holds a limb's value, so the
 // only other form is a negative 0.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_math_wide_is_valid(
     struct dj_math_wide _x
 )
@@ -934,7 +935,7 @@ d_math_wide_is_valid(
 //------------------------------------------------------------------------------
 // -_x and |_x|, which every wide integer has: the range is symmetric.
 
-D_MATH_FN struct dj_math_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_math_wide
 d_math_wide_neg(
     struct dj_math_wide _x
 )
@@ -949,7 +950,7 @@ d_math_wide_neg(
     return result;
 }
 
-D_MATH_FN struct dj_math_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_math_wide
 d_math_wide_abs(
     struct dj_math_wide _x
 )
@@ -969,7 +970,7 @@ d_math_wide_abs(
 // add their magnitudes, and a carry out of the top passes 2^256 - 1; unlike
 // signs take the smaller magnitude from the larger, which never fails, and
 // the larger's sign.
-D_MATH_FN enum dj_math_wide_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_wide_status
 d_internal_math_wide_sum(
     struct dj_math_wide* _out,
     struct dj_math_wide  _a,
@@ -1016,7 +1017,7 @@ d_internal_math_wide_sum(
 // d_math_wide_add, d_math_wide_sub
 //   _a + _b and _a - _b into *_out, or D_MATH_WIDE_OVERFLOW past 2^256 - 1.
 
-D_MATH_FN enum dj_math_wide_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_wide_status
 d_math_wide_add(
     struct dj_math_wide* _out,
     struct dj_math_wide  _a,
@@ -1026,7 +1027,7 @@ d_math_wide_add(
     return d_internal_math_wide_sum(_out, _a, _b, _b.negative);
 }
 
-D_MATH_FN enum dj_math_wide_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_wide_status
 d_math_wide_sub(
     struct dj_math_wide* _out,
     struct dj_math_wide  _a,
@@ -1042,7 +1043,7 @@ d_math_wide_sub(
 // d_math_wide_mul
 //   _a * _b into *_out, or D_MATH_WIDE_OVERFLOW past 2^256 - 1: the whole
 // product, of twice the limbs, and its high half must be 0.
-D_MATH_FN enum dj_math_wide_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_wide_status
 d_math_wide_mul(
     struct dj_math_wide* _out,
     struct dj_math_wide  _a,
@@ -1090,7 +1091,7 @@ d_math_wide_mul(
 // remainder, with _a's sign, into *_remainder, each where not NULL; _a is
 // the quotient times _b, plus the remainder. A nonzero _a over 0 is
 // D_MATH_WIDE_POLE, and 0 over 0 D_MATH_WIDE_INVALID; nothing else fails.
-D_MATH_FN enum dj_math_wide_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_wide_status
 d_math_wide_divmod(
     struct dj_math_wide* _quotient,
     struct dj_math_wide* _remainder,
@@ -1151,7 +1152,7 @@ d_math_wide_divmod(
 // remainder replacing the smaller until it is 0. gcd(_a, 0) is |_a|, and
 // gcd(0, 0) is 0.
 
-D_MATH_FN struct dj_math_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_math_wide
 d_math_wide_gcd(
     struct dj_math_wide _a,
     struct dj_math_wide _b
@@ -1204,7 +1205,7 @@ d_math_wide_gcd(
 //------------------------------------------------------------------------------
 // _x's sign, -1, 0 or 1; and the bits its magnitude needs, 0 for 0.
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_math_wide_sign(
     struct dj_math_wide _x
 )
@@ -1218,7 +1219,7 @@ d_math_wide_sign(
     return (_x.negative) ? -1 : 1;
 }
 
-D_MATH_FN unsigned
+D_CONSTEXPR_CPP14_INLINE unsigned
 d_math_wide_bits(
     struct dj_math_wide _x
 )
@@ -1231,7 +1232,7 @@ d_math_wide_bits(
 // whether _a equals _b; and -1, 0 or 1 as _a is below, equal to or above
 // _b.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_math_wide_eq(
     struct dj_math_wide _a,
     struct dj_math_wide _b
@@ -1242,7 +1243,7 @@ d_math_wide_eq(
                                        D_MATH_WIDE_LIMBS) == 0) );
 }
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_math_wide_cmp(
     struct dj_math_wide _a,
     struct dj_math_wide _b
@@ -1278,7 +1279,7 @@ d_math_wide_cmp(
 
 // d_internal_math_wide_low_word
 //   _x's low word: its two low limbs.
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_math_wide_low_word(
     struct dj_math_wide _x
 )
@@ -1287,7 +1288,7 @@ d_internal_math_wide_low_word(
            ((dj_math_umax)_x.limb[1] << D_MATH_WIDE_LIMB_BITS);
 }
 
-D_MATH_FN enum dj_math_wide_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_wide_status
 d_math_wide_to_imax(
     dj_math_imax*       _out,
     struct dj_math_wide _x
@@ -1313,7 +1314,7 @@ d_math_wide_to_imax(
     return D_MATH_WIDE_OK;
 }
 
-D_MATH_FN enum dj_math_wide_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_wide_status
 d_math_wide_to_umax(
     dj_math_umax*       _out,
     struct dj_math_wide _x
@@ -1339,7 +1340,7 @@ d_math_wide_to_umax(
 // d_math_wide_to_rational gives _x over 1, or D_MATH_WIDE_OVERFLOW where it
 // lies outside dj_math_imax.
 
-D_MATH_FN enum dj_math_wide_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_wide_status
 d_math_wide_from_rational(
     struct dj_math_wide* _out,
     struct dj_rational   _x
@@ -1356,7 +1357,7 @@ d_math_wide_from_rational(
     return D_MATH_WIDE_OK;
 }
 
-D_MATH_FN enum dj_math_wide_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_wide_status
 d_math_wide_to_rational(
     struct dj_rational* _out,
     struct dj_math_wide _x
@@ -1392,7 +1393,7 @@ D_STATIC_ASSERT( ( (DBL_MAX_EXP > (int)D_MATH_WIDE_BITS) &&
                  "wide.h: a double's and a long double's range must hold "
                  "every wide integer" );
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_wide_to_f(
     struct dj_math_wide _x,
     int*                _direction
@@ -1430,7 +1431,7 @@ d_math_wide_to_f(
     return (_x.negative) ? -value : value;
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_wide_to_d(
     struct dj_math_wide _x,
     int*                _direction
@@ -1456,7 +1457,7 @@ d_math_wide_to_d(
     return (_x.negative) ? -value : value;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_wide_to_ld(
     struct dj_math_wide _x,
     int*                _direction
@@ -1498,7 +1499,7 @@ d_math_wide_to_ld(
 // ten times greater, plus the digit, and a limb carried out of the top
 // passes 2^256 - 1, where it stays.
 
-D_MATH_FN enum dj_math_wide_status
+D_CONSTEXPR_CPP14_INLINE enum dj_math_wide_status
 d_math_wide_from_text(
     struct dj_math_wide* _out,
     const char*          _text,
@@ -1566,7 +1567,7 @@ d_math_wide_from_text(
 // remainders a group of digits each, the lowest first: every group but the
 // highest has all its digits, zeros included.
 
-D_MATH_FN_RT size_t
+D_INLINE size_t
 d_math_wide_to_text(
     char*               _buffer,
     size_t              _capacity,

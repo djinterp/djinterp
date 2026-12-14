@@ -47,7 +47,7 @@
                                            // d_internal_math_abs_*, _nan_*
 #include "../../core/float_order.h"        // d_internal_math_binade_of_*,
                                            // _pow2_*
-#include "../../core/math_common.h"        // D_MATH_FN
+#include "../../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -113,7 +113,7 @@ struct dj_internal_decomp_scaling_ldbl
 // binade, found exactly (float_order.h), after a lift by 2^P where that
 // magnitude is subnormal. Not finite, or zero, when an entry is NaN or
 // infinite, or every entry is zero; pre and power are then 1.
-D_MATH_FN struct dj_internal_decomp_scaling_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_decomp_scaling_ldbl
 d_internal_decomp_scaling_of_ldbl(
     const long double* _a,
     size_t             _count
@@ -248,7 +248,7 @@ d_decomp_balance_back_ldbl(
 //   the swap balancing makes to isolate an eigenvalue: columns _i and _j in
 // rows 0 to _l, then rows _i and _j in columns _k to n - 1 - a similarity
 // by a permutation.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_swap_isolated_ldbl(
     long double* _a,
     size_t       _n,
@@ -795,7 +795,7 @@ d_internal_decomp_small_solve_ldbl(
 //   eigenvalue _j, _re + _im i, put where the caller asked: into _values[_j]
 // unless _values is NULL, its real part into _real[_j] unless _real is NULL,
 // and *_complex set where _im is not zero, unless _complex is NULL.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_put_ldbl(
     struct dj_complex_ldbl* _values,
     long double*            _real,
@@ -830,7 +830,7 @@ d_internal_decomp_put_ldbl(
 // t3 = t1 v3, to the three entries at _x, _x + _step and _x + 2 _step, or
 // with _three false the reflector of (1, v2) to the first two: each entry
 // less its share of their sum, as LAPACK's dlahqr writes it.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_reflect3_ldbl(
     long double* _x,
     size_t       _step,
@@ -873,7 +873,7 @@ d_internal_decomp_reflect3_ldbl(
 // d_internal_decomp_rotate_ldbl
 //   the plane rotation (x, y) -> (cs x + sn y, cs y - sn x) of the _count
 // pairs _x[0], _y[0], _x[_stride], _y[_stride], ..., as BLAS's drot.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_rotate_ldbl(
     long double* _x,
     long double* _y,
@@ -906,7 +906,7 @@ d_internal_decomp_rotate_ldbl(
 // s = _y / r, formed on the pair divided by its larger magnitude, so that
 // the sum of squares neither overflows nor underflows. (1, 0, 0) for
 // (0, 0).
-D_MATH_FN struct dj_internal_decomp_rotation_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_decomp_rotation_ldbl
 d_internal_decomp_rotation_of_pure_ldbl(
     long double _x,
     long double _y
@@ -946,7 +946,7 @@ d_internal_decomp_rotation_of_pure_ldbl(
 // bottom up is rotated into the one above it, the rotation applied to both
 // rows and both columns - a similarity, so the eigenvalues stay. The
 // entries below the subdiagonal end exactly zero. Q is not formed.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_hessenberg_pure_ldbl(
     long double* _h,
     size_t       _n
@@ -1018,7 +1018,7 @@ d_internal_decomp_hessenberg_pure_ldbl(
 // root of 1 and the smaller's ratio to it squared, so that nothing on the
 // way overflows or underflows; the larger magnitude itself where the
 // smaller is zero or the larger infinite; a NaN for a NaN.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_decomp_hypot_pure_ldbl(
     long double _x,
     long double _y
@@ -1060,7 +1060,7 @@ d_internal_decomp_hypot_pure_ldbl(
 // entries scaled exactly by a power of two to a largest magnitude in [1, 2),
 // scaled back (S256); with a NaN or an infinity among them, or all zero, the
 // sum's own root.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_decomp_norm_pure_ldbl(
     const long double* _x,
     size_t             _count,
@@ -1465,7 +1465,7 @@ d_internal_decomp_balance_pure_ldbl(
 // its epsilon, the vector is lifted first and beta lowered after. *_alpha
 // becomes beta, _x becomes v's tail, and tau is returned: 0, H = I, where x
 // is zero.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_decomp_reflector_pure_ldbl(
     long double* _alpha,
     long double* _x,

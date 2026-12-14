@@ -53,7 +53,7 @@ TABLE OF CONTENTS
 #include "../core/float_order.h"              // d_internal_math_pow2_*,
                                               // _binade_of_*
 #include "../real/hyperbolic.h"               // ours of sinh and atanh
-#include "../core/math_common.h"              // D_MATH_FN
+#include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE
 #include "../core/nearest_integer.h"          // ours of floor
 #include "../real/power.h"                    // ours of hypot and pow
 #include "../real/trigonometric/tangent.h"    // ours of atan2;
@@ -88,7 +88,7 @@ TABLE OF CONTENTS
 // d_complex_from_complex_f, d_complex_to_complex_f
 //   function: a float _Complex as a struct dj_complex_f and back, by a copy of
 // its bytes: the two have one layout (C99 6.2.5).
-D_MATH_FN_RT struct dj_complex_f
+D_INLINE struct dj_complex_f
 d_complex_from_complex_f(
     float _Complex _z
 )
@@ -102,7 +102,7 @@ d_complex_from_complex_f(
     return result;
 }
 
-D_MATH_FN_RT float _Complex
+D_INLINE float _Complex
 d_complex_to_complex_f(
     struct dj_complex_f _z
 )
@@ -121,7 +121,7 @@ d_complex_to_complex_f(
 // d_complex_from_complex_dbl, d_complex_to_complex_dbl
 //   function: a double _Complex as a struct dj_complex_dbl and back, by a copy
 // of its bytes: the two have one layout (C99 6.2.5).
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_complex_from_complex_dbl(
     double _Complex _z
 )
@@ -135,7 +135,7 @@ d_complex_from_complex_dbl(
     return result;
 }
 
-D_MATH_FN_RT double _Complex
+D_INLINE double _Complex
 d_complex_to_complex_dbl(
     struct dj_complex_dbl _z
 )
@@ -154,7 +154,7 @@ d_complex_to_complex_dbl(
 // d_complex_from_complex_ldbl, d_complex_to_complex_ldbl
 //   function: a long double _Complex as a struct dj_complex_ldbl and back, by a
 // copy of its bytes: the two have one layout (C99 6.2.5).
-D_MATH_FN_RT struct dj_complex_ldbl
+D_INLINE struct dj_complex_ldbl
 d_complex_from_complex_ldbl(
     long double _Complex _z
 )
@@ -168,7 +168,7 @@ d_complex_from_complex_ldbl(
     return result;
 }
 
-D_MATH_FN_RT long double _Complex
+D_INLINE long double _Complex
 d_complex_to_complex_ldbl(
     struct dj_complex_ldbl _z
 )

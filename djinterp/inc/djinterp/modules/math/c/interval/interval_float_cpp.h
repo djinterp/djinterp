@@ -45,7 +45,8 @@ TABLE OF CONTENTS
 #include "../core/float_order.h"  // d_math_next_up_*, _next_down_*, _steps_*,
                                   // _advance_*
 #include "./interval.h"           // dj_interval_bound, the formatting helpers
-#include "../core/math_common.h"  // D_MATH_FN, dj_math_umax, dj_math_ratio
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE, dj_math_umax,
+                                  // dj_math_ratio
 // the parts before this one whose names it uses
 #include "./interval_float_f.h"
 #include "./interval_float_dbl.h"
@@ -70,7 +71,7 @@ TABLE OF CONTENTS
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN struct dj_interval_f
+D_CONSTEXPR_CPP14_INLINE struct dj_interval_f
 d_interval_make(
     float    _lower,
     float    _upper,
@@ -81,7 +82,7 @@ d_interval_make(
     return d_interval_make_f(_lower, _upper, _bounds, _step);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_is_valid(
     struct dj_interval_f _interval
 )
@@ -89,7 +90,7 @@ d_interval_is_valid(
     return d_interval_is_valid_f(_interval);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_is_discrete(
     struct dj_interval_f _interval
 )
@@ -97,7 +98,7 @@ d_interval_is_discrete(
     return d_interval_is_discrete_f(_interval);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_is_empty(
     struct dj_interval_f _interval
 )
@@ -105,7 +106,7 @@ d_interval_is_empty(
     return d_interval_is_empty_f(_interval);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_interval_inclusive_lower(
     struct dj_interval_f _interval
 )
@@ -113,7 +114,7 @@ d_interval_inclusive_lower(
     return d_interval_inclusive_lower_f(_interval);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_interval_inclusive_upper(
     struct dj_interval_f _interval
 )
@@ -121,7 +122,7 @@ d_interval_inclusive_upper(
     return d_interval_inclusive_upper_f(_interval);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_interval_first(
     struct dj_interval_f _interval
 )
@@ -129,7 +130,7 @@ d_interval_first(
     return d_interval_first_f(_interval);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_interval_last(
     struct dj_interval_f _interval
 )
@@ -137,7 +138,7 @@ d_interval_last(
     return d_interval_last_f(_interval);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_count(
     struct dj_interval_f _interval
 )
@@ -145,7 +146,7 @@ d_interval_count(
     return d_interval_count_f(_interval);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_interval_at(
     struct dj_interval_f _interval,
     dj_math_umax         _index
@@ -154,7 +155,7 @@ d_interval_at(
     return d_interval_at_f(_interval, _index);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_contains_in_range(
     struct dj_interval_f _interval,
     float                _value
@@ -163,7 +164,7 @@ d_interval_contains_in_range(
     return d_interval_contains_in_range_f(_interval, _value);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_contains(
     struct dj_interval_f _interval,
     float                _value
@@ -172,7 +173,7 @@ d_interval_contains(
     return d_interval_contains_f(_interval, _value);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_interval_clamp(
     struct dj_interval_f _interval,
     float                _value
@@ -181,7 +182,7 @@ d_interval_clamp(
     return d_interval_clamp_f(_interval, _value);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_interval_clamp_nearest(
     struct dj_interval_f _interval,
     float                _value
@@ -190,7 +191,7 @@ d_interval_clamp_nearest(
     return d_interval_clamp_nearest_f(_interval, _value);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_index_of(
     struct dj_interval_f _interval,
     float                _value
@@ -199,7 +200,7 @@ d_interval_index_of(
     return d_interval_index_of_f(_interval, _value);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_overlaps(
     struct dj_interval_f _left,
     struct dj_interval_f _right
@@ -208,7 +209,7 @@ d_interval_overlaps(
     return d_interval_overlaps_f(_left, _right);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_overlaps_continuous(
     struct dj_interval_f _left,
     struct dj_interval_f _right
@@ -217,7 +218,7 @@ d_interval_overlaps_continuous(
     return d_interval_overlaps_continuous_f(_left, _right);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_intersects(
     struct dj_interval_f _left,
     struct dj_interval_f _right
@@ -226,7 +227,7 @@ d_interval_intersects(
     return d_interval_intersects_f(_left, _right);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_normalize_terms(
     struct dj_interval_f _interval,
     float                _value
@@ -235,7 +236,7 @@ d_interval_normalize_terms(
     return d_interval_normalize_terms_f(_interval, _value);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_normalize_effective_terms(
     struct dj_interval_f _interval,
     float                _value
@@ -244,7 +245,7 @@ d_interval_normalize_effective_terms(
     return d_interval_normalize_effective_terms_f(_interval, _value);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_normalize_discrete_terms(
     struct dj_interval_f _interval,
     float                _value
@@ -253,7 +254,7 @@ d_interval_normalize_discrete_terms(
     return d_interval_normalize_discrete_terms_f(_interval, _value);
 }
 
-D_MATH_FN_RT size_t
+D_INLINE size_t
 d_interval_format(
     char*                _buffer,
     size_t               _capacity,
@@ -263,7 +264,7 @@ d_interval_format(
     return d_interval_format_f(_buffer, _capacity, _interval);
 }
 
-D_MATH_FN struct dj_interval_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_interval_dbl
 d_interval_make(
     double   _lower,
     double   _upper,
@@ -274,7 +275,7 @@ d_interval_make(
     return d_interval_make_dbl(_lower, _upper, _bounds, _step);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_is_valid(
     struct dj_interval_dbl _interval
 )
@@ -282,7 +283,7 @@ d_interval_is_valid(
     return d_interval_is_valid_dbl(_interval);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_is_discrete(
     struct dj_interval_dbl _interval
 )
@@ -290,7 +291,7 @@ d_interval_is_discrete(
     return d_interval_is_discrete_dbl(_interval);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_is_empty(
     struct dj_interval_dbl _interval
 )
@@ -298,7 +299,7 @@ d_interval_is_empty(
     return d_interval_is_empty_dbl(_interval);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_interval_inclusive_lower(
     struct dj_interval_dbl _interval
 )
@@ -306,7 +307,7 @@ d_interval_inclusive_lower(
     return d_interval_inclusive_lower_dbl(_interval);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_interval_inclusive_upper(
     struct dj_interval_dbl _interval
 )
@@ -314,7 +315,7 @@ d_interval_inclusive_upper(
     return d_interval_inclusive_upper_dbl(_interval);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_interval_first(
     struct dj_interval_dbl _interval
 )
@@ -322,7 +323,7 @@ d_interval_first(
     return d_interval_first_dbl(_interval);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_interval_last(
     struct dj_interval_dbl _interval
 )
@@ -330,7 +331,7 @@ d_interval_last(
     return d_interval_last_dbl(_interval);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_count(
     struct dj_interval_dbl _interval
 )
@@ -338,7 +339,7 @@ d_interval_count(
     return d_interval_count_dbl(_interval);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_interval_at(
     struct dj_interval_dbl _interval,
     dj_math_umax           _index
@@ -347,7 +348,7 @@ d_interval_at(
     return d_interval_at_dbl(_interval, _index);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_contains_in_range(
     struct dj_interval_dbl _interval,
     double                 _value
@@ -356,7 +357,7 @@ d_interval_contains_in_range(
     return d_interval_contains_in_range_dbl(_interval, _value);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_contains(
     struct dj_interval_dbl _interval,
     double                 _value
@@ -365,7 +366,7 @@ d_interval_contains(
     return d_interval_contains_dbl(_interval, _value);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_interval_clamp(
     struct dj_interval_dbl _interval,
     double                 _value
@@ -374,7 +375,7 @@ d_interval_clamp(
     return d_interval_clamp_dbl(_interval, _value);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_interval_clamp_nearest(
     struct dj_interval_dbl _interval,
     double                 _value
@@ -383,7 +384,7 @@ d_interval_clamp_nearest(
     return d_interval_clamp_nearest_dbl(_interval, _value);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_index_of(
     struct dj_interval_dbl _interval,
     double                 _value
@@ -392,7 +393,7 @@ d_interval_index_of(
     return d_interval_index_of_dbl(_interval, _value);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_overlaps(
     struct dj_interval_dbl _left,
     struct dj_interval_dbl _right
@@ -401,7 +402,7 @@ d_interval_overlaps(
     return d_interval_overlaps_dbl(_left, _right);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_overlaps_continuous(
     struct dj_interval_dbl _left,
     struct dj_interval_dbl _right
@@ -410,7 +411,7 @@ d_interval_overlaps_continuous(
     return d_interval_overlaps_continuous_dbl(_left, _right);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_intersects(
     struct dj_interval_dbl _left,
     struct dj_interval_dbl _right
@@ -419,7 +420,7 @@ d_interval_intersects(
     return d_interval_intersects_dbl(_left, _right);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_normalize_terms(
     struct dj_interval_dbl _interval,
     double                 _value
@@ -428,7 +429,7 @@ d_interval_normalize_terms(
     return d_interval_normalize_terms_dbl(_interval, _value);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_normalize_effective_terms(
     struct dj_interval_dbl _interval,
     double                 _value
@@ -437,7 +438,7 @@ d_interval_normalize_effective_terms(
     return d_interval_normalize_effective_terms_dbl(_interval, _value);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_normalize_discrete_terms(
     struct dj_interval_dbl _interval,
     double                 _value
@@ -446,7 +447,7 @@ d_interval_normalize_discrete_terms(
     return d_interval_normalize_discrete_terms_dbl(_interval, _value);
 }
 
-D_MATH_FN_RT size_t
+D_INLINE size_t
 d_interval_format(
     char*                  _buffer,
     size_t                 _capacity,
@@ -456,7 +457,7 @@ d_interval_format(
     return d_interval_format_dbl(_buffer, _capacity, _interval);
 }
 
-D_MATH_FN struct dj_interval_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_interval_ldbl
 d_interval_make(
     long double _lower,
     long double _upper,
@@ -467,7 +468,7 @@ d_interval_make(
     return d_interval_make_ldbl(_lower, _upper, _bounds, _step);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_is_valid(
     struct dj_interval_ldbl _interval
 )
@@ -475,7 +476,7 @@ d_interval_is_valid(
     return d_interval_is_valid_ldbl(_interval);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_is_discrete(
     struct dj_interval_ldbl _interval
 )
@@ -483,7 +484,7 @@ d_interval_is_discrete(
     return d_interval_is_discrete_ldbl(_interval);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_is_empty(
     struct dj_interval_ldbl _interval
 )
@@ -491,7 +492,7 @@ d_interval_is_empty(
     return d_interval_is_empty_ldbl(_interval);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_inclusive_lower(
     struct dj_interval_ldbl _interval
 )
@@ -499,7 +500,7 @@ d_interval_inclusive_lower(
     return d_interval_inclusive_lower_ldbl(_interval);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_inclusive_upper(
     struct dj_interval_ldbl _interval
 )
@@ -507,7 +508,7 @@ d_interval_inclusive_upper(
     return d_interval_inclusive_upper_ldbl(_interval);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_first(
     struct dj_interval_ldbl _interval
 )
@@ -515,7 +516,7 @@ d_interval_first(
     return d_interval_first_ldbl(_interval);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_last(
     struct dj_interval_ldbl _interval
 )
@@ -523,7 +524,7 @@ d_interval_last(
     return d_interval_last_ldbl(_interval);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_count(
     struct dj_interval_ldbl _interval
 )
@@ -531,7 +532,7 @@ d_interval_count(
     return d_interval_count_ldbl(_interval);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_at(
     struct dj_interval_ldbl _interval,
     dj_math_umax            _index
@@ -540,7 +541,7 @@ d_interval_at(
     return d_interval_at_ldbl(_interval, _index);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_contains_in_range(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -549,7 +550,7 @@ d_interval_contains_in_range(
     return d_interval_contains_in_range_ldbl(_interval, _value);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_contains(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -558,7 +559,7 @@ d_interval_contains(
     return d_interval_contains_ldbl(_interval, _value);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_clamp(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -567,7 +568,7 @@ d_interval_clamp(
     return d_interval_clamp_ldbl(_interval, _value);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_clamp_nearest(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -576,7 +577,7 @@ d_interval_clamp_nearest(
     return d_interval_clamp_nearest_ldbl(_interval, _value);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_index_of(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -585,7 +586,7 @@ d_interval_index_of(
     return d_interval_index_of_ldbl(_interval, _value);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_overlaps(
     struct dj_interval_ldbl _left,
     struct dj_interval_ldbl _right
@@ -594,7 +595,7 @@ d_interval_overlaps(
     return d_interval_overlaps_ldbl(_left, _right);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_overlaps_continuous(
     struct dj_interval_ldbl _left,
     struct dj_interval_ldbl _right
@@ -603,7 +604,7 @@ d_interval_overlaps_continuous(
     return d_interval_overlaps_continuous_ldbl(_left, _right);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_intersects(
     struct dj_interval_ldbl _left,
     struct dj_interval_ldbl _right
@@ -612,7 +613,7 @@ d_interval_intersects(
     return d_interval_intersects_ldbl(_left, _right);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_normalize_terms(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -621,7 +622,7 @@ d_interval_normalize_terms(
     return d_interval_normalize_terms_ldbl(_interval, _value);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_normalize_effective_terms(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -630,7 +631,7 @@ d_interval_normalize_effective_terms(
     return d_interval_normalize_effective_terms_ldbl(_interval, _value);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_normalize_discrete_terms(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -639,7 +640,7 @@ d_interval_normalize_discrete_terms(
     return d_interval_normalize_discrete_terms_ldbl(_interval, _value);
 }
 
-D_MATH_FN_RT size_t
+D_INLINE size_t
 d_interval_format(
     char*                   _buffer,
     size_t                  _capacity,

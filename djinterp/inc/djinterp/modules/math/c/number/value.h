@@ -60,11 +60,11 @@
 * are. A box's contents never change once it is made, so its holders may
 * read it at once.
 *
-*   ONE TEXT, BOTH LANGUAGES. Every function is a header inline in C and
-* below C++14, and from C++14 a constant expression for the inline kinds
-* (D_MATH_FN). There is no union, which constant evaluation could not switch
-* between members of before C++20. A boxed kind's operations are its own,
-* and run at run time.
+*   ONE TEXT, BOTH LANGUAGES. Every function is a header inline in C and below
+* C++14, and from C++14 a constant expression for the inline kinds
+* (D_CONSTEXPR_CPP14_INLINE). There is no union, which constant evaluation could
+* not switch between members of before C++20. A boxed kind's operations are its
+* own, and run at run time.
 *
 * HOW TO USE
 * ----------
@@ -89,7 +89,7 @@
 * path:      /inc/djinterp/modules/math/c/number/value.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -144,7 +144,8 @@ TABLE OF CONTENTS
 #include <float.h>           // LDBL_MANT_DIG, LDBL_MAX
 #include <stddef.h>          // size_t, NULL
 // djinterp
-#include "../core/math_common.h"  // D_MATH_FN, dj_math_imax, dj_math_umax
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE, dj_math_imax,
+                                  // dj_math_umax
 #include "./rational.h"           // dj_rational, its kernels and conversions
 // D_INTERNAL_MATH_VALUE_HOLDERS
 #include "../../config/c/cfg_value.h"
@@ -370,7 +371,7 @@ struct dj_math_boxed_kind
 // d_internal_math_value_blank
 //   a value of kind _kind with _flags and every field 0: what each
 // construction starts from.
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_internal_math_value_blank(
     enum dj_math_value_kind _kind,
     unsigned                _flags
@@ -388,13 +389,13 @@ d_internal_math_value_blank(
 // 2.1    None, errors and booleans
 //------------------------------------------------------------------------------
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_none(void)
 {
     return d_internal_math_value_blank(D_MATH_VALUE_NONE, 0u);
 }
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_from_error(
     enum dj_math_value_error _error
 )
@@ -407,7 +408,7 @@ d_math_value_from_error(
     return result;
 }
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_from_bool(
     bool _truth
 )
@@ -423,7 +424,7 @@ d_math_value_from_bool(
 // 2.2    Exact numbers
 //------------------------------------------------------------------------------
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_from_int(
     dj_math_imax _n
 )
@@ -440,7 +441,7 @@ d_math_value_from_int(
 //   the value of the exact result _r, with _flags: an integer where its
 // denominator is 1, a rational where it fits otherwise, and where it does
 // not, the long double nearest it, flagged inexact (G2).
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_internal_math_value_from_ratio(
     struct dj_internal_rational_ratio _r,
     unsigned                          _flags
@@ -476,7 +477,7 @@ d_internal_math_value_from_ratio(
 //   _n exactly: an integer where it fits dj_math_imax; past D_MATH_IMAX_MAX,
 // the long double nearest it, flagged inexact, as any exact result too wide
 // for dj_math_imax is (G2).
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_from_uint(
     dj_math_umax _n
 )
@@ -489,7 +490,7 @@ d_math_value_from_uint(
 //   _num / _den, exactly: an integer or a rational, in the one form. Over 0,
 // a pole, or invalid for 0 / 0; and D_MATH_IMAX_MIN / -1, which does not
 // fit, the long double nearest it, flagged inexact.
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_from_ratio(
     dj_math_imax _num,
     dj_math_imax _den
@@ -512,7 +513,7 @@ d_math_value_from_ratio(
         0u);
 }
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_from_rational(
     struct dj_rational _x
 )
@@ -523,7 +524,7 @@ d_math_value_from_rational(
 // 2.3    Floating-point numbers
 //------------------------------------------------------------------------------
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_from_f(
     float _x
 )
@@ -536,7 +537,7 @@ d_math_value_from_f(
     return result;
 }
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_from_d(
     double _x
 )
@@ -549,7 +550,7 @@ d_math_value_from_d(
     return result;
 }
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_from_ld(
     long double _x
 )
@@ -569,7 +570,7 @@ d_math_value_from_ld(
 // box, where it is boxed, and leaves *_x none; NULL is ignored. For an
 // inline kind, neither does more.
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_retain(
     struct dj_math_value _x
 )
@@ -583,7 +584,7 @@ d_math_value_retain(
     return _x;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_math_value_release(
     struct dj_math_value* _x
 )
@@ -616,7 +617,7 @@ d_math_value_release(
 // one gives it back, as shared_ptr's count is kept. Neither is a constant
 // expression; a box lives at run time.
 
-D_MATH_FN_RT void
+D_INLINE void
 d_math_boxed_hold(
     size_t* _holders
 )
@@ -634,7 +635,7 @@ d_math_boxed_hold(
     return;
 }
 
-D_MATH_FN_RT bool
+D_INLINE bool
 d_math_boxed_unhold(
     size_t* _holders
 )
@@ -662,7 +663,7 @@ d_math_boxed_unhold(
 // A boxed value is a number as its kind's traits say, and an exact one as
 // they say for all its values, or as its exact entry says for it.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_math_value_is_number(
     struct dj_math_value _x
 )
@@ -677,7 +678,7 @@ d_math_value_is_number(
              (_x.kind <= D_MATH_VALUE_LONG_DOUBLE) );
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_math_value_is_exact(
     struct dj_math_value _x
 )
@@ -711,7 +712,7 @@ d_math_value_is_exact(
 // "float", "double", "long double", or a boxed kind's own ("unknown" for a
 // kind out of range).
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_math_value_rank(
     struct dj_math_value _x
 )
@@ -742,7 +743,7 @@ d_math_value_rank(
     }
 }
 
-D_MATH_FN const char*
+D_CONSTEXPR_CPP14_INLINE const char*
 d_math_value_kind_name(
     struct dj_math_value _x
 )
@@ -791,7 +792,7 @@ d_math_value_kind_name(
 // to it, -1 below, 0 equal or 1 above. False, *_x as it was, where it is no
 // number or does not convert. Its flags are not kept: every caller has
 // taken them already.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_value_unbox(
     struct dj_math_value*   _x,
     int*                    _direction,
@@ -823,7 +824,7 @@ d_internal_math_value_unbox(
 // nearest value, ties to even; an inexact one as C converts it; a boxed one
 // as its kind converts it to that type.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_math_value_to_f(
     float*               _out,
     struct dj_math_value _x
@@ -850,7 +851,7 @@ d_math_value_to_f(
     return true;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_math_value_to_d(
     double*              _out,
     struct dj_math_value _x
@@ -877,7 +878,7 @@ d_math_value_to_d(
     return true;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_math_value_to_ld(
     long double*         _out,
     struct dj_math_value _x
@@ -910,7 +911,7 @@ d_math_value_to_ld(
 // an exact _x into *_out, and true; false, and *_out as it was, otherwise.
 // A boxed exact number converts where its kind gives it as a dj_rational.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_math_value_to_rational(
     struct dj_rational*  _out,
     struct dj_math_value _x
@@ -952,7 +953,7 @@ d_math_value_to_rational(
 // d_internal_math_value_as_f, _as_d, _as_ld
 //   a number of a kind at most the type's: exact, correctly rounded; a
 // narrower float kind, exactly.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_value_as_f(
     struct dj_math_value _x
 )
@@ -961,7 +962,7 @@ d_internal_math_value_as_f(
                                      : (float)_x.real;
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_value_as_d(
     struct dj_math_value _x
 )
@@ -970,7 +971,7 @@ d_internal_math_value_as_d(
                                      : (double)_x.real;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_value_as_ld(
     struct dj_math_value _x
 )
@@ -981,7 +982,7 @@ d_internal_math_value_as_ld(
 
 // d_internal_math_value_op_f, _op_d, _op_ld
 //   _a _op _b in the type, one rounding.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_value_op_f(
     enum dj_math_value_op _op,
     float                 _a,
@@ -1011,7 +1012,7 @@ d_internal_math_value_op_f(
     return result;
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_value_op_d(
     enum dj_math_value_op _op,
     double                _a,
@@ -1041,7 +1042,7 @@ d_internal_math_value_op_d(
     return result;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_value_op_ld(
     enum dj_math_value_op _op,
     long double           _a,
@@ -1075,7 +1076,7 @@ d_internal_math_value_op_ld(
 //   _a _op _b for two exact numbers, exactly: through rational.h's sums and
 // products, whose results come back whole, fitting or not. Over exact 0, a
 // pole, or invalid for 0 / 0.
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_internal_math_value_exact_op(
     enum dj_math_value_op _op,
     struct dj_rational    _a,
@@ -1136,7 +1137,7 @@ d_internal_math_value_exact_op(
 // of them boxed: the boxed operand's, where its rank is at least the
 // other's, which for two of one rank is one kind; NULL where the other is
 // an inline number of a higher rank.
-D_MATH_FN const struct dj_math_boxed_kind*
+D_CONSTEXPR_CPP14_INLINE const struct dj_math_boxed_kind*
 d_internal_math_value_handler(
     struct dj_math_value _a,
     struct dj_math_value _b
@@ -1163,7 +1164,7 @@ d_internal_math_value_handler(
 
 // d_internal_math_value_is_other
 //   whether _x is none, an error or a boolean: no number, and not boxed.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_value_is_other(
     struct dj_math_value _x
 )
@@ -1181,7 +1182,7 @@ d_internal_math_value_is_other(
 // higher rank handles it: the boxed operand is replaced by its value in
 // that number's kind, and false sends the two on as inline numbers; a
 // boxed operand that does not convert is a domain error.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_value_boxed_binary(
     struct dj_math_value* _result,
     enum dj_math_value_op _op,
@@ -1238,7 +1239,7 @@ d_internal_math_value_boxed_binary(
 // its one form; else false, for the exact arithmetic: a quotient, or a
 // result that may not fit (S396). A product fits where each factor's
 // magnitude is below 2^(w/2 - 1), w the word's bits.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_value_integer_op(
     struct dj_math_value* _result,
     enum dj_math_value_op _op,
@@ -1284,7 +1285,7 @@ d_internal_math_value_integer_op(
 // d_internal_math_value_inexact_op
 //   _a _op _b in _kind, an inexact kind at least each operand's: the type's
 // own arithmetic, each operand converted to it, its flags _flags.
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_internal_math_value_inexact_op(
     enum dj_math_value_op   _op,
     enum dj_math_value_kind _kind,
@@ -1327,7 +1328,7 @@ d_internal_math_value_inexact_op(
 // and two inline numbers both exact or of one inexact kind, the operands of
 // most operations, are sent to their arithmetic first, past the checks that
 // cannot hold for them, as those checks would send them (S396).
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_internal_math_value_binary(
     enum dj_math_value_op _op,
     struct dj_math_value  _a,
@@ -1414,7 +1415,7 @@ d_internal_math_value_binary(
 
 // d_internal_math_value_unary
 //   -_x where _negate, else |_x|.
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_internal_math_value_unary(
     bool                 _negate,
     struct dj_math_value _x
@@ -1477,7 +1478,7 @@ d_internal_math_value_unary(
     return result;
 }
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_neg(
     struct dj_math_value _x
 )
@@ -1485,7 +1486,7 @@ d_math_value_neg(
     return d_internal_math_value_unary(true, _x);
 }
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_abs(
     struct dj_math_value _x
 )
@@ -1496,7 +1497,7 @@ d_math_value_abs(
 // 4.3    d_math_value_add, d_math_value_sub, d_math_value_mul, d_math_value_div
 //------------------------------------------------------------------------------
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_add(
     struct dj_math_value _a,
     struct dj_math_value _b
@@ -1505,7 +1506,7 @@ d_math_value_add(
     return d_internal_math_value_binary(D_MATH_VALUE_OP_ADD, _a, _b);
 }
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_sub(
     struct dj_math_value _a,
     struct dj_math_value _b
@@ -1514,7 +1515,7 @@ d_math_value_sub(
     return d_internal_math_value_binary(D_MATH_VALUE_OP_SUB, _a, _b);
 }
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_mul(
     struct dj_math_value _a,
     struct dj_math_value _b
@@ -1523,7 +1524,7 @@ d_math_value_mul(
     return d_internal_math_value_binary(D_MATH_VALUE_OP_MUL, _a, _b);
 }
 
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_math_value_div(
     struct dj_math_value _a,
     struct dj_math_value _b
@@ -1542,7 +1543,7 @@ d_math_value_div(
 
 // d_internal_math_value_turn
 //   the order seen from the other side.
-D_MATH_FN enum dj_math_value_order
+D_CONSTEXPR_CPP14_INLINE enum dj_math_value_order
 d_internal_math_value_turn(
     enum dj_math_value_order _order
 )
@@ -1556,7 +1557,7 @@ d_internal_math_value_turn(
 // d_internal_math_value_cmp_real
 //   _a against _b, two values of floating-point types held as long doubles,
 // so compared exactly.
-D_MATH_FN enum dj_math_value_order
+D_CONSTEXPR_CPP14_INLINE enum dj_math_value_order
 d_internal_math_value_cmp_real(
     long double _a,
     long double _b
@@ -1584,7 +1585,7 @@ d_internal_math_value_cmp_real(
 // where it rounds to |_f| itself, the rounding's direction is the order,
 // reversed. |_r| lies between 2^(1-w) and 2^(w-1), so its rounding is a
 // normal long double.
-D_MATH_FN enum dj_math_value_order
+D_CONSTEXPR_CPP14_INLINE enum dj_math_value_order
 d_internal_math_value_cmp_exact(
     struct dj_rational _r,
     long double        _f
@@ -1655,7 +1656,7 @@ d_internal_math_value_cmp_exact(
 //   _a against _b, neither boxed: numbers by value, exactly, across kinds, a
 // NaN unordered; booleans false below true; none equal to none; errors, and
 // unlike kinds, unordered.
-D_MATH_FN enum dj_math_value_order
+D_CONSTEXPR_CPP14_INLINE enum dj_math_value_order
 d_internal_math_value_cmp_inline(
     struct dj_math_value _a,
     struct dj_math_value _b
@@ -1713,7 +1714,7 @@ d_internal_math_value_cmp_inline(
 // with its value: in an exact kind, exactly; otherwise as the nearest long
 // double, and where that equals the inline number, the rounding's direction
 // gives the order: a value rounded up is below its rounding.
-D_MATH_FN enum dj_math_value_order
+D_CONSTEXPR_CPP14_INLINE enum dj_math_value_order
 d_internal_math_value_cmp_boxed(
     struct dj_math_value _a,
     struct dj_math_value _b
@@ -1770,7 +1771,7 @@ d_internal_math_value_cmp_boxed(
 // unordered; booleans false below true; none equal to none; errors, and
 // unlike kinds, unordered; a boxed value as above. eq is cmp's EQUAL.
 
-D_MATH_FN enum dj_math_value_order
+D_CONSTEXPR_CPP14_INLINE enum dj_math_value_order
 d_math_value_cmp(
     struct dj_math_value _a,
     struct dj_math_value _b
@@ -1786,7 +1787,7 @@ d_math_value_cmp(
     return d_internal_math_value_cmp_inline(_a, _b);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_math_value_eq(
     struct dj_math_value _a,
     struct dj_math_value _b

@@ -43,8 +43,8 @@
 * evaluation wherever the compiler can tell one. It compiles as C, and as C++
 * from ISO strict C++98, where copysign's and is_finite's library bodies are
 * their pure ones; every function but the library bodies is a constant
-* expression from C++14 (math_common.h's D_MATH_FN). It assumes subnormals, as
-* float_order.h does.
+* expression from C++14 (the root's D_CONSTEXPR_CPP14_INLINE). It assumes
+* subnormals, as float_order.h does.
 *
 *
 * path:      /inc/djinterp/modules/math/c/core/scalar.h
@@ -92,7 +92,7 @@ TABLE OF CONTENTS
 #include <float.h>             // FLT_MIN ... LDBL_MAX_EXP
 #include <math.h>              // fabsf ... frexpl, isfinite
 // djinterp
-#include "./math_common.h"     // D_MATH_FN, D_MATH_FN_RT
+#include "./math_common.h"     // D_CONSTEXPR_CPP14_INLINE, D_INLINE
 #include "./float_order.h"     // d_internal_math_pow2_*, _binade_of_*
 
 
@@ -118,7 +118,7 @@ TABLE OF CONTENTS
 // with copysign, a builtin either evaluates in a constant expression;
 // elsewhere a NaN counts as positive, and -0 is told by 1 / _x, -inf for -0
 // at run time but no constant expression (as tangent.h's negative is).
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_sign_set_f(
     float _x
 )
@@ -151,7 +151,7 @@ d_internal_math_sign_set_f(
 // for bit. C++ before C++11 has no copysign or isfinite, so there their library
 // bodies are the pure bodies.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_abs_pure_f(
     float _x
 )
@@ -160,7 +160,7 @@ d_internal_math_abs_pure_f(
     return d_internal_math_sign_set_f(_x) ? -_x : _x;
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_copysign_pure_f(
     float _x,
     float _y
@@ -170,7 +170,7 @@ d_internal_math_copysign_pure_f(
             d_internal_math_sign_set_f(_y)) ? -_x : _x;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_is_finite_pure_f(
     float _x
 )
@@ -181,7 +181,7 @@ d_internal_math_is_finite_pure_f(
              (_x <= FLT_MAX) );
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_abs_lib_f(
     float _x
 )
@@ -215,7 +215,7 @@ d_math_abs_f(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_copysign_lib_f(
     float _x,
     float _y
@@ -254,7 +254,7 @@ d_math_copysign_f(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT bool
+D_INLINE bool
 d_internal_math_is_finite_lib_f(
     float _x
 )
@@ -304,7 +304,7 @@ d_math_is_finite_f(
 // is exact, pure arithmetic, a constant expression from C++14, with one
 // form.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_min_f(
     float _x,
     float _y
@@ -335,7 +335,7 @@ d_math_min_f(
     return d_internal_math_sign_set_f(_x) ? _x : _y;
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_max_f(
     float _x,
     float _y
@@ -366,7 +366,7 @@ d_math_max_f(
     return d_internal_math_sign_set_f(_x) ? _y : _x;
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_min_num_f(
     float _x,
     float _y
@@ -386,7 +386,7 @@ d_math_min_num_f(
     return d_math_min_f(_x, _y);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_max_num_f(
     float _x,
     float _y
@@ -406,7 +406,7 @@ d_math_max_num_f(
     return d_math_max_f(_x, _y);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_clamp_f(
     float _x,
     float _lo,
@@ -427,7 +427,7 @@ d_math_clamp_f(
 // arithmetic, a constant expression from C++14; no product is fused in
 // this header (its pragma, and ISO modes' own), so it answers to the bit.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_lerp_f(
     float _a,
     float _b,
@@ -485,7 +485,7 @@ d_math_lerp_f(
 // from C++14, by float_order.h's exact powers; the library bodies are the C
 // library's ldexp and frexp, exact too, and the two agree bit for bit.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_ldexp_pure_f(
     float _x,
     int   _n
@@ -550,7 +550,7 @@ d_internal_math_ldexp_pure_f(
     }
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_frexp_pure_f(
     float _x,
     int*  _exponent
@@ -589,7 +589,7 @@ d_internal_math_frexp_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_ldexp_lib_f(
     float _x,
     int   _n
@@ -625,7 +625,7 @@ d_math_ldexp_f(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_frexp_lib_f(
     float _x,
     int*  _exponent
@@ -675,7 +675,7 @@ d_math_frexp_f(
 // with copysign, a builtin either evaluates in a constant expression;
 // elsewhere a NaN counts as positive, and -0 is told by 1 / _x, -inf for -0
 // at run time but no constant expression (as tangent.h's negative is).
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_sign_set_dbl(
     double _x
 )
@@ -708,7 +708,7 @@ d_internal_math_sign_set_dbl(
 // for bit. C++ before C++11 has no copysign or isfinite, so there their library
 // bodies are the pure bodies.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_abs_pure_dbl(
     double _x
 )
@@ -717,7 +717,7 @@ d_internal_math_abs_pure_dbl(
     return d_internal_math_sign_set_dbl(_x) ? -_x : _x;
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_copysign_pure_dbl(
     double _x,
     double _y
@@ -727,7 +727,7 @@ d_internal_math_copysign_pure_dbl(
             d_internal_math_sign_set_dbl(_y)) ? -_x : _x;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_is_finite_pure_dbl(
     double _x
 )
@@ -738,7 +738,7 @@ d_internal_math_is_finite_pure_dbl(
              (_x <= DBL_MAX) );
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_abs_lib_dbl(
     double _x
 )
@@ -772,7 +772,7 @@ d_math_abs_dbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_copysign_lib_dbl(
     double _x,
     double _y
@@ -811,7 +811,7 @@ d_math_copysign_dbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT bool
+D_INLINE bool
 d_internal_math_is_finite_lib_dbl(
     double _x
 )
@@ -861,7 +861,7 @@ d_math_is_finite_dbl(
 // is exact, pure arithmetic, a constant expression from C++14, with one
 // form.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_min_dbl(
     double _x,
     double _y
@@ -892,7 +892,7 @@ d_math_min_dbl(
     return d_internal_math_sign_set_dbl(_x) ? _x : _y;
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_max_dbl(
     double _x,
     double _y
@@ -923,7 +923,7 @@ d_math_max_dbl(
     return d_internal_math_sign_set_dbl(_x) ? _y : _x;
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_min_num_dbl(
     double _x,
     double _y
@@ -943,7 +943,7 @@ d_math_min_num_dbl(
     return d_math_min_dbl(_x, _y);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_max_num_dbl(
     double _x,
     double _y
@@ -963,7 +963,7 @@ d_math_max_num_dbl(
     return d_math_max_dbl(_x, _y);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_clamp_dbl(
     double _x,
     double _lo,
@@ -984,7 +984,7 @@ d_math_clamp_dbl(
 // arithmetic, a constant expression from C++14; no product is fused in
 // this header (its pragma, and ISO modes' own), so it answers to the bit.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_lerp_dbl(
     double _a,
     double _b,
@@ -1042,7 +1042,7 @@ d_math_lerp_dbl(
 // from C++14, by float_order.h's exact powers; the library bodies are the C
 // library's ldexp and frexp, exact too, and the two agree bit for bit.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_ldexp_pure_dbl(
     double _x,
     int    _n
@@ -1107,7 +1107,7 @@ d_internal_math_ldexp_pure_dbl(
     }
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_frexp_pure_dbl(
     double _x,
     int*   _exponent
@@ -1146,7 +1146,7 @@ d_internal_math_frexp_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_ldexp_lib_dbl(
     double _x,
     int    _n
@@ -1182,7 +1182,7 @@ d_math_ldexp_dbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_frexp_lib_dbl(
     double _x,
     int*   _exponent
@@ -1232,7 +1232,7 @@ d_math_frexp_dbl(
 // with copysign, a builtin either evaluates in a constant expression;
 // elsewhere a NaN counts as positive, and -0 is told by 1 / _x, -inf for -0
 // at run time but no constant expression (as tangent.h's negative is).
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_sign_set_ldbl(
     long double _x
 )
@@ -1265,7 +1265,7 @@ d_internal_math_sign_set_ldbl(
 // for bit. C++ before C++11 has no copysign or isfinite, so there their library
 // bodies are the pure bodies.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_abs_pure_ldbl(
     long double _x
 )
@@ -1274,7 +1274,7 @@ d_internal_math_abs_pure_ldbl(
     return d_internal_math_sign_set_ldbl(_x) ? -_x : _x;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_copysign_pure_ldbl(
     long double _x,
     long double _y
@@ -1284,7 +1284,7 @@ d_internal_math_copysign_pure_ldbl(
             d_internal_math_sign_set_ldbl(_y)) ? -_x : _x;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_is_finite_pure_ldbl(
     long double _x
 )
@@ -1295,7 +1295,7 @@ d_internal_math_is_finite_pure_ldbl(
              (_x <= LDBL_MAX) );
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_abs_lib_ldbl(
     long double _x
 )
@@ -1329,7 +1329,7 @@ d_math_abs_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_copysign_lib_ldbl(
     long double _x,
     long double _y
@@ -1368,7 +1368,7 @@ d_math_copysign_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT bool
+D_INLINE bool
 d_internal_math_is_finite_lib_ldbl(
     long double _x
 )
@@ -1418,7 +1418,7 @@ d_math_is_finite_ldbl(
 // is exact, pure arithmetic, a constant expression from C++14, with one
 // form.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_min_ldbl(
     long double _x,
     long double _y
@@ -1449,7 +1449,7 @@ d_math_min_ldbl(
     return d_internal_math_sign_set_ldbl(_x) ? _x : _y;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_max_ldbl(
     long double _x,
     long double _y
@@ -1480,7 +1480,7 @@ d_math_max_ldbl(
     return d_internal_math_sign_set_ldbl(_x) ? _y : _x;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_min_num_ldbl(
     long double _x,
     long double _y
@@ -1500,7 +1500,7 @@ d_math_min_num_ldbl(
     return d_math_min_ldbl(_x, _y);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_max_num_ldbl(
     long double _x,
     long double _y
@@ -1520,7 +1520,7 @@ d_math_max_num_ldbl(
     return d_math_max_ldbl(_x, _y);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_clamp_ldbl(
     long double _x,
     long double _lo,
@@ -1541,7 +1541,7 @@ d_math_clamp_ldbl(
 // arithmetic, a constant expression from C++14; no product is fused in
 // this header (its pragma, and ISO modes' own), so it answers to the bit.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_lerp_ldbl(
     long double _a,
     long double _b,
@@ -1599,7 +1599,7 @@ d_math_lerp_ldbl(
 // from C++14, by float_order.h's exact powers; the library bodies are the C
 // library's ldexp and frexp, exact too, and the two agree bit for bit.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_ldexp_pure_ldbl(
     long double _x,
     int         _n
@@ -1664,7 +1664,7 @@ d_internal_math_ldexp_pure_ldbl(
     }
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_frexp_pure_ldbl(
     long double _x,
     int*        _exponent
@@ -1703,7 +1703,7 @@ d_internal_math_frexp_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_ldexp_lib_ldbl(
     long double _x,
     int         _n
@@ -1739,7 +1739,7 @@ d_math_ldexp_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_frexp_lib_ldbl(
     long double _x,
     int*        _exponent
@@ -1785,7 +1785,7 @@ d_math_frexp_ldbl(
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_abs_pure(
     float _x
 )
@@ -1793,7 +1793,7 @@ d_internal_math_abs_pure(
     return d_internal_math_abs_pure_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_copysign_pure(
     float _x,
     float _y
@@ -1802,7 +1802,7 @@ d_internal_math_copysign_pure(
     return d_internal_math_copysign_pure_f(_x, _y);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_is_finite_pure(
     float _x
 )
@@ -1835,7 +1835,7 @@ d_math_is_finite(
     return d_math_is_finite_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_min(
     float _x,
     float _y
@@ -1844,7 +1844,7 @@ d_math_min(
     return d_math_min_f(_x, _y);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_max(
     float _x,
     float _y
@@ -1853,7 +1853,7 @@ d_math_max(
     return d_math_max_f(_x, _y);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_min_num(
     float _x,
     float _y
@@ -1862,7 +1862,7 @@ d_math_min_num(
     return d_math_min_num_f(_x, _y);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_max_num(
     float _x,
     float _y
@@ -1871,7 +1871,7 @@ d_math_max_num(
     return d_math_max_num_f(_x, _y);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_clamp(
     float _x,
     float _lo,
@@ -1881,7 +1881,7 @@ d_math_clamp(
     return d_math_clamp_f(_x, _lo, _hi);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_lerp(
     float _a,
     float _b,
@@ -1891,7 +1891,7 @@ d_math_lerp(
     return d_math_lerp_f(_a, _b, _t);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_ldexp_pure(
     float _x,
     int   _n
@@ -1900,7 +1900,7 @@ d_internal_math_ldexp_pure(
     return d_internal_math_ldexp_pure_f(_x, _n);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_frexp_pure(
     float _x,
     int*  _exponent
@@ -1927,7 +1927,7 @@ d_math_frexp(
     return d_math_frexp_f(_x, _exponent);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_abs_pure(
     double _x
 )
@@ -1935,7 +1935,7 @@ d_internal_math_abs_pure(
     return d_internal_math_abs_pure_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_copysign_pure(
     double _x,
     double _y
@@ -1944,7 +1944,7 @@ d_internal_math_copysign_pure(
     return d_internal_math_copysign_pure_dbl(_x, _y);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_is_finite_pure(
     double _x
 )
@@ -1977,7 +1977,7 @@ d_math_is_finite(
     return d_math_is_finite_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_min(
     double _x,
     double _y
@@ -1986,7 +1986,7 @@ d_math_min(
     return d_math_min_dbl(_x, _y);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_max(
     double _x,
     double _y
@@ -1995,7 +1995,7 @@ d_math_max(
     return d_math_max_dbl(_x, _y);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_min_num(
     double _x,
     double _y
@@ -2004,7 +2004,7 @@ d_math_min_num(
     return d_math_min_num_dbl(_x, _y);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_max_num(
     double _x,
     double _y
@@ -2013,7 +2013,7 @@ d_math_max_num(
     return d_math_max_num_dbl(_x, _y);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_clamp(
     double _x,
     double _lo,
@@ -2023,7 +2023,7 @@ d_math_clamp(
     return d_math_clamp_dbl(_x, _lo, _hi);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_lerp(
     double _a,
     double _b,
@@ -2033,7 +2033,7 @@ d_math_lerp(
     return d_math_lerp_dbl(_a, _b, _t);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_ldexp_pure(
     double _x,
     int    _n
@@ -2042,7 +2042,7 @@ d_internal_math_ldexp_pure(
     return d_internal_math_ldexp_pure_dbl(_x, _n);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_frexp_pure(
     double _x,
     int*   _exponent
@@ -2069,7 +2069,7 @@ d_math_frexp(
     return d_math_frexp_dbl(_x, _exponent);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_abs_pure(
     long double _x
 )
@@ -2077,7 +2077,7 @@ d_internal_math_abs_pure(
     return d_internal_math_abs_pure_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_copysign_pure(
     long double _x,
     long double _y
@@ -2086,7 +2086,7 @@ d_internal_math_copysign_pure(
     return d_internal_math_copysign_pure_ldbl(_x, _y);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_is_finite_pure(
     long double _x
 )
@@ -2119,7 +2119,7 @@ d_math_is_finite(
     return d_math_is_finite_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_min(
     long double _x,
     long double _y
@@ -2128,7 +2128,7 @@ d_math_min(
     return d_math_min_ldbl(_x, _y);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_max(
     long double _x,
     long double _y
@@ -2137,7 +2137,7 @@ d_math_max(
     return d_math_max_ldbl(_x, _y);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_min_num(
     long double _x,
     long double _y
@@ -2146,7 +2146,7 @@ d_math_min_num(
     return d_math_min_num_ldbl(_x, _y);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_max_num(
     long double _x,
     long double _y
@@ -2155,7 +2155,7 @@ d_math_max_num(
     return d_math_max_num_ldbl(_x, _y);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_clamp(
     long double _x,
     long double _lo,
@@ -2165,7 +2165,7 @@ d_math_clamp(
     return d_math_clamp_ldbl(_x, _lo, _hi);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_lerp(
     long double _a,
     long double _b,
@@ -2175,7 +2175,7 @@ d_math_lerp(
     return d_math_lerp_ldbl(_a, _b, _t);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_ldexp_pure(
     long double _x,
     int         _n
@@ -2184,7 +2184,7 @@ d_internal_math_ldexp_pure(
     return d_internal_math_ldexp_pure_ldbl(_x, _n);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_frexp_pure(
     long double _x,
     int*        _exponent

@@ -60,8 +60,8 @@ TABLE OF CONTENTS
 #include "../real/exponential/exponential.h"  // d_internal_math_infinity_*
 #include "../core/float_order.h"              // d_internal_math_pow2_*
 #include "../linear_algebra/matrix/matrix.h"  // d_matrix_identity_*
-#include "../core/math_common.h"              // D_MATH_FN, D_MATH_FN_KERNEL,
-                                              // D_MATH_FN_RT
+#include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE,
+                                              // D_MATH_FN_KERNEL, D_INLINE
 #include "../real/power.h"                    // d_internal_math_pair_sum_ldbl,
                                               // _pair_product_ldbl
 #include "../real/trigonometric/tangent.h"    // d_math_atan2_* and ours
@@ -1610,7 +1610,7 @@ d_internal_quaternion_nlerp_kernel_pure_ldbl(
 // d_internal_quaternion_root_lib_ldbl
 //   the square root of the pair _s, _s.high normal and positive, as a pair:
 // the root r of the high part, rounded once, and (s - r^2) / 2r, r^2 exact.
-D_MATH_FN_RT struct dj_internal_math_pair_ldbl
+D_INLINE struct dj_internal_math_pair_ldbl
 d_internal_quaternion_root_lib_ldbl(
     struct dj_internal_math_pair_ldbl _s
 )
@@ -1653,7 +1653,7 @@ d_internal_quaternion_root_ldbl(
 // the sum of its exact squares as a pair (d_internal_quaternion_dot_ldbl), its
 // root as a pair, scaled back - the norm to some 2^-2P of it, rounded once more
 // where it falls into the subnormals.
-D_MATH_FN_RT struct dj_internal_math_pair_ldbl
+D_INLINE struct dj_internal_math_pair_ldbl
 d_internal_quaternion_norm_kernel_lib_ldbl(
     const long double* _v,
     size_t             _n
@@ -1726,7 +1726,7 @@ d_internal_quaternion_norm_ldbl(
 // (d_internal_quaternion_over_ldbl). A zero q is left as it is; a NaN part
 // makes each a NaN; an infinite part, none a NaN, the direction of the
 // infinities (d_internal_quaternion_direction_ldbl), the limit of q / |q|.
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_normalize_kernel_lib_ldbl(
     struct dj_internal_math_pair_ldbl* _out,
     const long double*                 _q
@@ -1823,7 +1823,7 @@ d_internal_quaternion_normalize_ldbl(
 // all four negated where w is negative, so that q is the one of q and -q with
 // w >= 0. A matrix a few steps from orthogonal gives a quaternion as many
 // from unit length. A NaN or infinite entry: a NaN in each part.
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_from_matrix3_kernel_lib_ldbl(
     struct dj_internal_math_pair_ldbl* _out,
     const long double*                 _m
@@ -1963,7 +1963,7 @@ d_internal_quaternion_from_matrix3_ldbl(
 // the two are exactly opposed, the half turn about the axis a x e_k, e_k the
 // unit vector of a's smallest part (the first among equals). A zero vector:
 // no rotation, the identity; a NaN or an infinite part: a NaN in each part.
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_from_two_vectors_kernel_lib_ldbl(
     struct dj_internal_math_pair_ldbl* _out,
     const long double*                 _a,
@@ -2115,7 +2115,7 @@ d_internal_quaternion_from_two_vectors_ldbl(
 // rotation: ((1 - t) a + t b) / |...|, the sum's parts as pairs of a and b
 // scaled alike to a largest part in [1, 2) (d_internal_quaternion_lerp_ldbl),
 // then normalized. A NaN or an infinite part, of t too: a NaN in each part.
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_nlerp_kernel_lib_ldbl(
     struct dj_internal_math_pair_ldbl* _out,
     const long double*                 _a,

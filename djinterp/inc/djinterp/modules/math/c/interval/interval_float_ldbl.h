@@ -54,7 +54,8 @@ TABLE OF CONTENTS
 #include "../core/float_order.h"  // d_math_next_up_*, _next_down_*, _steps_*,
                                   // _advance_*
 #include "./interval.h"           // dj_interval_bound, the formatting helpers
-#include "../core/math_common.h"  // D_MATH_FN, dj_math_umax, dj_math_ratio
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE, dj_math_umax,
+                                  // dj_math_ratio
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -89,7 +90,7 @@ struct dj_interval_ldbl
 // d_internal_interval_member_ldbl
 //   a discrete interval's member _index steps past _first: _first + _index *
 // _step, the product formed apart so no compiler fuses it into the sum.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_interval_member_ldbl(
     long double  _first,
     long double  _step,
@@ -113,7 +114,7 @@ d_internal_interval_member_ldbl(
 //   the index of the last member at or below a finite _value, for _value >=
 // _first and finite _first and _step: the rounded quotient, settled by
 // testing the members beside it.
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_interval_snap_finite_ldbl(
     long double _first,
     long double _step,
@@ -163,7 +164,7 @@ d_internal_interval_snap_finite_ldbl(
 // An infinite first member or step leaves one member, the first; members
 // past the largest finite value round to +inf, one member, after the last
 // finite one.
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_interval_snap_ldbl(
     long double _first,
     long double _step,
@@ -193,7 +194,7 @@ d_internal_interval_snap_ldbl(
 // d_internal_interval_is_void_ldbl
 //   true when the interval is empty on the real line: reversed or NaN
 // bounds, or one point with either bound open.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_interval_is_void_ldbl(
     struct dj_interval_ldbl _interval
 )
@@ -209,7 +210,7 @@ d_internal_interval_is_void_ldbl(
 // value (float_order.h's next_up and next_down), so inclusive_lower is the
 // least value the interval holds and inclusive_upper the greatest.
 
-D_MATH_FN struct dj_interval_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_interval_ldbl
 d_interval_make_ldbl(
     long double _lower,
     long double _upper,
@@ -230,7 +231,7 @@ d_interval_make_ldbl(
     return result;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_is_valid_ldbl(
     struct dj_interval_ldbl _interval
 )
@@ -239,7 +240,7 @@ d_interval_is_valid_ldbl(
              (_interval.step >= (long double)0) );
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_is_discrete_ldbl(
     struct dj_interval_ldbl _interval
 )
@@ -247,7 +248,7 @@ d_interval_is_discrete_ldbl(
     return (_interval.step > (long double)0);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_inclusive_lower_ldbl(
     struct dj_interval_ldbl _interval
 )
@@ -257,7 +258,7 @@ d_interval_inclusive_lower_ldbl(
                : _interval.lower;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_inclusive_upper_ldbl(
     struct dj_interval_ldbl _interval
 )
@@ -267,7 +268,7 @@ d_interval_inclusive_upper_ldbl(
                : _interval.upper;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_is_empty_ldbl(
     struct dj_interval_ldbl _interval
 )
@@ -293,7 +294,7 @@ d_interval_is_empty_ldbl(
 // discrete interval's members are first + k * step, each product formed
 // apart. Both counts saturate at D_MATH_UMAX_MAX.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_first_ldbl(
     struct dj_interval_ldbl _interval
 )
@@ -301,7 +302,7 @@ d_interval_first_ldbl(
     return d_interval_inclusive_lower_ldbl(_interval);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_last_ldbl(
     struct dj_interval_ldbl _interval
 )
@@ -322,7 +323,7 @@ d_interval_last_ldbl(
     return high;
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_count_ldbl(
     struct dj_interval_ldbl _interval
 )
@@ -344,7 +345,7 @@ d_interval_count_ldbl(
     return (steps == D_MATH_UMAX_MAX) ? steps : (steps + 1u);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_at_ldbl(
     struct dj_interval_ldbl _interval,
     dj_math_umax            _index
@@ -370,7 +371,7 @@ d_interval_at_ldbl(
 // down to a member; clamp_nearest to the nearer member, a tie going down.
 // NaN clamps to NaN.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_contains_in_range_ldbl(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -388,7 +389,7 @@ d_interval_contains_in_range_ldbl(
     return (left_ok && right_ok);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_contains_ldbl(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -416,7 +417,7 @@ d_interval_contains_ldbl(
     return true;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_clamp_ldbl(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -455,7 +456,7 @@ d_interval_clamp_ldbl(
     return _value;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_interval_clamp_nearest_ldbl(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -496,7 +497,7 @@ d_interval_clamp_nearest_ldbl(
     return below;
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_interval_index_of_ldbl(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -525,7 +526,7 @@ d_interval_index_of_ldbl(
 // the sparser one within the ranges' common part, so its cost is the count
 // of those.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_overlaps_ldbl(
     struct dj_interval_ldbl _left,
     struct dj_interval_ldbl _right
@@ -544,7 +545,7 @@ d_interval_overlaps_ldbl(
                d_interval_inclusive_upper_ldbl(_right)) );
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_overlaps_continuous_ldbl(
     struct dj_interval_ldbl _left,
     struct dj_interval_ldbl _right
@@ -573,7 +574,7 @@ d_interval_overlaps_continuous_ldbl(
     return (left_ok && right_ok);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_interval_intersects_ldbl(
     struct dj_interval_ldbl _left,
     struct dj_interval_ldbl _right
@@ -643,7 +644,7 @@ d_interval_intersects_ldbl(
 //------------------------------------------------------------------------------
 // as for the integer families, the terms in long double.
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_internal_interval_terms_ldbl(
     long double _origin,
     long double _end,
@@ -664,7 +665,7 @@ d_internal_interval_terms_ldbl(
     return result;
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_normalize_terms_ldbl(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -675,7 +676,7 @@ d_interval_normalize_terms_ldbl(
                                           _value);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_normalize_effective_terms_ldbl(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -687,7 +688,7 @@ d_interval_normalize_effective_terms_ldbl(
                _value);
 }
 
-D_MATH_FN struct dj_math_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_math_ratio
 d_interval_normalize_discrete_terms_ldbl(
     struct dj_interval_ldbl _interval,
     long double             _value
@@ -742,7 +743,7 @@ d_interval_normalize_discrete_terms_ldbl(
 //   writes _value at _position as the fewest significant digits (from
 // LDBL_DIG) that read back as the same value - 0.1, not 0.10000000000000001 -
 // and returns the position after it.
-D_MATH_FN_RT size_t
+D_INLINE size_t
 d_internal_interval_put_value_ldbl(
     char*       _buffer,
     size_t      _capacity,
@@ -790,7 +791,7 @@ d_internal_interval_put_value_ldbl(
  * @param[in]  _interval  the interval to write.
  * @return the length of the whole text, not counting the terminator.
  */
-D_MATH_FN_RT size_t
+D_INLINE size_t
 d_interval_format_ldbl(
     char*                   _buffer,
     size_t                  _capacity,

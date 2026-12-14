@@ -54,7 +54,8 @@ TABLE OF CONTENTS
 #include "../../precision/fixed_point.h"     // d_internal_math_exp_fixed_*_dbl,
                                              // d_internal_math_exp_pow2_dbl
 #include "../../core/float_order.h"          // d_internal_math_binade_of_dbl
-#include "../../core/math_common.h"          // D_MATH_FN, D_MATH_DBL_EVAL_WIDE
+#include "../../core/math_common.h"          // D_CONSTEXPR_CPP14_INLINE,
+                                             // D_MATH_DBL_EVAL_WIDE
 // d_internal_math_remainder_pure_dbl, d_internal_math_fmod_pure_dbl
 #include "../../core/remainder.h"
 // the parts before this one whose names it uses
@@ -111,7 +112,7 @@ TABLE OF CONTENTS
 // its high part either side, rounds one way; not decided where it does not.
 // The small path's; the first phase below keeps the same expressions in its
 // own text, where the compiler schedules them a few instructions better.
-D_MATH_FN struct dj_internal_math_sincos_result
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_sincos_result
 d_internal_math_tan_quotient_dbl(
     struct dj_math_dd _n,
     struct dj_math_dd _d
@@ -143,7 +144,7 @@ d_internal_math_tan_quotient_dbl(
 // d_internal_math_tan_first_dbl
 //   the first phase from _a: tan x, decided where the quotient and its bound
 // round alike; |x| >= 2^-27.
-D_MATH_FN struct dj_internal_math_sincos_result
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_sincos_result
 d_internal_math_tan_first_dbl(
     struct dj_internal_math_angle_dbl _a
 )
@@ -255,7 +256,7 @@ d_internal_math_tan_last_dbl(
 // chunk 71); where D_CFG_MATH_LIBRARY is 1, or double is evaluated wider than
 // double, the C library's.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_tan_pure_dbl(
     double _x
 )
@@ -306,7 +307,7 @@ d_internal_math_tan_pure_dbl(
     return d_internal_math_tan_last_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_tan_lib_dbl(
     double _x
 )

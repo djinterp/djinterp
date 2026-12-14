@@ -67,7 +67,7 @@ d_internal_cmat_@S@_div(
 
 // d_internal_cmat_@S@_abs1
 //   |re| + |im| of _z: the magnitude LAPACK pivots by, needing no root.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cmat_@S@_abs1(
     struct dj_cplx_@S@ _z
 )
@@ -80,7 +80,7 @@ d_internal_cmat_@S@_abs1(
 
 // d_internal_cmat_@S@_is_zero
 //   whether both parts of _z are zero.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_cmat_@S@_is_zero(
     struct dj_cplx_@S@ _z
 )
@@ -108,7 +108,7 @@ d_internal_cmat_@S@_less_product(
 // products re re and -im im, the imaginary part's re im and im re, each
 // factor scaled first by 2^-_ka (_a's) or 2^-_kx (_x's) where either is not
 // 0.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_cmat_@S@_part_products(
     struct dj_internal_vec_@S@_acc* _acc,
     int                             _p,
@@ -197,7 +197,7 @@ d_internal_cmat_@S@_naive(
 //   the reach of _z's parts, as vector.h's d_internal_vec_@S@_reach_of gives a
 // value's, the larger of it and _reach; *_largest the larger of it and
 // _z's parts' magnitudes.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_cmat_@S@_survey(
     struct dj_cplx_@S@ _z,
     int                _reach,
@@ -550,7 +550,7 @@ d_cmat_@S@_lu_solve(
 // d_cmat_@S@_lu_det
 //   the determinant from the factors: the parity times U's diagonal, in
 // order.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cmat_@S@_lu_det(
     const struct dj_cplx_@S@* _lu,
     size_t                    _n,
@@ -1311,7 +1311,7 @@ CMAT_GENERAL_ONCE = r"""
 //   the swap balancing makes to isolate an eigenvalue: columns _i and _j in
 // rows 0 to _l, then rows _i and _j in columns _k to n - 1 - a similarity
 // by a permutation.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_cmat_@S@_swap_isolated(
     struct dj_cplx_@S@* _a,
     size_t              _n,
@@ -1422,7 +1422,7 @@ d_cmat_@S@_balance_back(
 // entries of _a: their parts' largest magnitude's binade, found exactly,
 // after a lift by 2^P where that magnitude is subnormal; not finite where a
 // part is NaN or infinite, zero where every part is zero.
-D_MATH_FN struct dj_internal_decomp_@S@_scaling
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_decomp_@S@_scaling
 d_internal_cmat_@S@_scaling_of(
     const struct dj_cplx_@S@* _a,
     size_t                    _count
@@ -1485,7 +1485,7 @@ d_internal_cmat_@S@_scaling_of(
 //   the _count entries _x[0], _x[_stride], ... each multiplied by _s, as
 // BLAS's zscal: the phase LAPACK's zlahqr turns rows and columns by, to keep
 // the subdiagonal real.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_cmat_@S@_turn(
     struct dj_cplx_@S@* _x,
     size_t              _count,
@@ -1508,7 +1508,7 @@ CMAT_GENERAL_FORMS = r"""
 // d_internal_cmat_@S@_abs@F@
 //   |_z|, the modulus, by d_internal_decomp_@S@_hypot@F@: neither
 // overflowing nor underflowing on the way, the same bits in both bodies.
-D_MATH_FN@RT@ @T@
+@FNQ@ @T@
 d_internal_cmat_@S@_abs@F@(
     struct dj_cplx_@S@ _z
 )
@@ -1521,7 +1521,7 @@ d_internal_cmat_@S@_abs@F@(
 // |x|) / 2), each half taken first, then (t, y / (2 t)) where x >= 0, else
 // (|y| / (2 t), +-t) with y's sign - on the core's real roots, the same bits
 // in both bodies; 0 for 0.
-D_MATH_FN@RT@ struct dj_cplx_@S@
+@FNQ@ struct dj_cplx_@S@
 d_internal_cmat_@S@_sqrt@F@(
     struct dj_cplx_@S@ _z
 )
@@ -1561,7 +1561,7 @@ d_internal_cmat_@S@_sqrt@F@(
 //   sqrt(_x^2 + _y^2 + _z^2), as LAPACK's dlapy3: the largest magnitude
 // times the root of the sum of the squared ratios to it; the sum of the
 // magnitudes where that is zero.
-D_MATH_FN@RT@ @T@
+@FNQ@ @T@
 d_internal_cmat_@S@_hypot3@F@(
     @T@ _x,
     @T@ _y,
@@ -3167,7 +3167,7 @@ TABLE OF CONTENTS
 #include "./elementary.h"      // d_math_sqrt_*, d_internal_math_sqrt_pure_*,
                                // d_internal_math_abs_*, _nan_*
 #include "./float_order.h"     // d_internal_math_binade_of_*, _pow2_*
-#include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL
+#include "./math_common.h"     // D_CONSTEXPR_CPP14_INLINE, D_MATH_FN_KERNEL
 #include "./vector.h"          // d_internal_vector_acc_*: the compensated
                                // sums
 #include "../config/c/cfg_mat.h"  // D_CFG_MATH_MAT_*
@@ -3181,7 +3181,7 @@ CMAT_TAIL = r"""
 CMAT_OVERLOADS = [
     ("D_MATH_FN_KERNEL", "bool", "d_complex_matrix_lu_dbl", [("struct dj_cplx_@S@*", "_lu"), ("size_t", "_n"), ("size_t*", "_perm"), ("@T@*", "_sign")]),
     ("D_MATH_FN_KERNEL", "void", "d_complex_matrix_lu_solve_dbl", [("const struct dj_cplx_@S@*", "_lu"), ("const size_t*", "_perm"), ("size_t", "_n"), ("const struct dj_cplx_@S@*", "_b"), ("struct dj_cplx_@S@*", "_x")]),
-    ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_matrix_lu_det_dbl", [("const struct dj_cplx_@S@*", "_lu"), ("size_t", "_n"), ("@T@", "_sign")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_matrix_lu_det_dbl", [("const struct dj_cplx_@S@*", "_lu"), ("size_t", "_n"), ("@T@", "_sign")]),
     ("D_MATH_FN_KERNEL", "struct dj_cplx_@S@", "d_complex_matrix_determinant_dbl", [("const struct dj_cplx_@S@*", "_a"), ("struct dj_cplx_@S@*", "_scratch"), ("size_t", "_n")]),
     ("D_MATH_FN_KERNEL", "bool", "d_complex_matrix_inverse_dbl", [("struct dj_cplx_@S@*", "_out"), ("struct dj_cplx_@S@*", "_scratch"), ("const struct dj_cplx_@S@*", "_a"), ("size_t", "_n")]),
     ("D_MATH_FN_KERNEL", "bool", "d_complex_matrix_solve_fast_dbl", [("struct dj_cplx_@S@*", "_x"), ("struct dj_cplx_@S@*", "_scratch"), ("const struct dj_cplx_@S@*", "_a"), ("const struct dj_cplx_@S@*", "_b"), ("size_t", "_n"), ("size_t", "_m")]),
@@ -3228,10 +3228,10 @@ def complex_matrix():
         body = CMAT_FAMILY_HEAD + CMAT_LU + CMAT_HERMITIAN_HEAD
         for f, rt in (("_c", ""), ("", "_RT")):
             body += CMAT_HERMITIAN_FORMS.replace("@F@", f).replace("@RT@",
-                                                                    rt)
+                                                                    rt).replace("@FNQ@", "D_INLINE" if rt else "D_CONSTEXPR_CPP14_INLINE")
         body += CMAT_GENERAL_HEAD + CMAT_GENERAL_ONCE
         for f, rt in (("_c", ""), ("", "_RT")):
-            body += CMAT_GENERAL_FORMS.replace("@F@", f).replace("@RT@", rt)
+            body += CMAT_GENERAL_FORMS.replace("@F@", f).replace("@RT@", rt).replace("@FNQ@", "D_INLINE" if rt else "D_CONSTEXPR_CPP14_INLINE")
         body += DECOMP_POP
         body = body.replace("@SECTION@", str(i + 1))
         body = body.replace("@UPPER@", prose.upper())

@@ -668,13 +668,15 @@ to it instead of restating it. Element types the C core does not cover
 <code>long double</code>) take a generic C++ path. These are the owner's
 rulings of 2026.10.04.</p>
 <p><strong>Kernels.</strong> A kernel is a function defined in a header,
-marked with one of five qualifiers from
-<code>modules/math/c/math_common.h</code>:</p>
+marked with one of six qualifiers: the root's
+<code>D_CONSTEXPR_CPP14_INLINE</code> and <code>D_INLINE</code>, and
+four of <code>modules/math/c/core/math_common.h</code>'s own (ruled
+2026.12.13):</p>
 <ul>
-<li><code>D_MATH_FN</code>: pure arithmetic. A
+<li><code>D_CONSTEXPR_CPP14_INLINE</code>: pure arithmetic. A
 <code>static inline</code> function in C, and an <code>inline</code> one
 in C++ that is <code>constexpr</code> from C++14.</li>
-<li><code>D_MATH_FN_RT</code>: calls the C library or writes to a
+<li><code>D_INLINE</code>: calls the C library or writes to a
 buffer, so it is never <code>constexpr</code>.</li>
 <li><code>D_MATH_FN_ENTRY</code>: a function a table points to, as a
 boxed kind's entries are. A header inline the compiler is never told it
@@ -684,12 +686,16 @@ call through the table builds at every optimization level, gcc's
 <li><code>D_MATH_FN_KERNEL</code>: a large kernel of pure arithmetic
 that many functions share, as <code>complex_number.h</code>'s long
 double kernels serve its three families: <code>constexpr</code> from
-C++14, as <code>D_MATH_FN</code> is, but never forced inline, so that a
-translation unit compiles it once however many callers it has (chunk
-37).</li>
+C++14, as <code>D_CONSTEXPR_CPP14_INLINE</code> is, but never forced
+inline, so that a translation unit compiles it once however many callers
+it has (chunk 37).</li>
 <li><code>D_MATH_FN_KERNEL_RT</code>: such a kernel that calls the C
 library, so never <code>constexpr</code>: the eigenvalue paths' library
 bodies (chunk 38).</li>
+<li><code>D_MATH_FN_COLD</code>: a kernel's rare path, as
+<code>exp</code>'s second and third phases are: <code>constexpr</code>
+from C++14, but kept out of line, so that the common path that calls it
+keeps a small frame (S489).</li>
 </ul>
 <p><strong>One name for each function, two bodies.</strong></p>
 <ul>

@@ -48,7 +48,7 @@ TABLE OF CONTENTS
 #include <stddef.h>          // size_t
 // djinterp
 #include "../../../config/c/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
-#include "../../core/math_common.h"     // D_MATH_FN
+#include "../../core/math_common.h"     // D_CONSTEXPR_CPP14_INLINE
 #include "../vector/vector.h"           // d_vector_fill_*, _dot_*, the
                                         // compensated
                                         // sums
@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 // 3.1    Construction
 //------------------------------------------------------------------------------
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_identity_ldbl(
     long double* _out,
     size_t       _n
@@ -91,7 +91,7 @@ d_matrix_identity_ldbl(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_diagonal_ldbl(
     long double*       _out,
     const long double* _diagonal,
@@ -113,7 +113,7 @@ d_matrix_diagonal_ldbl(
 // 3.2    Rows, columns and the transpose
 //------------------------------------------------------------------------------
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_row_ldbl(
     long double*       _out,
     const long double* _a,
@@ -131,7 +131,7 @@ d_matrix_row_ldbl(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_col_ldbl(
     long double*       _out,
     const long double* _a,
@@ -153,7 +153,7 @@ d_matrix_col_ldbl(
 // d_matrix_transpose_ldbl
 //   _out (_cols x _rows) is _a (_rows x _cols) transposed; _out must not be
 // _a.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_transpose_ldbl(
     long double*       _out,
     const long double* _a,
@@ -191,7 +191,7 @@ d_matrix_transpose_ldbl(
 // d_matrix_multiply_ldbl
 //   _out (_rows x _cols) = _a (_rows x _inner) * _b (_inner x _cols), each
 // entry rounded once from Dot2's pair.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_ldbl(
     long double*       _out,
     const long double* _a,
@@ -240,7 +240,7 @@ d_matrix_multiply_ldbl(
 // d_matrix_multiply_fast_ldbl
 //   _out (_rows x _cols) = _a (_rows x _inner) * _b (_inner x _cols) as
 // written: each entry its products rounded, then added, in order of k.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_fast_ldbl(
     long double*       _out,
     const long double* _a,
@@ -279,7 +279,7 @@ d_matrix_multiply_fast_ldbl(
 // d_matrix_multiply_vector_ldbl
 //   _out (_rows) = _a (_rows x _cols) * _v (_cols), each entry rounded once
 // from Dot2's pair. _out must not be _v.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_vector_ldbl(
     long double*       _out,
     const long double* _a,
@@ -318,7 +318,7 @@ d_matrix_multiply_vector_ldbl(
 // d_matrix_multiply_vector_fast_ldbl
 //   _out (_rows) = _a (_rows x _cols) * _v (_cols) as written
 // (d_vector_dot_fast_ldbl for each row).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_multiply_vector_fast_ldbl(
     long double*       _out,
     const long double* _a,
@@ -346,7 +346,7 @@ d_matrix_multiply_vector_fast_ldbl(
 // _scratch holds _n * _n entries; neither it nor _out may be _a. Each
 // product is d_matrix_multiply_ldbl's, compensated, or where _fast
 // d_matrix_multiply_fast_ldbl's, as written.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_matrix_power_ldbl(
     long double*       _out,
     long double*       _scratch,
@@ -422,7 +422,7 @@ d_internal_matrix_power_ldbl(
 //   _out = _a^_exponent by squaring (d_internal_matrix_power_ldbl), each
 // product compensated (d_matrix_multiply_ldbl). _scratch holds _n * _n entries;
 // neither it nor _out may be _a.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_power_ldbl(
     long double*       _out,
     long double*       _scratch,
@@ -439,7 +439,7 @@ d_matrix_power_ldbl(
 // d_matrix_power_fast_ldbl
 //   _out = _a^_exponent by squaring, each product as written
 // (d_matrix_multiply_fast_ldbl).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_power_fast_ldbl(
     long double*       _out,
     long double*       _scratch,
@@ -462,7 +462,7 @@ d_matrix_power_fast_ldbl(
 // d_matrix_trace_ldbl
 //   the sum of the _n x _n matrix's diagonal, rounded once from Sum2's pair;
 // where an entry of it is a NaN or an infinity, d_matrix_trace_fast_ldbl's.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_matrix_trace_ldbl(
     const long double* _a,
     size_t             _n
@@ -473,7 +473,7 @@ d_matrix_trace_ldbl(
 
 // d_matrix_trace_fast_ldbl
 //   the sum of the diagonal as written, in order from +0.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_matrix_trace_fast_ldbl(
     const long double* _a,
     size_t             _n
@@ -490,7 +490,7 @@ d_matrix_trace_fast_ldbl(
     return acc;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_is_symmetric_ldbl(
     const long double* _a,
     size_t             _n,
@@ -517,7 +517,7 @@ d_matrix_is_symmetric_ldbl(
     return true;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_is_identity_ldbl(
     const long double* _a,
     size_t             _n,
@@ -561,7 +561,7 @@ d_matrix_is_identity_ldbl(
 //   the determinant of the _n x _n matrix _a; _scratch holds _n * _n
 // entries. Bareiss: a row with a zero pivot is swapped for the first below
 // it with a non-zero entry in the column, flipping the sign; none means 0.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_matrix_determinant_ldbl(
     const long double* _a,
     long double*       _scratch,
@@ -644,7 +644,7 @@ d_matrix_determinant_ldbl(
 // one, the zero matrix and false. _scratch holds _n * _n entries; neither it
 // nor _out may be _a. Gauss-Jordan: the pivot is the first entry of largest
 // magnitude at or below the diagonal.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_inverse_ldbl(
     long double*       _out,
     long double*       _scratch,
@@ -749,7 +749,7 @@ d_matrix_inverse_ldbl(
 // column of B the same bits as decomp.h's d_decomp_lu_ldbl and
 // d_decomp_lu_solve_ldbl give. _scratch holds n * n entries; neither it nor
 // _x may be _a or _b.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_solve_fast_ldbl(
     long double*       _x,
     long double*       _scratch,
@@ -883,7 +883,7 @@ d_matrix_solve_fast_ldbl(
 // multiplier below it, in the row it was applied to, the rows interchanged
 // as the pivots were taken, and _pivots[k] the row column k's pivot came
 // from: true; false for a singular _a, a column with no pivot.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_matrix_lu_ldbl(
     long double*       _lu,
     size_t*            _pivots,
@@ -969,7 +969,7 @@ d_internal_matrix_lu_ldbl(
 // combined - d_matrix_solve_fast_ldbl's arithmetic on one column of B, its
 // interchanges carried through the eliminations the same: bit for bit where
 // the family is evaluated in its own type.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_matrix_lu_solve_ldbl(
     long double*       _y,
     size_t             _stride,
@@ -1031,7 +1031,7 @@ d_internal_matrix_lu_solve_ldbl(
 // by Dot2 rounded once (vector.h's d_internal_vector_dot2_ldbl), solved by A's
 // factors. *_largest is its largest magnitude, *_relative its largest
 // relative to its entry of x, at most 1 - 1 also where that entry is 0.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_matrix_correction_ldbl(
     long double*       _fix,
     long double*       _largest,
@@ -1089,7 +1089,7 @@ d_internal_matrix_correction_ldbl(
 //   _x, one column of the solution of A x = b (_n entries _sx apart, b's _sb
 // apart) as A's factors gave it, refined (d_matrix_solve_ldbl); _tail and _fix
 // are _n entries each.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_matrix_refine_ldbl(
     long double*       _x,
     size_t             _sx,
@@ -1168,7 +1168,7 @@ d_internal_matrix_refine_ldbl(
 // B has a NaN or an infinity, or the first solution does, the column is
 // solve_fast's. _scratch holds n * n + 2 n entries and _pivots n; neither
 // may be an operand, nor _x _a or _b.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_matrix_solve_ldbl(
     long double*       _x,
     long double*       _scratch,
@@ -1221,7 +1221,7 @@ d_matrix_solve_ldbl(
 
 // d_matrix_submatrix_ldbl
 //   _out ((_n - 1) x (_n - 1)) = _a without row _row and column _col.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_submatrix_ldbl(
     long double*       _out,
     const long double* _a,
@@ -1259,7 +1259,7 @@ d_matrix_submatrix_ldbl(
 // d_matrix_cofactor_ldbl
 //   (-1)^(_row + _col) times the minor, the determinant of the submatrix
 // without _row and _col; _scratch holds 2 (_n - 1)^2 entries.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_matrix_cofactor_ldbl(
     const long double* _a,
     long double*       _scratch,
@@ -1281,7 +1281,7 @@ d_matrix_cofactor_ldbl(
 //   _out (_n x _n) = every cofactor of _a, in place; _scratch holds
 // 2 (_n - 1)^2 entries. _adjugate set writes the transpose instead: the
 // adjugate.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_cofactor_matrix_ldbl(
     long double*       _out,
     const long double* _a,
@@ -1316,7 +1316,7 @@ d_matrix_cofactor_matrix_ldbl(
 
 // d_matrix_rotation_2d_ldbl
 //   _out (2 x 2) = [c -s; s c].
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_rotation_2d_ldbl(
     long double* _out,
     long double  _c,
@@ -1333,7 +1333,7 @@ d_matrix_rotation_2d_ldbl(
 
 // d_matrix_rotation_3d_ldbl
 //   _out (3 x 3) = the rotation about axis _axis (0 x, 1 y, 2 z).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_rotation_3d_ldbl(
     long double* _out,
     size_t       _axis,
@@ -1360,7 +1360,7 @@ d_matrix_rotation_3d_ldbl(
 // cosine and sine are _c and _s, Rodrigues's formula: c I + (1 - c) k k^T +
 // s [k]x, each entry formed in the order c + (k_i k_j) t, (k_i k_j) t -+
 // k_l s.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_matrix_rotation_axis_ldbl(
     long double*       _out,
     const long double* _k,

@@ -47,7 +47,8 @@
                                            // d_internal_math_abs_*, _nan_*
 #include "../../core/float_order.h"        // d_internal_math_binade_of_*,
                                            // _pow2_*
-#include "../../core/math_common.h"        // D_MATH_FN, D_MATH_FN_KERNEL
+#include "../../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE,
+                                           // D_MATH_FN_KERNEL
 #include "../vector/vector.h"              // d_internal_vector_acc_*: the
                                            // compensated
                                            // sums
@@ -82,7 +83,7 @@
 //   the swap balancing makes to isolate an eigenvalue: columns _i and _j in
 // rows 0 to _l, then rows _i and _j in columns _k to n - 1 - a similarity
 // by a permutation.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_complex_matrix_swap_isolated_f(
     struct dj_complex_f* _a,
     size_t               _n,
@@ -193,7 +194,7 @@ d_complex_matrix_balance_back_f(
 // entries of _a: their parts' largest magnitude's binade, found exactly,
 // after a lift by 2^P where that magnitude is subnormal; not finite where a
 // part is NaN or infinite, zero where every part is zero.
-D_MATH_FN struct dj_internal_decomp_scaling_f
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_decomp_scaling_f
 d_internal_complex_matrix_scaling_of_f(
     const struct dj_complex_f* _a,
     size_t                     _count
@@ -256,7 +257,7 @@ d_internal_complex_matrix_scaling_of_f(
 //   the _count entries _x[0], _x[_stride], ... each multiplied by _s, as
 // BLAS's zscal: the phase LAPACK's zlahqr turns rows and columns by, to keep
 // the subdiagonal real.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_complex_matrix_turn_f(
     struct dj_complex_f* _x,
     size_t               _count,
@@ -277,7 +278,7 @@ d_internal_complex_matrix_turn_f(
 // d_internal_complex_matrix_abs_pure_f
 //   |_z|, the modulus, by d_internal_decomp_hypot_pure_f: neither
 // overflowing nor underflowing on the way, the same bits in both bodies.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_matrix_abs_pure_f(
     struct dj_complex_f _z
 )
@@ -290,7 +291,7 @@ d_internal_complex_matrix_abs_pure_f(
 // |x|) / 2), each half taken first, then (t, y / (2 t)) where x >= 0, else
 // (|y| / (2 t), +-t) with y's sign - on the core's real roots, the same bits
 // in both bodies; 0 for 0.
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_internal_complex_matrix_sqrt_pure_f(
     struct dj_complex_f _z
 )
@@ -330,7 +331,7 @@ d_internal_complex_matrix_sqrt_pure_f(
 //   sqrt(_x^2 + _y^2 + _z^2), as LAPACK's dlapy3: the largest magnitude
 // times the root of the sum of the squared ratios to it; the sum of the
 // magnitudes where that is zero.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_matrix_hypot3_pure_f(
     float _x,
     float _y,

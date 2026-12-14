@@ -106,9 +106,9 @@
 * library's wherever it has the function; in C++ the pure one in a constant
 * evaluation wherever the compiler can tell one. It compiles as C, and as C++
 * from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (math_common.h's D_MATH_FN). Where float and double are evaluated
-* wider, as on a 32-bit x87, their exact steps are taken in long double
-* (D_MATH_FLT_EVAL_WIDE, D_MATH_DBL_EVAL_WIDE).
+* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE). Where float and double are
+* evaluated wider, as on a 32-bit x87, their exact steps are taken in long
+* double (D_MATH_FLT_EVAL_WIDE, D_MATH_DBL_EVAL_WIDE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/complex/complex_number.h

@@ -41,7 +41,7 @@
 // djinterp
 #include "../../core/float_order.h"  // d_math_next_up_*,
                                      // d_internal_math_binade_of_*
-#include "../../core/math_common.h"  // D_MATH_FN
+#include "../../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "../../core/exact_arithmetic.h"
 #include "./trigonometric_kernels.h"
@@ -64,7 +64,7 @@
 // value outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps a
 // zero's sign, and acos(1) is +0.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_asin_pure_f(
     float _x
 )
@@ -91,7 +91,7 @@ d_internal_math_asin_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_asin_lib_f(
     float _x
 )
@@ -125,7 +125,7 @@ d_math_asin_f(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_acos_pure_f(
     float _x
 )
@@ -145,7 +145,7 @@ d_internal_math_acos_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_acos_lib_f(
     float _x
 )
@@ -188,7 +188,7 @@ d_math_acos_f(
 // value outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps a
 // zero's sign, and acos(1) is +0.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_asin_pure_dbl(
     double _x
 )
@@ -215,7 +215,7 @@ d_internal_math_asin_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_asin_lib_dbl(
     double _x
 )
@@ -249,7 +249,7 @@ d_math_asin_dbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_acos_pure_dbl(
     double _x
 )
@@ -269,7 +269,7 @@ d_internal_math_acos_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_acos_lib_dbl(
     double _x
 )
@@ -312,7 +312,7 @@ d_math_acos_dbl(
 // value outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps a
 // zero's sign, and acos(1) is +0.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_asin_pure_ldbl(
     long double _x
 )
@@ -339,7 +339,7 @@ d_internal_math_asin_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_asin_lib_ldbl(
     long double _x
 )
@@ -373,7 +373,7 @@ d_math_asin_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_acos_pure_ldbl(
     long double _x
 )
@@ -393,7 +393,7 @@ d_internal_math_acos_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_acos_lib_ldbl(
     long double _x
 )

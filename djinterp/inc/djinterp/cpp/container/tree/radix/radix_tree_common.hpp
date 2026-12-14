@@ -132,7 +132,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -826,7 +826,7 @@ NS_INTERNAL
 
     // popcount_constexpr
     //   Kernighan. One iteration per SET bit.
-    D_CONSTEXPR_CPP14 D_INLINE
+    D_CONSTEXPR_CPP14_INLINE
     std::size_t popcount_constexpr(
         unsigned _v
     ) D_NOEXCEPT
@@ -849,7 +849,7 @@ NS_END  // internal
 // hand-rolled restatement of what the framework's type-level axes make
 // structurally impossible: you cannot pass two lifetimes to
 // options_container_base, so there is nothing to validate.
-D_CONSTEXPR_CPP14 D_INLINE
+D_CONSTEXPR_CPP14_INLINE
 bool container_option_axis_valid(
     DContainerOption _flags
 ) D_NOEXCEPT
@@ -972,7 +972,7 @@ using text_prefix_match_result = DTextPrefixMatchResult;
 // keys in the prefix order.  Everything else in a radix tree is bookkeeping
 // around this number: it is where you descend to, where you split, and what
 // the lca of two stored keys is.
-D_CONSTEXPR_CPP14 D_INLINE
+D_CONSTEXPR_CPP14_INLINE
 std::size_t common_prefix_length(
     re_std::string_view _a,
     re_std::string_view _b
@@ -992,7 +992,7 @@ std::size_t common_prefix_length(
 // text_prefix_compare
 //   computes the meet of _key and _edge and reports which of the four cases
 // the descent is in.
-D_CONSTEXPR_CPP14 D_INLINE
+D_CONSTEXPR_CPP14_INLINE
 DTextPrefixMatchResult text_prefix_compare(
     re_std::string_view _key,
     re_std::string_view _edge

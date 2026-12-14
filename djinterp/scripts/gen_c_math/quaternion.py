@@ -1972,7 +1972,7 @@ QUAT_FAMILY = r"""
 
 // d_internal_quat_@S@_widen
 //   _out = _v's _n parts as long doubles, exactly.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quat_@S@_widen(
     long double* _out,
     const @T@*   _v,
@@ -1993,7 +1993,7 @@ d_internal_quat_@S@_widen(
 // d_internal_quat_@S@_narrow
 //   _out = each of _p's _n pairs rounded once to the family
 // (d_internal_math_@S@_round_pair).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quat_@S@_narrow(
     @T@*                                   _out,
     const struct dj_internal_math_pair_ldbl* _p,
@@ -2013,7 +2013,7 @@ d_internal_quat_@S@_narrow(
 
 // d_internal_quat_@S@_all_finite
 //   whether each of _v's _n parts is finite.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_quat_@S@_all_finite(
     const @T@* _v,
     size_t     _n
@@ -2036,7 +2036,7 @@ d_internal_quat_@S@_all_finite(
 
 // d_internal_quat_@S@_all_zero
 //   whether each of _v's _n parts is 0, of either sign.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_quat_@S@_all_zero(
     const @T@* _v,
     size_t     _n
@@ -2059,7 +2059,7 @@ d_internal_quat_@S@_all_zero(
 #if @D2@
 // d_internal_quat_@S@_widen_d2
 //   _out = _v's _n parts as doubles, exactly.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quat_@S@_widen_d2(
     double*    _out,
     const @T@* _v,
@@ -2082,7 +2082,7 @@ d_internal_quat_@S@_widen_d2(
 
 // d_internal_quat_@S@_nans
 //   _out = _n NaNs.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quat_@S@_nans(
     @T@*   _out,
     size_t _n
@@ -2101,7 +2101,7 @@ d_internal_quat_@S@_nans(
 
 // d_internal_quat_@S@_any_nan
 //   whether any of _v's _n parts is a NaN.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_quat_@S@_any_nan(
     const @T@* _v,
     size_t     _n
@@ -2124,7 +2124,7 @@ d_internal_quat_@S@_any_nan(
 // d_internal_quat_@S@_part_along
 //   _u _s, a zero where _u is 0, its sign _u's times _s's
 // (d_internal_quaternion_along_ldbl).
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_quat_@S@_part_along(
     @T@ _u,
     @T@ _s
@@ -2158,7 +2158,7 @@ struct dj_internal_quat_@S@_plain_plane
 //   _q's plane, its vector part not 0 and no part a NaN: r = |v| by vector.h's
 // scaled norm, u = v / r; a part of v infinite, r +inf and u the direction of
 // v's infinities (d_internal_quaternion_direction_ldbl).
-D_MATH_FN_RT struct dj_internal_quat_@S@_plain_plane
+D_INLINE struct dj_internal_quat_@S@_plain_plane
 d_internal_quat_@S@_plain_plane_of(
     const @T@* _q
 )
@@ -2211,7 +2211,7 @@ d_internal_quat_@S@_plain_plane_of(
 //   _out = _a _b by the formula, x = w x' + x w' + y z' - z y' and so on, 16
 // products and 12 sums in the family's type, in order: for a renderer's inner
 // loops, each part's error unbounded where its products cancel.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_multiply_fast(
     @T@*       _out,
     const @T@* _a,
@@ -2263,7 +2263,7 @@ d_quat_@S@_multiply_fast(
 // pairs where double is evaluated in its own type (section 1.3), long
 // double's otherwise (section 1.2); where an operand has an infinite or NaN
 // part, the formula as written (d_quat_@S@_multiply_fast).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_multiply(
     @T@*       _out,
     const @T@* _a,
@@ -2312,7 +2312,7 @@ d_quat_@S@_multiply(
 
 // d_quat_@S@_conjugate
 //   _out = (-x, -y, -z, w): the inverse of a unit quaternion.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_conjugate(
     @T@*       _out,
     const @T@* _q
@@ -2331,7 +2331,7 @@ d_quat_@S@_conjugate(
 // is NULL, both finite and q not 0: each part the kernel's pair rounded
 // once, in double's pairs or long double's as d_quat_@S@_multiply takes
 // them.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quat_@S@_quotient(
     @T@*       _out,
     const @T@* _p,
@@ -2391,7 +2391,7 @@ d_internal_quat_@S@_quotient(
 // (d_internal_quat_@S@_quotient). q = 0: a NaN in each part, the formula's 0
 // / 0; a NaN part: NaNs; an infinite part, none a NaN: the zeros of q*'s
 // parts' signs, as 1 / inf is 0.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_inverse(
     @T@*       _out,
     const @T@* _q
@@ -2435,7 +2435,7 @@ d_quat_@S@_inverse(
 // (d_internal_quat_@S@_quotient). Where an operand has an infinite or NaN
 // part, or b is 0, a times b's inverse (d_quat_@S@_inverse), the product as
 // written.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_divide(
     @T@*       _out,
     const @T@* _a,
@@ -2468,7 +2468,7 @@ d_quat_@S@_divide(
 //   _out = _a \ _b = a^-1 b, the quotient on the left: a* b / |a|^2, as
 // d_quat_@S@_divide computes its own; where an operand has an infinite or
 // NaN part, or a is 0, a's inverse times b, the product as written.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_left_divide(
     @T@*       _out,
     const @T@* _a,
@@ -2506,7 +2506,7 @@ d_quat_@S@_left_divide(
 // scaled, so that it overflows only where |q| does; +inf where a part is
 // infinite, NaN where one is a NaN. The pure body a constant expression from
 // C++14, the library one on the C library's square root, the same value.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_quat_@S@_norm_c(
     const @T@* _q
 )
@@ -2520,7 +2520,7 @@ d_quat_@S@_norm_c(
     return d_internal_math_@S@_round_pair(n.high, n.low);
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_quat_@S@_norm(
     const @T@* _q
 )
@@ -2541,7 +2541,7 @@ d_quat_@S@_norm(
 // infinite one the direction of q's infinities. The pure body a constant
 // expression from C++14, the library one on the C library's square root, the
 // same value.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_normalize_c(
     @T@*       _out,
     const @T@* _q
@@ -2558,7 +2558,7 @@ d_quat_@S@_normalize_c(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_quat_@S@_normalize(
     @T@*       _out,
     const @T@* _q
@@ -2579,7 +2579,7 @@ d_quat_@S@_normalize(
 //   _out = _q times 1 / sqrt(x^2 + y^2 + z^2 + w^2), the reciprocal square
 // root a renderer's normalization takes, in the family's type and unscaled:
 // for |q|^2 within the type's range. A zero q is left as it is.
-D_MATH_FN_RT void
+D_INLINE void
 d_quat_@S@_normalize_fast(
     @T@*       _out,
     const @T@* _q
@@ -2629,7 +2629,7 @@ d_quat_@S@_normalize_fast(
 //   _out = _v rotated by the unit quaternion _q, v + w t + u x t with u the
 // vector part and t = 2 (u x v), in the family's type, without building a
 // matrix.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_rotate_fast(
     @T@*       _out,
     const @T@* _q,
@@ -2655,7 +2655,7 @@ d_quat_@S@_rotate_fast(
 // q not 0: each part the kernel's pair rounded once
 // (d_internal_quaternion_rotate_ldbl). v = 0 is left as it is; q = 0, or a NaN or
 // infinite part, gives a NaN in each part.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_rotate(
     @T@*       _out,
     const @T@* _q,
@@ -2701,7 +2701,7 @@ d_quat_@S@_rotate(
 // d_quat_@S@_to_matrix3_fast
 //   _out (3 x 3, by rows) = the rotation matrix of the unit quaternion _q, 1
 // - 2 (y^2 + z^2) and so on, in the family's type.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_to_matrix3_fast(
     @T@*       _out,
     const @T@* _q
@@ -2751,7 +2751,7 @@ d_quat_@S@_to_matrix3_fast(
 //   _out (3 x 3, by rows) = the rotation matrix of _q, any q not 0, each
 // entry the kernel's pair rounded once (d_internal_quaternion_to_matrix3_ldbl). q =
 // 0, or a NaN or infinite part, gives NaN entries.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_to_matrix3(
     @T@*       _out,
     const @T@* _q
@@ -2785,7 +2785,7 @@ d_quat_@S@_to_matrix3(
 //   _out (4 x 4, by rows) = the homogeneous rotation matrix: the 3 x 3 of
 // d_quat_@S@_to_matrix3_fast or d_quat_@S@_to_matrix3 in its upper left, the
 // identity's last row and column.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_to_matrix4_fast(
     @T@*       _out,
     const @T@* _q
@@ -2813,7 +2813,7 @@ d_quat_@S@_to_matrix4_fast(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_to_matrix4(
     @T@*       _out,
     const @T@* _q
@@ -2847,7 +2847,7 @@ d_quat_@S@_to_matrix4(
 // rounded once: to_matrix3's inverse, q or -q. A NaN or infinite entry gives
 // NaNs. The pure body a constant expression from C++14, the library one on the C
 // library's square root, the same value.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_from_matrix3_c(
     @T@*       _out,
     const @T@* _m
@@ -2865,7 +2865,7 @@ d_quat_@S@_from_matrix3_c(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_quat_@S@_from_matrix3(
     @T@*       _out,
     const @T@* _m
@@ -2886,7 +2886,7 @@ d_quat_@S@_from_matrix3(
 // d_quat_@S@_from_matrix4_c, d_quat_@S@_from_matrix4
 //   _out = the unit quaternion of the 4 x 4 matrix _m's upper-left 3 x 3
 // (d_quat_@S@_from_matrix3_c).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_from_matrix4_c(
     @T@*       _out,
     const @T@* _m
@@ -2901,7 +2901,7 @@ d_quat_@S@_from_matrix4_c(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_quat_@S@_from_matrix4(
     @T@*       _out,
     const @T@* _m
@@ -2923,7 +2923,7 @@ d_quat_@S@_from_matrix4(
 // perpendicular to a; a zero vector, the identity; a NaN or infinite part,
 // NaNs. The pure body a constant expression from C++14, the library one on the C
 // library's square root, the same value.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_from_two_vectors_c(
     @T@*       _out,
     const @T@* _a,
@@ -2943,7 +2943,7 @@ d_quat_@S@_from_two_vectors_c(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_quat_@S@_from_two_vectors(
     @T@*       _out,
     const @T@* _a,
@@ -2976,7 +2976,7 @@ d_quat_@S@_from_two_vectors(
 // the cheap curve between two rotations, whose speed varies along it. A NaN
 // or infinite part, of t too, gives NaNs. The pure body a constant expression
 // from C++14, the library one on the C library's square root, the same value.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_nlerp_c(
     @T@*       _out,
     const @T@* _a,
@@ -2997,7 +2997,7 @@ d_quat_@S@_nlerp_c(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_quat_@S@_nlerp(
     @T@*       _out,
     const @T@* _a,
@@ -3024,7 +3024,7 @@ d_quat_@S@_nlerp(
 // (d_internal_quaternion_slerp_c_ldbl), each part rounded once: the angle from
 // atan2 of the chords, accurate near 0, and a at t = 0, b or -b at t = 1,
 // exactly. A NaN or infinite part, of t too, gives NaNs.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_slerp_c(
     @T@*       _out,
     const @T@* _a,
@@ -3050,7 +3050,7 @@ d_quat_@S@_slerp_c(
 // atan2(|a - b|, |a + b|) by vector.h's scaled norms, the sines the library's,
 // each part the sum of the two products; NaNs where the arithmetic gives
 // them.
-D_MATH_FN_RT void
+D_INLINE void
 d_quat_@S@_slerp(
     @T@*       _out,
     const @T@* _a,
@@ -3122,7 +3122,7 @@ QUAT_TRIG = r"""
 //   _out = the rotation of _angle radians about _axis, which need not be a
 // unit vector: (axis sin(a/2) / |axis|, cos(a/2)). A zero axis names no
 // rotation: the identity.
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_quat_@S@_from_axis_angle@F@(
     @T@*       _out,
     const @T@* _axis,
@@ -3157,7 +3157,7 @@ d_quat_@S@_from_axis_angle@F@(
 // d_quat_@S@_from_unit_axis_angle@F@
 //   _out = (axis sin(a/2), cos(a/2)) for an axis the caller normalized (a
 // zero one gives (0, 0, 0, cos(a/2))).
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_quat_@S@_from_unit_axis_angle@F@(
     @T@*       _out,
     const @T@* _axis,
@@ -3183,7 +3183,7 @@ d_quat_@S@_from_unit_axis_angle@F@(
 QUAT_EXP = r"""
 // d_quat_@S@_@FN@_c, d_quat_@S@_@FN@
 //   _out = @DOC@
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quat_@S@_@FN@_c(
     @T@*       _out,
     const @T@* _q@PARAMS@
@@ -3224,7 +3224,7 @@ d_quat_@S@_@FN@_c(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_quat_@S@_@FN@(
     @T@*       _out,
     const @T@* _q@PARAMS@
@@ -3404,7 +3404,7 @@ TABLE OF CONTENTS
 #include "./exponential.h"     // d_internal_math_infinity_*
 #include "./float_order.h"     // d_internal_math_pow2_*
 #include "./matrix.h"          // d_matrix_identity_*
-#include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL, D_MATH_FN_RT
+#include "./math_common.h"     // D_CONSTEXPR_CPP14_INLINE, D_MATH_FN_KERNEL, D_INLINE
 #include "./power.h"           // d_internal_math_pair_sum_ldbl,
                                // _pair_product_ldbl
 #include "./tangent.h"         // d_math_atan2_* and ours
@@ -3421,7 +3421,7 @@ QUAT_ROOT_FORMS = (
     (5, "_c", "D_MATH_FN_KERNEL", "d_math_sqrt_c_ldbl", "Roots: the pure bodies'",
      "What takes a square root and no other real function, on the core's\n"
      "// _c root: a constant expression from C++14."),
-    (6, "", "D_MATH_FN_RT", "d_math_sqrt_ldbl", "Roots: the library bodies'",
+    (6, "", "D_INLINE", "d_math_sqrt_ldbl", "Roots: the library bodies'",
      "The same, on the C library's square root, correctly rounded as the\n"
      "// _c root is: the same bits, faster."),
 )
@@ -3433,25 +3433,25 @@ _QB = ("const @T@*", "_b")
 _QV = ("const @T@*", "_v")
 _QM = ("const @T@*", "_m")
 QUAT_OVERLOADS = [
-    ("D_MATH_FN", "void", "d_quaternion_multiply_fast_dbl", [_QO, _QA, _QB]),
-    ("D_MATH_FN", "void", "d_quaternion_multiply_dbl", [_QO, _QA, _QB]),
-    ("D_MATH_FN", "void", "d_quaternion_conjugate_dbl", [_QO, _QQ]),
-    ("D_MATH_FN", "void", "d_quaternion_inverse_dbl", [_QO, _QQ]),
-    ("D_MATH_FN", "void", "d_quaternion_divide_dbl", [_QO, _QA, _QB]),
-    ("D_MATH_FN", "void", "d_quaternion_left_divide_dbl", [_QO, _QA, _QB]),
-    ("D_MATH_FN", "@T@", "d_quaternion_norm_c_dbl", [_QQ]),
-    ("D_MATH_FN_RT", "@T@", "d_quaternion_norm_dbl", [_QQ]),
-    ("D_MATH_FN", "void", "d_quaternion_normalize_c_dbl", [_QO, _QQ]),
-    ("D_MATH_FN_RT", "void", "d_quaternion_normalize_dbl", [_QO, _QQ]),
-    ("D_MATH_FN_RT", "void", "d_quaternion_normalize_fast_dbl", [_QO, _QQ]),
-    ("D_MATH_FN", "void", "d_quaternion_rotate_fast_dbl", [_QO, _QQ, _QV]),
-    ("D_MATH_FN", "void", "d_quaternion_rotate_dbl", [_QO, _QQ, _QV]),
-    ("D_MATH_FN", "void", "d_quaternion_to_matrix3_fast_dbl", [_QO, _QQ]),
-    ("D_MATH_FN", "void", "d_quaternion_to_matrix3_dbl", [_QO, _QQ]),
-    ("D_MATH_FN", "void", "d_quaternion_to_matrix4_fast_dbl", [_QO, _QQ]),
-    ("D_MATH_FN", "void", "d_quaternion_to_matrix4_dbl", [_QO, _QQ]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_multiply_fast_dbl", [_QO, _QA, _QB]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_multiply_dbl", [_QO, _QA, _QB]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_conjugate_dbl", [_QO, _QQ]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_inverse_dbl", [_QO, _QQ]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_divide_dbl", [_QO, _QA, _QB]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_left_divide_dbl", [_QO, _QA, _QB]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_quaternion_norm_c_dbl", [_QQ]),
+    ("D_INLINE", "@T@", "d_quaternion_norm_dbl", [_QQ]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_normalize_c_dbl", [_QO, _QQ]),
+    ("D_INLINE", "void", "d_quaternion_normalize_dbl", [_QO, _QQ]),
+    ("D_INLINE", "void", "d_quaternion_normalize_fast_dbl", [_QO, _QQ]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_rotate_fast_dbl", [_QO, _QQ, _QV]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_rotate_dbl", [_QO, _QQ, _QV]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_to_matrix3_fast_dbl", [_QO, _QQ]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_to_matrix3_dbl", [_QO, _QQ]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_to_matrix4_fast_dbl", [_QO, _QQ]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_quaternion_to_matrix4_dbl", [_QO, _QQ]),
 ]
-for _f, _m in (("_c", "D_MATH_FN"), ("", "D_MATH_FN_RT")):
+for _f, _m in (("_c", "D_CONSTEXPR_CPP14_INLINE"), ("", "D_INLINE")):
     QUAT_OVERLOADS += [
         (_m, "void", "d_quaternion_from_matrix3" + _f + "_dbl", [_QO, _QM]),
         (_m, "void", "d_quaternion_from_matrix4" + _f + "_dbl", [_QO, _QM]),
@@ -3579,7 +3579,7 @@ def quaternion():
         upper = prose.upper()
         forms = ""
         for f, rt in (("_c", ""), ("", "_RT")):
-            forms += QUAT_TRIG.replace("@F@", f).replace("@RT@", rt)
+            forms += QUAT_TRIG.replace("@F@", f).replace("@RT@", rt).replace("@FNQ@", "D_INLINE" if rt else "D_CONSTEXPR_CPP14_INLINE")
         exps = ""
         for fn, doc, params, kargs, cextra, nextra, plain in QUAT_EXP_SPECS:
             exps += (QUAT_EXP.replace("@PLAIN_BODY@", plain.rstrip("\n"))
@@ -3613,7 +3613,7 @@ QUAT_NARROW_D2 = {"f": r"""// d_internal_quaternion_narrow_d2_f
 // and where it lands on a midpoint between two floats the low part's sign;
 // a finite sum past float's range an infinity, but for the midpoint above
 // the largest finite float with the sum below it.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_narrow_d2_f(
     float*                                _out,
     const struct dj_internal_math_pair_dbl* _p,
@@ -3680,7 +3680,7 @@ d_internal_quaternion_narrow_d2_f(
 }
 """, "d": r"""// d_internal_quaternion_narrow_d2_dbl
 //   _out = each of _p's _n pairs' high part, the sum rounded once.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_narrow_d2_dbl(
     double*                               _out,
     const struct dj_internal_math_pair_dbl* _p,
