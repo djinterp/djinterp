@@ -69,6 +69,7 @@
 #include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
 #include "../../env/redis/env_redis.h"
 #include "../database_connection.hpp"
+#include "./redis_codes.hpp"  // its enums' values
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
                                                    // uint32_t, uint8_t,
@@ -633,11 +634,12 @@ enum class redis_connection_mode : re_std::uint8_t
 
 // redis_resp_version
 //   enumeration: wire protocol version to negotiate via HELLO.
+// Values: redis_codes.hpp, 1.
 enum class redis_resp_version : re_std::uint8_t
 {
-    auto_negotiate = 0,     // let the client decide
-    resp2          = 2,     // legacy RESP2
-    resp3          = 3      // RESP3 (Redis 6+)
+    auto_negotiate = D_REDIS_RESP_VERSION_AUTO_NEGOTIATE_V,
+    resp2          = D_REDIS_RESP_VERSION_RESP2_V,
+    resp3          = D_REDIS_RESP_VERSION_RESP3_V
 };
 
 // redis_tls_mode

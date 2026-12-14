@@ -82,6 +82,7 @@
 #include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
 #include "../../env/cassandra/env_cassandra.h"
 #include "../database_connection.hpp"
+#include "./cassandra_codes.hpp"  // its enums' values
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
                                                    // uint32_t, uint8_t
@@ -780,13 +781,13 @@ enum class cassandra_batch_type : re_std::uint8_t
 
 // cassandra_protocol_version
 //   enumeration: native protocol version negotiated with the
-// coordinator.
+// coordinator. Values: cassandra_codes.hpp, 1.
 enum class cassandra_protocol_version : re_std::uint8_t
 {
-    auto_negotiate = 0,
-    v3             = 3,
-    v4             = 4,
-    v5             = 5
+    auto_negotiate = D_CASSANDRA_PROTOCOL_VERSION_AUTO_NEGOTIATE_V,
+    v3             = D_CASSANDRA_PROTOCOL_VERSION_V3_V,
+    v4             = D_CASSANDRA_PROTOCOL_VERSION_V4_V,
+    v5             = D_CASSANDRA_PROTOCOL_VERSION_V5_V
 };
 
 // cassandra_compression

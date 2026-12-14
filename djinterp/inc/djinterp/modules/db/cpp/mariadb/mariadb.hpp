@@ -109,6 +109,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"            // framework root
 #include "mariadb_face.hpp"  // face::mariadb
+#include "./mariadb_codes.hpp"  // its enums' values
 #include "../../env/mariadb/env_mariadb.h"            // D_ENV_MARIADB_*
 #include "../../../../cpp/meta/type_utility.hpp"      // clean_t
 #include "../database.hpp"                         // the vocabulary
@@ -136,58 +137,39 @@ namespace mariadb {
 // mysql_field_type
 //   enumeration: native MySQL/MariaDB wire protocol field type constants.
 // values correspond 1:1 with the MYSQL_TYPE_* macros from mysql_com.h.
+// Values: mariadb_codes.hpp, 1.
 enum class mysql_field_type : re_std::uint16_t
 {
-    // integer types
-    type_tiny         = 0x01,   // TINYINT           (1 byte)
-    type_short        = 0x02,   // SMALLINT          (2 bytes)
-    type_long         = 0x03,   // INT               (4 bytes)
-    type_float        = 0x04,   // FLOAT             (4 bytes)
-    type_double       = 0x05,   // DOUBLE            (8 bytes)
-    type_null         = 0x06,   // NULL
-    type_timestamp    = 0x07,   // TIMESTAMP
-    type_longlong     = 0x08,   // BIGINT            (8 bytes)
-    type_int24        = 0x09,   // MEDIUMINT         (3 bytes)
-
-    // date and time types
-    type_date         = 0x0A,   // DATE
-    type_time         = 0x0B,   // TIME
-    type_datetime     = 0x0C,   // DATETIME
-    type_year         = 0x0D,   // YEAR
-
-    // newdate is internal; exposed for completeness
-    type_newdate      = 0x0E,   // internal DATE representation
-
-    // string types
-    type_varchar      = 0x0F,   // VARCHAR (wire protocol)
-    type_bit          = 0x10,   // BIT
-
-    // high-precision temporal (MySQL 5.6+ / MariaDB 10.0+)
-    type_timestamp2   = 0x11,   // TIMESTAMP with fractional seconds
-    type_datetime2    = 0x12,   // DATETIME  with fractional seconds
-    type_time2        = 0x13,   // TIME      with fractional seconds
-
-    // JSON
-    // MySQL 5.7.8+ uses 0xF5 for native binary JSON. MariaDB's JSON
-    // alias maps to LONGTEXT (0xFB) with a CHECK constraint; it does
-    // NOT send 0xF5 over the wire. See mariadb_field_type below.
-    type_json         = 0xF5,   // MySQL native JSON
-
-    // decimal types
-    type_newdecimal   = 0xF6,   // DECIMAL (high-precision, post-4.1)
-    type_enum         = 0xF7,   // ENUM
-    type_set          = 0xF8,   // SET
-
-    // blob/text types
-    type_tiny_blob    = 0xF9,   // TINYBLOB   / TINYTEXT
-    type_medium_blob  = 0xFA,   // MEDIUMBLOB / MEDIUMTEXT
-    type_long_blob    = 0xFB,   // LONGBLOB   / LONGTEXT
-    type_blob         = 0xFC,   // BLOB       / TEXT
-
-    // variable-length and spatial types
-    type_var_string   = 0xFD,   // VARCHAR (legacy encoding)
-    type_string       = 0xFE,   // CHAR / BINARY
-    type_geometry     = 0xFF    // spatial geometry
+    type_tiny        = D_MYSQL_FIELD_TYPE_TINY_V,
+    type_short       = D_MYSQL_FIELD_TYPE_SHORT_V,
+    type_long        = D_MYSQL_FIELD_TYPE_LONG_V,
+    type_float       = D_MYSQL_FIELD_TYPE_FLOAT_V,
+    type_double      = D_MYSQL_FIELD_TYPE_DOUBLE_V,
+    type_null        = D_MYSQL_FIELD_TYPE_NULL_V,
+    type_timestamp   = D_MYSQL_FIELD_TYPE_TIMESTAMP_V,
+    type_longlong    = D_MYSQL_FIELD_TYPE_LONGLONG_V,
+    type_int24       = D_MYSQL_FIELD_TYPE_INT24_V,
+    type_date        = D_MYSQL_FIELD_TYPE_DATE_V,
+    type_time        = D_MYSQL_FIELD_TYPE_TIME_V,
+    type_datetime    = D_MYSQL_FIELD_TYPE_DATETIME_V,
+    type_year        = D_MYSQL_FIELD_TYPE_YEAR_V,
+    type_newdate     = D_MYSQL_FIELD_TYPE_NEWDATE_V,
+    type_varchar     = D_MYSQL_FIELD_TYPE_VARCHAR_V,
+    type_bit         = D_MYSQL_FIELD_TYPE_BIT_V,
+    type_timestamp2  = D_MYSQL_FIELD_TYPE_TIMESTAMP2_V,
+    type_datetime2   = D_MYSQL_FIELD_TYPE_DATETIME2_V,
+    type_time2       = D_MYSQL_FIELD_TYPE_TIME2_V,
+    type_json        = D_MYSQL_FIELD_TYPE_JSON_V,
+    type_newdecimal  = D_MYSQL_FIELD_TYPE_NEWDECIMAL_V,
+    type_enum        = D_MYSQL_FIELD_TYPE_ENUM_V,
+    type_set         = D_MYSQL_FIELD_TYPE_SET_V,
+    type_tiny_blob   = D_MYSQL_FIELD_TYPE_TINY_BLOB_V,
+    type_medium_blob = D_MYSQL_FIELD_TYPE_MEDIUM_BLOB_V,
+    type_long_blob   = D_MYSQL_FIELD_TYPE_LONG_BLOB_V,
+    type_blob        = D_MYSQL_FIELD_TYPE_BLOB_V,
+    type_var_string  = D_MYSQL_FIELD_TYPE_VAR_STRING_V,
+    type_string      = D_MYSQL_FIELD_TYPE_STRING_V,
+    type_geometry    = D_MYSQL_FIELD_TYPE_GEOMETRY_V
 };
 
 

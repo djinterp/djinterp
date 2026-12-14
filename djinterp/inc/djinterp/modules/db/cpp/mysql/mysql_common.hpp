@@ -125,6 +125,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"            // framework root
 #include "../mariadb/mariadb_face.hpp"  // face::mariadb, the layer
+#include "./mysql_common_codes.hpp"     // its enums' values
 #include "../../config/c/mariadb/cfg_mariadb_common.h"                   // the charset
 #include "../../env/mysql/env_mysql_common.h"           // D_ENV_MYSQL_*
 #include "../../../../cpp/meta/type_utility.hpp"      // clean_t
@@ -153,27 +154,28 @@ namespace mysql {
 // mysql_client_flag
 //   enumeration: portable client flags for mysql_real_connect().
 // values mirror the CLIENT_* macros from the MySQL wire protocol.
+// Values: mysql_common_codes.hpp, 1.
 enum class mysql_client_flag : unsigned long
 {
-    none               = 0x00000000,
-    long_password      = 0x00000001,
-    found_rows         = 0x00000002,
-    long_flag          = 0x00000004,
-    connect_with_db    = 0x00000008,
-    no_schema          = 0x00000010,
-    compress           = 0x00000020,
-    local_files        = 0x00000080,
-    ignore_space       = 0x00000100,
-    protocol_41        = 0x00000200,
-    interactive        = 0x00000400,
-    ssl                = 0x00000800,
-    transactions       = 0x00002000,
-    secure_connection  = 0x00008000,
-    multi_statements   = 0x00010000,
-    multi_results      = 0x00020000,
-    ps_multi_results   = 0x00040000,
-    plugin_auth        = 0x00080000,
-    remember_options   = 0x80000000
+    none              = D_MYSQL_CLIENT_FLAG_NONE_V,
+    long_password     = D_MYSQL_CLIENT_FLAG_LONG_PASSWORD_V,
+    found_rows        = D_MYSQL_CLIENT_FLAG_FOUND_ROWS_V,
+    long_flag         = D_MYSQL_CLIENT_FLAG_LONG_FLAG_V,
+    connect_with_db   = D_MYSQL_CLIENT_FLAG_CONNECT_WITH_DB_V,
+    no_schema         = D_MYSQL_CLIENT_FLAG_NO_SCHEMA_V,
+    compress          = D_MYSQL_CLIENT_FLAG_COMPRESS_V,
+    local_files       = D_MYSQL_CLIENT_FLAG_LOCAL_FILES_V,
+    ignore_space      = D_MYSQL_CLIENT_FLAG_IGNORE_SPACE_V,
+    protocol_41       = D_MYSQL_CLIENT_FLAG_PROTOCOL_41_V,
+    interactive       = D_MYSQL_CLIENT_FLAG_INTERACTIVE_V,
+    ssl               = D_MYSQL_CLIENT_FLAG_SSL_V,
+    transactions      = D_MYSQL_CLIENT_FLAG_TRANSACTIONS_V,
+    secure_connection = D_MYSQL_CLIENT_FLAG_SECURE_CONNECTION_V,
+    multi_statements  = D_MYSQL_CLIENT_FLAG_MULTI_STATEMENTS_V,
+    multi_results     = D_MYSQL_CLIENT_FLAG_MULTI_RESULTS_V,
+    ps_multi_results  = D_MYSQL_CLIENT_FLAG_PS_MULTI_RESULTS_V,
+    plugin_auth       = D_MYSQL_CLIENT_FLAG_PLUGIN_AUTH_V,
+    remember_options  = D_MYSQL_CLIENT_FLAG_REMEMBER_OPTIONS_V
 };
 
 // 1.2    Operators

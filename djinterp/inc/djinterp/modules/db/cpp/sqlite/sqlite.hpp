@@ -139,6 +139,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"          // framework root
 #include "sqlite_face.hpp"  // face::sqlite, the layer
+#include "./sqlite_codes.hpp"  // its enums' values
 #include "../../env/sqlite/env_sqlite.h"            // D_ENV_SQLITE_*
 #include "../../../../cpp/meta/type_utility.hpp"    // clean_t
 #include "../database_connection.hpp"            // database_connection
@@ -394,23 +395,21 @@ sqlite_affinity sqlite_column_type_to_affinity(
 //------------------------------------------------------------------------------
 // 3.1.1
 // sqlite_open_flag
-//   enumeration: flags for sqlite3_open_v2().
+//   enumeration: flags for sqlite3_open_v2(). Values: sqlite_codes.hpp, 1.
 enum class sqlite_open_flag : int
 {
-    readonly        = 0x00000001,   // SQLITE_OPEN_READONLY
-    readwrite       = 0x00000002,   // SQLITE_OPEN_READWRITE
-    create          = 0x00000004,   // SQLITE_OPEN_CREATE
-    uri             = 0x00000040,   // SQLITE_OPEN_URI
-    memory          = 0x00000080,   // SQLITE_OPEN_MEMORY
-    nomutex         = 0x00008000,   // SQLITE_OPEN_NOMUTEX
-    fullmutex       = 0x00010000,   // SQLITE_OPEN_FULLMUTEX
-    shared_cache    = 0x00020000,   // SQLITE_OPEN_SHAREDCACHE
-    private_cache   = 0x00040000,   // SQLITE_OPEN_PRIVATECACHE
-    nofollow        = 0x01000000,   // SQLITE_OPEN_NOFOLLOW (3.31+)
-
-    // common combinations
-    read_only       = 0x00000001,
-    read_write      = 0x00000002 | 0x00000004
+    readonly      = D_SQLITE_OPEN_FLAG_READONLY_V,
+    readwrite     = D_SQLITE_OPEN_FLAG_READWRITE_V,
+    create        = D_SQLITE_OPEN_FLAG_CREATE_V,
+    uri           = D_SQLITE_OPEN_FLAG_URI_V,
+    memory        = D_SQLITE_OPEN_FLAG_MEMORY_V,
+    nomutex       = D_SQLITE_OPEN_FLAG_NOMUTEX_V,
+    fullmutex     = D_SQLITE_OPEN_FLAG_FULLMUTEX_V,
+    shared_cache  = D_SQLITE_OPEN_FLAG_SHARED_CACHE_V,
+    private_cache = D_SQLITE_OPEN_FLAG_PRIVATE_CACHE_V,
+    nofollow      = D_SQLITE_OPEN_FLAG_NOFOLLOW_V,
+    read_only     = D_SQLITE_OPEN_FLAG_READ_ONLY_V,
+    read_write    = D_SQLITE_OPEN_FLAG_READ_WRITE_V
 };
 
 // 3.2    Operators

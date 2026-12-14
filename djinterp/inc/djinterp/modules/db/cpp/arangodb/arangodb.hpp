@@ -75,6 +75,7 @@
 #include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
 #include "../../env/arangodb/env_arangodb.h"
 #include "../database_connection.hpp"
+#include "./arangodb_codes.hpp"  // its enums' values
 
 
 NS_DJINTERP
@@ -93,28 +94,28 @@ namespace arangodb {
 // Source: VelocyPack specification and velocypack/velocypack-common.h.
 
 // vpack_type
-//   enumeration: VelocyPack value types.
+//   enumeration: VelocyPack value types. Values: arangodb_codes.hpp, 1.
 enum class vpack_type : re_std::uint8_t
 {
-    type_none       = 0x00,     // none / uninitialized
-    type_null       = 0x18,     // JSON null
-    type_bool_false = 0x19,     // JSON false
-    type_bool_true  = 0x1A,     // JSON true
-    type_double     = 0x1B,     // IEEE 754 double
-    type_utc_date   = 0x1C,     // UTC date (milliseconds since epoch)
-    type_external   = 0x1D,     // external pointer
-    type_min_key    = 0x1E,     // sort-before-everything sentinel
-    type_max_key    = 0x1F,     // sort-after-everything sentinel
-    type_int        = 0x20,     // signed integer (1-8 bytes)
-    type_uint       = 0x28,     // unsigned integer (1-8 bytes)
-    type_small_int  = 0x30,     // small integer (-6 to 9)
-    type_string     = 0x40,     // UTF-8 string (short, 1-byte length)
-    type_long_string= 0xBF,     // UTF-8 string (long, 8-byte length)
-    type_binary     = 0xC0,     // binary data (1-byte length)
-    type_bcd        = 0xC8,     // BCD (binary-coded decimal)
-    type_array       = 0x01,    // JSON array (compact)
-    type_object     = 0x0B,     // JSON object (compact)
-    type_custom     = 0xF0      // custom extension type
+    type_none        = D_VPACK_TYPE_NONE_V,
+    type_null        = D_VPACK_TYPE_NULL_V,
+    type_bool_false  = D_VPACK_TYPE_BOOL_FALSE_V,
+    type_bool_true   = D_VPACK_TYPE_BOOL_TRUE_V,
+    type_double      = D_VPACK_TYPE_DOUBLE_V,
+    type_utc_date    = D_VPACK_TYPE_UTC_DATE_V,
+    type_external    = D_VPACK_TYPE_EXTERNAL_V,
+    type_min_key     = D_VPACK_TYPE_MIN_KEY_V,
+    type_max_key     = D_VPACK_TYPE_MAX_KEY_V,
+    type_int         = D_VPACK_TYPE_INT_V,
+    type_uint        = D_VPACK_TYPE_UINT_V,
+    type_small_int   = D_VPACK_TYPE_SMALL_INT_V,
+    type_string      = D_VPACK_TYPE_STRING_V,
+    type_long_string = D_VPACK_TYPE_LONG_STRING_V,
+    type_binary      = D_VPACK_TYPE_BINARY_V,
+    type_bcd         = D_VPACK_TYPE_BCD_V,
+    type_array       = D_VPACK_TYPE_ARRAY_V,
+    type_object      = D_VPACK_TYPE_OBJECT_V,
+    type_custom      = D_VPACK_TYPE_CUSTOM_V
 };
 
 

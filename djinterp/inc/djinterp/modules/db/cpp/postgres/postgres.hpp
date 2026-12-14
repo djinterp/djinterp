@@ -135,6 +135,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/djinterp.hpp"              // framework root
 #include "postgres_face.hpp"  // face::postgres, the
                                                      // layer
+#include "./postgres_codes.hpp"  // its enums' values
 #include "../../env/postgres/env_postgres.h"            // D_ENV_PG_*
 #include "../../../../cpp/meta/type_utility.hpp"        // clean_t
 #include "../database_connection.hpp"                // database_connection
@@ -162,110 +163,76 @@ namespace postgres {
 // 1.1.1
 // pg_oid
 //   enumeration: well-known PostgreSQL type OIDs for built-in types.
+// Values: postgres_codes.hpp, 1.
 enum class pg_oid : unsigned int
 {
-    // boolean
-    oid_bool           = 16,
-
-    // binary
-    oid_bytea          = 17,
-
-    // integer family
-    oid_int8           = 20,        // BIGINT
-    oid_int2           = 21,        // SMALLINT
-    oid_int4           = 23,        // INTEGER
-    oid_oid            = 26,        // OID type itself
-
-    // floating point and numeric
-    oid_float4         = 700,       // REAL
-    oid_float8         = 701,       // DOUBLE PRECISION
-    oid_numeric        = 1700,      // NUMERIC / DECIMAL
-    oid_money          = 790,       // MONEY
-
-    // character types
-    oid_char           = 18,        // "char" (single byte)
-    oid_name           = 19,        // name (63-byte identifier)
-    oid_text           = 25,        // TEXT
-    oid_varchar        = 1043,      // CHARACTER VARYING
-    oid_bpchar         = 1042,      // CHARACTER (blank-padded)
-
-    // date and time
-    oid_date           = 1082,      // DATE
-    oid_time           = 1083,      // TIME WITHOUT TIME ZONE
-    oid_timetz         = 1266,      // TIME WITH TIME ZONE
-    oid_timestamp      = 1114,      // TIMESTAMP WITHOUT TIME ZONE
-    oid_timestamptz    = 1184,      // TIMESTAMP WITH TIME ZONE
-    oid_interval       = 1186,      // INTERVAL
-
-    // network address types
-    oid_inet           = 869,       // INET (IPv4/IPv6 host address)
-    oid_cidr           = 650,       // CIDR (IPv4/IPv6 network)
-    oid_macaddr        = 829,       // MAC address (6 bytes)
-    oid_macaddr8       = 774,       // MAC address (8 bytes, PG 10+)
-
-    // geometric types
-    oid_point          = 600,
-    oid_line           = 628,
-    oid_lseg           = 601,
-    oid_box            = 603,
-    oid_path           = 602,
-    oid_polygon        = 604,
-    oid_circle         = 718,
-
-    // JSON types
-    oid_json           = 114,       // JSON (text-based, PG 9.2+)
-    oid_jsonb          = 3802,      // JSONB (binary, PG 9.4+)
-    oid_jsonpath       = 4072,      // JSONPATH (PG 12+)
-
-    // UUID
-    oid_uuid           = 2950,
-
-    // XML
-    oid_xml            = 142,
-
-    // bit string
-    oid_bit            = 1560,      // BIT
-    oid_varbit         = 1562,      // BIT VARYING
-
-    // range types (PG 9.2+)
-    oid_int4range      = 3904,
-    oid_int8range      = 3926,
-    oid_numrange       = 3906,
-    oid_tsrange        = 3908,
-    oid_tstzrange      = 3910,
-    oid_daterange      = 3912,
-
-    // multirange types (PG 14+)
-    oid_int4multirange = 4451,
-    oid_int8multirange = 4536,
-    oid_nummultirange  = 4532,
-    oid_tsmultirange   = 4533,
-    oid_tstzmultirange = 4534,
-    oid_datemultirange = 4535,
-
-    // array types (OID of the array version of common types)
-    oid_bool_array     = 1000,
-    oid_int2_array     = 1005,
-    oid_int4_array     = 1007,
-    oid_int8_array     = 1016,
-    oid_float4_array   = 1021,
-    oid_float8_array   = 1022,
-    oid_text_array     = 1009,
-    oid_varchar_array  = 1015,
-    oid_uuid_array     = 2951,
-    oid_jsonb_array    = 3807,
-
-    // pseudo-types and internal
-    oid_void           = 2278,
-    oid_record         = 2249,      // anonymous composite
-    oid_unknown        = 705,
-
-    // tsvector / tsquery (full-text search)
-    oid_tsvector       = 3614,
-    oid_tsquery        = 3615,
-
-    // large object
-    oid_pg_lsn         = 3220       // pg_lsn (WAL position)
+    oid_bool           = D_PG_OID_BOOL_V,
+    oid_bytea          = D_PG_OID_BYTEA_V,
+    oid_int8           = D_PG_OID_INT8_V,
+    oid_int2           = D_PG_OID_INT2_V,
+    oid_int4           = D_PG_OID_INT4_V,
+    oid_oid            = D_PG_OID_OID_V,
+    oid_float4         = D_PG_OID_FLOAT4_V,
+    oid_float8         = D_PG_OID_FLOAT8_V,
+    oid_numeric        = D_PG_OID_NUMERIC_V,
+    oid_money          = D_PG_OID_MONEY_V,
+    oid_char           = D_PG_OID_CHAR_V,
+    oid_name           = D_PG_OID_NAME_V,
+    oid_text           = D_PG_OID_TEXT_V,
+    oid_varchar        = D_PG_OID_VARCHAR_V,
+    oid_bpchar         = D_PG_OID_BPCHAR_V,
+    oid_date           = D_PG_OID_DATE_V,
+    oid_time           = D_PG_OID_TIME_V,
+    oid_timetz         = D_PG_OID_TIMETZ_V,
+    oid_timestamp      = D_PG_OID_TIMESTAMP_V,
+    oid_timestamptz    = D_PG_OID_TIMESTAMPTZ_V,
+    oid_interval       = D_PG_OID_INTERVAL_V,
+    oid_inet           = D_PG_OID_INET_V,
+    oid_cidr           = D_PG_OID_CIDR_V,
+    oid_macaddr        = D_PG_OID_MACADDR_V,
+    oid_macaddr8       = D_PG_OID_MACADDR8_V,
+    oid_point          = D_PG_OID_POINT_V,
+    oid_line           = D_PG_OID_LINE_V,
+    oid_lseg           = D_PG_OID_LSEG_V,
+    oid_box            = D_PG_OID_BOX_V,
+    oid_path           = D_PG_OID_PATH_V,
+    oid_polygon        = D_PG_OID_POLYGON_V,
+    oid_circle         = D_PG_OID_CIRCLE_V,
+    oid_json           = D_PG_OID_JSON_V,
+    oid_jsonb          = D_PG_OID_JSONB_V,
+    oid_jsonpath       = D_PG_OID_JSONPATH_V,
+    oid_uuid           = D_PG_OID_UUID_V,
+    oid_xml            = D_PG_OID_XML_V,
+    oid_bit            = D_PG_OID_BIT_V,
+    oid_varbit         = D_PG_OID_VARBIT_V,
+    oid_int4range      = D_PG_OID_INT4RANGE_V,
+    oid_int8range      = D_PG_OID_INT8RANGE_V,
+    oid_numrange       = D_PG_OID_NUMRANGE_V,
+    oid_tsrange        = D_PG_OID_TSRANGE_V,
+    oid_tstzrange      = D_PG_OID_TSTZRANGE_V,
+    oid_daterange      = D_PG_OID_DATERANGE_V,
+    oid_int4multirange = D_PG_OID_INT4MULTIRANGE_V,
+    oid_int8multirange = D_PG_OID_INT8MULTIRANGE_V,
+    oid_nummultirange  = D_PG_OID_NUMMULTIRANGE_V,
+    oid_tsmultirange   = D_PG_OID_TSMULTIRANGE_V,
+    oid_tstzmultirange = D_PG_OID_TSTZMULTIRANGE_V,
+    oid_datemultirange = D_PG_OID_DATEMULTIRANGE_V,
+    oid_bool_array     = D_PG_OID_BOOL_ARRAY_V,
+    oid_int2_array     = D_PG_OID_INT2_ARRAY_V,
+    oid_int4_array     = D_PG_OID_INT4_ARRAY_V,
+    oid_int8_array     = D_PG_OID_INT8_ARRAY_V,
+    oid_float4_array   = D_PG_OID_FLOAT4_ARRAY_V,
+    oid_float8_array   = D_PG_OID_FLOAT8_ARRAY_V,
+    oid_text_array     = D_PG_OID_TEXT_ARRAY_V,
+    oid_varchar_array  = D_PG_OID_VARCHAR_ARRAY_V,
+    oid_uuid_array     = D_PG_OID_UUID_ARRAY_V,
+    oid_jsonb_array    = D_PG_OID_JSONB_ARRAY_V,
+    oid_void           = D_PG_OID_VOID_V,
+    oid_record         = D_PG_OID_RECORD_V,
+    oid_unknown        = D_PG_OID_UNKNOWN_V,
+    oid_tsvector       = D_PG_OID_TSVECTOR_V,
+    oid_tsquery        = D_PG_OID_TSQUERY_V,
+    oid_pg_lsn         = D_PG_OID_PG_LSN_V
 };
 
 

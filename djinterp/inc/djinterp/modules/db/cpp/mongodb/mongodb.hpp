@@ -150,6 +150,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"            // framework root
 #include "mongodb_face.hpp"  // face::mongodb, the layer
+#include "./mongodb_codes.hpp"  // its enums' values
 #include "../../env/mongodb/env_mongodb.h"            // D_ENV_MONGO_*
 #include "../../../../cpp/meta/type_utility.hpp"      // clean_t
 #include "../database_connection.hpp"              // database_connection;
@@ -175,31 +176,31 @@ namespace mongodb {
 //------------------------------------------------------------------------------
 // 1.1.1
 // bson_type
-//   enum: the BSON specification's type codes.
+//   enum: the BSON specification's type codes. Values: mongodb_codes.hpp, 1.
 enum class bson_type : re_std::uint8_t
 {
-    type_eod         = 0x00,  // the end of a document
-    type_double      = 0x01,  // a 64-bit IEEE 754 floating point number
-    type_utf8        = 0x02,  // UTF-8 text
-    type_document    = 0x03,  // an embedded document
-    type_array       = 0x04,  // an array
-    type_binary      = 0x05,  // bytes, with a subtype
-    type_undefined   = 0x06,  // undefined (deprecated)
-    type_oid         = 0x07,  // an ObjectId, 12 bytes
-    type_bool        = 0x08,  // a boolean
-    type_date_time   = 0x09,  // a UTC point in time, in milliseconds
-    type_null        = 0x0A,  // null
-    type_regex       = 0x0B,  // a regular expression
-    type_dbpointer   = 0x0C,  // a DBPointer (deprecated)
-    type_code        = 0x0D,  // JavaScript code
-    type_symbol      = 0x0E,  // a symbol (deprecated)
-    type_codewscope  = 0x0F,  // JavaScript code with a scope (deprecated)
-    type_int32       = 0x10,  // a 32-bit integer
-    type_timestamp   = 0x11,  // the replication log's timestamp
-    type_int64       = 0x12,  // a 64-bit integer
-    type_decimal128  = 0x13,  // a 128-bit decimal (IEEE 754-2008)
-    type_maxkey      = 0x7F,  // MaxKey
-    type_minkey      = 0xFF   // MinKey
+    type_eod        = D_BSON_TYPE_EOD_V,
+    type_double     = D_BSON_TYPE_DOUBLE_V,
+    type_utf8       = D_BSON_TYPE_UTF8_V,
+    type_document   = D_BSON_TYPE_DOCUMENT_V,
+    type_array      = D_BSON_TYPE_ARRAY_V,
+    type_binary     = D_BSON_TYPE_BINARY_V,
+    type_undefined  = D_BSON_TYPE_UNDEFINED_V,
+    type_oid        = D_BSON_TYPE_OID_V,
+    type_bool       = D_BSON_TYPE_BOOL_V,
+    type_date_time  = D_BSON_TYPE_DATE_TIME_V,
+    type_null       = D_BSON_TYPE_NULL_V,
+    type_regex      = D_BSON_TYPE_REGEX_V,
+    type_dbpointer  = D_BSON_TYPE_DBPOINTER_V,
+    type_code       = D_BSON_TYPE_CODE_V,
+    type_symbol     = D_BSON_TYPE_SYMBOL_V,
+    type_codewscope = D_BSON_TYPE_CODEWSCOPE_V,
+    type_int32      = D_BSON_TYPE_INT32_V,
+    type_timestamp  = D_BSON_TYPE_TIMESTAMP_V,
+    type_int64      = D_BSON_TYPE_INT64_V,
+    type_decimal128 = D_BSON_TYPE_DECIMAL128_V,
+    type_maxkey     = D_BSON_TYPE_MAXKEY_V,
+    type_minkey     = D_BSON_TYPE_MINKEY_V
 };
 
 // 1.2    To and from field_type
