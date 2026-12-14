@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./ftp_tests.h"  // the suite
 // std
@@ -2196,19 +2196,19 @@ t_timeouts(void)
 }
 
 // dj_tests_ftp_case
-//   struct: a row of D_TESTS_FTP_CASES: a test's name, or NULL to go on in the
-// test above, and the function that makes its checks.
+//   struct: a row of dj_internal_tests_ftp_cases: a test's name, or NULL to
+// go on in the test above, and the function that makes its checks.
 struct dj_tests_ftp_case
 {
     const char* name;
     void        (*run)(void);
 };
 
-// D_TESTS_FTP_CASES
+// dj_internal_tests_ftp_cases
 //   constant: the suite's tests, in the order run. A row with no name runs
 // in the test above it: it continues a scenario cut where it ran past 75
 // lines.
-static const struct dj_tests_ftp_case D_TESTS_FTP_CASES[] =
+static const struct dj_tests_ftp_case dj_internal_tests_ftp_cases[] =
 {
     { "replies",         t_replies },
     { NULL,              t_replies_2 },
@@ -2240,18 +2240,18 @@ static const struct dj_tests_ftp_case D_TESTS_FTP_CASES[] =
 /*
 d_tests_ftp
   The suite's section: opens module ftp, then a test per named row of
-  D_TESTS_FTP_CASES. True if every check passed.
+  dj_internal_tests_ftp_cases. True if every check passed.
   Tests the following:
-  - every row of D_TESTS_FTP_CASES, in order, each a test of its own, over the
-    scripted transport and loopback sockets
+  - every row of dj_internal_tests_ftp_cases, in order, each a test of its
+    own, over the scripted transport and loopback sockets
 */
 bool
 d_tests_ftp(
     struct dj_test_suite* _suite
 )
 {
-    const size_t COUNT  = sizeof(D_TESTS_FTP_CASES) /
-                          sizeof(D_TESTS_FTP_CASES[0]);
+    const size_t COUNT  = sizeof(dj_internal_tests_ftp_cases) /
+                          sizeof(dj_internal_tests_ftp_cases[0]);
     const size_t before = g_failed;
 
     g_suite = _suite;
@@ -2269,13 +2269,13 @@ d_tests_ftp(
     for (size_t i = 0u; i < COUNT; ++i)
     {
         // a named row opens a test; the rows after it belong to it
-        if (D_TESTS_FTP_CASES[i].name)
+        if (dj_internal_tests_ftp_cases[i].name)
         {
             (void)d_test_suite_test(_suite,
-                                    D_TESTS_FTP_CASES[i].name);
+                                    dj_internal_tests_ftp_cases[i].name);
         }
 
-        D_TESTS_FTP_CASES[i].run();
+        dj_internal_tests_ftp_cases[i].run();
     }
 
     return (g_failed == before);

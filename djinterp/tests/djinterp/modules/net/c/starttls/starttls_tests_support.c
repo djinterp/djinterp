@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./starttls_tests.h"  // corresponding header
 // std
@@ -133,9 +133,9 @@ d_tests_starttls_smtp_reply(
     return D_STARTTLS_OK;
 }
 
-// d_tests_starttls_smtp_negotiator
+// dj_tests_starttls_smtp_negotiator
 //   constant: the SMTP-like negotiator.
-const struct dj_starttls_negotiator d_tests_starttls_smtp_negotiator =
+const struct dj_starttls_negotiator dj_tests_starttls_smtp_negotiator =
 {
     .name    = "SMTP-like",
     .request = d_tests_starttls_smtp_request,

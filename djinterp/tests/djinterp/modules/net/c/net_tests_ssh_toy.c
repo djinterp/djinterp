@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_ssh_toy.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./net_tests_ssh_toy.h"  // corresponding header
 // std
@@ -61,7 +61,7 @@ static const char* const HOST = "ssh.example";
 
 // the toy d_tests_ssh_toy_connect is starting, which the engine's create
 // takes as its session; NULL outside it
-static struct dj_tests_ssh_toy* d_tests_ssh_toy_starting = NULL;
+static struct dj_tests_ssh_toy* dj_internal_tests_ssh_toy_starting = NULL;
 
 // the session
 /**
@@ -102,9 +102,9 @@ d_tests_ssh_toy_create(
 {
     (void)_algorithms;
     (void)_timeout_ms;
-    *_handle = d_tests_ssh_toy_starting;
+    *_handle = dj_internal_tests_ssh_toy_starting;
 
-    return (d_tests_ssh_toy_starting) ? D_SSH_OK
+    return (dj_internal_tests_ssh_toy_starting) ? D_SSH_OK
                                       : D_SSH_ERROR_UNSUPPORTED;
 }
 
@@ -925,7 +925,7 @@ d_tests_ssh_toy_socket_close(
 #elif (D_INTERNAL_SSH_WINSOCK == 1)
 
 // Winsock, started once for the run; the process's end releases it
-static bool d_tests_ssh_toy_winsock_started = false;
+static bool dj_internal_tests_ssh_toy_winsock_started = false;
 
 /**
  * @brief A socket for a session to own: a TCP one, never connected, once
@@ -942,14 +942,14 @@ d_tests_ssh_toy_socket_open(void)
     SOCKET  made = {0};
 
     // Winsock 2.2, before the first socket
-    if (!d_tests_ssh_toy_winsock_started)
+    if (!dj_internal_tests_ssh_toy_winsock_started)
     {
-        d_tests_ssh_toy_winsock_started = (WSAStartup(MAKEWORD(2,
-                                                               2),
-                                                      &data) == 0);
+        dj_internal_tests_ssh_toy_winsock_started = (WSAStartup(MAKEWORD(2,
+                                                                         2),
+                                                                &data) == 0);
     }
 
-    if (!d_tests_ssh_toy_winsock_started)
+    if (!dj_internal_tests_ssh_toy_winsock_started)
     {
         return D_SSH_SOCKET_INVALID;
     }
@@ -1044,7 +1044,7 @@ d_tests_ssh_toy_connect(
         d_tests_ssh_toy_socket_close(handle);
     }
 
-    d_tests_ssh_toy_starting = _toy;
+    dj_internal_tests_ssh_toy_starting = _toy;
 
     const bool authenticated =
         ( (made)                                &&
@@ -1052,7 +1052,7 @@ d_tests_ssh_toy_connect(
           (d_ssh_authenticate(_session,
                               &credentials) == D_SSH_OK) );
 
-    d_tests_ssh_toy_starting = NULL;
+    dj_internal_tests_ssh_toy_starting = NULL;
 
     return authenticated;
 }

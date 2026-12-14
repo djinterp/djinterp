@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_upgrade.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // djinterp
@@ -115,7 +115,7 @@ d_tests_starttls_negotiation(
     {
         outcome.status    =
             d_starttls_negotiate(&session,
-                                 &d_tests_starttls_smtp_negotiator,
+                                 &dj_tests_starttls_smtp_negotiator,
                                  &smtp,
                                  _offered);
         outcome.state     = d_starttls_get_state(&session);
@@ -386,7 +386,7 @@ d_tests_starttls_negotiate_refusals(
 {
     const char* const                    TEST       = "negotiate refusals";
     const struct dj_starttls_negotiator* negotiator =
-        &d_tests_starttls_smtp_negotiator;
+        &dj_tests_starttls_smtp_negotiator;
     struct dj_starttls_negotiator        partial    = *negotiator;
     struct dj_tests_starttls_smtp        smtp       =
     {
@@ -492,7 +492,7 @@ d_tests_starttls_upgraded_client(
              (d_tests_starttls_line_is(_session,
                                        "220 mail.example ESMTP"))     &&
              (d_starttls_negotiate(_session,
-                                   &d_tests_starttls_smtp_negotiator,
+                                   &dj_tests_starttls_smtp_negotiator,
                                    _smtp,
                                    true) == D_STARTTLS_OK) );
 }
@@ -583,7 +583,7 @@ d_tests_starttls_upgrade_client(
         ( (upgraded)                                               &&
           (d_starttls_upgrade(&session) == D_STARTTLS_ERROR_STATE) &&
           (d_starttls_negotiate(&session,
-                                &d_tests_starttls_smtp_negotiator,
+                                &dj_tests_starttls_smtp_negotiator,
                                 &smtp,
                                 true) == D_STARTTLS_ERROR_STATE)   &&
           (d_starttls_epoch(&session) == 1) );
@@ -921,7 +921,7 @@ d_tests_starttls_leftover_case(
                             fixture.connection) == D_STARTTLS_OK)
         {
             status = d_starttls_negotiate(&session,
-                                          &d_tests_starttls_smtp_negotiator,
+                                          &dj_tests_starttls_smtp_negotiator,
                                           &smtp,
                                           true);
         }
@@ -1213,7 +1213,7 @@ d_tests_starttls_failing(
                             fixture.connection) == D_STARTTLS_OK)
         {
             status = d_starttls_negotiate(&session,
-                                          &d_tests_starttls_smtp_negotiator,
+                                          &dj_tests_starttls_smtp_negotiator,
                                           &smtp,
                                           true);
         }

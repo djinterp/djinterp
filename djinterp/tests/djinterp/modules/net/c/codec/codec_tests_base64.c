@@ -10,35 +10,36 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_base64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
 #include <string.h>  // memcmp, memset, strcmp, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
-// re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, SIZE_MAX
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // SIZE_MAX
 
 
-// D_TESTS_CODEC_BASE64_PLAIN
+// dj_internal_tests_codec_base64_plain
 //   constant: RFC 4648 section 10's inputs.
-static const char* const D_TESTS_CODEC_BASE64_PLAIN[] =
+static const char* const dj_internal_tests_codec_base64_plain[] =
 {
     "", "f", "fo", "foo", "foob", "fooba", "foobar"
 };
 
-// D_TESTS_CODEC_BASE64_PADDED
+// dj_internal_tests_codec_base64_padded
 //   constant: RFC 4648 section 10's encodings of them.
-static const char* const D_TESTS_CODEC_BASE64_PADDED[] =
+static const char* const dj_internal_tests_codec_base64_padded[] =
 {
     "", "Zg==", "Zm8=", "Zm9v", "Zm9vYg==", "Zm9vYmE=", "Zm9vYmFy"
 };
 
-// D_TESTS_CODEC_BASE64_UNPADDED
+// dj_internal_tests_codec_base64_unpadded
 //   constant: the same, unpadded.
-static const char* const D_TESTS_CODEC_BASE64_UNPADDED[] =
+static const char* const dj_internal_tests_codec_base64_unpadded[] =
 {
     "", "Zg", "Zm8", "Zm9v", "Zm9vYg", "Zm9vYmE", "Zm9vYmFy"
 };
@@ -46,8 +47,8 @@ static const char* const D_TESTS_CODEC_BASE64_UNPADDED[] =
 // D_TESTS_CODEC_BASE64_COUNT
 //   constant: how many vectors the three tables hold.
 #define D_TESTS_CODEC_BASE64_COUNT                                             \
-    (sizeof(D_TESTS_CODEC_BASE64_PLAIN) /                                      \
-     sizeof(D_TESTS_CODEC_BASE64_PLAIN[0]))
+    (sizeof(dj_internal_tests_codec_base64_plain) /                            \
+     sizeof(dj_internal_tests_codec_base64_plain[0]))
 
 /**
  * @brief Whether `_text` decodes under `_flags` with `_expected` as the status
@@ -156,9 +157,9 @@ d_tests_codec_base64_known(
     // each vector, each way
     for (size_t i = 0; i < D_TESTS_CODEC_BASE64_COUNT; ++i)
     {
-        const char* const plain    = D_TESTS_CODEC_BASE64_PLAIN[i];
-        const char* const padded   = D_TESTS_CODEC_BASE64_PADDED[i];
-        const char* const unpadded = D_TESTS_CODEC_BASE64_UNPADDED[i];
+        const char* const plain    = dj_internal_tests_codec_base64_plain[i];
+        const char* const padded   = dj_internal_tests_codec_base64_padded[i];
+        const char* const unpadded = dj_internal_tests_codec_base64_unpadded[i];
 
         result = D_TESTS_NET_ASSERT(
                      ( (d_tests_codec_encodes(plain,

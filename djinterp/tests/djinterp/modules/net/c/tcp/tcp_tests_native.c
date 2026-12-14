@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_native.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./tcp_tests.h"  // corresponding header
 // std
@@ -41,10 +41,10 @@
 
 
 /*
-d_tests_tcp_watch_seconds
+dj_internal_tests_tcp_watch_seconds
   The watchdog's time, for its thread to read.
 */
-static unsigned d_tests_tcp_watch_seconds = 0u;
+static unsigned dj_internal_tests_tcp_watch_seconds = 0u;
 
 /*
 d_tests_tcp_pause_ms
@@ -94,7 +94,7 @@ d_tests_tcp_watchdog_wait(
 )
 {
     (void)_unused;
-    Sleep((DWORD)(d_tests_tcp_watch_seconds * 1000u));
+    Sleep((DWORD)(dj_internal_tests_tcp_watch_seconds * 1000u));
     ExitProcess(3u);
 
     return 0u;
@@ -110,7 +110,7 @@ d_tests_tcp_watchdog(
     unsigned _seconds
 )
 {
-    d_tests_tcp_watch_seconds = _seconds;
+    dj_internal_tests_tcp_watch_seconds = _seconds;
 
     const HANDLE thread = CreateThread(NULL,
                                        0u,

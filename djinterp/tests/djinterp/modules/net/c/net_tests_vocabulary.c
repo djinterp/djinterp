@@ -9,14 +9,15 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memset, strcmp, strlen
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"            // SIZE_MAX
+// djinterp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
 /**

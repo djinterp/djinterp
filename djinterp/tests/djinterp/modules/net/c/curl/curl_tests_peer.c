@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests_peer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 // std
@@ -70,15 +70,16 @@
 //   constant: HEADERS' END_HEADERS flag.
 #define D_TESTS_H2_END_HEADERS   0x4u
 
-// D_TESTS_H2_PREFACE
+// dj_internal_tests_h2_preface
 //   constant: the client's connection preface (RFC 9113, section 3.4).
-static const char D_TESTS_H2_PREFACE[] = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
+static const char dj_internal_tests_h2_preface[] =
+    "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
 
 // D_TESTS_H2_PREFACE_SIZE
 //   constant: the preface's length, without its NUL.
 #define D_TESTS_H2_PREFACE_SIZE 24u
 
-// D_TESTS_CURL_BODY_H2, D_TESTS_CURL_BODY_H1
+// D_TESTS_CURL_BODY_H2
 //   constant: every answer's body; the HTTP/1 answer says "h1" instead.
 #define D_TESTS_CURL_BODY_H2 "hello h2"
 // D_TESTS_CURL_BODY_H1
@@ -532,7 +533,7 @@ d_tests_curl_serve_h1(
              (!d_tests_curl_fill(_conn,
                                  D_TESTS_H2_PREFACE_SIZE)) ||
              (memcmp(_conn->data + _conn->start,
-                     D_TESTS_H2_PREFACE,
+                     dj_internal_tests_h2_preface,
                      D_TESTS_H2_PREFACE_SIZE) != 0) )
         {
             return D_NET_ERROR_PROTOCOL;
@@ -587,7 +588,7 @@ d_tests_curl_serve(
     }
 
     _peer->saw_preface = (memcmp(_conn->data + _conn->start,
-                                 D_TESTS_H2_PREFACE,
+                                 dj_internal_tests_h2_preface,
                                  D_TESTS_H2_PREFACE_SIZE) == 0);
 
     // HTTP/2 from the first byte

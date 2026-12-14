@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_engine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // djinterp
@@ -59,9 +59,9 @@ struct dj_tests_tls_switched_set
     struct dj_tls_context serving;
 };
 
-// d_tests_tls_the_switch
+// dj_internal_tests_tls_the_switch
 //   variable: the run's switch, thrown by a test and reset when it is done.
-static struct dj_tests_tls_switch d_tests_tls_the_switch =
+static struct dj_tests_tls_switch dj_internal_tests_tls_the_switch =
 {
     D_TESTS_TLS_SWITCHED_NONE,
     D_TLS_OK,
@@ -85,8 +85,8 @@ d_tests_tls_switch_throw(
     enum dj_tls_error          _answer
 )
 {
-    d_tests_tls_the_switch.thrown = _operation;
-    d_tests_tls_the_switch.answer = _answer;
+    dj_internal_tests_tls_the_switch.thrown = _operation;
+    dj_internal_tests_tls_the_switch.answer = _answer;
 
     return;
 }
@@ -133,17 +133,17 @@ d_tests_tls_switched_create(
     void**      _out_session
 )
 {
-    d_tests_tls_switch_note(d_tests_tls_the_switch.host,
-                            sizeof(d_tests_tls_the_switch.host),
+    d_tests_tls_switch_note(dj_internal_tests_tls_the_switch.host,
+                            sizeof(dj_internal_tests_tls_the_switch.host),
                             _host);
-    d_tests_tls_switch_note(d_tests_tls_the_switch.sni,
-                            sizeof(d_tests_tls_the_switch.sni),
+    d_tests_tls_switch_note(dj_internal_tests_tls_the_switch.sni,
+                            sizeof(dj_internal_tests_tls_the_switch.sni),
                             _sni);
 
     // thrown, the switch answers
-    if (d_tests_tls_the_switch.thrown == D_TESTS_TLS_SWITCHED_CREATE)
+    if (dj_internal_tests_tls_the_switch.thrown == D_TESTS_TLS_SWITCHED_CREATE)
     {
-        return d_tests_tls_the_switch.answer;
+        return dj_internal_tests_tls_the_switch.answer;
     }
 
     return d_tls_engine_openssl()->session_create(_context,
@@ -170,9 +170,9 @@ d_tests_tls_switched_feed(
 )
 {
     // thrown, the switch answers
-    if (d_tests_tls_the_switch.thrown == D_TESTS_TLS_SWITCHED_FEED)
+    if (dj_internal_tests_tls_the_switch.thrown == D_TESTS_TLS_SWITCHED_FEED)
     {
-        return d_tests_tls_the_switch.answer;
+        return dj_internal_tests_tls_the_switch.answer;
     }
 
     return d_tls_engine_openssl()->feed(_session,
@@ -200,13 +200,13 @@ d_tests_tls_switched_drain(
 )
 {
     // thrown, the switch answers
-    if (d_tests_tls_the_switch.thrown == D_TESTS_TLS_SWITCHED_DRAIN)
+    if (dj_internal_tests_tls_the_switch.thrown == D_TESTS_TLS_SWITCHED_DRAIN)
     {
-        *_out_size = (d_tests_tls_the_switch.answer == D_TLS_OK)
+        *_out_size = (dj_internal_tests_tls_the_switch.answer == D_TLS_OK)
                          ? (_capacity + 1u)
                          : 0u;
 
-        return d_tests_tls_the_switch.answer;
+        return dj_internal_tests_tls_the_switch.answer;
     }
 
     return d_tls_engine_openssl()->drain(_session,
@@ -323,9 +323,9 @@ d_tests_tls_names_handed(
                               d_net_pipe_connection(&pipe,
                                                     D_NET_PIPE_A),
                               host) == D_TLS_OK) &&
-          (strcmp(d_tests_tls_the_switch.host,
+          (strcmp(dj_internal_tests_tls_the_switch.host,
                   _name) == 0)                   &&
-          (strcmp(d_tests_tls_the_switch.sni,
+          (strcmp(dj_internal_tests_tls_the_switch.sni,
                   _sni) == 0) );
 
     d_tls_session_destroy(&session);

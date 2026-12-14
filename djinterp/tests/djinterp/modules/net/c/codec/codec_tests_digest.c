@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_digest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -18,17 +18,17 @@
 #include <string.h>  // memcmp, memcpy, memset, strcmp, strlen, strncmp
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
-#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-// D_TESTS_CODEC_MESSAGES
+// dj_internal_tests_codec_messages
 //   constant: the messages the known answers are for: RFC 1321's suite; FIPS
 // 180's two examples of 56 and 112 octets, each of which leaves no room for
 // the length in its last block; and 55, 63 and 64 octets, the longest message
 // whose padding fits one block, and a block's end either side.
-static const char* const D_TESTS_CODEC_MESSAGES[] =
+static const char* const dj_internal_tests_codec_messages[] =
 {
     "",
     "a",
@@ -47,13 +47,14 @@ static const char* const D_TESTS_CODEC_MESSAGES[] =
 };
 
 // D_TESTS_CODEC_MESSAGE_COUNT
-//   constant: how many messages D_TESTS_CODEC_MESSAGES lists.
+//   constant: how many messages dj_internal_tests_codec_messages lists.
 #define D_TESTS_CODEC_MESSAGE_COUNT                                            \
-    (sizeof(D_TESTS_CODEC_MESSAGES) / sizeof(D_TESTS_CODEC_MESSAGES[0]))
+    (sizeof(dj_internal_tests_codec_messages) /                                \
+     sizeof(dj_internal_tests_codec_messages[0]))
 
-// D_TESTS_CODEC_MD5
+// dj_internal_tests_codec_md5
 //   constant: MD5 of each message (RFC 1321 appendix A.5's first seven).
-static const char* const D_TESTS_CODEC_MD5[] =
+static const char* const dj_internal_tests_codec_md5[] =
 {
     "d41d8cd98f00b204e9800998ecf8427e",
     "0cc175b9c0f1b6a831c399e269772661",
@@ -69,9 +70,9 @@ static const char* const D_TESTS_CODEC_MD5[] =
     "2a3787f99207e36b2cb2c3406892def0"
 };
 
-// D_TESTS_CODEC_SHA1
+// dj_internal_tests_codec_sha1
 //   constant: SHA-1 of each message (FIPS 180's examples among them).
-static const char* const D_TESTS_CODEC_SHA1[] =
+static const char* const dj_internal_tests_codec_sha1[] =
 {
     "da39a3ee5e6b4b0d3255bfef95601890afd80709",
     "86f7e437faa5a7fce15d1ddcb9eaeaea377667b8",
@@ -87,9 +88,9 @@ static const char* const D_TESTS_CODEC_SHA1[] =
     "348ac0938761f10a8980384da206e2516ae3d4b5"
 };
 
-// D_TESTS_CODEC_SHA256
+// dj_internal_tests_codec_sha256
 //   constant: SHA-256 of each message (FIPS 180's examples among them).
-static const char* const D_TESTS_CODEC_SHA256[] =
+static const char* const dj_internal_tests_codec_sha256[] =
 {
     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
@@ -105,9 +106,9 @@ static const char* const D_TESTS_CODEC_SHA256[] =
     "dfc806def494bcc996f23e096484f171432a19944968eff9a76c09dab64d0a44"
 };
 
-// D_TESTS_CODEC_KINDS
+// dj_internal_tests_codec_kinds
 //   constant: the three digest functions, for tests that run on each.
-static const enum dj_net_digest_kind D_TESTS_CODEC_KINDS[] =
+static const enum dj_net_digest_kind dj_internal_tests_codec_kinds[] =
 {
     D_NET_DIGEST_MD5,
     D_NET_DIGEST_SHA1,
@@ -119,9 +120,9 @@ static const enum dj_net_digest_kind D_TESTS_CODEC_KINDS[] =
 #define D_TESTS_CODEC_LARGE_KEY_FIRST                                          \
     "Test Using Larger Than Block-Size Key - Hash Key First"
 
-// D_TESTS_CODEC_HMAC_MD5
+// dj_internal_tests_codec_hmac_md5
 //   constant: RFC 2202 section 2's seven HMAC-MD5 cases.
-static const struct dj_tests_codec_mac D_TESTS_CODEC_HMAC_MD5[] =
+static const struct dj_tests_codec_mac dj_internal_tests_codec_hmac_md5[] =
 {
     { { .fill = 0x0b, .count = 16 },
       { .text = "Hi There" },
@@ -147,9 +148,9 @@ static const struct dj_tests_codec_mac D_TESTS_CODEC_HMAC_MD5[] =
       "6f630fad67cda0ee1fb1f562db3aa53e" }
 };
 
-// D_TESTS_CODEC_HMAC_SHA1
+// dj_internal_tests_codec_hmac_sha1
 //   constant: RFC 2202 section 3's seven HMAC-SHA1 cases.
-static const struct dj_tests_codec_mac D_TESTS_CODEC_HMAC_SHA1[] =
+static const struct dj_tests_codec_mac dj_internal_tests_codec_hmac_sha1[] =
 {
     { { .fill = 0x0b, .count = 20 },
       { .text = "Hi There" },
@@ -175,10 +176,10 @@ static const struct dj_tests_codec_mac D_TESTS_CODEC_HMAC_SHA1[] =
       "e8e99d0f45237d786d6bbaa7965c7808bbff1a91" }
 };
 
-// D_TESTS_CODEC_HMAC_SHA256
+// dj_internal_tests_codec_hmac_sha256
 //   constant: RFC 4231 section 4's seven HMAC-SHA-256 cases; the fifth gives
 // only the MAC's first 128 bits.
-static const struct dj_tests_codec_mac D_TESTS_CODEC_HMAC_SHA256[] =
+static const struct dj_tests_codec_mac dj_internal_tests_codec_hmac_sha256[] =
 {
     { { .fill = 0x0b, .count = 20 },
       { .text = "Hi There" },
@@ -307,8 +308,8 @@ d_tests_codec_digest_matches(
 }
 
 /**
- * @brief Every message of D_TESTS_CODEC_MESSAGES against `_expected`, its
- *        digests under `_kind`.
+ * @brief Every message of dj_internal_tests_codec_messages against
+ *        `_expected`, its digests under `_kind`.
  *
  * @param[in]     _kind      the digest kind.
  * @param[in]     _expected  each message's digest, in hex.
@@ -332,8 +333,8 @@ d_tests_codec_known(
     {
         const struct dj_pack_bytes message =
         {
-            D_TESTS_CODEC_MESSAGES[i],
-            strlen(D_TESTS_CODEC_MESSAGES[i])
+            dj_internal_tests_codec_messages[i],
+            strlen(dj_internal_tests_codec_messages[i])
         };
 
         result = D_TESTS_NET_ASSERT(d_tests_codec_digest_matches(_kind,
@@ -398,7 +399,7 @@ d_tests_codec_md5_known(
 )
 {
     return d_tests_codec_known(D_NET_DIGEST_MD5,
-                               D_TESTS_CODEC_MD5,
+                               dj_internal_tests_codec_md5,
                                "MD5 known answers",
                                _suite);
 }
@@ -415,7 +416,7 @@ d_tests_codec_sha1_known(
 )
 {
     return d_tests_codec_known(D_NET_DIGEST_SHA1,
-                               D_TESTS_CODEC_SHA1,
+                               dj_internal_tests_codec_sha1,
                                "SHA-1 known answers",
                                _suite);
 }
@@ -432,7 +433,7 @@ d_tests_codec_sha256_known(
 )
 {
     return d_tests_codec_known(D_NET_DIGEST_SHA256,
-                               D_TESTS_CODEC_SHA256,
+                               dj_internal_tests_codec_sha256,
                                "SHA-256 known answers",
                                _suite);
 }
@@ -472,7 +473,7 @@ d_tests_codec_digest_million(
         char                 hex[D_TESTS_CODEC_HEX_MAX] = { 0 };
 
         d_net_digest_init(&digest,
-                          D_TESTS_CODEC_KINDS[k]);
+                          dj_internal_tests_codec_kinds[k]);
 
         // a thousand pieces of a thousand
         for (size_t i = 0; i < 1000; ++i)
@@ -486,7 +487,7 @@ d_tests_codec_digest_million(
                                              out);
 
         d_tests_codec_hex(out,
-                          d_net_digest_size(D_TESTS_CODEC_KINDS[k]),
+                          d_net_digest_size(dj_internal_tests_codec_kinds[k]),
                           hex);
         result = D_TESTS_NET_ASSERT( (done) &&
                                      (strcmp(hex,
@@ -583,7 +584,7 @@ d_tests_codec_digest_pieces(
 
         for (size_t length = 0; length <= sizeof(data); ++length)
         {
-            all = d_tests_codec_pieces_match(D_TESTS_CODEC_KINDS[k],
+            all = d_tests_codec_pieces_match(dj_internal_tests_codec_kinds[k],
                                              data,
                                              length) && all;
         }
@@ -783,9 +784,9 @@ d_tests_codec_hmac_md5_known(
 )
 {
     return d_tests_codec_macs(D_NET_DIGEST_MD5,
-                              D_TESTS_CODEC_HMAC_MD5,
-                              sizeof(D_TESTS_CODEC_HMAC_MD5) /
-                              sizeof(D_TESTS_CODEC_HMAC_MD5[0]),
+                              dj_internal_tests_codec_hmac_md5,
+                              sizeof(dj_internal_tests_codec_hmac_md5) /
+                              sizeof(dj_internal_tests_codec_hmac_md5[0]),
                               "HMAC-MD5 known answers",
                               _suite);
 }
@@ -802,9 +803,9 @@ d_tests_codec_hmac_sha1_known(
 )
 {
     return d_tests_codec_macs(D_NET_DIGEST_SHA1,
-                              D_TESTS_CODEC_HMAC_SHA1,
-                              sizeof(D_TESTS_CODEC_HMAC_SHA1) /
-                              sizeof(D_TESTS_CODEC_HMAC_SHA1[0]),
+                              dj_internal_tests_codec_hmac_sha1,
+                              sizeof(dj_internal_tests_codec_hmac_sha1) /
+                              sizeof(dj_internal_tests_codec_hmac_sha1[0]),
                               "HMAC-SHA1 known answers",
                               _suite);
 }
@@ -821,9 +822,9 @@ d_tests_codec_hmac_sha256_known(
 )
 {
     return d_tests_codec_macs(D_NET_DIGEST_SHA256,
-                              D_TESTS_CODEC_HMAC_SHA256,
-                              sizeof(D_TESTS_CODEC_HMAC_SHA256) /
-                              sizeof(D_TESTS_CODEC_HMAC_SHA256[0]),
+                              dj_internal_tests_codec_hmac_sha256,
+                              sizeof(dj_internal_tests_codec_hmac_sha256) /
+                              sizeof(dj_internal_tests_codec_hmac_sha256[0]),
                               "HMAC-SHA-256 known answers",
                               _suite);
 }
@@ -967,7 +968,7 @@ d_tests_codec_hmac_keys(
     for (size_t k = 0; k < 3; ++k)
     {
         const enum dj_net_digest_kind kind                     =
-            D_TESTS_CODEC_KINDS[k];
+            dj_internal_tests_codec_kinds[k];
         uint8_t                       a[D_NET_DIGEST_MAX_SIZE] = { 0 };
         uint8_t                       b[D_NET_DIGEST_MAX_SIZE] = { 0 };
 
@@ -1106,7 +1107,7 @@ d_tests_codec_digest_overlap(
     // each function, each overlap
     for (size_t k = 0; k < 3; ++k)
     {
-        const enum dj_net_digest_kind kind = D_TESTS_CODEC_KINDS[k];
+        const enum dj_net_digest_kind kind = dj_internal_tests_codec_kinds[k];
         const size_t                  size = d_net_digest_size(kind);
 
         memcpy(buffer,

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./ftps_tests.h"          // the suite
 // djinterp
@@ -1018,17 +1018,17 @@ t_plain_and_login(void)
 }
 
 // dj_tests_ftps_case
-//   struct: a row of D_TESTS_FTPS_CASES: a test's name, and the function that
-// makes its checks.
+//   struct: a row of dj_internal_tests_ftps_cases: a test's name, and the
+// function that makes its checks.
 struct dj_tests_ftps_case
 {
     const char* name;
     void        (*run)(void);
 };
 
-// D_TESTS_FTPS_CASES
+// dj_internal_tests_ftps_cases
 //   constant: block loopback's tests, in the order run.
-static const struct dj_tests_ftps_case D_TESTS_FTPS_CASES[] =
+static const struct dj_tests_ftps_case dj_internal_tests_ftps_cases[] =
 {
     { "explicit FTPS",   t_explicit },
     { "implicit FTPS",   t_implicit },
@@ -1056,8 +1056,8 @@ d_tests_ftps_loopback(
     struct dj_test_suite* _suite
 )
 {
-    const size_t COUNT  = sizeof(D_TESTS_FTPS_CASES) /
-                          sizeof(D_TESTS_FTPS_CASES[0]);
+    const size_t COUNT  = sizeof(dj_internal_tests_ftps_cases) /
+                          sizeof(dj_internal_tests_ftps_cases[0]);
     const size_t before = g_failed;
 
     g_suite = _suite;
@@ -1077,8 +1077,8 @@ d_tests_ftps_loopback(
     for (size_t i = 0u; i < COUNT; ++i)
     {
         (void)d_test_suite_test(_suite,
-                                D_TESTS_FTPS_CASES[i].name);
-        D_TESTS_FTPS_CASES[i].run();
+                                dj_internal_tests_ftps_cases[i].name);
+        dj_internal_tests_ftps_cases[i].run();
     }
 
     return (g_failed == before);

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_peer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./net_tests_peer.h"  // corresponding header
 // std
@@ -538,9 +538,9 @@ struct dj_tests_net_toy_session
     unsigned char            out[D_TESTS_NET_TOY_BYTES];
 };
 
-// d_tests_net_toy_making
+// dj_internal_tests_net_toy_making
 //   the record a context is being made over; context_create takes it.
-static struct dj_tests_net_toy* d_tests_net_toy_making = NULL;
+static struct dj_tests_net_toy* dj_internal_tests_net_toy_making = NULL;
 
 /**
  * @brief The toy cipher on one byte: letters rotate by 13 and digits by 5, so
@@ -673,13 +673,13 @@ d_tests_net_toy_context_create(
     (void)_config;
 
     // only d_tests_net_toy_context makes toy contexts
-    if (!d_tests_net_toy_making)
+    if (!dj_internal_tests_net_toy_making)
     {
         return D_TLS_ERROR_BACKEND;
     }
 
-    d_tests_net_toy_making->role = _plan->role;
-    *_out_context                = d_tests_net_toy_making;
+    dj_internal_tests_net_toy_making->role = _plan->role;
+    *_out_context                = dj_internal_tests_net_toy_making;
 
     return D_TLS_OK;
 }
@@ -1215,13 +1215,13 @@ d_tests_net_toy_context(
         config.verify_hostname = _verify;
     }
 
-    d_tests_net_toy_making = _toy;
+    dj_internal_tests_net_toy_making = _toy;
 
     const enum dj_tls_error made = d_tls_context_init(_out,
                                                       &TOY_ENGINE,
                                                       &config);
 
-    d_tests_net_toy_making = NULL;
+    dj_internal_tests_net_toy_making = NULL;
 
     return (made == D_TLS_OK);
 }

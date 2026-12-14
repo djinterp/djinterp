@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/sftp/sftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./sftp_tests.h"  // the suite
 // std
@@ -3393,18 +3393,18 @@ t_ssh_errors_to_net(void)
 }
 
 // dj_tests_sftp_case
-//   struct: a row of D_TESTS_SFTP_CASES: a test's name, or NULL to go on in
-// the test above, and the function that makes its checks.
+//   struct: a row of dj_internal_tests_sftp_cases: a test's name, or NULL
+// to go on in the test above, and the function that makes its checks.
 struct dj_tests_sftp_case
 {
     const char* name;
     void        (*run)(void);
 };
 
-// D_TESTS_SFTP_CASES
+// dj_internal_tests_sftp_cases
 //   constant: the suite's tests, in the order run. A row with no name runs in
 // the test above it: it continues a scenario cut where it ran past 75 lines.
-static const struct dj_tests_sftp_case D_TESTS_SFTP_CASES[] =
+static const struct dj_tests_sftp_case dj_internal_tests_sftp_cases[] =
 {
     { "codec",                t_codec },
     { "SFTP errors to net",   t_sftp_errors_to_net },
@@ -3425,10 +3425,10 @@ static const struct dj_tests_sftp_case D_TESTS_SFTP_CASES[] =
 /*
 d_tests_sftp
   The suite's section: opens module sftp, then a test per named row of
-  D_TESTS_SFTP_CASES. A peer that vanishes is a failed check, not a dead run, so
-  SIGPIPE is ignored. True if every check passed.
+  dj_internal_tests_sftp_cases. A peer that vanishes is a failed check, not a
+  dead run, so SIGPIPE is ignored. True if every check passed.
   Tests the following:
-  - every row of D_TESTS_SFTP_CASES, in order, each a test of its own
+  - every row of dj_internal_tests_sftp_cases, in order, each a test of its own
   - the integration test, skipped where SFTP_TEST_* do not name a server
 */
 bool
@@ -3436,8 +3436,8 @@ d_tests_sftp(
     struct dj_test_suite* _suite
 )
 {
-    const size_t COUNT  = sizeof(D_TESTS_SFTP_CASES) /
-                          sizeof(D_TESTS_SFTP_CASES[0]);
+    const size_t COUNT  = sizeof(dj_internal_tests_sftp_cases) /
+                          sizeof(dj_internal_tests_sftp_cases[0]);
     const size_t before = g_failed;
 
     g_suite = _suite;
@@ -3455,13 +3455,13 @@ d_tests_sftp(
     for (size_t i = 0u; i < COUNT; ++i)
     {
         // a named row opens a test; the rows after it belong to it
-        if (D_TESTS_SFTP_CASES[i].name)
+        if (dj_internal_tests_sftp_cases[i].name)
         {
             (void)d_test_suite_test(_suite,
-                                    D_TESTS_SFTP_CASES[i].name);
+                                    dj_internal_tests_sftp_cases[i].name);
         }
 
-        D_TESTS_SFTP_CASES[i].run();
+        dj_internal_tests_sftp_cases[i].run();
     }
 
     // the download buffer goes with the run, so another run starts empty

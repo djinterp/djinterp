@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // djinterp
@@ -18,9 +18,9 @@
 #include <unistd.h>  // alarm
 
 
-// D_TESTS_STARTTLS_CASES
+// dj_internal_tests_starttls_cases
 //   constant: the tests every run makes, in the order run.
-static const struct dj_tests_starttls_case D_TESTS_STARTTLS_CASES[] =
+static const struct dj_tests_starttls_case dj_internal_tests_starttls_cases[] =
 {
     { "defaults",             d_tests_starttls_defaults },
     { "init arguments",       d_tests_starttls_init_arguments },
@@ -69,10 +69,11 @@ static const struct dj_tests_starttls_case D_TESTS_STARTTLS_CASES[] =
     { "TCP peer vanished",    d_tests_starttls_tcp_vanished }
 };
 
-// D_TESTS_STARTTLS_OPENSSL_CASES
+// dj_internal_tests_starttls_openssl_cases
 //   constant: the tests run against the OpenSSL-family engine, when it and
 // the run's certificates are there, in the order run.
-static const struct dj_tests_starttls_case D_TESTS_STARTTLS_OPENSSL_CASES[] =
+static const struct dj_tests_starttls_case
+dj_internal_tests_starttls_openssl_cases[] =
 {
     { "OpenSSL STARTTLS",            d_tests_starttls_openssl_starttls },
     { "OpenSSL implicit TLS",        d_tests_starttls_openssl_implicit },
@@ -132,10 +133,10 @@ d_tests_starttls(
     struct dj_test_suite* _suite
 )
 {
-    const size_t COUNT   = sizeof(D_TESTS_STARTTLS_CASES) /
-                           sizeof(D_TESTS_STARTTLS_CASES[0]);
-    const size_t OPENSSL = sizeof(D_TESTS_STARTTLS_OPENSSL_CASES) /
-                           sizeof(D_TESTS_STARTTLS_OPENSSL_CASES[0]);
+    const size_t COUNT   = sizeof(dj_internal_tests_starttls_cases) /
+                           sizeof(dj_internal_tests_starttls_cases[0]);
+    const size_t OPENSSL = sizeof(dj_internal_tests_starttls_openssl_cases) /
+                           sizeof(dj_internal_tests_starttls_openssl_cases[0]);
     bool         all     = true;
 
     // a run that hangs ends instead of waiting forever
@@ -147,7 +148,7 @@ d_tests_starttls(
                                 "over the scripted peer's toy engine, over "
                                 "TCP, and over an OpenSSL-family engine");
 
-    all = d_tests_starttls_run_cases(D_TESTS_STARTTLS_CASES,
+    all = d_tests_starttls_run_cases(dj_internal_tests_starttls_cases,
                                      COUNT,
                                      _suite);
 
@@ -164,7 +165,7 @@ d_tests_starttls(
         return all;
     }
 
-    all = d_tests_starttls_run_cases(D_TESTS_STARTTLS_OPENSSL_CASES,
+    all = d_tests_starttls_run_cases(dj_internal_tests_starttls_openssl_cases,
                                      OPENSSL,
                                      _suite) && all;
     d_tests_starttls_openssl_teardown();

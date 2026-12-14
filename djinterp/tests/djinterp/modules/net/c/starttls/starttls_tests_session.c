@@ -9,14 +9,15 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // std
 #include <string.h>  // memcmp, memcpy, memset, strcmp, strlen
+// djinterp
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
-#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /**
@@ -583,7 +584,7 @@ d_tests_starttls_all_refused(
                                    "NOOP") == D_STARTTLS_ERROR_STATE) &&
              (d_starttls_upgrade(_session) == D_STARTTLS_ERROR_STATE) &&
              (d_starttls_negotiate(_session,
-                                   &d_tests_starttls_smtp_negotiator,
+                                   &dj_tests_starttls_smtp_negotiator,
                                    &smtp,
                                    true) == D_STARTTLS_ERROR_STATE) );
 }
