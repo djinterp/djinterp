@@ -46,11 +46,12 @@
 * path:      /src/djinterp/c/util/archive/archive_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // corresponding header
 // std
 #include <string.h>  // strcmp, strlen, memcmp
+#include <time.h>    // time, for an entry with no mtime
 // djinterp
 #include "../../../../../inc/djinterp/env/util/archive/env_archive.h"  // D_ENV_ARCHIVE_HAVE_BUILTIN_ZIP
 #include "../../../../../inc/djinterp/config/c/util/archive/cfg_archive.h"  // D_INTERNAL_ARCHIVE_USE_CLOCK
@@ -58,10 +59,6 @@
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, INT64_MAX
-// std, once the configuration has said whether the clock is read
-#if D_INTERNAL_ARCHIVE_USE_CLOCK
-    #include <time.h>  // time, for an entry with no mtime
-#endif
 
 
 /*
@@ -744,15 +741,15 @@ d_internal_resolve_zip(
     struct dj_archive_options* _work
 )
 {
-#if ( D_INTERNAL_ARCHIVE_ZIP_METHOD < 0 )
+    // what this build has, for a D_CFG_ARCHIVE_ZIP_METHOD of -1
+    const int32_t detected = d_codec_can_compress(D_CODEC_ID_DEFLATE)
+                                 ? D_ZIP_METHOD_DEFLATE
+                                 : D_ZIP_METHOD_STORE;
+
     d_internal_knob_default(&_work->zip.method,
-                            d_codec_can_compress(D_CODEC_ID_DEFLATE)
-                            ? D_ZIP_METHOD_DEFLATE
-                            : D_ZIP_METHOD_STORE);
-#else
-    d_internal_knob_default(&_work->zip.method,
-                            D_INTERNAL_ARCHIVE_ZIP_METHOD);
-#endif
+                            (D_INTERNAL_ARCHIVE_ZIP_METHOD < 0)
+                                ? detected
+                                : (int32_t)D_INTERNAL_ARCHIVE_ZIP_METHOD);
 
     if (_work->store_only)
     {
@@ -1462,20 +1459,19 @@ d_archive_entry_is_valid(
     {
         return 0;
     }
-#if D_INTERNAL_ARCHIVE_CHECK_ENTRY_NAMES
-    // D_CFG_ARCHIVE_CHECK_ENTRY_NAMES: no empty, absolute or `..` name
-    if (!d_archive_entry_name_is_valid(_entry->name))
+
+    // D_CFG_ARCHIVE_CHECK_ENTRY_NAMES: no empty, absolute or `..` name; with
+    // the traversal guard off, a name must still be there
+    const int named = (D_INTERNAL_ARCHIVE_CHECK_ENTRY_NAMES)
+                          ? d_archive_entry_name_is_valid(_entry->name)
+                          : ( (_entry->name.data != NULL) &&
+                              (_entry->name.length != 0u) );
+
+    if (!named)
     {
         return 0;
     }
-#else
-    // the traversal guard is off; a name must still be there
-    if ( (_entry->name.data == NULL) ||
-         (_entry->name.length == 0u) )
-    {
-        return 0;
-    }
-#endif
+
     if ( (_entry->is_directory) &&
          (_entry->data.size != 0u) )
     {
@@ -1878,16 +1874,13 @@ d_internal_entry_mtime(
          (_entry == NULL)                    ||
          (_entry->mtime == 0) )
     {
-#if D_INTERNAL_ARCHIVE_USE_CLOCK
-        time_t now = time(NULL);
+        // the clock, unless D_CFG_ARCHIVE_REPRODUCIBLE pins the epoch; the
+        // epoch too when the clock fails
+        const time_t now = (D_INTERNAL_ARCHIVE_USE_CLOCK) ? time(NULL)
+                                                          : (time_t)-1;
 
-        if (now != (time_t)-1)
-        {
-            return (int64_t)now;
-        }
-#endif
-
-        return (int64_t)D_ARCHIVE_EPOCH_DEFAULT;
+        return (now != (time_t)-1) ? (int64_t)now
+                                   : (int64_t)D_ARCHIVE_EPOCH_DEFAULT;
     }
 
     return _entry->mtime;
