@@ -11,19 +11,20 @@
 * path:      /src/djinterp/c/container/buffer/text_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.13
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // corresponding header
 // djinterp
-#include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add,
-                                                    // d_ckd_sub,
+#include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_sub,
                                                     // d_ckd_mul
 
 
-// ----------------------------------------------------------------------------
-// creation
-// ----------------------------------------------------------------------------
+//==============================================================================
+// 1.  TEXT BUFFER
+//==============================================================================
 
+// 1.1    creation
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_new
   Creates a new text buffer with the specified initial capacity.
@@ -383,8 +384,9 @@ d_text_buffer_new_copy_range(
     if ( (start_pos >= _other->count) ||
          (end_pos > _other->count) ||
          (start_pos >= end_pos) )
-
+    {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
+    }
 
     size_t range_length = end_pos - start_pos;
 
@@ -516,10 +518,8 @@ d_text_buffer_new_formatted(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-// ----------------------------------------------------------------------------
-// capacity management
-// ----------------------------------------------------------------------------
-
+// 1.2    capacity management
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_ensure_capacity
   Ensures the buffer has at least the specified capacity.
@@ -651,10 +651,8 @@ d_text_buffer_reserve(
                                          _additional_capacity);
 }
 
-// ----------------------------------------------------------------------------
-// string operations (resize mode)
-// ----------------------------------------------------------------------------
-
+// 1.3    string operations (resize mode)
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_append_string
   Appends a null-terminated string to the end of a text buffer.
@@ -1260,10 +1258,8 @@ d_text_buffer_insert_char(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-// ----------------------------------------------------------------------------
-// string operations (append mode)
-// ----------------------------------------------------------------------------
-
+// 1.4    string operations (append mode)
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_append_string_chunked
   Appends data using chunked storage without immediate consolidation.
@@ -1507,10 +1503,8 @@ d_text_buffer_has_chunks(
                                      : D_CONTAINER_STATUS_NO);
 }
 
-// ----------------------------------------------------------------------------
-// modification operations
-// ----------------------------------------------------------------------------
-
+// 1.5    modification operations
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_set_string
   Replaces the buffer contents with a null-terminated string.
@@ -2134,10 +2128,8 @@ d_text_buffer_consume_back(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-// ----------------------------------------------------------------------------
-// access operations
-// ----------------------------------------------------------------------------
-
+// 1.6    access operations
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_get_char
   Gets a character from a text buffer.
@@ -2308,10 +2300,8 @@ d_text_buffer_get_range_string(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-// ----------------------------------------------------------------------------
-// search operations
-// ----------------------------------------------------------------------------
-
+// 1.7    search operations
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_find_char
   Finds a character or substring in a text buffer.
@@ -2809,10 +2799,8 @@ d_text_buffer_count_string(
     return count;
 }
 
-// ----------------------------------------------------------------------------
-// comparison operations
-// ----------------------------------------------------------------------------
-
+// 1.8    comparison operations
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_compare
   Compares two buffers or a buffer and a string.
@@ -2984,10 +2972,8 @@ d_text_buffer_equals_string(
                                      : D_CONTAINER_STATUS_NO);
 }
 
-// ----------------------------------------------------------------------------
-// text processing
-// ----------------------------------------------------------------------------
-
+// 1.9    text processing
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_trim_whitespace
   Trims characters from a text buffer.
@@ -3389,10 +3375,8 @@ d_text_buffer_pad_right(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-// ----------------------------------------------------------------------------
-// filter
-// ----------------------------------------------------------------------------
-
+// 1.10   filter
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_filter
   Filters characters according to a filter chain.
@@ -3627,10 +3611,8 @@ d_text_buffer_filter_chunked(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-// ----------------------------------------------------------------------------
-// utility
-// ----------------------------------------------------------------------------
-
+// 1.11   utility
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_clear
   Clears the contents of a text buffer.
@@ -3744,10 +3726,8 @@ d_text_buffer_hash(
     return hash;
 }
 
-// ----------------------------------------------------------------------------
-// conversion
-// ----------------------------------------------------------------------------
-
+// 1.12   conversion
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_to_cstring
   Creates a newly allocated null-terminated string from a text buffer.
@@ -3927,10 +3907,8 @@ d_text_buffer_to_d_string(
                                  : D_CONTAINER_STATUS_NO_MEMORY);
 }
 
-// ----------------------------------------------------------------------------
-// memory management
-// ----------------------------------------------------------------------------
-
+// 1.13   memory management
+//------------------------------------------------------------------------------
 /*
 d_text_buffer_free
   Frees a text buffer and all associated memory.

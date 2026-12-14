@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/c/container/vector/vector_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.14
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -36,13 +36,12 @@ TABLE OF CONTENTS
 1.  VECTOR COMMON
     -------------
     1.  Creation and initialization
-    2.  Creation and initialization
          1.  d_vector_common_init
          2.  d_vector_common_init_from_array
          3.  d_vector_common_init_from_args
          4.  d_vector_common_init_copy
          5.  d_vector_common_init_fill
-    3.  Element access
+    2.  Element access
          1.  d_vector_common_push_back
          2.  d_vector_common_push_front
          3.  d_vector_common_pop_back
@@ -51,7 +50,7 @@ TABLE OF CONTENTS
          6.  d_vector_common_front
          7.  d_vector_common_back
          8.  d_vector_common_data
-    4.  Insertion and removal
+    3.  Insertion and removal
          1.  d_vector_common_insert_element
          2.  d_vector_common_insert_elements
          3.  d_vector_common_erase
@@ -60,13 +59,13 @@ TABLE OF CONTENTS
          6.  d_vector_common_append_elements
          7.  d_vector_common_prepend_element
          8.  d_vector_common_prepend_elements
-    5.  Capacity and state queries
+    4.  Capacity and state queries
          1.  d_vector_common_ensure_capacity
          2.  d_vector_common_is_empty
          3.  d_vector_common_is_full
          4.  d_vector_common_size
          5.  d_vector_common_capacity
-    6.  Mutation and reordering
+    5.  Mutation and reordering
          1.  d_vector_common_reserve
          2.  d_vector_common_next_capacity
          3.  d_vector_common_grow
@@ -74,12 +73,12 @@ TABLE OF CONTENTS
          5.  d_vector_common_resize
          6.  d_vector_common_resize_fill
          7.  d_vector_common_swap
-    7.  Conversion and reporting
+    6.  Conversion and reporting
          1.  d_vector_common_shrink_to_fit
          2.  d_vector_common_copy_to
-    8.  Operations
+    7.  Operations
          1.  d_vector_common_available
-    9.  Destruction
+    8.  Destruction
          1.  d_vector_common_free_elements
 */
 
@@ -213,10 +212,7 @@ TABLE OF CONTENTS
 
 // 1.1    Creation and initialization
 //------------------------------------------------------------------------------
-
-// 1.2    Creation and initialization
-//------------------------------------------------------------------------------
-// 1.2.1
+// 1.1.1
 /**
  * @brief Initializes a vector with the specified initial capacity.
  *
@@ -239,7 +235,7 @@ d_vector_common_init(
     size_t  _initial_capacity
 );
 
-// 1.2.2
+// 1.1.2
 /**
  * @brief Initializes a vector by copying elements from an existing array.
  *
@@ -264,7 +260,7 @@ d_vector_common_init_from_array(
     size_t      _source_count
 );
 
-// 1.2.3
+// 1.1.3
 /**
  * @brief Initializes a vector from variadic arguments.
  *
@@ -289,7 +285,7 @@ d_vector_common_init_from_args(
     va_list _args
 );
 
-// 1.2.4
+// 1.1.4
 /**
  * @brief Initializes a vector as a copy of another vector's data.
  *
@@ -317,7 +313,7 @@ d_vector_common_init_copy(
     size_t      _source_capacity
 );
 
-// 1.2.5
+// 1.1.5
 /**
  * @brief Initializes a vector filled with a specified value.
  *
@@ -342,9 +338,9 @@ d_vector_common_init_fill(
     const void* _value
 );
 
-// 1.3    Element access
+// 1.2    Element access
 //------------------------------------------------------------------------------
-// 1.3.1
+// 1.2.1
 /**
  * @brief Appends an element to the end of the vector, growing capacity if
  *        needed.
@@ -370,7 +366,7 @@ d_vector_common_push_back(
     const void* _value
 );
 
-// 1.3.2
+// 1.2.2
 /**
  * @brief Prepends an element to the beginning of the vector, growing capacity
  *        if needed.
@@ -396,7 +392,7 @@ d_vector_common_push_front(
     const void* _value
 );
 
-// 1.3.3
+// 1.2.3
 /**
  * @brief Removes and optionally returns the last element of the vector.
  *
@@ -418,7 +414,7 @@ d_vector_common_pop_back(
     void*   _out_value
 );
 
-// 1.3.4
+// 1.2.4
 /**
  * @brief Removes and optionally returns the first element of the vector.
  *
@@ -440,7 +436,7 @@ d_vector_common_pop_front(
     void*   _out_value
 );
 
-// 1.3.5
+// 1.2.5
 /**
  * @brief Returns a pointer to the element at the specified index.
  *
@@ -464,7 +460,7 @@ d_vector_common_at(
     void**      _out
 );
 
-// 1.3.6
+// 1.2.6
 /**
  * @brief Returns a pointer to the first element of the vector.
  *
@@ -482,7 +478,7 @@ d_vector_common_front(
     void**      _out
 );
 
-// 1.3.7
+// 1.2.7
 /**
  * @brief Returns a pointer to the last element of the vector.
  *
@@ -503,7 +499,7 @@ d_vector_common_back(
     void**      _out
 );
 
-// 1.3.8
+// 1.2.8
 /**
  * @brief Returns a pointer to the underlying array data.
  *
@@ -518,9 +514,9 @@ d_vector_common_data(
     void**      _out
 );
 
-// 1.4    Insertion and removal
+// 1.3    Insertion and removal
 //------------------------------------------------------------------------------
-// 1.4.1
+// 1.3.1
 /**
  * @brief Inserts one element at the specified index, growing capacity if
  *        needed.
@@ -550,7 +546,7 @@ d_vector_common_insert_element(
     const void* _value
 );
 
-// 1.4.2
+// 1.3.2
 /**
  * @brief Inserts multiple elements at the specified index, growing capacity if
  *        needed.
@@ -582,7 +578,7 @@ d_vector_common_insert_elements(
     size_t      _source_count
 );
 
-// 1.4.3
+// 1.3.3
 /**
  * @brief Removes an element at the specified index.
  *
@@ -604,7 +600,7 @@ d_vector_common_erase(
     dj_index _index
 );
 
-// 1.4.4
+// 1.3.4
 /**
  * @brief Removes elements in the specified index range [_start, _end].
  *
@@ -628,7 +624,7 @@ d_vector_common_erase_through(
     dj_index _end
 );
 
-// 1.4.5
+// 1.3.5
 /**
  * @brief Appends one element at the end, growing capacity if needed.
  *
@@ -652,7 +648,7 @@ d_vector_common_append_element(
     const void* _element
 );
 
-// 1.4.6
+// 1.3.6
 /**
  * @brief Appends a one or more elements to the end of the `dj_vector` provided.
  *
@@ -678,7 +674,7 @@ d_vector_common_append_elements(
     size_t      _source_count
 );
 
-// 1.4.7
+// 1.3.7
 /**
  * @brief Inserts one element at the front, growing capacity if needed.
  *
@@ -699,7 +695,7 @@ d_vector_common_prepend_element(
     const void* _element
 );
 
-// 1.4.8
+// 1.3.8
 /**
  * @brief Prepends multiple elements to the beginning of the vector.
  *
@@ -726,9 +722,9 @@ d_vector_common_prepend_elements(
     size_t      _source_count
 );
 
-// 1.5    Capacity and state queries
+// 1.4    Capacity and state queries
 //------------------------------------------------------------------------------
-// 1.5.1
+// 1.4.1
 /**
  * @brief Ensures the vector has at least the required capacity, growing if
  *        necessary.
@@ -754,7 +750,7 @@ d_vector_common_ensure_capacity(
     size_t  _required
 );
 
-// 1.5.2
+// 1.4.2
 /**
  * @brief Checks if the vector contains no elements.
  *
@@ -766,7 +762,7 @@ d_vector_common_is_empty(
     size_t _count
 );
 
-// 1.5.3
+// 1.4.3
 /**
  * @brief Checks if the vector's count equals its capacity.
  *
@@ -780,7 +776,7 @@ d_vector_common_is_full(
     size_t _capacity
 );
 
-// 1.5.4
+// 1.4.4
 /**
  * @brief Returns the number of elements in the vector.
  *
@@ -792,7 +788,7 @@ d_vector_common_size(
     size_t _count
 );
 
-// 1.5.5
+// 1.4.5
 /**
  * @brief Returns the current capacity of the vector.
  *
@@ -804,9 +800,9 @@ d_vector_common_capacity(
     size_t _capacity
 );
 
-// 1.6    Mutation and reordering
+// 1.5    Mutation and reordering
 //------------------------------------------------------------------------------
-// 1.6.1
+// 1.5.1
 /**
  * @brief Reserves storage capacity for at least the specified number of
  *        elements. Reallocation only occurs if _new_capacity exceeds the
@@ -833,7 +829,7 @@ d_vector_common_reserve(
     size_t  _new_capacity
 );
 
-// 1.6.2
+// 1.5.2
 /**
  * @brief The capacity a vector grows to from _current: _current *
  *        D_VECTOR_GROWTH_NUM / D_VECTOR_GROWTH_DEN in checked integer
@@ -852,7 +848,7 @@ d_vector_common_next_capacity(
     size_t _element_size
 );
 
-// 1.6.3
+// 1.5.3
 /**
  * @brief Increases the vector's capacity by the growth ratio (see
  *        d_vector_common_next_capacity).
@@ -876,7 +872,7 @@ d_vector_common_grow(
     size_t  _element_size
 );
 
-// 1.6.4
+// 1.5.4
 /**
  * @brief Shrinks the vector's capacity if usage falls below the shrink
  *        threshold.
@@ -899,7 +895,7 @@ d_vector_common_maybe_shrink(
     size_t  _element_size
 );
 
-// 1.6.5
+// 1.5.5
 /**
  * @brief Resizes the vector to contain exactly _new_count elements. If growing,
  *        new elements are zero-initialized.
@@ -924,7 +920,7 @@ d_vector_common_resize(
     size_t  _new_count
 );
 
-// 1.6.6
+// 1.5.6
 /**
  * @brief Resizes the vector to contain exactly _new_count elements. If growing,
  *        new elements are initialized with the specified fill value.
@@ -951,7 +947,7 @@ d_vector_common_resize_fill(
     const void* _fill_value
 );
 
-// 1.6.7
+// 1.5.7
 /**
  * @brief Swaps two elements in the vector.
  *
@@ -976,9 +972,9 @@ d_vector_common_swap(
     dj_index _index_b
 );
 
-// 1.7    Conversion and reporting
+// 1.6    Conversion and reporting
 //------------------------------------------------------------------------------
-// 1.7.1
+// 1.6.1
 /**
  * @brief Reduces capacity to match the current count, freeing unused memory.
  *
@@ -1001,7 +997,7 @@ d_vector_common_shrink_to_fit(
     size_t  _element_size
 );
 
-// 1.7.2
+// 1.6.2
 /**
  * @brief Copies the vector's elements to a destination buffer.
  *
@@ -1023,9 +1019,9 @@ d_vector_common_copy_to(
     size_t      _dest_capacity
 );
 
-// 1.8    Operations
+// 1.7    Operations
 //------------------------------------------------------------------------------
-// 1.8.1
+// 1.7.1
 /**
  * @brief Returns the number of elements that can be added without reallocation.
  *
@@ -1039,9 +1035,9 @@ d_vector_common_available(
     size_t _capacity
 );
 
-// 1.9    Destruction
+// 1.8    Destruction
 //------------------------------------------------------------------------------
-// 1.9.1
+// 1.8.1
 /**
  * @brief Frees the elements array.
  *

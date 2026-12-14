@@ -23,7 +23,7 @@
 * path:      /inc/djinterp/c/container/vector/vector.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -36,14 +36,13 @@ TABLE OF CONTENTS
          2.  D_VECTOR_INIT_CAPACITY
          3.  dj_vector
     2.  Creation and initialization
-    3.  Creation and initialization
          1.  d_vector_new
          2.  d_vector_new_default
          3.  d_vector_new_from_array
          4.  d_vector_new_from_args
          5.  d_vector_new_copy
          6.  d_vector_new_fill
-    4.  Element access
+    3.  Element access
          1.  d_vector_push_back
          2.  d_vector_push_front
          3.  d_vector_pop_back
@@ -54,7 +53,7 @@ TABLE OF CONTENTS
          8.  d_vector_data
          9.  d_vector_get
          10. d_vector_set
-    5.  Insertion and removal
+    4.  Insertion and removal
          1.  d_vector_insert_element
          2.  d_vector_insert_elements
          3.  d_vector_erase
@@ -65,19 +64,19 @@ TABLE OF CONTENTS
          8.  d_vector_prepend_element
          9.  d_vector_prepend_elements
          10. d_vector_prepend_vector
-    6.  Search
+    5.  Search
          1.  d_vector_find
          2.  d_vector_find_last
          3.  d_vector_contains
          4.  d_vector_count_value
-    7.  Capacity and state queries
+    6.  Capacity and state queries
          1.  d_vector_ensure_capacity
          2.  d_vector_is_empty
          3.  d_vector_is_full
          4.  d_vector_size
          5.  d_vector_capacity
          6.  d_vector_element_size
-    8.  Mutation and reordering
+    7.  Mutation and reordering
          1.  d_vector_reserve
          2.  d_vector_grow
          3.  d_vector_maybe_shrink
@@ -87,12 +86,12 @@ TABLE OF CONTENTS
          7.  d_vector_swap
          8.  d_vector_reverse
          9.  d_vector_sort
-    9.  Conversion and reporting
+    8.  Conversion and reporting
          1.  d_vector_shrink_to_fit
          2.  d_vector_copy_to
-    10. Operations
+    9.  Operations
          1.  d_vector_available
-    11. Destruction
+    10. Destruction
          1.  d_vector_free
          2.  d_vector_free_deep
 */
@@ -174,10 +173,7 @@ struct dj_vector
 
 // 1.2    Creation and initialization
 //------------------------------------------------------------------------------
-
-// 1.3    Creation and initialization
-//------------------------------------------------------------------------------
-// 1.3.1
+// 1.2.1
 /**
  * @brief Creates a new generic `dj_vector` with the specified element size and
  *        initial capacity.
@@ -198,7 +194,7 @@ d_vector_new(
     struct dj_vector** _out
 );
 
-// 1.3.2
+// 1.2.2
 /**
  * @brief Creates a new generic vector with the specified element size and
  *        default initial capacity.
@@ -216,7 +212,7 @@ d_vector_new_default(
     struct dj_vector** _out
 );
 
-// 1.3.3
+// 1.2.3
 /**
  * @brief Creates a new generic vector initialized with elements from a source
  *        array.
@@ -239,7 +235,7 @@ d_vector_new_from_array(
     struct dj_vector** _out
 );
 
-// 1.3.4
+// 1.2.4
 /**
  * @brief Creates a new generic vector initialized with variadic arguments.
  *
@@ -261,7 +257,7 @@ d_vector_new_from_args(
     ...
 );
 
-// 1.3.5
+// 1.2.5
 /**
  * @brief Creates a new generic vector as a copy of an existing vector.
  *
@@ -280,7 +276,7 @@ d_vector_new_copy(
     struct dj_vector**      _out
 );
 
-// 1.3.6
+// 1.2.6
 /**
  * @brief Creates a new generic vector filled with a specified value.
  *
@@ -302,9 +298,9 @@ d_vector_new_fill(
     struct dj_vector** _out
 );
 
-// 1.4    Element access
+// 1.3    Element access
 //------------------------------------------------------------------------------
-// 1.4.1
+// 1.3.1
 /**
  * @brief Appends an element to the end of the vector.
  *
@@ -321,7 +317,7 @@ d_vector_push_back(
     const void*       _value
 );
 
-// 1.4.2
+// 1.3.2
 /**
  * @brief Prepends an element to the beginning of the vector.
  *
@@ -338,7 +334,7 @@ d_vector_push_front(
     const void*       _value
 );
 
-// 1.4.3
+// 1.3.3
 /**
  * @brief Removes and optionally returns the last element from the vector.
  *
@@ -355,7 +351,7 @@ d_vector_pop_back(
     void*             _out_value
 );
 
-// 1.4.4
+// 1.3.4
 /**
  * @brief Removes and optionally returns the first element from the vector.
  *
@@ -372,7 +368,7 @@ d_vector_pop_front(
     void*             _out_value
 );
 
-// 1.4.5
+// 1.3.5
 /**
  * @brief Returns a pointer to the element at the specified index.
  *
@@ -392,7 +388,7 @@ d_vector_at(
     void**                  _out
 );
 
-// 1.4.6
+// 1.3.6
 /**
  * @brief Returns a pointer to the first element in the vector.
  *
@@ -408,7 +404,7 @@ d_vector_front(
     void**                  _out
 );
 
-// 1.4.7
+// 1.3.7
 /**
  * @brief Returns a pointer to the last element in the vector.
  *
@@ -425,7 +421,7 @@ d_vector_back(
     void**                  _out
 );
 
-// 1.4.8
+// 1.3.8
 /**
  * @brief Returns a pointer to the underlying array data.
  *
@@ -441,7 +437,7 @@ d_vector_data(
     void**                  _out
 );
 
-// 1.4.9
+// 1.3.9
 /**
  * @brief Copies the element at the specified index to the output buffer.
  *
@@ -461,7 +457,7 @@ d_vector_get(
     void*                   _out_value
 );
 
-// 1.4.10
+// 1.3.10
 /**
  * @brief Sets the element at the specified index to a new value.
  *
@@ -479,9 +475,9 @@ d_vector_set(
     const void*       _value
 );
 
-// 1.5    Insertion and removal
+// 1.4    Insertion and removal
 //------------------------------------------------------------------------------
-// 1.5.1
+// 1.4.1
 /**
  * @brief Inserts an element at the specified index.
  *
@@ -502,7 +498,7 @@ d_vector_insert_element(
     const void*       _value
 );
 
-// 1.5.2
+// 1.4.2
 /**
  * @brief Inserts multiple elements at the specified index.
  *
@@ -525,7 +521,7 @@ d_vector_insert_elements(
     size_t            _count
 );
 
-// 1.5.3
+// 1.4.3
 /**
  * @brief Removes the element at the specified index.
  *
@@ -542,7 +538,7 @@ d_vector_erase(
     dj_index          _index
 );
 
-// 1.5.4
+// 1.4.4
 /**
  * @brief Removes elements in the specified index range [_start, _end].
  *
@@ -562,7 +558,7 @@ d_vector_erase_through(
     dj_index          _end
 );
 
-// 1.5.5
+// 1.4.5
 /**
  * @brief Appends a single element to the end of the vector.
  *
@@ -579,7 +575,7 @@ d_vector_append_element(
     const void*       _element
 );
 
-// 1.5.6
+// 1.4.6
 /**
  * @brief Appends multiple elements to the end of the vector.
  *
@@ -598,7 +594,7 @@ d_vector_append_elements(
     size_t            _count
 );
 
-// 1.5.7
+// 1.4.7
 /**
  * @brief Appends all elements from a source vector to the destination vector.
  *
@@ -616,7 +612,7 @@ d_vector_append_vector(
     const struct dj_vector* _source
 );
 
-// 1.5.8
+// 1.4.8
 /**
  * @brief Prepends a single element to the beginning of the vector.
  *
@@ -634,7 +630,7 @@ d_vector_prepend_element(
     const void*       _element
 );
 
-// 1.5.9
+// 1.4.9
 /**
  * @brief Prepends multiple elements to the beginning of the vector.
  *
@@ -654,7 +650,7 @@ d_vector_prepend_elements(
     size_t            _count
 );
 
-// 1.5.10
+// 1.4.10
 /**
  * @brief Prepends all elements from a source vector to the destination vector.
  *
@@ -673,9 +669,9 @@ d_vector_prepend_vector(
     const struct dj_vector* _source
 );
 
-// 1.6    Search
+// 1.5    Search
 //------------------------------------------------------------------------------
-// 1.6.1
+// 1.5.1
 /**
  * @brief Finds the first occurrence of a value using a comparator function.
  *
@@ -696,7 +692,7 @@ d_vector_find(
     size_t*                 _out
 );
 
-// 1.6.2
+// 1.5.2
 /**
  * @brief Finds the last occurrence of a value using a comparator function.
  *
@@ -716,7 +712,7 @@ d_vector_find_last(
     size_t*                 _out
 );
 
-// 1.6.3
+// 1.5.3
 /**
  * @brief Checks if the vector contains a value using a comparator function.
  *
@@ -734,7 +730,7 @@ d_vector_contains(
     fn_comparator           _comparator
 );
 
-// 1.6.4
+// 1.5.4
 /**
  * @brief Counts occurrences of a value using a comparator function.
  *
@@ -750,9 +746,9 @@ d_vector_count_value(
     fn_comparator           _comparator
 );
 
-// 1.7    Capacity and state queries
+// 1.6    Capacity and state queries
 //------------------------------------------------------------------------------
-// 1.7.1
+// 1.6.1
 /**
  * @brief Ensures the vector has at least the required capacity.
  *
@@ -769,7 +765,7 @@ d_vector_ensure_capacity(
     size_t            _required
 );
 
-// 1.7.2
+// 1.6.2
 /**
  * @brief Checks if the vector contains no elements.
  *
@@ -782,7 +778,7 @@ d_vector_is_empty(
     const struct dj_vector* _vector
 );
 
-// 1.7.3
+// 1.6.3
 /**
  * @brief Checks if the vector's count equals its capacity.
  *
@@ -795,7 +791,7 @@ d_vector_is_full(
     const struct dj_vector* _vector
 );
 
-// 1.7.4
+// 1.6.4
 /**
  * @brief Returns the number of elements in the vector.
  *
@@ -807,7 +803,7 @@ d_vector_size(
     const struct dj_vector* _vector
 );
 
-// 1.7.5
+// 1.6.5
 /**
  * @brief Returns the current capacity of the vector.
  *
@@ -819,7 +815,7 @@ d_vector_capacity(
     const struct dj_vector* _vector
 );
 
-// 1.7.6
+// 1.6.6
 /**
  * @brief Returns the size in bytes of each element.
  *
@@ -831,9 +827,9 @@ d_vector_element_size(
     const struct dj_vector* _vector
 );
 
-// 1.8    Mutation and reordering
+// 1.7    Mutation and reordering
 //------------------------------------------------------------------------------
-// 1.8.1
+// 1.7.1
 /**
  * @brief Reserves storage for at least the specified number of elements.
  *
@@ -850,7 +846,7 @@ d_vector_reserve(
     size_t            _new_capacity
 );
 
-// 1.8.2
+// 1.7.2
 /**
  * @brief Grows the vector's capacity using the default growth factor.
  *
@@ -865,7 +861,7 @@ d_vector_grow(
     struct dj_vector* _vector
 );
 
-// 1.8.3
+// 1.7.3
 /**
  * @brief Shrinks the vector's capacity if usage is below the shrink threshold.
  *
@@ -879,7 +875,7 @@ d_vector_maybe_shrink(
     struct dj_vector* _vector
 );
 
-// 1.8.4
+// 1.7.4
 /**
  * @brief Removes all elements from the vector without deallocating storage.
  *
@@ -890,7 +886,7 @@ d_vector_clear(
     struct dj_vector* _vector
 );
 
-// 1.8.5
+// 1.7.5
 /**
  * @brief Resizes the vector to contain exactly _new_count elements. New
  *        elements are zero-initialized.
@@ -908,7 +904,7 @@ d_vector_resize(
     size_t            _new_count
 );
 
-// 1.8.6
+// 1.7.6
 /**
  * @brief Resizes the vector to contain exactly _new_count elements. New
  *        elements are initialized to the specified fill value.
@@ -928,7 +924,7 @@ d_vector_resize_fill(
     const void*       _fill_value
 );
 
-// 1.8.7
+// 1.7.7
 /**
  * @brief Swaps two elements in the vector.
  *
@@ -948,7 +944,7 @@ d_vector_swap(
     dj_index          _index_b
 );
 
-// 1.8.8
+// 1.7.8
 /**
  * @brief Reverses the order of elements in the vector.
  *
@@ -962,7 +958,7 @@ d_vector_reverse(
     struct dj_vector* _vector
 );
 
-// 1.8.9
+// 1.7.9
 /**
  * @brief Sorts the elements in the vector using the provided comparator.
  *
@@ -975,9 +971,9 @@ d_vector_sort(
     fn_comparator     _comparator
 );
 
-// 1.9    Conversion and reporting
+// 1.8    Conversion and reporting
 //------------------------------------------------------------------------------
-// 1.9.1
+// 1.8.1
 /**
  * @brief Reduces capacity to match the current count.
  *
@@ -992,7 +988,7 @@ d_vector_shrink_to_fit(
     struct dj_vector* _vector
 );
 
-// 1.9.2
+// 1.8.2
 /**
  * @brief Copies the vector's elements to a destination buffer.
  *
@@ -1010,9 +1006,9 @@ d_vector_copy_to(
     size_t                  _dest_capacity
 );
 
-// 1.10   Operations
+// 1.9   Operations
 //------------------------------------------------------------------------------
-// 1.10.1
+// 1.9.1
 /**
  * @brief Returns the number of elements that can be added without reallocation.
  *
@@ -1024,9 +1020,9 @@ d_vector_available(
     const struct dj_vector* _vector
 );
 
-// 1.11   Destruction
+// 1.10   Destruction
 //------------------------------------------------------------------------------
-// 1.11.1
+// 1.10.1
 /**
  * @brief Deallocates a vector and its internal storage.
  *
@@ -1037,7 +1033,7 @@ d_vector_free(
     struct dj_vector* _vector
 );
 
-// 1.11.2
+// 1.10.2
 /**
  * @brief Deallocates a vector, its internal storage, and all pointed-to
  *        objects. This function treats each element as a pointer and frees what

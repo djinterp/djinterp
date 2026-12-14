@@ -22,7 +22,7 @@
 * path:      /inc/djinterp/c/container/array/array_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.13
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -31,7 +31,6 @@ TABLE OF CONTENTS
 1.  ARRAY COMMON
     ------------
     1.  Creation and initialization
-    2.  Creation and initialization
          1.  d_array_common_init_sized
          2.  d_array_common_init_from_array
          3.  d_array_common_init_from_args
@@ -44,22 +43,22 @@ TABLE OF CONTENTS
          10. d_array_common_init_slice_through
          11. d_array_common_init_slice_through_reverse
          12. d_array_common_alloc
-    3.  Insertion and removal
+    2.  Insertion and removal
          1.  d_array_common_append_element
          2.  d_array_common_append_elements
          3.  d_array_common_insert_element
          4.  d_array_common_insert_elements
          5.  d_array_common_prepend_element
          6.  d_array_common_prepend_elements
-    4.  Search
+    3.  Search
          1.  d_array_common_contains
          2.  d_array_common_find
          3.  d_array_common_find_closest
-    5.  Capacity and state queries
+    4.  Capacity and state queries
          1.  d_array_common_calc_capacity
          2.  d_array_common_is_valid_resize_amount
          3.  d_array_common_is_valid_resize_factor
-    6.  Mutation and reordering
+    5.  Mutation and reordering
          1.  d_array_common_fill
          2.  d_array_common_resize_amount
          3.  d_array_common_resize_factor
@@ -69,7 +68,7 @@ TABLE OF CONTENTS
          7.  d_array_common_shift_right
          8.  d_array_common_shift_right_circular
          9.  d_array_common_sort
-    7.  Destruction
+    6.  Destruction
          1.  d_array_common_free_elements_arr
          2.  d_array_common_free_elements_deep
 */
@@ -91,8 +90,7 @@ TABLE OF CONTENTS
 #ifndef D_ARRAY_DEFAULT_CAPACITY
     // D_ARRAY_DEFAULT_CAPACITY
     //   constant: element count a `dj_array` is given when it is created
-    // without an explicit capacity. Overridable before this header is
-    // included.
+    // without an explicit capacity. Overridable before this header is included.
     #define D_ARRAY_DEFAULT_CAPACITY 32
 #endif  // D_ARRAY_DEFAULT_CAPACITY
 
@@ -103,10 +101,7 @@ TABLE OF CONTENTS
 
 // 1.1    Creation and initialization
 //------------------------------------------------------------------------------
-
-// 1.2    Creation and initialization
-//------------------------------------------------------------------------------
-// 1.2.1
+// 1.1.1
 /**
  * @brief Allocates and initializes elements array with specified size.
  *
@@ -125,7 +120,7 @@ d_array_common_init_sized(
     size_t  _size
 );
 
-// 1.2.2
+// 1.1.2
 /**
  * @brief Initializes elements array from existing array data.
  *
@@ -148,7 +143,7 @@ d_array_common_init_from_array(
     size_t      _source_count
 );
 
-// 1.2.3
+// 1.1.3
 /**
  * @brief Initializes elements array from variadic arguments.
  *
@@ -170,7 +165,7 @@ d_array_common_init_from_args(
     va_list _args
 );
 
-// 1.2.4
+// 1.1.4
 /**
  * @brief Copies initialization from another container's elements.
  *
@@ -193,7 +188,7 @@ d_array_common_init_copy(
     size_t      _source_count
 );
 
-// 1.2.5
+// 1.1.5
 /**
  * @brief Initializes a new array with the elements from _start through _end,
  *        both included, in reverse order.
@@ -224,7 +219,7 @@ d_array_common_init_copy_through_reverse(
     dj_index    _end
 );
 
-// 1.2.6
+// 1.1.6
 /**
  * @brief Initializes a new array by copying a range of elements from source
  *        array.
@@ -255,7 +250,7 @@ d_array_common_init_copy_through(
     dj_index    _end
 );
 
-// 1.2.7
+// 1.1.7
 /**
  * @brief Initializes an array with a specified value repeated.
  *
@@ -277,7 +272,7 @@ d_array_common_init_fill(
     const void* _value
 );
 
-// 1.2.8
+// 1.1.8
 /**
  * @brief Initializes an array by slicing from a source starting at a given
  *        index.
@@ -306,7 +301,7 @@ d_array_common_init_slice(
     dj_index     _start
 );
 
-// 1.2.9
+// 1.1.9
 /**
  * @brief Initializes an array by slicing from source in reverse order.
  *
@@ -332,7 +327,7 @@ d_array_common_init_slice_reverse(
     size_t       _source_count
 );
 
-// 1.2.10
+// 1.1.10
 /**
  * @brief Initializes an array by slicing a range from source.
  *
@@ -364,7 +359,7 @@ d_array_common_init_slice_through(
     dj_index     _end
 );
 
-// 1.2.11
+// 1.1.11
 /**
  * @brief Initializes an array by slicing a range from source in reverse order.
  *
@@ -396,7 +391,7 @@ d_array_common_init_slice_through_reverse(
     dj_index     _end
 );
 
-// 1.2.12
+// 1.1.12
 /**
  * @brief Allocates one zeroed element of _element_size bytes.
  *
@@ -413,9 +408,9 @@ d_array_common_alloc(
     void** _out
 );
 
-// 1.3    Insertion and removal
+// 1.2    Insertion and removal
 //------------------------------------------------------------------------------
-// 1.3.1
+// 1.2.1
 /**
  * @brief Appends a single element to the end of the array.
  *
@@ -436,7 +431,7 @@ d_array_common_append_element(
     const void* _value
 );
 
-// 1.3.2
+// 1.2.2
 /**
  * @brief Appends multiple elements to the end of the array.
  *
@@ -459,7 +454,7 @@ d_array_common_append_elements(
     size_t      _source_count
 );
 
-// 1.3.3
+// 1.2.3
 /**
  * @brief Inserts a single element at the specified index.
  *
@@ -485,7 +480,7 @@ d_array_common_insert_element(
     dj_index    _index
 );
 
-// 1.3.4
+// 1.2.4
 /**
  * @brief Inserts multiple elements at the specified index.
  *
@@ -513,7 +508,7 @@ d_array_common_insert_elements(
     dj_index    _index
 );
 
-// 1.3.5
+// 1.2.5
 /**
  * @brief Prepends a single element to the beginning of the array.
  *
@@ -535,7 +530,7 @@ d_array_common_prepend_element(
     const void* _value
 );
 
-// 1.3.6
+// 1.2.6
 /**
  * @brief Prepends multiple elements to the beginning of the array.
  *
@@ -559,9 +554,9 @@ d_array_common_prepend_elements(
     size_t      _source_count
 );
 
-// 1.4    Search
+// 1.3    Search
 //------------------------------------------------------------------------------
-// 1.4.1
+// 1.3.1
 /**
  * @brief Checks if array contains a specific value.
  *
@@ -583,7 +578,7 @@ d_array_common_contains(
     fn_comparator _comparator
 );
 
-// 1.4.2
+// 1.3.2
 /**
  * @brief Finds first occurrence of a value in the array.
  *
@@ -608,7 +603,7 @@ d_array_common_find(
     size_t*       _out
 );
 
-// 1.4.3
+// 1.3.3
 /**
  * @brief Finds the closest matching value in a sorted array.
  *
@@ -633,9 +628,9 @@ d_array_common_find_closest(
     size_t*       _out
 );
 
-// 1.5    Capacity and state queries
+// 1.4    Capacity and state queries
 //------------------------------------------------------------------------------
-// 1.5.1
+// 1.4.1
 /**
  * @brief Calculate appropriate capacity for a requested size.
  *
@@ -648,7 +643,7 @@ d_array_common_calc_capacity(
     size_t _requested_size
 );
 
-// 1.5.2
+// 1.4.2
 /**
  * @brief Checks if a resize amount is valid and calculate the result.
  *
@@ -666,7 +661,7 @@ d_array_common_is_valid_resize_amount(
     size_t* _result
 );
 
-// 1.5.3
+// 1.4.3
 /**
  * @brief Checks if a resize factor is valid and calculate the result.
  *
@@ -686,9 +681,9 @@ d_array_common_is_valid_resize_factor(
     bool    _round_down
 );
 
-// 1.6    Mutation and reordering
+// 1.5    Mutation and reordering
 //------------------------------------------------------------------------------
-// 1.6.1
+// 1.5.1
 /**
  * @brief Fills array with a specified value.
  *
@@ -706,7 +701,7 @@ d_array_common_fill(
     const void* _fill_value
 );
 
-// 1.6.2
+// 1.5.2
 /**
  * @brief Resizes array by a specified amount.
  *
@@ -730,7 +725,7 @@ d_array_common_resize_amount(
     size_t* _out
 );
 
-// 1.6.3
+// 1.5.3
 /**
  * @brief Resizes array by a multiplication factor.
  *
@@ -754,7 +749,7 @@ d_array_common_resize_factor(
     size_t* _out
 );
 
-// 1.6.4
+// 1.5.4
 /**
  * @brief Reverses the order of elements in the array.
  *
@@ -772,7 +767,7 @@ d_array_common_reverse(
     size_t _element_size
 );
 
-// 1.6.5
+// 1.5.5
 /**
  * @brief Shifts elements left within existing array (lossy).
  *
@@ -792,7 +787,7 @@ d_array_common_shift_left(
     size_t _amount
 );
 
-// 1.6.6
+// 1.5.6
 /**
  * @brief Circularly shift elements left by the specified amount. Elements that
  *        would be shifted out of the left end wrap around to the right end.
@@ -814,7 +809,7 @@ d_array_common_shift_left_circular(
     size_t _amount
 );
 
-// 1.6.7
+// 1.5.7
 /**
  * @brief Shifts elements right within existing array (lossy).
  *
@@ -834,7 +829,7 @@ d_array_common_shift_right(
     size_t _amount
 );
 
-// 1.6.8
+// 1.5.8
 /**
  * @brief Circularly shift elements right by the specified amount. Elements that
  *        would be shifted out of the right end wrap around to the left end.
@@ -856,7 +851,7 @@ d_array_common_shift_right_circular(
     size_t _amount
 );
 
-// 1.6.9
+// 1.5.9
 /**
  * @brief Sorts elements in the array using provided comparator.
  *
@@ -873,9 +868,9 @@ d_array_common_sort(
     fn_comparator _comparator
 );
 
-// 1.7    Destruction
+// 1.6    Destruction
 //------------------------------------------------------------------------------
-// 1.7.1
+// 1.6.1
 /**
  * @brief Frees container elements safely.
  *
@@ -886,7 +881,7 @@ d_array_common_free_elements_arr(
     void* _elements
 );
 
-// 1.7.2
+// 1.6.2
 /**
  * @brief Frees container elements safely using a custom free function.
  *

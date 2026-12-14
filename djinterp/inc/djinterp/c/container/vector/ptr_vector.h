@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/c/container/vector/ptr_vector.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.14
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -38,7 +38,6 @@ TABLE OF CONTENTS
          1.  D_PTR_VECTOR_INIT
          2.  dj_ptr_vector
     2.  Creation and initialization
-    3.  Creation and initialization
          1.  d_ptr_vector_new
          2.  d_ptr_vector_new_default
          3.  d_ptr_vector_new_from_array
@@ -46,7 +45,7 @@ TABLE OF CONTENTS
          5.  d_ptr_vector_new_copy
          6.  d_ptr_vector_new_fill
          7.  d_ptr_vector_new_merge
-    4.  Element access
+    3.  Element access
          1.  d_ptr_vector_push_back
          2.  d_ptr_vector_push_front
          3.  d_ptr_vector_pop_back
@@ -57,7 +56,7 @@ TABLE OF CONTENTS
          8.  d_ptr_vector_data
          9.  d_ptr_vector_get
          10. d_ptr_vector_set
-    5.  Insertion and removal
+    4.  Insertion and removal
          1.  d_ptr_vector_insert
          2.  d_ptr_vector_insert_range
          3.  d_ptr_vector_erase
@@ -67,22 +66,22 @@ TABLE OF CONTENTS
          7.  d_ptr_vector_append_vector
          8.  d_ptr_vector_prepend
          9.  d_ptr_vector_prepend_vector
-    6.  Search
+    5.  Search
          1.  d_ptr_vector_find
          2.  d_ptr_vector_find_last
          3.  d_ptr_vector_find_ptr
          4.  d_ptr_vector_contains
          5.  d_ptr_vector_contains_ptr
          6.  d_ptr_vector_count_value
-    7.  Capacity and state queries
+    6.  Capacity and state queries
          1.  d_ptr_vector_ensure_capacity
          2.  d_ptr_vector_is_empty
          3.  d_ptr_vector_is_full
          4.  d_ptr_vector_size
          5.  d_ptr_vector_capacity
-    8.  Iteration
+    7.  Iteration
          1.  d_ptr_vector_foreach
-    9.  Mutation and reordering
+    8.  Mutation and reordering
          1.  d_ptr_vector_reserve
          2.  d_ptr_vector_clear
          3.  d_ptr_vector_resize
@@ -91,12 +90,12 @@ TABLE OF CONTENTS
          6.  d_ptr_vector_reverse
          7.  d_ptr_vector_sort
          8.  d_ptr_vector_clear_deep
-    10. Conversion and reporting
+    9.  Conversion and reporting
          1.  d_ptr_vector_shrink_to_fit
          2.  d_ptr_vector_copy_to
-    11. Operations
+    10. Operations
          1.  d_ptr_vector_available
-    12. Destruction
+    11. Destruction
          1.  d_ptr_vector_free
          2.  d_ptr_vector_free_deep
 */
@@ -161,10 +160,7 @@ struct dj_ptr_vector
 
 // 1.2    Creation and initialization
 //------------------------------------------------------------------------------
-
-// 1.3    Creation and initialization
-//------------------------------------------------------------------------------
-// 1.3.1
+// 1.2.1
 /**
  * @brief Creates a new pointer vector with the specified initial capacity.
  *
@@ -182,7 +178,7 @@ d_ptr_vector_new(
     struct dj_ptr_vector** _out
 );
 
-// 1.3.2
+// 1.2.2
 /**
  * @brief Creates a new pointer vector with the default initial capacity.
  *
@@ -197,7 +193,7 @@ d_ptr_vector_new_default(
     struct dj_ptr_vector** _out
 );
 
-// 1.3.3
+// 1.2.3
 /**
  * @brief Creates a new pointer vector initialized with pointers from a source
  *        array.
@@ -219,7 +215,7 @@ d_ptr_vector_new_from_array(
     struct dj_ptr_vector** _out
 );
 
-// 1.3.4
+// 1.2.4
 /**
  * @brief Creates a new pointer vector initialized with variadic pointer
  *        arguments.
@@ -241,7 +237,7 @@ d_ptr_vector_new_from_args(
     ...
 );
 
-// 1.3.5
+// 1.2.5
 /**
  * @brief Creates a new pointer vector as a shallow copy of an existing pointer
  *        vector.
@@ -261,7 +257,7 @@ d_ptr_vector_new_copy(
     struct dj_ptr_vector**      _out
 );
 
-// 1.3.6
+// 1.2.6
 /**
  * @brief Creates a new pointer vector filled with a specified pointer value.
  *
@@ -281,7 +277,7 @@ d_ptr_vector_new_fill(
     struct dj_ptr_vector** _out
 );
 
-// 1.3.7
+// 1.2.7
 /**
  * @brief Creates a new pointer vector by merging multiple pointer vectors.
  *
@@ -302,9 +298,9 @@ d_ptr_vector_new_merge(
     ...
 );
 
-// 1.4    Element access
+// 1.3    Element access
 //------------------------------------------------------------------------------
-// 1.4.1
+// 1.3.1
 /**
  * @brief Appends a pointer to the end of the vector.
  *
@@ -321,7 +317,7 @@ d_ptr_vector_push_back(
     void*                 _value
 );
 
-// 1.4.2
+// 1.3.2
 /**
  * @brief Prepends a pointer to the beginning of the vector.
  *
@@ -338,7 +334,7 @@ d_ptr_vector_push_front(
     void*                 _value
 );
 
-// 1.4.3
+// 1.3.3
 /**
  * @brief Removes and returns the last pointer from the vector.
  *
@@ -355,7 +351,7 @@ d_ptr_vector_pop_back(
     void**                _out
 );
 
-// 1.4.4
+// 1.3.4
 /**
  * @brief Removes and returns the first pointer from the vector.
  *
@@ -372,7 +368,7 @@ d_ptr_vector_pop_front(
     void**                _out
 );
 
-// 1.4.5
+// 1.3.5
 /**
  * @brief Returns the pointer at the specified index.
  *
@@ -392,7 +388,7 @@ d_ptr_vector_at(
     void**                      _out
 );
 
-// 1.4.6
+// 1.3.6
 /**
  * @brief Returns the first pointer in the vector.
  *
@@ -408,7 +404,7 @@ d_ptr_vector_front(
     void**                      _out
 );
 
-// 1.4.7
+// 1.3.7
 /**
  * @brief Returns the last pointer in the vector.
  *
@@ -424,7 +420,7 @@ d_ptr_vector_back(
     void**                      _out
 );
 
-// 1.4.8
+// 1.3.8
 /**
  * @brief Returns a pointer to the underlying array of pointers.
  *
@@ -440,7 +436,7 @@ d_ptr_vector_data(
     void***                     _out
 );
 
-// 1.4.9
+// 1.3.9
 /**
  * @brief Returns the pointer at the specified index (alias for
  *        d_ptr_vector_at).
@@ -460,7 +456,7 @@ d_ptr_vector_get(
     void**                      _out
 );
 
-// 1.4.10
+// 1.3.10
 /**
  * @brief Sets the pointer at the specified index to a new value.
  *
@@ -479,9 +475,9 @@ d_ptr_vector_set(
     void*                 _value
 );
 
-// 1.5    Insertion and removal
+// 1.4    Insertion and removal
 //------------------------------------------------------------------------------
-// 1.5.1
+// 1.4.1
 /**
  * @brief Inserts a pointer at the specified index.
  *
@@ -503,7 +499,7 @@ d_ptr_vector_insert(
     void*                 _value
 );
 
-// 1.5.2
+// 1.4.2
 /**
  * @brief Inserts multiple pointers at the specified index.
  *
@@ -527,7 +523,7 @@ d_ptr_vector_insert_range(
     size_t                _count
 );
 
-// 1.5.3
+// 1.4.3
 /**
  * @brief Removes the pointer at the specified index without returning it.
  *
@@ -544,7 +540,7 @@ d_ptr_vector_erase(
     dj_index              _index
 );
 
-// 1.5.4
+// 1.4.4
 /**
  * @brief Removes pointers in the specified index range [_start, _end].
  *
@@ -564,7 +560,7 @@ d_ptr_vector_erase_through(
     dj_index              _end
 );
 
-// 1.5.5
+// 1.4.5
 /**
  * @brief Removes and returns the pointer at the specified index.
  *
@@ -584,7 +580,7 @@ d_ptr_vector_remove(
     void**                _out
 );
 
-// 1.5.6
+// 1.4.6
 /**
  * @brief Appends multiple pointers to the end of the vector.
  *
@@ -603,7 +599,7 @@ d_ptr_vector_append(
     size_t                _count
 );
 
-// 1.5.7
+// 1.4.7
 /**
  * @brief Appends all pointers from a source vector to the destination vector.
  *
@@ -621,7 +617,7 @@ d_ptr_vector_append_vector(
     const struct dj_ptr_vector* _source
 );
 
-// 1.5.8
+// 1.4.8
 /**
  * @brief Prepends multiple pointers to the beginning of the vector.
  *
@@ -641,7 +637,7 @@ d_ptr_vector_prepend(
     size_t                _count
 );
 
-// 1.5.9
+// 1.4.9
 /**
  * @brief Prepends all pointers from a source vector to the destination vector.
  *
@@ -660,9 +656,9 @@ d_ptr_vector_prepend_vector(
     const struct dj_ptr_vector* _source
 );
 
-// 1.6    Search
+// 1.5    Search
 //------------------------------------------------------------------------------
-// 1.6.1
+// 1.5.1
 /**
  * @brief Finds the first occurrence of a value using a comparator function.
  *
@@ -682,7 +678,7 @@ d_ptr_vector_find(
     size_t*                     _out
 );
 
-// 1.6.2
+// 1.5.2
 /**
  * @brief Finds the last occurrence of a value using a comparator function.
  *
@@ -702,7 +698,7 @@ d_ptr_vector_find_last(
     size_t*                     _out
 );
 
-// 1.6.3
+// 1.5.3
 /**
  * @brief Finds the first occurrence of a specific pointer by identity
  *        (address).
@@ -721,7 +717,7 @@ d_ptr_vector_find_ptr(
     size_t*                     _out
 );
 
-// 1.6.4
+// 1.5.4
 /**
  * @brief Checks if the vector contains a value using a comparator function.
  *
@@ -738,7 +734,7 @@ d_ptr_vector_contains(
     fn_comparator               _comparator
 );
 
-// 1.6.5
+// 1.5.5
 /**
  * @brief Checks if the vector contains a specific pointer by identity
  *        (address).
@@ -754,7 +750,7 @@ d_ptr_vector_contains_ptr(
     const void*                 _ptr
 );
 
-// 1.6.6
+// 1.5.6
 /**
  * @brief Counts occurrences of a value using a comparator function.
  *
@@ -770,9 +766,9 @@ d_ptr_vector_count_value(
     fn_comparator               _comparator
 );
 
-// 1.7    Capacity and state queries
+// 1.6    Capacity and state queries
 //------------------------------------------------------------------------------
-// 1.7.1
+// 1.6.1
 /**
  * @brief Ensures the vector has at least the required capacity.
  *
@@ -789,7 +785,7 @@ d_ptr_vector_ensure_capacity(
     size_t                _required
 );
 
-// 1.7.2
+// 1.6.2
 /**
  * @brief Checks if the vector contains no pointers.
  *
@@ -802,7 +798,7 @@ d_ptr_vector_is_empty(
     const struct dj_ptr_vector* _ptr_vector
 );
 
-// 1.7.3
+// 1.6.3
 /**
  * @brief Checks if the vector's count equals its capacity.
  *
@@ -815,7 +811,7 @@ d_ptr_vector_is_full(
     const struct dj_ptr_vector* _ptr_vector
 );
 
-// 1.7.4
+// 1.6.4
 /**
  * @brief Returns the number of pointers in the vector.
  *
@@ -827,7 +823,7 @@ d_ptr_vector_size(
     const struct dj_ptr_vector* _ptr_vector
 );
 
-// 1.7.5
+// 1.6.5
 /**
  * @brief Returns the current capacity of the vector.
  *
@@ -839,9 +835,9 @@ d_ptr_vector_capacity(
     const struct dj_ptr_vector* _ptr_vector
 );
 
-// 1.8    Iteration
+// 1.7    Iteration
 //------------------------------------------------------------------------------
-// 1.8.1
+// 1.7.1
 /**
  * @brief Applies a function to each pointer in the vector.
  *
@@ -854,9 +850,9 @@ d_ptr_vector_foreach(
     fn_apply              _apply_fn
 );
 
-// 1.9    Mutation and reordering
+// 1.8    Mutation and reordering
 //------------------------------------------------------------------------------
-// 1.9.1
+// 1.8.1
 /**
  * @brief Reserves storage for at least the specified number of pointers.
  *
@@ -873,7 +869,7 @@ d_ptr_vector_reserve(
     size_t                _new_capacity
 );
 
-// 1.9.2
+// 1.8.2
 /**
  * @brief Removes all pointers from the vector without deallocating storage.
  *
@@ -884,7 +880,7 @@ d_ptr_vector_clear(
     struct dj_ptr_vector* _ptr_vector
 );
 
-// 1.9.3
+// 1.8.3
 /**
  * @brief Resizes the vector to contain exactly _new_count pointers. New
  *        pointers are initialized to NULL.
@@ -902,7 +898,7 @@ d_ptr_vector_resize(
     size_t                _new_count
 );
 
-// 1.9.4
+// 1.8.4
 /**
  * @brief Resizes the vector to contain exactly _new_count pointers. New
  *        pointers are initialized to the specified fill value.
@@ -922,7 +918,7 @@ d_ptr_vector_resize_fill(
     void*                 _fill_value
 );
 
-// 1.9.5
+// 1.8.5
 /**
  * @brief Swaps two pointers in the vector.
  *
@@ -942,7 +938,7 @@ d_ptr_vector_swap(
     dj_index              _index_b
 );
 
-// 1.9.6
+// 1.8.6
 /**
  * @brief Reverses the order of pointers in the vector.
  *
@@ -956,7 +952,7 @@ d_ptr_vector_reverse(
     struct dj_ptr_vector* _ptr_vector
 );
 
-// 1.9.7
+// 1.8.7
 /**
  * @brief Sorts the pointers in the vector using the provided comparator.
  *
@@ -969,7 +965,7 @@ d_ptr_vector_sort(
     fn_comparator         _comparator
 );
 
-// 1.9.8
+// 1.8.8
 /**
  * @brief Clears the vector and frees all pointed-to objects using the provided
  *        free function. The vector itself remains valid and can be reused.
@@ -984,9 +980,9 @@ d_ptr_vector_clear_deep(
     fn_free               _free_fn
 );
 
-// 1.10   Conversion and reporting
+// 1.9   Conversion and reporting
 //------------------------------------------------------------------------------
-// 1.10.1
+// 1.9.1
 /**
  * @brief Reduces capacity to match the current count.
  *
@@ -1001,7 +997,7 @@ d_ptr_vector_shrink_to_fit(
     struct dj_ptr_vector* _ptr_vector
 );
 
-// 1.10.2
+// 1.9.2
 /**
  * @brief Copies the vector's pointers to a destination buffer.
  *
@@ -1020,9 +1016,9 @@ d_ptr_vector_copy_to(
     size_t                      _dest_capacity
 );
 
-// 1.11   Operations
+// 1.10   Operations
 //------------------------------------------------------------------------------
-// 1.11.1
+// 1.10.1
 /**
  * @brief Returns the number of pointers that can be added without reallocation.
  *
@@ -1034,9 +1030,9 @@ d_ptr_vector_available(
     const struct dj_ptr_vector* _ptr_vector
 );
 
-// 1.12   Destruction
+// 1.11   Destruction
 //------------------------------------------------------------------------------
-// 1.12.1
+// 1.11.1
 /**
  * @brief Deallocates a pointer vector and its internal storage. Does not free
  *        the pointed-to objects.
@@ -1048,7 +1044,7 @@ d_ptr_vector_free(
     struct dj_ptr_vector* _ptr_vector
 );
 
-// 1.12.2
+// 1.11.2
 /**
  * @brief Deallocates a pointer vector, its internal storage, and all pointed-to
  *        objects using the provided free function.

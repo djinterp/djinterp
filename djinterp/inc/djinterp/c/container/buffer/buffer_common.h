@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/c/container/buffer/buffer_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -50,9 +50,7 @@ TABLE OF CONTENTS
          3.  dj_buffer_write_mode
          4.  dj_buffer_chunk
          5.  dj_buffer_chunk_list
-    2.  Initialization
-    3.  Creation and initialization
-    4.  Creation and initialization
+    2.  Creation and initialization
          1.  d_buffer_common_init_sized
          2.  d_buffer_common_init_from_data
          3.  d_buffer_common_init_from_args
@@ -61,7 +59,7 @@ TABLE OF CONTENTS
          6.  d_buffer_common_alloc
          7.  d_buffer_common_chunk_new
          8.  d_buffer_common_chunk_list_init
-    5.  Element access
+    3.  Element access
          1.  d_buffer_common_get_element
          2.  d_buffer_common_set_element
          3.  d_buffer_common_peek_front
@@ -73,33 +71,33 @@ TABLE OF CONTENTS
          9.  d_buffer_common_get_element_chunked
          10. d_buffer_common_consume_front
          11. d_buffer_common_consume_back
-    6.  Insertion and removal
+    4.  Insertion and removal
          1.  d_buffer_common_append_element
          2.  d_buffer_common_prepend_element
          3.  d_buffer_common_insert_element
          4.  d_buffer_common_append_element_chunked
          5.  d_buffer_common_remove_element
          6.  d_buffer_common_remove_range
-    7.  Search
+    5.  Search
          1.  d_buffer_common_contains
          2.  d_buffer_common_find
          3.  d_buffer_common_find_last
-    8.  Capacity and state queries
+    6.  Capacity and state queries
          1.  d_buffer_common_ensure_capacity
          2.  d_buffer_common_total_count
          3.  d_buffer_common_is_empty
          4.  d_buffer_common_is_full
          5.  d_buffer_common_count_matching
          6.  d_buffer_common_validate_capacity
-    9.  Mutation and reordering
+    7.  Mutation and reordering
          1.  d_buffer_common_clear
          2.  d_buffer_common_reverse
          3.  d_buffer_common_sort
-    10. Conversion and reporting
+    8.  Conversion and reporting
          1.  d_buffer_common_resize_to_fit
          2.  d_buffer_common_copy_to
          3.  d_buffer_common_copy_range_to
-    11. Operations
+    9.  Operations
          1.  d_buffer_common_calc_growth
          2.  d_buffer_common_consolidate
          3.  d_buffer_common_utilization
@@ -109,7 +107,7 @@ TABLE OF CONTENTS
          7.  d_buffer_common_filter_chunked
          8.  d_buffer_common_validate_params
          9.  d_buffer_common_validate_index
-    12. Destruction
+    10. Destruction
          1.  d_buffer_common_chunk_free
          2.  d_buffer_common_chunk_list_free
          3.  d_buffer_common_free_data
@@ -125,14 +123,14 @@ TABLE OF CONTENTS
 #include <stdarg.h>  // va_list
 #include <stdlib.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "../../memory/dmemory.h"  // d_memset (the source's)
+#include "../../djinterp.h"           // framework root
+#include "../../memory/dmemory.h"     // d_memset (the source's)
 #include "../../functional/filter.h"  // dj_filter_chain
-#include "../container.h"  // dj_merge_conflict_flag, dj_container_batch
+#include "../container.h"             // dj_merge_conflict_flag,
+                                      // dj_container_batch
+#include "../container_codes.h"       // dj_container_status_t
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its
-#include "../container_codes.h"                    // dj_container_status_t
-                                                   // floor
+#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
@@ -202,15 +200,9 @@ struct dj_buffer_chunk_list
     size_t                  total_count;  // total elements across all chunks
 };
 
-// 1.2    Initialization
+// 1.2    Creation and initialization
 //------------------------------------------------------------------------------
-
-// 1.3    Creation and initialization
-//------------------------------------------------------------------------------
-
-// 1.4    Creation and initialization
-//------------------------------------------------------------------------------
-// 1.4.1
+// 1.2.1
 /**
  * @brief Initializes a buffer with a specified capacity.
  *
@@ -235,7 +227,7 @@ d_buffer_common_init_sized(
     size_t  _initial_capacity
 );
 
-// 1.4.2
+// 1.2.2
 /**
  * @brief Initializes a buffer by copying data from a source array.
  *
@@ -262,7 +254,7 @@ d_buffer_common_init_from_data(
     size_t      _extra_capacity
 );
 
-// 1.4.3
+// 1.2.3
 /**
  * @brief Initializes a buffer from a va_list of element pointers.
  *
@@ -287,7 +279,7 @@ d_buffer_common_init_from_args(
     va_list _args
 );
 
-// 1.4.4
+// 1.2.4
 /**
  * @brief Initializes a buffer as an exact copy of source data.
  *
@@ -311,7 +303,7 @@ d_buffer_common_init_copy(
     size_t      _source_count
 );
 
-// 1.4.5
+// 1.2.5
 /**
  * @brief Initializes a buffer filled with copies of a single value.
  *
@@ -336,7 +328,7 @@ d_buffer_common_init_fill(
     const void* _value
 );
 
-// 1.4.6
+// 1.2.6
 /**
  * @brief Allocates and zero-initializes memory for a buffer.
  *
@@ -355,7 +347,7 @@ d_buffer_common_alloc(
     void** _out
 );
 
-// 1.4.7
+// 1.2.7
 /**
  * @brief Allocates a new chunk with the specified capacity.
  *
@@ -374,7 +366,7 @@ d_buffer_common_chunk_new(
     struct dj_buffer_chunk** _out
 );
 
-// 1.4.8
+// 1.2.8
 /**
  * @brief Initializes a chunk list to empty state.
  *
@@ -385,9 +377,9 @@ d_buffer_common_chunk_list_init(
     struct dj_buffer_chunk_list* _list
 );
 
-// 1.5    Element access
+// 1.3    Element access
 //------------------------------------------------------------------------------
-// 1.5.1
+// 1.3.1
 /**
  * @brief Returns a pointer to the element at the specified index.
  *
@@ -410,7 +402,7 @@ d_buffer_common_get_element(
     void**      _out
 );
 
-// 1.5.2
+// 1.3.2
 /**
  * @brief Sets the value of an element at the specified index.
  *
@@ -433,7 +425,7 @@ d_buffer_common_set_element(
     const void* _value
 );
 
-// 1.5.3
+// 1.3.3
 /**
  * @brief Returns a pointer to the first element.
  *
@@ -454,7 +446,7 @@ d_buffer_common_peek_front(
     void**      _out
 );
 
-// 1.5.4
+// 1.3.4
 /**
  * @brief Returns a pointer to the last element.
  *
@@ -475,7 +467,7 @@ d_buffer_common_peek_back(
     void**      _out
 );
 
-// 1.5.5
+// 1.3.5
 /**
  * @brief Appends multiple elements to the end of the buffer.
  *
@@ -500,7 +492,7 @@ d_buffer_common_append_data(
     size_t      _data_count
 );
 
-// 1.5.6
+// 1.3.6
 /**
  * @brief Prepends multiple elements to the beginning of the buffer.
  *
@@ -525,7 +517,7 @@ d_buffer_common_prepend_data(
     size_t      _data_count
 );
 
-// 1.5.7
+// 1.3.7
 /**
  * @brief Inserts multiple elements at the specified index.
  *
@@ -553,7 +545,7 @@ d_buffer_common_insert_data(
     dj_index    _index
 );
 
-// 1.5.8
+// 1.3.8
 /**
  * @brief Appends multiple elements using chunked storage.
  *
@@ -576,7 +568,7 @@ d_buffer_common_append_data_chunked(
     size_t                       _chunk_capacity
 );
 
-// 1.5.9
+// 1.3.9
 /**
  * @brief Returns a pointer to an element across primary + chunks.
  *
@@ -600,7 +592,7 @@ d_buffer_common_get_element_chunked(
     void**                             _out
 );
 
-// 1.5.10
+// 1.3.10
 /**
  * @brief Removes elements from the front of the buffer.
  *
@@ -621,7 +613,7 @@ d_buffer_common_consume_front(
     size_t  _amount
 );
 
-// 1.5.11
+// 1.3.11
 /**
  * @brief Removes elements from the back of the buffer.
  *
@@ -642,9 +634,9 @@ d_buffer_common_consume_back(
     size_t  _amount
 );
 
-// 1.6    Insertion and removal
+// 1.4    Insertion and removal
 //------------------------------------------------------------------------------
-// 1.6.1
+// 1.4.1
 /**
  * @brief Appends a single element to the end of the buffer.
  *
@@ -667,7 +659,7 @@ d_buffer_common_append_element(
     const void* _value
 );
 
-// 1.6.2
+// 1.4.2
 /**
  * @brief Prepends a single element to the beginning of the buffer.
  *
@@ -690,7 +682,7 @@ d_buffer_common_prepend_element(
     const void* _value
 );
 
-// 1.6.3
+// 1.4.3
 /**
  * @brief Inserts a single element at the specified index.
  *
@@ -715,7 +707,7 @@ d_buffer_common_insert_element(
     dj_index    _index
 );
 
-// 1.6.4
+// 1.4.4
 /**
  * @brief Appends a single element using chunked storage.
  *
@@ -736,7 +728,7 @@ d_buffer_common_append_element_chunked(
     size_t                       _chunk_capacity
 );
 
-// 1.6.5
+// 1.4.5
 /**
  * @brief Removes the element at the specified index.
  *
@@ -756,7 +748,7 @@ d_buffer_common_remove_element(
     dj_index _index
 );
 
-// 1.6.6
+// 1.4.6
 /**
  * @brief Removes a range of elements.
  *
@@ -778,9 +770,9 @@ d_buffer_common_remove_range(
     dj_index _end
 );
 
-// 1.7    Search
+// 1.5    Search
 //------------------------------------------------------------------------------
-// 1.7.1
+// 1.5.1
 /**
  * @brief Checks if the buffer contains a value.
  *
@@ -802,7 +794,7 @@ d_buffer_common_contains(
     fn_comparator _comparator
 );
 
-// 1.7.2
+// 1.5.2
 /**
  * @brief Finds the first occurrence of a value.
  *
@@ -827,7 +819,7 @@ d_buffer_common_find(
     size_t*       _out
 );
 
-// 1.7.3
+// 1.5.3
 /**
  * @brief Finds the last occurrence of a value.
  *
@@ -852,9 +844,9 @@ d_buffer_common_find_last(
     size_t*       _out
 );
 
-// 1.8    Capacity and state queries
+// 1.6    Capacity and state queries
 //------------------------------------------------------------------------------
-// 1.8.1
+// 1.6.1
 /**
  * @brief Ensures a buffer has at least the required capacity.
  *
@@ -875,7 +867,7 @@ d_buffer_common_ensure_capacity(
     size_t  _required_capacity
 );
 
-// 1.8.2
+// 1.6.2
 /**
  * @brief Returns the total element count across primary and chunks.
  *
@@ -889,7 +881,7 @@ d_buffer_common_total_count(
     const struct dj_buffer_chunk_list* _list
 );
 
-// 1.8.3
+// 1.6.3
 /**
  * @brief Checks if the buffer is empty.
  *
@@ -901,7 +893,7 @@ d_buffer_common_is_empty(
     size_t _count
 );
 
-// 1.8.4
+// 1.6.4
 /**
  * @brief Checks if the buffer is full.
  *
@@ -915,7 +907,7 @@ d_buffer_common_is_full(
     size_t _capacity
 );
 
-// 1.8.5
+// 1.6.5
 /**
  * @brief Returns the number of elements that satisfy the filter chain.
  *
@@ -934,7 +926,7 @@ d_buffer_common_count_matching(
     const struct dj_filter_chain* _chain
 );
 
-// 1.8.6
+// 1.6.6
 /**
  * @brief Checks that _capacity is non-zero.
  *
@@ -946,9 +938,9 @@ d_buffer_common_validate_capacity(
     size_t _capacity
 );
 
-// 1.9    Mutation and reordering
+// 1.7    Mutation and reordering
 //------------------------------------------------------------------------------
-// 1.9.1
+// 1.7.1
 /**
  * @brief Clears the buffer by setting count to zero.
  *
@@ -959,7 +951,7 @@ d_buffer_common_clear(
     size_t* _count
 );
 
-// 1.9.2
+// 1.7.2
 /**
  * @brief Reverses the order of elements in the buffer.
  *
@@ -977,7 +969,7 @@ d_buffer_common_reverse(
     size_t _element_size
 );
 
-// 1.9.3
+// 1.7.3
 /**
  * @brief Sorts the buffer elements using qsort.
  *
@@ -994,9 +986,9 @@ d_buffer_common_sort(
     fn_comparator _comparator
 );
 
-// 1.10   Conversion and reporting
+// 1.8   Conversion and reporting
 //------------------------------------------------------------------------------
-// 1.10.1
+// 1.8.1
 /**
  * @brief Resizes a buffer to exactly fit its current element count.
  *
@@ -1017,7 +1009,7 @@ d_buffer_common_resize_to_fit(
     size_t  _count
 );
 
-// 1.10.2
+// 1.8.2
 /**
  * @brief Copies elements from source to destination.
  *
@@ -1041,7 +1033,7 @@ d_buffer_common_copy_to(
     size_t*     _copied_count
 );
 
-// 1.10.3
+// 1.8.3
 /**
  * @brief Copies a range of elements from source to destination.
  *
@@ -1070,9 +1062,9 @@ d_buffer_common_copy_range_to(
     size_t*     _copied_count
 );
 
-// 1.11   Operations
+// 1.9   Operations
 //------------------------------------------------------------------------------
-// 1.11.1
+// 1.9.1
 /**
  * @brief Calculates the new capacity when growing a buffer.
  *
@@ -1086,7 +1078,7 @@ d_buffer_common_calc_growth(
     size_t _required_capacity
 );
 
-// 1.11.2
+// 1.9.2
 /**
  * @brief Flattens all chunks into the primary allocation.
  *
@@ -1109,7 +1101,7 @@ d_buffer_common_consolidate(
     struct dj_buffer_chunk_list* _list
 );
 
-// 1.11.3
+// 1.9.3
 /**
  * @brief Calculates the buffer utilization ratio.
  *
@@ -1123,7 +1115,7 @@ d_buffer_common_utilization(
     size_t _capacity
 );
 
-// 1.11.4
+// 1.9.4
 /**
  * @brief Filters elements that satisfy a filter chain.
  *
@@ -1149,7 +1141,7 @@ d_buffer_common_filter(
     size_t*                       _out_count
 );
 
-// 1.11.5
+// 1.9.5
 /**
  * @brief Filters elements in place, preserving only those that satisfy the
  *        filter chain.
@@ -1170,7 +1162,7 @@ d_buffer_common_filter_in_place(
     const struct dj_filter_chain* _chain
 );
 
-// 1.11.6
+// 1.9.6
 /**
  * @brief Returns the indices of elements that satisfy the filter chain.
  *
@@ -1196,7 +1188,7 @@ d_buffer_common_filter_indices(
     size_t*                       _out_count
 );
 
-// 1.11.7
+// 1.9.7
 /**
  * @brief Filters across primary allocation + overflow chunks.
  *
@@ -1224,7 +1216,7 @@ d_buffer_common_filter_chunked(
     size_t*                            _out_count
 );
 
-// 1.11.8
+// 1.9.8
 /**
  * @brief Checks that _element_size is non-zero.
  *
@@ -1236,7 +1228,7 @@ d_buffer_common_validate_params(
     size_t _element_size
 );
 
-// 1.11.9
+// 1.9.9
 /**
  * @brief Checks that _index is within bounds.
  *
@@ -1250,9 +1242,9 @@ d_buffer_common_validate_index(
     size_t   _count
 );
 
-// 1.12   Destruction
+// 1.10   Destruction
 //------------------------------------------------------------------------------
-// 1.12.1
+// 1.10.1
 /**
  * @brief Frees a chunk and its payload.
  *
@@ -1263,7 +1255,7 @@ d_buffer_common_chunk_free(
     struct dj_buffer_chunk* _chunk
 );
 
-// 1.12.2
+// 1.10.2
 /**
  * @brief Frees all chunks in a list and resets it.
  *
@@ -1274,7 +1266,7 @@ d_buffer_common_chunk_list_free(
     struct dj_buffer_chunk_list* _list
 );
 
-// 1.12.3
+// 1.10.3
 /**
  * @brief Frees the buffer data allocation.
  *
@@ -1285,7 +1277,7 @@ d_buffer_common_free_data(
     void* _elements
 );
 
-// 1.12.4
+// 1.10.4
 /**
  * @brief Frees each pointed-to element and then frees the pointer array.
  *

@@ -23,7 +23,7 @@
 * path:      /inc/djinterp/c/container/array/ptr_array.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -35,7 +35,6 @@ TABLE OF CONTENTS
          1.  D_PTR_ARRAY_INIT
          2.  dj_ptr_array
     2.  Creation and initialization
-    3.  Creation and initialization
          1.  d_ptr_array_new
          2.  d_ptr_array_new_default_size
          3.  d_ptr_array_new_from_arr
@@ -44,7 +43,7 @@ TABLE OF CONTENTS
          6.  d_ptr_array_new_merge
          7.  d_ptr_array_new_slice
          8.  d_ptr_array_new_slice_through
-    4.  Insertion and removal
+    3.  Insertion and removal
          1.  d_ptr_array_append_element
          2.  d_ptr_array_append_elements
          3.  d_ptr_array_append_array
@@ -54,18 +53,18 @@ TABLE OF CONTENTS
          7.  d_ptr_array_prepend_element
          8.  d_ptr_array_prepend_elements
          9.  d_ptr_array_prepend_array
-    5.  Search
+    4.  Search
          1.  d_ptr_array_contains
          2.  d_ptr_array_find
-    6.  Capacity and state queries
+    5.  Capacity and state queries
          1.  d_ptr_array_is_empty
-    7.  Mutation and reordering
+    6.  Mutation and reordering
          1.  d_ptr_array_fill
          2.  d_ptr_array_reverse
          3.  d_ptr_array_resize_amount
          4.  d_ptr_array_resize_factor
          5.  d_ptr_array_sort
-    8.  Destruction
+    7.  Destruction
          1.  d_ptr_array_free
          2.  d_ptr_array_deep_free
 */
@@ -88,8 +87,7 @@ TABLE OF CONTENTS
 #ifndef D_PTR_ARRAY_DEFAULT_CAPACITY
     // D_PTR_ARRAY_DEFAULT_CAPACITY
     //   constant: element count a `dj_ptr_array` is given when it is created
-    // without an explicit capacity. Overridable before this header is
-    // included.
+    // without an explicit capacity. Overridable before this header is included.
     #define D_PTR_ARRAY_DEFAULT_CAPACITY 32
 #endif  // D_PTR_ARRAY_DEFAULT_CAPACITY
 
@@ -139,10 +137,7 @@ struct dj_ptr_array
 
 // 1.2    Creation and initialization
 //------------------------------------------------------------------------------
-
-// 1.3    Creation and initialization
-//------------------------------------------------------------------------------
-// 1.3.1
+// 1.2.1
 /**
  * @brief Allocates and initializes a new `dj_ptr_array` with specified initial
  *        capacity.
@@ -160,7 +155,7 @@ d_ptr_array_new(
     struct dj_ptr_array** _out
 );
 
-// 1.3.2
+// 1.2.2
 /**
  * @brief Allocates and initializes a new `dj_ptr_array` with default capacity.
  *
@@ -175,7 +170,7 @@ d_ptr_array_new_default_size(
     struct dj_ptr_array** _out
 );
 
-// 1.3.3
+// 1.2.3
 /**
  * @brief Allocates and initializes a new `dj_ptr_array` by copying pointers
  *        from an existing array.
@@ -196,7 +191,7 @@ d_ptr_array_new_from_arr(
     struct dj_ptr_array** _out
 );
 
-// 1.3.4
+// 1.2.4
 /**
  * @brief Allocates and initializes a new `dj_ptr_array` from variadic pointer
  *        arguments.
@@ -217,7 +212,7 @@ d_ptr_array_new_from_args(
     ...
 );
 
-// 1.3.5
+// 1.2.5
 /**
  * @brief Allocates and initializes a new `dj_ptr_array` by copying another
  *        `dj_ptr_array`. This is a shallow copy - the pointers are copied, not
@@ -237,7 +232,7 @@ d_ptr_array_new_copy(
     struct dj_ptr_array**      _out
 );
 
-// 1.3.6
+// 1.2.6
 /**
  * @brief Allocates and initializes a new `dj_ptr_array` by merging multiple
  *        pointer arrays.
@@ -258,7 +253,7 @@ d_ptr_array_new_merge(
     ...
 );
 
-// 1.3.7
+// 1.2.7
 /**
  * @brief Allocates and initializes a new `dj_ptr_array` as a slice starting
  *        from the specified index.
@@ -281,7 +276,7 @@ d_ptr_array_new_slice(
     struct dj_ptr_array**      _out
 );
 
-// 1.3.8
+// 1.2.8
 /**
  * @brief Allocates and initializes a new `dj_ptr_array` as a slice within the
  *        specified range.
@@ -307,9 +302,9 @@ d_ptr_array_new_slice_through(
     struct dj_ptr_array**      _out
 );
 
-// 1.4    Insertion and removal
+// 1.3    Insertion and removal
 //------------------------------------------------------------------------------
-// 1.4.1
+// 1.3.1
 /**
  * @brief Appends a single pointer to the end of the array.
  *
@@ -326,7 +321,7 @@ d_ptr_array_append_element(
     const void*          _element
 );
 
-// 1.4.2
+// 1.3.2
 /**
  * @brief Appends multiple pointers to the end of the array.
  *
@@ -345,7 +340,7 @@ d_ptr_array_append_elements(
     size_t               _count
 );
 
-// 1.4.3
+// 1.3.3
 /**
  * @brief Appends all pointers from another `dj_ptr_array`.
  *
@@ -361,7 +356,7 @@ d_ptr_array_append_array(
     const struct dj_ptr_array* _source
 );
 
-// 1.4.4
+// 1.3.4
 /**
  * @brief Inserts a single pointer at the specified index.
  *
@@ -382,7 +377,7 @@ d_ptr_array_insert_element(
     dj_index             _index
 );
 
-// 1.4.5
+// 1.3.5
 /**
  * @brief Inserts multiple pointers at the specified index.
  *
@@ -405,7 +400,7 @@ d_ptr_array_insert_elements(
     dj_index             _index
 );
 
-// 1.4.6
+// 1.3.6
 /**
  * @brief Inserts all pointers from another `dj_ptr_array` at the specified
  *        index.
@@ -425,7 +420,7 @@ d_ptr_array_insert_array(
     dj_index                   _index
 );
 
-// 1.4.7
+// 1.3.7
 /**
  * @brief Prepends a single pointer to the beginning of the array.
  *
@@ -441,7 +436,7 @@ d_ptr_array_prepend_element(
     const void*          _element
 );
 
-// 1.4.8
+// 1.3.8
 /**
  * @brief Prepends multiple pointers to the beginning of the array.
  *
@@ -459,7 +454,7 @@ d_ptr_array_prepend_elements(
     size_t               _count
 );
 
-// 1.4.9
+// 1.3.9
 /**
  * @brief Prepends all pointers from another `dj_ptr_array`.
  *
@@ -475,9 +470,9 @@ d_ptr_array_prepend_array(
     const struct dj_ptr_array* _source
 );
 
-// 1.5    Search
+// 1.4    Search
 //------------------------------------------------------------------------------
-// 1.5.1
+// 1.4.1
 /**
  * @brief Checks if the `dj_ptr_array` contains a specific pointer (by
  *        identity).
@@ -493,7 +488,7 @@ d_ptr_array_contains(
     const void*                _value
 );
 
-// 1.5.2
+// 1.4.2
 /**
  * @brief Finds the index of the first occurrence of a pointer (by identity).
  *
@@ -511,9 +506,9 @@ d_ptr_array_find(
     size_t*              _out
 );
 
-// 1.6    Capacity and state queries
+// 1.5    Capacity and state queries
 //------------------------------------------------------------------------------
-// 1.6.1
+// 1.5.1
 /**
  * @brief Checks if the `dj_ptr_array` is empty.
  *
@@ -526,9 +521,9 @@ d_ptr_array_is_empty(
     const struct dj_ptr_array* _ptr_array
 );
 
-// 1.7    Mutation and reordering
+// 1.6    Mutation and reordering
 //------------------------------------------------------------------------------
-// 1.7.1
+// 1.6.1
 /**
  * @brief Fills the entire `dj_ptr_array` with the specified pointer value.
  *
@@ -543,7 +538,7 @@ d_ptr_array_fill(
     const void*          _fill_element
 );
 
-// 1.7.2
+// 1.6.2
 /**
  * @brief Reverses the order of pointers in the array.
  *
@@ -556,7 +551,7 @@ d_ptr_array_reverse(
     struct dj_ptr_array* _ptr_array
 );
 
-// 1.7.3
+// 1.6.3
 /**
  * @brief Resizes the array by a specified amount.
  *
@@ -574,7 +569,7 @@ d_ptr_array_resize_amount(
     ssize_t              _amount
 );
 
-// 1.7.4
+// 1.6.4
 /**
  * @brief Resizes the array by a multiplication factor.
  *
@@ -592,7 +587,7 @@ d_ptr_array_resize_factor(
     double               _factor
 );
 
-// 1.7.5
+// 1.6.5
 /**
  * @brief Sorts the pointers in the array using the provided comparator
  *        function. The comparator receives pointers to the array elements
@@ -607,9 +602,9 @@ d_ptr_array_sort(
     fn_comparator        _comparator
 );
 
-// 1.8    Destruction
+// 1.7    Destruction
 //------------------------------------------------------------------------------
-// 1.8.1
+// 1.7.1
 /**
  * @brief Frees the memory associated with this `dj_ptr_array`. Note: This
  *        performs a shallow free - the pointed-to objects are NOT freed. The
@@ -622,7 +617,7 @@ d_ptr_array_free(
     struct dj_ptr_array* _ptr_array
 );
 
-// 1.8.2
+// 1.7.2
 /**
  * @brief Frees the memory associated with this `dj_ptr_array` and all
  *        pointed-to objects. Uses the provided free function to free each

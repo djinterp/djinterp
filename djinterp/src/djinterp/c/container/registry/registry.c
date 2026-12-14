@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/container/registry/registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // corresponding header
 // djinterp
@@ -191,9 +191,9 @@ d_registry_find_lookup_entry(
  *
  * @param[in,out] _registry  the registry to grow.
  * @param[in]     _needed    the minimum required capacity.
- * @return A boolean value corresponding to either: - true, if capacity was
- *         already sufficient or growth succeeded, or - false, if _registry is
- *         NULL, overflow was detected, or realloc failed.
+ * @return `true` if capacity was already sufficient or growth succeeded;
+ *         `false` if _registry is NULL, overflow was detected, or realloc
+ *         failed.
  */
 D_STATIC
 bool
@@ -259,9 +259,9 @@ d_registry_ensure_row_capacity(
  * @param[in,out] _registry  the registry whose lookup array to grow; may be
  *                           NULL.
  * @param[in]     _needed    the minimum required lookup capacity.
- * @return A boolean value corresponding to either: - true, if capacity was
- *         already sufficient or growth succeeded, or - false, if _registry is
- *         NULL, overflow was detected, or realloc failed.
+ * @return `true` if capacity was already sufficient or growth succeeded;
+ *         `false` if _registry is NULL, overflow was detected, or realloc
+ *         failed.
  */
 D_STATIC
 bool
@@ -931,8 +931,8 @@ d_registry_add(
  *
  * @param[in] _registry  the registry; not NULL.
  * @param[in] _mode      the call's mode; one of enum dj_container_batch.
- * @return A boolean value corresponding to either: - true, if the batch is all
- *         or nothing, or - false, if it keeps what it added before a failure.
+ * @return `true` if the batch is all or nothing; `false` if it keeps what it
+ *         added before a failure.
  */
 static
 bool

@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/container/tree/file/file_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/c/container/tree/file/file_tree.h"  // corresponding header
 // djinterp
@@ -19,8 +19,7 @@
 
 
 // D_FILE_TREE_DEFAULT_CHILD_CAPACITY
-//   constant: default number of child slots allocated for a new
-// directory node.
+//   constant: default number of child slots allocated for a new directory node.
 #define D_FILE_TREE_DEFAULT_CHILD_CAPACITY 8
 
 
