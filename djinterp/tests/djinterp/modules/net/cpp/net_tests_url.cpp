@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests_url.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./net_tests.hpp"  // corresponding header
 // std
@@ -302,11 +302,10 @@ tests_net_url_ownership()
 
         constructed = std::move(self);
 
-        result = D_TESTS_NET_CHECK(
-                     ( (internal::intact(constructed,
-                                         text)) &&
-                       (moved.str().empty()) ),
-                     "moves own their views") && result;
+        result = D_TESTS_NET_CHECK(( (internal::intact(constructed,
+                                                       text)) &&
+                                     (moved.str().empty()) ),
+                                   "moves own their views") && result;
 #endif  // D_MOVE_ENABLED
     }
 
@@ -329,26 +328,23 @@ tests_net_url_resolution()
                                         "http://a/b/c/d;p?q").value;
     const net::DUrlResult near    = base.resolve(
                                              net::DUrl::parse("../g").value);
-    const net::DUrlResult far     = base.resolve(
-                                             net::DUrl::parse("g/../../" +
-                                                              tail).value);
+    const net::DUrlResult far     = base.resolve(net::DUrl::parse("g/../../" +
+                                                                  tail).value);
     const net::DUrlResult refused = net::DUrl::parse("g").value.resolve(base);
     const net::DUrlResult normal  = net::DUrl::parse(
                                         "HTTP://Example.COM:80/%7Ea/./b")
                                         .value.normalized();
     bool                  result  = true;
 
-    result = D_TESTS_NET_CHECK(
-                 ( (near.ok())                          &&
-                   (near.value.str() == "http://a/b/g") &&
-                   (internal::owns(near.value))         &&
-                   (far.ok())                           &&
-                   (far.value.str() == "http://a/b/" + tail) ),
-                 "targets resolve, at any length") && result;
-    result = D_TESTS_NET_CHECK(
-                 ( (!refused.ok()) &&
-                   (refused.error == net::DUrlError::base) ),
-                 "a relative base is refused") && result;
+    result = D_TESTS_NET_CHECK(( (near.ok())                          &&
+                                 (near.value.str() == "http://a/b/g") &&
+                                 (internal::owns(near.value))         &&
+                                 (far.ok())                           &&
+                                 (far.value.str() == "http://a/b/" + tail) ),
+                               "targets resolve, at any length") && result;
+    result = D_TESTS_NET_CHECK(( (!refused.ok()) &&
+                                 (refused.error == net::DUrlError::base) ),
+                               "a relative base is refused") && result;
     result = D_TESTS_NET_CHECK(
                  ( (normal.ok()) &&
                    (normal.value.str() == "http://example.com/~a/b") ),
@@ -377,15 +373,14 @@ tests_net_url_encoding()
                                              net::DUrlPart::component);
     bool                       result  = true;
 
-    result = D_TESTS_NET_CHECK(
-                 ( (net::url_encode(raw,
-                                    net::DUrlPart::component) ==
-                    "a%20b%2Fc%3Fd%23e%25f") &&
-                   (net::url_encode(raw,
-                                    net::DUrlPart::path) ==
-                    "a%20b/c%3Fd%23e%25f")   &&
-                   (encoded.size() == 900u) ),
-                 "each part encodes what it must") && result;
+    result = D_TESTS_NET_CHECK(( (net::url_encode(raw,
+                                                  net::DUrlPart::component) ==
+                                  "a%20b%2Fc%3Fd%23e%25f") &&
+                                 (net::url_encode(raw,
+                                                  net::DUrlPart::path) ==
+                                  "a%20b/c%3Fd%23e%25f")   &&
+                                 (encoded.size() == 900u) ),
+                               "each part encodes what it must") && result;
     result = D_TESTS_NET_CHECK(
                  ( (net::url_decode(encoded).text == spaces) &&
                    (nul.ok())                                &&
@@ -429,26 +424,24 @@ tests_net_url_endpoints()
     const net::DIoError::value refused = net::url_endpoint(mail,
                                                            untouched);
 
-    result = D_TESTS_NET_CHECK(
-                 ( (reached == net::DIoError::none)  &&
-                   (web.host == "example.com")       &&
-                   (web.port == 443u)                &&
-                   (web.proto == net::DProtocol::tcp) &&
-                   (scoped == net::DIoError::none)   &&
-                   (zoned.host == "fe80::1%eth0")    &&
-                   (zoned.port == 8080u) ),
-                 "URLs reach their endpoints") && result;
+    result = D_TESTS_NET_CHECK(( (reached == net::DIoError::none)  &&
+                                 (web.host == "example.com")       &&
+                                 (web.port == 443u)                &&
+                                 (web.proto == net::DProtocol::tcp) &&
+                                 (scoped == net::DIoError::none)   &&
+                                 (zoned.host == "fe80::1%eth0")    &&
+                                 (zoned.port == 8080u) ),
+                               "URLs reach their endpoints") && result;
     result = D_TESTS_NET_CHECK(
                  ( (refused == net::DIoError::address_invalid) &&
                    (untouched.host == "keep")                  &&
                    (untouched.port == 7u) ),
                  "a URL naming no host is refused, output untouched") &&
              result;
-    result = D_TESTS_NET_CHECK(
-                 ( (net::url_default_port("HTTPS") == 443u) &&
-                   (net::url_scheme_is_tls("wss"))          &&
-                   (!net::url_scheme_is_tls("http")) ),
-                 "default ports and TLS schemes") && result;
+    result = D_TESTS_NET_CHECK(( (net::url_default_port("HTTPS") == 443u) &&
+                                 (net::url_scheme_is_tls("wss"))          &&
+                                 (!net::url_scheme_is_tls("http")) ),
+                               "default ports and TLS schemes") && result;
 
     return result;
 }

@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // std
@@ -255,8 +255,7 @@ d_tests_imap_client_open(
              (d_tests_imap_put(_sink,
                                " "))                            &&
              (d_imap_mailbox_write(_sink,
-                                   d_pack_text_from_cstr(
-                                       "Entw\xc3\xbcrfe"),
+                                   d_pack_text_from_cstr("Entw\xc3\xbcrfe"),
                                    0u,
                                    NULL) == D_IMAP_OK)                 &&
              (d_tests_imap_put(_sink,
@@ -796,9 +795,8 @@ d_tests_imap_on_fetch(
 
         // the literal is the body
         if ( (token.kind == D_IMAP_TOKEN_LITERAL) &&
-             (d_imap_string_decode(
-                  d_tests_imap_capture_sink(&_session->body),
-                  &token) != D_IMAP_OK) )
+             (d_imap_string_decode(d_tests_imap_capture_sink(&_session->body),
+                                   &token) != D_IMAP_OK) )
         {
             return false;
         }
@@ -1194,8 +1192,7 @@ d_tests_imap_query(
              (d_tests_imap_put(sink,
                                " "))                             &&
              (d_imap_mailbox_write(sink,
-                                   d_pack_text_from_cstr(
-                                       "Entw\xc3\xbcrfe"),
+                                   d_pack_text_from_cstr("Entw\xc3\xbcrfe"),
                                    0u,
                                    NULL) == D_IMAP_OK)                 &&
              (d_tests_imap_put(sink,
@@ -1418,11 +1415,10 @@ d_tests_imap_session_stream(
                             (d_tests_imap_read(&session))   &&
                             (d_tests_imap_query(&session))  &&
                             (d_tests_imap_append(&session)) &&
-                            (d_tests_imap_begin(
-                                 d_tests_imap_wire(&session),
-                                 &session.tagger,
-                                 &session.tag,
-                                 D_IMAP_COMMAND_LOGOUT))    &&
+                            (d_tests_imap_begin(d_tests_imap_wire(&session),
+                                                &session.tagger,
+                                                &session.tag,
+                                                D_IMAP_COMMAND_LOGOUT))    &&
                             (d_tests_imap_put(d_tests_imap_wire(&session),
                                               "\r\n"))      &&
                             (d_tests_imap_await(&session)) );

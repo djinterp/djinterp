@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/cpp/sftp/sftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -426,12 +426,11 @@ t_session(
                                        11u) ==
                               sftp::DError::none);
     D_TESTS_SFTP_CLIENT_CHECK(_c.close_file(h) == sftp::DError::none);
-    D_TESTS_SFTP_CLIENT_CHECK(
-        _c.open_file(small.c_str(),
-                     sftp::OPEN_READ,
-                     NULL,
-                     h) ==
-        sftp::DError::none);
+    D_TESTS_SFTP_CLIENT_CHECK(_c.open_file(small.c_str(),
+                                           sftp::OPEN_READ,
+                                           NULL,
+                                           h) ==
+                              sftp::DError::none);
     char        buffer[32] = {};
     std::size_t got        = 0u;
     D_TESTS_SFTP_CLIENT_CHECK( (_c.read(h,

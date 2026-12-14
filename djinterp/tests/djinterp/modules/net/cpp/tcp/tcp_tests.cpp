@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tcp/tcp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./tcp_tests.hpp"  // corresponding header
 // std
@@ -29,9 +29,9 @@
     #include <utility>      // std::declval, std::move
 #endif  // D_MOVE_ENABLED
 // posix
-#include <fcntl.h>      // fcntl, F_GETFD
-#include <sys/stat.h>   // stat
-#include <unistd.h>     // dup, getpid
+#include <fcntl.h>     // fcntl, F_GETFD
+#include <sys/stat.h>  // stat
+#include <unistd.h>    // dup, getpid
 // djinterp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
 

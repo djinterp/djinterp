@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -1140,15 +1140,14 @@ d_tests_smtp_errors_from_tls_session(
                                 TEST,
                                 "no session, or a sound one: as given",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 d_tests_smtp_judged(true,
-                                     D_SMTP_ERROR_PROTOCOL,
-                                     D_SMTP_ERROR_TLS,
-                                     D_TLS_ERROR_HANDSHAKE,
-                                     D_NET_ERROR_ADDRESS_IN_USE),
-                 TEST,
-                 "a session its engine failed: TLS, no cause",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(d_tests_smtp_judged(true,
+                                                    D_SMTP_ERROR_PROTOCOL,
+                                                    D_SMTP_ERROR_TLS,
+                                                    D_TLS_ERROR_HANDSHAKE,
+                                                    D_NET_ERROR_ADDRESS_IN_USE),
+                                TEST,
+                                "a session its engine failed: TLS, no cause",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  d_tests_smtp_judged(false,
                                      D_SMTP_ERROR_CLOSED,
@@ -1509,14 +1508,13 @@ d_tests_smtp_starttls_server_refusals(
     const char* const TEST   = "d_smtp_server_session (STARTTLS refused)";
     bool              result = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 d_tests_smtp_refused_upgrade(
-                     "STARTTLS\r\nQUIT\r\n",
-                     false,
-                     "503 5.5.1 Bad sequence of commands\r\n"),
-                 TEST,
-                 "before EHLO: 503",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(d_tests_smtp_refused_upgrade(
+                                    "STARTTLS\r\nQUIT\r\n",
+                                    false,
+                                    "503 5.5.1 Bad sequence of commands\r\n"),
+                                TEST,
+                                "before EHLO: 503",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  d_tests_smtp_refused_upgrade(
                      "EHLO c.example\r\nSTARTTLS x\r\nQUIT\r\n",
@@ -1525,14 +1523,13 @@ d_tests_smtp_starttls_server_refusals(
                  TEST,
                  "with an argument, even of one character: 501",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 d_tests_smtp_refused_upgrade(
-                     "EHLO c.example\r\nSTARTTLS\r\nQUIT\r\n",
-                     true,
-                     "502 5.5.1 STARTTLS not available\r\n"),
-                 TEST,
-                 "without a context: not listed, and 502",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(d_tests_smtp_refused_upgrade(
+                                    "EHLO c.example\r\nSTARTTLS\r\nQUIT\r\n",
+                                    true,
+                                    "502 5.5.1 STARTTLS not available\r\n"),
+                                TEST,
+                                "without a context: not listed, and 502",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_smtp_sealed_refusal("EHLO c.example\r\n"
                                                 "STARTTLS\r\n")) &&

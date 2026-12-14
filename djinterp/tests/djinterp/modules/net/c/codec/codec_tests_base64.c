@@ -267,22 +267,21 @@ d_tests_codec_base64_canonical(
     const unsigned int CANONICAL = D_NET_BASE64_CANONICAL;
     bool               result    = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_decodes("Zh==",
-                                          D_NET_BASE64_STANDARD,
-                                          D_NET_CODEC_OK,
-                                          "f"))  &&
-                   (d_tests_codec_decodes("Zm9=",
-                                          D_NET_BASE64_STANDARD,
-                                          D_NET_CODEC_OK,
-                                          "fo")) &&
-                   (d_tests_codec_decodes("Zm+=",
-                                          D_NET_BASE64_STANDARD,
-                                          D_NET_CODEC_OK,
-                                          "fo")) ),
-                 TEST,
-                 "unused bits are ignored by default",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_codec_decodes("Zh==",
+                                                         D_NET_BASE64_STANDARD,
+                                                         D_NET_CODEC_OK,
+                                                         "f"))  &&
+                                  (d_tests_codec_decodes("Zm9=",
+                                                         D_NET_BASE64_STANDARD,
+                                                         D_NET_CODEC_OK,
+                                                         "fo")) &&
+                                  (d_tests_codec_decodes("Zm+=",
+                                                         D_NET_BASE64_STANDARD,
+                                                         D_NET_CODEC_OK,
+                                                         "fo")) ),
+                                TEST,
+                                "unused bits are ignored by default",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_codec_decodes("Zh==",
                                           CANONICAL,
@@ -328,22 +327,21 @@ d_tests_codec_base64_blanks(
     const unsigned int BLANKS = D_NET_BASE64_BLANKS;
     bool               result = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_decodes(" Zm9v\r\n\tYmFy\n",
-                                          BLANKS,
-                                          D_NET_CODEC_OK,
-                                          "foobar")) &&
-                   (d_tests_codec_decodes("Zm9vYg=\r\n=",
-                                          BLANKS,
-                                          D_NET_CODEC_OK,
-                                          "foob"))   &&
-                   (d_tests_codec_decodes("\r\n",
-                                          BLANKS,
-                                          D_NET_CODEC_OK,
-                                          "")) ),
-                 TEST,
-                 "blanks are skipped",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_codec_decodes(" Zm9v\r\n\tYmFy\n",
+                                                         BLANKS,
+                                                         D_NET_CODEC_OK,
+                                                         "foobar")) &&
+                                  (d_tests_codec_decodes("Zm9vYg=\r\n=",
+                                                         BLANKS,
+                                                         D_NET_CODEC_OK,
+                                                         "foob"))   &&
+                                  (d_tests_codec_decodes("\r\n",
+                                                         BLANKS,
+                                                         D_NET_CODEC_OK,
+                                                         "")) ),
+                                TEST,
+                                "blanks are skipped",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_codec_decodes("Zm9v\vYmFy",
                                           BLANKS,

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -43,8 +43,10 @@ d_tests_lmtp_said(
         bool         found  = false;
 
         // the parts in order, each found after the one before
-        for (; ( (!found) &&
-                 (at + length <= _peer->sent) ); ++at)
+        for (;
+             ( (!found) &&
+               (at + length <= _peer->sent) );
+             ++at)
         {
             found = (memcmp(&_peer->output[at],
                             _parts[part],
@@ -340,16 +342,15 @@ d_tests_lmtp_server_no_recipient(
         return false;
     }
 
-    const bool held = D_TESTS_NET_ASSERT(
-                          ( (ended == D_SMTP_OK)            &&
-                            (d_tests_lmtp_said(peer,
-                                               ORDER))      &&
-                            (d_tests_lmtp_count(peer,
-                                                "354") == 0u) &&
-                            (boxes.deliveries == 0u) ),
-                          TEST,
-                          "503, and no data",
-                          _suite);
+    const bool held = D_TESTS_NET_ASSERT(( (ended == D_SMTP_OK)            &&
+                                           (d_tests_lmtp_said(peer,
+                                                              ORDER))      &&
+                                           (d_tests_lmtp_count(peer,
+                                                               "354") == 0u) &&
+                                           (boxes.deliveries == 0u) ),
+                                         TEST,
+                                         "503, and no data",
+                                         _suite);
 
     d_tests_net_peer_free(peer);
 
@@ -402,15 +403,14 @@ d_tests_lmtp_server_one_verdict(
         return false;
     }
 
-    const bool held = D_TESTS_NET_ASSERT(
-                          ( (ended == D_SMTP_OK)       &&
-                            (d_tests_lmtp_said(peer,
-                                               ORDER)) &&
-                            (boxes.messages == 2u)     &&
-                            (boxes.deliveries == 0u) ),
-                          TEST,
-                          "one verdict, every recipient's",
-                          _suite);
+    const bool held = D_TESTS_NET_ASSERT(( (ended == D_SMTP_OK)       &&
+                                           (d_tests_lmtp_said(peer,
+                                                              ORDER)) &&
+                                           (boxes.messages == 2u)     &&
+                                           (boxes.deliveries == 0u) ),
+                                         TEST,
+                                         "one verdict, every recipient's",
+                                         _suite);
 
     d_tests_net_peer_free(peer);
 
@@ -457,14 +457,13 @@ d_tests_lmtp_server_oversize(
         return false;
     }
 
-    const bool held = D_TESTS_NET_ASSERT(
-                          ( (ended == D_SMTP_OK)       &&
-                            (d_tests_lmtp_said(peer,
-                                               ORDER)) &&
-                            (boxes.deliveries == 0u) ),
-                          TEST,
-                          "552 for each, deliver not asked",
-                          _suite);
+    const bool held = D_TESTS_NET_ASSERT(( (ended == D_SMTP_OK)       &&
+                                           (d_tests_lmtp_said(peer,
+                                                              ORDER)) &&
+                                           (boxes.deliveries == 0u) ),
+                                         TEST,
+                                         "552 for each, deliver not asked",
+                                         _suite);
 
     d_tests_net_peer_free(peer);
 
@@ -512,13 +511,12 @@ d_tests_lmtp_server_smtp(
         return false;
     }
 
-    const bool held = D_TESTS_NET_ASSERT(
-                          ( (ended == D_SMTP_OK) &&
-                            (d_tests_lmtp_said(peer,
-                                               ORDER)) ),
-                          TEST,
-                          "LHLO unknown, 554 kept",
-                          _suite);
+    const bool held = D_TESTS_NET_ASSERT(( (ended == D_SMTP_OK) &&
+                                           (d_tests_lmtp_said(peer,
+                                                              ORDER)) ),
+                                         TEST,
+                                         "LHLO unknown, 554 kept",
+                                         _suite);
 
     d_tests_net_peer_free(peer);
 

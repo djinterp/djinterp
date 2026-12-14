@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/net_log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./net_log_tests.h"  // corresponding header
 // std
@@ -206,15 +206,13 @@ d_tests_net_log_add(void)
                         3u,
                         (int32_t)D_NET_ERROR_HOST_NOT_FOUND) ==
         &dj_log_code_net_host_not_found);
-    D_TESTS_NET_LOG_CHECK(
-        d_log_code_find("net",
-                        3u,
-                        (int32_t)D_NET_ERROR_CLOSED) ==
-        &dj_log_code_net_closed);
-    D_TESTS_NET_LOG_CHECK(
-        d_log_code_find("net",
-                        3u,
-                        (int32_t)D_NET_OK) == NULL);
+    D_TESTS_NET_LOG_CHECK(d_log_code_find("net",
+                                          3u,
+                                          (int32_t)D_NET_ERROR_CLOSED) ==
+                          &dj_log_code_net_closed);
+    D_TESTS_NET_LOG_CHECK(d_log_code_find("net",
+                                          3u,
+                                          (int32_t)D_NET_OK) == NULL);
 
     return;
 }

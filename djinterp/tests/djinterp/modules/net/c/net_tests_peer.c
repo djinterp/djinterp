@@ -46,8 +46,10 @@ d_tests_net_peer_find(
     const size_t length = strlen(_text);
 
     // every position the text could start at
-    for (size_t at = 0; ( (length <= _size)        &&
-                          (at <= (_size - length)) ); ++at)
+    for (size_t at = 0;
+         ( (length <= _size)        &&
+           (at <= (_size - length)) );
+         ++at)
     {
         if (memcmp(_bytes + at,
                    _text,
@@ -591,8 +593,10 @@ d_tests_net_toy_seal(
     size_t i = 0;
 
     // every byte that fits, then the terminator
-    for (; ( (_text[i] != '\0')    &&
-             ((i + 1) < _capacity) ); ++i)
+    for (;
+         ( (_text[i] != '\0')    &&
+           ((i + 1) < _capacity) );
+         ++i)
     {
         _out[i] = (char)d_tests_net_toy_byte((unsigned char)_text[i]);
     }

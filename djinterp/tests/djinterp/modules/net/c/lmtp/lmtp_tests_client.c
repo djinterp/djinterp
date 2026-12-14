@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -116,16 +116,15 @@ d_tests_lmtp_client_pipelined(
     result = D_TESTS_NET_ASSERT(
                  ( (sent == D_SMTP_OK) &&
                    (step == D_SMTP_OK) &&
-                   (d_tests_net_peer_sent(
-                        peer,
-                        "LHLO c.example\r\n"
-                        "MAIL FROM:<alice@example.org>\r\n"
-                        "RCPT TO:<bob@example.com>\r\n"
-                        "RCPT TO:<nobody@example.com>\r\n"
-                        "RCPT TO:<full@example.com>\r\n"
-                        "DATA\r\n"
-                        "Subject: hi\r\n\r\nbody\r\n.\r\n"
-                        "QUIT\r\n")) ),
+                   (d_tests_net_peer_sent(peer,
+                                          "LHLO c.example\r\n"
+                                          "MAIL FROM:<alice@example.org>\r\n"
+                                          "RCPT TO:<bob@example.com>\r\n"
+                                          "RCPT TO:<nobody@example.com>\r\n"
+                                          "RCPT TO:<full@example.com>\r\n"
+                                          "DATA\r\n"
+                                          "Subject: hi\r\n\r\nbody\r\n.\r\n"
+                                          "QUIT\r\n")) ),
                  TEST,
                  "LHLO, the pipelined transaction, the data, QUIT",
                  _suite) && result;
@@ -141,18 +140,17 @@ d_tests_lmtp_client_pipelined(
                                  TEST,
                                  "each RCPT's reply is kept",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (delivery[0].code == 250u)               &&
-                   (delivery[1].code == 0u)                 &&
-                   (delivery[2].code == 452u)               &&
-                   (delivery[2].status.status_class == 4u)   &&
-                   (delivery[2].status.subject == 2u)       &&
-                   (delivery[2].status.detail == 2u)        &&
-                   (report.delivered == 1u)                 &&
-                   (report.data_code == 452u) ),
-                 TEST,
-                 "each recipient's own final reply is kept",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (delivery[0].code == 250u)               &&
+                                  (delivery[1].code == 0u)                 &&
+                                  (delivery[2].code == 452u)               &&
+                                  (delivery[2].status.status_class == 4u)   &&
+                                  (delivery[2].status.subject == 2u)       &&
+                                  (delivery[2].status.detail == 2u)        &&
+                                  (report.delivered == 1u)                 &&
+                                  (report.data_code == 452u) ),
+                                TEST,
+                                "each recipient's own final reply is kept",
+                                _suite) && result;
     d_smtp_client_close(&client.smtp);
     d_tests_net_peer_free(peer);
 
@@ -568,37 +566,33 @@ d_tests_lmtp_client_guards(
 
     d_lmtp_client_init(&client);
     options.host = "127.0.0.1";
-    result = D_TESTS_NET_ASSERT(
-                 (d_lmtp_client_connect(&client,
-                                        &options) ==
-                  D_SMTP_ERROR_INVALID_ARGUMENT),
-                 TEST,
-                 "no port: refused",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT((d_lmtp_client_connect(&client,
+                                                       &options) ==
+                                 D_SMTP_ERROR_INVALID_ARGUMENT),
+                                TEST,
+                                "no port: refused",
+                                _suite) && result;
     options.port = D_LMTP_PORT_FORBIDDEN;
-    result = D_TESTS_NET_ASSERT(
-                 (d_lmtp_client_connect(&client,
-                                        &options) ==
-                  D_SMTP_ERROR_INVALID_ARGUMENT),
-                 TEST,
-                 "port 25: refused",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT((d_lmtp_client_connect(&client,
+                                                       &options) ==
+                                 D_SMTP_ERROR_INVALID_ARGUMENT),
+                                TEST,
+                                "port 25: refused",
+                                _suite) && result;
     d_smtp_client_init(&smtp);
-    result = D_TESTS_NET_ASSERT(
-                 (d_smtp_client_connect(&smtp,
-                                        &options) ==
-                  D_SMTP_ERROR_INVALID_ARGUMENT),
-                 TEST,
-                 "the kernel refuses LMTP on port 25 too",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT((d_smtp_client_connect(&smtp,
+                                                       &options) ==
+                                 D_SMTP_ERROR_INVALID_ARGUMENT),
+                                TEST,
+                                "the kernel refuses LMTP on port 25 too",
+                                _suite) && result;
     options.dialect = (enum dj_smtp_dialect)7;
-    result = D_TESTS_NET_ASSERT(
-                 (d_smtp_client_connect(&smtp,
-                                        &options) ==
-                  D_SMTP_ERROR_INVALID_ARGUMENT),
-                 TEST,
-                 "a dialect the enum does not list: refused",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT((d_smtp_client_connect(&smtp,
+                                                       &options) ==
+                                 D_SMTP_ERROR_INVALID_ARGUMENT),
+                                TEST,
+                                "a dialect the enum does not list: refused",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT( ( (client.smtp.state ==
                                     D_SMTP_CLIENT_CLOSED)  &&
                                    (client.smtp.dialect ==
@@ -625,23 +619,22 @@ d_tests_lmtp_client_guards(
                  TEST,
                  "a client not speaking LMTP: refused",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_lmtp_client_send(NULL,
-                                       &envelope,
-                                       "x",
-                                       1u,
-                                       NULL) ==
-                    D_SMTP_ERROR_INVALID_ARGUMENT) &&
-                   (d_lmtp_client_connect(NULL,
-                                          &options) ==
-                    D_SMTP_ERROR_INVALID_ARGUMENT) &&
-                   (d_lmtp_client_attach(NULL,
-                                         NULL,
-                                         NULL) ==
-                    D_SMTP_ERROR_INVALID_ARGUMENT) ),
-                 TEST,
-                 "NULL: refused",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_lmtp_client_send(NULL,
+                                                      &envelope,
+                                                      "x",
+                                                      1u,
+                                                      NULL) ==
+                                   D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                                  (d_lmtp_client_connect(NULL,
+                                                         &options) ==
+                                   D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                                  (d_lmtp_client_attach(NULL,
+                                                        NULL,
+                                                        NULL) ==
+                                   D_SMTP_ERROR_INVALID_ARGUMENT) ),
+                                TEST,
+                                "NULL: refused",
+                                _suite) && result;
 
     return result;
 }

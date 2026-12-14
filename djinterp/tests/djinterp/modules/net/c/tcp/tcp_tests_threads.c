@@ -11,13 +11,13 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_threads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
-#include <string.h>   // memcmp, memset
+#include <string.h>  // memcmp, memset
 // djinterp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // threads
 
@@ -144,8 +144,9 @@ d_tests_tcp_framer(
     peer->outcome = D_NET_OK;
 
     // each frame in turn, stopping at a failure
-    for (size_t i = 0u; ( (i < count)                 &&
-                          (peer->outcome == D_NET_OK) );
+    for (size_t i = 0u;
+         ( (i < count)                 &&
+           (peer->outcome == D_NET_OK) );
          ++i)
     {
         peer->outcome = d_net_write_frame(&peer->connection->base,
@@ -328,8 +329,10 @@ d_tests_tcp_read_frames(
     bool         good   = true;
 
     // each frame, as the framer sent it
-    for (size_t i = 0u; ( (i < count) &&
-                          (good) ); ++i)
+    for (size_t i = 0u;
+         ( (i < count) &&
+           (good) );
+         ++i)
     {
         good = ( (d_net_read_frame(&_connection->base,
                                    g_received,

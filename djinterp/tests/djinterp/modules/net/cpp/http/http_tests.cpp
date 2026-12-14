@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/http/http_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./http_tests.hpp"  // corresponding header
 // std
@@ -143,8 +143,7 @@ tests_http_methods()
                  ( (net::http_method_is_safe(net::DHttpMethod::head))      &&
                    (!net::http_method_is_safe(net::DHttpMethod::post))     &&
                    (net::http_method_is_idempotent(net::DHttpMethod::put)) &&
-                   (!net::http_method_is_idempotent(
-                         net::DHttpMethod::other)) ),
+                   (!net::http_method_is_idempotent(net::DHttpMethod::other)) ),
                  "safety and idempotence") && result;
 
     return result;
@@ -223,13 +222,12 @@ tests_http_status()
                    (net::http_status_is_redirect(
                         net::DHttpStatus::see_other)) ),
                  "reasons, classes, content, and redirects") && result;
-    result = D_TESTS_NET_CHECK(
-                 ( (!net::http_status_is_valid(-200)) &&
-                   (net::http_status_class_of(-404) ==
-                    net::DHttpStatusClass::none)     &&
-                   (internal::same(net::http_status_reason(-1),
-                                   "")) ),
-                 "a negative int is no status code") && result;
+    result = D_TESTS_NET_CHECK(( (!net::http_status_is_valid(-200)) &&
+                                 (net::http_status_class_of(-404) ==
+                                  net::DHttpStatusClass::none)     &&
+                                 (internal::same(net::http_status_reason(-1),
+                                                 "")) ),
+                               "a negative int is no status code") && result;
 
     return result;
 }
@@ -248,12 +246,11 @@ tests_http_syntax()
                                3u);
     bool              result = true;
 
-    result = D_TESTS_NET_CHECK(
-                 ( (net::http_is_token("Content-Type"))  &&
-                   (!net::http_is_token("Content Type")) &&
-                   (net::http_is_field_value("a b"))     &&
-                   (!net::http_is_field_value(with_nul)) ),
-                 "tokens and values, NULs refused") && result;
+    result = D_TESTS_NET_CHECK(( (net::http_is_token("Content-Type"))  &&
+                                 (!net::http_is_token("Content Type")) &&
+                                 (net::http_is_field_value("a b"))     &&
+                                 (!net::http_is_field_value(with_nul)) ),
+                               "tokens and values, NULs refused") && result;
     result = D_TESTS_NET_CHECK(
                  ( (net::http_trim_whitespace(" \tx y\t ") == "x y") &&
                    (net::http_trim_whitespace(" \t").empty())        &&

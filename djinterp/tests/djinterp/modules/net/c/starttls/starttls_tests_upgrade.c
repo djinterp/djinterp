@@ -357,13 +357,12 @@ d_tests_starttls_policy_callbacks(
                                  TEST,
                                  "a failing callback is fatal",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(d_tests_starttls_ended(
-                                    &upgraded,
-                                    D_STARTTLS_OK,
-                                    D_STARTTLS_STATE_SECURE,
-                                    true,
-                                    "STARTTLS\r\n"
-                                    D_TESTS_NET_TOY_HELLO),
+    result = D_TESTS_NET_ASSERT(d_tests_starttls_ended(&upgraded,
+                                                       D_STARTTLS_OK,
+                                                       D_STARTTLS_STATE_SECURE,
+                                                       true,
+                                                       "STARTTLS\r\n"
+                                                       D_TESTS_NET_TOY_HELLO),
                                 TEST,
                                 "the go-ahead upgrades at once",
                                 _suite) && result;

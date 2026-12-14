@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_line.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -167,20 +167,19 @@ d_tests_codec_line_find(
                  TEST,
                  "an LF ends a line; a CR before it is the terminator's",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_found("ab\r\n",
-                                        3u,
-                                        "ab",
-                                        4u,
-                                        true)) &&
-                   (d_tests_codec_found("ab\r\n",
-                                        2u,
-                                        "ab",
-                                        4u,
-                                        true)) ),
-                 TEST,
-                 "a CR before the search's start still counts",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_codec_found("ab\r\n",
+                                                       3u,
+                                                       "ab",
+                                                       4u,
+                                                       true)) &&
+                                  (d_tests_codec_found("ab\r\n",
+                                                       2u,
+                                                       "ab",
+                                                       4u,
+                                                       true)) ),
+                                TEST,
+                                "a CR before the search's start still counts",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  ( (!d_net_line_find(d_tests_codec_line_text("abc"),
                                      0u,
@@ -299,32 +298,30 @@ d_tests_codec_line_next(
                  TEST,
                  "CR LF and LF alike, the last line's LF optional",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_splits_to("\n\n",
-                                            2u,
-                                            EMPTY,
-                                            2u)) &&
-                   (d_tests_codec_splits_to("a\r\r\n\r",
-                                            5u,
-                                            KEPT,
-                                            2u)) ),
-                 TEST,
-                 "empty lines, and a CR kept inside a line",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_splits_to("",
-                                            0u,
-                                            NULL,
-                                            0u)) &&
-                   (!d_net_line_next(&none,
-                                     &line))     &&
-                   (!d_net_line_next(NULL,
-                                     &line))     &&
-                   (!d_net_line_next(&none,
-                                     NULL)) ),
-                 TEST,
-                 "no line from nothing",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_codec_splits_to("\n\n",
+                                                           2u,
+                                                           EMPTY,
+                                                           2u)) &&
+                                  (d_tests_codec_splits_to("a\r\r\n\r",
+                                                           5u,
+                                                           KEPT,
+                                                           2u)) ),
+                                TEST,
+                                "empty lines, and a CR kept inside a line",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_codec_splits_to("",
+                                                           0u,
+                                                           NULL,
+                                                           0u)) &&
+                                  (!d_net_line_next(&none,
+                                                    &line))     &&
+                                  (!d_net_line_next(NULL,
+                                                    &line))     &&
+                                  (!d_net_line_next(&none,
+                                                    NULL)) ),
+                                TEST,
+                                "no line from nothing",
+                                _suite) && result;
 
     return result;
 }
@@ -372,19 +369,18 @@ d_tests_codec_line_checks(
                                         2u };
     bool                      result = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_chomps_to("abc\r\n\r\n",
-                                            3u)) &&
-                   (d_tests_codec_chomps_to("ab \r\n",
-                                            3u)) &&
-                   (d_tests_codec_chomps_to("\r\n",
-                                            0u)) &&
-                   (d_tests_codec_chomps_to("a\rb",
-                                            3u)) &&
-                   (d_net_line_chomp(broken).length == 2u) ),
-                 TEST,
-                 "chomping: the line-ending bytes at the end",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_codec_chomps_to("abc\r\n\r\n",
+                                                           3u)) &&
+                                  (d_tests_codec_chomps_to("ab \r\n",
+                                                           3u)) &&
+                                  (d_tests_codec_chomps_to("\r\n",
+                                                           0u)) &&
+                                  (d_tests_codec_chomps_to("a\rb",
+                                                           3u)) &&
+                                  (d_net_line_chomp(broken).length == 2u) ),
+                                TEST,
+                                "chomping: the line-ending bytes at the end",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  ( (!d_net_line_has_break(d_tests_codec_line_text("plain"))) &&
                    (d_net_line_has_break(d_tests_codec_line_text("a\rb")))   &&
@@ -515,18 +511,17 @@ d_tests_codec_line_buffer(
                  _suite) && result;
     spilled = d_net_line_buffer_spill(&buffer,
                                       storage);
-    result = D_TESTS_NET_ASSERT(
-                 ( (spilled.length == 8u)                     &&
-                   (memcmp(spilled.data,
-                           "c1234567",
-                           8u) == 0)                          &&
-                   (d_net_line_buffer_pending(&buffer) == 0u) &&
-                   (d_tests_codec_line_put(&buffer,
-                                           storage,
-                                           "xyz\r")) ),
-                 TEST,
-                 "a spill takes everything held",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (spilled.length == 8u)                     &&
+                                  (memcmp(spilled.data,
+                                          "c1234567",
+                                          8u) == 0)                          &&
+                                  (d_net_line_buffer_pending(&buffer) == 0u) &&
+                                  (d_tests_codec_line_put(&buffer,
+                                                          storage,
+                                                          "xyz\r")) ),
+                                TEST,
+                                "a spill takes everything held",
+                                _suite) && result;
     spilled = d_net_line_buffer_spill(&buffer,
                                       storage);
     result = D_TESTS_NET_ASSERT(

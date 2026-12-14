@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std
@@ -196,16 +196,20 @@ d_tests_smtp_serve_text(
                                      true) == D_SMTP_OK);
 
         // what must be there, and what must not
-        for (size_t i = 0; ( (_present)    &&
-                             (_present[i]) ); ++i)
+        for (size_t i = 0;
+             ( (_present)    &&
+               (_present[i]) );
+             ++i)
         {
             served = ( (served) &&
                        (strstr(output,
                                _present[i]) != NULL) );
         }
 
-        for (size_t i = 0; ( (_absent)    &&
-                             (_absent[i]) ); ++i)
+        for (size_t i = 0;
+             ( (_absent)    &&
+               (_absent[i]) );
+             ++i)
         {
             served = ( (served) &&
                        (strstr(output,
@@ -389,15 +393,14 @@ d_tests_smtp_server_sasl_ends(
                  TEST,
                  "a cancelled exchange: 501 5.7.0, then QUIT",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_smtp_long_answer()) &&
-                   (d_tests_smtp_serve_text(oversized,
-                                            &config,
-                                            UNDECODED,
-                                            NULL)) ),
-                 TEST,
-                 "past the line, or past a user name: 501 5.5.2",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_smtp_long_answer()) &&
+                                  (d_tests_smtp_serve_text(oversized,
+                                                           &config,
+                                                           UNDECODED,
+                                                           NULL)) ),
+                                TEST,
+                                "past the line, or past a user name: 501 5.5.2",
+                                _suite) && result;
 
     return result;
 }

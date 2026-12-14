@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_values.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -308,9 +308,11 @@ d_tests_imap_seqset_parsed(
                     (count == _row->count) ) );
 
     // each range, on success
-    for (size_t i = 0u; ( (same)               &&
-                          (error == D_IMAP_OK) &&
-                          (i < count) ); ++i)
+    for (size_t i = 0u;
+         ( (same)               &&
+           (error == D_IMAP_OK) &&
+           (i < count) );
+         ++i)
     {
         same = ( (ranges[i].first == _row->ranges[i].first) &&
                  (ranges[i].last == _row->ranges[i].last) );

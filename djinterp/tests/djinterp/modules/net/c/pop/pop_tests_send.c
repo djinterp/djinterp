@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_send.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
 // djinterp
@@ -115,11 +115,9 @@ d_tests_pop_from_net(
     const bool back =
         ( (d_pop_error_from_net(d_pop_error_to_net(D_POP_OK)) ==
            D_POP_OK)                &&
-          (d_pop_error_from_net(d_pop_error_to_net(
-                                    D_POP_ERROR_WOULD_BLOCK)) ==
+          (d_pop_error_from_net(d_pop_error_to_net(D_POP_ERROR_WOULD_BLOCK)) ==
            D_POP_ERROR_WOULD_BLOCK) &&
-          (d_pop_error_from_net(d_pop_error_to_net(
-                                    D_POP_ERROR_CLOSED)) ==
+          (d_pop_error_from_net(d_pop_error_to_net(D_POP_ERROR_CLOSED)) ==
            D_POP_ERROR_CLOSED)      &&
           (d_pop_error_from_net(d_pop_error_to_net(
                                     D_POP_ERROR_INVALID_ARGUMENT)) ==
@@ -238,12 +236,11 @@ d_tests_pop_send(
                                &bare) == D_POP_OK) );
 
     result = D_TESTS_NET_ASSERT( ( (sent) &&
-                                   (d_tests_pop_capture_is(
-                                        &capture,
-                                        "USER alice\r\n"
-                                        "+OK ready\r\n"
-                                        "QUIT\r\n"
-                                        "-ERR\r\n")) ),
+                                   (d_tests_pop_capture_is(&capture,
+                                                           "USER alice\r\n"
+                                                           "+OK ready\r\n"
+                                                           "QUIT\r\n"
+                                                           "-ERR\r\n")) ),
                                  "d_pop_send_command",
                                  "commands and responses go out exactly",
                                  _suite) && result;

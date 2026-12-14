@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/http/http_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./http_tests.h"  // the suite
 // djinterp
@@ -380,41 +380,39 @@ d_tests_http_status(
                                 "d_http_status_parse",
                                 "every status case parses as listed",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 (d_http_status_class_of(99u) ==
-                  D_HTTP_STATUS_CLASS_NONE)          &&
-                 (d_http_status_class_of(100u) ==
-                  D_HTTP_STATUS_CLASS_INFORMATIONAL) &&
-                 (d_http_status_class_of(199u) ==
-                  D_HTTP_STATUS_CLASS_INFORMATIONAL) &&
-                 (d_http_status_class_of(200u) ==
-                  D_HTTP_STATUS_CLASS_SUCCESSFUL)    &&
-                 (d_http_status_class_of(399u) ==
-                  D_HTTP_STATUS_CLASS_REDIRECTION)   &&
-                 (d_http_status_class_of(404u) ==
-                  D_HTTP_STATUS_CLASS_CLIENT_ERROR)  &&
-                 (d_http_status_class_of(599u) ==
-                  D_HTTP_STATUS_CLASS_SERVER_ERROR)  &&
-                 (d_http_status_class_of(600u) ==
-                  D_HTTP_STATUS_CLASS_NONE),
-                 "d_http_status_class_of",
-                 "classes at every boundary",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 (!d_http_status_allows_content(101u)) &&
-                 (!d_http_status_allows_content(204u)) &&
-                 (!d_http_status_allows_content(304u)) &&
-                 (!d_http_status_allows_content(600u)) &&
-                 (d_http_status_allows_content(200u))  &&
-                 (d_http_status_allows_content(404u))  &&
-                 (d_http_status_is_redirect(301u))     &&
-                 (d_http_status_is_redirect(308u))     &&
-                 (!d_http_status_is_redirect(300u))    &&
-                 (!d_http_status_is_redirect(304u))    &&
-                 (!d_http_status_is_redirect(306u)),
-                 "d_http_status_allows_content",
-                 "content and redirects, code by code",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT((d_http_status_class_of(99u) ==
+                                 D_HTTP_STATUS_CLASS_NONE)          &&
+                                (d_http_status_class_of(100u) ==
+                                 D_HTTP_STATUS_CLASS_INFORMATIONAL) &&
+                                (d_http_status_class_of(199u) ==
+                                 D_HTTP_STATUS_CLASS_INFORMATIONAL) &&
+                                (d_http_status_class_of(200u) ==
+                                 D_HTTP_STATUS_CLASS_SUCCESSFUL)    &&
+                                (d_http_status_class_of(399u) ==
+                                 D_HTTP_STATUS_CLASS_REDIRECTION)   &&
+                                (d_http_status_class_of(404u) ==
+                                 D_HTTP_STATUS_CLASS_CLIENT_ERROR)  &&
+                                (d_http_status_class_of(599u) ==
+                                 D_HTTP_STATUS_CLASS_SERVER_ERROR)  &&
+                                (d_http_status_class_of(600u) ==
+                                 D_HTTP_STATUS_CLASS_NONE),
+                                "d_http_status_class_of",
+                                "classes at every boundary",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT((!d_http_status_allows_content(101u)) &&
+                                (!d_http_status_allows_content(204u)) &&
+                                (!d_http_status_allows_content(304u)) &&
+                                (!d_http_status_allows_content(600u)) &&
+                                (d_http_status_allows_content(200u))  &&
+                                (d_http_status_allows_content(404u))  &&
+                                (d_http_status_is_redirect(301u))     &&
+                                (d_http_status_is_redirect(308u))     &&
+                                (!d_http_status_is_redirect(300u))    &&
+                                (!d_http_status_is_redirect(304u))    &&
+                                (!d_http_status_is_redirect(306u)),
+                                "d_http_status_allows_content",
+                                "content and redirects, code by code",
+                                _suite) && result;
 
     return result;
 }
@@ -464,14 +462,13 @@ d_tests_http_reasons(
                  "d_http_status_reason",
                  "phrases as RFC 9110 names them",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 (d_http_status_reason(299u)[0] == '\0') &&
-                 (d_http_status_reason(306u)[0] == '\0') &&
-                 (d_http_status_reason(0u)[0] == '\0')   &&
-                 (d_http_status_reason(600u)[0] == '\0'),
-                 "d_http_status_reason",
-                 "unregistered codes get an empty phrase",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT((d_http_status_reason(299u)[0] == '\0') &&
+                                (d_http_status_reason(306u)[0] == '\0') &&
+                                (d_http_status_reason(0u)[0] == '\0')   &&
+                                (d_http_status_reason(600u)[0] == '\0'),
+                                "d_http_status_reason",
+                                "unregistered codes get an empty phrase",
+                                _suite) && result;
 
     return result;
 }
@@ -542,22 +539,21 @@ d_tests_http_syntax(
                                 "d_http_is_field_value",
                                 "every value case judged as listed",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 (trimmed.length == 3u)                     &&
-                 (trimmed.data[0] == 'a')                   &&
-                 (blank.length == 0u)                       &&
-                 (d_http_field_name_equal(
-                      d_tests_http_text("Content-Length"),
-                      d_tests_http_text("content-LENGTH"))) &&
-                 (!d_http_field_name_equal(
-                       d_tests_http_text("Host"),
-                       d_tests_http_text("Hos")))            &&
-                 (!d_http_field_name_equal(
-                       d_tests_http_text("TE"),
-                       d_tests_http_text("TF"))),
-                 "d_http_field_name_equal",
-                 "trimming, and names compared without case",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT((trimmed.length == 3u)                     &&
+                                (trimmed.data[0] == 'a')                   &&
+                                (blank.length == 0u)                       &&
+                                (d_http_field_name_equal(
+                                     d_tests_http_text("Content-Length"),
+                                     d_tests_http_text("content-LENGTH"))) &&
+                                (!d_http_field_name_equal(
+                                      d_tests_http_text("Host"),
+                                      d_tests_http_text("Hos")))            &&
+                                (!d_http_field_name_equal(
+                                      d_tests_http_text("TE"),
+                                      d_tests_http_text("TF"))),
+                                "d_http_field_name_equal",
+                                "trimming, and names compared without case",
+                                _suite) && result;
 
     return result;
 }
@@ -687,13 +683,12 @@ d_tests_http_errors(
                              : 0u;
     }
 
-    return D_TESTS_NET_ASSERT(
-               (distinct == count) &&
-               (strcmp(d_http_error_name((enum dj_http_error)99),
-                       "unknown error") == 0),
-               "d_http_error_name",
-               "every error named, and uniquely",
-               _suite);
+    return D_TESTS_NET_ASSERT((distinct == count) &&
+                              (strcmp(d_http_error_name((enum dj_http_error)99),
+                                      "unknown error") == 0),
+                              "d_http_error_name",
+                              "every error named, and uniquely",
+                              _suite);
 }
 
 // dj_tests_http_mapping

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./net_tests.h"  // the suite
 // std
@@ -1144,18 +1144,16 @@ d_tests_net_url_endpoints(
                            (!d_net_url_scheme_is_tls(
                                  d_tests_url_cstr("http"))) );
 
-    result = D_TESTS_NET_ASSERT(
-                 d_tests_url_reaches() ==
-                 sizeof(ENDPOINTS) / sizeof(ENDPOINTS[0]),
-                 TEST,
-                 "hosts and ports reach their endpoints",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 d_tests_url_unreachable() ==
-                 sizeof(UNREACHABLE) / sizeof(UNREACHABLE[0]),
-                 TEST,
-                 "URLs naming no reachable host are refused",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(d_tests_url_reaches() ==
+                                sizeof(ENDPOINTS) / sizeof(ENDPOINTS[0]),
+                                TEST,
+                                "hosts and ports reach their endpoints",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(d_tests_url_unreachable() ==
+                                sizeof(UNREACHABLE) / sizeof(UNREACHABLE[0]),
+                                TEST,
+                                "URLs naming no reachable host are refused",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(schemes,
                                 TEST,
                                 "default ports and TLS, without case",

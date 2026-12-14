@@ -1250,12 +1250,11 @@ t_listings(void)
                           D_FTP_LISTING_AUTO,
                           &now,
                           &e) == D_FTP_LINE_SKIP) );
-    D_TESTS_FTP_CHECK(
-        P("-rw-r--r-- 1 u g 1 Feb 30 2020 bad",
-          D_FTP_LISTING_AUTO,
-          &now,
-          &e) ==
-        D_FTP_LINE_MALFORMED);
+    D_TESTS_FTP_CHECK(P("-rw-r--r-- 1 u g 1 Feb 30 2020 bad",
+                        D_FTP_LISTING_AUTO,
+                        &now,
+                        &e) ==
+                      D_FTP_LINE_MALFORMED);
     D_TESTS_FTP_CHECK( (P("09-25-26  12:34PM       <DIR>          My Dir",
                           D_FTP_LISTING_AUTO,
                           &now,
@@ -1278,12 +1277,11 @@ t_listings(void)
                           &e) == D_FTP_LINE_ENTRY) &&
                        (e.modified.year == 1999)   &&
                        (e.modified.hour == 0) );
-    D_TESTS_FTP_CHECK(
-        P("09-25-26  13:34PM   5 x",
-          D_FTP_LISTING_DOS,
-          &now,
-          &e) ==
-        D_FTP_LINE_MALFORMED);
+    D_TESTS_FTP_CHECK(P("09-25-26  13:34PM   5 x",
+                        D_FTP_LISTING_DOS,
+                        &now,
+                        &e) ==
+                      D_FTP_LINE_MALFORMED);
     D_TESTS_FTP_CHECK( (P("type=file;size=1024;modify=20260925123456;"
                           "perm=adfrw;unique=U1; report.pdf",
                           D_FTP_LISTING_AUTO,

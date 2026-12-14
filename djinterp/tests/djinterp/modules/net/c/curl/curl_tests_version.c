@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests_version.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 // std
@@ -368,11 +368,10 @@ d_tests_curl_without_http2(
                                   _suite);
     }
 
-    return D_TESTS_NET_ASSERT(d_tests_curl_get(
-                                  "http://127.0.0.1:9/hello",
-                                  D_CURL_HTTP_2,
-                                  &result,
-                                  &take) ==
+    return D_TESTS_NET_ASSERT(d_tests_curl_get("http://127.0.0.1:9/hello",
+                                               D_CURL_HTTP_2,
+                                               &result,
+                                               &take) ==
                               D_CURL_ERROR_UNSUPPORTED_PROTOCOL,
                               TEST,
                               "a libcurl without HTTP/2 refuses to ask",

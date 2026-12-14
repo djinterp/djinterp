@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./net_tests.hpp"  // corresponding header
 // std
@@ -20,7 +20,7 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../c/net_tests_support.h"                    // the scripted C connection
+#include "../c/net_tests_support.h"  // the scripted C connection
 
 
 NS_DJINTERP

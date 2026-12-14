@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -46,7 +46,8 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // sinks, spans
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"         // sinks,
+                                                                       // spans
 #include "../../../../../../inc/djinterp/modules/net/c/imap/imap.h"  // the kernel
 #include "../net_tests_assert.h"  // asserts
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest

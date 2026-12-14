@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -1143,18 +1143,17 @@ d_tests_smtp_client_messages(
     memcpy(body + sizeof(large) - 1u,
            ".\r\n",
            4u);
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_smtp_sent_as(&envelope,
-                                         ".dot\r\n",
-                                         6u,
-                                         "..dot\r\n.\r\n")) &&
-                   (d_tests_smtp_sent_as(&envelope,
-                                         "\nx",
-                                         2u,
-                                         "\r\nx\r\n.\r\n")) ),
-                 TEST,
-                 "a message opens at a line's start",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_smtp_sent_as(&envelope,
+                                                        ".dot\r\n",
+                                                        6u,
+                                                        "..dot\r\n.\r\n")) &&
+                                  (d_tests_smtp_sent_as(&envelope,
+                                                        "\nx",
+                                                        2u,
+                                                        "\r\nx\r\n.\r\n")) ),
+                                TEST,
+                                "a message opens at a line's start",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(d_tests_smtp_sent_as(&envelope,
                                                      large,
                                                      sizeof(large) - 1u,

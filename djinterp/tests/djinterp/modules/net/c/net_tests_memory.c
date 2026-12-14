@@ -12,13 +12,14 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memset
 // djinterp
-#include "../../../../../inc/djinterp/modules/net/c/net_memory.h"  // pipes, memory streams
+#include "../../../../../inc/djinterp/modules/net/c/net_memory.h"  // pipes,
+                                                                   // memory streams
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 

@@ -56,7 +56,8 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // the kernel
 #include "../../../../../../inc/djinterp/modules/net/c/starttls/starttls.h"  // the module
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"      // TCP
-#include "../net_tests_peer.h"  // peer, toy
+#include "../net_tests_peer.h"                                         // peer,
+                                                                       // toy
 #include "../net_tests_assert.h"  // asserts
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 

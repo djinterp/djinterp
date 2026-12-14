@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -768,9 +768,11 @@ d_tests_imap_search_row(
                       (modseq == _row->modseq) ) ) );
 
     // each result, on success
-    for (size_t i = 0u; ( (same)               &&
-                          (error == D_IMAP_OK) &&
-                          (i < count) ); ++i)
+    for (size_t i = 0u;
+         ( (same)               &&
+           (error == D_IMAP_OK) &&
+           (i < count) );
+         ++i)
     {
         same = (ids[i] == _row->ids[i]);
     }

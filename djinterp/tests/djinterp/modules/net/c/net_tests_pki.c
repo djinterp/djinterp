@@ -27,9 +27,12 @@
 #include <string.h>   // memset
 // djinterp
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_close_fd
-#include "../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_create, d_dir_entry_path, d_dir_remove_all
+#include "../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_create,
+                                                              // d_dir_entry_path,
+                                                              // d_dir_remove_all
 #include "../../../../../inc/djinterp/c/filesys/file_ops.h"   // d_file_remove
-#include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp, d_file_temp_create
+#include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp,
+                                                              // d_file_temp_create
 
 #if (D_ENV_TLS_HAS_OPENSSL == 1)
 
@@ -161,8 +164,10 @@ d_tests_net_pki_extend(
                    0);
 
     // each extension in order, until one fails
-    for (size_t i = 0; ( (added)                   &&
-                         (_extensions[i].nid != 0) ); ++i)
+    for (size_t i = 0;
+         ( (added)                   &&
+           (_extensions[i].nid != 0) );
+         ++i)
     {
         X509_EXTENSION* extension = X509V3_EXT_conf_nid(NULL,
                                                         &context,

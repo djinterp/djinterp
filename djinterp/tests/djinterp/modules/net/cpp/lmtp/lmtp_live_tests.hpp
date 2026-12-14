@@ -11,15 +11,15 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_live_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_LMTP_LIVE_TESTS_HPP
 #define DJINTERP_NET_LMTP_LIVE_TESTS_HPP 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"               // framework root
-#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"    // dj_test_module_spec
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../../inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp"  // the layer under test
 
 #if (D_INTERNAL_NET_HAS_INT64 == 1)

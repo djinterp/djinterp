@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./tls_tests.hpp"  // corresponding header
 
@@ -1220,8 +1220,7 @@ tests_tls_identity()
     const int&                   made   = internal::watching().contexts;
     const std::string&           bundle = internal::pem().certificate;
     const ::dj_pack_text         chain  = { internal::CERTIFICATE,
-                                           std::strlen(
-                                               internal::CERTIFICATE) };
+                                           std::strlen(internal::CERTIFICATE) };
     const ::dj_pack_text         key    = { internal::KEY,
                                            std::strlen(internal::KEY) };
     const ::dj_pack_text         byte   = { "x",
@@ -1712,8 +1711,7 @@ tests_tls_outlives()
                                     client);
         }
 
-        connector.context().set_min_version(
-            net::DTlsContext::DVersion::tls1_3);
+        connector.context().set_min_version(net::DTlsContext::DVersion::tls1_3);
     }
 
     const bool crossed = ( (client.ok()) &&

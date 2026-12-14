@@ -179,8 +179,10 @@ d_tests_starttls_answers(
     bool answered = true;
 
     // each option against its expected answer, until one differs
-    for (size_t i = 0; ( (answered)   &&
-                         (i < _count) ); ++i)
+    for (size_t i = 0;
+         ( (answered)   &&
+           (i < _count) );
+         ++i)
     {
         // OK expected: a session made; anything else: a refusal
         if (_expected[i] == D_STARTTLS_OK)
@@ -444,11 +446,10 @@ d_tests_starttls_init_contexts(
                                   &host,
                                   D_TLS_ROLE_SERVER,
                                   false))                      &&
-                             (d_tests_net_toy_context(
-                                  &trusting,
-                                  &plain,
-                                  D_TLS_ROLE_CLIENT,
-                                  false)),
+                             (d_tests_net_toy_context(&trusting,
+                                                      &plain,
+                                                      D_TLS_ROLE_CLIENT,
+                                                      false)),
                              TEST,
                              "a fixture and two contexts",
                              _suite))
@@ -821,8 +822,10 @@ d_tests_starttls_names_distinct(void)
     bool distinct = true;
 
     // every status against the ones before it
-    for (int i = 0; ( (distinct)                          &&
-                      (i <= (int)D_STARTTLS_ERROR_VERIFY) ); ++i)
+    for (int i = 0;
+         ( (distinct)                          &&
+           (i <= (int)D_STARTTLS_ERROR_VERIFY) );
+         ++i)
     {
         const char* text =
             d_starttls_error_string((enum dj_starttls_error)i);
@@ -833,8 +836,10 @@ d_tests_starttls_names_distinct(void)
                              "unknown status") != 0) );
 
         // against every phrase before it
-        for (int j = 0; ( (distinct) &&
-                          (j < i) ); ++j)
+        for (int j = 0;
+             ( (distinct) &&
+               (j < i) );
+             ++j)
         {
             distinct = (strcmp(text,
                                d_starttls_error_string(
@@ -879,8 +884,7 @@ d_tests_starttls_names(
                   "closed") == 0)        &&
           (strcmp(d_starttls_policy_string(D_STARTTLS_POLICY_DISABLED),
                   "disabled") == 0)      &&
-          (strcmp(d_starttls_policy_string(
-                      D_STARTTLS_POLICY_OPPORTUNISTIC),
+          (strcmp(d_starttls_policy_string(D_STARTTLS_POLICY_OPPORTUNISTIC),
                   "opportunistic") == 0) &&
           (strcmp(d_starttls_policy_string(D_STARTTLS_POLICY_REQUIRED),
                   "required") == 0) );

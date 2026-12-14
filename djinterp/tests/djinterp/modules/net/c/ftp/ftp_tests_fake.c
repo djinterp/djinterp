@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests_fake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./ftp_tests_fake.h"  // corresponding header
 // std
@@ -19,7 +19,7 @@
 #include <string.h>   // memcpy, memset, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_connection
-#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"     // d_tcp_connection_init
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // d_tcp_connection_init
 
 
 // g_ftp_fake

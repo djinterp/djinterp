@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std
@@ -1709,27 +1709,25 @@ d_tests_smtp_identity(
                  TEST,
                  "the name, or else an address literal",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_smtp_identity_is(NULL,
-                                             NULL))       &&
-                   (d_tests_smtp_identity_is("nowhere",
-                                             NULL)) ),
-                 TEST,
-                 "no address, or no literal of it: UNSUPPORTED",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_smtp_client_identity(&placed.base,
-                                           &small) ==
-                    D_SMTP_ERROR_LINE_TOO_LONG)    &&
-                   (d_smtp_client_identity(NULL,
-                                           &small) ==
-                    D_SMTP_ERROR_INVALID_ARGUMENT) &&
-                   (d_smtp_client_identity(&placed.base,
-                                           NULL) ==
-                    D_SMTP_ERROR_INVALID_ARGUMENT) ),
-                 TEST,
-                 "too small a buffer, and NULL arguments",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_smtp_identity_is(NULL,
+                                                            NULL))       &&
+                                  (d_tests_smtp_identity_is("nowhere",
+                                                            NULL)) ),
+                                TEST,
+                                "no address, or no literal of it: UNSUPPORTED",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_smtp_client_identity(&placed.base,
+                                                          &small) ==
+                                   D_SMTP_ERROR_LINE_TOO_LONG)    &&
+                                  (d_smtp_client_identity(NULL,
+                                                          &small) ==
+                                   D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                                  (d_smtp_client_identity(&placed.base,
+                                                          NULL) ==
+                                   D_SMTP_ERROR_INVALID_ARGUMENT) ),
+                                TEST,
+                                "too small a buffer, and NULL arguments",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT( ( (!d_tcp_available()) ||
                                    (d_tests_smtp_identity_said()) ),
                                  TEST,
