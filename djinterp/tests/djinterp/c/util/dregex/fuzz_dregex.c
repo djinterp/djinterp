@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/util/dregex/fuzz_dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/dregex.h"  // the engine under test
 // std
@@ -277,6 +277,103 @@ d_fuzz_atom(
     return;
 }
 
+#ifdef FASTONLY
+
+/**
+ * @brief The engine's answer for a subject, as a fast-path build reads it:
+ *        the overall extent alone, in the first slot.
+ *
+ * @param[in]  _regex           the compiled pattern.
+ * @param[in]  _subject         the subject.
+ * @param[in]  _subject_length  the subject's length.
+ * @param[out] _groups          receives the overall extent in its first slot.
+ * @param[in]  _slots           the slots the oracle filled; one here.
+ * @param[out] _found           whether the pattern matched.
+ * @param[out] _compare_slots   how many slots to compare: one.
+ * @return true: a fast-path search always answers.
+ *
+ * Selected here, at the function, rather than inside the loop, so that both
+ * builds run the loop's one body.
+ */
+static
+bool
+d_internal_fuzz_search(
+    struct dj_regex*       _regex,
+    const char*            _subject,
+    size_t                 _subject_length,
+    struct dj_regex_match* _groups,
+    size_t                 _slots,
+    bool*                  _found,
+    size_t*                _compare_slots
+)
+{
+    struct dj_regex_match overall = { 0, 0 };
+
+    (void)_slots;
+
+    *_found = d_regex_search(_regex,
+                             _subject,
+                             _subject_length,
+                             0,
+                             &overall);
+    _groups[0].start  = (*_found) ? overall.start : D_REGEX_NO_MATCH;
+    _groups[0].length = overall.length;
+    *_compare_slots   = 1u;
+
+    return true;
+}
+
+#else
+
+/**
+ * @brief The engine's answer for a subject, with every group's extent.
+ *
+ * @param[in]  _regex           the compiled pattern.
+ * @param[in]  _subject         the subject.
+ * @param[in]  _subject_length  the subject's length.
+ * @param[out] _groups          receives each group's extent.
+ * @param[in]  _slots           the slots the oracle filled.
+ * @param[out] _found           whether the pattern matched.
+ * @param[out] _compare_slots   how many slots to compare: every one.
+ * @return true when the engine answered; false when the pass ran out of
+ *         budget, which is not a disagreement.
+ *
+ * Selected here, at the function, rather than inside the loop, so that both
+ * builds run the loop's one body.
+ */
+static
+bool
+d_internal_fuzz_search(
+    struct dj_regex*       _regex,
+    const char*            _subject,
+    size_t                 _subject_length,
+    struct dj_regex_match* _groups,
+    size_t                 _slots,
+    bool*                  _found,
+    size_t*                _compare_slots
+)
+{
+    const enum dj_regex_status pass = d_regex_search_groups(_regex,
+                                                            _subject,
+                                                            _subject_length,
+                                                            0,
+                                                            _groups,
+                                                            _slots);
+
+    // a pass that ran out of budget is not a disagreement
+    if (pass != D_REGEX_OK)
+    {
+        return false;
+    }
+
+    *_found         = (_groups[0].start != D_REGEX_NO_MATCH);
+    *_compare_slots = _slots;
+
+    return true;
+}
+
+#endif  // FASTONLY
+
 /*
 main
   Generates random pattern and subject pairs and compares the engine against
@@ -407,42 +504,24 @@ main(
 
         struct dj_regex_match groups[D_REGEX_GROUP_MAX + 1] = {0};
         bool                  found                         = false;
+        size_t                compare_slots                 = 0u;
 
         // FASTONLY builds compare only the overall extent, which is what the
-        // interpreter uses everywhere except gensub
-#ifdef FASTONLY
-        struct dj_regex_match overall = { 0, 0 };
-
-        found = d_regex_search(regex,
-                               subject,
-                               subject_length,
-                               0,
-                               &overall);
-        groups[0].start  = found ? overall.start : D_REGEX_NO_MATCH;
-        groups[0].length = overall.length;
-
-        const size_t compare_slots = 1u;
-#else
-        const enum dj_regex_status pass = d_regex_search_groups(regex,
-                                                                subject,
-                                                                subject_length,
-                                                                0,
-                                                                groups,
-                                                                slots);
-
-        // a pass that ran out of budget is not a disagreement
-        if (pass != D_REGEX_OK)
+        // interpreter uses everywhere except gensub; a pass that ran out of
+        // budget is not a disagreement
+        if (!d_internal_fuzz_search(regex,
+                                    subject,
+                                    subject_length,
+                                    groups,
+                                    slots,
+                                    &found,
+                                    &compare_slots))
         {
             unsupported++;
             regfree(&oracle);
             d_regex_free(regex);
             continue;
         }
-
-        found = (groups[0].start != D_REGEX_NO_MATCH);
-
-        const size_t compare_slots = slots;
-#endif
 
         compared++;
 
