@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // corresponding header
 // std
@@ -29,9 +29,9 @@
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
-#if !defined(INT64_MAX)
+#if !RE_STD_HAS_INT64
     #error "ostream.c needs a 64-bit integer type; every C99 build has one"
-#endif  // INT64_MAX
+#endif  // RE_STD_HAS_INT64
 
 // D_INTERNAL_OSTREAM_CLOSED
 //   constant: flags bit: d_ostream_close has run.

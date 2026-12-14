@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_stream.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -112,7 +112,8 @@ TABLE OF CONTENTS
 #include "../../../c/util/ostream/ostream_file.h"     // d_ostream_open_file
 #include "../../../config/c/util/ostream/cfg_ostream.h"  // D_CFG_OSTREAM_BUFFER_SIZE
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t, INT64_MAX
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t,
+                                                       // RE_STD_HAS_INT64
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
@@ -744,7 +745,7 @@ public:
     }
 
 #if ( (D_ENV_HAS_LONG_LONG) &&                                                 \
-      (defined(INT64_MAX)) )
+      (RE_STD_HAS_INT64) )
     /**
      * @brief Writes a long long in decimal, converted in place, with no locale.
      *
@@ -906,7 +907,7 @@ public:
     }
 
 #if ( (D_ENV_HAS_LONG_LONG) &&                                                 \
-      (defined(INT64_MAX)) )
+      (RE_STD_HAS_INT64) )
     /**
      * @brief Writes a long long in decimal, as print does.
      *
