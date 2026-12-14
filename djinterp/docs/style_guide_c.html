@@ -1761,6 +1761,19 @@ that may be absent with <code>defined()</code></td>
 <p>A warning that is genuinely not worth fixing is suppressed at the
 narrowest possible scope with a comment explaining why — never
 project-wide.</p>
+<h3 id="headers-both-languages-compile">Headers Both Languages
+Compile</h3>
+<p>A function a header shares with C++, which C++ may evaluate as a
+constant, takes the root's <code>constexpr</code> compound for the
+oldest standard whose rules its body meets (ruled 2026.12.13):
+<code>D_CONSTEXPR_INLINE</code> for one <code>return</code> statement,
+<code>D_CONSTEXPR_CPP14_INLINE</code> for locals, loops and several
+statements, and the C++20 and C++23 forms the C++ guide's Constexpr
+Levels lists. In C each is <code>D_INLINE</code>, a <code>static
+inline</code>, and each level form alone is empty. One that calls the C
+library, or writes into a buffer, takes <code>D_INLINE</code>. Never
+compose <code>D_CONSTEXPR_CPP14</code> and <code>D_INLINE</code> by
+hand, or keep a module's own copy of a compound.</p>
 <h2 id="assertions">Assertions</h2>
 <p>Assert liberally, and prefer compile-time assertions to run-time ones
 wherever the condition is knowable at compile time. Spell it

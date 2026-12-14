@@ -2003,9 +2003,17 @@ rejects one that differs.</li>
 <tbody>
 <tr class="odd">
 <td><code>D_CONSTEXPR</code>, <code>D_CONSTEXPR_CPP14</code>,
-<code>_CPP17</code>, <code>_CPP20</code></td>
+<code>_CPP17</code>, <code>_CPP20</code>, <code>_CPP23</code></td>
 <td><code>constexpr</code></td>
 <td>empty</td>
+</tr>
+<tr class="odd">
+<td><code>D_CONSTEXPR_INLINE</code>,
+<code>D_CONSTEXPR_CPP14_INLINE</code>, <code>_CPP17_INLINE</code>,
+<code>_CPP20_INLINE</code>, <code>_CPP23_INLINE</code></td>
+<td><code>constexpr</code> and <code>D_INLINE</code></td>
+<td><code>D_INLINE</code>; in C, <code>D_INLINE</code> at every
+level</td>
 </tr>
 <tr class="even">
 <td><code>D_CONSTEXPR_VAR</code></td>
@@ -2066,6 +2074,49 @@ writes <code>int64_t</code> or <code>intmax_t</code> where it means a
 width; elsewhere it tests <code>D_ENV_HAS_LONG_LONG</code> and brackets
 the declaration with <code>D_LONG_LONG_DIAG_PUSH</code> and
 <code>D_LONG_LONG_DIAG_POP</code>.</p>
+<h3 id="constexpr-levels">Constexpr Levels</h3>
+<p>A <code>constexpr</code> function names the oldest standard whose
+rules its body meets (ruled 2026.12.13). No spelling chooses the level
+for a body, so <code>D_CONSTEXPR</code>, the catch-all, holds C++11's
+rules, and a body that needs more takes its standard's form:</p>
+<ul>
+<li><code>D_CONSTEXPR</code>: one <code>return</code> statement, as
+C++11 allows.</li>
+<li><code>D_CONSTEXPR_CPP14</code>: local variables, loops, several
+statements.</li>
+<li><code>D_CONSTEXPR_CPP17</code>: a <code>constexpr</code> lambda
+inside, or the C++17 library's <code>constexpr</code> members.</li>
+<li><code>D_CONSTEXPR_CPP20</code>: a <code>try</code> block, an
+uninitialized local, a virtual call, an allocation freed within the
+evaluation, a union's active member switched. One that calls the C++20
+library's <code>constexpr</code> members tests their
+<code>__cpp_lib_</code> macros as well.</li>
+<li><code>D_CONSTEXPR_CPP23</code>: <code>goto</code> and labels, a
+<code>static</code> or <code>thread_local</code> local.</li>
+</ul>
+<p>C++20 and C++23 are met where the standard is, or where the
+compiler's <code>__cpp_constexpr</code> reports the level's rules
+(201907L and 202211L), whichever comes first: Clang through 20 reports
+201907L for all of C++20's, and GCC 13's <code>-std=c++23</code> a
+<code>__cplusplus</code> env reads as C++20.</p>
+<ul>
+<li>A function defined at namespace scope in a header takes the level's
+<code>_INLINE</code> form (<code>D_CONSTEXPR_INLINE</code> for C++11's
+rules). Below its level a level form is empty, and the function must
+still be inline, or two units that include the header fail to link. A
+member defined in its class, or a template, needs neither.</li>
+<li>A header both languages compile spells a function the same way: in
+C each level form is empty and each <code>_INLINE</code> form is
+<code>D_INLINE</code>.</li>
+<li>Code a constant expression needs at every level from C++11 takes
+<code>D_CONSTEXPR_REQ</code>, which testing builds never strip.</li>
+<li>Never compose a level and <code>D_INLINE</code> by hand, or keep a
+module's own copy of a compound: the root's is the one spelling.</li>
+</ul>
+<p>dawk's <code>std</code> sheet finds a body that uses more than its
+level gives it, outside conditionals; the ladder finds the rest, and,
+compiling each header alone into an object, a header function that a
+level left outside an <code>inline</code>.</p>
 <h2 id="assertions">Assertions</h2>
 <p>Assert liberally, and prefer compile-time assertions to run-time ones
 wherever the condition is knowable at compile time. Spell it
