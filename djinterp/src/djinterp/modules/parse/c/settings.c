@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parse/c/settings.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/settings.h"  // corresponding header
 
@@ -41,16 +41,16 @@
 //   constant: the djin's text arena; its rows hold no text of their own.
 #define D_INTERNAL_PARSE_SETTINGS_TEXT      64u
 
-// D_PARSE_EXPR_DEPTHS
+// dj_internal_expr_depths
 //   constant: the depth guard's named value.
-static const struct dj_option_env_name D_PARSE_EXPR_DEPTHS[] =
+static const struct dj_option_env_name dj_internal_expr_depths[] =
 {
     { "unbounded", (int64_t)D_PARSE_EXPR_DEPTH_UNBOUNDED }
 };
 
-// D_PARSE_EXPR_ORDERS
+// dj_internal_expr_orders
 //   constant: the error order's names, the values cfg_parse.h gives the knob.
-static const struct dj_option_env_name D_PARSE_EXPR_ORDERS[] =
+static const struct dj_option_env_name dj_internal_expr_orders[] =
 {
     { "leftmost",        (int64_t)D_PARSE_EXPR_ORDER_LEFTMOST        },
     { "structure_first", (int64_t)D_PARSE_EXPR_ORDER_STRUCTURE_FIRST }
@@ -64,7 +64,7 @@ static const struct dj_option_env_var SCHEMA[D_PARSE_SETTINGS] =
                                       D_CFG_PARSE_EXPR_MAX_DEPTH,
                                       1,
                                       65535,
-                                      D_PARSE_EXPR_DEPTHS,
+                                      dj_internal_expr_depths,
                                       "the depth guard: 1 to 65535, or "
                                       "unbounded"),
     D_OPTION_ENV_INT_RANGE_KNOB("expr_max_errors",
@@ -73,7 +73,7 @@ static const struct dj_option_env_var SCHEMA[D_PARSE_SETTINGS] =
                                 65535,
                                 "errors before a parse stops: 1 to 65535"),
     D_OPTION_ENV_CHOICE_KNOB("expr_error_order",
-                             D_PARSE_EXPR_ORDERS,
+                             dj_internal_expr_orders,
                              D_CFG_PARSE_EXPR_ERROR_ORDER,
                              "which error is the error: leftmost or "
                              "structure_first"),

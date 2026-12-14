@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/selective.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -402,8 +402,6 @@ auto selective_branch(
     using either_RC  = DEither<R, C>;
     using mid_effect =
         typename monad_rebind<DiscEffect, either_RC>::type;
-    using r_effect =
-        typename monad_rebind<DiscEffect, C>::type;
 
     // First pass: bind on _disc, route Left through _fl into
     // Right(C), and Right(r) into Left(r) for the next select.
