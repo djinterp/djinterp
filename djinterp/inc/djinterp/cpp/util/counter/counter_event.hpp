@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/util/counter/counter_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -107,7 +107,6 @@ NS_INTERNAL
 
     // 2.1    The amount of an add
     //--------------------------------------------------------------------------
-
     /**
      * @brief The amount an `add` binding moves by, for an occurrence with no
      *        payload: zero.
@@ -158,7 +157,6 @@ NS_INTERNAL
 
     // 2.2    apply_counter_event
     //--------------------------------------------------------------------------
-
     /**
      * @brief Applies `_op` to `_counter` once, for one occurrence.
      *
@@ -328,7 +326,6 @@ private:
 
 // 3.2    make_counter_handler
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes the handler that applies `_op` to `_counter` per call, to bind
  *        to an event.

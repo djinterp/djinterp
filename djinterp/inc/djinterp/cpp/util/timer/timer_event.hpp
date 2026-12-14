@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/util/timer/timer_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -105,7 +105,6 @@ NS_INTERNAL
 
     // 2.1    The duration of an add
     //--------------------------------------------------------------------------
-
     /**
      * @brief The duration an `add` binding adds, for an occurrence with no
      *        payload: zero.
@@ -156,7 +155,6 @@ NS_INTERNAL
 
     // 2.2    apply_timer_event
     //--------------------------------------------------------------------------
-
     /**
      * @brief Applies `_op` to `_timer` once, for one occurrence.
      *
@@ -331,7 +329,6 @@ private:
 
 // 3.2    make_timer_handler
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes the handler that applies `_op` to `_timer` per call, to bind to
  *        an event.

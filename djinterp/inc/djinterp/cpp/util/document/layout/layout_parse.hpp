@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout_parse.hpp
 * link(s):   ch-parsing.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -360,7 +360,9 @@ NS_INTERNAL
             _token.kind       = layout_token_stray;
             _token.unfinished = true;
 
-            for (std::size_t _i = _state.m_offset + 1; _i < _state.m_length; ++_i)
+            for (std::size_t _i = _state.m_offset + 1;
+                 _i < _state.m_length;
+                 ++_i)
             {
                 // a backslash keeps the byte after it
                 if (byte_at(_state,

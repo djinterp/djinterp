@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/util/counter/counter_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // corresponding header
@@ -62,7 +62,6 @@
 
 // 1.1    The 32-bit class
 //------------------------------------------------------------------------------
-
 /*
 d_internal_counter_atomic_init32
   The biased value unbiased to its bits and set through the width's atomic init,
