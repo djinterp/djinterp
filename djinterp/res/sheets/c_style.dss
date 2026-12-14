@@ -75,10 +75,26 @@ file[lang=c] keyword[text=enum]
 #  takes the project's prefix - a variable, a typedef, a member -
 #  takes dj_.  So a name declared with d_ that is not a function's is
 #  reported.  A function's own name, declared or defined, is the
-#  subject's exception; a name a macro makes, d_log_module_net from
-#  D_LOG_CODES_DEFINE, is never declared in the text and is not seen.
+#  subject's exception; a name a macro makes, as D_LOG_CODES_DECLARE
+#  makes d_log_grade_net_<name>, is never declared in the text and is
+#  not seen.
 file identifier[declarator][text^="d_"]:not(fn-def > identifier):not(fn-decl > identifier) {
     violation: "a name djinterp declares is dj_-prefixed, but a function's";
+    severity:  warn;
+}
+
+#  D_ is a macro's prefix, and an enumerator's, which is written as a
+#  macro is.  An object is neither: a file-local one takes dj_internal_,
+#  a table among them (ruled 2026.12.09), and a named constant is all
+#  capitals without D_, so that it is told from a macro where it is
+#  used (the C guide's Prefixes).  So an object declared with D_ is
+#  reported.  Not judged: an enumerator, in an enum's braces; a name
+#  that starts its line, which is a macro's use the parser joins to the
+#  declaration after it (`D_EXTERN_C_BEGIN`); and a name a `(` follows,
+#  a macro's call (`typedef D_ATOMIC_PTR_TYPE(void) dj_atomic_ptr;`).
+#  An object whose name starts its line, under its type, goes unseen.
+file[lang=c] identifier[declarator][text^="D_"]:not([line-start]):not(:has(+ group[open="("])):not(fn-def > identifier):not(fn-decl > identifier):not(keyword[text=enum] + identifier + group[open="{"] identifier):not(keyword[text=enum] + group[open="{"] identifier) {
+    violation: "an object's name does not begin D_, a macro's prefix";
     severity:  warn;
 }
 
@@ -170,7 +186,7 @@ file fn-def[nesting>4] {
 #  body and the statements under a `case` each add one.  An `extern "C"`
 #  block opened outside any conditional is a body and adds one; one opened
 #  inside a conditional - a C header's `#ifdef __cplusplus` guard - adds
-#  none, nor does D_EXTERN_C_BEGIN (H30, ruled 2026.11.16).  A namespace
+#  none, nor does D_EXTERN_C_BEGIN (ruled 2026.11.16).  A namespace
 #  adds one when its first item is indented - its contents stand where
 #  that item does.  Items inside a conditional are left to the rule
 #  above, and aligned parameters carry no level, so neither is measured

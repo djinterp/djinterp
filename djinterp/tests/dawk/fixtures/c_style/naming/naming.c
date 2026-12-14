@@ -92,3 +92,23 @@ d_silent(
 {
     (void)_a;
 }
+
+// D_BAD_TABLE
+//   table: positive: a file-local table takes dj_internal_, not D_.
+static const int D_BAD_TABLE[] = { 1, 2 };
+
+// dj_internal_good_table
+//   table: negative.
+static const int dj_internal_good_table[] = { 1, 2 };
+
+// dj_good_kind
+//   enum: negative: its enumerators keep D_.
+enum dj_good_kind
+{
+    D_GOOD_KIND_ONE,
+    D_GOOD_KIND_TWO = 2
+};
+
+// dj_good_atomic
+//   type: negative: a macro's call before the name.
+typedef D_GOOD_MACRO_TYPE(int) dj_good_atomic;
