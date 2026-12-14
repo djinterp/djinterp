@@ -391,6 +391,31 @@ d_internal_ostream_open_append(
                           D_OSTREAM_OWNS_CONTEXT);
 }
 
+#else  // !(D_INTERNAL_OSTREAM_FILE_APPENDS == 1)
+
+/**
+ * @brief Opens nothing: this build's c/filesys has no descriptors to append
+ *        through.
+ *
+ * @param[out] _os    the stream; untouched.
+ * @param[in]  _path  the file's path.
+ * @return 0, with errno ENOSYS, so the caller falls back to stdio.
+ */
+static
+int32_t
+d_internal_ostream_open_append(
+    struct dj_ostream* _os,
+    const char*        _path
+)
+{
+    (void)_os;
+    (void)_path;
+
+    errno = ENOSYS;
+
+    return 0;
+}
+
 #endif  // D_INTERNAL_OSTREAM_FILE_APPENDS == 1
 
 /*
@@ -436,7 +461,6 @@ d_ostream_open_file(
         return 0;
     }
 
-#if (D_INTERNAL_OSTREAM_FILE_APPENDS == 1)
     if ( (_append != 0) &&
          (_path != NULL) )
     {
@@ -454,7 +478,6 @@ d_ostream_open_file(
                                                   errno);
         }
     }
-#endif
 
     FILE* const file = (_path != NULL)
                            ? d_file_open_stream(_path,
