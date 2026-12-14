@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]       container_transform_traits_tests_classification.cpp
 *
-*   Section VI - DContainerTransformClass, the assembled Transformability
+*   Section 6 - DContainerTransformClass, the assembled Transformability
 * snapshot: capability (transformable / source / input-only / native), realization
 * (strategy, stage), and the preservation verdicts, checked member-for-member
 * across a representative of every shape.  The `_v` companions are verified too,
@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

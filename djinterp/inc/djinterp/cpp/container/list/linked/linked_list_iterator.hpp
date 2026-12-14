@@ -1,10 +1,10 @@
 /*******************************************************************************
 * djinterp [container]                                  linked_list_iterator.hpp
 *
-* Versatile iterator family for every permutation of linked-list node:
-*   This header provides a single iterator class template,
-* linked_list_iterator, that adapts itself - through node-trait
-* introspection - to the topology of the underlying node:
+* DLinkedListIterator: one iterator for every linked-list topology.
+*   This header provides a single iterator class template, linked_list_iterator,
+* that adapts itself - through node-trait introspection - to the topology of the
+* underlying node:
 *     - singly-linked : forward_iterator_tag
 *     - doubly-linked : bidirectional_iterator_tag
 *     - xor-linked    : bidirectional_iterator_tag (with prev state)
@@ -14,48 +14,69 @@
 *     - sentinel vs no-sentinel       (end-pointer comparison)
 *     - mutable vs const              (template IsConst flag)
 *     - forward vs reverse            (template IsReverse flag)
-*   The iterator is non-owning: it merely traverses an external node
-* graph through the link members detected by linked_list_traits.hpp.
-* Iterator validity follows the standard linked-list rules - only the
-* iterator pointing at an erased node is invalidated, all others
-* remain stable.
-*   For range-based-for support, ranges and adaptors are provided as
-* free functions:
+*   The iterator is non-owning: it merely traverses an external node graph
+* through the link members detected by linked_list_traits.hpp. Iterator validity
+* follows the standard linked-list rules - only the iterator pointing at an
+* erased node is invalidated, all others remain stable.
+*   For range-based-for support, ranges and adaptors are provided as free
+* functions:
 *     for (auto& x : a_linked_list)              // standard
 *     for (auto& x : reversed(a_linked_list))    // reverse adaptor
-*
-* PORTABILITY:
-*   C++11 baseline.  The file uses a tag-dispatch pattern internally
+*   Portability. C++11 baseline. The file uses a tag-dispatch pattern internally
 * rather than `if constexpr` so it works on every supported standard.
+*
+* HOW TO USE
+* ----------
+*   Include it and iterate a node chain with make_linked_list_iterator
+* (make_const_linked_list_iterator for read-only), or a list backwards with for
+* (auto& x : reversed(list)).
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.    iterator-category dispatch (next/prev advancement)
-      --------------------------------------------------
-
-2.    linked_list_iterator class template
-      -----------------------------------
-
-3.    convenience aliases (const, reverse, etc.)
-      ------------------------------------------
-
-4.    range adaptor (reversed)
-      ------------------------
-
-5.    free constructors (begin/end helpers)
-      -------------------------------------
+1.  ITERATOR-CATEGORY DISPATCH
+    --------------------------
+    1.  Advancement policies
+2.  linked_list_iterator
+    --------------------
+    1.  Standard iterator type aliases
+    2.  Constructors
+    3.  Dereference
+    4.  Forward advance - operator++
+    5.  Backward advance
+    6.  Comparison
+    7.  Raw node access
+    8.  Step helpers - singly
+    9.  Step helpers - doubly
+    10. Step helpers - xor-linked
+    11. Step helpers - skip list (forward at level 0)
+    12. Unused-shape catch-alls
+    13. State
+3.  CONVENIENCE ALIASES
+    -------------------
+4.  RANGE ADAPTOR
+    -------------
+5.  FREE CONSTRUCTORS
+    -----------------
 */
 
-#ifndef DJINTERP_CONTAINER_LIST_LINKED_LINKED_LIST_ITERATOR_HPP
-#define DJINTERP_CONTAINER_LIST_LINKED_LINKED_LIST_ITERATOR_HPP 1
+#ifndef DJINTERP_CONTAINER_LIST_LINKED_LIST_ITERATOR_HPP
+#define DJINTERP_CONTAINER_LIST_LINKED_LIST_ITERATOR_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -64,21 +85,22 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
+#include <cstddef>      // std::ptrdiff_t
+#include <iterator>     // std::bidirectional_iterator_tag
+#include <type_traits>  // std::integral_constant, std::false_type
 // djinterp
-#include "../../../djinterp.hpp"
-#include "./linked_list_traits.hpp"
+#include "../../../djinterp.hpp"     // framework root
+#include "./linked_list_traits.hpp"  // is_doubly_linked_node
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uintptr_t
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// 1.   ITERATOR-CATEGORY DISPATCH
-// ===========================================================================
+
+//==============================================================================
+// 1.  ITERATOR-CATEGORY DISPATCH
+//==============================================================================
 
 NS_INTERNAL
 
@@ -149,9 +171,9 @@ NS_INTERNAL
         return _n.data();
     }
 
-// ===========================================================================
-// ADVANCEMENT POLICIES - internal tag-dispatched advance / retreat
-// ===========================================================================
+// 1.1    Advancement policies
+//------------------------------------------------------------------------------
+// Internal tag-dispatched advance / retreat.
 
     // advance_singly
     //   helper: forward step for a singly-linked node.
@@ -169,7 +191,8 @@ NS_INTERNAL
     //   helper: forward step for a doubly-linked node.
     template<typename Node>
     inline
-    Node* advance_doubly_forward(
+    Node*
+    advance_doubly_forward(
         Node* _curr
     ) noexcept
     {
@@ -180,7 +203,8 @@ NS_INTERNAL
     //   helper: backward step for a doubly-linked node.
     template<typename Node>
     inline
-    Node* advance_doubly_backward(
+    Node*
+    advance_doubly_backward(
         Node* _curr
     ) noexcept
     {
@@ -193,7 +217,8 @@ NS_INTERNAL
     // == link XOR prev.
     template<typename Node>
     inline
-    Node* advance_xor(
+    Node*
+    advance_xor(
         Node* _curr,
         Node* _prev
     ) noexcept
@@ -213,9 +238,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ===========================================================================
+
+//==============================================================================
 // 2.  linked_list_iterator
-// ===========================================================================
+//==============================================================================
 
 // DLinkedListIterator
 //   class: a non-owning forward / bidirectional iterator over a linked-list
@@ -232,7 +258,7 @@ NS_END  // internal
 // end-iterator is constructed with m_current == nullptr. Sentinel-based lists
 // pass the address of the sentinel node as the end value.
 template<typename Node,
-         bool     IsConst    = false,
+         bool     IsConst   = false,
          bool     IsReverse = false>
 class DLinkedListIterator
 {
@@ -249,9 +275,9 @@ class DLinkedListIterator
         "bidirectional node shape (doubly- or xor-linked).");
 
 public:
-    // -----------------------------------------------------------------
-    // standard iterator type aliases
-    // -----------------------------------------------------------------
+
+    // 2.1    Standard iterator type aliases
+    //--------------------------------------------------------------------------
     using iterator_category =
         typename internal::ll_iterator_category<Node>::type;
     using value_type        =
@@ -271,13 +297,12 @@ public:
                                   const Node*,
                                   Node*>::type;
 
-    // -----------------------------------------------------------------
-    // constructors
-    // -----------------------------------------------------------------
-
+    // 2.2    Constructors
+    //--------------------------------------------------------------------------
     // linked_list_iterator
     //   constructor: end-iterator (null current).
-    constexpr DLinkedListIterator() noexcept
+    constexpr
+    DLinkedListIterator() noexcept
         : m_current(nullptr),
           m_prev(nullptr),
           m_origin(nullptr)
@@ -298,12 +323,9 @@ public:
           m_origin(_origin)
     {}
 
-    // -----------------------------------------------------------------
-    // dereference
-    // -----------------------------------------------------------------
-
-    reference
-    operator*() const noexcept
+    // 2.3    Dereference
+    //--------------------------------------------------------------------------
+    reference operator*() const noexcept
     {
         return internal::ll_payload_ref(
             *const_cast<Node*>(m_current),
@@ -311,18 +333,14 @@ public:
                 internal::has_node_value_helper<Node>::value>{});
     }
 
-    pointer
-    operator->() const noexcept
+    pointer operator->() const noexcept
     {
         return &(operator*());
     }
 
-    // -----------------------------------------------------------------
-    // forward advance - operator++
-    // -----------------------------------------------------------------
-
-    DLinkedListIterator&
-    operator++() noexcept
+    // 2.4    Forward advance - operator++
+    //--------------------------------------------------------------------------
+    DLinkedListIterator& operator++() noexcept
     {
         m_step_advance(
             djinterp::bool_constant<IsReverse>{},
@@ -331,8 +349,9 @@ public:
         return *this;
     }
 
-    DLinkedListIterator
-    operator++(int) noexcept
+    DLinkedListIterator operator++(
+        int
+    ) noexcept
     {
         DLinkedListIterator tmp = *this;
 
@@ -341,16 +360,15 @@ public:
         return tmp;
     }
 
-    // -----------------------------------------------------------------
-    // backward advance - operator-- (only when the node supports it)
-    // -----------------------------------------------------------------
+    // 2.5    Backward advance
+    //--------------------------------------------------------------------------
+    // operator-- (only when the node supports it)
 
     template<typename N = Node,
              typename = typename std::enable_if<
                  ( is_doubly_linked_node<N>::value ||
                    is_xor_linked_node<N>::value )>::type>
-    DLinkedListIterator&
-    operator--() noexcept
+    DLinkedListIterator& operator--() noexcept
     {
         m_step_retreat(
             djinterp::bool_constant<IsReverse>{},
@@ -363,8 +381,9 @@ public:
              typename = typename std::enable_if<
                  ( is_doubly_linked_node<N>::value ||
                    is_xor_linked_node<N>::value )>::type>
-    DLinkedListIterator
-    operator--(int) noexcept
+    DLinkedListIterator operator--(
+        int
+    ) noexcept
     {
         DLinkedListIterator tmp = *this;
 
@@ -373,12 +392,10 @@ public:
         return tmp;
     }
 
-    // -----------------------------------------------------------------
-    // comparison
-    // -----------------------------------------------------------------
-
-    friend bool
-    operator==(
+    // 2.6    Comparison
+    //--------------------------------------------------------------------------
+    friend
+    bool operator==(
         const DLinkedListIterator& _a,
         const DLinkedListIterator& _b
     ) noexcept
@@ -386,8 +403,8 @@ public:
         return (_a.m_current == _b.m_current);
     }
 
-    friend bool
-    operator!=(
+    friend
+    bool operator!=(
         const DLinkedListIterator& _a,
         const DLinkedListIterator& _b
     ) noexcept
@@ -395,19 +412,17 @@ public:
         return (_a.m_current != _b.m_current);
     }
 
-    // -----------------------------------------------------------------
-    // raw node access (used by container implementations during
-    // splice / erase to recover the underlying node from an iterator)
-    // -----------------------------------------------------------------
+    // 2.7    Raw node access
+    //--------------------------------------------------------------------------
+    // Used by container implementations during splice / erase to recover the
+    // underlying node from an iterator.
 
-    node_pointer
-    node() const noexcept
+    node_pointer node() const noexcept
     {
         return m_current;
     }
 
-    node_pointer
-    prev_node() const noexcept
+    node_pointer prev_node() const noexcept
     {
         return m_prev;
     }
@@ -423,8 +438,8 @@ private:
         shape_skip
     };
 
-    static constexpr ll_shape
-    m_pick_shape() noexcept
+    static constexpr
+    ll_shape m_pick_shape() noexcept
     {
         return is_xor_linked_node<Node>::value
                  ? shape_xor
@@ -437,12 +452,9 @@ private:
 
     using ll_node_shape = std::integral_constant<ll_shape, m_pick_shape()>;
 
-    // -----------------------------------------------------------------
-    // step helpers - singly
-    // -----------------------------------------------------------------
-
-    void
-    m_step_advance(
+    // 2.8    Step helpers - singly
+    //--------------------------------------------------------------------------
+    void m_step_advance(
         std::false_type /* not reverse */,
         std::integral_constant<ll_shape, shape_singly>
     ) noexcept
@@ -464,14 +476,12 @@ private:
                 m_current = nxt;
             }
         }
+        return;
     }
 
-    // -----------------------------------------------------------------
-    // step helpers - doubly
-    // -----------------------------------------------------------------
-
-    void
-    m_step_advance(
+    // 2.9    Step helpers - doubly
+    //--------------------------------------------------------------------------
+    void m_step_advance(
         std::false_type /* not reverse */,
         std::integral_constant<ll_shape, shape_doubly>
     ) noexcept
@@ -492,10 +502,10 @@ private:
                 m_current = nxt;
             }
         }
+        return;
     }
 
-    void
-    m_step_advance(
+    void m_step_advance(
         std::true_type /* reverse */,
         std::integral_constant<ll_shape, shape_doubly>
     ) noexcept
@@ -514,10 +524,10 @@ private:
                 m_current = prv;
             }
         }
+        return;
     }
 
-    void
-    m_step_retreat(
+    void m_step_retreat(
         std::false_type /* not reverse */,
         std::integral_constant<ll_shape, shape_doubly>
     ) noexcept
@@ -526,10 +536,10 @@ private:
         {
             m_current = m_current->prev;
         }
+        return;
     }
 
-    void
-    m_step_retreat(
+    void m_step_retreat(
         std::true_type /* reverse */,
         std::integral_constant<ll_shape, shape_doubly>
     ) noexcept
@@ -538,14 +548,12 @@ private:
         {
             m_current = m_current->next;
         }
+        return;
     }
 
-    // -----------------------------------------------------------------
-    // step helpers - xor-linked
-    // -----------------------------------------------------------------
-
-    void
-    m_step_advance(
+    // 2.10   Step helpers - xor-linked
+    //--------------------------------------------------------------------------
+    void m_step_advance(
         std::false_type /* not reverse */,
         std::integral_constant<ll_shape, shape_xor>
     ) noexcept
@@ -563,10 +571,10 @@ private:
             m_prev    = m_current;
             m_current = nxt;
         }
+        return;
     }
 
-    void
-    m_step_advance(
+    void m_step_advance(
         std::true_type /* reverse */,
         std::integral_constant<ll_shape, shape_xor>
     ) noexcept
@@ -578,10 +586,10 @@ private:
 
         m_prev    = m_current;
         m_current = prv;
+        return;
     }
 
-    void
-    m_step_retreat(
+    void m_step_retreat(
         std::false_type /* not reverse */,
         std::integral_constant<ll_shape, shape_xor>
     ) noexcept
@@ -590,24 +598,22 @@ private:
         // the "reverse" tag.
         m_step_advance(std::true_type{},
                        std::integral_constant<ll_shape, shape_xor>{});
+        return;
     }
 
-    void
-    m_step_retreat(
+    void m_step_retreat(
         std::true_type /* reverse */,
         std::integral_constant<ll_shape, shape_xor>
     ) noexcept
     {
         m_step_advance(std::false_type{},
                        std::integral_constant<ll_shape, shape_xor>{});
+        return;
     }
 
-    // -----------------------------------------------------------------
-    // step helpers - skip list (forward at level 0)
-    // -----------------------------------------------------------------
-
-    void
-    m_step_advance(
+    // 2.11   Step helpers - skip list (forward at level 0)
+    //--------------------------------------------------------------------------
+    void m_step_advance(
         std::false_type /* not reverse */,
         std::integral_constant<ll_shape, shape_skip>
     ) noexcept
@@ -628,15 +634,15 @@ private:
                 m_current = nxt;
             }
         }
+        return;
     }
 
-    // -----------------------------------------------------------------
-    // unused-shape catch-alls (keep tag dispatch closed for SFINAE)
-    // -----------------------------------------------------------------
+    // 2.12   Unused-shape catch-alls
+    //--------------------------------------------------------------------------
+    // Keep tag dispatch closed for SFINAE.
 
     template<ll_shape S>
-    void
-    m_step_advance(
+    void m_step_advance(
         std::true_type /* reverse */,
         std::integral_constant<ll_shape, S>
     ) noexcept
@@ -645,12 +651,11 @@ private:
         // compile-time static_assert in operator-- guards against user-visible
         // misuse. Reaching here means the shape overload was not provided on
         // purpose.
+        return;
     }
 
-    // -----------------------------------------------------------------
-    // state
-    // -----------------------------------------------------------------
-
+    // 2.13   State
+    //--------------------------------------------------------------------------
     node_pointer m_current;   // node currently referenced by *this
     node_pointer m_prev;      // previous node (xor traversal / hint)
     node_pointer m_origin;    // origin node for circular end-detect
@@ -658,13 +663,14 @@ private:
 
 // old name, until 0.9.0-rc.1
 template<typename Node,
-         bool     IsConst    = false,
+         bool     IsConst   = false,
          bool     IsReverse = false>
 using linked_list_iterator = DLinkedListIterator<Node, IsConst, IsReverse>;
 
-// ===========================================================================
-// 3. CONVENIENCE ALIASES
-// ===========================================================================
+
+//==============================================================================
+// 3.  CONVENIENCE ALIASES
+//==============================================================================
 
 // DConstLinkedListIterator
 //   alias: const variant of linked_list_iterator.
@@ -694,11 +700,13 @@ using DConstReverseLinkedListIterator =
 
 // old name, until 0.9.0-rc.1
 template<typename Node>
-using const_reverse_linked_list_iterator = DConstReverseLinkedListIterator<Node>;
+using const_reverse_linked_list_iterator =
+    DConstReverseLinkedListIterator<Node>;
 
-// ===========================================================================
+
+//==============================================================================
 // 4.  RANGE ADAPTOR
-// ===========================================================================
+//==============================================================================
 
 // DLinkedListReverseView
 //   class: lightweight view that flips the begin/end of a list-like container
@@ -714,7 +722,9 @@ public:
         DConstReverseLinkedListIterator<node_type>;
 
     constexpr explicit
-    DLinkedListReverseView(List& _list) noexcept
+    DLinkedListReverseView(
+        List& _list
+    ) noexcept
         : m_list(&_list)
     {}
 
@@ -752,16 +762,18 @@ using linked_list_reverse_view = DLinkedListReverseView<List>;
 // is_xor_linked_list).
 template<typename List>
 inline
-DLinkedListReverseView<List> reversed(
+DLinkedListReverseView<List>
+reversed(
     List& _list
 ) noexcept
 {
     return DLinkedListReverseView<List>(_list);
 }
 
-// ===========================================================================
-// 5.   FREE CONSTRUCTORS
-// ===========================================================================
+
+//==============================================================================
+// 5.  FREE CONSTRUCTORS
+//==============================================================================
 //   Convenience helpers for callers wanting to construct an iterator
 // without naming the full template parameters.
 
@@ -769,7 +781,8 @@ DLinkedListReverseView<List> reversed(
 //   factory: deduces the node type and constructs a forward iterator.
 template<typename Node>
 inline
-DLinkedListIterator<Node> make_linked_list_iterator(
+DLinkedListIterator<Node>
+make_linked_list_iterator(
     Node* _start,
     Node* _prev = nullptr,
     Node* _origin = nullptr
@@ -782,7 +795,8 @@ DLinkedListIterator<Node> make_linked_list_iterator(
 //   factory: deduces the node type and constructs a const forward iterator.
 template<typename Node>
 inline
-DConstLinkedListIterator<Node> make_const_linked_list_iterator(
+DConstLinkedListIterator<Node>
+make_const_linked_list_iterator(
     const Node* _start,
     const Node* _prev = nullptr,
     const Node* _origin = nullptr
@@ -795,4 +809,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_LIST_LINKED_LINKED_LIST_ITERATOR_HPP
+#endif  // DJINTERP_CONTAINER_LIST_LINKED_LIST_ITERATOR_HPP

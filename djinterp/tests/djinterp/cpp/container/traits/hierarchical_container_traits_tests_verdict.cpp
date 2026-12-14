@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]           hierarchical_container_traits_tests_verdict.cpp
 *
-*   Section III - the nesting verdict.  is_hierarchical_container combines the
+*   Section 3 - the nesting verdict.  is_hierarchical_container combines the
 * signals by precedence: a container-shaped node_type OR a hierarchical tag yields
 * hierarchy outright (and short-circuits the depth walk); otherwise, absent a flat
 * tag, the depth heuristic (>= 2) decides.  is_depth_bounded_container is hierarchy
@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_verdict.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

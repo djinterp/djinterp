@@ -1,88 +1,98 @@
 /*******************************************************************************
 * djinterp [container]                                      nary_tree_traits.hpp
 *
-* N-ary Tree SFINAE Detection Traits:
-*   Comprehensive compile-time structural detection and classification
-* for any n-ary tree implementation, regardless of memory strategy,
-* node representation, or linking mechanism.  Detection is purely
-* structural - no tagging, no base-class checks, no template-argument
-* introspection.
-* COVERED IMPLEMENTATIONS:
-*   arena_tree, arena, DTreeContainer, poly_tree, DLinkedNode
-*   derivatives, DDynamicNode, raw user structs with parent/child
-*   fields, std:: containers with tree adapters, Qt QObject trees,
-*   and any structural conformant.
-* DEPENDENCIES:
-*   djinterp.hpp       - namespace macros, D_CONSTEXPR, std::void_t
-*   type_traits.hpp    - clean_t, void_t
-*   node_container_traits.hpp, node_common.hpp, container_traits.hpp,
-*   member_types.hpp   - the probes this header shares with the other trees
-*                        and containers, each defined once (decision L1):
-*                        root(), has_root(), is_root, remove_subtree, the
-*                        parent links, version(), allocator_type
-*   node_traits.hpp    - node-level structural detection (optional,
-*                        for node_type extraction and handle form)
-* COMPAT:
-*   C++11: all traits via struct::value
-*   C++14: _v variable templates where feature-gated
-*   C++17: if constexpr in strategy selection (consumer-side)
-*   C++20: concept wrappers available behind feature gate
+* Structural detection and classification for any n-ary tree.
+*   Comprehensive compile-time structural detection and classification for any
+* n-ary tree implementation, regardless of memory strategy, node representation,
+* or linking mechanism. Detection is purely structural - no tagging, no
+* base-class checks, no template-argument introspection.
+*   Covered implementations. arena_tree, arena, DTreeContainer, poly_tree,
+* DLinkedNode derivatives, DDynamicNode, raw user structs with parent/child
+* fields, std:: containers with tree adapters, Qt QObject trees, and any
+* structural conformant.
+*   Dependencies:
+*     djinterp.hpp       - namespace macros, D_CONSTEXPR, std::void_t
+*     type_traits.hpp    - clean_t, void_t
+*     node_container_traits.hpp, node_common.hpp, container_traits.hpp,
+*     member_types.hpp   - the probes this header shares with the other trees
+*                          and containers, each defined once (decision L1):
+*                          root(), has_root(), is_root, remove_subtree, the
+*                          parent links, version(), allocator_type
+*     node_traits.hpp    - node-level structural detection (optional,
+*                          for node_type extraction and handle form)
+*   Compatibility:
+*     C++11: all traits via struct::value
+*     C++14: _v variable templates where feature-gated
+*     C++17: if constexpr in strategy selection (consumer-side)
+*     C++20: concept wrappers available behind feature gate
+*
+* HOW TO USE
+* ----------
+*   Include it and ask has_first_child_access, has_next_sibling_access,
+* has_last_child_access, has_iterable_children and the rest of a tree or node
+* type.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.    child access model detection
-      ----------------------------
-
-2.    container-level navigation detection
-      ------------------------------------
-
-3.    container-level mutation detection
-      ----------------------------------
-
-4.    identity and versioning detection
-      ---------------------------------
-
-5.    node reference form detection
-      -----------------------------
-
-6.    memory model detection
-      ----------------------
-
-7.    node type extraction
-      --------------------
-
-8.    child access strategy enum
-      --------------------------
-
-9.    node reference strategy enum
-      ----------------------------
-
-10.   memory strategy enum
-      --------------------
-
-11.   complexity characteristics
-      --------------------------
-
-12.   n-ary tree identity
-      -------------------
-
-13.   combined classification
-      -----------------------
-
-14.   C++20 concept wrappers (in nary_tree_concepts.hpp)
-      --------------------------------------------------
+1.  CHILD ACCESS MODEL DETECTION
+    ----------------------------
+2.  CONTAINER-LEVEL NAVIGATION DETECTION
+    ------------------------------------
+3.  CONTAINER-LEVEL MUTATION DETECTION
+    ----------------------------------
+4.  IDENTITY AND VERSIONING DETECTION
+    ---------------------------------
+5.  NODE REFERENCE FORM DETECTION
+    -----------------------------
+6.  MEMORY MODEL DETECTION
+    ----------------------
+7.  NODE TYPE EXTRACTION
+    --------------------
+8.  CHILD ACCESS STRATEGY ENUM
+    --------------------------
+9.  NODE REFERENCE STRATEGY ENUM
+    ----------------------------
+10. MEMORY STRATEGY ENUM
+    --------------------
+11. COMPLEXITY CHARACTERISTICS
+    --------------------------
+12. N-ARY TREE IDENTITY
+    -------------------
+13. COMBINED CLASSIFICATION
+    -----------------------
+    1.  Identity
+    2.  Type Extraction
+    3.  Child Access Model
+    4.  Navigation
+    5.  Handle Form
+    6.  Memory Model
+    7.  Mutation Capabilities
+    8.  Complexity Guarantees
+    9.  Identity / Versioning
+    10. Structural Queries
+    11. Policy Awareness
+14. C++20 CONCEPT WRAPPERS
+    ----------------------
 */
 
-#ifndef DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_TRAITS_HPP
-#define DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_TRAITS_HPP 1
+#ifndef DJINTERP_CONTAINER_TREE_NARY_TREE_TRAITS_HPP
+#define DJINTERP_CONTAINER_TREE_NARY_TREE_TRAITS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -92,17 +102,17 @@ TABLE OF CONTENTS
 
 #ifndef __cplusplus
     #error "nary_tree_traits.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // std
-#include <cstddef>
-#include <memory>
-#include <type_traits>
+#include <memory>       // std::shared_ptr, std::unique_ptr, std::weak_ptr
+#include <type_traits>  // std::void_t, std::true_type, std::false_type
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../meta/type_traits.hpp"
+#include "../../../djinterp.hpp"                   // framework root
+#include "../../../meta/type_traits.hpp"           // void_t, through
+                                                   // type_utility.hpp
 #include "../../../meta/member_types.hpp"          // has_allocator_type
-#include "../../traits/node_probes.hpp"           // the node probes
+#include "../../traits/node_probes.hpp"            // the node probes
 #include "../../traits/container_traits.hpp"       // container classification
 #include "../../traits/node_container_traits.hpp"  // the shared tree probes
 #include "../../node/node_common.hpp"              // the parent links
@@ -114,9 +124,10 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   Child Access Model Detection
-// ===========================================================================
+
+//==============================================================================
+// 1.  CHILD ACCESS MODEL DETECTION
+//==============================================================================
 // Detects HOW a type exposes its children.  A type may
 // satisfy multiple models simultaneously (e.g. an arena
 // node with both first_child() and edges()).
@@ -355,9 +366,10 @@ struct has_edge_count_method<Type,
         has_edge_count_method<Type>::value;
 #endif
 
-// ===========================================================================
-// II.  Container-Level Navigation Detection
-// ===========================================================================
+
+//==============================================================================
+// 2.  CONTAINER-LEVEL NAVIGATION DETECTION
+//==============================================================================
 // These probe the container (not the node) for navigation
 // methods.  Some trees expose navigation at the container
 // level (arena_tree::first_child(id)) while others expose
@@ -431,9 +443,10 @@ struct has_is_leaf_method<Type,
 // is_root() is node_container_traits.hpp's has_is_root_method, asked of a
 // const tree with no arguments: has_is_root_method<const Type> (decision L1).
 
-// ===========================================================================
-// III. Container-Level Mutation Detection
-// ===========================================================================
+
+//==============================================================================
+// 3.  CONTAINER-LEVEL MUTATION DETECTION
+//==============================================================================
 
 // has_append_child_method
 //   trait: detects append_child(...) on the container.
@@ -634,9 +647,10 @@ struct has_insert_before_method<Type,
         has_insert_before_method<Type>::value;
 #endif
 
-// ===========================================================================
-// IV.  Identity and Versioning Detection
-// ===========================================================================
+
+//==============================================================================
+// 4.  IDENTITY AND VERSIONING DETECTION
+//==============================================================================
 
 // has_stable_id
 //   trait: detects stable_id field or method.
@@ -732,9 +746,10 @@ struct has_bump_version_method<Type,
         has_bump_version_method<Type>::value;
 #endif
 
-// ===========================================================================
-// V.   Node Reference Form Detection
-// ===========================================================================
+
+//==============================================================================
+// 5.  NODE REFERENCE FORM DETECTION
+//==============================================================================
 // Determines how the tree references its nodes.  Probes
 // the return type of root() to infer the handle form.
 
@@ -834,7 +849,8 @@ using uses_pointer_handles = DUsesPointerHandles<Type>;
 NS_INTERNAL
 
     template<typename H> struct is_any_smart_ptr : std::false_type {};
-    template<typename H, typename D>
+    template<typename H,
+             typename D>
     struct is_any_smart_ptr<std::unique_ptr<H, D>> : std::true_type {};
     template<typename H>
     struct is_any_smart_ptr<std::shared_ptr<H>> : std::true_type {};
@@ -862,9 +878,10 @@ using uses_smart_pointer_handles = DUsesSmartPointerHandles<Type>;
         DUsesSmartPointerHandles<Type>::value;
 #endif
 
-// ===========================================================================
-// VI.  Memory Model Detection
-// ===========================================================================
+
+//==============================================================================
+// 6.  MEMORY MODEL DETECTION
+//==============================================================================
 // Detects how the tree manages its backing storage.
 
 // has_allocator_type
@@ -879,8 +896,7 @@ struct has_link_policy_type : std::false_type
 {};
 
 // has_link_policy_type<Type, std::void_t<typename Type::link_policy>>
-//   trait: the `std::void_t<typename Type::link_policy>` case; it reports
-// true.
+//   trait: the `std::void_t<typename Type::link_policy>` case; it reports true.
 template<typename Type>
 struct has_link_policy_type<Type,
     std::void_t<typename Type::link_policy>>
@@ -989,9 +1005,10 @@ struct is_pool_backed
         is_pool_backed<Type>::value;
 #endif
 
-// ===========================================================================
-// VII. Node Type Extraction
-// ===========================================================================
+
+//==============================================================================
+// 7.  NODE TYPE EXTRACTION
+//==============================================================================
 
 NS_INTERNAL
 
@@ -1076,9 +1093,10 @@ template<typename Type>
 using nary_tree_data_type_t =
     typename nary_tree_data_type<Type>::type;
 
-// ===========================================================================
-// VIII. Child Access Strategy Enum
-// ===========================================================================
+
+//==============================================================================
+// 8.  CHILD ACCESS STRATEGY ENUM
+//==============================================================================
 
 // DNaryChildAccess
 //   enum: compile-time classification of how a tree or node exposes its
@@ -1160,9 +1178,10 @@ struct child_access_strategy
         child_access_strategy<Type>::value;
 #endif
 
-// ===========================================================================
-// IX.  Node Reference Strategy Enum
-// ===========================================================================
+
+//==============================================================================
+// 9.  NODE REFERENCE STRATEGY ENUM
+//==============================================================================
 
 enum class DNaryHandleForm
 {
@@ -1201,9 +1220,10 @@ struct handle_form_strategy
         handle_form_strategy<Type>::value;
 #endif
 
-// ===========================================================================
-// X.   Memory Strategy Enum
-// ===========================================================================
+
+//==============================================================================
+// 10.  MEMORY STRATEGY ENUM
+//==============================================================================
 
 enum class DNaryMemoryModel
 {
@@ -1239,9 +1259,10 @@ struct memory_model_strategy
         memory_model_strategy<Type>::value;
 #endif
 
-// ===========================================================================
-// XI.  Complexity Characteristics
-// ===========================================================================
+
+//==============================================================================
+// 11.  COMPLEXITY CHARACTERISTICS
+//==============================================================================
 // Infers O(1) vs O(k) complexity for common operations
 // based on which links are structurally available.
 
@@ -1295,9 +1316,10 @@ struct has_o1_sibling_insert
         has_o1_sibling_insert<Type>::value;
 #endif
 
-// ===========================================================================
-// XII. N-ary Tree Identity
-// ===========================================================================
+
+//==============================================================================
+// 12.  N-ARY TREE IDENTITY
+//==============================================================================
 // The top-level "is this an n-ary tree?" predicate.
 // Intentionally broad: anything that has a root and a way
 // to iterate children qualifies.
@@ -1351,9 +1373,10 @@ struct is_nary_tree_node
         is_nary_tree_node<Type>::value;
 #endif
 
-// ===========================================================================
-// XIII. Combined Classification
-// ===========================================================================
+
+//==============================================================================
+// 13.  COMBINED CLASSIFICATION
+//==============================================================================
 
 // DNaryTreeClass
 //   struct: comprehensive n-ary tree classification.
@@ -1362,15 +1385,14 @@ struct is_nary_tree_node
 template<typename Type>
 struct DNaryTreeClass
 {
-    // -----------------------------------------------------------------
-    // Identity
-    // -----------------------------------------------------------------
+
+    // 13.1   Identity
+    //--------------------------------------------------------------------------
     static D_CONSTEXPR bool is_nary =
         is_nary_tree<Type>::value;
 
-    // -----------------------------------------------------------------
-    // Type Extraction
-    // -----------------------------------------------------------------
+    // 13.2   Type Extraction
+    //--------------------------------------------------------------------------
     using node_type =
         nary_tree_node_type_t<Type>;
     using data_type =
@@ -1378,9 +1400,8 @@ struct DNaryTreeClass
     using handle_type =
         root_handle_type_t<Type>;
 
-    // -----------------------------------------------------------------
-    // Child Access Model
-    // -----------------------------------------------------------------
+    // 13.3   Child Access Model
+    //--------------------------------------------------------------------------
     static D_CONSTEXPR DNaryChildAccess child_model =
         child_access_strategy<Type>::value;
 
@@ -1392,9 +1413,8 @@ struct DNaryTreeClass
     static D_CONSTEXPR bool has_edges =
         has_edges_method<Type>::value;
 
-    // -----------------------------------------------------------------
-    // Navigation
-    // -----------------------------------------------------------------
+    // 13.4   Navigation
+    //--------------------------------------------------------------------------
     static D_CONSTEXPR bool has_root =
         has_root_method<Type>::value;
     static D_CONSTEXPR bool has_parent =
@@ -1415,15 +1435,13 @@ struct DNaryTreeClass
           has_next_sibling && has_prev_sibling &&
           has_parent );
 
-    // -----------------------------------------------------------------
-    // Handle Form
-    // -----------------------------------------------------------------
+    // 13.5   Handle Form
+    //--------------------------------------------------------------------------
     static D_CONSTEXPR DNaryHandleForm handle_form =
         handle_form_strategy<Type>::value;
 
-    // -----------------------------------------------------------------
-    // Memory Model
-    // -----------------------------------------------------------------
+    // 13.6   Memory Model
+    //--------------------------------------------------------------------------
     static D_CONSTEXPR DNaryMemoryModel memory =
         memory_model_strategy<Type>::value;
 
@@ -1434,9 +1452,8 @@ struct DNaryTreeClass
     static D_CONSTEXPR bool allocator_aware =
         has_allocator_type<Type>::value;
 
-    // -----------------------------------------------------------------
-    // Mutation Capabilities
-    // -----------------------------------------------------------------
+    // 13.7   Mutation Capabilities
+    //--------------------------------------------------------------------------
     static D_CONSTEXPR bool can_append =
         has_append_child_method<Type>::value;
     static D_CONSTEXPR bool can_prepend =
@@ -1452,9 +1469,8 @@ struct DNaryTreeClass
     static D_CONSTEXPR bool can_remove_subtree =
         internal::nary_has_remove_subtree<Type>::value;
 
-    // -----------------------------------------------------------------
-    // Complexity Guarantees
-    // -----------------------------------------------------------------
+    // 13.8   Complexity Guarantees
+    //--------------------------------------------------------------------------
     static D_CONSTEXPR bool o1_append =
         has_o1_append<Type>::value;
     static D_CONSTEXPR bool o1_detach =
@@ -1462,9 +1478,8 @@ struct DNaryTreeClass
     static D_CONSTEXPR bool o1_sibling_insert =
         has_o1_sibling_insert<Type>::value;
 
-    // -----------------------------------------------------------------
-    // Identity / Versioning
-    // -----------------------------------------------------------------
+    // 13.9   Identity / Versioning
+    //--------------------------------------------------------------------------
     static D_CONSTEXPR bool has_stable_identity =
         has_stable_id<Type>::value;
     static D_CONSTEXPR bool has_versioning =
@@ -1472,18 +1487,17 @@ struct DNaryTreeClass
     static D_CONSTEXPR bool has_change_tracking =
         ( has_stable_identity && has_versioning );
 
-    // -----------------------------------------------------------------
-    // Structural Queries
-    // -----------------------------------------------------------------
+    // 13.10  Structural Queries
+    //--------------------------------------------------------------------------
     static D_CONSTEXPR bool has_is_leaf = has_is_leaf_method<Type>::value;
     static D_CONSTEXPR bool has_is_root_check =
         has_is_root_method<const Type>::value;
-    static D_CONSTEXPR bool has_child_count = has_child_count_method<Type>::value;
+    static D_CONSTEXPR bool has_child_count =
+        has_child_count_method<Type>::value;
     static D_CONSTEXPR bool has_depth = has_depth_method<Type>::value;
 
-    // -----------------------------------------------------------------
-    // Policy Awareness
-    // -----------------------------------------------------------------
+    // 13.11  Policy Awareness
+    //--------------------------------------------------------------------------
     static D_CONSTEXPR bool policy_driven = has_link_policy_type<Type>::value;
 };
 
@@ -1491,20 +1505,21 @@ struct DNaryTreeClass
 template<typename Type>
 using nary_tree_class = DNaryTreeClass<Type>;
 
-// ===========================================================================
-// XIV. C++20 Concept Wrappers
-// ===========================================================================
+
+//==============================================================================
+// 14.  C++20 CONCEPT WRAPPERS
+//==============================================================================
 //   The seven wrappers that stood here were exact twins of
 // nary_tree_concepts.hpp's nary_tree_container_type, nary_tree_node_like,
 // rooted_nary_tree_type, mutable_nary_tree_type, fully_navigable_nary_tree,
 // pool_backed_nary_tree and change_tracked_nary_tree. Their old names are
 // aliases there, until 0.9.0-rc.1.
-//   (arena_nary_tree, an arena-backed n-ary tree, went earlier: arena_tree.hpp's
-// arena_nary_tree names the arena tree type, and nary_tree_concepts.hpp's
-// arena_backed_nary_tree is the same constraint.)
+//   (arena_nary_tree, an arena-backed n-ary tree, went earlier:
+// arena_tree.hpp's arena_nary_tree names the arena tree type, and
+// nary_tree_concepts.hpp's arena_backed_nary_tree is the same constraint.)
 
 NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_TRAITS_HPP
+#endif  // DJINTERP_CONTAINER_TREE_NARY_TREE_TRAITS_HPP

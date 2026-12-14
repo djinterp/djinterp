@@ -1,70 +1,73 @@
 /*******************************************************************************
 * djinterp [container]                                    linked_list_traits.hpp
 *
-* Compile-time SFINAE detection for linked-list node and container shapes.
-*   Provides structural traits for every permutation along the linked-list
-* axes:
+* Structural traits for linked-list nodes and their topologies.
+*   Provides structural traits for every permutation along the linked-list axes:
 *     - link direction      (singly / doubly / xor-linked)
 *     - end pointers        (head only / tail only / head and tail)
 *     - topology            (linear / circular)
 *     - sentinel            (none / head / tail / both)
 *     - structure           (flat / hierarchical / skip-leveled)
 *     - ownership           (owning / intrusive)
-*   All detection is tagless: a node satisfies a trait when its public
-* surface (member fields, accessors, or aliases) exhibits the required
-* shape.  No registration, no marker types, no opt-in flags required.
-*   The companion header linked_list.hpp uses these traits to dispatch
-* node selection, iterator selection, and option-flag default
-* resolution.  The sister header skip_list.hpp (future) reuses the
-* skip-level traits to detect multi-level forward links.
-*
-* PORTABILITY:
-*   C++11 baseline.  All `_v` aliases gated on
-* D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES.  C++20 concepts live in
+*   All detection is tagless: a node satisfies a trait when its public surface
+* (member fields, accessors, or aliases) exhibits the required shape. No
+* registration, no marker types, no opt-in flags required.
+*   The companion header linked_list.hpp uses these traits to dispatch node
+* selection, iterator selection, and option-flag default resolution. The sister
+* header skip_list.hpp (future) reuses the skip-level traits to detect
+* multi-level forward links.
+*   Portability. C++11 baseline. All `_v` aliases gated on
+* D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES. C++20 concepts live in
 * linked_list_concepts.hpp.
+*
+* HOW TO USE
+* ----------
+*   Include it and ask is_singly_linked_node, is_doubly_linked_node,
+* is_xor_linked_node, is_circular_list, is_intrusive_list and the rest, or read
+* DLinkedListClass<T>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
 /*
 TABLE OF CONTENTS
 =================
-1.    link-presence detection        (next / prev / xor / skip)
-      ---------------------------------------------------------
-
-2.    node-shape classification      (singly / doubly / xor / skip)
-      -------------------------------------------------------------
-
-3.    sentinel detection             (head / tail sentinel)
-      -----------------------------------------------------
-
-4.    list end-pointer detection     (head pointer / tail pointer)
-      ------------------------------------------------------------
-
-5.    topology detection             (linear / circular)
-      --------------------------------------------------
-
-6.    ownership detection            (owning / intrusive)
-      ---------------------------------------------------
-
-7.    composite list classification  (is_linked_list, is_skip_list)
-      -------------------------------------------------------------
-
-8.    linked_list_option enum        (axis flags + helpers)
-      -----------------------------------------------------
-
-9.    aggregate classification       (linked_list_class<T>)
-      -----------------------------------------------------
-
-10.   SFINAE guards                  (enable_if_*)
-      --------------------------------------------
+1.  LINK-PRESENCE DETECTION
+    -----------------------
+2.  NODE-SHAPE CLASSIFICATION
+    -------------------------
+3.  SENTINEL DETECTION
+    ------------------
+4.  LIST END-POINTER DETECTION
+    --------------------------
+5.  TOPOLOGY DETECTION
+    ------------------
+6.  OWNERSHIP DETECTION
+    -------------------
+7.  COMPOSITE LIST CLASSIFICATION
+    -----------------------------
+8.  linked_list_option ENUM
+    -----------------------
+9.  AGGREGATE CLASSIFICATION STRUCT
+    -------------------------------
+10. SFINAE GUARDS
+    -------------
 */
 
-#ifndef DJINTERP_CONTAINER_LIST_LINKED_LINKED_LIST_TRAITS_HPP
-#define DJINTERP_CONTAINER_LIST_LINKED_LINKED_LIST_TRAITS_HPP 1
+#ifndef DJINTERP_CONTAINER_LIST_LINKED_LIST_TRAITS_HPP
+#define DJINTERP_CONTAINER_LIST_LINKED_LIST_TRAITS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -73,19 +76,20 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::false_type, std::true_type, std::enable_if
+#include <utility>      // std::declval
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../meta/type_traits.hpp"
+#include "../../../djinterp.hpp"          // framework root
+#include "../../../meta/type_traits.hpp"  // void_t, through type_utility.hpp
 
 
 NS_DJINTERP
 
-// ===========================================================================
+
+//==============================================================================
 // 1.  LINK-PRESENCE DETECTION
-// ===========================================================================
+//==============================================================================
 //   Probes for the canonical link-pointer fields used by linked-list
 // nodes.  Each probe is purely structural — it succeeds when the node
 // exposes the named member through a member-access expression.
@@ -268,9 +272,10 @@ struct has_node_payload
     inline constexpr bool has_node_payload_v= has_node_payload<Type>::value;
 #endif
 
-// ===========================================================================
+
+//==============================================================================
 // 2.  NODE-SHAPE CLASSIFICATION
-// ===========================================================================
+//==============================================================================
 
 // is_singly_linked_node
 //   trait: a node with exactly forward (next) connectivity, no prev, no xor
@@ -346,9 +351,10 @@ struct is_linked_list_node
         is_linked_list_node<Type>::value;
 #endif
 
-// ===========================================================================
+
+//==============================================================================
 // 3.  SENTINEL DETECTION
-// ===========================================================================
+//==============================================================================
 //   A sentinel (or dummy) is a non-data node placed before the first
 // or after the last real element to simplify boundary handling.
 
@@ -410,9 +416,10 @@ struct has_any_sentinel
         has_any_sentinel<Type>::value;
 #endif
 
-// ===========================================================================
+
+//==============================================================================
 // 4.  LIST END-POINTER DETECTION
-// ===========================================================================
+//==============================================================================
 
 NS_INTERNAL
     // has_head_pointer_helper
@@ -505,9 +512,10 @@ struct is_head_tail_list
         is_head_tail_list<Type>::value;
 #endif
 
-// ===========================================================================
+
+//==============================================================================
 // 5.  TOPOLOGY DETECTION
-// ===========================================================================
+//==============================================================================
 
 NS_INTERNAL
     // is_circular_list_helper
@@ -533,9 +541,10 @@ struct is_circular_list
         is_circular_list<Type>::value;
 #endif
 
-// ===========================================================================
+
+//==============================================================================
 // 6.  OWNERSHIP DETECTION
-// ===========================================================================
+//==============================================================================
 
 NS_INTERNAL
 
@@ -572,9 +581,10 @@ struct is_owning_list
         is_owning_list<Type>::value;
 #endif
 
-// ===========================================================================
+
+//==============================================================================
 // 7.  COMPOSITE LIST CLASSIFICATION
-// ===========================================================================
+//==============================================================================
 
 NS_INTERNAL
 
@@ -585,8 +595,9 @@ NS_INTERNAL
     struct has_list_node_type_helper : std::false_type
     {};
 
-    // has_list_node_type_helper<Type, void_t<typename clean_t<Type>
-    //   trait: the `void_t<typename clean_t<Type` case; it reports true.
+    // has_list_node_type_helper (specialization)
+    //   trait: the case where `typename clean_t<Type>::node_type` is
+    // well-formed; it reports true.
     template<typename Type>
     struct has_list_node_type_helper<
         Type,
@@ -712,9 +723,10 @@ struct is_linked_list
         is_linked_list<Type>::value;
 #endif
 
-// ===========================================================================
+
+//==============================================================================
 // 8.  linked_list_option ENUM
-// ===========================================================================
+//==============================================================================
 //   Axis-organized bitmask describing every linked-list-specific
 // permutation orthogonal to the framework-wide DContainerOption.
 // Combined with DContainerOption, these together describe a fully
@@ -764,8 +776,10 @@ using linked_list_option = DLinkedListOption;
 
 // operator|
 //   operator: bitwise OR of linked_list_option flags.
-inline constexpr
-DLinkedListOption operator|(
+inline
+constexpr
+DLinkedListOption
+operator|(
     DLinkedListOption _lhs,
     DLinkedListOption _rhs
 ) noexcept
@@ -777,8 +791,10 @@ DLinkedListOption operator|(
 
 // operator&
 //   operator: bitwise AND of linked_list_option flags.
-inline constexpr
-DLinkedListOption operator&(
+inline
+constexpr
+DLinkedListOption
+operator&(
     DLinkedListOption _lhs,
     DLinkedListOption _rhs
 ) noexcept
@@ -789,8 +805,10 @@ DLinkedListOption operator&(
 
 // operator~
 //   operator: bitwise NOT of a linked_list_option flag.
-inline constexpr
-DLinkedListOption operator~(
+inline
+constexpr
+DLinkedListOption
+operator~(
     DLinkedListOption _v
 ) noexcept
 {
@@ -800,7 +818,8 @@ DLinkedListOption operator~(
 // linked_list_option_has
 //   function: returns true when _flags has all bits of _bit set.
 inline constexpr
-bool linked_list_option_has(
+bool
+linked_list_option_has(
     DLinkedListOption _flags,
     DLinkedListOption _bit
 ) noexcept
@@ -832,7 +851,8 @@ bool linked_list_option_has(
 // linked_list_option_direction
 //   function: isolates the direction axis bits.
 inline constexpr
-DLinkedListOption linked_list_option_direction(
+DLinkedListOption
+linked_list_option_direction(
     DLinkedListOption _flags
 ) noexcept
 {
@@ -842,7 +862,8 @@ DLinkedListOption linked_list_option_direction(
 // linked_list_option_ends
 //   function: isolates the end-pointer axis bits.
 inline constexpr
-DLinkedListOption linked_list_option_ends(
+DLinkedListOption
+linked_list_option_ends(
     DLinkedListOption _flags
 ) noexcept
 {
@@ -852,7 +873,8 @@ DLinkedListOption linked_list_option_ends(
 // linked_list_option_sentinel
 //   function: isolates the sentinel axis bits.
 inline constexpr
-DLinkedListOption linked_list_option_sentinel(
+DLinkedListOption
+linked_list_option_sentinel(
     DLinkedListOption _flags
 ) noexcept
 {
@@ -865,7 +887,8 @@ NS_INTERNAL
     //   function: counts set bits using Brian Kernighan's algorithm expressed
     // recursively for C++11 constexpr compatibility.
     inline constexpr
-    std::size_t ll_popcount_constexpr(
+    std::size_t
+    ll_popcount_constexpr(
         unsigned _v
     ) noexcept
     {
@@ -880,7 +903,8 @@ NS_END  // internal
 //   function: returns true when at most one bit is set within each of the
 // direction, end-pointer, and sentinel axes.
 inline constexpr
-bool linked_list_option_axis_valid(
+bool
+linked_list_option_axis_valid(
     DLinkedListOption _flags
 ) noexcept
 {
@@ -896,9 +920,10 @@ bool linked_list_option_axis_valid(
           <= 1u ) );
 }
 
-// ===========================================================================
+
+//==============================================================================
 // 9.  AGGREGATE CLASSIFICATION STRUCT
-// ===========================================================================
+//==============================================================================
 
 // DLinkedListClass
 //   struct: comprehensive aggregation of a list type's classification. Mirrors
@@ -936,9 +961,10 @@ struct DLinkedListClass
 template<typename Type>
 using linked_list_class = DLinkedListClass<Type>;
 
-// ===========================================================================
-// 10.   SFINAE GUARDS
-// ===========================================================================
+
+//==============================================================================
+// 10.  SFINAE GUARDS
+//==============================================================================
 
 // enable_if_linked_list
 //   trait: SFINAE guard for templates restricted to linked lists.
@@ -1001,4 +1027,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_LIST_LINKED_LINKED_LIST_TRAITS_HPP
+#endif  // DJINTERP_CONTAINER_LIST_LINKED_LIST_TRAITS_HPP

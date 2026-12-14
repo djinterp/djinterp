@@ -91,7 +91,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -197,6 +197,10 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"               // framework root
 #include "../../sync/lock_policy.hpp"       // DNullLockPolicy
 #include "../traits/interval_protocol.hpp"  // DClosedBounds
+// re_std
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"      // re_std::uint32_t
+#include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
+#include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 // std
 #include <algorithm>   // std::swap, before C++11
 #include <cassert>     // assert
@@ -211,10 +215,6 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <type_traits>  // std::is_same, std::is_empty
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-// re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"      // re_std::uint32_t
-#include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
-#include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 
 
 NS_DJINTERP

@@ -1,77 +1,74 @@
 /*******************************************************************************
 * djinterp [container]                                       iterator_traits.hpp
 *
-* djinterp iterator_traits.hpp
-*
-* Container-level iterator classification traits.
-*   Provides SFINAE-based compile-time detection of iterator properties
-* at both the iterator level (what kind of iterator is it?) and the
-* container level (what kind of iterators does it provide?).
-*
+* Iterator-level and container-level iterator classification traits.
+*   Provides SFINAE-based compile-time detection of iterator properties at both
+* the iterator level (what kind of iterator is it?) and the container level
+* (what kind of iterators does it provide?).
 *   Iterator-level traits supplement the standard iterator_traits with
 * container-specific detection for begin()/end(), cbegin()/cend(),
 * rbegin()/rend(), and constexpr iteration.
-*
-*   Container-level iterability traits combine iterator detection with
-* begin/end availability to answer "can I iterate this container with
-* at least X-category iterators?"
-*
-*   DIVISION OF RESPONSIBILITY:
-*   The container-level CATEGORY traits - is_forward_iterable,
-* is_bidirectional_iterable, is_random_access_iterable,
+*   Container-level iterability traits combine iterator detection with begin/end
+* availability to answer "can I iterate this container with at least X-category
+* iterators?"
+*   Division of responsibility. The container-level category traits -
+* is_forward_iterable, is_bidirectional_iterable, is_random_access_iterable,
 * is_contiguous_iterable, and iterator_category_of - are owned by
 * iterator_category_traits.hpp and re-exported here via the include below.
 * Earlier revisions defined them in this header as well; the duplicate
-* definitions caused one-definition-rule conflicts in any translation unit
-* that pulled both headers (e.g. container_filter_traits.hpp, which reaches
-* iterator_traits.hpp through constexpr_container_traits.hpp and also
-* includes iterator_category_traits.hpp directly).  This header retains only
-* the iterator-LEVEL traits, the begin()/category extraction helpers, the
+* definitions caused one-definition-rule conflicts in any translation unit that
+* pulled both headers (e.g. container_filter_traits.hpp, which reaches
+* iterator_traits.hpp through constexpr_container_traits.hpp and also includes
+* iterator_category_traits.hpp directly). This header retains only the
+* iterator-level traits, the begin()/category extraction helpers, the
 * base/input/output iterability probes, const/reverse detection, iterator
 * compatibility, and the strongest-category summary.
+*   Portability. C++11 baseline. `_v` variable templates are gated behind
+* D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES (C++14+). The contiguous-iterator
+* detection probes std::contiguous_iterator_tag only on C++20+.
 *
-*   PORTABILITY:
-*   C++11 baseline.  `_v` variable templates are gated behind
-* D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES (C++14+).  The contiguous-
-* iterator detection probes std::contiguous_iterator_tag only on
-* C++20+.
+* HOW TO USE
+* ----------
+*   Include it and ask is_forward_iterator<It> and its kin of an iterator, or
+* is_iterable, has_const_iteration, has_reverse_iteration and
+* container_iterator_level of a container.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Iterator-Level Traits
-      ---------------------
-
-II.   Iterator Category Extraction (helpers; public category trait delegated)
-      -----------------------------------------------------------------------
-
-III.  Container-Level Iterability (base/input/output; category traits
-      ---------------------------------------------------------------
-
-      delegated)
-
-IV.   Const / Reverse Iteration Detection
-      -----------------------------------
-
-V.    Iterator Compatibility
-      ----------------------
-
-VI.   DIteratorLevel Enum
-      -------------------
-
-VII.  Combined Classification
-      -----------------------
+1.  ITERATOR-LEVEL TRAITS
+    ---------------------
+2.  ITERATOR CATEGORY EXTRACTION
+    ----------------------------
+3.  CONTAINER-LEVEL ITERABILITY
+    ---------------------------
+4.  CONST / REVERSE ITERATION DETECTION
+    -----------------------------------
+5.  ITERATOR COMPATIBILITY
+    ----------------------
+6.  DIteratorLevel ENUM
+    -------------------
+7.  COMBINED CLASSIFICATION
+    -----------------------
 */
 
-#ifndef DJINTERP_CONTAINER_ITERATOR_ITERATOR_TRAITS_HPP
-#define DJINTERP_CONTAINER_ITERATOR_ITERATOR_TRAITS_HPP 1
+#ifndef DJINTERP_CONTAINER_ITERATOR_TRAITS_HPP
+#define DJINTERP_CONTAINER_ITERATOR_TRAITS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -80,14 +77,13 @@ VII.  Combined Classification
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <iterator>     // std::iterator_traits, std::begin
+#include <type_traits>  // std::false_type, std::is_base_of, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/trait_detect.hpp"
-#include "../../meta/type_traits.hpp"
+#include "../../djinterp.hpp"              // framework root
+#include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_TRUE
+#include "../../meta/type_traits.hpp"      // void_t, through type_utility.hpp
 #include "./iterator_category_traits.hpp"  // container-level is_*_iterable,
                                            // iterator_category_of (canonical
                                            // home)
@@ -95,9 +91,10 @@ VII.  Combined Classification
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   Iterator-Level Traits
-// ===========================================================================
+
+//==============================================================================
+// 1.  ITERATOR-LEVEL TRAITS
+//==============================================================================
 // SFINAE detection of iterator category by structural
 // probing.  Each trait yields std::true_type or
 // std::false_type and is paired with a `_v` variable
@@ -282,11 +279,8 @@ NS_INTERNAL
     struct has_contiguous_tag : std::false_type
     {};
 
-    // has_contiguous_tag<Iter, typename std::enable_if<std::is_base_of<
-    // std::contiguous_iterator_tag, typename std::iterator_traits< Iter>
-    //   trait: the `typename std::enable_if<std::is_base_of<
-    // std::contiguous_iterator_tag, typename std::iterator_traits< Iter`
-    // case; it reports true.
+    // has_contiguous_tag (specialization)
+    //   trait: the case its enable_if admits; it reports true.
     template<typename Iter>
     struct has_contiguous_tag<Iter,
         typename std::enable_if<std::is_base_of<
@@ -322,12 +316,13 @@ struct is_contiguous_iterator
         is_contiguous_iterator<Type>::value;
 #endif
 
-// ===========================================================================
-// II.  Iterator Category Extraction
-// ===========================================================================
+
+//==============================================================================
+// 2.  ITERATOR CATEGORY EXTRACTION
+//==============================================================================
 //   The internal helpers below extract a container's begin() iterator type and
 // that iterator's std category tag.  They back the input/output iterability
-// probes in section III and remain the low-level primitive for anyone needing
+// probes in section 3 and remain the low-level primitive for anyone needing
 // the raw tag TYPE of a container's iterator
 // (internal::safe_iterator_category_t
 // applied to internal::safe_begin_iterator_t).
@@ -350,10 +345,9 @@ NS_INTERNAL
         using type = void;
     };
 
-    // safe_iterator_category<Iter, void_t< typename std::iterator_traits<
-    // Iter>
-    //   trait: the `void_t< typename std::iterator_traits< Iter` case; it
-    // maps to `typename std::iterator_traits< Iter>::iterator_category`.
+    // safe_iterator_category (specialization)
+    //   trait: the detected case; it maps to `typename std::iterator_traits<
+    // Iter>::iterator_category`.
     template<typename Iter>
     struct safe_iterator_category<Iter, void_t<
         typename std::iterator_traits<
@@ -395,11 +389,12 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ===========================================================================
-// III. Container-Level Iterability
-// ===========================================================================
+
+//==============================================================================
+// 3.  CONTAINER-LEVEL ITERABILITY
+//==============================================================================
 //   This section owns the base iterability probe (is_iterable) and the
-// input/output rungs, which gate on the iterator-LEVEL traits from section I.
+// input/output rungs, which gate on the iterator-LEVEL traits from section 1.
 // The stronger CATEGORY rungs - is_forward_iterable, is_bidirectional_iterable,
 // is_random_access_iterable, is_contiguous_iterable - are owned by
 // iterator_category_traits.hpp (included above) and re-exported through it.
@@ -442,9 +437,8 @@ template<typename Type,
 struct is_input_iterable : std::false_type
 {};
 
-// is_input_iterable<Type, typename std::enable_if< is_iterable<Type>
-//   trait: the `typename std::enable_if< is_iterable<Type` case; it reports
-// true.
+// is_input_iterable (specialization)
+//   trait: the case its enable_if admits; it reports true.
 template<typename Type>
 struct is_input_iterable<Type,
     typename std::enable_if<
@@ -469,9 +463,8 @@ template<typename Type,
 struct is_output_iterable : std::false_type
 {};
 
-// is_output_iterable<Type, typename std::enable_if< is_iterable<Type>
-//   trait: the `typename std::enable_if< is_iterable<Type` case; it reports
-// true.
+// is_output_iterable (specialization)
+//   trait: the case its enable_if admits; it reports true.
 template<typename Type>
 struct is_output_iterable<Type,
     typename std::enable_if<
@@ -493,12 +486,13 @@ struct is_output_iterable<Type,
 // is_contiguous_iterable
 //   These container-level category traits are owned by
 // iterator_category_traits.hpp (included above) and re-exported through it.
-// See the section III banner comment; the duplicates that used to live here
+// See the section 3 banner comment; the duplicates that used to live here
 // were removed to resolve the ODR conflict.
 
-// ===========================================================================
-// IV.  Const / Reverse Iteration Detection
-// ===========================================================================
+
+//==============================================================================
+// 4.  CONST / REVERSE ITERATION DETECTION
+//==============================================================================
 
 // --- const iteration ---
 D_TYPE_TRAIT_TRUE(has_cbegin,
@@ -589,12 +583,14 @@ public:
     // has_const_reverse_iteration_v
     //   variable template: value of has_const_reverse_iteration<Type>.
     template<typename Type>
-    inline constexpr bool has_const_reverse_iteration_v = has_const_reverse_iteration<Type>::value;
+    inline constexpr bool has_const_reverse_iteration_v =
+        has_const_reverse_iteration<Type>::value;
 #endif
 
-// ===========================================================================
-// V.   Iterator Compatibility
-// ===========================================================================
+
+//==============================================================================
+// 5.  ITERATOR COMPATIBILITY
+//==============================================================================
 
 // iterators_compatible
 //   trait: true if two containers provide iterators over the same value_type.
@@ -623,9 +619,10 @@ struct iterators_compatible<A, B, void_t<
         iterators_compatible<A, B>::value;
 #endif
 
-// ===========================================================================
-// VI.  DIteratorLevel Enum
-// ===========================================================================
+
+//==============================================================================
+// 6.  DIteratorLevel ENUM
+//==============================================================================
 
 // DIteratorLevel
 //   enum: classifies the strongest iterator category a container provides.
@@ -695,9 +692,10 @@ struct container_iterator_level
         container_iterator_level<Type>::value;
 #endif
 
-// ===========================================================================
-// VII. Combined Classification
-// ===========================================================================
+
+//==============================================================================
+// 7.  COMBINED CLASSIFICATION
+//==============================================================================
 
 // container_iterator_class
 //   struct: complete iterator classification of a container type.
@@ -737,4 +735,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_ITERATOR_ITERATOR_TRAITS_HPP
+#endif  // DJINTERP_CONTAINER_ITERATOR_TRAITS_HPP

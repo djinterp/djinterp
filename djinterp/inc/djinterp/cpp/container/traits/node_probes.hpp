@@ -1,26 +1,22 @@
 /*******************************************************************************
 * djinterp [container]                                           node_probes.hpp
 *
-* Node Probes:
-*   The eight detection traits that ask a node, or a container of nodes, for
-* the tree methods and the node type: parent(), add_child(...), name(...),
-* first_child(), children(), child_count(), version(), and a nested
-* node_type. Each has one owner, this header, and it needs only decltype and
-* std::declval, so its floor is C++11.
-*
-*   A header with a lower floor than the container traits can then ask the
-* same questions they do: text/xml/xml.hpp builds from C++11 and uses these.
+* The eight node probes: parent(), children(), node_type and the rest.
+*   The eight detection traits that ask a node, or a container of nodes, for the
+* tree methods and the node type: parent(), add_child(...), name(...),
+* first_child(), children(), child_count(), version(), and a nested node_type.
+* Each has one owner, this header, and it needs only decltype and std::declval,
+* so its floor is C++11.
+*   A header with a lower floor than the container traits can then ask the same
+* questions they do: text/xml/xml.hpp builds from C++11 and uses these.
 * node_container_traits.hpp (C++14), container_traits.hpp and
-* nary_tree_traits.hpp (C++17) include it in place of the definitions they
-* held.
+* nary_tree_traits.hpp (C++17) include it in place of the definitions they held.
 *
 * HOW TO USE
 * ----------
-*   Include it, or any of the three headers above, and ask a probe:
-* has_children_method<T>::value, or has_children_method_v<T> where the
-* language has variable templates. has_add_child_method and has_name_method
-* take the call's argument types after T, as in
-* has_name_method<const Tree, file_node_id>.
+*   Include it and ask has_parent_method, has_add_child_method, has_name_method,
+* has_first_child_method, has_children_method, has_child_count_method,
+* has_version_method or has_node_type.
 *
 * OPTIONS
 * -------
@@ -28,21 +24,21 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. Below C++11 the header is empty.
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/node_probes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  The Tree Methods
+1.  THE TREE METHODS
     ----------------
-2.  The Node Type
+2.  THE NODE TYPE
     -------------
 */
 
@@ -66,7 +62,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  The Tree Methods
+// 1.  THE TREE METHODS
 //==============================================================================
 //   Each probe is a struct, its value true when the expression is well
 // formed, with a _v companion where the language has variable templates.
@@ -120,7 +116,7 @@ D_TYPE_TRAIT_TRUE(has_version_method,
 
 
 //==============================================================================
-// 2.  The Node Type
+// 2.  THE NODE TYPE
 //==============================================================================
 
 // has_node_type

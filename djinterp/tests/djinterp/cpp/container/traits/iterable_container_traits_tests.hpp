@@ -15,13 +15,12 @@
 * into a non-zero exit code.  The value-level mode algebra (names, predicates, rank,
 * subsumption) is plain constexpr and is exercised directly.
 *
-*   SCOPE.  These tests cover the traits this header actually DEFINES - sections I,
-* II, III and V.  The file's prose header also describes a "section IV" operational
-* iterator-CATEGORY layer (forward / bidirectional / random-access + contiguity),
-* but no such section is present in the code: those traits live in
+*   SCOPE.  These tests cover the traits this header actually DEFINES - sections 1,
+* 2, 3 and 4.  The header's prose names an operational iterator-CATEGORY layer
+* (forward / bidirectional / random-access + contiguity); those traits live in
 * iterator_category_traits.hpp (is_forward_iterable, is_bidirectional_iterable,
 * is_random_access_iterable, has_data_accessor, is_contiguous_iterable) and are
-* tested with that header.  The prose appears to be stale after the move.
+* tested with that header.
 *
 *   HELPER TYPES.  Custom fixtures isolate the branches the standard containers
 * cannot reach on their own:
@@ -55,7 +54,7 @@
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.18
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_ITERABLE_CONTAINER_TRAITS_TESTS_

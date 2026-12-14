@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_node_type.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // djinterp
 #include "node_container_traits_tests.hpp"
@@ -68,7 +68,7 @@ bool tests_has_node_type()
     D_NC_CHECK(has_node_type<void>::value     == false);
     D_NC_CHECK(has_node_type<nonesuch>::value == false);
 
-    // the `_v` companion.  Section III publishes only this one bool trait, so
+    // the `_v` companion.  Section 3 publishes only this one bool trait, so
     // its companion is checked here rather than in a section of its own.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
@@ -231,7 +231,7 @@ bool tests_node_type_cv_ref()
     D_NC_CV_REF_AGREE(has_node_type, DNctRootOnly, false);
     D_NC_CV_REF_AGREE(has_node_type, int,           false);
 
-    // the contrast with section II, on one carrier: the alias survives a
+    // the contrast with section 2, on one carrier: the alias survives a
     // volatile handle, the accessor does not
     D_NC_CHECK(   ( has_node_type<volatile DNctTree>::value   == true )
                && ( has_root_method<volatile DNctTree>::value == false ));

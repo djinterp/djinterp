@@ -1,47 +1,66 @@
 /*******************************************************************************
 * djinterp [container]                     concurrency_strategy_tag_concepts.hpp
 *
-* C++20 concepts for the CONCURRENCY-STRATEGY tag / protection contracts -
-* the `requires`-facing view of sync/concurrency_strategy_tags.hpp.
-*
-*   THE CONCEPTS ADD NO POLICY.
-*   Each is exactly its trait, spelled so it can constrain a template instead
-* of gating one through enable_if. The trait stays the single source of truth.
-*
-*   NAMES.
-*   meta/concepts.hpp already owns the general type-level concepts (the `_c`
-* family), and constexpr_iterator_concepts.hpp the constexpr-iteration ones;
-* neither is duplicated here. Where an obvious name is otherwise taken, the
-* concept takes a form that cannot collide - a concept and a class of one
+* C++20 concepts for the concurrency-strategy tags and protections.
+*   The concepts add no policy. Each is exactly its trait, spelled so it can
+* constrain a template instead of gating one through enable_if. The trait stays
+* the single source of truth.
+*   Names. meta/concepts.hpp already owns the general type-level concepts (the
+* `_c` family), and constexpr_iterator_concepts.hpp the constexpr-iteration
+* ones; neither is duplicated here. Where an obvious name is otherwise taken,
+* the concept takes a form that cannot collide - a concept and a class of one
 * name in one namespace is a hard redeclaration.
+*   Portability. Gated on C++20 + concepts. Below that the header is empty and
+* callers use the `::value` / `_v` forms directly.
 *
-*   PORTABILITY:
-*   Gated on C++20 + concepts. Below that the header is empty and callers use
-* the `::value` / `_v`
+* HOW TO USE
+* ----------
+*   Include it and constrain a template with StrategyTagged, COWProtected,
+* RCUProtected, HazardProtected and the rest; each reads a member type that
+* sync/concurrency_strategy_tags.hpp names.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/concepts/concurrency_strategy_tag_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SELF-DECLARED STRATEGY
+    ----------------------
+2.  PROTECTION CONTRACTS (the reclamation a strategy owes)
+    ------------------------------------------------------
+*/
 
 #ifndef DJINTERP_CONTAINER_CONCEPTS_CONCURRENCY_STRATEGY_TAG_CONCEPTS_HPP
 #define DJINTERP_CONTAINER_CONCEPTS_CONCURRENCY_STRATEGY_TAG_CONCEPTS_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/concepts.hpp"   // D_CONCEPT_HAS_TYPE
-#include "../../sync/concurrency_strategy_tags.hpp"
+#include "../../djinterp.hpp"                        // framework root
+#include "../../meta/concepts.hpp"                   // D_CONCEPT_HAS_TYPE
+#include "../../sync/concurrency_strategy_tags.hpp"  // the strategy tags these
+                                                     // name
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
 NS_DJINTERP
 
-// ==========================================================================
-//  SELF-DECLARED STRATEGY
-// ==========================================================================
+
+//==============================================================================
+// 1.  SELF-DECLARED STRATEGY
+//==============================================================================
 
 // StrategyTagged
 //   concept: carries a concurrency_strategy_tag - it names its own
@@ -50,9 +69,10 @@ NS_DJINTERP
 // classified by what it exposes.
 D_CONCEPT_HAS_TYPE(StrategyTagged, concurrency_strategy_tag)
 
-// ==========================================================================
-//  PROTECTION CONTRACTS  (the reclamation a strategy owes)
-// ==========================================================================
+
+//==============================================================================
+// 2.  PROTECTION CONTRACTS (the reclamation a strategy owes)
+//==============================================================================
 
 // COWProtected
 //   concept: exposes a cow_state_type - copy-on-write: readers hold an

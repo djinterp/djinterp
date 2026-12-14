@@ -1,125 +1,142 @@
 /*******************************************************************************
 * djinterp [container]                                    nary_tree_iterator.hpp
 *
-* Iterators and a cursor for LCRS n-ary trees:
+* Iterators and a cursor over LCRS node graphs, in four orders.
 *   This header provides iterators over an LCRS-shaped node graph in four
-* traversal orders, plus an imperative navigator.  The iterators walk the
-* nodes' own links; tree_iterator.hpp, which walks any hierarchy an accessor
-* policy can present, is not needed here.  All facilities are templated on
-* the node type, so mutable and `const` variants share one definition.
-*
-* THE SPEC (Structure, Addressability, Iterability).
-*   A container is a FINITE TREE of components rooted at c, and n |> n' ("n'
-* is
-* a child of n") is its DESCENT relation.  Three of the four orders below are
-* LOCAL walks of that relation: each next node is reached by a bounded
-* sequence
-* of child / sibling / parent steps. A local walk needs NO AUXILIARY STORAGE
-* -
-* the parent link is the way back up - and it runs in O(1) space with a
-* noexcept step. This is why pre-order, post-order, and leaf order below carry
-* nothing but a node, an anchor, and a level.
-*
-*   LEVEL order is the exception, and the exception is structural, not an
-* oversight. It does not walk |>; it enumerates the LEVEL STRATA L_0, L_1, ...
+* traversal orders, plus an imperative navigator. The iterators walk the nodes'
+* own links; tree_iterator.hpp, which walks any hierarchy an accessor policy can
+* present, is not needed here. All facilities are templated on the node type, so
+* mutable and `const` variants share one definition.
+*   The spec (Structure, Addressability, Iterability). A container is a finite
+* tree of components rooted at c, and n |> n' ("n' is a child of n") is its
+* descent relation. Three of the four orders below are local walks of that
+* relation: each next node is reached by a bounded sequence of child / sibling /
+* parent steps. A local walk needs no auxiliary storage - the parent link is the
+* way back up - and it runs in O(1) space with a noexcept step. This is why
+* pre-order, post-order, and leaf order below carry nothing but a node, an
+* anchor, and a level.
+*   Level order is the exception, and the exception is structural, not an
+* oversight. It does not walk |>; it enumerates the level strata L_0, L_1, ...
 * of the spec, and the frontier of a stratum cannot be recovered from any one
-* node by local moves. It must therefore REMEMBER the frontier, which is why
-* it
-* alone allocates - O(width), in a deque that is genuinely drained - and why
-* it alone is not bidirectional.
-*
-*   THE LEVEL of a node (lambda in the spec) is its distance from the anchor,
-* which is at level 0.  It is the length of the node's PATH, and hence the
-* length of its ADDRESS.  Every iterator here reports it, maintained
-* incrementally at no cost.  It is NOT the depth `d` of the spec, which is the
-* HEIGHT of a node - measured downward, to its deepest leaf.  The two are
-* complementary halves of the same descent and must not be conflated.
-*
-*   SEPARATION.  A tree is ADDRESSABLE exactly when the children of every node
-* bear DISTINCT labels: that is the multiplicity restriction mu_1 read
+* node by local moves. It must therefore remember the frontier, which is why it
+* alone allocates - O(width), in a deque that is genuinely drained - and why it
+* alone is not bidirectional.
+*   The level of a node (lambda in the spec) is its distance from the anchor,
+* which is at level 0. It is the length of the node's path, and hence the length
+* of its address. Every iterator here reports it, maintained incrementally at no
+* cost. It is not the depth `d` of the spec, which is the height of a node -
+* measured downward, to its deepest leaf. The two are complementary halves of
+* the same descent and must not be conflated.
+*   Separation. A tree is addressable exactly when the children of every node
+* bear distinct labels: that is the multiplicity restriction mu_1 read
 * sibling-wise, and without it an address does not determine what it names. An
-* LCRS node carries a PAYLOAD, not a label, so a label must be DERIVED from
-* the
+* LCRS node carries a payload, not a label, so a label must be derived from the
 * value (gamma = lab . val) - which is precisely the case in which a
-* Transformability map that is not injective on labels can COLLIDE two
-* siblings
-* and cost the tree its addressability.  nary_find_child and
+* Transformability map that is not injective on labels can collide two siblings
+* and cost the tree its addressability. nary_find_child and
 * nary_children_separating below are the descent step and the separation
 * predicate at this node form.
+*   Traversal order tags (declared in section 1 below):
+*     - DPreOrderTag      - root, then children             (bidirectional)
+*     - DPostOrderTag     - children, then root             (bidirectional)
+*     - DLeafOrderTag     - leaves only, in DFS order       (bidirectional)
+*     - DLevelOrderTag    - breadth-first, stratum by stratum   (forward)
+*   Iterators:
+*     - DNaryPreOrderIterator<N>     bidirectional, O(1) space, noexcept
+*     - DNaryPostOrderIterator<N>    bidirectional, O(1) space, noexcept
+*     - DNaryLeafIterator<N>         bidirectional, O(1) space, noexcept
+*     - DNaryLevelOrderIterator<N>   forward, O(width) space
+*   Dispatch alias:
+*     - DNaryTreeIterator<N, OrderTag>  selects one of the four by tag (pre is
+*                                        the default)
+*   Cursor:
+*     - DNaryTreeCursor<N>              imperative LCRS navigator
+*   Requirements. The node type must expose, in const-correct form:
+*       - data()
+*       - parent()
+*       - first_child()
+*       - next_sibling()
+*       - last_child()     (post / leaf / level order, and every operator--)
+*       - prev_sibling()   (every operator--, and the cursor)
+*   `DNaryTreeNode<T>` from nary_tree_node.hpp satisfies all of these. It is the
+* five-link layout that buys the reverse traversals: last_child and prev_sibling
+* are exactly the mirrors of first_child and next_sibling, so each operator-- is
+* its operator++ read in a mirror. A node form lacking them supports the forward
+* direction only.
+*   End sentinels. A default-constructed iterator is an end sentinel, as before,
+* and compares equal to any end of the same order. An end constructed with
+* DNaryIteratorEndTag additionally remembers the anchor, which is what lets
+* --end() land on the last node of the order. The two compare equal, so the
+* older contract is unaffected; only the anchored form may be decremented.
 *
-* TRAVERSAL ORDER TAGS (declared in section 0 below):
-*   - DPreOrderTag      - root, then children             (bidirectional)
-*   - DPostOrderTag     - children, then root             (bidirectional)
-*   - DLeafOrderTag     - leaves only, in DFS order       (bidirectional)
-*   - DLevelOrderTag    - breadth-first, stratum by stratum   (forward)
+* HOW TO USE
+* ----------
+*   Include it and walk from a node with DNaryPreOrderIterator,
+* DNaryPostOrderIterator, DNaryLeafIterator or DNaryLevelOrderIterator (or
+* DNaryTreeIterator<N, Tag>), or navigate with DNaryTreeCursor.
 *
-* ITERATORS:
-*   - DNaryPreOrderIterator<N>     bidirectional, O(1) space, noexcept
-*   - DNaryPostOrderIterator<N>    bidirectional, O(1) space, noexcept
-*   - DNaryLeafIterator<N>          bidirectional, O(1) space, noexcept
-*   - DNaryLevelOrderIterator<N>   forward, O(width) space
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* DISPATCH ALIAS:
-*   - DNaryTreeIterator<N, OrderTag>  selects one of the four by tag (pre is
-*                                      the default)
-*
-* CURSOR:
-*   - DNaryTreeCursor<N>              imperative LCRS navigator
-*
-* REQUIREMENTS:
-*   The node type must expose, in const-correct form:
-*     - data()
-*     - parent()
-*     - first_child()
-*     - next_sibling()
-*     - last_child()     (post / leaf / level order, and every operator--)
-*     - prev_sibling()   (every operator--, and the cursor)
-*   `DNaryTreeNode<T>` from nary_tree_node.hpp satisfies all of these.  It is
-*   the FIVE-link layout that buys the reverse traversals: last_child and
-*   prev_sibling are exactly the mirrors of first_child and next_sibling, so
-*   each operator-- is its operator++ read in a mirror.  A node form lacking
-*   them supports the forward direction only.
-*
-* END SENTINELS:
-*   A default-constructed iterator is an end sentinel, as before, and compares
-*   equal to any end of the same order.  An end constructed with
-*   DNaryIteratorEndTag additionally REMEMBERS THE ANCHOR, which is what
-* lets
-*   --end() land on the last node of the order.  The two compare equal, so the
-*   older contract is unaffected; only the anchored form may be decremented.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  TRAVERSAL ORDER TAGS
+1.  TRAVERSAL ORDER TAGS
     --------------------
-1.  ITERATOR TYPE TRAITS (internal)
+2.  ITERATOR TYPE TRAITS (internal)
     -------------------------------
-2.  DESCENT PRIMITIVES
+3.  DESCENT PRIMITIVES
     ------------------
-3.  PRE-ORDER ITERATOR
+4.  PRE-ORDER ITERATOR
     ------------------
-4.  POST-ORDER ITERATOR
+    1.  Constructors
+    2.  Element access
+    3.  Traversal
+    4.  Comparison
+5.  POST-ORDER ITERATOR
     -------------------
-5.  LEAF-ONLY ITERATOR
+    1.  Constructors
+    2.  Element access
+    3.  Traversal
+    4.  Comparison
+6.  LEAF-ONLY ITERATOR
     ------------------
-6.  LEVEL-ORDER ITERATOR
+    1.  Constructors
+    2.  Element access
+    3.  Traversal
+    4.  Comparison
+7.  LEVEL-ORDER ITERATOR
     --------------------
-7.  DISPATCH ALIAS
+    1.  Constructors
+    2.  Element access
+    3.  Traversal
+    4.  Comparison
+8.  DISPATCH ALIAS
     --------------
-8.  CURSOR
+9.  CURSOR
     ------
+    1.  Constructors
+    2.  State queries
+    3.  Measurements
+    4.  Element access
+    5.  Navigation
+    6.  Comparison
 */
 
-#ifndef DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_ITERATOR_HPP
-#define DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_ITERATOR_HPP 1
+#ifndef DJINTERP_CONTAINER_TREE_NARY_TREE_ITERATOR_HPP
+#define DJINTERP_CONTAINER_TREE_NARY_TREE_ITERATOR_HPP 1
 
 // FLOOR, FOR NOW: below C++14 this file is empty, rather than an error (round
 // 2's rule): the cursors' D_CONSTEXPR members (go_root and its kin) have
@@ -129,20 +146,20 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <deque>
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <deque>        // std::deque
+#include <iterator>     // std::bidirectional_iterator_tag
+#include <type_traits>  // std::conditional, std::is_const, std::remove_const
+#include <utility>      // std::pair
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 0.  TRAVERSAL ORDER TAGS
+// 1.  TRAVERSAL ORDER TAGS
 //==============================================================================
 //   The four order selectors that pick a traversal.  They are empty tag types
 // - carried only in the type system, to steer nary_iterator_for below - and
@@ -169,14 +186,13 @@ struct DLeafOrderTag
 {};
 
 // DLevelOrderTag
-//   struct: selects level-order traversal - breadth-first, stratum by
-// stratum.
+//   struct: selects level-order traversal - breadth-first, stratum by stratum.
 struct DLevelOrderTag
 {};
 
 
 //==============================================================================
-// 1.  ITERATOR TYPE TRAITS (internal)
+// 2.  ITERATOR TYPE TRAITS (internal)
 //==============================================================================
 
 NS_INTERNAL
@@ -218,7 +234,7 @@ struct DNaryIteratorEndTag
 
 
 //==============================================================================
-// 2.  DESCENT PRIMITIVES
+// 3.  DESCENT PRIMITIVES
 //==============================================================================
 //   The free operations on the descent relation from which every traversal
 // below is built.  Each is O(1) in space and every template argument is
@@ -229,7 +245,8 @@ struct DNaryIteratorEndTag
 // container in the sense of the spec's Structure.
 template<typename NodeType>
 D_CONSTEXPR
-bool nary_is_leaf(
+bool
+nary_is_leaf(
     const NodeType* _node
 ) noexcept
 {
@@ -243,7 +260,8 @@ bool nary_is_leaf(
 // a post-order or leaf-order walk of the subtree beneath _node.
 template<typename NodeType>
 D_CONSTEXPR_CPP14
-NodeType* nary_leftmost_leaf(
+NodeType*
+nary_leftmost_leaf(
     NodeType* _node
 ) noexcept
 {
@@ -272,7 +290,8 @@ NodeType* nary_leftmost_leaf(
 // on for those two orders.
 template<typename NodeType>
 D_CONSTEXPR_CPP14
-NodeType* nary_rightmost_leaf(
+NodeType*
+nary_rightmost_leaf(
     NodeType* _node
 ) noexcept
 {
@@ -304,7 +323,8 @@ NodeType* nary_rightmost_leaf(
 // incrementally and so never pay for it.
 template<typename NodeType>
 D_CONSTEXPR_CPP14
-std::size_t nary_level(
+std::size_t
+nary_level(
     const NodeType* _node,
     const NodeType* _anchor
 ) noexcept
@@ -445,7 +465,7 @@ nary_children_separating
 
 
 //==============================================================================
-// 3.  PRE-ORDER ITERATOR
+// 4.  PRE-ORDER ITERATOR
 //==============================================================================
 
 // DNaryPreOrderIterator
@@ -455,8 +475,7 @@ nary_children_separating
 //   NO AUXILIARY STORAGE. The parent link is the way back up, so the unwind
 // that a stack-based walk would pop is here a climb: from a node with no child
 // and no next sibling, ascend until an ancestor - strictly below the anchor
-// - has one. State is therefore a node, the anchor, and the level, and
-// nothing
+// - has one. State is therefore a node, the anchor, and the level, and nothing
 // else: the iterator is trivially copyable in spirit, its step is noexcept,
 // and no traversal ever allocates. (The post-order and leaf iterators below
 // have always worked this way; the pre-order one now agrees with them.)
@@ -477,10 +496,8 @@ public:
     using reference         = typename traits_type::reference;
     using pointer           = typename traits_type::pointer;
 
-    // -----------------------------------------------------------------
-    // constructors
-    // -----------------------------------------------------------------
-
+    // 4.1    Constructors
+    //--------------------------------------------------------------------------
     // DNaryPreOrderIterator (default)
     //   an unanchored end sentinel. It compares equal to any end of this
     // order, but it may not be decremented - it remembers no anchor.
@@ -515,10 +532,8 @@ public:
           m_level(0)
     {}
 
-    // -----------------------------------------------------------------
-    // element access
-    // -----------------------------------------------------------------
-
+    // 4.2    Element access
+    //--------------------------------------------------------------------------
     D_CONSTEXPR
     reference operator*() const noexcept
     {
@@ -558,10 +573,8 @@ public:
         return m_level;
     }
 
-    // -----------------------------------------------------------------
-    // traversal
-    // -----------------------------------------------------------------
-
+    // 4.3    Traversal
+    //--------------------------------------------------------------------------
     D_CONSTEXPR_CPP14
     DNaryPreOrderIterator& operator++() noexcept
     {
@@ -602,10 +615,8 @@ public:
         return tmp;
     }
 
-    // -----------------------------------------------------------------
-    // comparison
-    // -----------------------------------------------------------------
-
+    // 4.4    Comparison
+    //--------------------------------------------------------------------------
     D_CONSTEXPR friend
     bool operator==(
         const DNaryPreOrderIterator& _a,
@@ -754,7 +765,7 @@ private:
 
 
 //==============================================================================
-// 4.  POST-ORDER ITERATOR
+// 5.  POST-ORDER ITERATOR
 //==============================================================================
 
 // DNaryPostOrderIterator
@@ -778,10 +789,8 @@ public:
     using reference         = typename traits_type::reference;
     using pointer           = typename traits_type::pointer;
 
-    // -----------------------------------------------------------------
-    // constructors
-    // -----------------------------------------------------------------
-
+    // 5.1    Constructors
+    //--------------------------------------------------------------------------
     // DNaryPostOrderIterator (default)
     //   an unanchored end sentinel; it may not be decremented.
     D_CONSTEXPR
@@ -822,10 +831,8 @@ public:
           m_level(0)
     {}
 
-    // -----------------------------------------------------------------
-    // element access
-    // -----------------------------------------------------------------
-
+    // 5.2    Element access
+    //--------------------------------------------------------------------------
     D_CONSTEXPR
     reference operator*() const noexcept
     {
@@ -858,10 +865,8 @@ public:
         return m_level;
     }
 
-    // -----------------------------------------------------------------
-    // traversal
-    // -----------------------------------------------------------------
-
+    // 5.3    Traversal
+    //--------------------------------------------------------------------------
     D_CONSTEXPR_CPP14
     DNaryPostOrderIterator& operator++() noexcept
     {
@@ -902,10 +907,8 @@ public:
         return tmp;
     }
 
-    // -----------------------------------------------------------------
-    // comparison
-    // -----------------------------------------------------------------
-
+    // 5.4    Comparison
+    //--------------------------------------------------------------------------
     D_CONSTEXPR friend
     bool operator==(
         const DNaryPostOrderIterator& _a,
@@ -1054,7 +1057,7 @@ private:
 
 
 //==============================================================================
-// 5.  LEAF-ONLY ITERATOR
+// 6.  LEAF-ONLY ITERATOR
 //==============================================================================
 
 // DNaryLeafIterator
@@ -1076,10 +1079,8 @@ public:
     using reference         = typename traits_type::reference;
     using pointer           = typename traits_type::pointer;
 
-    // -----------------------------------------------------------------
-    // constructors
-    // -----------------------------------------------------------------
-
+    // 6.1    Constructors
+    //--------------------------------------------------------------------------
     // DNaryLeafIterator (default)
     //   an unanchored end sentinel; it may not be decremented.
     D_CONSTEXPR
@@ -1119,10 +1120,8 @@ public:
           m_level(0)
     {}
 
-    // -----------------------------------------------------------------
-    // element access
-    // -----------------------------------------------------------------
-
+    // 6.2    Element access
+    //--------------------------------------------------------------------------
     D_CONSTEXPR
     reference operator*() const noexcept
     {
@@ -1155,10 +1154,8 @@ public:
         return m_level;
     }
 
-    // -----------------------------------------------------------------
-    // traversal
-    // -----------------------------------------------------------------
-
+    // 6.3    Traversal
+    //--------------------------------------------------------------------------
     D_CONSTEXPR_CPP14
     DNaryLeafIterator& operator++() noexcept
     {
@@ -1199,10 +1196,8 @@ public:
         return tmp;
     }
 
-    // -----------------------------------------------------------------
-    // comparison
-    // -----------------------------------------------------------------
-
+    // 6.4    Comparison
+    //--------------------------------------------------------------------------
     D_CONSTEXPR friend
     bool operator==(
         const DNaryLeafIterator& _a,
@@ -1354,7 +1349,7 @@ private:
 
 
 //==============================================================================
-// 6.  LEVEL-ORDER ITERATOR
+// 7.  LEVEL-ORDER ITERATOR
 //==============================================================================
 
 // DNaryLevelOrderIterator
@@ -1387,10 +1382,8 @@ public:
     using reference         = typename traits_type::reference;
     using pointer           = typename traits_type::pointer;
 
-    // -----------------------------------------------------------------
-    // constructors
-    // -----------------------------------------------------------------
-
+    // 7.1    Constructors
+    //--------------------------------------------------------------------------
     // DNaryLevelOrderIterator (default)
     //   an end sentinel.
     DNaryLevelOrderIterator()
@@ -1418,10 +1411,8 @@ public:
         }
     }
 
-    // -----------------------------------------------------------------
-    // element access
-    // -----------------------------------------------------------------
-
+    // 7.2    Element access
+    //--------------------------------------------------------------------------
     D_CONSTEXPR
     reference operator*() const noexcept
     {
@@ -1450,10 +1441,8 @@ public:
         return m_level;
     }
 
-    // -----------------------------------------------------------------
-    // traversal
-    // -----------------------------------------------------------------
-
+    // 7.3    Traversal
+    //--------------------------------------------------------------------------
     DNaryLevelOrderIterator& operator++()
     {
         m_advance();
@@ -1472,10 +1461,8 @@ public:
         return tmp;
     }
 
-    // -----------------------------------------------------------------
-    // comparison
-    // -----------------------------------------------------------------
-
+    // 7.4    Comparison
+    //--------------------------------------------------------------------------
     D_CONSTEXPR friend
     bool operator==(
         const DNaryLevelOrderIterator& _a,
@@ -1537,7 +1524,7 @@ private:
 
 
 //==============================================================================
-// 7.  DISPATCH ALIAS
+// 8.  DISPATCH ALIAS
 //==============================================================================
 
 NS_INTERNAL
@@ -1599,7 +1586,7 @@ using DNaryTreeIterator =
 
 
 //==============================================================================
-// 8.  CURSOR
+// 9.  CURSOR
 //==============================================================================
 
 // DNaryTreeCursor
@@ -1626,10 +1613,8 @@ public:
     using pointer         = typename traits_type::pointer;
     using size_type       = std::size_t;
 
-    // -----------------------------------------------------------------
-    // constructors
-    // -----------------------------------------------------------------
-
+    // 9.1    Constructors
+    //--------------------------------------------------------------------------
     D_CONSTEXPR
     DNaryTreeCursor() noexcept
         : m_current(nullptr),
@@ -1644,10 +1629,8 @@ public:
             m_root(_root)
     {}
 
-    // -----------------------------------------------------------------
-    // state queries
-    // -----------------------------------------------------------------
-
+    // 9.2    State queries
+    //--------------------------------------------------------------------------
     D_CONSTEXPR
     bool valid() const noexcept
     {
@@ -1711,10 +1694,8 @@ public:
                     (m_current->prev_sibling() != nullptr) );
     }
 
-    // -----------------------------------------------------------------
-    // measurements
-    // -----------------------------------------------------------------
-
+    // 9.3    Measurements
+    //--------------------------------------------------------------------------
     // level
     //   returns the LEVEL (lambda) of the current node, measured from the
     // cursor's root anchor, which is at level 0: the
@@ -1771,10 +1752,8 @@ public:
         return m_current->child_count();
     }
 
-    // -----------------------------------------------------------------
-    // element access
-    // -----------------------------------------------------------------
-
+    // 9.4    Element access
+    //--------------------------------------------------------------------------
     D_CONSTEXPR
     reference data() const noexcept
     {
@@ -1787,10 +1766,8 @@ public:
         return m_current;
     }
 
-    // -----------------------------------------------------------------
-    // navigation
-    // -----------------------------------------------------------------
-
+    // 9.5    Navigation
+    //--------------------------------------------------------------------------
     // go_root
     //   resets the cursor to the anchored root. Returns true if the root is
     // non-null.
@@ -1919,10 +1896,8 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    // comparison
-    // -----------------------------------------------------------------
-
+    // 9.6    Comparison
+    //--------------------------------------------------------------------------
     D_CONSTEXPR friend
     bool operator==(
         const DNaryTreeCursor& _a,
@@ -1950,4 +1925,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_ITERATOR_HPP
+#endif  // DJINTERP_CONTAINER_TREE_NARY_TREE_ITERATOR_HPP

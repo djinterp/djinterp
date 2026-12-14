@@ -1,57 +1,87 @@
 /*******************************************************************************
 * djinterp [container]                              mutable_container_traits.hpp
 *
-* SFINAE structural traits for mutability classification - WHAT mutation a
-* container's public interface admits.
+* Structural traits for mutability: element, structural, or both.
+*   Two independent capabilities are distinguished, then summarised:
+*     Element mutation     overwriting an existing element in place, through a
+*                          non-const operator[] or a non-const data() - the set
+*                          of elements is unchanged, only their values;
+*     Structural mutation  changing the set of elements - push / pop / insert /
+*                          erase / clear / resize.
+*   The two are genuinely orthogonal. A fixed inline array overwrites elements
+* but cannot grow (element-only); an ordered set inserts and erases but exposes
+* no writable element handle (structural-only); a vector does both. The four
+* corners are named by the `DMutability` grade:
+*     immutable           neither - only const observation
+*     element_mutable     element mutation, no structural
+*     structural_mutable  structural mutation, no element
+*     fully_mutable       both
+*   "Mutable" (the umbrella) is element or structural; "immutable" is a type
+* that looks like a container (it has a size()) yet exposes neither.
+*   The access dimension (a 2-D model). The grade is one dimension - which kinds
+* of change are admitted (fixed / value / structure / both). A second,
+* orthogonal dimension records, for the element-mutation capability, which
+* coordinate the discipline leaves settable: an overlay may hold one coordinate
+* const while freeing another - a set / multiset freezes its element, a map /
+* multimap freezes its key while freeing the value, a plain sequence freezes
+* neither - so that a non-const iteration reaches only the unconstrained
+* coordinate (Iterability). mutability_of returns the grade;
+* access_restriction_of returns the coordinate the discipline constrains; the
+* two together locate a container in the model. The dimension is read from the
+* discipline with the same local signals the overlay axis uses (a nested
+* key_type, a pair value_type), keeping this module self-contained - free of the
+* overlay / container_traits include graph.
+*   Axis orthogonality. Mutability is independent of the lifetime, storage, and
+* memory-discipline axes - no entailment is drawn here. A literal type may be
+* mutated within a constexpr context (so compile-time lifetime does not imply
+* immutability), and a bounded inline buffer may be grown structurally within
+* its capacity (so structural mutation does not imply dynamic storage). The
+* read-only / write-only / read-write access wrappers are a further, separate
+* concern - a capability overlay imposed on a whole container, distinct from the
+* per-coordinate access restriction above - and live with those wrappers, not in
+* this file.
+*   Portability. C++11 baseline; the `_v` companions the D_TYPE_TRAIT_* engine
+* emits degrade with the language exactly as the rest of the trait family's do.
 *
-*   Two independent capabilities are distinguished, then summarised: ELEMENT
-* mutation overwriting an EXISTING element in place, through a non-const
-* operator[] or a non-const data() - the set of elements is unchanged, only
-* their values; STRUCTURAL mutation changing the SET of elements - push / pop
-* / insert / erase / clear / resize. The two are genuinely orthogonal. A fixed
-* inline array overwrites elements but cannot grow (element-only); an ordered
-* set inserts and erases but exposes no writable element handle
-* (structural-only); a vector does both. The four corners are named by the
-* `DMutability` grade: immutable neither - only const observation;
-* element_mutable element mutation, no structural; structural_mutable
-* structural mutation, no element; fully_mutable both. "Mutable" (the
-* umbrella) is element OR structural; "immutable" is a type that LOOKS like a
-* container (it has a size()) yet exposes neither. THE ACCESS DIMENSION (a 2-D
-* model). The grade is one dimension - WHICH KINDS of change are admitted
-* (fixed / value / structure / both). A second, orthogonal dimension records,
-* for the element-mutation capability, WHICH COORDINATE the discipline leaves
-* settable: an overlay may hold one coordinate const while freeing another - a
-* set / multiset freezes its ELEMENT, a map / multimap freezes its KEY while
-* freeing the VALUE, a plain sequence freezes neither - so that a non-const
-* iteration reaches only the unconstrained coordinate (Iterability).
-* mutability_of returns the grade; access_restriction_of returns the
-* coordinate the discipline constrains; the two together locate a container in
-* the model. The dimension is read from the discipline with the same local
-* signals the overlay axis uses (a nested key_type, a pair value_type),
-* keeping this module self- contained - free of the overlay / container_traits
-* include graph.
+* HOW TO USE
+* ----------
+*   Include it and ask mutability_of, is_element_mutable_container,
+* is_structurally_mutable_container, access_restriction_of and the rest, or read
+* DMutableContainerClass<T>.
 *
-*   AXIS ORTHOGONALITY:
-*   Mutability is independent of the lifetime, storage, and memory-discipline
-* axes - no entailment is drawn here. A literal type may be mutated within a
-* constexpr context (so compile-time lifetime does NOT imply immutability),
-* and a bounded inline buffer may be grown structurally within its capacity
-* (so structural mutation does NOT imply dynamic storage). The read-only /
-* write-only / read-write ACCESS WRAPPERS are a further, separate concern - a
-* capability overlay imposed on a whole container, distinct from the
-* per-coordinate access restriction above - and live with those wrappers, not
-* in this file.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   PORTABILITY:
-*   C++11 baseline; the `_v` companions the D_TYPE_TRAIT_* engine emits
-* degrade with the language exactly as the rest of the trait family's do.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/mutable_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SFINAE MUTATOR DETECTION
+    ------------------------
+2.  CAPABILITY UMBRELLAS
+    --------------------
+3.  THE MUTABILITY GRADE
+    --------------------
+4.  THE ACCESS DIMENSION (the 2-D model)
+    ------------------------------------
+5.  AGGREGATE SNAPSHOT
+    ------------------
+6.  FOLDED IN FROM mutable_container_traits_revised.hpp
+    ---------------------------------------------------
+    1.  the mutability grade (revised enum)
+    2.  access restriction (from overlays)
+*/
 
 #ifndef DJINTERP_CONTAINER_TRAITS_MUTABLE_CONTAINER_TRAITS_HPP
 #define DJINTERP_CONTAINER_TRAITS_MUTABLE_CONTAINER_TRAITS_HPP 1
@@ -63,12 +93,12 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::integral_constant
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"    // framework root
-#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros
+#include "../../djinterp.hpp"              // framework root
+#include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_* detection macros
 #include "./bounded_container_traits.hpp"  // has_size_signal (single owner)
 
 
@@ -76,7 +106,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  SFINAE mutator detection
+// 1.  SFINAE MUTATOR DETECTION
 //==============================================================================
 //   Each detector is named with a `_signal` suffix to avoid clashing with any
 // homonym elsewhere in the trait family.  A "signal" is one piece of evidence;
@@ -133,7 +163,7 @@ D_TYPE_TRAIT_TRUE(has_mutable_data_signal,
 
 
 //==============================================================================
-// 2.  Capability umbrellas
+// 2.  CAPABILITY UMBRELLAS
 //==============================================================================
 
 // is_element_mutable_container
@@ -187,7 +217,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_immutable_container)
 
 
 //==============================================================================
-// 3.  The mutability grade
+// 3.  THE MUTABILITY GRADE
 //==============================================================================
 
 // DMutability
@@ -207,7 +237,8 @@ using mutability = DMutability;
 // mutability_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* mutability_name(
+const char*
+mutability_name(
     DMutability _m
 ) noexcept
 {
@@ -220,7 +251,8 @@ const char* mutability_name(
 // is_immutable_grade / is_element_mutable_grade / ...
 //   function: value-level predicates over a mutability grade.
 constexpr
-bool is_immutable_grade(
+bool
+is_immutable_grade(
     DMutability _m
 ) noexcept
 {
@@ -228,7 +260,8 @@ bool is_immutable_grade(
 }
 
 constexpr
-bool is_element_mutable_grade(
+bool
+is_element_mutable_grade(
     DMutability _m
 ) noexcept
 {
@@ -236,7 +269,8 @@ bool is_element_mutable_grade(
 }
 
 constexpr
-bool is_structural_mutable_grade(
+bool
+is_structural_mutable_grade(
     DMutability _m
 ) noexcept
 {
@@ -244,7 +278,8 @@ bool is_structural_mutable_grade(
 }
 
 constexpr
-bool is_fully_mutable_grade(
+bool
+is_fully_mutable_grade(
     DMutability _m
 ) noexcept
 {
@@ -255,7 +290,8 @@ bool is_fully_mutable_grade(
 //   function: true iff the grade permits overwriting elements (element OR
 // full).
 constexpr
-bool grade_admits_element_mutation(
+bool
+grade_admits_element_mutation(
     DMutability _m
 ) noexcept
 {
@@ -267,7 +303,8 @@ bool grade_admits_element_mutation(
 //   function: true iff the grade permits structural change (structural OR
 // full).
 constexpr
-bool grade_admits_structural_mutation(
+bool
+grade_admits_structural_mutation(
     DMutability _m
 ) noexcept
 {
@@ -277,8 +314,7 @@ bool grade_admits_structural_mutation(
 
 // mutability_of
 //   trait: the mutability grade of a container, from its two capability bits.
-// (A type with no mutators reads as immutable whether or not it is a
-// container;
+// (A type with no mutators reads as immutable whether or not it is a container;
 //  pair with is_immutable_container when container-hood must be confirmed.)
 template<typename Type>
 struct mutability_of
@@ -328,7 +364,7 @@ using mutability_grade_of = mutability_of<Type>;
 
 
 //==============================================================================
-// 4.  The access dimension  (the 2-D model)
+// 4.  THE ACCESS DIMENSION (the 2-D model)
 //==============================================================================
 // The grade above answers WHICH KINDS of change a container admits. This
 // second, orthogonal dimension answers, for the element-mutation capability,
@@ -380,7 +416,8 @@ using access_restriction = DAccessRestriction;
 // access_restriction_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* access_restriction_name(
+const char*
+access_restriction_name(
     DAccessRestriction _a
 ) noexcept
 {
@@ -453,7 +490,7 @@ D_TYPE_TRAIT_VALUE_BOOL(constrains_key)
 
 
 //==============================================================================
-// 5.  Aggregate snapshot
+// 5.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 template<typename Type>
@@ -504,10 +541,11 @@ public:
         djinterp::constrains_key<clean_type>::value;
 };
 
-// ===========================================================================
-//  FOLDED IN FROM mutable_container_traits_revised.hpp  (now deleted)
-// ===========================================================================
-//   The "revised" file was a parallel rework of this one.  Its load-bearing
+
+//==============================================================================
+// 6.  FOLDED IN FROM mutable_container_traits_revised.hpp
+//==============================================================================
+//   That file, now deleted, was a parallel rework of this one. Its load-bearing
 // API - mutability, mutability_of, mutability_name, is_mutable_container,
 // is_immutable_container, and the 2-D access model (access_restriction_of,
 // constrains_element, constrains_key) - is what the rest of the framework
@@ -516,20 +554,21 @@ public:
 //
 //   What the revised file added is folded in below as ADDITIONS, not
 // replacements:
-// - DRefinedMutabilityGrade: a four-grade refinement (fixed / value_mutable /
-// structure_mutable / fully_mutable) with its _name and predicates - a finer
-// companion to `DMutability` above (the name `DMutabilityGrade` is already taken
-// - it aliases `DMutability` as the grade DIMENSION of the 2-D model), which
-// stays because existing callers name it. - settable_coordinate_of +
-// DCoordinateAccessRestriction: a coordinate-indexed view of the access
-// dimension. Left as the documented stub it was, pending is_keyed_container /
-// is_unique_container from container_overlay_traits.hpp. The revised file also
-// re-declared has_size_signal locally; this file does NOT - it takes
-// has_size_signal from its single owner, bounded_container_traits.hpp, to avoid
-// the duplicate-definition bug.
+//   - DRefinedMutabilityGrade: a four-grade refinement (fixed / value_mutable
+//     / structure_mutable / fully_mutable) with its _name and predicates, a
+//     finer companion to `DMutability` above. The name `DMutabilityGrade` is
+//     already taken: it aliases `DMutability` as the grade DIMENSION of the
+//     2-D model, and stays because existing callers name it.
+//   - settable_coordinate_of and DCoordinateAccessRestriction: a
+//     coordinate-indexed view of the access dimension, left as the documented
+//     stub it was, pending is_keyed_container / is_unique_container from
+//     container_overlay_traits.hpp.
+//   The revised file also re-declared has_size_signal locally; this file does
+// NOT - it takes has_size_signal from its single owner,
+// bounded_container_traits.hpp, to avoid the duplicate-definition bug.
 
-// III. The mutability grade (revised enum)
-// ===========================================================================
+// 6.1    the mutability grade (revised enum)
+//------------------------------------------------------------------------------
 //   Four grades in a chain of increasing freedom:
 //     fixed < value_mutable < fully_mutable
 //   (structure_mutable is orthogonal, degenerate, not shown here)
@@ -543,7 +582,8 @@ enum class DRefinedMutabilityGrade
 };
 
 constexpr
-const char* refined_grade_name(
+const char*
+refined_grade_name(
     DRefinedMutabilityGrade _g
 ) noexcept
 {
@@ -555,7 +595,8 @@ const char* refined_grade_name(
 }
 
 constexpr
-bool is_fixed_grade(
+bool
+is_fixed_grade(
     DRefinedMutabilityGrade _g
 ) noexcept
 {
@@ -563,7 +604,8 @@ bool is_fixed_grade(
 }
 
 constexpr
-bool is_value_mutable_grade(
+bool
+is_value_mutable_grade(
     DRefinedMutabilityGrade _g
 ) noexcept
 {
@@ -571,7 +613,8 @@ bool is_value_mutable_grade(
 }
 
 constexpr
-bool is_structure_mutable_grade(
+bool
+is_structure_mutable_grade(
     DRefinedMutabilityGrade _g
 ) noexcept
 {
@@ -579,7 +622,8 @@ bool is_structure_mutable_grade(
 }
 
 constexpr
-bool is_fully_mutable_grade(
+bool
+is_fully_mutable_grade(
     DRefinedMutabilityGrade _g
 ) noexcept
 {
@@ -587,7 +631,8 @@ bool is_fully_mutable_grade(
 }
 
 constexpr
-bool grade_permits_element_mutation(
+bool
+grade_permits_element_mutation(
     DRefinedMutabilityGrade _g
 ) noexcept
 {
@@ -596,7 +641,8 @@ bool grade_permits_element_mutation(
 }
 
 constexpr
-bool grade_permits_structural_mutation(
+bool
+grade_permits_structural_mutation(
     DRefinedMutabilityGrade _g
 ) noexcept
 {
@@ -604,10 +650,8 @@ bool grade_permits_structural_mutation(
              ( _g == DRefinedMutabilityGrade::fully_mutable ) );
 }
 
-// ===========================================================================
-
-// IV.  Access restriction (from overlays)
-// ===========================================================================
+// 6.2    access restriction (from overlays)
+//------------------------------------------------------------------------------
 //   For keyed and uniqueness-guarded containers, one or more coordinates are
 // forced const by the overlay invariant.  This is orthogonal to grade.
 
@@ -620,7 +664,8 @@ enum class DCoordinateAccessRestriction
 };
 
 constexpr
-const char* coordinate_access_restriction_name(
+const char*
+coordinate_access_restriction_name(
     DCoordinateAccessRestriction _r
 ) noexcept
 {
@@ -634,7 +679,8 @@ const char* coordinate_access_restriction_name(
 // coordinate_settable
 //   function: true iff a coordinate is NOT constrained and may be assigned.
 constexpr
-bool is_coordinate_settable(
+bool
+is_coordinate_settable(
     DCoordinateAccessRestriction _r,
     int                          _coordinate
 ) noexcept
@@ -650,7 +696,8 @@ bool is_coordinate_settable(
 // containers: key_const (keys are unique/identity). Sets / uniqueness-guarded:
 // element_const (element uniqueness). Sequences, multisets: none
 // (unrestricted).
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 struct settable_coordinate_of
     : std::integral_constant<DCoordinateAccessRestriction,
                              DCoordinateAccessRestriction::none>
@@ -660,8 +707,6 @@ struct settable_coordinate_of
 // is_keyed_container). NOTE: This is left as a stub; the real implementation
 // depends on is_keyed_container and is_unique_container probes from
 // container_overlay_traits.hpp.
-
-// ===========================================================================
 
 NS_END  // djinterp
 

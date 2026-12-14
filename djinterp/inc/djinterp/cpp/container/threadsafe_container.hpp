@@ -1,65 +1,55 @@
 /*******************************************************************************
 * djinterp [container]                                  threadsafe_container.hpp
 *
-* Foundation module for implementing thread-safe containers.
+* The run-time building blocks of every threadsafe container.
 *   Provides the runtime building blocks that all threadsafe_<container>
-* implementations compose from.  This sits between the raw locking
-* primitives (threadsafe.hpp) and the concrete container types
-* (DThreadsafeArray, threadsafe_tree, etc.):
+* implementations compose from. This sits between the raw locking primitives
+* (threadsafe.hpp) and the concrete container types (DThreadsafeArray,
+* threadsafe_tree, etc.):
 *     threadsafe.hpp               - lock policies, guards, atomic utils,
 *                                    hazard pointers, RCU, COW
 *     threadsafe_container_traits  - compile-time detection (no runtime)
-*     threadsafe_container.hpp     - THIS FILE: container-level runtime
+*     threadsafe_container.hpp     - this file: container-level runtime
 *                                    abstractions
 *     threadsafe_<type>.hpp        - concrete container implementations
-*
-*   Hazard pointers, epoch-based reclamation (RCU), and copy-on-write
-* primitives all live in the threadsafe module proper (hazard_pointer.hpp,
-* rcu.hpp, cow.hpp).  This file does NOT redefine them; concrete
-* containers that need lock-free reclamation pull in those modules
-* directly from threadsafe.
-*
+*   Hazard pointers, epoch-based reclamation (RCU), and copy-on-write primitives
+* all live in the threadsafe module proper (hazard_pointer.hpp, rcu.hpp,
+* cow.hpp). This file does not redefine them; concrete containers that need
+* lock-free reclamation pull in those modules directly from threadsafe.
 *   The module provides four layers of container-level concurrency:
-*
-*   LAYER 1: CRTP base (DThreadsafeContainerBase)
-*     Holds the mutex, provides RAII-scoped lock acquisition.
-*     Every threadsafe container inherits from this.
-*   LAYER 2: Locked accessors (DLockedRef / DConstLockedRef / DPublishRef)
-*     RAII handles that hold a lock and expose the underlying
-*     container via operator-> / operator*.  The canonical
-*     access pattern:
-*       auto ref = ts_container.write_access();
-*       ref->push_back(42);
-*       // lock released when ref goes out of scope
-*   LAYER 3: Atomic container state (DAtomicState)
-*     Bundled atomic size + version counter for lock-free
-*     metadata.  Enables optimistic reads: snapshot the
-*     version, do the read, check the version hasn't changed.
-*   LAYER 4: CAS retry infrastructure (DExponentialBackoff, cas_loop)
-*     Exponential backoff and CAS-loop templates for building
-*     lock-free and wait-free container operations.
-*   Additionally: DSnapshotView for safe iteration, DBatchGuard
-*   for multi-operation transactions, and DLockedRange for
-*   lock-held iteration.
-*
-*   The optimistic read is a seqlock (section 4): a reader copies a
-* fixed-extent array of trivially copyable elements without the lock and
-* calls its function on the copy; writers store through atomics inside the
-* counter's odd window, a whole-container write by publishing a copy
-* (DPublishRef).  It needs std::atomic_ref (C++20); other containers, and
-* all of them before C++20, read under the lock.  DLockedBatch is a write
-* handle that also counts its operations.
-*
-*   Portability: the header compiles from C++17 (the floor, for now).
+*     Layer 1: CRTP base (DThreadsafeContainerBase)
+*       Holds the mutex, provides RAII-scoped lock acquisition. Every
+*       threadsafe container inherits from this.
+*     Layer 2: Locked accessors (DLockedRef / DConstLockedRef / DPublishRef)
+*       RAII handles that hold a lock and expose the underlying container via
+*       operator-> / operator*. The canonical access pattern:
+*         auto ref = ts_container.write_access();
+*         ref->push_back(42);
+*         // lock released when ref goes out of scope
+*     Layer 3: Atomic container state (DAtomicState)
+*       Bundled atomic size + version counter for lock-free metadata. Enables
+*       optimistic reads: snapshot the version, do the read, check the version
+*       hasn't changed.
+*     Layer 4: CAS retry infrastructure (DExponentialBackoff, cas_loop)
+*       Exponential backoff and CAS-loop templates for building lock-free and
+*       wait-free container operations.
+*   Additionally: DSnapshotView for safe iteration, DBatchGuard for
+* multi-operation transactions, and DLockedRange for lock-held iteration.
+*   The optimistic read is a seqlock (section 4): a reader copies a fixed-extent
+* array of trivially copyable elements without the lock and calls its function
+* on the copy; writers store through atomics inside the counter's odd window, a
+* whole-container write by publishing a copy (DPublishRef). It needs
+* std::atomic_ref (C++20); other containers, and all of them before C++20, read
+* under the lock. DLockedBatch is a write handle that also counts its
+* operations.
+*   Portability. The header compiles from C++17 (the floor, for now).
 *
 * HOW TO USE
 * ----------
-*   A threadsafe container derives from DThreadsafeContainerBase<Derived,
-* Policy> and keeps a DAtomicState beside its contents.  Its accessors hand
-* out DConstLockedRef and DLockedRef (or DPublishRef, under the seqlock);
-* its writes count on the DAtomicState (begin_write and end_write, or a
-* handle built with it), and its optimistic read is optimistic_read() or
-* seqlock_read().  DThreadsafeArray is the worked example.
+*   Include it and derive a container from DThreadsafeContainerBase, hand out
+* DLockedRef / DConstLockedRef / DPublishRef for access, keep size and version
+* in DAtomicState, and use DSnapshotView, DBatchGuard, DLockedRange, the seqlock
+* functions and cas_loop as needed.
 *
 * OPTIONS
 * -------
@@ -67,14 +57,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None here.  How large an array a DThreadsafeArray reads without its
-* lock is D_CFG_CONTAINER_SEQLOCK_MAX_BYTES, in cfg_array.h.
+*   D_CFG_CONTAINER_SEQLOCK_MAX_BYTES caps the containers the seqlock reads
+* without the lock. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/threadsafe_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -115,11 +105,11 @@ TABLE OF CONTENTS
 #include <utility>      // std::forward, std::move, std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"                            // framework root
-#include "../sync/threadsafe.hpp"                     // lock policies
-#include "../sync/concurrency_strategy_tags.hpp"      // strategy tags
-#include "./traits/threadsafe_container_traits.hpp"   // is_locked_container
-#include "./traits/container_traits.hpp"              // container traits
+#include "../djinterp.hpp"                           // framework root
+#include "../sync/threadsafe.hpp"                    // lock policies
+#include "../sync/concurrency_strategy_tags.hpp"     // strategy tags
+#include "./traits/threadsafe_container_traits.hpp"  // is_locked_container
+#include "./traits/container_traits.hpp"             // container traits
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -291,7 +281,7 @@ protected:
     ) = delete;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    // movable where the policy's mutex is: under DNullLockPolicy (DNoOpMutex
+    // movable where the policy's mutex is: under DNullLockPolicy (no_op_mutex
     // moves).  std::mutex and the shared mutexes don't move, so under a real
     // policy these are deleted and the container doesn't move.
     DThreadsafeContainerBase(
@@ -441,8 +431,7 @@ public:
     using lock_type      = typename Policy::write_lock_type;
 
     // DLockedRef
-    //   constructor: locks _mutex for _c; releasing the handle counts
-    // nothing.
+    //   constructor: locks _mutex for _c; releasing the handle counts nothing.
     explicit
     DLockedRef(
         Container&                   _c,

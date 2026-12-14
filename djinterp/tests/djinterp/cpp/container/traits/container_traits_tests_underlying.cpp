@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                     container_traits_tests_underlying.cpp
 *
-*   Sections XIII-XV - underlying-container relationships and interval
+*   Sections 1, 11 and 12 - underlying-container relationships and interval
 * extraction.  is_underlying_container is true when a type delegates storage via
 * an underlying_container_type alias; is_fundamental_container is its complement,
 * WIDENED so that C/std arrays are always fundamental (is_c_array || is_std_array
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_underlying.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

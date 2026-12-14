@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]             hierarchical_container_traits_tests_depth.cpp
 *
-*   Section II - the value_type-chain nesting depth: 1 for a flat container, 2 for
+*   Section 2 - the value_type-chain nesting depth: 1 for a flat container, 2 for
 * vector<vector<T>>, 0 for a non-container.  It measures the REGULAR (uniform)
 * nesting visible in the value_type chain; composite hierarchy advertised only
 * through node_type is NOT counted here (it is caught by is_hierarchical_container).
@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_depth.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

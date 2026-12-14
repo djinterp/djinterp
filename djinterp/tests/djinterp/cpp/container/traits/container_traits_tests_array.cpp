@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                          container_traits_tests_array.cpp
 *
-*   Section IV - array detection: is_c_array (a built-in T[N]) and is_std_array
+*   Section 4 - array detection: is_c_array (a built-in T[N]) and is_std_array
 * (a std::array<T,N>).  These are the fixed-extent signals the bounds and storage
 * classifiers fold in, so both the positive forms and the near-misses (a
 * std::array is not a C-array, a std::vector is neither) are checked.
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_array.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

@@ -1,47 +1,53 @@
 /*******************************************************************************
 * djinterp [container]                                        node_container.hpp
 *
-* Node Container Foundation:
+* DNodeContainer: the base of every node-based container.
 *   Foundational base class for all containers that manage their elements
-* through node structures - trees, linked lists, graphs, skip lists, and
-* any other topology where elements are accessed through self-referential
-* node objects rather than contiguous storage.
-*
-*   DNodeContainer manages three things that every node-based container
-* needs regardless of topology:
-*
-*     1. An ENTRY POINT into the node graph, stored according to an
+* through node structures - trees, linked lists, graphs, skip lists, and any
+* other topology where elements are accessed through self-referential node
+* objects rather than contiguous storage.
+*   DNodeContainer manages three things that every node-based container needs
+* regardless of topology:
+*     1. An entry point into the node graph, stored according to an
 *        ownership policy (raw pointer, unique_ptr, or shared_ptr).
-*
-*     2. A SIZE counter for the number of live nodes.
-*
-*     3. An ALLOCATOR for node construction/destruction.
-*
-*   The ownership policy is the central design axis.  It controls root/
-* head/entry storage, destruction semantics, and Rule of Five behavior.
-* Three policies are provided:
-*
+*     2. A size counter for the number of live nodes.
+*     3. An allocator for node construction/destruction.
+*   The ownership policy is the central design axis. It controls root/
+* head/entry storage, destruction semantics, and Rule of Five behavior. Three
+* policies are provided:
 *     non_owning_policy    - raw pointer entry, no destruction (default)
 *     unique_owning_policy - unique_ptr entry, move-only, RAII destruction
 *     shared_owning_policy - shared_ptr entry, refcounted, copyable
-*
 *   Derived containers add topology:
-*     DTreeContainer  - inherits DNodeContainer, adds root()/has_root()
+*     DTreeContainer           - inherits DNodeContainer, adds root()/has_root()
 *     (future) list_container  - adds head()/tail()
 *     (future) graph_container - adds entry set, adjacency
+*   Template parameters:
+*     ValueType        - the user-facing element type
+*     NodeType         - the internal node structure
+*     Allocator        - allocator for nodes (default: std::allocator<N>)
+*     LockPolicy       - threading policy (default: void = no locking)
+*     OwnershipPolicy  - entry point ownership (default: non_owning_policy)
 *
-* TEMPLATE PARAMETERS:
-*   ValueType        - the user-facing element type
-*   NodeType         - the internal node structure
-*   Allocator        - allocator for nodes (default: std::allocator<N>)
-*   LockPolicy       - threading policy (default: void = no locking)
-*   OwnershipPolicy - entry point ownership (default: non_owning_policy)
+* HOW TO USE
+* ----------
+*   Include it and derive a container from DNodeContainer<Value, Node,
+* Allocator, LockPolicy, OwnershipPolicy>, choosing DNonOwningPolicy,
+* DUniqueOwningPolicy or DSharedOwningPolicy for the entry point.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/node_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -51,6 +57,15 @@ TABLE OF CONTENTS
     ------------------
 2.  NODE CONTAINER
     --------------
+    1.  Constructors / destructor / assignment
+    2.  Capacity
+    3.  Entry point access (topology-neutral)
+    4.  Entry point mutation
+    5.  Size mutation
+    6.  Clear
+    7.  Swap
+    8.  Allocator
+    9.  Comparison
 3.  CONVENIENCE ALIASES
     -------------------
 */
@@ -65,11 +80,11 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <memory>
-#include <type_traits>
+#include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <memory>       // std::unique_ptr, std::shared_ptr, std::allocator
+#include <type_traits>  // std::enable_if, std::enable_if_t, std::is_same
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
@@ -313,8 +328,8 @@ struct DUniqueOwningPolicy
     }
 
     template<typename N>
-    static std::unique_ptr<N>
-    clone(
+    static
+    std::unique_ptr<N> clone(
         const std::unique_ptr<N>& /* _src */
     )
     {
@@ -472,8 +487,8 @@ using shared_owning_policy = DSharedOwningPolicy;
 //   class: foundational base for all node-based containers.
 template<typename ValueType,
          typename NodeType,
-         typename Allocator        = std::allocator<NodeType>,
-         typename LockPolicy       = void,
+         typename Allocator       = std::allocator<NodeType>,
+         typename LockPolicy      = void,
          typename OwnershipPolicy = DNonOwningPolicy>
 class DNodeContainer
 {
@@ -504,13 +519,12 @@ public:
     static D_CONSTEXPR bool is_copyable  = OwnershipPolicy::copyable;
     static D_CONSTEXPR bool is_movable   = OwnershipPolicy::movable;
 
-    // -----------------------------------------------------------------
-    // constructors / destructor / assignment
-    // -----------------------------------------------------------------
-
+    // 2.1    Constructors / destructor / assignment
+    //--------------------------------------------------------------------------
     // DNodeContainer
     //   constructor: default. Creates an empty container.
-    D_CONSTEXPR DNodeContainer() noexcept(
+    D_CONSTEXPR
+    DNodeContainer() noexcept(
         noexcept(entry_storage{}))
         : m_entry(OwnershipPolicy::template make_null<NodeType>()),
           m_size(0),
@@ -519,7 +533,9 @@ public:
 
     // DNodeContainer
     //   constructor: allocator-extended default.
-    D_CONSTEXPR explicit DNodeContainer(
+    D_CONSTEXPR
+    explicit
+    DNodeContainer(
         const allocator_type& _alloc
     ) noexcept(noexcept(entry_storage{}))
         : m_entry(
@@ -536,7 +552,8 @@ public:
                  OwnershipPolicy::copyable &&
                  std::is_void<Dummy>::value,
                  int> = 0>
-    D_CONSTEXPR DNodeContainer(
+    D_CONSTEXPR
+    DNodeContainer(
         const DNodeContainer& _other
     )
         : m_entry(OwnershipPolicy::clone(_other.m_entry)),
@@ -548,9 +565,10 @@ public:
 
     // DNodeContainer
     //   constructor: move. Transfers entry point and size.
-    D_CONSTEXPR DNodeContainer(
-            DNodeContainer&& _other
-        ) noexcept
+    D_CONSTEXPR
+    DNodeContainer(
+        DNodeContainer&& _other
+    ) noexcept
             : m_entry(
                   OwnershipPolicy::template make_null<NodeType>()),
               m_size(_other.m_size),
@@ -574,8 +592,8 @@ public:
                  OwnershipPolicy::copyable &&
                  std::is_void<Dummy>::value,
                  int> = 0>
-    D_CONSTEXPR DNodeContainer&
-    operator=(
+    D_CONSTEXPR
+    DNodeContainer& operator=(
         const DNodeContainer& _other
     )
     {
@@ -584,7 +602,8 @@ public:
             m_entry = OwnershipPolicy::clone(_other.m_entry);
             m_size  = _other.m_size;
 
-            if constexpr (allocator_traits::propagate_on_container_copy_assignment::value)
+            if constexpr (
+                allocator_traits::propagate_on_container_copy_assignment::value)
             {
                 m_allocator = _other.m_allocator;
             }
@@ -595,8 +614,8 @@ public:
 
     // operator=
     //   assignment: move. Transfers state.
-    D_CONSTEXPR DNodeContainer&
-    operator=(
+    D_CONSTEXPR
+    DNodeContainer& operator=(
         DNodeContainer&& _other
     ) noexcept
     {
@@ -607,7 +626,8 @@ public:
 
             m_size = _other.m_size;
 
-            if constexpr (allocator_traits::propagate_on_container_move_assignment::value)
+            if constexpr (
+                allocator_traits::propagate_on_container_move_assignment::value)
             {
                 m_allocator = static_cast<allocator_type&&>(
                     _other.m_allocator);
@@ -619,52 +639,48 @@ public:
         return *this;
     }
 
-    // -----------------------------------------------------------------
-    // capacity
-    // -----------------------------------------------------------------
-
-    D_CONSTEXPR bool
-    empty() const noexcept
+    // 2.2    Capacity
+    //--------------------------------------------------------------------------
+    D_CONSTEXPR
+    bool empty() const noexcept
     {
         return (m_size == 0);
     }
 
-    D_CONSTEXPR size_type
-    size() const noexcept
+    D_CONSTEXPR
+    size_type size() const noexcept
     {
         return m_size;
     }
 
-    D_CONSTEXPR size_type
-    max_size() const noexcept
+    D_CONSTEXPR
+    size_type max_size() const noexcept
     {
         return allocator_traits::max_size(m_allocator);
     }
 
-    // -----------------------------------------------------------------
-    // entry point access (topology-neutral)
-    // -----------------------------------------------------------------
-
+    // 2.3    Entry point access (topology-neutral)
+    //--------------------------------------------------------------------------
     // entry_point
     //   returns a mutable pointer to the entry node. Derived types alias this:
     // root() for trees, head() for lists.
-    D_CONSTEXPR node_type*
-    entry_point() noexcept
+    D_CONSTEXPR
+    node_type* entry_point() noexcept
     {
         return OwnershipPolicy::get(m_entry);
     }
 
     // entry_point (const)
-    D_CONSTEXPR const node_type*
-    entry_point() const noexcept
+    D_CONSTEXPR
+    const node_type* entry_point() const noexcept
     {
         return OwnershipPolicy::get_const(m_entry);
     }
 
     // has_entry
     //   returns true if the entry point is non-null.
-    D_CONSTEXPR bool
-    has_entry() const noexcept
+    D_CONSTEXPR
+    bool has_entry() const noexcept
     {
         return (!OwnershipPolicy::is_null(m_entry));
     }
@@ -672,27 +688,23 @@ public:
     // entry_storage_ref
     //   returns a reference to the underlying storage. Advanced usage - prefer
     // the typed accessors.
-    entry_storage&
-    entry_storage_ref() noexcept
+    entry_storage& entry_storage_ref() noexcept
     {
         return m_entry;
     }
 
-    const entry_storage&
-    entry_storage_ref() const noexcept
+    const entry_storage& entry_storage_ref() const noexcept
     {
         return m_entry;
     }
 
-    // -----------------------------------------------------------------
-    // entry point mutation
-    // -----------------------------------------------------------------
-
+    // 2.4    Entry point mutation
+    //--------------------------------------------------------------------------
     // set_entry (raw pointer)
     //   for non-owning: sets the entry directly.
     //   for owning: takes ownership of the pointer.
-    D_CONSTEXPR void
-    set_entry(
+    D_CONSTEXPR
+    void set_entry(
         node_type* _node
     ) noexcept(!OwnershipPolicy::owns)
     {
@@ -708,8 +720,7 @@ public:
                  std::is_same<Dummy,
                               DUniqueOwningPolicy>::value,
                  int> = 0>
-    void
-    adopt_entry(
+    void adopt_entry(
         std::unique_ptr<node_type> _node
     )
     {
@@ -725,8 +736,7 @@ public:
                  std::is_same<Dummy,
                               DSharedOwningPolicy>::value,
                  int> = 0>
-    void
-    share_entry(
+    void share_entry(
         std::shared_ptr<node_type> _node
     )
     {
@@ -737,8 +747,7 @@ public:
 
     // release_entry
     //   releases ownership and returns the raw pointer.
-    node_type*
-    release_entry()
+    node_type* release_entry()
     {
         node_type* released = OwnershipPolicy::release(m_entry);
         m_size = 0;
@@ -746,12 +755,10 @@ public:
         return released;
     }
 
-    // -----------------------------------------------------------------
-    // size mutation
-    // -----------------------------------------------------------------
-
-    D_CONSTEXPR void
-    set_size(
+    // 2.5    Size mutation
+    //--------------------------------------------------------------------------
+    D_CONSTEXPR
+    void set_size(
         size_type _new_size
     ) noexcept
     {
@@ -760,28 +767,26 @@ public:
         return;
     }
 
-    D_CONSTEXPR void
-    increment_size() noexcept
+    D_CONSTEXPR
+    void increment_size() noexcept
     {
         ++m_size;
 
         return;
     }
 
-    D_CONSTEXPR void
-    decrement_size() noexcept
+    D_CONSTEXPR
+    void decrement_size() noexcept
     {
         --m_size;
 
         return;
     }
 
-    // -----------------------------------------------------------------
-    // clear
-    // -----------------------------------------------------------------
-
-    D_CONSTEXPR void
-    clear() noexcept(!OwnershipPolicy::owns)
+    // 2.6    Clear
+    //--------------------------------------------------------------------------
+    D_CONSTEXPR
+    void clear() noexcept(!OwnershipPolicy::owns)
     {
         OwnershipPolicy::reset(m_entry);
         m_size = 0;
@@ -789,12 +794,10 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    // swap
-    // -----------------------------------------------------------------
-
-    D_CONSTEXPR void
-    swap(
+    // 2.7    Swap
+    //--------------------------------------------------------------------------
+    D_CONSTEXPR
+    void swap(
         DNodeContainer& _other
     ) noexcept
     {
@@ -810,22 +813,19 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    // allocator
-    // -----------------------------------------------------------------
-
-    D_CONSTEXPR allocator_type
-    get_allocator() const noexcept
+    // 2.8    Allocator
+    //--------------------------------------------------------------------------
+    D_CONSTEXPR
+    allocator_type get_allocator() const noexcept
     {
         return m_allocator;
     }
 
-    // -----------------------------------------------------------------
-    // comparison
-    // -----------------------------------------------------------------
-
-    D_CONSTEXPR friend bool
-    operator==(
+    // 2.9    Comparison
+    //--------------------------------------------------------------------------
+    D_CONSTEXPR
+    friend
+    bool operator==(
         const DNodeContainer& _a,
         const DNodeContainer& _b
     ) noexcept
@@ -834,8 +834,9 @@ public:
                  _a.m_size        == _b.m_size );
     }
 
-    D_CONSTEXPR friend bool
-    operator!=(
+    D_CONSTEXPR
+    friend
+    bool operator!=(
         const DNodeContainer& _a,
         const DNodeContainer& _b
     ) noexcept
@@ -858,7 +859,7 @@ private:
 //   alias: DNodeContainer with unique_owning_policy.
 template<typename ValueType,
          typename NodeType,
-         typename Allocator   = std::allocator<NodeType>,
+         typename Allocator  = std::allocator<NodeType>,
          typename LockPolicy = void>
 using DOwningNodeContainer =
     DNodeContainer<ValueType,
@@ -871,7 +872,7 @@ using DOwningNodeContainer =
 //   alias: DNodeContainer with shared_owning_policy.
 template<typename ValueType,
          typename NodeType,
-         typename Allocator   = std::allocator<NodeType>,
+         typename Allocator  = std::allocator<NodeType>,
          typename LockPolicy = void>
 using DSharedNodeContainer =
     DNodeContainer<ValueType,

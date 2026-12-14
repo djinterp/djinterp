@@ -1,46 +1,57 @@
 /*******************************************************************************
 * djinterp [container]                                  sequential_container.hpp
 *
-* CRTP base for sequential (order-preserving) containers.
-*   A sequential container is any container for which element order is
-* defined and stable.  This includes:
-*   - arrays (C arrays, std::array, std::vector, std::deque)
-*   - lists (std::list, std::forward_list)
-*   - strings (std::string, std::string_view)
-*   - custom ordered containers (stacks, queues, ring buffers)
+* Sequential containers: a defined, stable element order.
+*   A sequential container is any container for which element order is defined
+* and stable. This includes:
+*     - arrays (C arrays, std::array, std::vector, std::deque)
+*     - lists (std::list, std::forward_list)
+*     - strings (std::string, std::string_view)
+*     - custom ordered containers (stacks, queues, ring buffers)
+*   It does not include:
+*     - unordered associative containers (std::unordered_map/set)
+*     - cyclic graphs (no stable "first" element)
+*     - multisets (iteration order is defined by comparator, not
+*       insertion - use is_sorted_container instead)
+*   The CRTP base provides order-dependent operations that work on any
+* sequential container without knowing its storage layout:
+*     - positional access (at, front, )
+*     - slicing (sub-range extraction)
+*     - rotation and reversal
+*     - shift operations (logical shift left/right by N positions)
+*     - order predicates (is_sorted, is_palindrome, etc.)
+*   Derived classes implement the storage and expose begin()/end(). This base
+* never allocates or owns data.
 *
-*   It does NOT include:
-*   - unordered associative containers (std::unordered_map/set)
-*   - cyclic graphs (no stable "first" element)
-*   - multisets (iteration order is defined by comparator, not
-*     insertion - use is_sorted_container instead)
+* HOW TO USE
+* ----------
+*   Include it and ask is_sequential_container<T> or sequential_kind<T>, or
+* derive a container from DSequentialBase<Derived> for positional access,
+* rotation, shifts and the order predicates.
 *
-*   The CRTP base provides order-dependent operations that work on
-* any sequential container without knowing its storage layout:
-*   - positional access (at, front, )
-*   - slicing (sub-range extraction)
-*   - rotation and reversal
-*   - shift operations (logical shift left/right by N positions)
-*   - order predicates (is_sorted, is_palindrome, etc.)
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   Derived classes implement the storage and expose begin()/end().
-* This base never allocates or owns data.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/sequential_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Sequential Container Traits
+1.  SEQUENTIAL CONTAINER TRAITS
     ---------------------------
 2.  DSequentialBase (CRTP)
     ----------------------
-3.  Free-Function Order Algorithms
+3.  FREE-FUNCTION ORDER ALGORITHMS
     ------------------------------
 */
 
@@ -54,22 +65,24 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <algorithm>    // std::fill, std::is_sorted, std::move
+#include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <iterator>     // std::begin, std::end, std::advance
+#include <type_traits>  // std::enable_if, std::false_type
+#include <utility>      // std::declval, std::move
 // djinterp
-#include "../djinterp.hpp"
-#include "./traits/container_traits.hpp"
-#include "./iterator/iterator_traits.hpp"
+#include "../djinterp.hpp"                 // framework root
+#include "./traits/container_traits.hpp"   // is_iterable_container,
+                                           // has_data_accessor
+#include "./iterator/iterator_traits.hpp"  // is_random_access_iterable,
+                                           // is_bidirectional_iterable
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Sequential Container Traits
+// 1.  SEQUENTIAL CONTAINER TRAITS
 //==============================================================================
 
 // is_sequential_container
@@ -190,7 +203,8 @@ struct sequential_kind
 };
 
 template<typename Type>
-inline constexpr DSequentialKind sequential_kind_v = sequential_kind<Type>::value;
+inline constexpr DSequentialKind sequential_kind_v =
+    sequential_kind<Type>::value;
 
 
 //==============================================================================
@@ -209,6 +223,7 @@ class DSequentialBase
 {
 protected:
     DSequentialBase() = default;
+
     ~DSequentialBase() = default;
 
 private:
@@ -320,6 +335,7 @@ public:
         std::reverse(
             std::begin(m_self()),
             std::end(m_self()));
+        return;
     }
 
     // rotate_left
@@ -337,6 +353,7 @@ public:
             std::begin(m_self()),
             bg,
             std::end(m_self()));
+        return;
     }
 
     // rotate_right
@@ -353,6 +370,7 @@ public:
         }
 
         rotate_left(sz - (_n % sz));
+        return;
     }
 
     // shift_left
@@ -389,6 +407,7 @@ public:
         std::fill(tail,
                   std::end(m_self()),
                   _fill);
+        return;
     }
 
     // shift_right
@@ -427,12 +446,13 @@ public:
         std::fill(std::begin(m_self()),
                   head,
                   _fill);
+        return;
     }
 };
 
 
 //==============================================================================
-// 3.  Free-Function Order Algorithms
+// 3.  FREE-FUNCTION ORDER ALGORITHMS
 //==============================================================================
 // Non-member algorithms that work on any sequential
 // container.
@@ -441,13 +461,16 @@ public:
 //   function: true if _container begins with _prefix.
 template<typename Container,
          typename Prefix>
-inline typename std::enable_if<
+inline
+typename std::enable_if<
     is_sequential_container_v<Container> &&
     is_sequential_container_v<Prefix>,
     bool
 >::type
-starts_with(const Container& _container,
-            const Prefix&    _prefix)
+starts_with(
+    const Container& _container,
+    const Prefix&    _prefix
+)
 {
     auto c_it  = std::begin(_container);
     auto c_end = std::end(_container);
@@ -470,13 +493,16 @@ starts_with(const Container& _container,
 // iteration.
 template<typename Container,
          typename Suffix>
-inline typename std::enable_if<
+inline
+typename std::enable_if<
     is_sequential_container_v<Container> &&
     is_sequential_container_v<Suffix>,
     bool
 >::type
-ends_with(const Container& _container,
-          const Suffix&    _suffix)
+ends_with(
+    const Container& _container,
+    const Suffix&    _suffix
+)
 {
     auto c_sz = _container.size();
     auto s_sz = _suffix.size();
@@ -508,13 +534,16 @@ ends_with(const Container& _container,
 // _container.
 template<typename Container,
          typename Sub>
-inline typename std::enable_if<
+inline
+typename std::enable_if<
     is_sequential_container_v<Container> &&
     is_sequential_container_v<Sub>,
     bool
 >::type
-contains_subsequence(const Container& _container,
-                     const Sub&       _sub)
+contains_subsequence(
+    const Container& _container,
+    const Sub&       _sub
+)
 {
     return (std::search(
         std::begin(_container),

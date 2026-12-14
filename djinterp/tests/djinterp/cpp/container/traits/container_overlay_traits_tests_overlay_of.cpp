@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]             container_overlay_traits_tests_overlay_of.cpp
 *
-*   Section IV - overlay_of, the overlay a container actually wears, assembled
+*   Section 4 - overlay_of, the overlay a container actually wears, assembled
 * from the per-axis verdicts (mu from multiplicity; gamma / delta from
 * boundedness; eta / sigma local).  Every restriction member is checked across a
 * representative spread, value() is confirmed to materialise them faithfully,
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_overlay_of.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

@@ -1,132 +1,109 @@
 /*******************************************************************************
 * djinterp [container]                                     radix_tree_common.hpp
 *
-* Radix tree shared core  (the traits module is FOLDED IN):
+* What both radix trees share: key traits, options, prefixes and nodes.
 *   Everything text_radix_tree and binary_radix_tree share: key traits, node
 * shape traits, the option surface, the prefix utilities, the node bases, and
-* the traversal frame.  radix_tree_traits.hpp is GONE - its contents are
-* sections I-IV below.
-*
-* ============================================================================
-* WHAT CHANGED, AND WHY
-* ============================================================================
-*   1. THE TRAITS HEADER COULD NOT COEXIST WITH THE FRAMEWORK.  It opened
-*      `namespace djinterp` and redefined void_t and clean_t there, on the
-*      stated grounds of staying "standalone (no dependency on djinterp.hpp)".
-*      But djinterp.hpp ALREADY defines both, in that same namespace.  Any
-*      translation unit including djinterp.hpp and radix_tree_traits.hpp is
-*      ill-formed:
-*
-*          error: conflicting declaration of template
-*                 'template<class ...> using djinterp::void_t = void'
-*
-*      Standalone bought a header that cannot be used with the framework it is
-*      part of.  Folded in; both names now come from djinterp.hpp.
-*
-*   2. A SECOND, PARALLEL, FRAMEWORK-WIDE OPTION SYSTEM.  DContainerOption
-*      described itself as "the shared bitmask controlling mutability,
-*      ordering, and storage strategy for EVERY djinterp container" - but
-*      container_options.hpp already holds that office, with nine type-level
-*      axes.  The three DContainerOption axes are not merely similar to three
-*      of them, they are the SAME THREE, re-encoded as bits:
-*
-*          writable / immutable / compile_time
-*                            ==  container_lifetime{mutable_storage,
-*                                                   immutable,
-*                                                   constexpr_storage}
-*          ordered / unordered
-*                            ==  DContainerOrdering{ordered, unordered}
-*          fixed_size / dynamic_size
-*                            ==  DContainerStorageKind{static_storage,
-*                                                       dynamic_storage}
-*
-*      And it is not just duplication.  A bitmask over three axes CANNOT SAY
-*      THE ONE THING A RADIX TREE MOST NEEDS TO SAY - that a key maps to at
-*      most one value.  That is the MULTIPLICITY axis, DContainerOption has no
-*      such axis, and multiplicity is exactly the condition under which this
-*      container is addressable at all (see THE SPEC).  The framework's axes
-*      are now the source of truth; DContainerOption is retained as a bridge
-*      (section V) so the two trees keep compiling while they are ported.
-*
-*   3. A POINTER KEY PASSED THE TRAIT AND THEN FAILED TO COMPILE.
-*      is_binary_key admitted pointers -
-*
-*          ( is_integral<T> || is_pointer<T> ) && is_trivially_copyable<T>
-*
-*      - and enable_if_binary_key therefore ENABLED bit_at<T*> and
-*      binary_prefix_length<T*>, whose bodies do `_key >> n`. You cannot shift
-*      a pointer:
-*
-*          error: invalid 'static_cast' from type 'long unsigned int'
-*                 to type 'int*'
-*
-*      The trait's contract and the utilities' contract disagreed, and the
-*      disagreement was a hard error at the first pointer key - which is a
-*      shame, because interning pointers is one of the things a binary radix
-*      tree is FOR.  Bit work now goes through key_bits_t (section I), which
-*      carries a key's bit pattern as an unsigned integer: integral keys keep
-*      their bits, pointers become uintptr_t.  Pointer keys now work.
-*
-*   4. C++17 WAS REQUIRED FOR NO REASON.  std::bool_constant (8 uses) and
-*      inline variables (27) are C++17; re_std::bool_constant is C++11+ and the
-*      framework already gates inline variables.  The binary half of this
-* module now builds at C++14, and so does the TEXT half: its
-* re_std::string_view is back-ported to C++98 (see the note at the includes).
-* 5. HOUSE STYLE.
-* #pragma once -> include guards; raw `namespace djinterp {` -> NS_DJINTERP;
-* PascalCase DContainerOption / DRadixKeyCategory -> snake_case (the old
-* spellings are kept as aliases); the two D_RADIX_* object-like macros ->
-* constants that respect scope.
-* ============================================================================
-* THE SPEC: A RADIX TREE IS THE ADDRESSABILITY AXIS, MADE LITERAL
-* ============================================================================
-*   Every other container has to be ASKED what a node's address is.  Here you
-* do not ask, because THE KEY IS THE ADDRESS.  Not "maps to" it, not "encodes"
-* it - a node's address is the concatenation of the edge labels from the
-* root,
-* and that concatenation IS the key you looked it up with.  find() is resolve.
-* The round trip, find(key_of(n)) == n, is not a property this container has;
-* it is the container's entire reason to exist.
-*
-*   SEPARATION IS STRUCTURAL.  Children are indexed BY FIRST BYTE (text) or BY
-* NEXT BIT (binary).  Two children of one node therefore CANNOT share a first
-* byte - not "must not", cannot: there is one slot per byte and a second
-* child
-* would have to occupy the same one.  The multiplicity restriction mu_1 is not
-* enforced here, it is UNREPRESENTABLE to violate.  That is the strongest form
+* the traversal frame. radix_tree_traits.hpp is gone - its contents are sections
+* I-IV below.
+*   What changed, and why:
+*     1. The traits header could not coexist with the framework. It opened
+*        `namespace djinterp` and redefined void_t and clean_t there, on the
+*        stated grounds of staying "standalone (no dependency on djinterp.hpp)".
+*        But djinterp.hpp already defines both, in that same namespace. Any
+*        translation unit including djinterp.hpp and radix_tree_traits.hpp is
+*        ill-formed:
+*            error: conflicting declaration of template
+*                   'template<class ...> using djinterp::void_t = void'
+*        Standalone bought a header that cannot be used with the framework it is
+*        part of. Folded in; both names now come from djinterp.hpp.
+*     2. A second, parallel, framework-wide option system. DContainerOption
+*        described itself as "the shared bitmask controlling mutability,
+*        ordering, and storage strategy for every djinterp container" - but
+*        container_options.hpp already holds that office, with nine type-level
+*        axes. The three DContainerOption axes are not merely similar to three
+*        of them, they are the same three, re-encoded as bits:
+*            writable / immutable / compile_time
+*                ==  container_lifetime{mutable_storage, immutable,
+*                                       constexpr_storage}
+*            ordered / unordered
+*                ==  DContainerOrdering{ordered, unordered}
+*            fixed_size / dynamic_size
+*                ==  DContainerStorageKind{static_storage, dynamic_storage}
+*        And it is not just duplication. A bitmask over three axes cannot say
+*        the one thing a radix tree most needs to say - that a key maps to at
+*        most one value. That is the multiplicity axis, DContainerOption has no
+*        such axis, and multiplicity is exactly the condition under which this
+*        container is addressable at all (see the spec). The framework's axes
+*        are now the source of truth; DContainerOption is retained as a bridge
+*        (section 5.1) so the two trees keep compiling while they are ported.
+*     3. A pointer key passed the trait and then failed to compile.
+*        is_binary_key admitted pointers -
+*            ( is_integral<T> || is_pointer<T> ) && is_trivially_copyable<T>
+*        - and enable_if_binary_key therefore enabled bit_at<T*> and
+*        binary_prefix_length<T*>, whose bodies do `_key >> n`. You cannot shift
+*        a pointer:
+*            error: invalid 'static_cast' from type 'long unsigned int'
+*                   to type 'int*'
+*        The trait's contract and the utilities' contract disagreed, and the
+*        disagreement was a hard error at the first pointer key - which is a
+*        shame, because interning pointers is one of the things a binary radix
+*        tree is for. Bit work now goes through key_bits_t (section 1), which
+*        carries a key's bit pattern as an unsigned integer: integral keys keep
+*        their bits, pointers become uintptr_t. Pointer keys now work.
+*     4. C++17 was required for no reason. std::bool_constant (8 uses) and
+*        inline variables (27) are C++17; re_std::bool_constant is C++11+ and
+*        the framework already gates inline variables. The binary half of this
+*        module now builds at C++14, and so does the text half: its
+*        re_std::string_view is back-ported to C++98 (see the note at the
+*        includes).
+*     5. House style. #pragma once -> include guards; raw `namespace djinterp {`
+*        -> NS_DJINTERP; PascalCase DContainerOption / DRadixKeyCategory ->
+*        snake_case (the old spellings are kept as aliases); the two D_RADIX_*
+*        object-like macros -> constants that respect scope.
+*   The spec: a radix tree is the addressability axis, made literal. Every other
+* container has to be asked what a node's address is. Here you do not ask,
+* because the key is the address. Not "maps to" it, not "encodes" it - a node's
+* address is the concatenation of the edge labels from the root, and that
+* concatenation is the key you looked it up with. find() is resolve. The round
+* trip, find(key_of(n)) == n, is not a property this container has; it is the
+* container's entire reason to exist.
+*   Separation is structural. Children are indexed by first byte (text) or by
+* next bit (binary). Two children of one node therefore cannot share a first
+* byte - not "must not", cannot: there is one slot per byte and a second child
+* would have to occupy the same one. The multiplicity restriction mu_1 is not
+* enforced here, it is unrepresentable to violate. That is the strongest form
 * separation can take, and it is precisely why a trie resolves in a single
 * descent with no backtracking: at every node, the next byte of the key picks
 * the one child that can possibly match.
-*
-*   common_prefix_length IS THE MEET. The longest common prefix of two keys is
-* their greatest lower bound in the prefix order - their lca.  It is not a
-* string-comparison helper that happens to be useful; it is the meet,
-* computed.
+*   common_prefix_length is the meet. The longest common prefix of two keys is
+* their greatest lower bound in the prefix order - their lca. It is not a
+* string-comparison helper that happens to be useful; it is the meet, computed.
 * text_prefix_compare's four flags (key_consumed / edge_consumed / exact /
 * neither) are the four possible positions of that meet relative to the two
 * words, and they are exactly the four cases a descent must distinguish.
-*
-*   PATH COMPRESSION PRESERVES ADDRESSES - WHICH IS WHY IT IS ALLOWED.
+*   Path compression preserves addresses - which is why it is allowed.
 * Collapsing a chain of single-child nodes into one edge with a longer label
-* re-BRACKETS the concatenation of labels; it does not change the
-* concatenation.  The address is the concatenation.  So compression is an
-* address-preserving transformation, and that - not the memory saving - is
-* what makes it sound.  Edge SPLITTING is its inverse, and the place you split
-* is THE MEET: exactly where the shared prefix ends, which is exactly what
-* common_prefix_length returns.  The two operations are the same theorem read
-* in opposite directions.
+* re-brackets the concatenation of labels; it does not change the concatenation.
+* The address is the concatenation. So compression is an address-preserving
+* transformation, and that - not the memory saving - is what makes it sound.
+* Edge splitting is its inverse, and the place you split is the meet: exactly
+* where the shared prefix ends, which is exactly what common_prefix_length
+* returns. The two operations are the same theorem read in opposite directions.
 *
-* Contents:
-*   I.    key traits            (text / binary / key_bits_t / bit width)
-*   II.   key category
-*   III.  node shape traits
-*   IV.   container interface traits
-*   V.    options              (the framework's axes; DContainerOption bridge)
-*   VI.   text prefix utilities   - THE MEET
-*   VII.  binary prefix utilities - THE MEET, bitwise
-*   VIII. node types
-*   IX.   traversal frame
-*   X.    constants
+* HOW TO USE
+* ----------
+*   Included by text_radix_tree.hpp and binary_radix_tree.hpp; ask is_text_key,
+* is_binary_key and is_radix_node, and compute a meet with common_prefix_length
+* or binary_prefix_length.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp
@@ -140,18 +117,23 @@ TABLE OF CONTENTS
 =================
 1.  KEY TRAITS
     ----------
+    1.  Sfinae guards
+    2.  key_bits_t - the bit carrier
+    3.  key_bit_width
 2.  KEY CATEGORY
     ------------
 3.  NODE SHAPE TRAITS
     -----------------
 4.  CONTAINER INTERFACE TRAITS
     --------------------------
+    1.  _v shorthands
 5.  OPTIONS
     -------
-6.  TEXT PREFIX UTILITIES  -  THE MEET
-    ----------------------------------
-7.  BINARY PREFIX UTILITIES  -  THE MEET, BITWISE
-    ---------------------------------------------
+    1.  DContainerOption (bridge - retained, deprecated)
+6.  TEXT PREFIX UTILITIES - THE MEET
+    --------------------------------
+7.  BINARY PREFIX UTILITIES - THE MEET, BITWISE
+    -------------------------------------------
 8.  NODE TYPES
     ----------
 9.  TRAVERSAL FRAME
@@ -160,8 +142,8 @@ TABLE OF CONTENTS
     ---------
 */
 
-#ifndef DJINTERP_CONTAINER_TREE_RADIX_RADIX_TREE_COMMON_HPP
-#define DJINTERP_CONTAINER_TREE_RADIX_RADIX_TREE_COMMON_HPP 1
+#ifndef DJINTERP_CONTAINER_TREE_RADIX_TREE_COMMON_HPP
+#define DJINTERP_CONTAINER_TREE_RADIX_TREE_COMMON_HPP 1
 
 // FLOOR, FOR NOW: below C++14 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -171,24 +153,23 @@ TABLE OF CONTENTS
 
 #ifndef __cplusplus
     #error "radix_tree_common.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::enable_if, std::is_pointer, std::false_type
 // djinterp
-#include "../../../djinterp.hpp"                            // void_t, clean_t
-#include "../../container_options.hpp"                      // the nine axes
+#include "../../../djinterp.hpp"        // framework root
+#include "../../container_options.hpp"  // the nine axes
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uintptr_t
-#include "../../../../../re_std/cpp/type_traits/bool_constant.hpp"  // portable,
-                                                                // C++11+
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"            // re_std::uintptr_t
+#include "../../../../../re_std/cpp/type_traits/bool_constant.hpp"  // re_std::bool_constant
 // re_std::string_view - basic_string_view<char>, back-ported to C++98. This
 // used to be std::string_view, which is C++17, and the TEXT half of this
 // module was gated away below that. THE GATE IS GONE: re_std back-ports the
 // view, so text keys now work everywhere binary keys do, and nothing here has
 // a C++17 floor any more.
-#include "../../../../../re_std/cpp/string_view/string_view_typedefs.hpp"
+#include "../../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // string_view
 
 // D_RADIX_HAVE_TEXT_KEYS
 //   retained, and now always 1, so a downstream #if on it still compiles.
@@ -260,10 +241,8 @@ struct is_binary_key
             std::is_trivially_copyable<Type>::value )>
 {};
 
-// ---------------------------------------------------------------------------
-//  SFINAE guards
-// ---------------------------------------------------------------------------
-
+// 1.1    Sfinae guards
+//------------------------------------------------------------------------------
 #if D_RADIX_HAVE_TEXT_KEYS
 
 template<typename Type>
@@ -276,10 +255,8 @@ template<typename Type>
 using enable_if_binary_key =
     typename std::enable_if<is_binary_key<Type>::value>::type;
 
-// ---------------------------------------------------------------------------
-//  key_bits_t  - the bit carrier
-// ---------------------------------------------------------------------------
-
+// 1.2    key_bits_t - the bit carrier
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // key_bits_of
@@ -288,7 +265,7 @@ NS_INTERNAL
     // and a signed key's sign bit does not smear); a pointer key becomes
     // uintptr_t.
     template<typename Type,
-             bool IsPointer = std::is_pointer<Type>::value>
+             bool     IsPointer = std::is_pointer<Type>::value>
     struct key_bits_of
     {
         using type = typename std::make_unsigned<Type>::type;
@@ -328,7 +305,10 @@ NS_INTERNAL
     // not selected is never instantiated, so it is never checked - C++11.
     template<typename Key>
     D_CONSTEXPR_INLINE key_bits_t<Key>
-    key_bits_impl(Key _key, std::true_type /*pointer*/) D_NOEXCEPT
+    key_bits_impl(
+        Key            _key,
+        std::true_type /*pointer*/
+    ) D_NOEXCEPT
     {
         return static_cast<key_bits_t<Key>>(
             reinterpret_cast<re_std::uintptr_t>(_key));
@@ -336,7 +316,10 @@ NS_INTERNAL
 
     template<typename Key>
     D_CONSTEXPR_INLINE key_bits_t<Key>
-    key_bits_impl(Key _key, std::false_type /*integral*/) D_NOEXCEPT
+    key_bits_impl(
+        Key             _key,
+        std::false_type /*integral*/
+    ) D_NOEXCEPT
     {
         return static_cast<key_bits_t<Key>>(_key);
     }
@@ -359,10 +342,8 @@ key_bits(
         _key, typename std::is_pointer<Key>::type());
 }
 
-// ---------------------------------------------------------------------------
-//  key_bit_width
-// ---------------------------------------------------------------------------
-
+// 1.3    key_bit_width
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     template<typename Type,
@@ -474,7 +455,8 @@ struct radix_key_category_of
 
 NS_INTERNAL
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_radix_value_helper
     {
         static D_CONSTEXPR bool value = false;
@@ -487,7 +469,8 @@ NS_INTERNAL
         static D_CONSTEXPR bool value = true;
     };
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_radix_children_helper
     {
         static D_CONSTEXPR bool value = false;
@@ -531,7 +514,8 @@ struct is_radix_node
 
 NS_INTERNAL
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_options_type_helper
     {
         static D_CONSTEXPR bool value = false;
@@ -544,7 +528,8 @@ NS_INTERNAL
         static D_CONSTEXPR bool value = true;
     };
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_option_flags_helper
     {
         static D_CONSTEXPR bool value = false;
@@ -577,9 +562,8 @@ struct is_radix_tree_base
             has_radix_value<Type>::value )>
 {};
 
-// ---------------------------------------------------------------------------
-//  _v shorthands
-// ---------------------------------------------------------------------------
+// 4.1    _v shorthands
+//------------------------------------------------------------------------------
 //   Inline variables are C++17.  The framework gates them; so do we, and the
 // ::value form below C++17 is always available.  (The old header wrote 27 of
 // these ungated, which is one of the reasons it could not build at C++14.)
@@ -658,10 +642,8 @@ D_STATIC_CONSTEXPR DContainerStructure radix_axis_structure =
 D_STATIC_CONSTEXPR DContainerMultiplicity radix_axis_multiplicity =
     DContainerMultiplicity::unique;
 
-// ---------------------------------------------------------------------------
-//  DContainerOption  (bridge - retained, deprecated)
-// ---------------------------------------------------------------------------
-
+// 5.1    DContainerOption (bridge - retained, deprecated)
+//------------------------------------------------------------------------------
 // DContainerOption
 //   enum: the legacy bitmask. Each axis maps ONTO the framework's, exactly:
 //
@@ -698,7 +680,8 @@ using container_option = DContainerOption;
 // --- bitwise operators ---
 
 D_CONSTEXPR_INLINE
-DContainerOption operator|(
+DContainerOption
+operator|(
     DContainerOption _lhs,
     DContainerOption _rhs
 ) D_NOEXCEPT
@@ -708,7 +691,8 @@ DContainerOption operator|(
 }
 
 D_CONSTEXPR_INLINE
-DContainerOption operator&(
+DContainerOption
+operator&(
     DContainerOption _lhs,
     DContainerOption _rhs
 ) D_NOEXCEPT
@@ -718,7 +702,8 @@ DContainerOption operator&(
 }
 
 D_CONSTEXPR_INLINE
-DContainerOption operator^(
+DContainerOption
+operator^(
     DContainerOption _lhs,
     DContainerOption _rhs
 ) D_NOEXCEPT
@@ -728,7 +713,8 @@ DContainerOption operator^(
 }
 
 D_CONSTEXPR_INLINE
-DContainerOption operator~(
+DContainerOption
+operator~(
     DContainerOption _v
 ) D_NOEXCEPT
 {
@@ -736,7 +722,8 @@ DContainerOption operator~(
 }
 
 inline
-DContainerOption& operator|=(
+DContainerOption&
+operator|=(
     DContainerOption& _lhs,
     DContainerOption  _rhs
 ) D_NOEXCEPT
@@ -747,7 +734,8 @@ DContainerOption& operator|=(
 }
 
 inline
-DContainerOption& operator&=(
+DContainerOption&
+operator&=(
     DContainerOption& _lhs,
     DContainerOption  _rhs
 ) D_NOEXCEPT
@@ -788,7 +776,8 @@ D_STATIC_CONSTEXPR DContainerOption container_option_storage_mask =
 // --- axis extraction ---
 
 D_CONSTEXPR_INLINE
-DContainerOption container_option_mutability(
+DContainerOption
+container_option_mutability(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
@@ -796,7 +785,8 @@ DContainerOption container_option_mutability(
 }
 
 D_CONSTEXPR_INLINE
-DContainerOption container_option_ordering(
+DContainerOption
+container_option_ordering(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
@@ -804,7 +794,8 @@ DContainerOption container_option_ordering(
 }
 
 D_CONSTEXPR_INLINE
-DContainerOption container_option_storage(
+DContainerOption
+container_option_storage(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
@@ -812,7 +803,8 @@ DContainerOption container_option_storage(
 }
 
 D_CONSTEXPR_INLINE
-bool container_option_has(
+bool
+container_option_has(
     DContainerOption _flags,
     DContainerOption _bit
 ) D_NOEXCEPT
@@ -827,7 +819,8 @@ NS_INTERNAL
     // popcount_constexpr
     //   Kernighan. One iteration per SET bit.
     D_CONSTEXPR_CPP14_INLINE
-    std::size_t popcount_constexpr(
+    std::size_t
+    popcount_constexpr(
         unsigned _v
     ) D_NOEXCEPT
     {
@@ -850,7 +843,8 @@ NS_END  // internal
 // structurally impossible: you cannot pass two lifetimes to
 // options_container_base, so there is nothing to validate.
 D_CONSTEXPR_CPP14_INLINE
-bool container_option_axis_valid(
+bool
+container_option_axis_valid(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
@@ -866,7 +860,8 @@ bool container_option_axis_valid(
 // radix_tree_option_resolve
 //   fills unset axes with radix-tree defaults.
 D_CONSTEXPR_INLINE
-DContainerOption radix_tree_option_resolve(
+DContainerOption
+radix_tree_option_resolve(
     DContainerOption _flags,
     std::size_t      _capacity
 ) D_NOEXCEPT
@@ -892,7 +887,8 @@ DContainerOption radix_tree_option_resolve(
 //   map a legacy bitmask onto the framework axis it always meant. Port through
 // these, then drop the bitmask.
 D_CONSTEXPR_INLINE
-DContainerLifetime radix_lifetime_of(
+DContainerLifetime
+radix_lifetime_of(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
@@ -904,7 +900,8 @@ DContainerLifetime radix_lifetime_of(
 }
 
 D_CONSTEXPR_INLINE
-DContainerOrdering radix_ordering_of(
+DContainerOrdering
+radix_ordering_of(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
@@ -914,7 +911,8 @@ DContainerOrdering radix_ordering_of(
 }
 
 D_CONSTEXPR_INLINE
-DContainerStorageKind radix_storage_kind_of(
+DContainerStorageKind
+radix_storage_kind_of(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
@@ -925,7 +923,7 @@ DContainerStorageKind radix_storage_kind_of(
 
 
 //==============================================================================
-// 6.  TEXT PREFIX UTILITIES  -  THE MEET
+// 6.  TEXT PREFIX UTILITIES - THE MEET
 //==============================================================================
 
 #if D_RADIX_HAVE_TEXT_KEYS
@@ -938,14 +936,12 @@ DContainerStorageKind radix_storage_kind_of(
 //
 //     exact key == edge the meet is BOTH words: found it
 //     key_consumed key < edge the key runs out inside the edge:
-//                                         the key is a proper prefix; on
-// insert
+//                                         the key is a proper prefix; on insert
 //                                         the edge SPLITS HERE
 //     edge_consumed edge < key the edge runs out inside the key:
 //                                         descend, carry the remainder
 //     neither they diverge the meet is a proper prefix of both:
-//                                         on insert the edge splits at the
-// meet
+//                                         on insert the edge splits at the meet
 //                                         and BOTH get a child
 //
 //   The split point is the meet. Always. That is the whole of edge splitting.
@@ -973,7 +969,8 @@ using text_prefix_match_result = DTextPrefixMatchResult;
 // around this number: it is where you descend to, where you split, and what
 // the lca of two stored keys is.
 D_CONSTEXPR_CPP14_INLINE
-std::size_t common_prefix_length(
+std::size_t
+common_prefix_length(
     re_std::string_view _a,
     re_std::string_view _b
 ) D_NOEXCEPT
@@ -993,7 +990,8 @@ std::size_t common_prefix_length(
 //   computes the meet of _key and _edge and reports which of the four cases
 // the descent is in.
 D_CONSTEXPR_CPP14_INLINE
-DTextPrefixMatchResult text_prefix_compare(
+DTextPrefixMatchResult
+text_prefix_compare(
     re_std::string_view _key,
     re_std::string_view _edge
 ) D_NOEXCEPT
@@ -1012,7 +1010,7 @@ DTextPrefixMatchResult text_prefix_compare(
 
 
 //==============================================================================
-// 7.  BINARY PREFIX UTILITIES  -  THE MEET, BITWISE
+// 7.  BINARY PREFIX UTILITIES - THE MEET, BITWISE
 //==============================================================================
 
 // bit_at
@@ -1086,20 +1084,25 @@ struct DRadixTerminal
     // the mapped value; indeterminate when present == false
     Value m_value;
 
-    D_CONSTEXPR DRadixTerminal() D_NOEXCEPT
+    D_CONSTEXPR
+    DRadixTerminal() D_NOEXCEPT
         : m_present(false),
           m_value()
     {}
 
     D_CONSTEXPR explicit
-    DRadixTerminal(const Value& _v)
+    DRadixTerminal(
+        const Value& _v
+    )
         noexcept(std::is_nothrow_copy_constructible<Value>::value)
         : m_present(true),
           m_value(_v)
     {}
 
     D_CONSTEXPR explicit
-    DRadixTerminal(Value&& _v)
+    DRadixTerminal(
+        Value&& _v
+    )
         noexcept(std::is_nothrow_move_constructible<Value>::value)
         : m_present(true),
           m_value(static_cast<Value&&>(_v))
@@ -1128,7 +1131,8 @@ struct DRadixNodeBase
     // true when a complete key terminates at this node
     bool m_is_terminal;
 
-    D_CONSTEXPR DRadixNodeBase() D_NOEXCEPT
+    D_CONSTEXPR
+    DRadixNodeBase() D_NOEXCEPT
         : parent(nullptr),
           m_is_terminal(false)
     {}
@@ -1153,7 +1157,9 @@ struct DRadixTraversalFrame
     std::size_t m_child_index;
 
     D_CONSTEXPR explicit
-    DRadixTraversalFrame(NodePtr _n) D_NOEXCEPT
+    DRadixTraversalFrame(
+        NodePtr _n
+    ) D_NOEXCEPT
         : m_node(_n),
           m_child_index(0u)
     {}
@@ -1165,7 +1171,7 @@ using radix_traversal_frame = DRadixTraversalFrame<NodePtr>;
 
 
 //==============================================================================
-// 10. CONSTANTS
+// 10.  CONSTANTS
 //==============================================================================
 //   These were object-like macros.  A macro does not respect namespaces, cannot
 // be qualified, and will happily rewrite an unrelated identifier in a header
@@ -1191,4 +1197,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_RADIX_RADIX_TREE_COMMON_HPP
+#endif  // DJINTERP_CONTAINER_TREE_RADIX_TREE_COMMON_HPP

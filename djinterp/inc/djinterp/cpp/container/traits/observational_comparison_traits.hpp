@@ -1,102 +1,87 @@
 /*******************************************************************************
 * djinterp [container]                       observational_comparison_traits.hpp
 *
-*   SFINAE structural traits for OBSERVATIONAL comparison - through which of a
-* container's interface operations two containers can be told apart.  Where
-* container_comparison_traits.hpp answers the ABSTRACT question ("do these
-* have
+* At what content level a container's interface can decide equality.
+*   SFINAE structural traits for observational comparison - through which of a
+* container's interface operations two containers can be told apart. Where
+* container_comparison_traits.hpp answers the abstract question ("do these have
 * equal content / discipline / realization", a matter of fact whether or not
-* anyone can check it), this header answers the OBSERVATIONAL one: given only
+* anyone can check it), this header answers the observational one: given only
 * the operations a type's interface exposes, at what content level can a pair
-* actually be DECIDED equal.  It is "through which operations", not "are they
+* actually be decided equal. It is "through which operations", not "are they
 * equal".
-*
 *   The interface I of a container is its inspection surface - size(), a const
 * iteration, positional at(i)/operator[](i), a membership test contains(x), a
-* per-class count(x). Each basic interface is COMPLETE for exactly one content
+* per-class count(x). Each basic interface is complete for exactly one content
 * level (it decides that level's equality and every coarser one):
-*
-*     { at(.) , shape } -> =str (positional access into a nested shape)
-*     { const iteration } ->  =seq      (the ordered frontier is readable)
-*     { count(.) } -> =bag (per-class multiplicities are readable)
-*     { contains(.) }     ->  =set      (membership is readable)
-*     { size } alone -> size (equal size only; coarser than all four)
-*
-*   THE SHARED-INTERFACE PRINCIPLE.  To compare c and c' one may use only the
-* operations BOTH expose; the decidable comparison is complete for the finest
+*     { at(.), shape }     ->  =str   (positional access into a nested shape)
+*     { const iteration }  ->  =seq   (the ordered frontier is readable)
+*     { count(.) }         ->  =bag   (per-class multiplicities are readable)
+*     { contains(.) }      ->  =set   (membership is readable)
+*     { size } alone       ->  size   (equal size only; coarser than all four)
+*   The shared-interface principle. To compare c and c' one may use only the
+* operations both expose; the decidable comparison is complete for the finest
 * level that shared interface resolves, and no finer. So an iterable container
-* compared with an opaque (non-iterable) one falls from =seq to whatever else
-* is
-* shared - contains -> =set, else size, else identity. An abstract equality
-* the
+* compared with an opaque (non-iterable) one falls from =seq to whatever else is
+* shared - contains -> =set, else size, else identity. An abstract equality the
 * shared interface cannot reach is not false, merely unobservable as things
-* stand; conversion (container_conversion_traits.hpp) is what widens the
-* shared
-* interface.  observational_level_of<C> reports the finest a single type
+* stand; conversion (container_conversion_traits.hpp) is what widens the shared
+* interface. observational_level_of<C> reports the finest a single type
 * resolves; shared_observational_level<A,B> takes the coarser of the two - the
 * principle in one operation.
-*
-*   RELATION TO THE ABSTRACT LEVELS. observational_level's set/bag/seq/str
-* name
+*   Relation to the abstract levels. observational_level's set/bag/seq/str name
 * and rank the identically-named content_level values of
 * container_comparison_traits.hpp, with an extra coarsest content step, size,
-* below them (equal-size, which no content_level names). The two enums are
-* kept
-* distinct - and this header takes no #include on the abstract-comparison
-* header
-* - because the axes are distinct: a std::set's NATIVE content level is set,
-* yet
-* its interface (via iteration) OBSERVATIONALLY resolves seq, since iterating
-* a
-* set yields its canonical order.  That gap is the whole subject here.
-*
-*   STAGE OF A COMPARISON (section V). Each access carries a Lifetime stage;
-* the
-* stage of a comparison is the latest of the accesses it uses (compile-time
-* only
-* when BOTH are), which is the lattice meet of meta/lifetime.hpp - see the
-* note
-* there. The compile-time-iterability of an operand is proxied here by a
-* static
-* size signal (so std::array reads as compile-stage and std::vector as
-* runtime);
+* below them (equal-size, which no content_level names). The two enums are kept
+* distinct - and this header takes no #include on the abstract-comparison header
+* - because the axes are distinct: a std::set's native content level is set, yet
+* its interface (via iteration) observationally resolves seq, since iterating a
+* set yields its canonical order. That gap is the whole subject here.
+*   Stage of a comparison (section 5). Each access carries a Lifetime stage; the
+* stage of a comparison is the latest of the accesses it uses (compile-time only
+* when both are), which is the lattice meet of meta/lifetime.hpp - see the note
+* there. The compile-time-iterability of an operand is proxied here by a static
+* size signal (so std::array reads as compile-stage and std::vector as runtime);
 * the finer container_lifetime lives in constexpr_container_traits.hpp.
+*   Portability. C++11 baseline. contains(x) is a C++20 member for the standard
+* associative containers; the probe is generic and simply reads false for them
+* pre-C++20, which does not change any observational_level_of (an iterable
+* container already resolves seq, finer than set). The `_v` companions degrade
+* with the language as the rest of the trait family's do.
 *
-*   PORTABILITY:
-*   C++11 baseline. contains(x) is a C++20 member for the standard associative
-* containers; the probe is generic and simply reads false for them pre-C++20,
-* which does not change any observational_level_of (an iterable container
-* already resolves seq, finer than set).  The `_v` companions degrade with the
-* language as the rest of the trait family's do.
+* HOW TO USE
+* ----------
+*   Include it and ask observational_level_of<C> of one type,
+* shared_observational_level<A, B> of a pair, or observational_stage_of for when
+* a comparison can run.
 *
-*   CONTENTS:
-*     I. Interface-operation probes size / indexed / count / contains
-*     II. observational_level the resolvable levels + rank/coarser
-*     III. observational_level_of<C> finest a type's interface resolves
-*     IV.  shared_observational_level<A,B>     the shared-interface principle
-*     V.   Stage of a comparison              the lifetime the accesses carry
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*            observational_comparison_traits.hpp
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/observational_comparison_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Interface-operation probes
+1.  INTERFACE-OPERATION PROBES
     --------------------------
-2.  The observational level
+2.  THE OBSERVATIONAL LEVEL
     -----------------------
-3.  The level a single type's interface resolves
+3.  THE LEVEL A SINGLE TYPE'S INTERFACE RESOLVES
     --------------------------------------------
-4.  The shared-interface principle
+4.  THE SHARED-INTERFACE PRINCIPLE
     ------------------------------
-5.  Stage of a comparison
+5.  STAGE OF A COMPARISON
     ---------------------
 */
 
@@ -110,24 +95,28 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple_size
+#include <type_traits>  // std::integral_constant
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"                            // clean_t, NS_*, D_ENV_*
-#include "../../meta/trait_detect.hpp"                   // D_TYPE_TRAIT_* macros
-#include "../../meta/lifetime.hpp"                       // lifetime, lifetime_meet, is_compile_time
-#include "./iterable_container_traits.hpp"               // is_iterable_container (const iteration)
-#include "./element_relation_traits.hpp"                 // element_type_of_t (count/contains argument)
-#include "hierarchical_container_traits.hpp" // is_hierarchical_container (shape, for =str)
+#include "../../djinterp.hpp"                 // framework root
+#include "../../meta/trait_detect.hpp"        // D_TYPE_TRAIT_* macros
+#include "../../meta/lifetime.hpp"            // lifetime, lifetime_meet,
+                                              // is_compile_time
+#include "./iterable_container_traits.hpp"    // is_iterable_container (const
+                                              // iteration)
+#include "./element_relation_traits.hpp"      // element_type_of_t
+                                              // (count/contains argument)
+#include "hierarchical_container_traits.hpp"  // is_hierarchical_container
+                                              // (shape, for =str)
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Interface-operation probes
+// 1.  INTERFACE-OPERATION PROBES
 //==============================================================================
 //   One SFINAE probe per inspection operation of the interface I.  All strip
 // cv-ref via clean_t and read on a CONST lvalue - observation leaves the
@@ -151,7 +140,8 @@ D_TYPE_TRAIT_TRUE(has_subscript_index,
 // It is harmless to the level: such a container is invariably also iterable
 // and so resolves seq regardless.
 D_TYPE_TRAIT_TRUE(has_at_index,
-    decltype(std::declval<const clean_t<Type>&>().at(std::declval<std::size_t>())))
+    decltype(std::declval<const clean_t<Type>&>().at(
+        std::declval<std::size_t>())))
 
 // has_indexed_access
 //   trait: positional access is available - operator[] OR at with a size_t.
@@ -187,7 +177,7 @@ D_TYPE_TRAIT_TRUE(has_contains_member,
 
 
 //==============================================================================
-// 2.  The observational level
+// 2.  THE OBSERVATIONAL LEVEL
 //==============================================================================
 
 // DObservationalLevel
@@ -212,7 +202,8 @@ using observational_level = DObservationalLevel;
 // observational_level_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* observational_level_name(
+const char*
+observational_level_name(
     DObservationalLevel _l
 ) noexcept
 {
@@ -228,7 +219,8 @@ const char* observational_level_name(
 //   function: the refinement rank (none=0 < size=1 < set=2 < bag=3 < seq=4 <
 // str=5), the linear order the level preorder collapses to.
 constexpr
-int observational_level_rank(
+int
+observational_level_rank(
     DObservationalLevel _l
 ) noexcept
 {
@@ -244,31 +236,37 @@ int observational_level_rank(
 //   function: the coarser (lower-rank) of two levels - the level a shared
 // interface resolves, and the meet of the refinement order.
 constexpr
-DObservationalLevel observational_level_coarser(
+DObservationalLevel
+observational_level_coarser(
     DObservationalLevel _a,
     DObservationalLevel _b
 ) noexcept
 {
-    return ( observational_level_rank(_a) <= observational_level_rank(_b) ) ? _a : _b;
+    return ( observational_level_rank(_a) <= observational_level_rank(_b) )
+               ? _a
+               : _b;
 }
 
 // observational_level_finer
 //   function: the finer (higher-rank) of two levels - the join of the
 // refinement order.
 constexpr
-DObservationalLevel observational_level_finer(
+DObservationalLevel
+observational_level_finer(
     DObservationalLevel _a,
     DObservationalLevel _b
 ) noexcept
 {
-    return ( observational_level_rank(_a) >= observational_level_rank(_b) ) ? _a : _b;
+    return ( observational_level_rank(_a) >= observational_level_rank(_b) )
+               ? _a
+               : _b;
 }
 
 // observational_level_subsumes
-//   function: true iff level _a resolves at least as finely as _b (rank
-// order).
+//   function: true iff level _a resolves at least as finely as _b (rank order).
 constexpr
-bool observational_level_subsumes(
+bool
+observational_level_subsumes(
     DObservationalLevel _a,
     DObservationalLevel _b
 ) noexcept
@@ -278,7 +276,7 @@ bool observational_level_subsumes(
 
 
 //==============================================================================
-// 3.  The level a single type's interface resolves
+// 3.  THE LEVEL A SINGLE TYPE'S INTERFACE RESOLVES
 //==============================================================================
 
 // observational_level_of
@@ -331,7 +329,7 @@ using observational_level_of_t = typename observational_level_of<Type>::type;
 
 
 //==============================================================================
-// 4.  The shared-interface principle
+// 4.  THE SHARED-INTERFACE PRINCIPLE
 //==============================================================================
 
 // shared_observational_level
@@ -372,7 +370,7 @@ using shared_observational_level_t =
 
 
 //==============================================================================
-// 5.  Stage of a comparison
+// 5.  STAGE OF A COMPARISON
 //==============================================================================
 //   A comparison carries the latest stage of the accesses it uses (meta/
 // lifetime.hpp: the meet composes stages so that a composite is compile-time
@@ -414,7 +412,8 @@ public:
 //   type / value: the carrier and, where the language permits, the value
 // companion of observed_access_stage_of.
 template<typename Type>
-using observed_access_stage_of_t = typename observed_access_stage_of<Type>::type;
+using observed_access_stage_of_t =
+    typename observed_access_stage_of<Type>::type;
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>
@@ -447,7 +446,8 @@ struct observational_stage_of
 // companion of observational_stage_of.
 template<typename Left,
          typename Right>
-using observational_stage_of_t = typename observational_stage_of<Left, Right>::type;
+using observational_stage_of_t =
+    typename observational_stage_of<Left, Right>::type;
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Left,

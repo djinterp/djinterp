@@ -1,103 +1,96 @@
 /*******************************************************************************
 * djinterp [container]                                      container_encode.hpp
 *
-*   The CONTAINER encoder: enc_tau lifted from a leaf to a whole container,
-* the
+* The container encoder: a whole container written as its bytes.
+*   The container encoder: enc_tau lifted from a leaf to a whole container, the
 * recursion the model prescribes (containers.tex, Serialization, "Building a
-* faithful encoder").  Derived from encode.hpp - a leaf is written by that
-* header's enc_tau, a node by the encoder of its own type, recursively - so
-* the
-* bits of a container are the bits of its SIZE followed by the concatenated
-* bits
-* of its COMPONENTS, in container order.
-*
-*   THE RECURSION ON STRUCTURE (T = tau + F[T]):
+* faithful encoder"). Derived from encode.hpp - a leaf is written by that
+* header's enc_tau, a node by the encoder of its own type, recursively - so the
+* bits of a container are the bits of its size followed by the concatenated bits
+* of its components, in container order.
+*   The recursion on structure (T = tau + F[T]):
 *   A container factors as a leaf frontier plus optional sub-containers
-* (containers.tex, Structure).  `encode_container_into` mirrors that frontier:
-*     1. write |c| - the element count, as a fixed-width leading LENGTH
-*   PREFIX;
-*     2. write each component in turn - an ITERABLE element recurses through
-*   this
-*        same container encoder, any other element is a leaf written by
-*        encode.hpp's enc_tau.
-* The per-element choice is the sum T = tau + F[T] made operational: the node
+* (containers.tex, Structure). `encode_container_into` mirrors that frontier:
+*       1. write |c| - the element count, as a fixed-width leading length
+*          prefix;
+*       2. write each component in turn - an iterable element recurses through
+*          this same container encoder, any other element is a leaf written by
+*          encode.hpp's enc_tau.
+*   The per-element choice is the sum T = tau + F[T] made operational: the node
 * summand recurses, the leaf summand bottoms out.
-*
-*   UNIQUELY DECODABLE:
-*   The leading count is the model's LENGTH-PREFIX strategy - "the size,
-* encoded
-* first, bounds the element count" - so a decoder knows exactly how many
-* components follow and where this container's field ends, even nested inside
-* another.  The count is written through encode.hpp's fixed-width leaf writer
-* (8 bytes, big-endian: `DEncodeLengthType`), itself uniquely decodable.
-*
-*   WHAT THE STREAM CARRIES (and what it need not):
+*   Uniquely decodable. The leading count is the model's length-prefix strategy
+* - "the size, encoded first, bounds the element count" - so a decoder knows
+* exactly how many components follow and where this container's field ends, even
+* nested inside another. The count is written through encode.hpp's fixed-width
+* leaf writer (8 bytes, big-endian: `DEncodeLengthType`), itself uniquely
+* decodable.
+*   What the stream carries (and what it need not):
 *   Per the model, faithfulness at the native level fixes what the stream
-* preserves.  This encoder carries the SIZE (the count prefix), the ELEMENTS
-* (every leaf, and every nested shape by its own recursive count), and ORDER
-* AND
-* SHAPE (elements are emitted in traversal order; each nesting level re-emits
-* its
-* own count). It does NOT separately carry discipline "beyond this -
-* sortedness,
-* capacity, keying" - those are invariants a decoder re-establishes on insert,
-* exactly as an overlay is checked rather than stored.  For an ORDER-BLIND
-* discipline (a set, a multiset) the traversal order is one enumeration of the
-* bag; the container reasserts its own order as elements are re-inserted, so
-* the
-* round trip is faithful at that discipline's own (coarser) native level.
+* preserves. This encoder carries the size (the count prefix), the elements
+* (every leaf, and every nested shape by its own recursive count), and order and
+* shape (elements are emitted in traversal order; each nesting level re-emits
+* its own count). It does not separately carry discipline beyond this -
+* sortedness, capacity, keying - those are invariants a decoder re-establishes
+* on insert, exactly as an overlay is checked rather than stored.
+* For an order-blind discipline (a set, a multiset) the traversal order is one
+* enumeration of the bag; the container reasserts its own order as elements are
+* re-inserted, so the round trip is faithful at that discipline's own (coarser)
+* native level.
+*   Text buffers. A string is iterable, so it is encoded generically as a
+* length-prefixed run of its characters (each a leaf) - a faithful,
+* uniquely-decodable encoding. This differs from the leaf-atom treatment
+* content_equality.hpp gives a text buffer; here the generic container path
+* already serialises it correctly, so no special case is made. A caller wanting
+* an opaque string leaf gives the string type a member `encode_into`
+* (encode.hpp), which then takes precedence.
+*   Out of scope - cycles. The recursion terminates only on the finite trees of
+* positional nesting. A node container that shares or cycles (containers.tex,
+* Serialization, "Cyclic containers") would not halt under a purely recursive
+* encoder; serialising the graph by labelling nodes and encoding back-pointers
+* is a separate facility, not provided here.
+*   Portability. C++11 baseline. Runtime function templates (they
+* allocate/append), matching content_equality.hpp and byte_size.hpp.
 *
-*   TEXT BUFFERS:
-*   A string is iterable, so it is encoded generically as a length-prefixed
-* run
-* of its characters (each a leaf) - a faithful, uniquely-decodable encoding.
-* This differs from the leaf-atom treatment content_equality.hpp gives a text
-* buffer; here the generic container path already serialises it correctly, so
-* no
-* special case is made. A caller wanting an opaque string leaf gives the
-* string
-* type a member `encode_into` (encode.hpp), which then takes precedence.
+* HOW TO USE
+* ----------
+*   Include it and call encode_container_into(sink, c) on any sink with
+* push_back(byte), or encode_container(c) for a DByteString;
+* is_encodable_container<C> tells whether C can be written.
 *
-*   OUT OF SCOPE - CYCLES:
-*   The recursion terminates only on the finite trees of positional nesting. A
-* node container that SHARES or CYCLES (containers.tex, Serialization, "Cyclic
-* containers") would not halt under a purely recursive encoder; serialising
-* the
-* graph by labelling nodes and encoding back-pointers is a separate facility,
-* not
-* provided here.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   PORTABILITY:
-*   C++11 baseline. Runtime function templates (they allocate/append),
-* matching
-* content_equality.hpp and byte_size.hpp.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/container_encode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Recursive encodability
+1.  RECURSIVE ENCODABILITY
     ----------------------
-2.  Element count (the size |c|)
+2.  ELEMENT COUNT (the size |c|)
     ----------------------------
-3.  The container encoder (forward declaration)
+3.  THE CONTAINER ENCODER (forward declaration)
     -------------------------------------------
-4.  Per-element dispatch (the sum T = tau + F[T])
+4.  PER-ELEMENT DISPATCH (the sum T = tau + F[T])
     ---------------------------------------------
-5.  The container encoder (definition)
+5.  THE CONTAINER ENCODER (definition)
     ----------------------------------
-6.  Unified entry + convenience
+6.  UNIFIED ENTRY + CONVENIENCE
     ---------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_CONTAINER_ENCODE_HPP
-#define DJINTERP_CONTAINER_CONTAINER_ENCODE_HPP 1
+#ifndef DJINTERP_CONTAINER_ENCODE_HPP
+#define DJINTERP_CONTAINER_ENCODE_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -106,14 +99,16 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <iterator>     // std::begin, std::distance, std::end
+#include <type_traits>  // std::integral_constant, std::false_type
+#include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"                         // clean_t, NS_*, feature macros
-#include "../meta/trait_detect.hpp"                // D_VOID_T, D_TYPE_TRAIT_VALUE_BOOL
-#include "../binary/encode.hpp"                    // byte, byte_string, enc_tau (encode_into)
+#include "../djinterp.hpp"                         // framework root
+#include "../meta/trait_detect.hpp"                // D_VOID_T,
+                                                   // D_TYPE_TRAIT_VALUE_BOOL
+#include "../binary/encode.hpp"                    // byte, byte_string, enc_tau
+                                                   // (encode_into)
 #include "./traits/iterable_container_traits.hpp"  // is_iterable_container
 #include "./traits/element_relation_traits.hpp"    // element_type_of_t
 
@@ -122,7 +117,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Recursive encodability
+// 1.  RECURSIVE ENCODABILITY
 //==============================================================================
 //   A type is encodable when it is a leaf enc_tau (encode.hpp) or an iterable
 // container whose element is itself encodable.  The mutual recursion peels one
@@ -141,9 +136,9 @@ NS_INTERNAL
     // defers to its element type. Gating the recursion on the specialization
     // is what keeps the deeper level from being instantiated (and a leaf/void
     // from referring to itself) when no descent is called for.
-    template<typename Type,
+    template<typename    Type,
              std::size_t Depth,
-             bool Recurse =
+             bool        Recurse =
                  ( ( Depth > 0 )
                 && is_iterable_container<Type>::value
                 && !is_leaf_encodable<Type>::value )>
@@ -151,7 +146,7 @@ NS_INTERNAL
         : std::integral_constant<bool, is_leaf_encodable<Type>::value>
     {};
 
-    template<typename Type,
+    template<typename    Type,
              std::size_t Depth>
     struct encodable_probe<Type, Depth, true>
         : std::integral_constant<bool,
@@ -188,7 +183,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_encodable_container)
 
 
 //==============================================================================
-// 2.  Element count (the size |c|)
+// 2.  ELEMENT COUNT (the size |c|)
 //==============================================================================
 
 NS_INTERNAL
@@ -214,7 +209,8 @@ NS_INTERNAL
     //   helper: the number of components of `_container` - size() when present,
     // else the iterator distance. This is the |c| written as the length prefix.
     template<typename Container>
-    std::size_t encode_element_count(
+    std::size_t
+    encode_element_count(
         const Container& _container,
         std::true_type
     )
@@ -223,7 +219,8 @@ NS_INTERNAL
     }
 
     template<typename Container>
-    std::size_t encode_element_count(
+    std::size_t
+    encode_element_count(
         const Container& _container,
         std::false_type
     )
@@ -233,7 +230,8 @@ NS_INTERNAL
     }
 
     template<typename Container>
-    std::size_t encode_element_count(
+    std::size_t
+    encode_element_count(
         const Container& _container
     )
     {
@@ -245,7 +243,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 3.  The container encoder (forward declaration)
+// 3.  THE CONTAINER ENCODER (forward declaration)
 //==============================================================================
 //   Declared before the element dispatcher, which calls it for a nested node;
 // defined below, using that dispatcher for its own elements.
@@ -254,14 +252,15 @@ NS_END  // internal
 //   function: write `_container` into `_sink` - its size, then its components.
 template<typename Sink,
          typename Container>
-void encode_container_into(
+void
+encode_container_into(
     Sink&            _sink,
     const Container& _container
 );
 
 
 //==============================================================================
-// 4.  Per-element dispatch (the sum T = tau + F[T])
+// 4.  PER-ELEMENT DISPATCH (the sum T = tau + F[T])
 //==============================================================================
 
 NS_INTERNAL
@@ -272,11 +271,15 @@ NS_INTERNAL
     // summand (F[T]) - an iterable element that recurses through the container
     // encoder.
     template<typename Elem,
-             bool Nested = is_iterable_container<Elem>::value>
+             bool     Nested = is_iterable_container<Elem>::value>
     struct element_encoder
     {
         template<typename Sink>
-        static void into(Sink& _sink, const Elem& _element)
+        static
+        void into(
+            Sink&       _sink,
+            const Elem& _element
+        )
         {
             // leaf: write through the element encoder of encode.hpp
             encode_into(_sink, _element);
@@ -306,12 +309,13 @@ NS_END  // internal
 
 
 //==============================================================================
-// 5.  The container encoder (definition)
+// 5.  THE CONTAINER ENCODER (definition)
 //==============================================================================
 
 template<typename Sink,
          typename Container>
-void encode_container_into(
+void
+encode_container_into(
     Sink&            _sink,
     const Container& _container
 )
@@ -334,7 +338,7 @@ void encode_container_into(
 
 
 //==============================================================================
-// 6.  Unified entry + convenience
+// 6.  UNIFIED ENTRY + CONVENIENCE
 //==============================================================================
 
 // encode_into (container overload)
@@ -349,7 +353,10 @@ template<typename Sink,
                !is_leaf_encodable<clean_t<Container>>::value ),
              int>::type = 0>
 void
-encode_into(Sink& _sink, const Container& _container)
+encode_into(
+    Sink&            _sink,
+    const Container& _container
+)
 {
     encode_container_into(_sink, _container);
 
@@ -360,7 +367,8 @@ encode_into(Sink& _sink, const Container& _container)
 //   function: the container encoder as a total map to B* - allocates a fresh
 // `DByteString`, writes `_container` into it, and returns it.
 template<typename Container>
-DByteString encode_container(
+DByteString
+encode_container(
     const Container& _container
 )
 {
@@ -374,4 +382,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_CONTAINER_ENCODE_HPP
+#endif  // DJINTERP_CONTAINER_ENCODE_HPP

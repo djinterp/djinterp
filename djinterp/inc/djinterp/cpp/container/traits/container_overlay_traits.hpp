@@ -1,78 +1,78 @@
 /*******************************************************************************
 * djinterp [container]                              container_overlay_traits.hpp
 *
-*   SFINAE traits for the OVERLAY view of a container (the spec, Restrictions
-* /
-* Overlays). An overlay is the synthesis the earlier axes were building
-* toward:
-* a finite SET of restrictions a container's contents satisfy, with the
-* backing
+* The overlay view of a container: the restrictions its contents satisfy.
+*   SFINAE traits for the overlay view of a container (the spec, Restrictions /
+* Overlays). An overlay is the synthesis the earlier axes were building toward:
+* a finite set of restrictions a container's contents satisfy, with the backing
 * (vector, list, tree, array) deliberately forgotten. The named containers are
 * canonical overlays - set, multiset, map, multimap - and bounded or interval
 * variants are mere conjunctions.
-*
-*   RESTRICTIONS AND SCOPE. A restriction is a predicate on containers; its
-* scope
-* records what it inspects - STATIC (the value type alone), BAG-LEVEL (the
-* value
-* bag, blind to order and construction), or SEQUENCE-LEVEL (the ordered
-* sequence).
-* The vocabulary, drawn from the earlier axes:
-*     multiplicity  mu_m^E  (bag-level)   #_E(c,x) <= m per class
-*     capacity      gamma_k (bag-level)   |c| <= kappa
-*     domain        delta_I (bag-level)   every value in <I>
-*     sorted        sigma   (sequence-level)  ordered along positions
-*     keyed         eta     (static)      the value type is a pair Key x Val
-*
-*   AN OVERLAY is order-blind when every restriction it bears is bag-level or
-* static - it then sees a container only through its bag, so a list, a tree,
-* an
+*   Restrictions and scope. A restriction is a predicate on containers; its
+* scope records what it inspects - static (the value type alone), bag-level (the
+* value bag, blind to order and construction), or sequence-level (the ordered
+* sequence). The vocabulary, drawn from the earlier axes:
+*     multiplicity  mu_m^E   (bag-level)       #_E(c,x) <= m per class
+*     capacity      gamma_k  (bag-level)       |c| <= kappa
+*     domain        delta_I  (bag-level)       every value in <I>
+*     sorted        sigma    (sequence-level)  ordered along positions
+*     keyed         eta      (static)          value type is a pair Key x Val
+*   An overlay is order-blind when every restriction it bears is bag-level or
+* static - it then sees a container only through its bag, so a list, a tree, an
 * array, and a vector with the same contents wear it alike (conformance is a
-* property of CONTENTS, not CONSTRUCTION). The canonical overlays are all
-* order-
-* blind; a comparator merely supplies a sorted PRESENTATION without that order
-* joining the overlay's identity. Sorted (sigma) is therefore an opt-in
-* addition
-* here - NOT inferred from a container being associative - and is the proper
-* concern of the forthcoming Sortedness axis, to which this hook defers.
-*
-*   COMPOSITION AND STRENGTH. Overlays form a meet-semilattice: the meet
-* unions
+* property of contents, not construction). The canonical overlays are all
+* order-blind; a comparator merely supplies a sorted presentation without that
+* order joining the overlay's identity. Sorted (sigma) is therefore an opt-in
+* addition here - not inferred from a container being associative - and is the
+* proper concern of the forthcoming Sortedness axis, to which this hook defers.
+*   Composition and strength. Overlays form a meet-semilattice: the meet unions
 * restrictions (extensions intersect), the top is the empty overlay worn by
 * everything, and one overlay is stronger than another (subsumes it) exactly
-* when
-* its extension is contained - it admits fewer containers.  overlay_meet and
+* when its extension is contained - it admits fewer containers. overlay_meet and
 * overlay_subsumes realise these; the latter is the strength order container
 * comparison consumes.
-*
-*   This header SYNTHESISES the multiplicity and boundedness axes - it sources
+*   This header synthesises the multiplicity and boundedness axes - it sources
 * mu / gamma / delta from them - and adds the eta (keyed) and sigma (sorted)
 * signals locally.
+*   Portability. C++11 baseline; `_v` companions degrade with the language as
+* the rest do.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language as the rest do.
+* HOW TO USE
+* ----------
+*   Include it and ask overlay_of<C>, canonical_overlay_of,
+* is_order_blind_overlay and is_keyed_container, and combine overlays with
+* overlay_meet and overlay_subsumes; a type opts into sorted with a
+* sorted_invariant marker.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_overlay_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Restriction vocabulary
+1.  RESTRICTION VOCABULARY
     ----------------------
-2.  Overlay-specific signals (eta, sigma)
+2.  OVERLAY-SPECIFIC SIGNALS (eta, sigma)
     -------------------------------------
-3.  The overlay descriptor + algebra
+3.  THE OVERLAY DESCRIPTOR + ALGEBRA
     --------------------------------
-4.  The overlay a container wears
+4.  THE OVERLAY A CONTAINER WEARS
     -----------------------------
-5.  Canonical overlays
+5.  CANONICAL OVERLAYS
     ------------------
-6.  Aggregate snapshot
+6.  AGGREGATE SNAPSHOT
     ------------------
 */
 
@@ -86,21 +86,24 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <type_traits>  // std::integral_constant
 // djinterp
-#include "../../djinterp.hpp"                       // framework root
-#include "../../meta/trait_detect.hpp"              // D_TYPE_TRAIT_* detection macros, D_VOID_T
-#include "../../meta/multiplicity.hpp"               // multiplicity_kind + ranks
-#include "./container_multiplicity_traits.hpp"       // multiplicity_kind_of (mu, the E+m parameter)
-#include "./bounded_container_traits.hpp"            // is_bounded_container (gamma), is_domain_bounded_container (delta)
+#include "../../djinterp.hpp"                   // framework root
+#include "../../meta/trait_detect.hpp"          // D_TYPE_TRAIT_* detection
+                                                // macros, D_VOID_T
+#include "../../meta/multiplicity.hpp"          // multiplicity_kind + ranks
+#include "./container_multiplicity_traits.hpp"  // multiplicity_kind_of (mu, the
+                                                // E+m parameter)
+#include "./bounded_container_traits.hpp"       // is_bounded_container (gamma),
+                                                // is_domain_bounded_container
+                                                // (delta)
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Restriction vocabulary
+// 1.  RESTRICTION VOCABULARY
 //==============================================================================
 
 // DRestrictionScope
@@ -125,7 +128,8 @@ enum class DRestrictionKind
 
 // restriction_scope_name / restriction_kind_name
 constexpr
-const char* restriction_scope_name(
+const char*
+restriction_scope_name(
     DRestrictionScope _s
 ) noexcept
 {
@@ -135,7 +139,8 @@ const char* restriction_scope_name(
 }
 
 constexpr
-const char* restriction_kind_name(
+const char*
+restriction_kind_name(
     DRestrictionKind _k
 ) noexcept
 {
@@ -151,7 +156,8 @@ const char* restriction_kind_name(
 // sequence- level (the rest are bag-level or static), which is what makes an
 // overlay without it order-blind.
 constexpr
-DRestrictionScope scope_of_restriction(
+DRestrictionScope
+scope_of_restriction(
     DRestrictionKind _k
 ) noexcept
 {
@@ -162,7 +168,7 @@ DRestrictionScope scope_of_restriction(
 
 
 //==============================================================================
-// 2.  Overlay-specific signals (eta, sigma)
+// 2.  OVERLAY-SPECIFIC SIGNALS (eta, sigma)
 //==============================================================================
 
 // is_keyed_container
@@ -196,7 +202,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 3.  The overlay descriptor + algebra
+// 3.  THE OVERLAY DESCRIPTOR + ALGEBRA
 //==============================================================================
 
 // DOverlay
@@ -220,7 +226,8 @@ using overlay = DOverlay;
 // overlay_top
 //   function: the empty overlay (top) - no restrictions, worn by everything.
 constexpr
-DOverlay overlay_top() noexcept
+DOverlay
+overlay_top() noexcept
 {
     return DOverlay{ DMultiplicityKind::sequence, false, false, false, false };
 }
@@ -229,7 +236,8 @@ DOverlay overlay_top() noexcept
 //   function: true iff the overlay bears no sequence-level restriction - i.e.
 // it is not sorted, so it observes a container only through its bag.
 constexpr
-bool is_order_blind(
+bool
+is_order_blind(
     DOverlay _o
 ) noexcept
 {
@@ -242,7 +250,8 @@ bool is_order_blind(
 // Component-wise: _a's multiplicity is at least as tight (smaller rank), and
 // _a bears every flag-restriction _b requires.
 constexpr
-bool overlay_subsumes(
+bool
+overlay_subsumes(
     DOverlay _a,
     DOverlay _b
 ) noexcept
@@ -261,7 +270,8 @@ bool overlay_subsumes(
 // restrictions, the stronger combined overlay. Multiplicity takes the tighter
 // (smaller-rank) kind; the flag-restrictions take the disjunction.
 constexpr
-DOverlay overlay_meet(
+DOverlay
+overlay_meet(
     DOverlay _a,
     DOverlay _b
 ) noexcept
@@ -279,7 +289,7 @@ DOverlay overlay_meet(
 
 
 //==============================================================================
-// 4.  The overlay a container wears
+// 4.  THE OVERLAY A CONTAINER WEARS
 //==============================================================================
 
 // overlay_of
@@ -312,7 +322,8 @@ public:
     static constexpr
     DOverlay value() noexcept
     {
-        return DOverlay{ mult, keyed, sorted, capacity_bounded, domain_bounded };
+        return DOverlay{ mult, keyed, sorted, capacity_bounded,
+                         domain_bounded };
     }
 };
 
@@ -329,8 +340,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_order_blind_overlay)
 //   function: true iff a type's overlay is at least as strong as a target -
 // i.e. the type conforms to (wears) the target overlay. A function template -
 // the target is a constexpr argument, not a class-type non-type parameter,
-// which the C++11 baseline does not admit - constexpr-evaluable at usage
-// sites.
+// which the C++11 baseline does not admit - constexpr-evaluable at usage sites.
 template<typename Type>
 constexpr bool
 wears_overlay(DOverlay _target) noexcept
@@ -341,7 +351,7 @@ wears_overlay(DOverlay _target) noexcept
 
 
 //==============================================================================
-// 5.  Canonical overlays
+// 5.  CANONICAL OVERLAYS
 //==============================================================================
 
 // DCanonicalOverlay
@@ -361,7 +371,8 @@ using canonical_overlay = DCanonicalOverlay;
 
 // canonical_overlay_name
 constexpr
-const char* canonical_overlay_name(
+const char*
+canonical_overlay_name(
     DCanonicalOverlay _c
 ) noexcept
 {
@@ -377,7 +388,8 @@ const char* canonical_overlay_name(
 // multiplicity (unique vs repeatable) and whether the value type is keyed. A
 // sequence (the vacuous cap, no equivalence) or an unknown wears none.
 constexpr
-DCanonicalOverlay classify_canonical(
+DCanonicalOverlay
+classify_canonical(
     DMultiplicityKind::value _m,
     bool                     _keyed
 ) noexcept
@@ -385,7 +397,8 @@ DCanonicalOverlay classify_canonical(
     return ( _m == DMultiplicityKind::unique
                  ? ( _keyed ? DCanonicalOverlay::map : DCanonicalOverlay::set )
            : is_multiset_kind(_m)
-                 ? ( _keyed ? DCanonicalOverlay::multimap : DCanonicalOverlay::multiset )
+                 ? ( _keyed ? DCanonicalOverlay::multimap
+                            : DCanonicalOverlay::multiset )
            :       DCanonicalOverlay::none );
 }
 
@@ -425,7 +438,7 @@ using canonical_overlay_of_t = typename canonical_overlay_of<Type>::type;
 
 
 //==============================================================================
-// 6.  Aggregate snapshot
+// 6.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 template<typename Type>

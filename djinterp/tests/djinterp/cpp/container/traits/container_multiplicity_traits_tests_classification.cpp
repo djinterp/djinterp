@@ -1,19 +1,19 @@
 /*******************************************************************************
 * djinterp [container]    container_multiplicity_traits_tests_classification.cpp
 *
-*   Section IV - DMultiplicityContainerClass, the assembled snapshot (the four
+*   Section 4 - DMultiplicityContainerClass, the assembled snapshot (the four
 * raw signals, the kind and its numeric bound and name, and the three kind
 * shorthands), checked member-for-member against the standalone traits across a
 * representative of every kind - including the interval route to unique and the
 * opt-in route to bounded_multiset.  The `_v` variable-template companions of the
-* section-I/III bool traits (and multiplicity_bound_of_v) are verified here too,
+* section-1/3 bool traits (and multiplicity_bound_of_v) are verified here too,
 * gated exactly as the header emits them.
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp
@@ -122,7 +122,7 @@ bool tests_multiplicity_variable_templates()
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-    // section-I signal companions
+    // section-1 signal companions
     D_CMP_CHECK( (is_countable_container_v<std::vector<int>>
                      == is_countable_container<std::vector<int>>::value) );
     D_CMP_CHECK( (has_interval_bounds_signal_v<DIntervalSeq>
@@ -138,7 +138,7 @@ bool tests_multiplicity_variable_templates()
     D_CMP_CHECK( (has_unique_insert_v<std::set<int>>) );
     D_CMP_CHECK( (!has_unique_insert_v<std::multiset<int>>) );
 
-    // section-III predicate companions
+    // section-3 predicate companions
     D_CMP_CHECK( (is_sequence_container_v<std::vector<int>>
                      == is_sequence_container<std::vector<int>>::value) );
     D_CMP_CHECK( (is_unique_container_v<std::set<int>>

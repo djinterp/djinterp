@@ -1,54 +1,59 @@
 /*******************************************************************************
 * djinterp [container]                              runtime_container_traits.hpp
 *
-*   Structural traits for the RUNTIME end of a container's Lifetime axis.  A
+* Structural traits for the run-time end of the lifetime axis.
+*   Structural traits for the runtime end of a container's Lifetime axis. A
 * container is "runtime-only" when its value cannot be settled in a constant
-* expression - heap-backed dynamic storage, virtual functions, or accessors
-* not
-* declared constexpr - so its defining data come into being only as the
-* program
-* runs.  This module is the structural complement of
+* expression - heap-backed dynamic storage, virtual functions, or accessors not
+* declared constexpr - so its defining data come into being only as the program
+* runs. This module is the structural complement of
 * constexpr_container_traits.hpp and shares its container_lifetime verdict:
-*       is_runtime_container<T>
-*         == "looks like a container" AND container_lifetime_of<T> is
-*       runtime-only
-*   i.e. the container shape is present but the compile-time bit is absent.
-*
-*   DETECTION signals:
+*       is_runtime_container<T> == "looks like a container" and
+*                                  container_lifetime_of<T> is runtime-only
+* i.e. the container shape is present but the compile-time bit is absent.
+*   Detection signals:
 *     1. the type "looks like a container" - exposes a size() accessor;
-*     2. its container_lifetime carries no compile-time bit (DYNAMIC
-*   lifetime);
+*     2. its container_lifetime carries no compile-time bit (dynamic
+*        lifetime);
 *     3. (stronger) heap-storage indicators - an allocator_type alias, or a
-*        reserve(size_type) member - which actively REQUIRE runtime storage.
+*        reserve(size_type) member - which actively require runtime storage.
+*   Lifetime vs storage. "Runtime-only" here is a Lifetime statement (when the
+* data are fixed), not a Storage one (where the cells live); the two axes are
+* linked but distinct, and the only entailment runs from inline storage to a
+* compile-time-expressible size. requires_runtime_storage isolates the genuine
+* storage signals.
+*   Portability. C++11 baseline. Every `_v` companion is emitted through the
+* canonical trait_detect macros (inline variable on C++17+, variable template on
+* C++14, absent on C++11 - the `::value` member is always present).
 *
-*   LIFETIME vs STORAGE:
-*   "Runtime-only" here is a Lifetime statement (WHEN the data are fixed), not
-* a
-* Storage one (WHERE the cells live); the two axes are linked but distinct,
-* and
-* the only entailment runs from inline storage to a compile-time-expressible
-* size.  requires_runtime_storage isolates the genuine storage signals.
+* HOW TO USE
+* ----------
+*   Include it and ask is_runtime_container or requires_runtime_storage, or read
+* DRuntimeContainerClass<T>.
 *
-*   PORTABILITY:
-*   C++11 baseline.  Every `_v` companion is emitted through the canonical
-* trait_detect macros (inline variable on C++17+, variable template on C++14,
-* absent on C++11 - the `::value` member is always present).
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/runtime_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Structural signals
+1.  STRUCTURAL SIGNALS
     ------------------
-2.  Classification umbrella
+2.  CLASSIFICATION UMBRELLA
     -----------------------
-3.  Aggregate snapshot
+3.  AGGREGATE SNAPSHOT
     ------------------
 */
 
@@ -62,21 +67,20 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>  // std::size_t
+#include <utility>  // std::declval
 // djinterp
-#include "../../djinterp.hpp"               // clean_t, NS_*, D_ENV_*
-#include "../../meta/trait_detect.hpp"      // D_TYPE_TRAIT_* macros
-#include "../../meta/lifetime.hpp"          // lifetime, is_runtime_only
-#include "./constexpr_container_traits.hpp" // container_lifetime
+#include "../../djinterp.hpp"                // framework root
+#include "../../meta/trait_detect.hpp"       // D_TYPE_TRAIT_* macros
+#include "../../meta/lifetime.hpp"           // lifetime, is_runtime_only
+#include "./constexpr_container_traits.hpp"  // container_lifetime
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Structural signals
+// 1.  STRUCTURAL SIGNALS
 //==============================================================================
 //   All probes strip cv-ref via clean_t so the answer agrees for T, const T,
 // T&.
@@ -96,11 +100,12 @@ D_TYPE_TRAIT_HAS_TYPE(has_allocator_alias, allocator_type)
 //   trait: detects `reserve(size_type)`, present on growable runtime
 // containers.
 D_TYPE_TRAIT_TRUE(has_reserve_method_signal,
-    decltype(std::declval<clean_t<Type>&>().reserve(std::declval<std::size_t>())))
+    decltype(std::declval<clean_t<Type>&>().reserve(
+        std::declval<std::size_t>())))
 
 
 //==============================================================================
-// 2.  Classification umbrella
+// 2.  CLASSIFICATION UMBRELLA
 //==============================================================================
 
 // is_runtime_container
@@ -139,7 +144,7 @@ D_TYPE_TRAIT_VALUE_BOOL(requires_runtime_storage)
 
 
 //==============================================================================
-// 3.  Aggregate snapshot
+// 3.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 // DRuntimeContainerClass

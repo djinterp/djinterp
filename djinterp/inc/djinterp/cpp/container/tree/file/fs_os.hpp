@@ -1,23 +1,42 @@
 /*******************************************************************************
 * djinterp [container]                                                 fs_os.hpp
 *
-* Filesystem OS selector:
+* DOperatingSystem: the selector that picks a filesystem backend.
 *   Defines the operating_system enum - the public selector shared by the
-* filesystem layer (file_tree<>, file_attributes<>) to choose a backend.
-* Its values mirror the env.h D_ENV_OS_FLAG_* families so a detected
-* D_ENV_OS_ID can be folded onto one of them, and so cfg_filesys.h's
-* D_CFG_FILESYS_ALLOW_* gating lines up one-to-one with the members here.
+* filesystem layer (file_tree<>, file_attributes<>) to choose a backend. Its
+* values mirror the env.h D_ENV_OS_FLAG_* families so a detected D_ENV_OS_ID can
+* be folded onto one of them, and so cfg_filesys.h's D_CFG_FILESYS_ALLOW_*
+* gating lines up one-to-one with the members here.
+*   This header is deliberately tiny and dependency-free (beyond the framework
+* prelude): it is the single definition point for the selector, so the tree and
+* attribute layers cannot drift out of sync.
 *
-*   This header is deliberately tiny and dependency-free (beyond the
-* framework prelude): it is the single definition point for the selector,
-* so the tree and attribute layers cannot drift out of sync.
+* HOW TO USE
+* ----------
+*   Include it and name a backend for DFileTree or DFileAttributes with a
+* DOperatingSystem value (automatic picks the detected host).
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/fs_os.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  operating_system
+    ----------------
+*/
 
 #ifndef DJINTERP_CONTAINER_TREE_FILE_FS_OS_HPP
 #define DJINTERP_CONTAINER_TREE_FILE_FS_OS_HPP 1
@@ -31,18 +50,19 @@
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "fs_os.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../djinterp.hpp"  // framework root
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
 NS_DJINTERP
 
-// ================================================================
-//  operating_system
-// ================================================================
+
+//==============================================================================
+// 1.  operating_system
+//==============================================================================
 
 // DOperatingSystem
 //   enum: selects which backend a filesystem facility uses (file_tree<>,

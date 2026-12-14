@@ -1,75 +1,77 @@
 /*******************************************************************************
 * djinterp [container]                                              enum_map.hpp
 *
-* Enum-keyed map container.
+* DEnumMap: a map keyed by an enumeration, over any backing.
 *   A map whose key type is constrained to be an enumeration (scoped or
-* unscoped).  Values have a fixed, template-parameterized type -
-* consequently, an enum_map always has homogeneous values.
-*
+* unscoped). Values have a fixed, template-parameterized type - consequently, an
+* enum_map always has homogeneous values.
 *   enum_map participates fully in the djinterp container trait system:
 *     - DContainerClass<enum_map<E,V>>   classifies along the 12 axes.
 *     - map_class<enum_map<E,V>>         classifies map-specific capabilities.
 *     - container_cast, views, iterators all work.
+*   An enum_map is a backed container. It delegates storage to a Backing
+* template parameter, defaulting to std::vector<std::pair<const Enum, Value>>.
+* The map overlay base deduces the best strategy at compile time: if the backing
+* is already a sorted tree, identity forwarding; if it is a vector, linear scan
+* or sorted-flat depending on whether the backing maintains a sorted invariant.
+*   For dense enums (contiguous values starting at 0), a future dense_enum_map
+* specialization can use std::array for O(1) constant-time lookup by casting the
+* enum to its underlying index. This module provides the general sparse-enum
+* case.
+*   Element types:
+*     enum_entry<E, V>   - type alias for std::pair<const E, V>.
+*                            This is the value_type of the container.
+*     The user may insert elements as:
+*       - enum_entry<E, V> directly,
+*       - std::pair<const E, V> (identical to above),
+*       - via insert(key, value) convenience overload.
+*   Template parameters:
+*     Enum        - the enumeration type (scoped or unscoped).
+*     Value       - the mapped value type.
+*     Backing     - the underlying storage container.
+*                     default: std::vector<std::pair<const Enum, Value>>.
+*     Compare     - key comparison function object type.
+*                     default: std::less<Enum>.
+*   Dependencies:
+*     djinterp.hpp                   - namespace macros, clean_t
+*     type_traits.hpp                - detection idiom
+*     container_traits.hpp           - container classification
+*     map.hpp                        - map_overlay_base, vocabulary types
+*     map_traits.hpp                 - map structural traits
+*     enum_map_traits.hpp            - enum-keyed map traits, enum_info
 *
-*   An enum_map is a backed container.  It delegates storage to a
-* Backing template parameter, defaulting to
-* std::vector<std::pair<const Enum, Value>>.  The map overlay base
-* deduces the best strategy at compile time: if the backing is already
-* a sorted tree, identity forwarding; if it is a vector, linear scan
-* or sorted-flat depending on whether the backing maintains a sorted
-* invariant.
+* HOW TO USE
+* ----------
+*   Include it and name a DEnumMap<Enum, Value> (or build one with
+* make_enum_map), then insert(key, value) and look up by key; the backing
+* defaults to a vector of DEnumEntry pairs.
 *
-*   For dense enums (contiguous values starting at 0), a future
-* dense_enum_map specialization can use std::array for O(1)
-* constant-time lookup by casting the enum to its underlying index.
-* This module provides the general sparse-enum case.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* ELEMENT TYPES:
-*   enum_entry<E, V>   - type alias for std::pair<const E, V>.
-*                          This is the value_type of the container.
-*
-*   The user may insert elements as:
-*     - enum_entry<E, V> directly,
-*     - std::pair<const E, V> (identical to above),
-*     - via insert(key, value) convenience overload.
-*
-* TEMPLATE PARAMETERS:
-*   Enum        - the enumeration type (scoped or unscoped).
-*   Value       - the mapped value type.
-*   Backing     - the underlying storage container.
-*                   default: std::vector<std::pair<const Enum, Value>>.
-*   Compare     - key comparison function object type.
-*                   default: std::less<Enum>.
-*
-* DEPENDENCIES:
-*   djinterp.hpp                   - namespace macros, clean_t
-*   type_traits.hpp                - detection idiom
-*   container_traits.hpp           - container classification
-*   map.hpp                        - map_overlay_base, vocabulary types
-*   map_traits.hpp                 - map structural traits
-*   enum_map_traits.hpp            - enum-keyed map traits, enum_info
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/map/enum_map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Vocabulary Types
-      ----------------
-
-II.   enum_map Class
-      --------------
-
-III.  Deduction Guides (C++17)
-      ------------------------
-
-IV.   Factory Functions
-      -----------------
+1.  VOCABULARY TYPES
+    ----------------
+2.  enum_map CLASS
+    --------------
+3.  DEDUCTION GUIDES (C++17)
+    ------------------------
+4.  FACTORY FUNCTIONS
+    -----------------
 */
 
 #ifndef DJINTERP_CONTAINER_MAP_ENUM_MAP_HPP
@@ -82,28 +84,30 @@ IV.   Factory Functions
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <initializer_list>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>           // std::ptrdiff_t, std::size_t
+#include <functional>        // std::less
+#include <initializer_list>  // std::initializer_list
+#include <type_traits>       // std::is_enum, std::remove_const
+#include <utility>           // std::pair, std::declval, std::forward
+#include <vector>            // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
-#include "../traits/container_traits.hpp"
-#include "map_traits.hpp"
-#include "enum_map_traits.hpp"
-#include "./map.hpp"
+#include "../../djinterp.hpp"              // framework root
+#include "../traits/container_traits.hpp"  // forward, through
+                                           // iterator_traits.hpp
+#include "map_traits.hpp"                  // re-exported: map_class
+#include "enum_map_traits.hpp"             // re-exported: enum_info,
+                                           // enum_map_class
+#include "./map.hpp"                       // DMapOverlayBase, DMapEntry, NS_MAP
 
 
 NS_DJINTERP
 NS_CONTAINER
 NS_MAP
 
-// =============================================================================
-// I.   Vocabulary Types
-// =============================================================================
+
+//==============================================================================
+// 1.  VOCABULARY TYPES
+//==============================================================================
 
 // DEnumEntry
 //   type: canonical entry type for an enum-keyed map. Identical to
@@ -117,9 +121,10 @@ template<typename Enum,
          typename Value>
 using enum_entry = DEnumEntry<Enum, Value>;
 
-// =============================================================================
-// II.  enum_map Class
-// =============================================================================
+
+//==============================================================================
+// 2.  enum_map CLASS
+//==============================================================================
 
 // DEnumMap
 //   class: a map container with an enumeration key type.
@@ -176,11 +181,14 @@ public:
     // --- constructors ---
 
     // default
-    constexpr DEnumMap() = default;
+    constexpr
+    DEnumMap() = default;
 
     // initializer_list
-    constexpr DEnumMap(
-        std::initializer_list<value_type> _init)
+    constexpr
+    DEnumMap(
+        std::initializer_list<value_type> _init
+    )
     {
         for (const auto& entry : _init)
         {
@@ -190,8 +198,11 @@ public:
 
     // range
     template<typename InputIt>
-    constexpr DEnumMap(InputIt _first,
-                       InputIt _last)
+    constexpr
+    DEnumMap(
+        InputIt _first,
+        InputIt _last
+    )
     {
         for (auto it = _first; it != _last; ++it)
         {
@@ -200,22 +211,34 @@ public:
     }
 
     // copy
-    constexpr DEnumMap(const DEnumMap&) = default;
+    constexpr
+    DEnumMap(
+        const DEnumMap&
+    ) = default;
 
     // move
-    constexpr DEnumMap(DEnumMap&&) = default;
+    constexpr
+    DEnumMap(
+        DEnumMap&&
+    ) = default;
 
     // copy assignment
-    constexpr DEnumMap&
-    operator=(const DEnumMap&) = default;
+    constexpr
+    DEnumMap& operator=(
+        const DEnumMap&
+    ) = default;
 
     // move assignment
-    constexpr DEnumMap&
-    operator=(DEnumMap&&) = default;
+    constexpr
+    DEnumMap& operator=(
+        DEnumMap&&
+    ) = default;
 
     // initializer_list assignment
-    constexpr DEnumMap&
-    operator=(std::initializer_list<value_type> _init)
+    constexpr
+    DEnumMap& operator=(
+        std::initializer_list<value_type> _init
+    )
     {
         this->clear();
 
@@ -234,10 +257,11 @@ public:
 
     // operator[]
     //   accesses or default-inserts the value for _key. If _key does not
-    // exist, inserts a default-constructed Value and returns a reference to
-    // it.
-    constexpr Value&
-    operator[](const Enum& _key)
+    // exist, inserts a default-constructed Value and returns a reference to it.
+    constexpr
+    Value& operator[](
+        const Enum& _key
+    )
     {
         auto it = this->find(_key);
 
@@ -260,9 +284,11 @@ public:
     //   convenience overload that constructs the entry from separate key and
     // value arguments.
     template<typename V>
-    constexpr typename base_type::insert_result
-    insert(const Enum& _key,
-           V&&         _value)
+    constexpr
+    typename base_type::insert_result insert(
+        const Enum& _key,
+        V&&         _value
+    )
     {
         return base_type::insert(
             value_type(_key,
@@ -271,8 +297,10 @@ public:
 
     // --- swap ---
 
-    constexpr void
-    swap(DEnumMap& _other) noexcept(
+    constexpr
+    void swap(
+        DEnumMap& _other
+    ) noexcept(
         noexcept(std::declval<Backing&>().swap(
             std::declval<Backing&>())))
     {
@@ -281,9 +309,11 @@ public:
         return;
     }
 
-    friend constexpr void
-    swap(DEnumMap& _a,
-         DEnumMap& _b) noexcept(noexcept(_a.swap(_b)))
+    friend constexpr
+    void swap(
+        DEnumMap& _a,
+        DEnumMap& _b
+    ) noexcept(noexcept(_a.swap(_b)))
     {
         _a.swap(_b);
 
@@ -292,9 +322,12 @@ public:
 
     // --- comparison ---
 
-    friend constexpr bool
-    operator==(const DEnumMap& _a,
-               const DEnumMap& _b)
+    friend
+    constexpr
+    bool operator==(
+        const DEnumMap& _a,
+        const DEnumMap& _b
+    )
     {
         if (_a.size() != _b.size())
         {
@@ -315,31 +348,34 @@ public:
         return true;
     }
 
-    friend constexpr bool
-    operator!=(const DEnumMap& _a,
-               const DEnumMap& _b)
+    friend
+    constexpr
+    bool operator!=(
+        const DEnumMap& _a,
+        const DEnumMap& _b
+    )
     {
         return !(_a == _b);
     }
 
     // --- backing access (CRTP contract) ---
 
-    constexpr Backing&
-    backing() noexcept
+    constexpr
+    Backing& backing() noexcept
     {
         return m_backing;
     }
 
-    constexpr const Backing&
-    backing() const noexcept
+    constexpr
+    const Backing& backing() const noexcept
     {
         return m_backing;
     }
 
     // --- max_size ---
 
-    constexpr size_type
-    max_size() const noexcept
+    constexpr
+    size_type max_size() const noexcept
     {
         return m_backing.max_size();
     }
@@ -355,20 +391,25 @@ template<typename Enum,
          typename Compare = std::less<Enum>>
 using enum_map = DEnumMap<Enum, Value, Backing, Compare>;
 
-// =============================================================================
-// III. Deduction Guides                     (C++17)
-// =============================================================================
+
+//==============================================================================
+// 3.  DEDUCTION GUIDES (C++17)
+//==============================================================================
 
 // from initializer_list
 template<typename Enum,
          typename Value>
-DEnumMap(std::initializer_list<
-             std::pair<const Enum, Value>>)
+DEnumMap(
+    std::initializer_list< std::pair<const Enum, Value>>
+)
     -> DEnumMap<Enum, Value>;
 
 // from iterator pair
 template<typename InputIt>
-DEnumMap(InputIt, InputIt)
+DEnumMap(
+    InputIt,
+    InputIt
+)
     -> DEnumMap<
         std::remove_const_t<
             typename std::iterator_traits<
@@ -376,16 +417,18 @@ DEnumMap(InputIt, InputIt)
         typename std::iterator_traits<
             InputIt>::value_type::second_type>;
 
-// =============================================================================
-// IV.  Factory Functions
-// =============================================================================
+
+//==============================================================================
+// 4.  FACTORY FUNCTIONS
+//==============================================================================
 
 // make_enum_map
 //   factory: creates an enum_map from an initializer list.
 template<typename Enum,
          typename Value>
 constexpr
-DEnumMap<Enum, Value> make_enum_map(
+DEnumMap<Enum, Value>
+make_enum_map(
     std::initializer_list< std::pair<const Enum, Value>> _init
 )
 {
@@ -397,7 +440,8 @@ DEnumMap<Enum, Value> make_enum_map(
 template<typename Enum,
          typename Value>
 constexpr
-DEnumMap<Enum, Value> make_enum_map()
+DEnumMap<Enum, Value>
+make_enum_map()
 {
     return DEnumMap<Enum, Value>{};
 }

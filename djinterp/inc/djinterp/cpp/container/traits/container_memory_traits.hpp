@@ -1,105 +1,93 @@
 /*******************************************************************************
 * djinterp [container]                               container_memory_traits.hpp
 *
-*   Container-side classification on the MEMORY-DISCIPLINE axis: given a
-* container type, what kind of memory does it draw upon - a general-purpose
-* heap
+* The memory-discipline axis: heap, pool, arena or inline.
+*   Container-side classification on the memory-discipline axis: given a
+* container type, what kind of memory does it draw upon - a general-purpose heap
 * (individual), a pool, an arena, or none at all (its cells are inline)? Where
-* meta/memory_discipline.hpp owns the discipline VOCABULARY and the strategy-
-* level classifier discipline_of, this header is the one place that RESOLVES
-* which strategy a CONTAINER uses and reports its discipline.  It is the
-* discipline sibling of container_storage_traits.hpp (siting): that asks WHERE
-* a
-* container's cells live, this asks by WHAT discipline an out-of-line region
-* is
+* meta/memory_discipline.hpp owns the discipline vocabulary and the
+* strategy-level classifier discipline_of, this header is the one place that
+* resolves which strategy a container uses and reports its discipline. It is the
+* discipline sibling of container_storage_traits.hpp (siting): that asks where a
+* container's cells live, this asks by what discipline an out-of-line region is
 * governed.
-*
-*   RESOLUTION (the same precedence the container memory binding has always
-* used, here producing a DISCIPLINE rather than a strategy object):
-*       1. an explicit `using memory_strategy = S;` member ->
-*     discipline_of<S>;
-*       2. else an `allocator_type` A -> discipline_of<A> if A itself declares
-*     a
+*   Resolution (the same precedence the container memory binding has always
+* used, here producing a discipline rather than a strategy object):
+*       1. an explicit `using memory_strategy = S;` member -> discipline_of<S>;
+*       2. else an `allocator_type` A -> discipline_of<A> if A itself declares a
 *          strategy contract (a djinterp allocator forwarding pool / arena
-*          policy), otherwise INDIVIDUAL - a plain Allocator (std::allocator
-*        and
+*          policy), otherwise individual - a plain Allocator (std::allocator and
 *          kin) is the general-purpose heap;
 *       3. else a compile-time inline aggregate (extent / tuple_size, no
-*          allocator) -> NONE: the container embeds its cells and allocates
+*          allocator) -> none: the container embeds its cells and allocates
 *          nothing;
 *       4. else an out-of-line shape with no visible allocator (a bare
-*     reserve())
-*          -> INDIVIDUAL;
-*       5. else UNKNOWN.
+*          reserve()) -> individual;
+*       5. else unknown.
 *   Steps 1-2 are precise; step 2's plain-Allocator default is why every
-* standard
-* allocator-aware container (vector, list, map, string) reads as individual,
-* and
-* a container reads as POOLED only when it SAYS so - through an explicit
-* memory_strategy alias, or an allocator that advertises the pool discipline.
-* Recognising a std-style pool allocator that does NOT self-declare its
-* discipline would need the pool layer and is left to the memory-strategy
+* standard allocator-aware container (vector, list, map, string) reads as
+* individual, and a container reads as pooled only when it says so - through an
+* explicit memory_strategy alias, or an allocator that advertises the pool
+* discipline. Recognising a std-style pool allocator that does not self-declare
+* its discipline would need the pool layer and is left to the memory-strategy
 * reconciliation; it does not block the precise paths here.
-*
-*   PINNING the pool/heap distinction: a pool and a heap both release per
-* object,
-* so they are told apart by POINTER STABILITY (a pool's slots never move) -
-* the
-* discrimination performed in discipline_of, not by naming any concrete pool
-* type. A container therefore inherits "pooled" the moment its resolved
-* strategy
-* is pointer-stable and individually releasing.
-*
-*   THE STORAGE TIE-IN (does the discipline impinge on the siting?):
-*   Partly, and checkably.  A NONE discipline is inline, so it must be STATIC
-* storage; an INDIVIDUAL or POOLED discipline draws from an acquired region,
-* so
-* it must be DYNAMIC storage; an ARENA fixes nothing (a bump may run over
-* inline
-* or heap).  container_memory_consistent cross-checks a container's resolved
-* discipline against the siting that container_storage_traits.hpp
-* independently
-* reports, via meta/memory_discipline.hpp's discipline_siting_consistent - so
-* the
-* two container-side axes cannot silently disagree.
-*
-*   RELATION TO THE EXISTING container memory binding: this header is the
-* discipline-classifying view; the strategy-RESOLVING view (which materialises
-* a
-* strategy object and reports the memory core's DStorageKind) is its
-* companion.
-* This module reads strategy contracts through the new D_TYPE_TRAIT_*
-* detection
-* family and the formal discipline vocabulary, and deliberately does NOT pull
-* in
-* the memory core's DStorageKind, so it composes without the redefinition
-* clash;
+*   Pinning the pool/heap distinction: a pool and a heap both release per
+* object, so they are told apart by pointer stability (a pool's slots never
+* move) - the discrimination performed in discipline_of, not by naming any
+* concrete pool type. A container therefore inherits "pooled" the moment its
+* resolved strategy is pointer-stable and individually releasing.
+*   The storage tie-in: does the discipline impinge on the siting? Partly, and
+* checkably. A none discipline is inline, so it must be static storage; an
+* individual or pooled discipline draws from an acquired region, so it must be
+* dynamic storage; an arena fixes nothing (a bump may run over inline or heap).
+* container_memory_consistent cross-checks a container's resolved discipline
+* against the siting that container_storage_traits.hpp independently reports,
+* via meta/memory_discipline.hpp's discipline_siting_consistent - so the two
+* container-side axes cannot silently disagree.
+*   Relation to the existing container memory binding: this header is the
+* discipline-classifying view; the strategy-resolving view (which materialises a
+* strategy object and reports the memory core's DStorageKind) is its companion.
+* This module reads strategy contracts through the new D_TYPE_TRAIT_* detection
+* family and the formal discipline vocabulary, and deliberately does not pull in
+* the memory core's DStorageKind, so it composes without the redefinition clash;
 * folding the two container-memory views together, and upgrading the strategy
 * core onto these detectors, is the remaining memory-reconciliation step.
+*   Portability. C++11 baseline; `_v` companions degrade with the language
+* exactly as the meta layer's do.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language exactly as the
-* meta layer's do.
+* HOW TO USE
+* ----------
+*   Include it and ask container_memory_discipline<C>, container_uses_pool,
+* container_uses_arena, container_has_inline_storage,
+* container_memory_consistent and the rest, or read DContainerMemoryClass<C>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_memory_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Container strategy-alias detection
+1.  CONTAINER STRATEGY-ALIAS DETECTION
     ----------------------------------
-2.  Container discipline classifier
+2.  CONTAINER DISCIPLINE CLASSIFIER
     -------------------------------
-3.  Container discipline predicates
+3.  CONTAINER DISCIPLINE PREDICATES
     -------------------------------
-4.  Cross-axis consistency (Discipline <-> Storage siting)
+4.  CROSS-AXIS CONSISTENCY (Discipline <-> Storage siting)
     ------------------------------------------------------
-5.  Aggregate snapshot
+5.  AGGREGATE SNAPSHOT
     ------------------
 */
 
@@ -113,24 +101,25 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <type_traits>  // std::integral_constant
 // djinterp
-#include "../../djinterp.hpp"               // clean_t, NS_*, D_ENV_* feature macros
-#include "../../meta/trait_detect.hpp"      // D_TYPE_TRAIT_* detection macros
-#include "../../meta/memory_discipline.hpp" // memory_discipline, discipline_of, storage bridge
-#include "../../meta/storage.hpp"           // storage_duration (siting consistency)
-#include "./container_storage_traits.hpp"   // has_static_storage_signal, has_dynamic_storage_signal,
-                                            //   storage_duration_of, and
-                                            // (transitively)
-                                            // has_allocator_alias
+#include "../../djinterp.hpp"                // framework root
+#include "../../meta/trait_detect.hpp"       // D_TYPE_TRAIT_* detection macros
+#include "../../meta/memory_discipline.hpp"  // memory_discipline,
+                                             // discipline_of, storage bridge
+#include "../../meta/storage.hpp"            // storage_duration (siting
+                                             // consistency)
+#include "./container_storage_traits.hpp"    // has_static_storage_signal,
+                                             // has_dynamic_storage_signal,
+                                             // storage_duration_of, and
+                                             // has_allocator_alias
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Container strategy-alias detection
+// 1.  CONTAINER STRATEGY-ALIAS DETECTION
 //==============================================================================
 
 // has_memory_strategy_alias
@@ -140,7 +129,7 @@ D_TYPE_TRAIT_HAS_TYPE(has_memory_strategy_alias, memory_strategy)
 
 
 //==============================================================================
-// 2.  Container discipline classifier
+// 2.  CONTAINER DISCIPLINE CLASSIFIER
 //==============================================================================
 
 NS_INTERNAL
@@ -148,10 +137,10 @@ NS_INTERNAL
     // alias_discipline
     //   trait: the discipline of a container's explicit memory_strategy alias,
     // or unknown when it declares none. The member is read only in the `true`
-    // specialization, so discipline_of is never instantiated on a missing
-    // type.
+    // specialization, so discipline_of is never instantiated on a missing type.
     template<typename Container,
-             bool HasAlias = has_memory_strategy_alias<clean_t<Container>>::value>
+             bool     HasAlias =
+                 has_memory_strategy_alias<clean_t<Container>>::value>
     struct alias_discipline
         : std::integral_constant<DMemoryDiscipline::value,
               DMemoryDiscipline::unknown>
@@ -160,11 +149,13 @@ NS_INTERNAL
     // alias_discipline<Container, true>
     //   helper: the case where
     // `has_memory_strategy_alias<clean_t<Container>>::value` is true; it
-    // reports `discipline_of<typename clean_t<Container`.
+    // reports the discipline of its memory_strategy alias.
     template<typename Container>
     struct alias_discipline<Container, true>
-        : std::integral_constant<DMemoryDiscipline::value,
-              discipline_of<typename clean_t<Container>::memory_strategy>::value>
+        : std::integral_constant<
+              DMemoryDiscipline::value,
+              discipline_of<
+                  typename clean_t<Container>::memory_strategy>::value>
     {};
 
     // allocator_discipline
@@ -173,7 +164,8 @@ NS_INTERNAL
     // Allocator advertises no discipline). Again the member is touched only in
     // the `true` specialization.
     template<typename Container,
-             bool HasAllocator = has_allocator_alias<clean_t<Container>>::value>
+             bool     HasAllocator =
+                 has_allocator_alias<clean_t<Container>>::value>
     struct allocator_discipline
         : std::integral_constant<DMemoryDiscipline::value,
               DMemoryDiscipline::unknown>
@@ -182,7 +174,7 @@ NS_INTERNAL
     // allocator_discipline<Container, true>
     //   helper: the case where
     // `has_allocator_alias<clean_t<Container>>::value` is true; it reports
-    // `discipline_of<typename clean_t<Container`.
+    // the discipline of its allocator_type.
     template<typename Container>
     struct allocator_discipline<Container, true>
         : std::integral_constant<DMemoryDiscipline::value,
@@ -208,7 +200,8 @@ public:
         ( has_memory_strategy_alias<clean_type>::value )
               ? internal::alias_discipline<clean_type>::value
       : ( has_allocator_alias<clean_type>::value )
-              ? ( internal::allocator_discipline<clean_type>::value != DMemoryDiscipline::unknown
+              ? ( internal::allocator_discipline<clean_type>::value !=
+                          DMemoryDiscipline::unknown
                       ? internal::allocator_discipline<clean_type>::value
                       : DMemoryDiscipline::individual )
       : ( has_static_storage_signal<clean_type>::value )
@@ -241,7 +234,7 @@ using container_memory_discipline_t =
 
 
 //==============================================================================
-// 3.  Container discipline predicates
+// 3.  CONTAINER DISCIPLINE PREDICATES
 //==============================================================================
 
 // container_has_inline_storage
@@ -250,7 +243,8 @@ using container_memory_discipline_t =
 template<typename Container>
 struct container_has_inline_storage
     : std::integral_constant<bool,
-          is_no_allocation_discipline(container_memory_discipline<Container>::value)>
+          is_no_allocation_discipline(
+              container_memory_discipline<Container>::value)>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(container_has_inline_storage)
@@ -261,7 +255,8 @@ D_TYPE_TRAIT_VALUE_BOOL(container_has_inline_storage)
 template<typename Container>
 struct container_uses_individual_heap
     : std::integral_constant<bool,
-          is_individual_discipline(container_memory_discipline<Container>::value)>
+          is_individual_discipline(
+              container_memory_discipline<Container>::value)>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(container_uses_individual_heap)
@@ -304,14 +299,15 @@ D_TYPE_TRAIT_VALUE_BOOL(container_allocates)
 template<typename Container>
 struct container_memory_resolved
     : std::integral_constant<bool,
-          ( !is_unknown_discipline(container_memory_discipline<Container>::value) )>
+          ( !is_unknown_discipline(
+                container_memory_discipline<Container>::value) )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(container_memory_resolved)
 
 
 //==============================================================================
-// 4.  Cross-axis consistency (Discipline <-> Storage siting)
+// 4.  CROSS-AXIS CONSISTENCY (Discipline <-> Storage siting)
 //==============================================================================
 
 // container_memory_consistent
@@ -333,12 +329,11 @@ D_TYPE_TRAIT_VALUE_BOOL(container_memory_consistent)
 
 
 //==============================================================================
-// 5.  Aggregate snapshot
+// 5.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 // DContainerMemoryClass
-//   trait: a one-stop record of a container's position on the memory axis -
-// the
+//   trait: a one-stop record of a container's position on the memory axis - the
 // resolved discipline and its name, the discipline predicates, the siting it
 // is paired with (from container_storage_traits.hpp), and the cross-axis
 // consistency bit. Useful as a single query point and for agent-facing
@@ -355,7 +350,8 @@ public:
     static constexpr const char*       discipline_name =
         memory_discipline_name(discipline);
 
-    static constexpr bool is_none       = is_no_allocation_discipline(discipline);
+    static constexpr bool is_none       =
+        is_no_allocation_discipline(discipline);
     static constexpr bool is_individual = is_individual_discipline(discipline);
     static constexpr bool is_pooled     = is_pooled_discipline(discipline);
     static constexpr bool is_arena      = is_arena_discipline(discipline);

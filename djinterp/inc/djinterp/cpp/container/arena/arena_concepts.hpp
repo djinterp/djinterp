@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/container/arena/arena_concepts.hpp
 * link(s):   TBA
 * author(s): OpenAI ChatGPT                                  created: 2026.04.07
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -159,8 +159,7 @@ concept binary_link_policy_type =
       right_link_policy<Type> );
 
 // nary_link_policy
-//   concept: a link policy with the n-ary first-child and next-sibling
-// links.
+//   concept: a link policy with the n-ary first-child and next-sibling links.
 template<typename Type>
 concept nary_link_policy =
     ( first_child_link_policy<Type> &&

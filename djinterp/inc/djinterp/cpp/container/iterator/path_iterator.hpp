@@ -1,86 +1,82 @@
 /*******************************************************************************
 * djinterp [container]                                         path_iterator.hpp
 *
-*   The PATH iterator: a traversal of the descent relation UPWARD - the
-* unique chain of components from a node back to its root. It is the exact
-* converse of tree_iterator.hpp, which walks the same relation downward, and
-* between them the two exhaust it.
-*
+* DPathIterator: the walk from a node up to its anchor.
+*   The path iterator: a traversal of the descent relation upward - the unique
+* chain of components from a node back to its root. It is the exact converse of
+* tree_iterator.hpp, which walks the same relation downward, and between them
+* the two exhaust it.
 *     tree_iterator          the descent |> : root -> ... -> node (downward)
 *     path_iterator          the ascent  |>^-1: node -> ... -> root  (upward)
-*
-*   THE SPEC (Structure, Addressability). Because the components of a
-* container
-* form a finite tree, THE PATH TO A COMPONENT EXISTS AND IS UNIQUE:
-*
+*   The spec (Structure, Addressability). Because the components of a container
+* form a finite tree, the path to a component exists and is unique:
 *       path(n)  =  ( c |> n_1 |> n_2 |> ... |> n_N ),      n_N = n
-*
 * so paths and components are in bijection, and a path may be identified with
-* the component it ends at. Its length N is the LEVEL of n, written lambda(n),
-* and it is also the length of n's ADDRESS - the word of labels along the
-* path,
-*
+* the component it ends at. Its length N is the level of n, written lambda(n),
+* and it is also the length of n's address - the word of labels along the path,
 *       addr(n)  =  < gamma(n_1), gamma(n_2), ..., gamma(n_N) >.
-*
-*   THE ANCHOR CONTRIBUTES NO LABEL. Addressing STARTS from the root; the root
-* is not a step taken.  So addr(c) is the empty word, |addr(n)| == lambda(n),
-* and
-* an iterator over path(n) yields lambda(n) + 1 NODES but only lambda(n)
-* LABELS.
-* Conflating the two is the single commonest error in a path implementation,
-* and
+*   The anchor contributes no label. Addressing starts from the root; the root
+* is not a step taken. So addr(c) is the empty word, |addr(n)| == lambda(n), and
+* an iterator over path(n) yields lambda(n) + 1 nodes but only lambda(n) labels.
+* Conflating the two is the single commonest error in a path implementation, and
 * it is what container_path_address exists to get right.
-*
-*   THE ASCENT IS LOCAL; THE DESCENT ALONG A PATH IS NOT.  Each step upward is
+*   The ascent is local; the descent along a path is not. Each step upward is
 * one parent link, so this iterator needs no storage and runs in O(1) space.
-* Downward is not symmetric: from an ancestor there is NO WAY to know which of
-* its children leads to the target without consulting the target.  The
-* root-first
-* reading of a path is therefore not a cheap reversal - it is either the
-* ascent
-* MATERIALISED (container_path_ancestor_chain) or the address RESOLVED
-* (resolve(addr(n))), and the second is what resolution has always been.  This
-* is
+* Downward is not symmetric: from an ancestor there is no way to know which of
+* its children leads to the target without consulting the target. The root-first
+* reading of a path is therefore not a cheap reversal - it is either the ascent
+* materialised (container_path_ancestor_chain) or the address resolved
+* (resolve(addr(n))), and the second is what resolution has always been. This is
 * the same asymmetry that makes level order the one non-local tree traversal.
-*
-*   ANCHORING.  A path iterator is bounded by an ANCHOR, which it yields last.
+*   Anchoring. A path iterator is bounded by an anchor, which it yields last.
 * Anchoring at the container's root gives the absolute path; anchoring at any
-* other ancestor gives the path RELATIVE to that ancestor, and the level it
+* other ancestor gives the path relative to that ancestor, and the level it
 * reports is relative to it too - which is the spec's reading exactly: an
 * address is relative to a designated root. A node that is not in the anchor's
 * subtree has no path to it, and the iterator is empty.
-*
-*   NAVIGATION IS BY POLICY.  The same accessor policy that container_path.hpp
+*   Navigation is by policy. The same accessor policy that container_path.hpp
 * and tree_iterator.hpp take; only parent(), is_null(), null_index(), and
-* component() are used here.  The policy is held BY VALUE and must be cheap to
+* component() are used here. The policy is held by value and must be cheap to
 * copy.
-*
-*   CATEGORY.  Forward.  A step back down would need to know the target, which
-* an
+*   Category. Forward. A step back down would need to know the target, which an
 * iterator that has already left it does not; see the asymmetry above.
+*   Portability. C++11 baseline. Observation and comparison are constexpr
+* throughout; construction and traversal are constexpr from C++14.
 *
-*   PORTABILITY:
-*   C++11 baseline.  Observation and comparison are constexpr throughout;
-* construction and traversal are constexpr from C++14.
+* HOW TO USE
+* ----------
+*   Include it and walk from a node to the root (or to an anchor) with
+* make_path_view, given an accessor policy, the container and the node; each
+* step reports the node and its level.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/path_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Ascent Primitives           (level, reachability)
-      -------------------------------------------------
-
-II.   Path Iterator               (the ascent, lazily)
-      ------------------------------------------------
-
-III.  Path View and Factories
-      -----------------------
+1.  ASCENT PRIMITIVES
+    -----------------
+2.  PATH ITERATOR
+    -------------
+    1.  Construction
+    2.  Access (observing)
+    3.  Traversal
+    4.  Comparison
+3.  PATH VIEW AND FACTORIES
+    -----------------------
 */
 
 #ifndef DJINTERP_CONTAINER_ITERATOR_PATH_ITERATOR_HPP
@@ -93,17 +89,18 @@ III.  Path View and Factories
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
+#include <cstddef>   // std::size_t, std::ptrdiff_t
+#include <iterator>  // std::forward_iterator_tag
 // djinterp
-#include "../../djinterp.hpp"   // framework root
+#include "../../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    ASCENT PRIMITIVES                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ASCENT PRIMITIVES
+//==============================================================================
 
 // path_reaches
 //   function: true if _anchor lies on the parent chain of _node - that is, if
@@ -117,7 +114,8 @@ template<typename Policy,
          typename Container,
          typename Index>
 D_CONSTEXPR_CPP14
-bool path_reaches(
+bool
+path_reaches(
     const Policy&    _policy,
     const Container& _container,
     Index            _node,
@@ -153,7 +151,8 @@ template<typename Policy,
          typename Container,
          typename Index>
 D_CONSTEXPR_CPP14
-std::size_t path_level(
+std::size_t
+path_level(
     const Policy&    _policy,
     const Container& _container,
     Index            _node,
@@ -182,9 +181,10 @@ std::size_t path_level(
     return 0;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   PATH ITERATOR                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PATH ITERATOR
+//==============================================================================
 
 // path_iterator_end_tag
 //   struct: disambiguates the past-the-end constructor of path_iterator.
@@ -197,8 +197,7 @@ struct path_iterator_end_tag
 // the anchor last.
 //
 //   The anchor IS yielded: path(n) is the chain (c |> ... |> n), and c is one
-// of
-// its components.  What the anchor does not contribute is a LABEL; see
+// of its components. What the anchor does not contribute is a LABEL; see
 // container_path_address, which walks this iterator and skips exactly one node.
 // An iterator over the path of a node at level N therefore yields N + 1 nodes.
 //
@@ -227,10 +226,8 @@ public:
     using difference_type   = std::ptrdiff_t;
     using iterator_category = std::forward_iterator_tag;
 
-    // ------------------------------------------------------------------
-    //  construction
-    // ------------------------------------------------------------------
-
+    // 2.1    Construction
+    //--------------------------------------------------------------------------
     // path_iterator (default)
     //   a singular iterator addressing nothing. It compares equal only to
     // another singular iterator, never to a real traversal's end.
@@ -243,8 +240,7 @@ public:
     {}
 
     // path_iterator (begin)
-    //   an iterator at _node, the first component of path(_node). If _node
-    // does
+    //   an iterator at _node, the first component of path(_node). If _node does
     // not reach _anchor it has no path to it, and the iterator is already at
     // its end.
     D_CONSTEXPR_CPP14
@@ -279,10 +275,8 @@ public:
           m_level(0)
     {}
 
-    // ------------------------------------------------------------------
-    //  access (observing)
-    // ------------------------------------------------------------------
-
+    // 2.2    Access (observing)
+    //--------------------------------------------------------------------------
     // operator*
     //   the index of the component at the current position.
     D_CONSTEXPR
@@ -345,13 +339,10 @@ public:
         return m_policy.component(*m_container, m_node);
     }
 
-    // ------------------------------------------------------------------
-    //  traversal
-    // ------------------------------------------------------------------
-
+    // 2.3    Traversal
+    //--------------------------------------------------------------------------
     // operator++ (pre)
-    //   ascends one link, to the parent. Stepping off the anchor ends the
-    // walk.
+    //   ascends one link, to the parent. Stepping off the anchor ends the walk.
     D_CONSTEXPR_CPP14
     DPathIterator& operator++()
     {
@@ -373,10 +364,8 @@ public:
         return tmp;
     }
 
-    // ------------------------------------------------------------------
-    //  comparison
-    // ------------------------------------------------------------------
-
+    // 2.4    Comparison
+    //--------------------------------------------------------------------------
     // operator==
     //   two iterators are equal when they rest on the same node of the same
     // container. Comparing the container as well is what keeps a singular
@@ -492,9 +481,10 @@ template<typename Policy,
          typename Container>
 using path_iterator = DPathIterator<Policy, Container>;
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  PATH VIEW AND FACTORIES                               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  PATH VIEW AND FACTORIES
+//==============================================================================
 
 // DPathView
 //   class: a range over path(_node) - the chain of components from _node up
@@ -599,7 +589,8 @@ using path_view = DPathView<Policy, Container>;
 template<typename Policy,
          typename Container,
          typename Index>
-DPathView<Policy, Container> make_path_view(
+DPathView<Policy, Container>
+make_path_view(
     Policy           _policy,
     const Container& _container,
     Index            _node,
@@ -619,7 +610,8 @@ template<typename Policy,
          typename Container,
          typename Index>
 D_CONSTEXPR_CPP14
-DPathIterator<Policy, Container> make_path_iterator(
+DPathIterator<Policy, Container>
+make_path_iterator(
     Policy           _policy,
     const Container& _container,
     Index            _node,

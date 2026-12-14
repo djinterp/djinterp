@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_identity.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // djinterp
 #include "node_container_traits_tests.hpp"
@@ -20,7 +20,7 @@ NS_TESTING
 //   The structural minimum - a node_type alias AND some entry reference - and
 // the four shape predicates layered on it.  The shapes are NOT a partition:
 // they are independent conjunctions over the same base, so a type may answer
-// to several at once.  Resolving that overlap is section VI's job, not theirs.
+// to several at once.  Resolving that overlap is section 6's job, not theirs.
 
 /*
 tests_is_node_container

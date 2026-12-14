@@ -1,66 +1,66 @@
 /*******************************************************************************
 * djinterp [container]                                    constexpr_iterator.hpp
 *
-* djinterp constexpr_iterator.hpp
-*
-* Compile-time iterator for constexpr containers.
-*   Provides constexpr_iterator<T>, a fully constexpr random-access
-* iterator that operates over contiguous storage at compile time.
-* This is the constexpr counterpart to the standard iterator pair:
-*
+* DConstexprIterator: a random-access iterator usable at compile time.
+*   Provides constexpr_iterator<T>, a fully constexpr random-access iterator
+* that operates over contiguous storage at compile time. This is the constexpr
+* counterpart to the standard iterator pair:
 *     iterator            - mutable,   runtime
 *     const_iterator      - immutable, runtime
 *     constexpr_iterator  - immutable, compile-time (constexpr)
+*   constexpr_iterator satisfies all five LegacyRandomAccessIterator structural
+* requirements in a constexpr context. On C++20+ it additionally models
+* std::contiguous_iterator via contiguous_iterator_tag.
+*   For containers that store their data in constexpr-accessible storage (e.g.
+* constexpr std::array, constexpr array), constexpr_iterator enables
+* compile-time algorithms: fold, find, count, transform, etc.
+*   Portability. Relaxed constexpr (C++14) is required only for the operations
+* that mutate the iterator's internal pointer; under C++11 the iterator is still
+* constexpr-constructible, but the increment, decrement and in-place arithmetic
+* mutators degrade to non-constexpr. C++14 and later enable full constexpr use.
 *
-*   constexpr_iterator satisfies all five LegacyRandomAccessIterator
-* structural requirements in a constexpr context.  On C++20+ it
-* additionally models std::contiguous_iterator via
-* contiguous_iterator_tag.
+* HOW TO USE
+* ----------
+*   Include it and wrap a pointer to constexpr storage in DConstexprIterator<T>,
+* or a pointer and a size in make_constexpr_range, then fold, find or count in a
+* constant expression.
+*     constexpr std::array<int, 4> data = {1, 2, 3, 4};
+*     constexpr auto it  = DConstexprIterator<int>(data.data());
+*     constexpr auto end = DConstexprIterator<int>(data.data() + 4);
+*     static_assert(*it == 1);
+*     static_assert(*(it + 2) == 3);
+*     static_assert((end - it) == 4);
+*     constexpr auto range = make_constexpr_range(data.data(), data.size());
+*     static_assert(range.size() == 4);
+*     static_assert(range[2] == 3);
 *
-*   For containers that store their data in constexpr-accessible
-* storage (e.g. constexpr std::array, constexpr array),
-* constexpr_iterator enables compile-time algorithms: fold, find,
-* count, transform, etc.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* USAGE:
-*   constexpr std::array<int, 4> data = {1, 2, 3, 4};
-*
-*   constexpr auto it  = constexpr_iterator<int>(data.data());
-*   constexpr auto end = constexpr_iterator<int>(data.data() + 4);
-*
-*   static_assert(*it == 1);
-*   static_assert(*(it + 2) == 3);
-*   static_assert((end - it) == 4);
-*
-*   constexpr auto range =
-*       make_constexpr_range(data.data(), data.size());
-*   static_assert(range.size() == 4);
-*   static_assert(range[2] == 3);
-*
-*   PORTABILITY:
-*   C++11 baseline for relaxed constexpr is required only for
-* mutating operations on the iterator's internal pointer; under
-* C++11 the iterator is still constexpr-constructible but the
-* increment/decrement and arithmetic in-place mutators degrade
-* to non-constexpr.  C++14+ enables full constexpr usage.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/constexpr_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  constexpr_iterator
+1.  CONSTEXPR FEATURE GATE
+    ----------------------
+2.  constexpr_iterator
     ------------------
-2.  DConstexprRange
+3.  DConstexprRange
     ---------------
-3.  Factory Functions
+4.  FACTORY FUNCTIONS
     -----------------
-4.  Compile-Time Algorithms
+5.  COMPILE-TIME ALGORITHMS
     -----------------------
 */
 
@@ -74,19 +74,19 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
+#include <cstddef>   // std::size_t, std::ptrdiff_t
+#include <iterator>  // std::contiguous_iterator_tag
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"  // framework root
 
 
-// ===========================================================================
-//  Constexpr feature gate
-// ===========================================================================
+//==============================================================================
+// 1.  CONSTEXPR FEATURE GATE
+//==============================================================================
 // Mutating constexpr operations require C++14 relaxed constexpr.
 // On C++11 we still expose a constexpr-constructible iterator,
 // but mutators are not constexpr.
+
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     #define D_INTERNAL_CXIT_CONSTEXPR D_CONSTEXPR
 #else
@@ -97,7 +97,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  constexpr_iterator
+// 2.  constexpr_iterator
 //==============================================================================
 
 // DConstexprIterator
@@ -330,7 +330,7 @@ using constexpr_iterator = DConstexprIterator<Type>;
 
 
 //==============================================================================
-// 2.  DConstexprRange
+// 3.  DConstexprRange
 //==============================================================================
 
 // DConstexprRange
@@ -454,14 +454,15 @@ private:
 
 
 //==============================================================================
-// 3.  Factory Functions
+// 4.  FACTORY FUNCTIONS
 //==============================================================================
 
 // make_constexpr_range
 //   function: constructs a DConstexprRange from a pointer and count.
 template<typename Type>
 D_CONSTEXPR
-DConstexprRange<Type> make_constexpr_range(
+DConstexprRange<Type>
+make_constexpr_range(
     const Type* _data,
     std::size_t _count
 ) D_NOEXCEPT
@@ -474,7 +475,8 @@ DConstexprRange<Type> make_constexpr_range(
 // data() and size().
 template<typename Container>
 D_CONSTEXPR
-DConstexprRange<typename Container::value_type> make_constexpr_range(
+DConstexprRange<typename Container::value_type>
+make_constexpr_range(
     const Container& _c
 ) D_NOEXCEPT
 {
@@ -488,7 +490,8 @@ DConstexprRange<typename Container::value_type> make_constexpr_range(
 template<typename    Type,
          std::size_t N>
 D_CONSTEXPR
-DConstexprRange<Type> make_constexpr_range(
+DConstexprRange<Type>
+make_constexpr_range(
     const Type (&_arr)[N]
 ) D_NOEXCEPT
 {
@@ -497,7 +500,7 @@ DConstexprRange<Type> make_constexpr_range(
 
 
 //==============================================================================
-// 4.  Compile-Time Algorithms
+// 5.  COMPILE-TIME ALGORITHMS
 //==============================================================================
 // Minimal constexpr algorithm vocabulary operating on
 // DConstexprRange or any constexpr_iterator pair.
@@ -508,7 +511,8 @@ DConstexprRange<Type> make_constexpr_range(
 template<typename Iterator,
          typename Value>
 D_INTERNAL_CXIT_CONSTEXPR
-Iterator constexpr_find(
+Iterator
+constexpr_find(
     Iterator     _begin,
     Iterator     _end,
     const Value& _val
@@ -532,7 +536,8 @@ Iterator constexpr_find(
 template<typename Iterator,
          typename Predicate>
 D_INTERNAL_CXIT_CONSTEXPR
-Iterator constexpr_find_if(
+Iterator
+constexpr_find_if(
     Iterator  _begin,
     Iterator  _end,
     Predicate _predicate
@@ -555,7 +560,8 @@ Iterator constexpr_find_if(
 template<typename Iterator,
          typename Value>
 D_INTERNAL_CXIT_CONSTEXPR
-std::size_t constexpr_count(
+std::size_t
+constexpr_count(
     Iterator     _begin,
     Iterator     _end,
     const Value& _val
@@ -580,7 +586,8 @@ std::size_t constexpr_count(
 template<typename Iterator,
          typename Predicate>
 D_INTERNAL_CXIT_CONSTEXPR
-std::size_t constexpr_count_if(
+std::size_t
+constexpr_count_if(
     Iterator  _begin,
     Iterator  _end,
     Predicate _predicate
@@ -605,7 +612,8 @@ std::size_t constexpr_count_if(
 template<typename Iterator,
          typename Predicate>
 D_INTERNAL_CXIT_CONSTEXPR
-bool constexpr_all_of(
+bool
+constexpr_all_of(
     Iterator  _begin,
     Iterator  _end,
     Predicate _predicate
@@ -628,7 +636,8 @@ bool constexpr_all_of(
 template<typename Iterator,
          typename Predicate>
 D_INTERNAL_CXIT_CONSTEXPR
-bool constexpr_any_of(
+bool
+constexpr_any_of(
     Iterator  _begin,
     Iterator  _end,
     Predicate _predicate
@@ -651,7 +660,8 @@ bool constexpr_any_of(
 template<typename Iterator,
          typename Predicate>
 D_INTERNAL_CXIT_CONSTEXPR
-bool constexpr_none_of(
+bool
+constexpr_none_of(
     Iterator  _begin,
     Iterator  _end,
     Predicate _predicate
@@ -666,7 +676,8 @@ template<typename Iterator,
          typename Acc,
          typename Fn>
 D_INTERNAL_CXIT_CONSTEXPR
-Acc constexpr_fold(
+Acc
+constexpr_fold(
     Iterator _begin,
     Iterator _end,
     Acc      _init,
@@ -686,7 +697,8 @@ Acc constexpr_fold(
 template<typename Iterator,
          typename Value>
 D_INTERNAL_CXIT_CONSTEXPR
-Value constexpr_accumulate(
+Value
+constexpr_accumulate(
     Iterator _begin,
     Iterator _end,
     Value    _init
@@ -705,7 +717,8 @@ Value constexpr_accumulate(
 // is empty.
 template<typename Iterator>
 D_INTERNAL_CXIT_CONSTEXPR
-Iterator constexpr_min_element(
+Iterator
+constexpr_min_element(
     Iterator _begin,
     Iterator _end
 )
@@ -736,7 +749,8 @@ Iterator constexpr_min_element(
 // empty.
 template<typename Iterator>
 D_INTERNAL_CXIT_CONSTEXPR
-Iterator constexpr_max_element(
+Iterator
+constexpr_max_element(
     Iterator _begin,
     Iterator _end
 )
@@ -768,7 +782,8 @@ Iterator constexpr_max_element(
 template<typename IterA,
          typename IterB>
 D_INTERNAL_CXIT_CONSTEXPR
-bool constexpr_equal(
+bool
+constexpr_equal(
     IterA _a_begin,
     IterA _a_end,
     IterB _b_begin

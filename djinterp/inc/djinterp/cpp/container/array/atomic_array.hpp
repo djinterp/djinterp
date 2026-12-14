@@ -1,34 +1,41 @@
 /*******************************************************************************
 * djinterp [container]                                          atomic_array.hpp
 *
-* djinterp atomic_array.hpp
+* DAtomicArray: an array of std::atomic elements, lock-free per slot.
+*   Stores `std::atomic<T>` elements with element-level lock-free access. No
+* mutex, no lock policy, no version counter at the container level -
+* synchronization is per-element, leveraging the atomic primitives in
+* std::atomic.
+*   Distinct from DThreadsafeArray (which protects whole-array access under a
+* lock policy) and from DCowArray / rcu_array (which present whole-array
+* snapshots). DAtomicArray exposes per-slot atomic operations: load, store,
+* fetch_add, compare_exchange.
+*   `DAtomicArray<Options...>` follows the framework options-container contract:
+* a single template parameter pack. Element type and extent are read from the
+* same option keys that drive `DArray<>`; the lifetime / iterability axes are
+* honoured but in practice DAtomicArray is always lock-free-mutable (an
+* immutable DAtomicArray is a contradiction). No lock policy is consumed - if a
+* lock-policy option appears in the pack, it is silently ignored.
 *
-* Lock-free atomic-element array.
-*   Stores `std::atomic<T>` elements with element-level lock-free
-* access.  No mutex, no lock policy, no version counter at the
-* container level - synchronization is per-element, leveraging the
-* atomic primitives in std::atomic.
+* HOW TO USE
+* ----------
+*   Include it, name a DAtomicArray by its element type and extent options, and
+* use load, store, fetch_add and compare_exchange on each slot; no lock policy
+* is read.
 *
-*   Distinct from DThreadsafeArray (which protects whole-array
-* access under a lock policy) and from DCowArray / rcu_array
-* (which present whole-array snapshots).  DAtomicArray exposes
-* per-slot atomic operations: load, store, fetch_add,
-* compare_exchange.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   `DAtomicArray<Options...>` follows the framework
-* options-container contract: a single template parameter pack.
-* Element type and extent are read from the same option keys that
-* drive `DArray<>`; the lifetime / iterability axes are honoured
-* but in practice DAtomicArray is always lock-free-mutable
-* (an immutable DAtomicArray is a contradiction).  No lock policy
-* is consumed - if a lock-policy option appears in the pack, it is
-* silently ignored.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/atomic_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -36,17 +43,17 @@ TABLE OF CONTENTS
 =================
 1.  DAtomicArray
     ------------
-    a. Type aliases
-    b. Strategy tag and trait constants
-    c.    Construction
-          d. Element Atomic Access
-          e. Element Atomic Updates
-          f. Element CAS
-          g. Bulk Operations
-          h. Iteration (per-element atomic)
-2.  Trait Specializations (axis preservation)
+    1.  Type aliases
+    2.  Strategy tag and trait constants
+    3.  Construction
+    4.  Element Atomic Access
+    5.  Element Atomic Updates
+    6.  Element CAS
+    7.  Bulk Operations
+    8.  Iteration (per-element atomic)
+2.  TRAIT SPECIALIZATIONS (axis preservation)
     -----------------------------------------
-3.  Static Verification
+3.  STATIC VERIFICATION
     -------------------
 */
 
@@ -60,20 +67,20 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::ptrdiff_t, std::size_t
+#include <type_traits>  // std::integral_constant, std::true_type, std::is_same
 // djinterp
-#include "../../djinterp.hpp"
-#include "../traits/concurrency_strategy_traits.hpp"
-#include "../container_options.hpp"
-#include "./array.hpp"
-#include "./array_options.hpp"
-#include "./array_traits.hpp"
+#include "../../djinterp.hpp"                         // framework root
+#include "../traits/concurrency_strategy_traits.hpp"  // atomic
+#include "../container_options.hpp"                   // extent, iterable
+#include "./array.hpp"                                // the axes resolver
+#include "./array_options.hpp"                        // DArrayOptExtent
+#include "./array_traits.hpp"                         // iterable
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <atomic>
+#include <atomic>  // std::memory_order, std::memory_order_seq_cst
 
 
 NS_DJINTERP
@@ -105,9 +112,9 @@ private:
         "to identify the element type.");
 
 public:
-    // -------------------------------------------------------------
-    // a. Type aliases
-    // -------------------------------------------------------------
+
+    // 1.1    Type aliases
+    //--------------------------------------------------------------------------
     using value_type        = typename axes_resolver::element_type;
     using atomic_value_type = std::atomic<value_type>;
     using size_type         = std::size_t;
@@ -124,22 +131,20 @@ public:
         "atomic_array element type must be trivially copyable "
         "(std::atomic<T> requirement)");
 
-    // -------------------------------------------------------------
-    // b. Strategy tag and trait constants
-    // -------------------------------------------------------------
-
+    // 1.2    Strategy tag and trait constants
+    //--------------------------------------------------------------------------
     // strategy tag - read by concurrency_strategy_traits
     using concurrency_strategy_tag = DAtomicStrategyTag;
 
     // axis re-export
     D_STATIC_CONSTEXPR size_type         extent      = axes_resolver::extent;
     D_STATIC_CONSTEXPR DArrayLifetime    lifetime    = axes_resolver::lifetime;
-    D_STATIC_CONSTEXPR DArrayIterability iterability = axes_resolver::iterability;
+    D_STATIC_CONSTEXPR DArrayIterability iterability =
+        axes_resolver::iterability;
     D_STATIC_CONSTEXPR bool              iterable    = axes_resolver::iterable;
 
-    // -------------------------------------------------------------
-    // c. Construction
-    // -------------------------------------------------------------
+    // 1.3    Construction
+    //--------------------------------------------------------------------------
     DAtomicArray() noexcept
     {
         for (size_type i = 0; i < extent; ++i)
@@ -165,6 +170,7 @@ public:
     DAtomicArray(
         const DAtomicArray&
     ) = delete;
+
     DAtomicArray& operator=(
         const DAtomicArray&
     ) = delete;
@@ -172,15 +178,15 @@ public:
     DAtomicArray(
         DAtomicArray&&
     ) = delete;
+
     DAtomicArray& operator=(
         DAtomicArray&&
     ) = delete;
 
     ~DAtomicArray() = default;
 
-    // -------------------------------------------------------------
-    // d. Element Atomic Access
-    // -------------------------------------------------------------
+    // 1.4    Element Atomic Access
+    //--------------------------------------------------------------------------
     value_type load(
         size_type         _i,
         std::memory_order _order = std::memory_order_seq_cst
@@ -196,6 +202,7 @@ public:
     ) noexcept
     {
         m_data[_i].store(_v, _order);
+        return;
     }
 
     value_type exchange(
@@ -207,9 +214,8 @@ public:
         return m_data[_i].exchange(_v, _order);
     }
 
-    // -------------------------------------------------------------
-    // e. Element Atomic Updates
-    // -------------------------------------------------------------
+    // 1.5    Element Atomic Updates
+    //--------------------------------------------------------------------------
     value_type fetch_add(
         size_type         _i,
         value_type        _n,
@@ -255,9 +261,8 @@ public:
         return m_data[_i].fetch_xor(_n, _order);
     }
 
-    // -------------------------------------------------------------
-    // f. Element CAS
-    // -------------------------------------------------------------
+    // 1.6    Element CAS
+    //--------------------------------------------------------------------------
     bool compare_exchange_weak(
         size_type         _i,
         value_type&       _expected,
@@ -282,9 +287,8 @@ public:
             _expected, _desired, _success, _failure);
     }
 
-    // -------------------------------------------------------------
-    // g. Bulk Operations
-    // -------------------------------------------------------------
+    // 1.7    Bulk Operations
+    //--------------------------------------------------------------------------
     constexpr
     size_type size() const noexcept
     {
@@ -307,6 +311,7 @@ public:
         {
             m_data[i].store(_v, _order);
         }
+        return;
     }
 
     // is_lock_free
@@ -324,18 +329,47 @@ public:
         return ( extent > 0 ? m_data[0].is_lock_free() : true );
     }
 
-    // -------------------------------------------------------------
-    // h. Iteration (per-element atomic)
-    // -------------------------------------------------------------
-    iterator       begin()       noexcept { return &m_data[0]; }
-    iterator       end()         noexcept { return &m_data[0] + extent; }
-    const_iterator begin() const noexcept { return &m_data[0]; }
-    const_iterator end()   const noexcept { return &m_data[0] + extent; }
-    const_iterator cbegin() const noexcept { return begin(); }
-    const_iterator cend()   const noexcept { return end();   }
+    // 1.8    Iteration (per-element atomic)
+    //--------------------------------------------------------------------------
+    iterator begin() noexcept
+    {
+        return &m_data[0];
+    }
 
-    pointer       data() noexcept       { return &m_data[0]; }
-    const_pointer data() const noexcept { return &m_data[0]; }
+    iterator end() noexcept
+    {
+        return &m_data[0] + extent;
+    }
+
+    const_iterator begin() const noexcept
+    {
+        return &m_data[0];
+    }
+
+    const_iterator end() const noexcept
+    {
+        return &m_data[0] + extent;
+    }
+
+    const_iterator cbegin() const noexcept
+    {
+        return begin();
+    }
+
+    const_iterator cend() const noexcept
+    {
+        return end();
+    }
+
+    pointer data() noexcept
+    {
+        return &m_data[0];
+    }
+
+    const_pointer data() const noexcept
+    {
+        return &m_data[0];
+    }
 
 private:
     static constexpr size_type _storage_n = (extent == 0 ? 1 : extent);
@@ -345,7 +379,7 @@ private:
 
 
 //==============================================================================
-// 2.  Trait Specializations (axis preservation)
+// 2.  TRAIT SPECIALIZATIONS (axis preservation)
 //==============================================================================
 //   DAtomicArray's element type at the trait level is the resolved
 // `value_type` (not `std::atomic<value_type>`).  Storage layout is
@@ -385,7 +419,7 @@ NS_END  // djinterp
 
 
 //==============================================================================
-// 3.  Static Verification
+// 3.  STATIC VERIFICATION
 //==============================================================================
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER

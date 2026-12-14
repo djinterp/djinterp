@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                container_conversion_traits_tests_tier.cpp
 *
-*   Section I - the DConversionTier vocabulary: the enumeration's severity
+*   Section 1 - the DConversionTier vocabulary: the enumeration's severity
 * ordering (view coarsest-work to structural, with none off the scale) and the
 * stable spellings conversion_tier_name emits for diagnostics.
 *
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_tier.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

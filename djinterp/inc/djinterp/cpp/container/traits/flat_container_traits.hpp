@@ -1,47 +1,52 @@
 /*******************************************************************************
 * djinterp [container]                                 flat_container_traits.hpp
 *
-*   SFINAE structural traits for the FLAT side of the structure axis - whether
-* a
-* container holds only leaves (depth 1, the leaf summand alone, no node
-* summand
-* F[T]). Flatness is the COMPLEMENT of hierarchy over container-shaped types:
-* a
+* The flat side of the structure axis: a container of leaves only.
+*   SFINAE structural traits for the flat side of the structure axis - whether a
+* container holds only leaves (depth 1, the leaf summand alone, no node summand
+* F[T]). Flatness is the complement of hierarchy over container-shaped types: a
 * container is flat exactly when it is not hierarchical.
-*
 *   The heavy lifting - the container-shape guard, the depth recursion, the
 * node_type tell, and the structure_category tag reading - lives in
-* hierarchical_container_traits.hpp; this header is thin by design. Because
-* the
+* hierarchical_container_traits.hpp; this header is thin by design. Because the
 * flat verdict is the negation of is_hierarchical_container, every nuance of
-* that
-* verdict carries over for free: a flat tag that suppresses the weak depth
+* that verdict carries over for free: a flat tag that suppresses the weak depth
 * heuristic makes the type read as flat here, while a node_type (the strong
-* signal) keeps it hierarchical and so NOT flat - one cannot flatten a
-* declared
+* signal) keeps it hierarchical and so not flat - one cannot flatten a declared
 * node summand by tagging.
-*
-*   A flat tag is thus the opt-in WAY to assert leaf-ness where only the depth
+*   A flat tag is thus the opt-in way to assert leaf-ness where only the depth
 * heuristic would otherwise nest a container-shaped element (a string); it is
-* consulted through is_hierarchical_container, not re-read here.  The axis is
+* consulted through is_hierarchical_container, not re-read here. The axis is
 * orthogonal to the other intrinsic axes.
+*   Portability. C++11 baseline; `_v` companions degrade with the language as
+* the rest do.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language as the rest do.
+* HOW TO USE
+* ----------
+*   Include it and ask is_flat_container or is_strictly_flat_container, or read
+* DFlatContainerClass<T>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/flat_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Flat classification
+1.  FLAT CLASSIFICATION
     -------------------
-2.  Aggregate snapshot
+2.  AGGREGATE SNAPSHOT
     ------------------
 */
 
@@ -55,21 +60,25 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::integral_constant
 // djinterp
-#include "../../djinterp.hpp"                    // clean_t, NS_*, feature macros
-#include "../../meta/trait_detect.hpp"           // D_TYPE_TRAIT_* detection macros
-#include "../../meta/flat.hpp"                             // flat tag (structure_category opt-in)
-#include "./hierarchical_container_traits.hpp"    // is_container_shape, is_hierarchical_container,
-                                                 //   container_depth,
-                                                 // DStructureKind
+#include "../../djinterp.hpp"                   // framework root
+#include "../../meta/trait_detect.hpp"          // D_TYPE_TRAIT_* detection
+                                                // macros
+#include "../../meta/flat.hpp"                  // flat tag (structure_category
+                                                // opt-in)
+#include "./hierarchical_container_traits.hpp"  // is_container_shape,
+                                                // is_hierarchical_container,
+                                                // container_depth,
+                                                // DStructureKind
+
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Flat classification
+// 1.  FLAT CLASSIFICATION
 //==============================================================================
 
 // is_flat_container
@@ -104,7 +113,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_strictly_flat_container)
 
 
 //==============================================================================
-// 2.  Aggregate snapshot
+// 2.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 // DFlatContainerClass

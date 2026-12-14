@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]             iterable_container_traits_tests_aggregate.cpp
 *
-*   Section V - DIterableContainerClass, the assembled snapshot: the four detection
+*   Section 4 - DIterableContainerClass, the assembled snapshot: the four detection
 * signals, the base classification, and the mode sub-axis (both raw probes, the
 * resolved mode, and its name), checked member-for-member across a representative of
 * every shape.  The `_v` companions are verified here too, gated exactly as the
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp
@@ -150,7 +150,7 @@ bool tests_variable_templates()
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES || D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-    // section-I detection companions
+    // section-1 detection companions
     D_IC_CHECK( (has_begin_method_v<std::vector<int>>
                      == has_begin_method<std::vector<int>>::value) );
     D_IC_CHECK( (has_begin_method_v<std::vector<int>>) );
@@ -161,7 +161,7 @@ bool tests_variable_templates()
     D_IC_CHECK( (has_value_type_alias_v<positional_only>) );
     D_IC_CHECK( (!has_value_type_alias_v<DNoValueTypeIter>) );
 
-    // section-II classification companions
+    // section-2 classification companions
     D_IC_CHECK( (is_iterable_container_v<std::vector<int>>
                      == is_iterable_container<std::vector<int>>::value) );
     D_IC_CHECK( (is_iterable_container_v<std::set<int>>) );
@@ -169,7 +169,7 @@ bool tests_variable_templates()
     D_IC_CHECK( (is_non_iterable_container_v<positional_only>) );
     D_IC_CHECK( (!is_non_iterable_container_v<int>) );
 
-    // section-III mode companions
+    // section-3 mode companions
     D_IC_CHECK( (provides_const_iteration_v<std::vector<int>>
                      == provides_const_iteration<std::vector<int>>::value) );
     D_IC_CHECK( (!provides_const_iteration_v<DMutableOnlyIter>) );

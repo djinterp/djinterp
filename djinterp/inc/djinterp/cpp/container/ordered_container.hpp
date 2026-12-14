@@ -1,58 +1,61 @@
 /*******************************************************************************
 * djinterp [container]                                     ordered_container.hpp
 *
-*   The ORDER axis (the spec, Sortedness): whether a container has POSITIONAL
-* IDENTITY.  A container is ORDERED iff a position function is part of its
+* The order axis: positional order and the operations that read it.
+*   The order axis (the spec, Sortedness): whether a container has positional
+* identity. A container is ordered iff a position function is part of its
 * structure - it may be written as a finite sequence (e_1, ..., e_n) in which
-* each
-* position is meaningful, so a permutation of the elements is a DIFFERENT
-* container. It is UNORDERED iff no position function is part of its structure
-* -
+* each position is meaningful, so a permutation of the elements is a different
+* container. It is unordered iff no position function is part of its structure -
 * two containers differing only by a permutation are equal; there is no
-* meaningful
-* first, second, or next element.
-*
-*   Note this is positional identity, NOT storage layout or presentation: an
-* associative container (set, multiset, map) is UNORDERED here - its identity
-* is
+* meaningful first, second, or next element.
+*   Note this is positional identity, not storage layout or presentation: an
+* associative container (set, multiset, map) is unordered here - its identity is
 * its bag, permutations are equal - even though a comparator lets it be
-* ENUMERATED
-* in sorted order.  That monotone enumeration is the Sortedness axis's concern
-* (sorted_container.hpp), not a positional order. The distinguishing
-* structural
-* tell is thus a key_type: a keyed / associative container is unordered; an
-* iterable without one is a positional sequence, and ordered.
-*
+* enumerated in sorted order. That monotone enumeration is the Sortedness axis's
+* concern (sorted_container.hpp), not a positional order. The distinguishing
+* structural tell is thus a key_type: a keyed / associative container is
+* unordered; an iterable without one is a positional sequence, and ordered.
 *   This header upgrades the former sequential_container.hpp: it corrects the
-* verdict (positional identity excludes ALL associatives, not only the hash-
-* ordered ones), and provides the CRTP base of order-dependent operations and
-* the
-* free order algorithms for any ordered container. Element ORDER being
-* defined,
-* these read positions without knowing the backing. Sortedness - whether those
-* positions are in comparator order - is layered on top in
+* verdict (positional identity excludes all associatives, not only the
+* hash-ordered ones), and provides the CRTP base of order-dependent operations
+* and the free order algorithms for any ordered container. Element order being
+* defined, these read positions without knowing the backing. Sortedness -
+* whether those positions are in comparator order - is layered on top in
 * sorted_container.hpp.
+*   Portability. C++11 baseline; `_v` companions degrade with the language as
+* the rest do.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language as the rest do.
+* HOW TO USE
+* ----------
+*   Include it and derive a container from DOrderedBase<Derived> for front,
+* back, nth, reverse, rotate, shift and the order predicates, or call
+* starts_with, ends_with and contains_subsequence on any ordered container.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/ordered_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Order-axis traits + sequential layout
+1.  ORDER-AXIS TRAITS + SEQUENTIAL LAYOUT
     -------------------------------------
 2.  DOrderedBase (CRTP order operations)
     ------------------------------------
-3.  Free-function order algorithms
+3.  FREE-FUNCTION ORDER ALGORITHMS
     ------------------------------
-    revised: 2026.06.30
 */
 
 #ifndef DJINTERP_CONTAINER_ORDERED_CONTAINER_HPP
@@ -65,22 +68,24 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <algorithm>    // std::fill, std::is_sorted, std::move
+#include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <iterator>     // std::begin, std::end, std::advance
+#include <type_traits>  // std::enable_if
+#include <utility>      // std::declval, std::move
 // djinterp
-#include "../djinterp.hpp"                       // clean_t, NS_*, feature macros
-#include "../meta/trait_detect.hpp"              // D_TYPE_TRAIT_* detection macros, D_VOID_T
-#include "./traits/ordered_container_traits.hpp" // order-axis classifiers (canonical home)
+#include "../djinterp.hpp"                        // framework root
+#include "../meta/trait_detect.hpp"               // D_TYPE_TRAIT_* detection
+                                                  // macros, D_VOID_T
+#include "./traits/ordered_container_traits.hpp"  // order-axis classifiers
+                                                  // (canonical home)
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Order-axis traits + sequential layout
+// 1.  ORDER-AXIS TRAITS + SEQUENTIAL LAYOUT
 //==============================================================================
 //   The order-axis CLASSIFIERS - is_ordered_container / is_unordered_container,
 // the ordering_kind enum + ordering_kind_of, and the sequential_layout enum +
@@ -106,6 +111,7 @@ class DOrderedBase
 {
 protected:
     DOrderedBase() = default;
+
     ~DOrderedBase() = default;
 
 public:
@@ -135,7 +141,9 @@ public:
     // nth
     //   returns an iterator to the _n-th element.
     template<typename D = Derived>
-    auto nth(std::size_t _n) const
+    auto nth(
+        std::size_t _n
+    ) const
         -> decltype(std::begin(std::declval<const D&>()))
     {
         auto _it = std::begin(m_self());
@@ -316,7 +324,7 @@ private:
 
 
 //==============================================================================
-// 3.  Free-function order algorithms
+// 3.  FREE-FUNCTION ORDER ALGORITHMS
 //==============================================================================
 
 // starts_with

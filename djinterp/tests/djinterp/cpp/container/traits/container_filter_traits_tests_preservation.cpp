@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]            container_filter_traits_tests_preservation.cpp
 *
-*   Section IV - preservation, the weight of the axis.  Because selection keeps
+*   Section 4 - preservation, the weight of the axis.  Because selection keeps
 * the survivors' arrangement, the result is ordered / sorted / unique exactly
 * when the source is; the capacity CEILING always survives (the result is no
 * larger); and the capacity FLOOR never does (the constant-false predicate
@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_preservation.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

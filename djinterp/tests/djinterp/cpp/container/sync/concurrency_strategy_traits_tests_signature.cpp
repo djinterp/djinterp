@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]           concurrency_strategy_traits_tests_signature.cpp
 *
-*   Section VI - the strategy -> signature table, the convenience projections,
+*   Section 6 - the strategy -> signature table, the convenience projections,
 * and the progress-grade shorthands.  The seven tag fixtures select the seven
 * rows cleanly.  Defines the "signature" block.
 *
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_signature.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,

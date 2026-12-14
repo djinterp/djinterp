@@ -1,45 +1,48 @@
 /*******************************************************************************
 * djinterp [container]                                    container_metadata.hpp
 *
+* Open key-value metadata for containers, and the mixin that carries it.
 *   The foundational metadata facility for containers. Metadata is, at bottom,
-* nothing more than a COLLECTION OF KEY-VALUE PAIRS whose key and value types
-* are
-* open: a container may carry any optional metadata - a title, a name, a
+* nothing more than a collection of key-value pairs whose key and value types
+* are open: a container may carry any optional metadata - a title, a name, a
 * description, a date, a provenance record - and this module imposes no fixed
-* metadata type, following the framework's metadata_traits protocol (which
-* asks
+* metadata type, following the framework's metadata_traits protocol (which asks
 * only whether a type carries metadata, what type it has, and what holds it).
-*
-*   TWO PIECES:
-*   1. DContainerMetadata<Key, Value, Store> - the store: an ordered
-*      collection of Key -> Value entries over an open backing Store. Keys
-*    and
-*      values are ANY types the caller chooses; for heterogeneous values, a
-*      variant or std::any as Value keeps the pairs fully generic
-*      (DContainerMetadata<std::string, std::any> is the maximally open form).
-*   2. DMetadataCarrier<Metadata> - the attachment: a mixin a container
-* inherits
-*      to CARRY a metadata object and expose it through the metadata_traits
-*      protocol names (metadata(), metadata_type, metadata_container_type), so
-*    the
-*      framework's has_metadata / metadata_type_t / metadata_container_type_t
-*      detect and extract it with no further wiring.
-*
-*   OPENNESS. Nothing here fixes the key type, the value type, or the backing.
-* The default backing is a flat vector of pairs with linear lookup - right
-* for
+*   Two pieces:
+*     1. DContainerMetadata<Key, Value, Store> - the store: an ordered
+*        collection of Key -> Value entries over an open backing Store. Keys and
+*        values are any types the caller chooses; for heterogeneous values, a
+*        variant or std::any as Value keeps the pairs fully generic
+*        (DContainerMetadata<std::string, std::any> is the maximally open form).
+*     2. DMetadataCarrier<Metadata> - the attachment: a mixin a container
+*        inherits to carry a metadata object and expose it through the
+*        metadata_traits protocol names (metadata(), metadata_type,
+*        metadata_container_type), so the framework's has_metadata /
+*        metadata_type_t / metadata_container_type_t detect and extract it with
+*        no further wiring.
+*   Openness. Nothing here fixes the key type, the value type, or the backing.
+* The default backing is a flat vector of pairs with linear lookup - right for
 * the handful of entries metadata usually holds, and imposing only equality on
 * the key; a caller wanting ordered or hashed lookup, or non-equality keys,
-* passes
-* a different Store. A metadata collection is not dimensionally constrained
-* (it
-* is just pairs); the table's dimensional headers are the derived
-* table_metadata
-* module's concern.
+* passes a different Store. A metadata collection is not dimensionally
+* constrained (it is just pairs); the table's dimensional headers are the
+* derived table_metadata module's concern.
+*   Portability. C++11 baseline (runtime store; the `_v` companions degrade with
+* the language).
 *
-*   PORTABILITY:
-*   C++11 baseline (runtime store; the `_v` companions degrade with the
-* language).
+* HOW TO USE
+* ----------
+*   Include it, keep entries in a DContainerMetadata<Key, Value> (with std::any
+* as Value for mixed values), and give a container its metadata by inheriting
+* DMetadataCarrier<Metadata>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/container_metadata.hpp
@@ -55,14 +58,14 @@ TABLE OF CONTENTS
     --------------------------
 2.  is_container_metadata (detection trait)
     ---------------------------------------
-3.  equality
+3.  EQUALITY
     --------
 4.  DMetadataCarrier (protocol-exposing mixin)
     ------------------------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_CONTAINER_METADATA_HPP
-#define DJINTERP_CONTAINER_CONTAINER_METADATA_HPP 1
+#ifndef DJINTERP_CONTAINER_METADATA_HPP
+#define DJINTERP_CONTAINER_METADATA_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -71,14 +74,13 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <stdexcept>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <stdexcept>    // std::out_of_range
+#include <string>       // std::string
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"   // NS_*, D_NODISCARD, clean_t
+#include "../djinterp.hpp"          // framework root
 #include "./container_failure.hpp"  // internal::container_fail
 
 
@@ -95,9 +97,9 @@ NS_DJINTERP
 // store is a flat vector of pairs with linear lookup. Insertion overwrites an
 // existing key (a metadata name holds one value), preserving first-seen order
 // otherwise.
-template<typename Key    = std::string,
+template<typename Key   = std::string,
          typename Value = std::string,
-         typename Store = std::vector<std::pair<Key, Value>>>
+         typename Store = std::vector<std::pair<Key, Value>> >
 class DContainerMetadata
 {
 public:
@@ -106,7 +108,8 @@ public:
     using key_type       = Key;
     using mapped_type    = Value;
     using store_type     = Store;
-    using value_type     = typename Store::value_type;   // the (key, value) pair
+    using value_type     = typename Store::value_type;   // the (key, value)
+                                                         // pair
     using size_type      = typename Store::size_type;
     using iterator       = typename Store::iterator;
     using const_iterator = typename Store::const_iterator;
@@ -118,14 +121,19 @@ public:
     // from a list of entries (later duplicates overwrite earlier ones on set,
     // but the initializer keeps them verbatim; use set() to enforce
     // uniqueness).
-    DContainerMetadata(std::initializer_list<value_type> _init)
+    DContainerMetadata(
+        std::initializer_list<value_type> _init
+    )
         : m_entries(_init.begin(), _init.end())
     {}
 
     // --- key-value surface ---
 
     // set - bind _key to _value, overwriting any existing entry for that key.
-    void set(const Key& _key, Value _value)
+    void set(
+        const Key& _key,
+        Value      _value
+    )
     {
         // overwrite in place when the key is already present
         for (value_type& _entry : m_entries)
@@ -145,7 +153,10 @@ public:
     }
 
     // find - pointer to the value bound to _key, or nullptr when absent.
-    D_NODISCARD const Value* find(const Key& _key) const
+    D_NODISCARD
+    const Value* find(
+        const Key& _key
+    ) const
     {
         for (const value_type& _entry : m_entries)
         {
@@ -158,7 +169,10 @@ public:
         return nullptr;
     }
 
-    D_NODISCARD Value* find(const Key& _key)
+    D_NODISCARD
+    Value* find(
+        const Key& _key
+    )
     {
         for (value_type& _entry : m_entries)
         {
@@ -172,7 +186,10 @@ public:
     }
 
     // at - the value bound to _key; throws std::out_of_range when absent.
-    D_NODISCARD const Value& at(const Key& _key) const
+    D_NODISCARD
+    const Value& at(
+        const Key& _key
+    ) const
     {
         const Value* _p = find(_key);
 
@@ -187,13 +204,18 @@ public:
     }
 
     // contains - whether _key is bound.
-    D_NODISCARD bool contains(const Key& _key) const
+    D_NODISCARD
+    bool contains(
+        const Key& _key
+    ) const
     {
         return (find(_key) != nullptr);
     }
 
     // erase - remove the entry for _key; returns whether one was removed.
-    bool erase(const Key& _key)
+    bool erase(
+        const Key& _key
+    )
     {
         for (iterator _it = m_entries.begin(); _it != m_entries.end(); ++_it)
         {
@@ -210,12 +232,14 @@ public:
 
     // --- size / iteration / access to the backing ---
 
-    D_NODISCARD size_type size() const noexcept
+    D_NODISCARD
+    size_type size() const noexcept
     {
         return m_entries.size();
     }
 
-    D_NODISCARD bool empty() const noexcept
+    D_NODISCARD
+    bool empty() const noexcept
     {
         return m_entries.empty();
     }
@@ -227,15 +251,45 @@ public:
         return;
     }
 
-    D_NODISCARD iterator       begin()        noexcept { return m_entries.begin(); }
-    D_NODISCARD iterator       end()          noexcept { return m_entries.end();   }
-    D_NODISCARD const_iterator begin()  const noexcept { return m_entries.begin(); }
-    D_NODISCARD const_iterator end()    const noexcept { return m_entries.end();   }
-    D_NODISCARD const_iterator cbegin() const noexcept { return m_entries.begin(); }
-    D_NODISCARD const_iterator cend()   const noexcept { return m_entries.end();   }
+    D_NODISCARD
+    iterator begin() noexcept
+    {
+        return m_entries.begin();
+    }
+
+    D_NODISCARD
+    iterator end() noexcept
+    {
+        return m_entries.end();
+    }
+
+    D_NODISCARD
+    const_iterator begin() const noexcept
+    {
+        return m_entries.begin();
+    }
+
+    D_NODISCARD
+    const_iterator end() const noexcept
+    {
+        return m_entries.end();
+    }
+
+    D_NODISCARD
+    const_iterator cbegin() const noexcept
+    {
+        return m_entries.begin();
+    }
+
+    D_NODISCARD
+    const_iterator cend() const noexcept
+    {
+        return m_entries.end();
+    }
 
     // entries - the underlying store (read-only), for interop.
-    D_NODISCARD const store_type& entries() const noexcept
+    D_NODISCARD
+    const store_type& entries() const noexcept
     {
         return m_entries;
     }
@@ -244,17 +298,40 @@ private:
     // key_equal - equality on keys; the only relation the default store
     // imposes on Key. A store keyed by a non-equality type supplies its own
     // lookup.
-    static bool m_key_equal(const Key& _a, const Key& _b)
+    static
+    bool m_key_equal(
+        const Key& _a,
+        const Key& _b
+    )
     {
         return (_a == _b);
     }
 
     // get_key / get_value - read a pair-like entry's members generically, so
-    // the store's value_type may be std::pair or any {first, second}
-    // aggregate.
-    static const Key&   m_get_key(const value_type& _e)   { return _e.first;  }
-    static const Value& m_get_value(const value_type& _e) { return _e.second; }
-    static Value&       m_get_value(value_type& _e)       { return _e.second; }
+    // the store's value_type may be std::pair or any {first, second} aggregate.
+    static
+    const Key& m_get_key(
+        const value_type& _e
+    )
+    {
+        return _e.first;
+    }
+
+    static
+    const Value& m_get_value(
+        const value_type& _e
+    )
+    {
+        return _e.second;
+    }
+
+    static
+    Value& m_get_value(
+        value_type& _e
+    )
+    {
+        return _e.second;
+    }
 
     Store m_entries;
 };
@@ -295,7 +372,7 @@ inline constexpr bool is_container_metadata_v =
 
 
 //==============================================================================
-// 3.  equality
+// 3.  EQUALITY
 //==============================================================================
 
 // operator== / operator!=
@@ -305,7 +382,9 @@ inline constexpr bool is_container_metadata_v =
 template<typename Key,
          typename Value,
          typename Store>
-D_NODISCARD bool operator==(
+D_NODISCARD
+bool
+operator==(
     const DContainerMetadata<Key, Value, Store>& _a,
     const DContainerMetadata<Key, Value, Store>& _b
 )
@@ -333,7 +412,9 @@ D_NODISCARD bool operator==(
 template<typename Key,
          typename Value,
          typename Store>
-D_NODISCARD bool operator!=(
+D_NODISCARD
+bool
+operator!=(
     const DContainerMetadata<Key, Value, Store>& _a,
     const DContainerMetadata<Key, Value, Store>& _b
 )
@@ -369,12 +450,14 @@ public:
     using metadata_container_type = Metadata;
 
     // metadata - the carried metadata object (the has_metadata accessor).
-    D_NODISCARD const Metadata& metadata() const noexcept
+    D_NODISCARD
+    const Metadata& metadata() const noexcept
     {
         return m_metadata;
     }
 
-    D_NODISCARD Metadata& metadata() noexcept
+    D_NODISCARD
+    Metadata& metadata() noexcept
     {
         return m_metadata;
     }
@@ -382,7 +465,10 @@ public:
 protected:
     DMetadataCarrier() = default;
 
-    explicit DMetadataCarrier(Metadata _metadata)
+    explicit
+    DMetadataCarrier(
+        Metadata _metadata
+    )
         : m_metadata(static_cast<Metadata&&>(_metadata))
     {}
 
@@ -395,4 +481,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_CONTAINER_METADATA_HPP
+#endif  // DJINTERP_CONTAINER_METADATA_HPP

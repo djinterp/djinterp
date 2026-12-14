@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]           hierarchical_container_traits_tests_signals.cpp
 *
-*   Section I - the three detection signals.  is_container_shape is the shared "is
+*   Section 1 - the three detection signals.  is_container_shape is the shared "is
 * this a container at all" guard (a value_type AND a const-callable size()).
 * has_node_summand is the STRONG hierarchy tell - a node_type that is itself
 * container-shaped; the container-shape requirement is what keeps it from firing on
@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

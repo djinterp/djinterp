@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                         container_traits_tests_bounds.cpp
 *
-*   Section VI - interval-aware bounds.  is_lower_bounded (a valid size_interval
+*   Section 6 - interval-aware bounds.  is_lower_bounded (a valid size_interval
 * OR a positive min_size()); is_upper_bounded (a valid size_interval OR a C/std
 * array OR a fixed size OR a bounded capacity); is_unbounded (neither); and
 * is_interval_bounded (either), which is the exact complement of is_unbounded.
@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_bounds.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

@@ -1,87 +1,80 @@
 /*******************************************************************************
 * djinterp [container]                           container_comparison_traits.hpp
 *
-*   The comparison of two container TYPES: where they stand, axis by axis, on
-* the
-* content, discipline, and realization scales - their comparison profile.  A
+* The comparison profile of two container types, axis by axis.
+*   The comparison of two container types: where they stand, axis by axis, on
+* the content, discipline, and realization scales - their comparison profile. A
 * profile is deliberately a vector, not a scalar: two containers a permutation
-* apart and two an allocator apart are incomparably different, not
-* more-or-less
+* apart and two an allocator apart are incomparably different, not more-or-less
 * different, and this module keeps them on separate axes.
-*
 *   Three groups of axis, following the formal model:
-*
-*     CONTENT an equivalence hierarchy - structural, sequential, multiset,
-*   set,
-*               nested finest-to-coarsest. A type carries a NATIVE level
-*             lambda
-*               (a set compares at =set, a sequence at =seq, a nested
-*             container at
-*               =str); two types compare at the COARSER of their natives.  The
-*               native level is a type-level fact and is what this module
-*             reports.
-*               Deciding the actual =L between two container VALUES is a
-*             value-
-*               level operation (it reads contents) and is left to a
-*             companion.
-*
-*     DISCIPLINE the overlay strength order - one discipline may be at least
-*   as
-*               restrictive as another (guaranteeing at least as much), refine
-*             it
-*               either way, or be incomparable. Read straight off
-*             overlay_subsumes.
-*
-*     REALIZATION three content-blind preorders.  LIFETIME (a two-point total
-*               order, compile-time the more static end). ITERABILITY (the
-*             five-
-*               element capability lattice: not-iterable at the bottom, then
-*             the
-*               stage x mode kinds, which reduce to a product of
-*             compile-reachable
-*               and non-const-reachable). STORAGE (an equivalence: same
-*             siting).
-*
-*   The per-axis relations combine into one PRODUCT refinement: a type refines
+*     Content      an equivalence hierarchy - structural, sequential, multiset,
+*                  set, nested finest-to-coarsest. A type carries a native
+*                  level lambda (a set compares at =set, a sequence at =seq, a
+*                  nested container at =str); two types compare at the coarser
+*                  of their natives. The native level is a type-level fact and
+*                  is what this module reports. Deciding the actual =L between
+*                  two container values is a value-level operation (it reads
+*                  contents) and is left to a companion.
+*     Discipline   the overlay strength order - one discipline may be at least
+*                  as restrictive as another (guaranteeing at least as much),
+*                  refine it either way, or be incomparable. Read straight off
+*                  overlay_subsumes.
+*     Realization  three content-blind preorders. Lifetime (a two-point total
+*                  order, compile-time the more static end). Iterability (the
+*                  five-element capability lattice: not-iterable at the
+*                  bottom, then the stage x mode kinds, which reduce to a
+*                  product of compile-reachable and non-const-reachable).
+*                  Storage (an equivalence: same siting).
+*   The per-axis relations combine into one product refinement: a type refines
 * another only if it stands at least as high on every type-decidable axis at
-* once
-* - stronger discipline, and every realization at least as capable.  Mutual
-* refinement is agreement; a mixed verdict is incomparability. The landmarks
-* of
-* the introduction sit on this order: EQUAL is mutual refinement on discipline
-* and
-* realization (value and realization agree, up to content and identity), and
-* EQUIVALENT-ON-S is mutual refinement on the axes of S.
-*
-*   DIRECTION.  A relation is read of the LEFT operand against the right:
+* once - stronger discipline, and every realization at least as capable. Mutual
+* refinement is agreement; a mixed verdict is incomparability. The landmarks of
+* the introduction sit on this order: Equal is mutual refinement on discipline
+* and realization (value and realization agree, up to content and identity), and
+* equivalent-on-S is mutual refinement on the axes of S.
+*   Direction. A relation is read of the left operand against the right:
 * `greater` is Left the stronger / finer / more-capable / more-static, `less`
-* the
-* reverse, `equivalent` agreement, `incomparable` a genuine mismatch.  An
+* the reverse, `equivalent` agreement, `incomparable` a genuine mismatch. An
 * equivalence axis (storage) yields only `equivalent` or `incomparable`, never
-* an
-* ordering.
+* an ordering.
 *
-*            container_comparison_traits.hpp
+* HOW TO USE
+* ----------
+*   Include it and ask native_content_level_of<C>, discipline_relation,
+* lifetime_relation and storage_relation of a pair, or read the whole
+* DComparisonProfile<L, R> and refinement_of.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_comparison_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Comparison relations
+1.  COMPARISON RELATIONS
     --------------------
-2.  Content: the native level lambda
+2.  CONTENT: THE NATIVE LEVEL LAMBDA
     --------------------------------
-3.  Discipline: the overlay strength order
+3.  DISCIPLINE: THE OVERLAY STRENGTH ORDER
     --------------------------------------
-4.  Realization preorders
+4.  REALIZATION PREORDERS
     ---------------------
-5.  The comparison profile
+    1.  Lifetime
+    2.  Iterability (the five-element capability lattice)
+    3.  Storage (an equivalence: same siting)
+5.  THE COMPARISON PROFILE
     ----------------------
 */
 
@@ -95,23 +88,24 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::integral_constant
 // djinterp
-#include "../../djinterp.hpp"                  // clean_t, NS_*, feature macros
-#include "../../meta/lifetime.hpp"             // lifetime, is_compile_time
-#include "../../meta/storage.hpp"              // storage_duration, storage_of
-#include "../../meta/multiplicity.hpp"         // multiplicity_kind
-#include "./constexpr_container_traits.hpp"    // container_lifetime_of
-#include "./iterable_container_traits.hpp"     // is_iterable_container, iteration_mode_of
-#include "./container_overlay_traits.hpp"      // overlay_of, overlay_subsumes
-#include "./hierarchical_container_traits.hpp" // is_hierarchical_container
+#include "../../djinterp.hpp"                   // framework root
+#include "../../meta/lifetime.hpp"              // lifetime, is_compile_time
+#include "../../meta/storage.hpp"               // storage_duration, storage_of
+#include "../../meta/multiplicity.hpp"          // multiplicity_kind
+#include "./constexpr_container_traits.hpp"     // container_lifetime_of
+#include "./iterable_container_traits.hpp"      // is_iterable_container,
+                                                // iteration_mode_of
+#include "./container_overlay_traits.hpp"       // overlay_of, overlay_subsumes
+#include "./hierarchical_container_traits.hpp"  // is_hierarchical_container
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Comparison relations
+// 1.  COMPARISON RELATIONS
 //==============================================================================
 
 // DOrderRelation
@@ -132,7 +126,8 @@ using order_relation = DOrderRelation;
 // order_relation_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* order_relation_name(
+const char*
+order_relation_name(
     DOrderRelation _r
 ) noexcept
 {
@@ -148,22 +143,24 @@ const char* order_relation_name(
 // incomparability - collapse to incomparable. This is how the per-axis
 // verdicts fold into the single refinement relation.
 constexpr
-DOrderRelation order_relation_meet(
+DOrderRelation
+order_relation_meet(
     DOrderRelation _a,
     DOrderRelation _b
 ) noexcept
 {
     return ( _a == DOrderRelation::incomparable
-          || _b == DOrderRelation::incomparable )  ? DOrderRelation::incomparable
-         : ( _a == DOrderRelation::equivalent )     ? _b
-         : ( _b == DOrderRelation::equivalent )     ? _a
-         : ( _a == _b )                             ? _a   // both less, or both greater
-         :                                            DOrderRelation::incomparable;
+          || _b == DOrderRelation::incomparable ) ? DOrderRelation::incomparable
+         : ( _a == DOrderRelation::equivalent )   ? _b
+         : ( _b == DOrderRelation::equivalent )   ? _a
+         : ( _a == _b )                           ? _a  // both less, or both
+                                                        // greater
+         : DOrderRelation::incomparable;
 }
 
 
 //==============================================================================
-// 2.  Content: the native level lambda
+// 2.  CONTENT: THE NATIVE LEVEL LAMBDA
 //==============================================================================
 
 // DContentLevel
@@ -175,7 +172,8 @@ enum class DContentLevel
     set,        // support only            (=set)  - a set's native rung
     bag,        // counts                  (=bag)  - a multiset's native rung
     seq,        // leaf order              (=seq)  - a sequence's native rung
-    str         // shape and values        (=str)  - a nested container's native rung
+    str         // shape and values        (=str)  - a nested container's native
+                // rung
 };
 
 // old name, until 0.9.0-rc.1
@@ -183,7 +181,8 @@ using content_level = DContentLevel;
 
 // content_level_name
 constexpr
-const char* content_level_name(
+const char*
+content_level_name(
     DContentLevel _l
 ) noexcept
 {
@@ -198,7 +197,8 @@ const char* content_level_name(
 //   function: fineness as an integer (none coarsest, str finest); the enum is
 // declared in that order, so the cast is the rank.
 constexpr
-int content_level_rank(
+int
+content_level_rank(
     DContentLevel _l
 ) noexcept
 {
@@ -209,7 +209,8 @@ int content_level_rank(
 //   function: the coarser of two rungs - the rung at which two types compare,
 // per the formal ``coarser of the two native levels''.
 constexpr
-DContentLevel content_level_coarser(
+DContentLevel
+content_level_coarser(
     DContentLevel _a,
     DContentLevel _b
 ) noexcept
@@ -225,7 +226,8 @@ NS_INTERNAL
     // kind fixes the rung - a sequence at seq, a multiset at bag, a unique
     // discipline at set.
     constexpr
-    DContentLevel native_content_level_helper(
+    DContentLevel
+    native_content_level_helper(
         bool                     _hierarchical,
         DMultiplicityKind::value _mk
     ) noexcept
@@ -271,7 +273,7 @@ public:
 
 
 //==============================================================================
-// 3.  Discipline: the overlay strength order
+// 3.  DISCIPLINE: THE OVERLAY STRENGTH ORDER
 //==============================================================================
 
 // discipline_relation
@@ -292,20 +294,23 @@ private:
 
 public:
     static constexpr DOrderRelation value =
-        ( left_subsumes_right && right_subsumes_left ) ? DOrderRelation::equivalent
-      : ( left_subsumes_right )                        ? DOrderRelation::greater
-      : ( right_subsumes_left )                        ? DOrderRelation::less
-      :                                                  DOrderRelation::incomparable;
+        ( left_subsumes_right && right_subsumes_left )
+            ? DOrderRelation::equivalent
+      : ( left_subsumes_right )
+            ? DOrderRelation::greater
+      : ( right_subsumes_left )
+            ? DOrderRelation::less
+      :     DOrderRelation::incomparable;
 };
 
 
 //==============================================================================
-// 4.  Realization preorders
+// 4.  REALIZATION PREORDERS
 //==============================================================================
 
-// ---------------------------------------------------------------------------
-//  Lifetime (a two-point total order, compile-time the more static end)
-// ---------------------------------------------------------------------------
+// 4.1    Lifetime
+//------------------------------------------------------------------------------
+// A two-point total order, compile-time the more static end.
 
 NS_INTERNAL
 
@@ -321,8 +326,7 @@ NS_INTERNAL
 NS_END  // internal
 
 // lifetime_relation
-//   trait: how two types stand on staticity. A total order - never
-// incomparable
+//   trait: how two types stand on staticity. A total order - never incomparable
 // - with the compile-time stage the stronger (greater).
 template<typename Left,
          typename Right>
@@ -341,10 +345,8 @@ public:
       :                                   DOrderRelation::less;
 };
 
-// ---------------------------------------------------------------------------
-//  Iterability (the five-element capability lattice)
-// ---------------------------------------------------------------------------
-
+// 4.2    Iterability (the five-element capability lattice)
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // iterability_relation_helper
@@ -354,7 +356,8 @@ NS_INTERNAL
     // compile/const and runtime/non-const - are incomparable, as the lattice
     // has them.
     constexpr
-    DOrderRelation iterability_relation_helper(
+    DOrderRelation
+    iterability_relation_helper(
         bool _iter_l,
         bool _stage_l,
         bool _mode_l,
@@ -363,16 +366,16 @@ NS_INTERNAL
         bool _mode_r
     ) noexcept
     {
-        return ( !_iter_l && !_iter_r )                 ? DOrderRelation::equivalent
-             : ( !_iter_r )                             ? DOrderRelation::greater
-             : ( !_iter_l )                             ? DOrderRelation::less
+        return ( !_iter_l && !_iter_r ) ? DOrderRelation::equivalent
+             : ( !_iter_r )             ? DOrderRelation::greater
+             : ( !_iter_l )             ? DOrderRelation::less
              : ( _stage_l == _stage_r
-              && _mode_l  == _mode_r )                  ? DOrderRelation::equivalent
+              && _mode_l  == _mode_r )  ? DOrderRelation::equivalent
              : ( _stage_l >= _stage_r
-              && _mode_l  >= _mode_r )                  ? DOrderRelation::greater
+              && _mode_l  >= _mode_r )  ? DOrderRelation::greater
              : ( _stage_l <= _stage_r
-              && _mode_l  <= _mode_r )                  ? DOrderRelation::less
-             :                                            DOrderRelation::incomparable;
+              && _mode_l  <= _mode_r )  ? DOrderRelation::less
+             :                            DOrderRelation::incomparable;
     }
 
     // non_const_reachable_helper
@@ -412,10 +415,8 @@ public:
             internal::non_const_reachable_helper<R>::value );
 };
 
-// ---------------------------------------------------------------------------
-//  Storage (an equivalence: same siting)
-// ---------------------------------------------------------------------------
-
+// 4.3    Storage (an equivalence: same siting)
+//------------------------------------------------------------------------------
 // storage_relation
 //   trait: whether two types share a storage class. An equivalence axis -
 // content is invariant under siting - so the verdict is only equivalent or
@@ -433,12 +434,11 @@ struct storage_relation
 
 
 //==============================================================================
-// 5.  The comparison profile
+// 5.  THE COMPARISON PROFILE
 //==============================================================================
 
 // DComparisonProfile
-//   trait: the assembled comparison of two types - the native content rungs
-// and
+//   trait: the assembled comparison of two types - the native content rungs and
 // the rung they share, the discipline order, and the three realization
 // preorders, together with the product refinement over the type-decidable axes
 // (discipline and realization). The content =L itself reads values and is not

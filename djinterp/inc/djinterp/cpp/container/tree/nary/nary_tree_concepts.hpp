@@ -1,29 +1,66 @@
 /*******************************************************************************
 * djinterp [container]                                    nary_tree_concepts.hpp
 *
-* N-ary tree concepts:
+* C++20 concepts for n-ary trees and their nodes.
 *   C++20 concepts layered over nary_tree_traits.hpp. These concepts provide
 * readable constraints for n-ary tree implementations without replacing the
 * existing SFINAE trait surface.
+*   This header complements the small built-in concept block already present in
+* nary_tree_traits.hpp by exposing a fuller standalone concepts surface for:
+*     - child-access models
+*     - navigation capabilities
+*     - mutation capabilities
+*     - handle form and memory model
+*     - change tracking and aggregate classification
 *
-*   This header complements the small built-in concept block already present
-* in nary_tree_traits.hpp by exposing a fuller standalone concepts surface
-* for:
-*   - child-access models
-*   - navigation capabilities
-*   - mutation capabilities
-*   - handle form and memory model
-*   - change tracking and aggregate classification
+* HOW TO USE
+* ----------
+*   Include it and constrain a template with nary_tree_node_like,
+* rooted_nary_tree_type, fully_navigable_nary_tree and the rest; each forwards
+* to its trait in nary_tree_traits.hpp.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_CONCEPTS_HPP
-#define DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_CONCEPTS_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  CHILD ACCESS MODEL CONCEPTS
+    ---------------------------
+2.  CORE TREE IDENTITY CONCEPTS
+    ---------------------------
+3.  NAVIGATION CONCEPTS
+    -------------------
+4.  MUTATION CONCEPTS
+    -----------------
+5.  HANDLE FORM CONCEPTS
+    --------------------
+6.  MEMORY MODEL CONCEPTS
+    ---------------------
+7.  IDENTITY AND VERSIONING CONCEPTS
+    --------------------------------
+8.  COMPLEXITY-ORIENTED CONCEPTS
+    ----------------------------
+9.  AGGREGATE CLASSIFICATION CONCEPTS
+    ---------------------------------
+10. THE OLD NAMES OF nary_tree_traits.hpp's CONCEPT WRAPPERS
+    --------------------------------------------------------
+*/
+
+#ifndef DJINTERP_CONTAINER_TREE_NARY_TREE_CONCEPTS_HPP
+#define DJINTERP_CONTAINER_TREE_NARY_TREE_CONCEPTS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -33,11 +70,11 @@
 
 #ifndef __cplusplus
     #error "nary_tree_concepts.hpp requires C++ compilation"
-#endif
+#endif  // __cplusplus
 
 // djinterp
-#include "../../../djinterp.hpp"
-#include "./nary_tree_traits.hpp"
+#include "../../../djinterp.hpp"   // framework root
+#include "./nary_tree_traits.hpp"  // DNaryTreeClass, DNaryChildAccess
 
 NS_DJINTERP
 
@@ -45,7 +82,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Child Access Model Concepts
+// 1.  CHILD ACCESS MODEL CONCEPTS
 //==============================================================================
 
 // lcrs_child_access_type
@@ -93,7 +130,7 @@ concept classified_edge_child_access_type =
 
 
 //==============================================================================
-// 2.  Core Tree Identity Concepts
+// 2.  CORE TREE IDENTITY CONCEPTS
 //==============================================================================
 
 // nary_tree_container_type
@@ -117,7 +154,7 @@ concept rooted_nary_tree_type =
 
 
 //==============================================================================
-// 3.  Navigation Concepts
+// 3.  NAVIGATION CONCEPTS
 //==============================================================================
 
 // parent_navigable_nary_tree
@@ -171,7 +208,7 @@ concept root_query_nary_tree =
 
 
 //==============================================================================
-// 4.  Mutation Concepts
+// 4.  MUTATION CONCEPTS
 //==============================================================================
 
 // mutable_nary_tree_type
@@ -227,7 +264,7 @@ concept removable_subtree_nary_tree =
 
 
 //==============================================================================
-// 5.  Handle Form Concepts
+// 5.  HANDLE FORM CONCEPTS
 //==============================================================================
 
 // index_handle_nary_tree
@@ -253,7 +290,7 @@ concept smart_pointer_handle_nary_tree =
 
 
 //==============================================================================
-// 6.  Memory Model Concepts
+// 6.  MEMORY MODEL CONCEPTS
 //==============================================================================
 
 // arena_backed_nary_tree
@@ -278,8 +315,7 @@ concept allocator_backed_nary_tree =
       has_allocator_type<Type>::value );
 
 // standard_memory_nary_tree
-//   concept: constrains n-ary trees classified with standard allocator
-// storage.
+//   concept: constrains n-ary trees classified with standard allocator storage.
 template<typename Type>
 concept standard_memory_nary_tree =
     ( nary_tree_container_type<Type> &&
@@ -287,7 +323,7 @@ concept standard_memory_nary_tree =
 
 
 //==============================================================================
-// 7.  Identity and Versioning Concepts
+// 7.  IDENTITY AND VERSIONING CONCEPTS
 //==============================================================================
 
 // stable_identity_nary_tree
@@ -313,7 +349,7 @@ concept change_tracked_nary_tree =
 
 
 //==============================================================================
-// 8.  Complexity-Oriented Concepts
+// 8.  COMPLEXITY-ORIENTED CONCEPTS
 //==============================================================================
 
 // o1_append_nary_tree
@@ -339,7 +375,7 @@ concept o1_sibling_insert_nary_tree =
 
 
 //==============================================================================
-// 9.  Aggregate Classification Concepts
+// 9.  AGGREGATE CLASSIFICATION CONCEPTS
 //==============================================================================
 
 // classified_nary_tree
@@ -369,9 +405,10 @@ concept edge_children_nary_tree =
     ( nary_tree_container_type<Type> &&
       DNaryTreeClass<Type>::has_edges );
 
-// ===========================================================================
-// The old names of nary_tree_traits.hpp's concept wrappers
-// ===========================================================================
+
+//==============================================================================
+// 10.  THE OLD NAMES OF nary_tree_traits.hpp's CONCEPT WRAPPERS
+//==============================================================================
 //   Each of the seven was an exact twin of the concept it now names. They
 // stay until 0.9.0-rc.1. A concept takes no attribute, so they stay plain
 // when the other old names start to warn, on 12-11, and go at rc.1.
@@ -412,4 +449,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_CONCEPTS_HPP
+#endif  // DJINTERP_CONTAINER_TREE_NARY_TREE_CONCEPTS_HPP

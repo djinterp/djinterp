@@ -1,44 +1,50 @@
 /*******************************************************************************
 * djinterp [container]                                          static_table.hpp
 *
-*   static_table - the compile-time-constant member of the table trio.  A
-* rank-2, rectangular, cell-homogeneous table whose two extents R and C are
-* fixed by the type and whose whole value is a static constant: the cells are
-* determined at c (compile time), so the object is denotable as a constexpr
-* value and every cell read is a constant expression.
-*
-*   ITS PLACE ON THE FIRST FEW AXES (Part I, in order):
-*   - Lifetime  : constexpr_storage - the value is fixed at compile time.
-*   - Storage   : static_storage    - an inline std::array, no allocation.
-*   - Mutability: immutable         - only const observation; no cell may be
-*                                      overwritten and no row or column added,
-*                                      so I_T and every v_i are frozen.
+* DStaticTable: a compile-time constant table of R x C cells.
+*   static_table - the compile-time-constant member of the table trio. A rank-2,
+* rectangular, cell-homogeneous table whose two extents R and C are fixed by the
+* type and whose whole value is a static constant: the cells are determined at c
+* (compile time), so the object is denotable as a constexpr value and every cell
+* read is a constant expression.
+*   Its place on the first few axes (Part I, in order):
+*     - Lifetime  : constexpr_storage - the value is fixed at compile time.
+*     - Storage   : static_storage    - an inline std::array, no allocation.
+*     - Mutability: immutable         - only const observation; no cell may be
+*                                        overwritten and no row or column added,
+*                                        so I_T and every v_i are frozen.
 *   It is ordered (row-major = lexicographic on multi-indices), bounded (|T| =
 * R*C is a compile-time constant), and iterable. It is the table analogue of a
 * `constexpr std::array` lifted to two coordinates.
+*   Relation to the siblings. fixed_table relaxes Mutability to element_mutable
+* (writable cells, frozen shape); table relaxes Storage to dynamic and
+* Mutability to fully_mutable (rows and columns may be added and removed). All
+* three inherit the read-only surface from table_base.
+*   Note on cell types. The primary template is cell-homogeneous - one Type for
+* every cell, the leading case (a grid of numbers, a matrix over a ring). The
+* axis-typed (column-typed relational) table, whose rows are heterogeneous
+* records, is the RowType specialisation noted at the foot of this header; it is
+* not built here.
+*   Portability. C++14 baseline.
 *
-*   RELATION TO THE SIBLINGS:
-*   fixed_table relaxes Mutability to element_mutable (writable cells, frozen
-* shape); table relaxes Storage to dynamic and Mutability to fully_mutable
-* (rows and columns may be added and removed). All three inherit the read-only
-* surface from table_base.
+* HOW TO USE
+* ----------
+*   Include it and declare a constexpr DStaticTable<T, R, C> from its cells;
+* every cell read is a constant expression.
 *
-*   NOTE ON CELL TYPES:
-*   The primary template is cell-homogeneous - one Type for every cell, the
-* leading case (a grid of numbers, a matrix over a ring).  The axis-typed
-* (column-typed relational) table, whose rows are heterogeneous records, is
-* the
-* RowType specialisation noted at the foot of this header; it is not built
-* here.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   PORTABILITY:
-*   C++14 baseline.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/static_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -48,7 +54,9 @@ TABLE OF CONTENTS
     ---------------------------------
 2.  static_table (class)
     --------------------
-3.  make_static_table / equality
+3.  AXIS CONFORMANCE
+    ----------------
+4.  make_static_table / EQUALITY
     ----------------------------
 */
 
@@ -62,17 +70,21 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <array>
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <array>        // std::array
+#include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <type_traits>  // std::enable_if, std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"                     // NS_*, D_CONSTEXPR, clean_t
-#include "./table_base.hpp"                        // table_base, row/column views
+#include "../../djinterp.hpp"                      // framework root
+#include "./table_base.hpp"                        // table_base, row/column
+                                                   // views
 #include "../container_options.hpp"                // axis enums, options base
 #include "../traits/mutable_container_traits.hpp"  // mutability grade
-#include "../../binary/encode_options.hpp"             // enc_tau<E>, put_length<L,E>, serial enums
-#include "../../binary/decode_options.hpp"             // dec_tau<E>, get_length<L,E>
+#include "../../binary/encode_options.hpp"         // enc_tau<E>,
+                                                   // put_length<L,E>, serial
+                                                   // enums
+#include "../../binary/decode_options.hpp"         // dec_tau<E>,
+                                                   // get_length<L,E>
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -143,9 +155,9 @@ template<typename    Type,
          std::size_t Rows,
          std::size_t Cols,
          typename    DifferenceType = std::ptrdiff_t,
-         typename    SizeType        = std::size_t,
-         typename    Iterator        = const Type*,
-         typename    ConstIterator   = const Type*,
+         typename    SizeType       = std::size_t,
+         typename    Iterator       = const Type*,
+         typename    ConstIterator  = const Type*,
          typename... Options>
 class DStaticTable
     : public DTableBase<DStaticTable<Type,
@@ -193,7 +205,7 @@ public:
 
     static constexpr DContainerLifetime      lifetime      =
         DContainerLifetime::constexpr_storage;
-    static constexpr DContainerStorageKind  storage_kind  =
+    static constexpr DContainerStorageKind   storage_kind  =
         DContainerStorageKind::static_storage;
     static constexpr DMutability              mutability_grade =
         DMutability::immutable;
@@ -204,9 +216,11 @@ public:
     static constexpr DContainerIterability   iterability   =
         DContainerIterability::iterable;
     static constexpr DContainerMultiplicity  multiplicity_grade =
-        DContainerMultiplicity::multi;   // m = infinity; cells keyed by position
+        DContainerMultiplicity::multi;   // m = infinity; cells keyed by
+                                         // position
     static constexpr DContainerStructure     structure     =
-        DContainerStructure::hierarchical;  // uniformly nested; depth = rank = 2
+        DContainerStructure::hierarchical;  // uniformly nested; depth = rank =
+                                            // 2
 
     // Iterability stage sub-axis: structure AND contents are compile-time-
     // expressible, so the whole traversal - cursor and values alike - is
@@ -227,7 +241,8 @@ public:
     // --- construction ---
 
     // default: value-initializes every cell to Type{}.
-    constexpr DStaticTable()
+    constexpr
+    DStaticTable()
         : m_cells{}
     {}
 
@@ -239,26 +254,49 @@ public:
              typename = typename std::enable_if<
                  ( (sizeof...(Cells) == (Rows * Cols)) &&
                    (sizeof...(Cells) >= 2) )>::type>
-    constexpr DStaticTable(Cells&&... _cells)
+    constexpr
+    DStaticTable(
+        Cells&&... _cells
+    )
         : m_cells{ { static_cast<Type>(static_cast<Cells&&>(_cells))... } }
     {}
 
     // from a flat, row-major std::array of the exact cell count.
-    explicit constexpr DStaticTable(const storage_type& _cells)
+    explicit constexpr
+    DStaticTable(
+        const storage_type& _cells
+    )
         : m_cells(_cells)
     {}
 
-    constexpr DStaticTable(const DStaticTable&)            = default;
-    constexpr DStaticTable(DStaticTable&&)                 = default;
-    DStaticTable& operator=(const DStaticTable&)           = default;
-    DStaticTable& operator=(DStaticTable&&)                = default;
-    ~DStaticTable()                                        = default;
+    constexpr
+    DStaticTable(
+        const DStaticTable&
+    ) = default;
+
+    constexpr
+    DStaticTable(
+        DStaticTable&&
+    ) = default;
+
+    DStaticTable& operator=(
+        const DStaticTable&
+    ) = default;
+
+    DStaticTable& operator=(
+        DStaticTable&&
+    ) = default;
+
+    ~DStaticTable() = default;
 
     // filled
     //   factory: a table with every cell equal to _value. A named factory, not
     // a constructor, so a single-argument fill never competes with the
     // element-wise constructor.
-    static constexpr DStaticTable filled(const Type& _value)
+    static constexpr
+    DStaticTable filled(
+        const Type& _value
+    )
     {
         DStaticTable t;
 
@@ -273,17 +311,20 @@ public:
 
     // --- table_base hooks (contiguous row-major buffer + the two extents) ---
 
-    D_NODISCARD constexpr const_pointer data() const noexcept
+    D_NODISCARD constexpr
+    const_pointer data() const noexcept
     {
         return m_cells.data();
     }
 
-    D_NODISCARD static constexpr size_type rows() noexcept
+    D_NODISCARD static constexpr
+    size_type rows() noexcept
     {
         return row_extent;
     }
 
-    D_NODISCARD static constexpr size_type cols() noexcept
+    D_NODISCARD static constexpr
+    size_type cols() noexcept
     {
         return column_extent;
     }
@@ -291,19 +332,22 @@ public:
     // --- boundedness accessors (fixed capacity kappa = R*C) ---
 
     // capacity - the fixed cap on |T|; equal to size for a fixed-shape table.
-    D_NODISCARD static constexpr size_type capacity() noexcept
+    D_NODISCARD static constexpr
+    size_type capacity() noexcept
     {
         return extent;
     }
 
     // max_size - the largest |T| the type can ever hold (also R*C).
-    D_NODISCARD static constexpr size_type max_size() noexcept
+    D_NODISCARD static constexpr
+    size_type max_size() noexcept
     {
         return extent;
     }
 
     // full - a fixed-shape table is always exactly full (size == capacity).
-    D_NODISCARD constexpr bool full() const noexcept
+    D_NODISCARD constexpr
+    bool full() const noexcept
     {
         return true;
     }
@@ -320,10 +364,15 @@ public:
     // being compile-time iterable, a constexpr _fn makes this a functional
     // transformation at stage c (a new constant).
     template<typename Fn>
-    D_NODISCARD constexpr
-    DStaticTable<clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>,
-                 Rows, Cols>
-    map(Fn _fn) const
+    D_NODISCARD
+    constexpr
+    DStaticTable<
+        clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>,
+        Rows,
+        Cols>
+    map(
+        Fn _fn
+    ) const
     {
         using mapped_cell =
             clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>;
@@ -350,12 +399,13 @@ public:
     // actually reach a table's own bytes; the non-parameterised member below
     // fixes the default.
     template<DSerialEndian E,
-             DSerialLength  L,
-             typename       Sink>
-    void encode_into_e(Sink& _sink) const
+             DSerialLength L,
+             typename      Sink>
+    void encode_into_e(
+        Sink& _sink
+    ) const
     {
-        // shape: a nested container encodes its shape (the two extents), each
-        // a
+        // shape: a nested container encodes its shape (the two extents), each a
         // length field in the chosen width and byte order
         internal::put_length<L, E>(_sink,
                                    static_cast<re_std::uint64_t>(rows()));
@@ -374,11 +424,13 @@ public:
     // decode_e
     //   the parameterised member dec_tau: reads the shape (per <L,E>),
     // checks it matches this fixed R x C type, then reads R*C cells (per
-    // enc_tau<E>) and rebuilds - a fresh object equal at the serialised
-    // level.
+    // enc_tau<E>) and rebuilds - a fresh object equal at the serialised level.
     template<DSerialEndian E,
-             DSerialLength  L>
-    static DDecodeResult<DStaticTable> decode_e(DByteReader& _reader)
+             DSerialLength L>
+    static
+    DDecodeResult<DStaticTable> decode_e(
+        DByteReader& _reader
+    )
     {
         re_std::uint64_t _r = 0;
         re_std::uint64_t _c = 0;
@@ -420,7 +472,9 @@ public:
     // generic recursion, so encode_using<E,L,F>(t) yields THIS default; call
     // encode_into_e<E,L> directly for another (endian, length).
     template<typename Sink>
-    void encode_into(Sink& _sink) const
+    void encode_into(
+        Sink& _sink
+    ) const
     {
         this->template encode_into_e<DSerialEndian::big,
                                      DSerialLength::u64>(_sink);
@@ -428,7 +482,10 @@ public:
         return;
     }
 
-    static DDecodeResult<DStaticTable> decode(DByteReader& _reader)
+    static
+    DDecodeResult<DStaticTable> decode(
+        DByteReader& _reader
+    )
     {
         return decode_e<DSerialEndian::big, DSerialLength::u64>(_reader);
     }
@@ -442,17 +499,22 @@ template<typename    Type,
          std::size_t Rows,
          std::size_t Cols,
          typename    DifferenceType = std::ptrdiff_t,
-         typename    SizeType        = std::size_t,
-         typename    Iterator        = const Type*,
-         typename    ConstIterator   = const Type*,
+         typename    SizeType       = std::size_t,
+         typename    Iterator       = const Type*,
+         typename    ConstIterator  = const Type*,
          typename... Options>
-using static_table = DStaticTable<Type, Rows, Cols, DifferenceType, SizeType, Iterator, ConstIterator, Options...>;
+using static_table =
+    DStaticTable<Type, Rows, Cols, DifferenceType, SizeType, Iterator,
+                 ConstIterator, Options...>;
 
-// ---------------------------------------------------------------------------
-// axis conformance - the framework's own structural classifiers must agree
-// with the axis positions declared above (checked on a representative
-// instantiation, since a self-detecting static_assert needs a complete type).
-// ---------------------------------------------------------------------------
+
+//==============================================================================
+// 3.  AXIS CONFORMANCE
+//==============================================================================
+// The framework's own structural classifiers must agree with the axis positions
+// declared above (checked on a representative instantiation, since a
+// self-detecting static_assert needs a complete type).
+
 namespace table_axis_conformance
 {
     using DStaticTableProbe = DStaticTable<int, 2, 3>;
@@ -489,7 +551,8 @@ namespace table_axis_conformance
     // Structure: uniformly nested (rank-2), so hierarchical - the opt-in tag
     // overrides the flat-storage depth heuristic.
     static_assert(is_hierarchical_container_v<DStaticTableProbe>,
-                  "static_table must classify as hierarchical (uniformly nested).");
+                  "static_table must classify as hierarchical (uniformly "
+                  "nested).");
     static_assert(!is_flat_container_v<DStaticTableProbe>,
                   "static_table must not classify as flat.");
     static_assert(structure_kind_of<DStaticTableProbe>::value
@@ -507,7 +570,7 @@ namespace table_axis_conformance
 
 
 //==============================================================================
-// 3.  make_static_table / equality
+// 4.  make_static_table / EQUALITY
 //==============================================================================
 
 // make_static_table
@@ -519,7 +582,10 @@ template<std::size_t Rows,
          typename... Rest>
 D_NODISCARD constexpr
 DStaticTable<clean_t<First>, Rows, Cols>
-make_static_table(First&& _first, Rest&&... _rest)
+make_static_table(
+    First&&   _first,
+    Rest&&... _rest
+)
 {
     static_assert(((1 + sizeof...(Rest)) == (Rows * Cols)),
                   "make_static_table: the number of cell values must equal "
@@ -541,7 +607,10 @@ template<typename    Type,
          typename    I,
          typename    CI,
          typename... O>
-D_NODISCARD constexpr bool operator==(
+D_NODISCARD
+constexpr
+bool
+operator==(
     const DStaticTable<Type, Rows, Cols, D, S, I, CI, O...>& _a,
     const DStaticTable<Type, Rows, Cols, D, S, I, CI, O...>& _b
 )
@@ -557,7 +626,10 @@ template<typename    Type,
          typename    I,
          typename    CI,
          typename... O>
-D_NODISCARD constexpr bool operator!=(
+D_NODISCARD
+constexpr
+bool
+operator!=(
     const DStaticTable<Type, Rows, Cols, D, S, I, CI, O...>& _a,
     const DStaticTable<Type, Rows, Cols, D, S, I, CI, O...>& _b
 )
@@ -567,7 +639,6 @@ D_NODISCARD constexpr bool operator!=(
 
 NS_END  // djinterp
 
-// ---------------------------------------------------------------------------
 // RowType (axis-typed / column-typed relational) extension - NOT built here.
 //
 //   The column-typed relational table of the formal definition (k = 2, S = {2},
@@ -578,7 +649,6 @@ NS_END  // djinterp
 // single-column-typed view.  It layers on the tuple's dependent (record) form
 // and belongs with the Overlays axis (keying a coordinate); it is a planned
 // sibling, deliberately outside this cell-homogeneous module.
-// ---------------------------------------------------------------------------
 
 #endif  // floor, for now
 

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]         hierarchical_container_traits_tests_aggregate.cpp
 *
-*   Section V - DHierarchicalContainerClass, the assembled snapshot: the three
+*   Section 5 - DHierarchicalContainerClass, the assembled snapshot: the three
 * detection signals (node_summand, has_structure_tag, is_container), the depth and
 * verdict, and the DStructureKind summary (kind + name), checked member-for-member
 * across a representative of every case.  The `_v` companions are verified too.
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

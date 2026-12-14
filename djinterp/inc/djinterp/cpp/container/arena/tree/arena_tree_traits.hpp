@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/container/arena/tree/arena_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -288,8 +288,7 @@ NS_END  // internal
 // 4.2    is_parent_navigable
 //------------------------------------------------------------------------------
 // is_parent_navigable
-//   trait: true when a walk can go from a node up to the root: the parent
-// link.
+//   trait: true when a walk can go from a node up to the root: the parent link.
 template<typename Type>
 struct is_parent_navigable
 {

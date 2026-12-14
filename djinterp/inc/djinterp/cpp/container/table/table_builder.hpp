@@ -1,137 +1,125 @@
 /*******************************************************************************
 * djinterp [container]                                         table_builder.hpp
 *
-*   The TYPE DSL - the compile-time front end for declaring a table.  A
-* table_builder<...> is a table written as a type: a list of DECLARATORS
-* naming
+* The type DSL: a table declared as a C++ type and folded to its model.
+*   The type DSL - the compile-time front end for declaring a table. A
+* table_builder<...> is a table written as a type: a list of declarators naming
 * the axes (columns<> / rows<>) and the cells (row<>, cell<>, merged_cell<>,
-* split_cell<>), which this header FOLDS into the table model - a table_shape
-* (the domain I_T and the cell types tau_c) and a layout (the overlay Gamma)
-* -
-* whence a concrete container is realized.  It is the compose leg of the prism
+* split_cell<>), which this header folds into the table model - a table_shape
+* (the domain I_T and the cell types tau_c) and a layout (the overlay Gamma) -
+* whence a concrete container is realized. It is the compose leg of the prism
 * (ch-parsing.tex) with C++ types, rather than text, as the surface; the text
-* leg
-* is table_parser, and both meet at the same model.
-*
-*   EVERY DECLARATOR IS A TYPE. A cell entry is a TYPE, uniformly - so a row
-* may mix a bare cell with a merged_cell<> or a split_cell<> in one pack (a
-* C++ pack cannot mix types and values, and the declarators must interleave
-* freely).  A compile-time VALUE rides in a cell as a value-carrying type:
-* val_t<V>, meta/carrier.hpp's value carrier, lifts an NTTP (C++17), and any
-* other carrier / integral_constant / tag type serves as well.  This keeps the
-* whole surface at the C++11 baseline of table_shape.
-*
-*   A CELL ADVANCES THE COLUMN CURSOR BY ITS SPAN.  This is the whole fold.  A
+* leg is table_parser, and both meet at the same model.
+*   Every declarator is a type. A cell entry is a type, uniformly - so a row may
+* mix a bare cell with a merged_cell<> or a split_cell<> in one pack (a C++ pack
+* cannot mix types and values, and the declarators must interleave freely). A
+* compile-time value rides in a cell as a value-carrying type: val_t<V>,
+* meta/carrier.hpp's value carrier, lifts an NTTP (C++17), and any other carrier
+* / integral_constant / tag type serves as well. This keeps the whole surface at
+* the C++11 baseline of table_shape.
+*   A cell advances the column cursor by its span. This is the whole fold. A
 * plain cell spans one column; a merged_cell<R, C, V> spans C of them (and R
-* rows).  So
-*
+* rows). So
 *       row<a, merged_cell<1, 2, b>, w, x, y, z> // 1+2+1+1+1+1 = 7 columns
-*
-* is a row of a SEVEN-column table, and a merge is registered at the cursor
-* position it is declared at, its anchor - min_lex R_C, exactly as the
-* formalism
-* names a layout cell (containers.tex). A flat rows<...> is walked the same
-* way
-* and wraps at the table's width, so the rows it holds are INFERRED, spans and
+* is a row of a seven-column table, and a merge is registered at the cursor
+* position it is declared at, its anchor - min_lex R_C, exactly as the formalism
+* names a layout cell (containers.tex). A flat rows<...> is walked the same way
+* and wraps at the table's width, so the rows it holds are inferred, spans and
 * all, rather than counted.
-*
-*   THE INDEPENDENT AXIS is the first axis declarator: leading with columns<>
-* declares the table column-wise (the ordinary reading, rows dependent),
-* leading
-* with rows<> declares its TRANSPOSE.  Since a table is an indexed tuple, a
+*   The independent axis is the first axis declarator: leading with columns<>
+* declares the table column-wise (the ordinary reading, rows dependent), leading
+* with rows<> declares its transpose. Since a table is an indexed tuple, a
 * transposed declaration is a pure re-reading of the same object - the
-* coordinate
-* swap tau_{r,c} <-> tau_{c,r} - so every declaration below has an inverse
-* for
-* free, with no second code path.
-*
-*   RANK. Each top-level columns<> group contributes one dimension and the
-* cell
+* coordinate swap tau_{r,c} <-> tau_{c,r} - so every declaration below has an
+* inverse for free, with no second code path.
+*   Rank. Each top-level columns<> group contributes one dimension and the cell
 * data contributes the dependent one, so k = (column groups) + 1; the leading
 * rank-2 case (one group) is fully folded here, and a multi-group declaration
-* records its group structure and its flattened rank-2 view (the data spans
-* the
+* records its group structure and its flattened rank-2 view (the data spans the
 * groups concatenated, as the width sum) pending the nested realization.
+*   Portability. C++11 baseline, as table_shape / table_layout; val_t<> (the
+* NTTP lift) is C++17.
 *
-*   PORTABILITY:
-*   C++11 baseline, as table_shape / table_layout; val_t<> (the NTTP lift) is
-* C++17.
+* HOW TO USE
+* ----------
+*   Include it and declare a DTableBuilder of DColumns, DRows, DRow and DCell
+* (with DMergedCell and DSplitCell for spans); it folds to a shape, a layout and
+* a model.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_TABLE_BUILDER (cfg_table.h) compiles this layer, and
+* D_CFG_TABLE_DEFAULT_SHAPE sets the shape a short row makes; below C++11 it is
+* empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/table_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    declarators                (columns / rows / row / column / cell /
-      ------------------------------------------------------------------
-
-      merged_cell / split_cell)
-
-II.   type_list (internal)       (the fold's accumulator)
-      ---------------------------------------------------
-
-III.  cell traits                (cell_rows / cell_cols / cell_value_t)
-      -----------------------------------------------------------------
-
-IV.   declarator classification  (is_columns / is_rows / is_row / table_axis)
-      -----------------------------------------------------------------------
-
-V.    transposition              (transpose_decl: the free symmetry)
-      --------------------------------------------------------------
-
-VI.   the fold                   (span walk: width, height, merges)
-      -------------------------------------------------------------
-
-VII.  column collection          (columns, groups, data, leading axis,
-      ----------------------------------------------------------------
-
-      normalize_decls, builder_model)
-
-VIII. table_builder              (the DSL surface)
-      --------------------------------------------
-
-IX.   detection                  (is_table_builder)
-      ---------------------------------------------
-
-X.    concepts                   (C++20 analogs)
-      ------------------------------------------
+1.  DECLARATORS
+    -----------
+2.  type_list
+    ---------
+3.  CELL TRAITS
+    -----------
+4.  DECLARATOR CLASSIFICATION
+    -------------------------
+5.  TRANSPOSITION
+    -------------
+6.  THE FOLD
+    --------
+7.  COLUMN COLLECTION
+    -----------------
+8.  table_builder
+    -------------
+9.  DETECTION
+    ---------
+10. CONCEPTS (C++20 analogs)
+    ------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_TABLE_TABLE_BUILDER_HPP
-#define DJINTERP_CONTAINER_TABLE_TABLE_BUILDER_HPP 1
+#ifndef DJINTERP_CONTAINER_TABLE_BUILDER_HPP
+#define DJINTERP_CONTAINER_TABLE_BUILDER_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
+// config
 #include "../../../config/cpp/container/table/cfg_table.h"  // D_INTERNAL_TABLE_BUILDER
 // and empty, too, when D_CFG_TABLE_BUILDER compiles this layer out
 #if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) &&                                     \
       (D_INTERNAL_TABLE_BUILDER) )
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::integral_constant, std::true_type
 // djinterp
-#include "../../djinterp.hpp"    // framework root
-#include "../../../config/cpp/container/table/cfg_table.h"
+#include "../../djinterp.hpp"      // framework root
 #include "../../meta/carrier.hpp"  // val_t (the value cell)
-#include "./table_shape.hpp"      // table_shape, dynamic_extent, realization_of
-#include "./table_layout.hpp"     // region, layout, layout_valid, split
-#include "./table_options.hpp"    // the strictness vocabulary (C++11) + the
-                                  // option surface / pack partition (C++17)
+#include "./table_shape.hpp"       // table_shape, dynamic_extent,
+                                   // realization_of
+#include "./table_layout.hpp"      // region, layout, layout_valid, split
+#include "./table_options.hpp"     // the strictness vocabulary (C++11) + the
+                                   // option surface / pack partition (C++17)
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   declarators
-// ===========================================================================
+
+//==============================================================================
+// 1.  DECLARATORS
+//==============================================================================
 //   The DSL's vocabulary.  Each is an empty type - a declarator is read by the
 // fold, never instantiated as an object.
 
@@ -263,9 +251,10 @@ using split_cell = DSplitCell<Rows, Cols, Pieces, Content>;
 // once had its own val<V>, an integral_constant; that name is carrier.hpp's
 // value-carrier OBJECT, and the two could not share a unit.)
 
-// ===========================================================================
-// II.  type_list
-// ===========================================================================
+
+//==============================================================================
+// 2.  type_list
+//==============================================================================
 
 NS_INTERNAL
 
@@ -333,9 +322,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ===========================================================================
-// III. cell traits
-// ===========================================================================
+
+//==============================================================================
+// 3.  CELL TRAITS
+//==============================================================================
 //   How many atomic positions an entry spans.  The whole fold turns on this: a
 // plain cell spans one column, a merged / split cell spans its declared box.
 
@@ -412,9 +402,10 @@ struct cell_value<DMergedCell<R, C, V>>
 template<typename Cell>
 using cell_value_t = typename cell_value<Cell>::type;
 
-// ===========================================================================
-// IV.  declarator classification
-// ===========================================================================
+
+//==============================================================================
+// 4.  DECLARATOR CLASSIFICATION
+//==============================================================================
 
 NS_INTERNAL
 
@@ -471,13 +462,13 @@ enum class DTableAxis
 // old name, until 0.9.0-rc.1
 using table_axis = DTableAxis;
 
-// ===========================================================================
-// V.   transposition
-// ===========================================================================
+
+//==============================================================================
+// 5.  TRANSPOSITION
+//==============================================================================
 //   The free symmetry.  A table is an indexed tuple, so exchanging its two
 // coordinates is a pure RE-READING of the same object - there is no second
-// table
-// and no second fold.  A declaration that leads with rows<> is therefore
+// table and no second fold. A declaration that leads with rows<> is therefore
 // NORMALIZED by transposing every declarator (columns<> <-> rows<>, row<> <->
 // column<>, and a spanning cell's box), which yields the equivalent column-wise
 // declaration; the one fold then runs on that. This is what buys "every example
@@ -549,9 +540,10 @@ struct transpose_decl<DSplitCell<R, C, P, Content>>
 template<typename Decl>
 using transpose_decl_t = typename transpose_decl<Decl>::type;
 
-// ===========================================================================
-// VI.  the fold
-// ===========================================================================
+
+//==============================================================================
+// 6.  THE FOLD
+//==============================================================================
 //   The span walk. Every cell entry advances a column cursor by its column span
 // and, when it covers more than one atomic position, registers a region at the
 // cursor - its anchor. A row<> walks its entries once; a flat rows<> walks and
@@ -560,8 +552,7 @@ using transpose_decl_t = typename transpose_decl<Decl>::type;
 NS_INTERNAL
 
     // span_sum
-    //   trait: the total column span of a pack of cell entries - a row's
-    // width.
+    //   trait: the total column span of a pack of cell entries - a row's width.
     template<typename...>
     struct span_sum : std::integral_constant<std::size_t, 0>
     {};
@@ -718,16 +709,15 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ===========================================================================
-// VII. column collection
-// ===========================================================================
+
+//==============================================================================
+// 7.  COLUMN COLLECTION
+//==============================================================================
 //   The column types, gathered across every top-level axis group.  A rank-2
 // declaration has one group and the collection is simply its types; a
-// multi-group
-// declaration concatenates them - the flattened rank-2 view of the rank-k
-// table,
-// which is exactly what the data rows span (a 3-group + 4-group declaration is
-// filled by seven-column rows).
+// multi-group declaration concatenates them - the flattened rank-2 view of the
+// rank-k table, which is exactly what the data rows span (a 3-group + 4-group
+// declaration is filled by seven-column rows).
 
 NS_INTERNAL
 
@@ -842,7 +832,8 @@ NS_INTERNAL
     // one-to-one match; truncate tolerates a surplus (it is dropped); pad
     // tolerates a shortfall (it is filled); lenient tolerates either.
     D_CONSTEXPR inline
-    bool row_width_ok(
+    bool
+    row_width_ok(
         DTableStrictness _s,
         std::size_t      _actual,
         std::size_t      _required
@@ -860,7 +851,8 @@ NS_INTERNAL
     // otherwise exact demands a whole number of rows and the tolerant grades
     // accept the partial last row they are named for.
     D_CONSTEXPR inline
-    bool flat_span_ok(
+    bool
+    flat_span_ok(
         DTableStrictness _s,
         std::size_t      _total,
         std::size_t      _required
@@ -881,9 +873,9 @@ NS_INTERNAL
     struct check_decl_widths : std::true_type
     {};
 
-    // check_decl_widths<S, Width, row<Cells...>, Rest...>
-    //   trait: the `DRow<Cells...>` case; it reports `( row_width_ok(S,
-    // span_sum<Cells...`.
+    // check_decl_widths<S, Width, DRow<Cells...>, Rest...>
+    //   trait: the `DRow<Cells...>` case; it reports whether the row fits
+    // Width and the rest of the declarations do too.
     template<DTableStrictness S,
              std::size_t      Width,
              typename...      Cells,
@@ -894,9 +886,9 @@ NS_INTERNAL
               check_decl_widths<S, Width, Rest...>::value )>
     {};
 
-    // check_decl_widths<S, Width, rows<Cells...>, Rest...>
-    //   trait: the `DRows<Cells...>` case; it reports `( flat_span_ok(S,
-    // span_sum<Cells...`.
+    // check_decl_widths<S, Width, DRows<Cells...>, Rest...>
+    //   trait: the `DRows<Cells...>` case; it reports whether the flat span
+    // fits Width and the rest of the declarations do too.
     template<DTableStrictness S,
              std::size_t      Width,
              typename...      Cells,
@@ -975,9 +967,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ===========================================================================
-// VIII. table_builder
-// ===========================================================================
+
+//==============================================================================
+// 8.  table_builder
+//==============================================================================
 
 // DTableBuilder
 //   type: a table declared as a type. Reads its declarators, folds them into a
@@ -1001,7 +994,7 @@ struct DTableBuilder
 private:
     // the declaration as WRITTEN, then NORMALIZED: a row-major declaration is
     // transposed into the equivalent column-wise one, and the single fold runs
-    // on that (section V).
+    // on that (section 5).
     static D_CONSTEXPR DTableAxis declared_axis_ =
         internal::leading_axis<Decls...>::value;
 
@@ -1015,7 +1008,7 @@ public:
     // --- the option surface ---
     //
     //   A declaration may interleave OPTIONS among its declarators. They come
-    // in two vocabularies that cannot share a set (option_set resolves keys
+    // in two vocabularies that cannot share a set (DOptionSet resolves keys
     // with == and so takes one key_type per set), so the pack is PARTITIONED:
     // the table policies here, the universal container axes there. Following
     // the framework's own degradation (options_container_base,
@@ -1043,7 +1036,7 @@ public:
         shape_of<table_options_type>;
 #else
     // pre-C++17: no option surface; the fold runs at the default grades,
-    // which cfg_table.h resolves (table_options.hpp, section II).
+    // which cfg_table.h resolves (table_options.hpp, section 2).
     static D_CONSTEXPR DTableStrictness cell_count_strictness =
         default_cell_count;
 
@@ -1079,8 +1072,7 @@ public:
     // summed: the flattened rank-2 view a rank-k declaration's rows fill).
     static D_CONSTEXPR std::size_t width = model_::width;
 
-    // height - the rows the data declarators fill, INFERRED: each row<> is
-    // one
+    // height - the rows the data declarators fill, INFERRED: each row<> is one
     // row, and a flat rows<> is walked and wrapped at the width, spans
     // included.
     static D_CONSTEXPR std::size_t height = model_::height;
@@ -1167,9 +1159,10 @@ public:
 template<typename... Decls>
 using table_builder = DTableBuilder<Decls...>;
 
-// ===========================================================================
-// IX.  detection
-// ===========================================================================
+
+//==============================================================================
+// 9.  DETECTION
+//==============================================================================
 
 NS_INTERNAL
 
@@ -1197,9 +1190,10 @@ template<typename Type>
 D_CONSTEXPR bool is_table_builder_v = is_table_builder<Type>::value;
 #endif
 
-// ===========================================================================
-// X.   concepts   (C++20 analogs)
-// ===========================================================================
+
+//==============================================================================
+// 10.  CONCEPTS (C++20 analogs)
+//==============================================================================
 
 #if D_INTERNAL_TABLE_CONCEPTS
 
@@ -1214,4 +1208,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now; D_CFG_TABLE_BUILDER
 
-#endif  // DJINTERP_CONTAINER_TABLE_TABLE_BUILDER_HPP
+#endif  // DJINTERP_CONTAINER_TABLE_BUILDER_HPP

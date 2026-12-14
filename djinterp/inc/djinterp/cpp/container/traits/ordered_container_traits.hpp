@@ -1,41 +1,49 @@
 /*******************************************************************************
 * djinterp [container]                              ordered_container_traits.hpp
 *
-*   The ORDER axis, container-side traits: is a container's iteration order a
-* meaningful, stable property (is_ordered_container), what KIND of order is it
-* (ordering_kind: sequence-position vs sorted-by-key), and - for code that
-* must
+* The order axis: whether a container's positions carry meaning.
+*   The order axis, container-side traits: is a container's iteration order a
+* meaningful, stable property (is_ordered_container), what kind of order is it
+* (ordering_kind: sequence-position vs sorted-by-key), and - for code that must
 * dispatch on physical shape - how is that order laid out in memory
-* (sequential_layout: contiguous / linked / tree / hashed).  These are the
-* compile-time CLASSIFIERS of the order axis and nothing else; the order
-* OPERATIONS (the DOrderedBase CRTP mixin and the free order algorithms) live
-* in
-* container/ordered_container.hpp, which includes this header. A downstream
-* unit
+* (sequential_layout: contiguous / linked / tree / hashed). These are the
+* compile-time classifiers of the order axis and nothing else; the order
+* operations (the DOrderedBase CRTP mixin and the free order algorithms) live in
+* container/ordered_container.hpp, which includes this header. A downstream unit
 * that only needs to ask "is this ordered?" pays for the traits alone.
-*
-*   ordering is intrinsic here: whether position carries meaning, not whether
-* a
+*   Ordering is intrinsic here: whether position carries meaning, not whether a
 * holder is permitted to observe it (that is the access axis,
 * read_write_container_traits.hpp).
+*   Portability. C++11 baseline. Each `_v` companion is emitted through the
+* trait_detect macros (inline variable on C++17+, variable template on C++14,
+* absent on C++11 - the `::value` / `::type` members are always present).
 *
-*   PORTABILITY:
-*   C++11 baseline.  Each `_v` companion is emitted through the trait_detect
-* macros (inline variable on C++17+, variable template on C++14, absent on
-* C++11 - the `::value` / `::type` members are always present).
+* HOW TO USE
+* ----------
+*   Include it and ask is_ordered_container, is_unordered_container,
+* ordering_kind_of or sequential_layout_of.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/ordered_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Order-axis traits
+1.  ORDER-AXIS TRAITS
     -----------------
+    1.  Sequential layout
 */
 
 #ifndef DJINTERP_CONTAINER_TRAITS_ORDERED_CONTAINER_TRAITS_HPP
@@ -48,21 +56,23 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::integral_constant, std::false_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"                 // clean_t, NS_*, D_ENV_* feature macros
-#include "../../meta/trait_detect.hpp"        // D_TYPE_TRAIT_* detection macros
-#include "./iterable_container_traits.hpp"    // is_iterable_container
-#include "../iterator/iterator_category_traits.hpp"    // is_*_iterable (sequential_layout_of consumes)
+#include "../../djinterp.hpp"                        // framework root
+#include "../../meta/trait_detect.hpp"               // D_TYPE_TRAIT_* detection
+                                                     // macros
+#include "./iterable_container_traits.hpp"           // is_iterable_container
+#include "../iterator/iterator_category_traits.hpp"  // is_*_iterable
+                                                     // (sequential_layout_of
+                                                     // consumes)
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Order-axis traits
+// 1.  ORDER-AXIS TRAITS
 //==============================================================================
 
 NS_INTERNAL
@@ -127,7 +137,8 @@ using ordering_kind = DOrderingKind;
 // ordering_kind_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* ordering_kind_name(
+const char*
+ordering_kind_name(
     DOrderingKind _k
 ) noexcept
 {
@@ -172,9 +183,9 @@ using ordering_kind_of_t = typename ordering_kind_of<Type>::type;
         ordering_kind_of<Type>::value;
 #endif
 
-// ---------------------------------------------------------------------------
-//  sequential layout (the storage shape of an ordered container)
-// ---------------------------------------------------------------------------
+// 1.1    Sequential layout
+//------------------------------------------------------------------------------
+// The storage shape of an ordered container.
 
 NS_INTERNAL
 
@@ -217,7 +228,8 @@ using sequential_layout = DSequentialLayout;
 // sequential_layout_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* sequential_layout_name(
+const char*
+sequential_layout_name(
     DSequentialLayout _l
 ) noexcept
 {

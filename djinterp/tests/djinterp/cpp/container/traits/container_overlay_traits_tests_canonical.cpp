@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]              container_overlay_traits_tests_canonical.cpp
 *
-*   Section V - the canonical overlays, the named 2x2 of keyed? against
+*   Section 5 - the canonical overlays, the named 2x2 of keyed? against
 * repeatable?  classify_canonical maps (multiplicity, keyed) to the named overlay:
 * unique -> set/map, a multiset kind -> multiset/multimap, and anything else
 * (a sequence - even a keyed one - or an unknown) -> none.  canonical_overlay_of
@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_canonical.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

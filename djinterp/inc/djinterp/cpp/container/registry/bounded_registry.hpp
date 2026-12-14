@@ -1,51 +1,52 @@
 /*******************************************************************************
 * djinterp [container]                                      bounded_registry.hpp
 *
-*   bounded_registry - a registry carrying a CAPACITY (the Boundedness axis).
+* DBoundedRegistry: a registry with a compile-time capacity.
+*   bounded_registry - a registry carrying a capacity (the Boundedness axis).
 * The Boundedness section fixes a capacity
-*
 *       kappa in |N u {inf},      c valid  <=>  |c| <= kappa,
-*
-* the type being BOUNDED exactly when kappa < inf.  bounded_registry pins a
-* compile-time kappa = Capacity and enforces |c| <= kappa at the one place
-* size
-* can grow: insertion. Everything else - the keyed/sorted/multiplicity
-* overlay,
+* the type being bounded exactly when kappa < inf. bounded_registry pins a
+* compile-time kappa = Capacity and enforces |c| <= kappa at the one place size
+* can grow: insertion. Everything else - the keyed/sorted/multiplicity overlay,
 * the key-const value surface, the guarded update fold - is the base registry
 * unchanged, so this is the base container with one added invariant, not a new
 * one.
-*
-*   WHERE THE CAP BITES.  Capacity constrains only GROWTH, and only an insert
+*   Where the cap bites. Capacity constrains only growth, and only an insert
 * that actually adds a position grows the container:
-*     - unique keys (map): inserting an EXISTING key overwrites its value in
-*       place (eta holds, |c| unchanged) and is always allowed, even when
-*     full;
-*       only a NEW key grows and is refused at capacity.
-*     - repeated keys (multimap): every insert adds a position, so any insert
-*   is
-*       refused at capacity.
-* A value overwrite (set / at / operator[]) and a repositioning update
+*       - unique keys (map): inserting an existing key overwrites its value in
+*         place (eta holds, |c| unchanged) and is always allowed, even when
+*         full; only a new key grows and is refused at capacity.
+*       - repeated keys (multimap): every insert adds a position, so any insert
+*         is refused at capacity.
+*   A value overwrite (set / at / operator[]) and a repositioning update
 * (erase-then-reinsert, net size unchanged) never grow the container and are
 * never capacity-limited. A refused insert throws std::length_error and leaves
-* the container untouched (the strong guarantee the base insert already
-* gives).
-*
-*   ORTHOGONALITY.  Capacity caps the WHOLE container; multiplicity caps each
+* the container untouched (the strong guarantee the base insert already gives).
+*   Orthogonality. Capacity caps the whole container; multiplicity caps each
 * key-class; the realised per-class count obeys #_E(c,x) <= min(m, kappa) (the
-* Boundedness/Multiplicity interplay).  Domain-boundedness - restricting the
-* VALUES to a closed interval - is the other, independent Boundedness axis
-* and
+* Boundedness/Multiplicity interplay). Domain-boundedness - restricting the
+* values to a closed interval - is the other, independent Boundedness axis and
 * is not imposed here (a bounded_registry is size-bounded, domain-free).
-*
-*   STORAGE.  The cap is a logical bound, kept independent of Storage: the
-* backing is still the base's out-of-line vector (dynamic storage), merely
-* never
-* grown past kappa.  A truly INLINE, static-storage bounded registry (cells
+*   Storage. The cap is a logical bound, kept independent of Storage: the
+* backing is still the base's out-of-line vector (dynamic storage), merely never
+* grown past kappa. A truly inline, static-storage bounded registry (cells
 * reserved in-object, no allocator) is a further, storage-level variant.
+*   Portability. C++17 (inherits the base registry's requirements; adds only a
+* size_t NTTP).
 *
-*   PORTABILITY:
-*   C++17 (inherits the base registry's requirements; adds only a size_t
-* NTTP).
+* HOW TO USE
+* ----------
+*   Include it and take a DBoundedKvRegistry<Key, Value, Capacity>; an insert
+* that would grow it past the capacity throws std::length_error and changes
+* nothing.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/registry/bounded_registry.hpp
@@ -61,11 +62,6 @@ TABLE OF CONTENTS
     -------------------------------------
 2.  bounded_registry (class)
     ------------------------
-    1.    re-exported base surface (member types, lookup, value, update)
-    2.    axis markers (bounds overridden to bounded; capacity)
-    3.    construction (capacity-checked)
-    4.    capacity queries (capacity / full / remaining)
-    5.    structural mutation (capacity-guarded insert; base erase/clear)
 3.  bounded_kv_registry
     -------------------
 */
@@ -80,13 +76,14 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <initializer_list>
-#include <type_traits>
+#include <cstddef>           // std::size_t, std::ptrdiff_t
+#include <functional>        // std::less
+#include <initializer_list>  // std::initializer_list
+#include <type_traits>       // std::enable_if, std::false_type
 // djinterp
-#include "../../djinterp.hpp"        // NS_*, D_NODISCARD, clean_t
-#include "./registry.hpp"            // registry (base), DKvPair, rekey policies
+#include "../../djinterp.hpp"                      // framework root
+#include "./registry.hpp"                          // registry (base), DKvPair,
+                                                   // rekey policies
 #include "../../../c/container/container_codes.h"  // dj_container_status
 // re_std
 #include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
@@ -120,9 +117,17 @@ NS_INTERNAL
     struct is_bounded_registry_impl : std::false_type
     {};
 
-    template<typename    R, typename KP, typename VP, std::size_t Cap,
-             typename    KC, bool U, bool KD, typename RP,
-             typename    S, typename D, typename... O>
+    template<typename    R,
+             typename    KP,
+             typename    VP,
+             std::size_t Cap,
+             typename    KC,
+             bool        U,
+             bool        KD,
+             typename    RP,
+             typename    S,
+             typename    D,
+             typename... O>
     struct is_bounded_registry_impl<
         DBoundedRegistry<R, KP, VP, Cap, KC, U, KD, RP, S, D, O...>>
         : std::true_type
@@ -153,11 +158,11 @@ template<typename    Record,
          typename    KeyProj,
          typename    ValueProj,
          std::size_t Capacity,
-         typename    KeyCompare      = std::less<>,
-         bool        UniqueKeys      = true,
-         bool        KeyDisjoint     = false,
-         typename    RekeyPolicy     = DRejectRekey,
-         typename    SizeType        = std::size_t,
+         typename    KeyCompare     = std::less<>,
+         bool        UniqueKeys     = true,
+         bool        KeyDisjoint    = false,
+         typename    RekeyPolicy    = DRejectRekey,
+         typename    SizeType       = std::size_t,
          typename    DifferenceType = std::ptrdiff_t,
          typename... Options>
 class DBoundedRegistry
@@ -233,16 +238,19 @@ public:
     static constexpr bool key_const        = base::key_const;
     static constexpr bool value_disjoint   = base::value_disjoint;
 
-    static constexpr DContainerLifetime      lifetime           = base::lifetime;
-    static constexpr DContainerStorageKind  storage_kind       = base::storage_kind;
-    static constexpr DContainerOrdering      ordering           = base::ordering;
-    static constexpr DContainerIterability   iterability        = base::iterability;
-    static constexpr DContainerMultiplicity  multiplicity_grade = base::multiplicity_grade;
-    static constexpr DContainerStructure     structure          = base::structure;
+    static constexpr DContainerLifetime     lifetime     = base::lifetime;
+    static constexpr DContainerStorageKind  storage_kind = base::storage_kind;
+    static constexpr DContainerOrdering     ordering     = base::ordering;
+    static constexpr DContainerIterability  iterability  = base::iterability;
+    static constexpr DContainerMultiplicity multiplicity_grade =
+        base::multiplicity_grade;
+    static constexpr DContainerStructure    structure    = base::structure;
 
     // the axis this variant fixes: a finite capacity kappa < inf
-    static constexpr DContainerBounds        bounds   = DContainerBounds::bounded;
-    static constexpr size_type               capacity = static_cast<size_type>(Capacity);
+    static constexpr DContainerBounds       bounds       =
+        DContainerBounds::bounded;
+    static constexpr size_type              capacity     =
+        static_cast<size_type>(Capacity);
 
     // --- 3. construction (capacity-checked) ---
 
@@ -250,9 +258,10 @@ public:
         : base()
     {}
 
-    explicit DBoundedRegistry(
-        KeyProj     _kproj,
-        ValueProj   _vproj,
+    explicit
+    DBoundedRegistry(
+        KeyProj    _kproj,
+        ValueProj  _vproj,
         KeyCompare _cmp = KeyCompare()
     )
         : base(_kproj, _vproj, _cmp)
@@ -274,27 +283,42 @@ public:
         }
     }
 
-    DBoundedRegistry(const DBoundedRegistry&)            = default;
-    DBoundedRegistry(DBoundedRegistry&&)                 = default;
-    DBoundedRegistry& operator=(const DBoundedRegistry&) = default;
-    DBoundedRegistry& operator=(DBoundedRegistry&&)      = default;
-    ~DBoundedRegistry()                                  = default;
+    DBoundedRegistry(
+        const DBoundedRegistry&
+    ) = default;
+
+    DBoundedRegistry(
+        DBoundedRegistry&&
+    ) = default;
+
+    DBoundedRegistry& operator=(
+        const DBoundedRegistry&
+    ) = default;
+
+    DBoundedRegistry& operator=(
+        DBoundedRegistry&&
+    ) = default;
+
+    ~DBoundedRegistry() = default;
 
     // --- 4. capacity queries ---
 
     // full - whether the container is at capacity (no NEW key may be added).
-    D_NODISCARD bool full() const noexcept
+    D_NODISCARD
+    bool full() const noexcept
     {
         return this->size() >= static_cast<size_type>(Capacity);
     }
 
     // remaining - capacity headroom, kappa - |c|.
-    D_NODISCARD size_type remaining() const noexcept
+    D_NODISCARD
+    size_type remaining() const noexcept
     {
         const size_type n = this->size();
 
         return (static_cast<size_type>(Capacity) > n)
-                   ? static_cast<size_type>(static_cast<size_type>(Capacity) - n)
+                   ? static_cast<size_type>(
+                         static_cast<size_type>(Capacity) - n)
                    : size_type(0);
     }
 
@@ -304,7 +328,10 @@ public:
     // D_CONTAINER_STATUS_FULL and changes nothing.
 
     // would_grow - whether inserting a record of key _k adds a position.
-    D_NODISCARD bool would_grow(const key_type& _k) const
+    D_NODISCARD
+    bool would_grow(
+        const key_type& _k
+    ) const
     {
         return (!UniqueKeys) || (!this->contains(_k));
     }
@@ -317,7 +344,10 @@ public:
 
     // insert (record) - place _rec at its sorted key position, refusing a
     // capacity-exceeding growth.
-    D_NODISCARD insert_result insert(Record _rec)
+    D_NODISCARD
+    insert_result insert(
+        Record _rec
+    )
     {
         if (would_grow(this->key_of(_rec)) &&
             this->size() >= static_cast<size_type>(Capacity))
@@ -335,7 +365,8 @@ public:
              typename V = mapped_type,
              typename std::enable_if<
                  std::is_constructible<Record, K, V>::value, int>::type = 0>
-    D_NODISCARD insert_result insert(
+    D_NODISCARD
+    insert_result insert(
         K _k,
         V _v
     )
@@ -352,7 +383,9 @@ public:
 
     // try_insert - non-throwing insert: returns npos (adding nothing) when a
     // growth would exceed capacity, else the inserted position.
-    size_type try_insert(Record _rec)
+    size_type try_insert(
+        Record _rec
+    )
     {
         if (would_grow(this->key_of(_rec)) &&
             this->size() >= static_cast<size_type>(Capacity))
@@ -369,14 +402,17 @@ template<typename    Record,
          typename    KeyProj,
          typename    ValueProj,
          std::size_t Capacity,
-         typename    KeyCompare      = std::less<>,
-         bool        UniqueKeys      = true,
-         bool        KeyDisjoint     = false,
-         typename    RekeyPolicy     = DRejectRekey,
-         typename    SizeType        = std::size_t,
+         typename    KeyCompare     = std::less<>,
+         bool        UniqueKeys     = true,
+         bool        KeyDisjoint    = false,
+         typename    RekeyPolicy    = DRejectRekey,
+         typename    SizeType       = std::size_t,
          typename    DifferenceType = std::ptrdiff_t,
          typename... Options>
-using bounded_registry = DBoundedRegistry<Record, KeyProj, ValueProj, Capacity, KeyCompare, UniqueKeys, KeyDisjoint, RekeyPolicy, SizeType, DifferenceType, Options...>;
+using bounded_registry =
+    DBoundedRegistry<Record, KeyProj, ValueProj, Capacity, KeyCompare,
+                     UniqueKeys, KeyDisjoint, RekeyPolicy, SizeType,
+                     DifferenceType, Options...>;
 
 
 //==============================================================================
@@ -390,8 +426,8 @@ using bounded_registry = DBoundedRegistry<Record, KeyProj, ValueProj, Capacity, 
 template<typename    Key,
          typename    Value,
          std::size_t Capacity,
-         typename    KeyCompare   = std::less<>,
-         bool        UniqueKeys   = true,
+         typename    KeyCompare  = std::less<>,
+         bool        UniqueKeys  = true,
          typename    RekeyPolicy = DRejectRekey>
 using DBoundedKvRegistry = DBoundedRegistry<DKvPair<Key, Value>,
                                             DKvKey,
@@ -406,10 +442,12 @@ using DBoundedKvRegistry = DBoundedRegistry<DKvPair<Key, Value>,
 template<typename    Key,
          typename    Value,
          std::size_t Capacity,
-         typename    KeyCompare   = std::less<>,
-         bool        UniqueKeys   = true,
+         typename    KeyCompare  = std::less<>,
+         bool        UniqueKeys  = true,
          typename    RekeyPolicy = DRejectRekey>
-using bounded_kv_registry = DBoundedKvRegistry<Key, Value, Capacity, KeyCompare, UniqueKeys, RekeyPolicy>;
+using bounded_kv_registry =
+    DBoundedKvRegistry<Key, Value, Capacity, KeyCompare, UniqueKeys,
+                       RekeyPolicy>;
 
 NS_END  // djinterp
 

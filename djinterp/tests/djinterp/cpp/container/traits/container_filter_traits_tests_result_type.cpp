@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]             container_filter_traits_tests_result_type.cpp
 *
-*   Section V - filter_result_type_t, the container a selection builds.  A
+*   Section 5 - filter_result_type_t, the container a selection builds.  A
 * filterable type selects into its OWN type (selection is closed on it); a
 * source that cannot build selects into a std::vector of its value_type (the
 * survivors need an external home); and anything that is not even a source has
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_result_type.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // std

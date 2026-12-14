@@ -1,58 +1,59 @@
 /*******************************************************************************
 * djinterp [container]                                 node_container_traits.hpp
 *
-* Node Container Traits:
-*   Compile-time SFINAE-based structural detection for node-based
-* containers.  Detects ownership model, entry point form, node type
-* extraction, and classifies the container's ownership strategy and
-* graph shape.
-*
-*   Following the monograph, a node container is a set of nodes together
-* with a SET OF ROOTS rho (entry references); its carrier is reach(rho),
-* the nodes reachable by following edges from the roots.  The shape of a
-* container is read from how it exposes those roots:
-*
-*     tree   single root, acyclic, unique walk (no sharing) ... root()
-*     list   a degenerate path                              ... head()/tail()
-*     graph  an entry SET rho (sharing: DAG or general graph)... entries()
-*
+* Structural traits for node-based containers: ownership and shape.
+*   Compile-time SFINAE-based structural detection for node-based containers.
+* Detects ownership model, entry point form, node type extraction, and
+* classifies the container's ownership strategy and graph shape.
+*   Following the monograph, a node container is a set of nodes together with a
+* set of roots rho (entry references); its carrier is reach(rho), the nodes
+* reachable by following edges from the roots. The shape of a container is read
+* from how it exposes those roots:
+*     tree   single root, acyclic, unique walk (no sharing)      root()
+*     list   a degenerate path                                   head()/tail()
+*     graph  an entry set rho (sharing: DAG or general graph)    entries()
 *   These traits operate on any type that structurally resembles a
-* DNodeContainer - no base class check is performed.  A type is
-* recognized as a node container if it exposes the structural
-* minimum: a node_type alias AND at least one entry reference -
-* entry_point(), root(), head(), or the entry set entries().
+* DNodeContainer - no base class check is performed. A type is recognized as a
+* node container if it exposes the structural minimum: a node_type alias and at
+* least one entry reference - entry_point(), root(), head(), or the entry set
+* entries().
+*
+* HOW TO USE
+* ----------
+*   Include it and ask is_node_container, ownership_model_of,
+* node_container_shape_of, is_tree_shaped_container and the rest, or read
+* DNodeContainerClass<T>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/node_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Ownership Policy Detection
-      --------------------------
-
-II.   Entry Point Detection
-      ---------------------
-      the tree methods, their arguments given at the use
-
-III.  Node Type Extraction
-      --------------------
-
-IV.   Ownership Model Classification
-      ------------------------------
-
-V.    Node Container Identity
-      -----------------------
-
-VI.   Combined Classification
-      -----------------------
-
-VII.  C++20 Concepts (feature-gated)
-      ------------------------------
+1.  OWNERSHIP POLICY DETECTION
+    --------------------------
+2.  ENTRY POINT DETECTION
+    ---------------------
+3.  NODE TYPE EXTRACTION
+    --------------------
+4.  OWNERSHIP MODEL CLASSIFICATION
+    ------------------------------
+5.  NODE CONTAINER IDENTITY
+    -----------------------
+6.  COMBINED CLASSIFICATION
+    -----------------------
 */
 
 #ifndef DJINTERP_CONTAINER_TRAITS_NODE_CONTAINER_TRAITS_HPP
@@ -65,24 +66,24 @@ VII.  C++20 Concepts (feature-gated)
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <memory>
-#include <type_traits>
+#include <type_traits>  // std::is_same, std::enable_if, std::enable_if_t
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/trait_detect.hpp"
-#include "./node_probes.hpp"  // has_parent_method, has_add_child_method,
-                              // has_name_method, has_node_type
-#include "../../meta/type_traits.hpp"
+#include "../../djinterp.hpp"           // framework root
+#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_*
+#include "./node_probes.hpp"            // has_parent_method,
+                                        // has_add_child_method,
+                                        // has_name_method, has_node_type
+#include "../../meta/type_traits.hpp"   // nonesuch
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   Ownership Policy Detection
-// ===========================================================================
+
+//==============================================================================
+// 1.  OWNERSHIP POLICY DETECTION
+//==============================================================================
 
 // has_ownership_policy
 //   trait: true if Type exposes an `ownership_policy` alias.
@@ -101,10 +102,8 @@ template<typename Type,
 struct has_entry_owns_constant : std::false_type
 {};
 
-// has_entry_owns_constant<Type, std::enable_if_t<std::is_same<
-// decltype(clean_t<Type>
-//   trait: the `std::enable_if_t<std::is_same< decltype(clean_t<Type` case;
-// it reports true.
+// has_entry_owns_constant (specialization)
+//   trait: the case its enable_if admits; it reports true.
 template<typename Type>
 struct has_entry_owns_constant<Type,
     std::enable_if_t<std::is_same<
@@ -119,9 +118,10 @@ struct has_entry_owns_constant<Type,
         has_entry_owns_constant<Type>::value;
 #endif
 
-// ===========================================================================
-// II.  Entry Point Detection
-// ===========================================================================
+
+//==============================================================================
+// 2.  ENTRY POINT DETECTION
+//==============================================================================
 //   Detects what kind of entry reference(s) - the roots rho - a node
 // container exposes.  A container may have root() (trees), head()/tail()
 // (lists), an entries() SET (graphs), or the generic entry_point() from
@@ -237,9 +237,10 @@ struct has_any_entry_point
         has_any_entry_point<Type>::value;
 #endif
 
-// ===========================================================================
-// III. Node Type Extraction
-// ===========================================================================
+
+//==============================================================================
+// 3.  NODE TYPE EXTRACTION
+//==============================================================================
 
 // has_node_type
 //   in node_probes.hpp, from C++11.
@@ -248,7 +249,7 @@ NS_INTERNAL
     // node_type_helper
     //   trait: safely extracts `node_type` or falls back to nonesuch.
     template<typename Type,
-             bool Has = has_node_type<Type>::value>
+             bool     Has  = has_node_type<Type>::value>
     struct node_type_helper
     {
         using type = nonesuch;
@@ -270,9 +271,10 @@ NS_END  // internal
 template<typename Type>
 using node_type_of_t = typename internal::node_type_helper<Type>::type;
 
-// ===========================================================================
-// IV.  Ownership Model Classification
-// ===========================================================================
+
+//==============================================================================
+// 4.  OWNERSHIP MODEL CLASSIFICATION
+//==============================================================================
 
 // DOwnershipModel
 //   enum: classifies the ownership strategy of a node container.
@@ -301,7 +303,7 @@ NS_INTERNAL
     //   trait: classifies the ownership model by matching the ownership_policy
     // alias against known policy types.
     template<typename Type,
-             bool Has = has_ownership_policy<Type>::value>
+             bool     Has  = has_ownership_policy<Type>::value>
     struct ownership_model_impl
     {
         static constexpr DOwnershipModel value =
@@ -357,9 +359,8 @@ template<typename Type,
 struct is_owning_container : std::false_type
 {};
 
-// is_owning_container<Type, std::enable_if_t< has_ownership_policy<Type>
-//   trait: the `std::enable_if_t< has_ownership_policy<Type` case; it reports
-// true.
+// is_owning_container (specialization)
+//   trait: the case its enable_if admits; it reports true.
 template<typename Type>
 struct is_owning_container<Type,
     std::enable_if_t<
@@ -409,9 +410,10 @@ struct is_shared_owning_container
         is_shared_owning_container<Type>::value;
 #endif
 
-// ===========================================================================
-// V.   Node Container Identity
-// ===========================================================================
+
+//==============================================================================
+// 5.  NODE CONTAINER IDENTITY
+//==============================================================================
 
 // is_node_container
 //   trait: true if Type structurally resembles a node-based container.
@@ -500,9 +502,10 @@ struct is_graph_shaped_container
         is_graph_shaped_container<Type>::value;
 #endif
 
-// ===========================================================================
-// VI.  Combined Classification
-// ===========================================================================
+
+//==============================================================================
+// 6.  COMBINED CLASSIFICATION
+//==============================================================================
 
 // DNodeContainerShape
 //   enum: topology classification for strategy dispatch.

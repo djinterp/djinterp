@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                container_overlay_traits_tests_signals.cpp
 *
-*   Section II - is_keyed_container (the eta restriction): the value type is a
+*   Section 2 - is_keyed_container (the eta restriction): the value type is a
 * pair Key x Val, detected by BOTH first_type and second_type aliases.  eta
 * asserts only the pair SHAPE, so it is independent of uniqueness - a sequence of
 * pairs (std::vector<std::pair<...>>) is keyed yet wears no mu_1.  The
@@ -9,13 +9,13 @@
 *
 *   (The sigma signal is an internal opt-in helper with no public trait of its
 * own; it is exercised through overlay_of::sorted and is_order_blind_overlay in
-* the section-IV translation unit.)
+* the section-4 translation unit.)
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

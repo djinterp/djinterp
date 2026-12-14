@@ -1,62 +1,105 @@
 /*******************************************************************************
 * djinterp [container]                                      file_tree_filter.hpp
 *
-* Filterable file tree with predicate combinator integration:
+* Predicates and a pipeline query over a file tree.
 *   This header bridges file_tree and the functional module, providing
-* arena-aware predicate factories and a pipeline-compatible query
-* interface.  Predicates operate on (const file_tree&, file_node_id) pairs,
-* capturing the tree reference so they compose freely with
-* predicate_and, predicate_or, predicate_not, and the variadic
-* all_of / any_of / none_of combinators.
-*
+* arena-aware predicate factories and a pipeline-compatible query interface.
+* Predicates operate on (const file_tree&, file_node_id) pairs, capturing the
+* tree reference so they compose freely with predicate_and, predicate_or,
+* predicate_not, and the variadic all_of / any_of / none_of combinators.
 *   The query class (file_tree_query) produces DFunctionPipeline<file_node_id>
-* results, enabling full pipeline chaining (map, take, skip, fold,
-* group_by, etc.) on the filtered node set.
+* results, enabling full pipeline chaining (map, take, skip, fold, group_by,
+* etc.) on the filtered node set.
+*   Contents:
+*     - file_node_predicate     typedef for the predicate signature
+*     - predicate factories     by_name, by_ext, by_type, by_size, etc.
+*     - glob matching           by_glob with *, ?, ** support
+*     - file_tree_query         pipeline-producing query interface
+*     - collect / visit helpers  direct traversal with predicates
 *
-* Contents:
-*   - file_node_predicate     typedef for the predicate signature
-*   - predicate factories     by_name, by_ext, by_type, by_size, etc.
-*   - glob matching           by_glob with *, ?, ** support
-*   - file_tree_query         pipeline-producing query interface
-*   - collect / visit helpers  direct traversal with predicates
+* HOW TO USE
+* ----------
+*   Include it and select nodes with DFileTreeQuery(ft).where(pred), building
+* predicates from by_ext, by_name, by_glob, by_size_gt and the rest, combined
+* with predicate_and, predicate_or and predicate_not.
+*     DFileTreeDefault ft;
+*     ft.scan("/project");
+*     // simple: find all .cpp files
+*     auto cpp = DFileTreeQuery(ft)
+*         .where(by_ext(".cpp"))
+*         .to_vector();
+*     // complex: large .hpp files not in build/
+*     auto pred = predicate_and(
+*         by_ext(".hpp"),
+*         predicate_and(
+*             by_size_gt(10000),
+*             predicate_not(by_path_contains("build"))));
+*     auto result = DFileTreeQuery(ft)
+*         .where(pred)
+*         .sorted([&](DFileNodeId a, DFileNodeId b) {
+*             return ft[a].data.size > ft[b].data.size;
+*         })
+*         .to_vector();
+*     // variadic: .cpp or .hpp or .h, not hidden
+*     auto headers = predicate_and(
+*         any_of(by_ext(".cpp"), by_ext(".hpp"), by_ext(".h")),
+*         predicate_not(by_hidden()));
 *
-* Usage:
-*   file_tree ft;
-*   ft.scan("/project");
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   // simple: find all .cpp files
-*   auto cpp = file_tree_query(ft)
-*       .where(by_ext(".cpp"))
-*       .to_vector();
-*
-*   // complex: large .hpp files not in build/
-*   auto pred = predicate_and(
-*       by_ext(".hpp"),
-*       predicate_and(
-*           by_size_gt(10000),
-*           predicate_not(by_path_contains("build"))));
-*
-*   auto result = file_tree_query(ft)
-*       .where(pred)
-*       .sorted([&](file_node_id a, file_node_id b) {
-*           return ft[a].data.size > ft[b].data.size;
-*       })
-*       .to_vector();
-*
-*   // variadic: .cpp or .hpp or .h, not hidden
-*   auto headers = predicate_and(
-*       any_of(by_ext(".cpp"), by_ext(".hpp"), by_ext(".h")),
-*       predicate_not(by_hidden()));
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_filter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_FILTER_HPP
-#define DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_FILTER_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  file_node_predicate
+    -------------------
+2.  PREDICATE FACTORIES - NAME MATCHING
+    -----------------------------------
+3.  PREDICATE FACTORIES - EXTENSION
+    -------------------------------
+4.  PREDICATE FACTORIES - TYPE
+    --------------------------
+5.  PREDICATE FACTORIES - SIZE
+    --------------------------
+6.  PREDICATE FACTORIES - DEPTH
+    ---------------------------
+7.  PREDICATE FACTORIES - PATH
+    --------------------------
+    1.  Path predicates
+8.  PREDICATE FACTORIES - HIDDEN
+    ----------------------------
+9.  PREDICATE FACTORIES - CHILDREN
+    ------------------------------
+10. PREDICATE FACTORIES - GLOB MATCHING
+    -----------------------------------
+11. PREDICATE FACTORIES - CUSTOM
+    ----------------------------
+12. COLLECT / VISIT HELPERS
+    -----------------------
+13. file_tree_query
+    ---------------
+    1.  Construction
+    2.  Filtering
+    3.  Ordering
+    4.  Limiting
+    5.  Terminal operations
+    6.  Grouping
+*/
+
+#ifndef DJINTERP_CONTAINER_TREE_FILE_TREE_FILTER_HPP
+#define DJINTERP_CONTAINER_TREE_FILE_TREE_FILTER_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -65,20 +108,19 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>   // std::sort      - used by sorted(); was not included
-#include <cstddef>
-#include <cstring>
-#include <functional>
-#include <map>         // std::map       - used by group_by(); was not included
-#include <string>
-#include <utility>     // std::pair      - used by partition(); was missing
-#include <vector>
+#include <algorithm>   // std::sort - used by sorted(); was not included
+#include <cstddef>     // std::size_t
+#include <functional>  // std::function
+#include <map>         // std::map - used by group_by(); was not included
+#include <string>      // std::string
+#include <utility>     // std::pair - used by partition(); was missing
+#include <vector>      // std::vector
 // djinterp
-#include "../../../djinterp.hpp"
-#include "./file_tree.hpp"
-#include "./file_attributes.hpp"
-#include "../../../functional/predicate.hpp"   // predicate_and / all_of / ...
-#include "../../../functional/pipeline.hpp"    // DFunctionPipeline<T>
+#include "../../../djinterp.hpp"              // framework root
+#include "./file_tree.hpp"                    // DFileTreeDefault
+#include "./file_attributes.hpp"              // re-exported: DFileAttributes
+#include "../../../functional/predicate.hpp"  // predicate_and / all_of / ...
+#include "../../../functional/pipeline.hpp"   // DFunctionPipeline<T>
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -91,13 +133,13 @@ NS_DJINTERP
 // and all six scanners are in flat djinterp; so is this now.
 
 // bring in the types we depend on. file_node_id / null_file_node come from
-// file_tree_common.hpp (via file_tree.hpp). The arena is gone: a file_node_id is a
-// POINTER into the pool, not an index. Every bool(file_node_id) predicate below is
-// unaffected - the handle changed type, not role - and _tree[id].data still
-// dereferences it. The functional module is FLAT in djinterp - there is no
-// djinterp::functional namespace, and the eager pipeline is
-// DFunctionPipeline<T>, not d_pipeline<T>. These names are therefore already
-// in scope; the ten using-declarations that stood here named nothing at all.
+// file_tree_common.hpp (via file_tree.hpp). The arena is gone: a file_node_id
+// is a POINTER into the pool, not an index. Every bool(file_node_id) predicate
+// below is unaffected - the handle changed type, not role - and _tree[id].data
+// still dereferences it. The functional module is FLAT in djinterp - there is
+// no djinterp::functional namespace, and the eager pipeline is
+// DFunctionPipeline<T>, not d_pipeline<T>. These names are therefore already in
+// scope; the ten using-declarations that stood here named nothing at all.
 // Depended upon:
 //
 //     DFunctionPipeline<T> pipeline.hpp (source factory: ::from)
@@ -105,28 +147,31 @@ NS_DJINTERP
 //     _xor / _nand / _nor predicate.hpp
 //     all_of / any_of / none_of predicate.hpp
 
-// ================================================================
-//  file_node_predicate
-// ================================================================
+
+//==============================================================================
+// 1.  file_node_predicate
+//==============================================================================
 
 // DFileNodePredicate
 //   typedef: the canonical predicate signature for file tree filtering.
-// Predicates are evaluated against a file_node_id with the file_tree captured by
-// reference inside the callable.
+// Predicates are evaluated against a file_node_id with the file_tree captured
+// by reference inside the callable.
 using DFileNodePredicate = std::function<bool(DFileNodeId)>;
 
 // old name, until 0.9.0-rc.1
 using file_node_predicate = DFileNodePredicate;
 
-// ================================================================
-//  predicate factories — name matching
-// ================================================================
+
+//==============================================================================
+// 2.  PREDICATE FACTORIES - NAME MATCHING
+//==============================================================================
 
 // by_name
 //   factory: matches nodes whose name equals _name exactly.
 template<typename Tree>
 inline
-DFileNodePredicate by_name(
+DFileNodePredicate
+by_name(
     const Tree& _tree,
     const char* _name
 )
@@ -142,7 +187,8 @@ DFileNodePredicate by_name(
 // by_name (std::string overload)
 template<typename Tree>
 inline
-DFileNodePredicate by_name(
+DFileNodePredicate
+by_name(
     const Tree&        _tree,
     const std::string& _name
 )
@@ -154,7 +200,8 @@ DFileNodePredicate by_name(
 //   factory: matches nodes whose name contains _substr.
 template<typename Tree>
 inline
-DFileNodePredicate by_name_contains(
+DFileNodePredicate
+by_name_contains(
     const Tree&        _tree,
     const std::string& _substr
 )
@@ -170,7 +217,8 @@ DFileNodePredicate by_name_contains(
 //   factory: matches nodes whose name starts with _prefix.
 template<typename Tree>
 inline
-DFileNodePredicate by_name_prefix(
+DFileNodePredicate
+by_name_prefix(
     const Tree&        _tree,
     const std::string& _prefix
 )
@@ -192,7 +240,8 @@ DFileNodePredicate by_name_prefix(
 //   factory: matches nodes whose name ends with _suffix.
 template<typename Tree>
 inline
-DFileNodePredicate by_name_suffix(
+DFileNodePredicate
+by_name_suffix(
     const Tree&        _tree,
     const std::string& _suffix
 )
@@ -213,16 +262,18 @@ DFileNodePredicate by_name_suffix(
     };
 }
 
-// ================================================================
-//  predicate factories — extension
-// ================================================================
+
+//==============================================================================
+// 3.  PREDICATE FACTORIES - EXTENSION
+//==============================================================================
 
 // by_ext
 //   factory: matches nodes whose name ends with _ext. _ext should include the
 // dot (e.g. ".cpp").
 template<typename Tree>
 inline
-DFileNodePredicate by_ext(
+DFileNodePredicate
+by_ext(
     const Tree&        _tree,
     const std::string& _ext
 )
@@ -234,7 +285,8 @@ DFileNodePredicate by_ext(
 //   factory: matches nodes whose name ends with any of the given extensions.
 template<typename Tree>
 inline
-DFileNodePredicate by_any_ext(
+DFileNodePredicate
+by_any_ext(
     const Tree&              _tree,
     std::vector<std::string> _exts
 )
@@ -259,15 +311,17 @@ DFileNodePredicate by_any_ext(
     };
 }
 
-// ================================================================
-//  predicate factories — type
-// ================================================================
+
+//==============================================================================
+// 4.  PREDICATE FACTORIES - TYPE
+//==============================================================================
 
 // by_type
 //   factory: matches nodes of the given file_type.
 template<typename Tree>
 inline
-DFileNodePredicate by_type(
+DFileNodePredicate
+by_type(
     const Tree& _tree,
     DFileType   _type
 )
@@ -282,7 +336,8 @@ DFileNodePredicate by_type(
 //   factory: matches directory nodes.
 template<typename Tree>
 inline
-DFileNodePredicate by_directory(
+DFileNodePredicate
+by_directory(
     const Tree& _tree
 )
 {
@@ -293,7 +348,8 @@ DFileNodePredicate by_directory(
 //   factory: matches regular file nodes.
 template<typename Tree>
 inline
-DFileNodePredicate by_regular(
+DFileNodePredicate
+by_regular(
     const Tree& _tree
 )
 {
@@ -304,22 +360,25 @@ DFileNodePredicate by_regular(
 //   factory: matches symlink nodes.
 template<typename Tree>
 inline
-DFileNodePredicate by_symlink(
+DFileNodePredicate
+by_symlink(
     const Tree& _tree
 )
 {
     return by_type(_tree, file_type_symlink);
 }
 
-// ================================================================
-//  predicate factories — size
-// ================================================================
+
+//==============================================================================
+// 5.  PREDICATE FACTORIES - SIZE
+//==============================================================================
 
 // by_size_gt
 //   factory: matches nodes whose size is greater than _threshold.
 template<typename Tree>
 inline
-DFileNodePredicate by_size_gt(
+DFileNodePredicate
+by_size_gt(
     const Tree&      _tree,
     re_std::uint64_t _threshold
 )
@@ -334,7 +393,8 @@ DFileNodePredicate by_size_gt(
 //   factory: matches nodes whose size is less than _threshold.
 template<typename Tree>
 inline
-DFileNodePredicate by_size_lt(
+DFileNodePredicate
+by_size_lt(
     const Tree&      _tree,
     re_std::uint64_t _threshold
 )
@@ -349,7 +409,8 @@ DFileNodePredicate by_size_lt(
 //   factory: matches nodes whose size is in [_min, _max].
 template<typename Tree>
 inline
-DFileNodePredicate by_size_between(
+DFileNodePredicate
+by_size_between(
     const Tree&      _tree,
     re_std::uint64_t _min,
     re_std::uint64_t _max
@@ -367,7 +428,8 @@ DFileNodePredicate by_size_between(
 //   factory: matches nodes with size == 0.
 template<typename Tree>
 inline
-DFileNodePredicate by_empty(
+DFileNodePredicate
+by_empty(
     const Tree& _tree
 )
 {
@@ -377,15 +439,17 @@ DFileNodePredicate by_empty(
     };
 }
 
-// ================================================================
-//  predicate factories — depth
-// ================================================================
+
+//==============================================================================
+// 6.  PREDICATE FACTORIES - DEPTH
+//==============================================================================
 
 // by_depth_eq
 //   factory: matches nodes at exactly _depth levels from root.
 template<typename Tree>
 inline
-DFileNodePredicate by_depth_eq(
+DFileNodePredicate
+by_depth_eq(
     const Tree& _tree,
     std::size_t _depth
 )
@@ -409,7 +473,8 @@ DFileNodePredicate by_depth_eq(
 //   factory: matches nodes at depth <= _max_depth.
 template<typename Tree>
 inline
-DFileNodePredicate by_depth_le(
+DFileNodePredicate
+by_depth_le(
     const Tree& _tree,
     std::size_t _max_depth
 )
@@ -439,7 +504,8 @@ DFileNodePredicate by_depth_le(
 //   factory: alias for by_depth_le.
 template<typename Tree>
 inline
-DFileNodePredicate by_max_depth(
+DFileNodePredicate
+by_max_depth(
     const Tree& _tree,
     std::size_t _max_depth
 )
@@ -447,13 +513,14 @@ DFileNodePredicate by_max_depth(
     return by_depth_le(_tree, _max_depth);
 }
 
-// ================================================================
-//  predicate factories — path
-// ================================================================
 
-// ----------------------------------------------------------------
-//  path predicates - these match the ADDRESS, not the disk path
-// ----------------------------------------------------------------
+//==============================================================================
+// 7.  PREDICATE FACTORIES - PATH
+//==============================================================================
+
+// 7.1    Path predicates
+//------------------------------------------------------------------------------
+// These match the ADDRESS, not the disk path.
 //   These three used to match against full_path(), and could not work: the old
 // full_path() prepended THE ROOT'S OWN NAME, so every path began "project/..."
 // and by_path_prefix("src") never matched anything.  (The core has since been
@@ -469,7 +536,8 @@ DFileNodePredicate by_max_depth(
 //   factory: matches nodes whose full path contains _substr.
 template<typename Tree>
 inline
-DFileNodePredicate by_path_contains(
+DFileNodePredicate
+by_path_contains(
     const Tree&        _tree,
     const std::string& _substr
 )
@@ -485,7 +553,8 @@ DFileNodePredicate by_path_contains(
 //   factory: matches nodes whose full path starts with _prefix.
 template<typename Tree>
 inline
-DFileNodePredicate by_path_prefix(
+DFileNodePredicate
+by_path_prefix(
     const Tree&        _tree,
     const std::string& _prefix
 )
@@ -507,8 +576,9 @@ DFileNodePredicate by_path_prefix(
 //   factory: matches nodes that are descendants of _ancestor.
 template<typename Tree>
 inline
-DFileNodePredicate by_ancestor(
-    const Tree&  _tree,
+DFileNodePredicate
+by_ancestor(
+    const Tree& _tree,
     DFileNodeId _ancestor
 )
 {
@@ -534,8 +604,9 @@ DFileNodePredicate by_ancestor(
 //   factory: matches nodes that are immediate children of _parent_id.
 template<typename Tree>
 inline
-DFileNodePredicate by_parent(
-    const Tree&  _tree,
+DFileNodePredicate
+by_parent(
+    const Tree& _tree,
     DFileNodeId _parent_id
 )
 {
@@ -545,16 +616,18 @@ DFileNodePredicate by_parent(
     };
 }
 
-// ================================================================
-//  predicate factories — hidden
-// ================================================================
+
+//==============================================================================
+// 8.  PREDICATE FACTORIES - HIDDEN
+//==============================================================================
 
 // by_hidden
 //   factory: matches nodes whose name starts with '.' (POSIX hidden file
 // convention).
 template<typename Tree>
 inline
-DFileNodePredicate by_hidden(
+DFileNodePredicate
+by_hidden(
     const Tree& _tree
 )
 {
@@ -567,15 +640,17 @@ DFileNodePredicate by_hidden(
     };
 }
 
-// ================================================================
-//  predicate factories — children
-// ================================================================
+
+//==============================================================================
+// 9.  PREDICATE FACTORIES - CHILDREN
+//==============================================================================
 
 // by_has_children
 //   factory: matches nodes that have at least one child.
 template<typename Tree>
 inline
-DFileNodePredicate by_has_children(
+DFileNodePredicate
+by_has_children(
     const Tree& _tree
 )
 {
@@ -589,7 +664,8 @@ DFileNodePredicate by_has_children(
 //   factory: matches nodes with no children.
 template<typename Tree>
 inline
-DFileNodePredicate by_is_leaf(
+DFileNodePredicate
+by_is_leaf(
     const Tree& _tree
 )
 {
@@ -603,7 +679,8 @@ DFileNodePredicate by_is_leaf(
 //   factory: matches directories with more than _n children.
 template<typename Tree>
 inline
-DFileNodePredicate by_child_count_gt(
+DFileNodePredicate
+by_child_count_gt(
     const Tree& _tree,
     std::size_t _n
 )
@@ -629,18 +706,19 @@ DFileNodePredicate by_child_count_gt(
     };
 }
 
-// ================================================================
-//  predicate factories — glob matching
-// ================================================================
+
+//==============================================================================
+// 10.  PREDICATE FACTORIES - GLOB MATCHING
+//==============================================================================
 
 NS_INTERNAL
 
     // glob_match
     //   helper: matches a string against a glob pattern. Supports: * (any
-    // sequence), ? (any single char). Does not support ** or character
-    // classes.
+    // sequence), ? (any single char). Does not support ** or character classes.
     inline
-    bool glob_match(
+    bool
+    glob_match(
         const char* _pattern,
         const char* _str
     )
@@ -700,7 +778,8 @@ NS_INTERNAL
     //   helper: matches a path against a glob pattern with ** support. **
     // matches zero or more path components.
     inline
-    bool glob_path_match(
+    bool
+    glob_path_match(
         const char* _pattern,
         const char* _path
     )
@@ -792,7 +871,8 @@ NS_END  // internal
 // wildcards).
 template<typename Tree>
 inline
-DFileNodePredicate by_glob(
+DFileNodePredicate
+by_glob(
     const Tree&        _tree,
     const std::string& _pattern
 )
@@ -810,7 +890,8 @@ DFileNodePredicate by_glob(
 // support for recursive directory matching.
 template<typename Tree>
 inline
-DFileNodePredicate by_path_glob(
+DFileNodePredicate
+by_path_glob(
     const Tree&        _tree,
     const std::string& _pattern
 )
@@ -823,17 +904,19 @@ DFileNodePredicate by_path_glob(
     };
 }
 
-// ================================================================
-//  predicate factories — custom
-// ================================================================
+
+//==============================================================================
+// 11.  PREDICATE FACTORIES - CUSTOM
+//==============================================================================
 
 // by_custom
 //   factory: wraps a user-provided function that receives the tree and
 // file_node_id. Useful for predicates that need to inspect multiple fields.
 template<typename Tree>
 inline
-DFileNodePredicate by_custom(
-    const Tree& _tree,
+DFileNodePredicate
+by_custom(
+    const Tree&                                   _tree,
     std::function<bool(const Tree&, DFileNodeId)> _fn
 )
 {
@@ -843,16 +926,18 @@ DFileNodePredicate by_custom(
     };
 }
 
-// ================================================================
-//  collect / visit helpers
-// ================================================================
+
+//==============================================================================
+// 12.  COLLECT / VISIT HELPERS
+//==============================================================================
 
 // collect_matching
 //   gathers all node_ids in the tree (BFS from _root) that satisfy _predicate.
 template<typename Tree>
 inline
-std::vector<DFileNodeId> collect_matching(
-    const Tree&                _tree,
+std::vector<DFileNodeId>
+collect_matching(
+    const Tree&               _tree,
     DFileNodeId               _root,
     const DFileNodePredicate& _predicate
 )
@@ -875,8 +960,9 @@ std::vector<DFileNodeId> collect_matching(
 //   overload that starts from the tree's root.
 template<typename Tree>
 inline
-std::vector<DFileNodeId> collect_matching(
-    const Tree&                _tree,
+std::vector<DFileNodeId>
+collect_matching(
+    const Tree&               _tree,
     const DFileNodePredicate& _predicate
 )
 {
@@ -892,8 +978,9 @@ std::vector<DFileNodeId> collect_matching(
 //   counts nodes satisfying _predicate without allocating a result vector.
 template<typename Tree>
 inline
-std::size_t count_matching(
-    const Tree&                _tree,
+std::size_t
+count_matching(
+    const Tree&               _tree,
     DFileNodeId               _root,
     const DFileNodePredicate& _predicate
 )
@@ -913,12 +1000,13 @@ std::size_t count_matching(
 }
 
 // first_matching
-//   returns the first file_node_id satisfying _predicate (DFS), or null_file_node if
-// none found.
+//   returns the first file_node_id satisfying _predicate (DFS), or
+// null_file_node if none found.
 template<typename Tree>
 inline
-DFileNodeId first_matching(
-    const Tree&                _tree,
+DFileNodeId
+first_matching(
+    const Tree&               _tree,
     DFileNodeId               _root,
     const DFileNodePredicate& _predicate
 )
@@ -955,9 +1043,10 @@ DFileNodeId first_matching(
     return null_file_node;
 }
 
-// ================================================================
-//  file_tree_query
-// ================================================================
+
+//==============================================================================
+// 13.  file_tree_query
+//==============================================================================
 
 // DFileTreeQuery
 //   class: pipeline-producing query interface for file_tree.
@@ -967,8 +1056,7 @@ DFileNodeId first_matching(
 //   TEMPLATED ON THE TREE. file_tree is a template ALIAS (file_tree.hpp maps
 // an operating_system onto a scanner policy), so the bare `const file_tree&`
 // this class used to hold was ill-formed - an alias template named with no
-// argument list. Every use site in this header was a hard error; the header
-// was
+// argument list. Every use site in this header was a hard error; the header was
 // simply never instantiated, and an uninstantiated header template is never
 // checked. Templating also lets an option-carrying tree through unchanged.
 template<typename Tree = DFileTreeDefault>
@@ -977,10 +1065,8 @@ class DFileTreeQuery
 public:
     using tree_type = Tree;
 
-    // --------------------------------------------------------
-    //  construction
-    // --------------------------------------------------------
-
+    // 13.1   Construction
+    //--------------------------------------------------------------------------
     // file_tree_query
     //   constructs a query over the entire tree, or over the subtree at _root
     // when one is given.
@@ -1017,16 +1103,12 @@ public:
           m_ids (std::move(_ids))
     {}
 
-    // --------------------------------------------------------
-    //  filtering
-    // --------------------------------------------------------
-
+    // 13.2   Filtering
+    //--------------------------------------------------------------------------
     // where
     //   applies a predicate and returns a new query containing only the
     // matching nodes.
-    DFileTreeQuery
-    where
-    (
+    DFileTreeQuery where(
         const DFileNodePredicate& _predicate
     ) const
     {
@@ -1046,9 +1128,7 @@ public:
 
     // where_not
     //   applies a negated predicate.
-    DFileTreeQuery
-    where_not
-    (
+    DFileTreeQuery where_not(
         const DFileNodePredicate& _predicate
     ) const
     {
@@ -1068,38 +1148,31 @@ public:
 
     // directories
     //   convenience: filter to directory nodes only.
-    DFileTreeQuery
-    directories() const
+    DFileTreeQuery directories() const
     {
         return where(by_directory(m_tree));
     }
 
     // files
     //   convenience: filter to regular file nodes only.
-    DFileTreeQuery
-    files() const
+    DFileTreeQuery files() const
     {
         return where(by_regular(m_tree));
     }
 
     // not_hidden
     //   convenience: exclude hidden files.
-    DFileTreeQuery
-    not_hidden() const
+    DFileTreeQuery not_hidden() const
     {
         return where_not(by_hidden(m_tree));
     }
 
-    // --------------------------------------------------------
-    //  ordering
-    // --------------------------------------------------------
-
+    // 13.3   Ordering
+    //--------------------------------------------------------------------------
     // sorted
     //   returns a new query with nodes sorted by _cmp.
     template<typename Compare>
-    DFileTreeQuery
-    sorted
-    (
+    DFileTreeQuery sorted(
         Compare _cmp
     ) const
     {
@@ -1112,8 +1185,7 @@ public:
 
     // sorted_by_name
     //   convenience: sort by node name ascending.
-    DFileTreeQuery
-    sorted_by_name() const
+    DFileTreeQuery sorted_by_name() const
     {
         return sorted([this](DFileNodeId a, DFileNodeId b) -> bool
         {
@@ -1123,8 +1195,7 @@ public:
 
     // sorted_by_size
     //   convenience: sort by file size descending.
-    DFileTreeQuery
-    sorted_by_size() const
+    DFileTreeQuery sorted_by_size() const
     {
         return sorted([this](DFileNodeId a, DFileNodeId b) -> bool
         {
@@ -1132,15 +1203,11 @@ public:
         });
     }
 
-    // --------------------------------------------------------
-    //  limiting
-    // --------------------------------------------------------
-
+    // 13.4   Limiting
+    //--------------------------------------------------------------------------
     // take
     //   returns a query containing at most _n nodes.
-    DFileTreeQuery
-    take
-    (
+    DFileTreeQuery take(
         std::size_t _n
     ) const
     {
@@ -1157,9 +1224,7 @@ public:
 
     // skip
     //   returns a query skipping the first _n nodes.
-    DFileTreeQuery
-    skip
-    (
+    DFileTreeQuery skip(
         std::size_t _n
     ) const
     {
@@ -1177,14 +1242,11 @@ public:
         return DFileTreeQuery(m_tree, std::move(result));
     }
 
-    // --------------------------------------------------------
-    //  terminal operations
-    // --------------------------------------------------------
-
+    // 13.5   Terminal operations
+    //--------------------------------------------------------------------------
     // to_vector
     //   returns the node_ids as a vector.
-    std::vector<DFileNodeId>
-    to_vector() const
+    std::vector<DFileNodeId> to_vector() const
     {
         return m_ids;
     }
@@ -1192,16 +1254,14 @@ public:
     // to_pipeline
     //   converts the query result to a DFunctionPipeline<file_node_id> for full
     // functional module integration.
-    DFunctionPipeline<DFileNodeId>
-    to_pipeline() const
+    DFunctionPipeline<DFileNodeId> to_pipeline() const
     {
         return DFunctionPipeline<DFileNodeId>::from(m_ids);
     }
 
     // to_names
     //   returns the names of all matching nodes.
-    std::vector<std::string>
-    to_names() const
+    std::vector<std::string> to_names() const
     {
         std::vector<std::string> result;
         result.reserve(m_ids.size());
@@ -1216,8 +1276,7 @@ public:
 
     // to_paths
     //   returns the full paths of all matching nodes.
-    std::vector<std::string>
-    to_paths() const
+    std::vector<std::string> to_paths() const
     {
         std::vector<std::string> result;
         result.reserve(m_ids.size());
@@ -1233,9 +1292,7 @@ public:
     // for_each
     //   invokes _fn on each matching file_node_id.
     template<typename Fn>
-    const DFileTreeQuery&
-    for_each
-    (
+    const DFileTreeQuery& for_each(
         Fn _fn
     ) const
     {
@@ -1249,12 +1306,11 @@ public:
 
     // fold
     //   folds all matching node_ids with an accumulator.
-    template<typename Acc, typename Fn>
-    Acc
-    fold
-    (
+    template<typename Acc,
+             typename Fn>
+    Acc fold(
         Acc _init,
-        Fn   _fn
+        Fn  _fn
     ) const
     {
         for (DFileNodeId id : m_ids)
@@ -1267,9 +1323,7 @@ public:
 
     // any
     //   returns true if any node matches _predicate.
-    bool
-    any
-    (
+    bool any(
         const DFileNodePredicate& _predicate
     ) const
     {
@@ -1286,9 +1340,7 @@ public:
 
     // all
     //   returns true if all nodes match _predicate.
-    bool
-    all
-    (
+    bool all(
         const DFileNodePredicate& _predicate
     ) const
     {
@@ -1305,17 +1357,14 @@ public:
 
     // count
     //   returns the number of matching nodes.
-    std::size_t
-    count() const
+    std::size_t count() const
     {
         return m_ids.size();
     }
 
     // count (with predicate)
     //   returns the number of nodes satisfying _predicate.
-    std::size_t
-    count
-    (
+    std::size_t count(
         const DFileNodePredicate& _predicate
     ) const
     {
@@ -1334,36 +1383,30 @@ public:
 
     // empty
     //   returns true if no nodes matched.
-    bool
-    empty() const
+    bool empty() const
     {
         return m_ids.empty();
     }
 
     // first
     //   returns the first file_node_id, or null_file_node if empty.
-    DFileNodeId
-    first() const
+    DFileNodeId first() const
     {
         return m_ids.empty() ? null_file_node : m_ids.front();
     }
 
     // tree
     //   returns a reference to the underlying file_tree.
-    const tree_type&
-    tree() const
+    const tree_type& tree() const
     {
         return m_tree;
     }
 
-    // --------------------------------------------------------
-    //  grouping
-    // --------------------------------------------------------
-
+    // 13.6   Grouping
+    //--------------------------------------------------------------------------
     // group_by_ext
     //   groups matching nodes by file extension.
-    std::map<std::string, std::vector<DFileNodeId>>
-    group_by_ext() const
+    std::map<std::string, std::vector<DFileNodeId>> group_by_ext() const
     {
         std::map<std::string, std::vector<DFileNodeId>> result;
 
@@ -1388,9 +1431,7 @@ public:
     // group_by
     //   groups matching nodes by a key function.
     template<typename KeyFn>
-    auto
-    group_by
-    (
+    auto group_by(
         KeyFn _key_fn
     ) const -> std::map<decltype(_key_fn(std::declval<DFileNodeId>())),
                         std::vector<DFileNodeId>>
@@ -1409,9 +1450,7 @@ public:
 
     // partition
     //   splits into (matching, non-matching) queries.
-    std::pair<DFileTreeQuery, DFileTreeQuery>
-    partition
-    (
+    std::pair<DFileTreeQuery, DFileTreeQuery> partition(
         const DFileNodePredicate& _predicate
     ) const
     {
@@ -1450,7 +1489,8 @@ using file_tree_query = DFileTreeQuery<Tree>;
 // arrived in C++17, so pre-C++17 callers need this rather than spelling the
 // backend out by hand.
 template<typename Tree>
-DFileTreeQuery<Tree> make_file_tree_query(
+DFileTreeQuery<Tree>
+make_file_tree_query(
     const Tree& _tree
 )
 {
@@ -1461,4 +1501,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_FILTER_HPP
+#endif  // DJINTERP_CONTAINER_TREE_FILE_TREE_FILTER_HPP

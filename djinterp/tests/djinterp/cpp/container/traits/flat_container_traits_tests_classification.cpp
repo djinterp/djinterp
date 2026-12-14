@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]            flat_container_traits_tests_classification.cpp
 *
-*   Section I - the flat verdict.  is_flat_container is container-shaped AND NOT
+*   Section 1 - the flat verdict.  is_flat_container is container-shaped AND NOT
 * hierarchical; is_strictly_flat_container adds that the value_type-chain depth is
 * exactly 1.  For an ordinary flat container the two coincide; they diverge only
 * where flatness rests on a TAG rather than the depth measure.
@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/flat_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

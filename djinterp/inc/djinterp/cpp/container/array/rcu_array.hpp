@@ -1,73 +1,74 @@
 /*******************************************************************************
 * djinterp [container]                                             rcu_array.hpp
 *
-* djinterp rcu_array.hpp
+* DRcuArray: a read-copy-update array for read-heavy workloads.
+*   RCU (Read-Copy-Update) protected concurrent array. Composes the canonical
+* `DArray<Options...>` inside an DRcuProtected, exposing reader-side critical
+* sections backed by epoch tracking and deferred reclamation.
+*   Readers enter an epoch, follow the data pointer, and exit. No locks, no
+* atomics on the read fast path beyond a single epoch register. Writers copy the
+* data, mutate the copy, atomically swap the published pointer, and retire the
+* old copy for deferred reclamation once all in-flight readers have departed.
+*   `DRcuArray<Options...>` follows the framework options-container contract: a
+* single template parameter pack consumed by the wrapped `DArray<>`. No lock
+* policy is read from the pack - RCU has its own internal synchronization
+* protocol; if a lock-policy option appears in the pack, it is silently ignored.
+*   When to use:
+*     - Read-heavy workloads (>>50:1 read:write) where reader latency
+*       must be minimal and bounded.
+*     - The "swap the whole array" pattern: a periodically recomputed
+*       lookup table, a feature flag set, etc.
+*     - Workloads where readers operate on a snapshot of bounded
+*       duration (no long-lived references across epochs).
+*   When not to use:
+*     - Frequent fine-grained writes (every write retires the entire
+*       array; reclamation pressure dominates).
+*     - Per-element mutation patterns -> use DThreadsafeArray or
+*       DAtomicArray.
+*     - Readers that need to hold references across long operations
+*       -> use DCowArray (snapshots are reference-counted and survive
+*       epoch transitions).
+*   Access patterns:
+*     read(fn)     - invokes fn(const array&) under an epoch guard
+*     update(fn)   - copy -> modify -> atomic publish -> retire old
+*     replace(a)   - publish a new array whole -> retire old
+*     snapshot()   - a copy of the current array, taken under an epoch
+*                    guard, in a DImmutableSnapshot (as DCowArray's).
+*                    A zero-copy snapshot would have to hold the read
+*                    guard open, and DRcuProtected's guards don't nest:
+*                    an inner read would end the outer one.
+*   The wrapper is built on sync/rcu.hpp's DRcuProtected: read_lock() and
+* read(guard) for readers, modify(fn) and update(value) for writers.
+*   Known limit (2026.11.14): DRcuProtected registers one reader slot, which
+* every thread's read uses. Two threads reading at once can have the array
+* reclaimed under one of them (a heap-use-after-free under ASan). Until
+* sync/rcu.hpp gives each thread its own slot, read from one thread at a time;
+* writers are not limited.
+*   Dependencies:
+*     array.hpp                       - wrapped container
+*     container_options.hpp           - option-pack normalization
+*     threadsafe.hpp                  - DRcuProtected, epoch_*
+*     concurrency_strategy_traits.hpp - strategy tag types
 *
-* RCU (Read-Copy-Update) protected concurrent array.
-*   Composes the canonical `DArray<Options...>` inside an
-* DRcuProtected, exposing reader-side critical sections backed by
-* epoch tracking and deferred reclamation.
+* HOW TO USE
+* ----------
+*   Include it, name a DRcuArray by its array options, read with read(fn), and
+* write with update(fn) or replace(a); snapshot() returns a copy taken under an
+* epoch guard.
 *
-*   Readers enter an epoch, follow the data pointer, and exit.  No
-* locks, no atomics on the read fast path beyond a single epoch
-* register.  Writers copy the data, mutate the copy, atomically
-* swap the published pointer, and retire the old copy for deferred
-* reclamation once all in-flight readers have departed.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   `DRcuArray<Options...>` follows the framework options-container
-* contract: a single template parameter pack consumed by the
-* wrapped `DArray<>`.  No lock policy is read from the pack - RCU
-* has its own internal synchronization protocol; if
-* a lock-policy option appears in the pack, it is silently ignored.
-*
-* WHEN TO USE:
-*   - Read-heavy workloads (>>50:1 read:write) where reader latency
-*     must be minimal and bounded.
-*   - The "swap the whole array" pattern: a periodically recomputed
-*     lookup table, a feature flag set, etc.
-*   - Workloads where readers operate on a snapshot of bounded
-*     duration (no long-lived references across epochs).
-*
-* WHEN NOT TO USE:
-*   - Frequent fine-grained writes (every write retires the entire
-*     array; reclamation pressure dominates).
-*   - Per-element mutation patterns -> use DThreadsafeArray or
-*     DAtomicArray.
-*   - Readers that need to hold references across long operations
-*     -> use DCowArray (snapshots are reference-counted and survive
-*     epoch transitions).
-*
-* ACCESS PATTERNS:
-*   read(fn)     - invokes fn(const array&) under an epoch guard
-*   update(fn)   - copy -> modify -> atomic publish -> retire old
-*   replace(a)   - publish a new array whole -> retire old
-*   snapshot()   - a copy of the current array, taken under an epoch
-*                  guard, in a DImmutableSnapshot (as DCowArray's).
-*                  A zero-copy snapshot would have to hold the read
-*                  guard open, and DRcuProtected's guards don't nest:
-*                  an inner read would end the outer one.
-*
-*   The wrapper is built on sync/rcu.hpp's DRcuProtected: read_lock()
-* and read(guard) for readers, modify(fn) and update(value) for
-* writers.
-*
-*   KNOWN LIMIT (2026.11.14): DRcuProtected registers one reader slot,
-* which every thread's read uses.  Two threads reading at once can
-* have the array reclaimed under one of them (a heap-use-after-free
-* under ASan).  Until sync/rcu.hpp gives each thread its own slot,
-* read from one thread at a time; writers are not limited.
-*
-* DEPENDENCIES:
-*   array.hpp                       - wrapped container
-*   container_options.hpp           - option-pack normalization
-*   threadsafe.hpp                  - DRcuProtected, epoch_*
-*   concurrency_strategy_traits.hpp - strategy tag types
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/rcu_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -75,15 +76,15 @@ TABLE OF CONTENTS
 =================
 1.  rcu_array
     ---------
-    a. Type aliases (forwarded from wrapped array)
-    b. Strategy tag and trait constants
-    c.    Construction
-          d. Read Access (epoch-guarded)
-          e. Update (copy-modify-publish)
-          f. Snapshot
-2.  Trait Specializations (axis preservation)
+    1.  Type aliases (forwarded from wrapped array)
+    2.  Strategy tag and trait constants
+    3.  Construction
+    4.  Read Access (epoch-guarded)
+    5.  Update (copy-modify-publish)
+    6.  Snapshot
+2.  TRAIT SPECIALIZATIONS (axis preservation)
     -----------------------------------------
-3.  Static Verification
+3.  STATIC VERIFICATION
     -------------------
 */
 
@@ -97,18 +98,17 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <utility>  // std::forward, std::move, std::declval
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../sync/cow.hpp"  // DImmutableSnapshot
-#include "../../sync/threadsafe.hpp"
-#include "../container_options.hpp"
-#include "../traits/concurrency_strategy_traits.hpp"
-#include "./array.hpp"
-#include "./array_options.hpp"
-#include "./array_traits.hpp"
+#include "../../djinterp.hpp"                         // framework root
+#include "../../sync/cow.hpp"                         // DImmutableSnapshot
+#include "../../sync/threadsafe.hpp"                  // DImmutableSnapshot,
+                                                      // through cow.hpp
+#include "../container_options.hpp"                   // extent, iterability
+#include "../traits/concurrency_strategy_traits.hpp"  // rcu
+#include "./array.hpp"                                // DArray
+#include "./array_options.hpp"                        // DArrayOptExtent
+#include "./array_traits.hpp"                         // array_lifetime_of
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -128,9 +128,9 @@ private:
     using protected_type = DRcuProtected<array_type>;
 
 public:
-    // -------------------------------------------------------------
-    // a. Type aliases (forwarded from wrapped array)
-    // -------------------------------------------------------------
+
+    // 1.1    Type aliases (forwarded from wrapped array)
+    //--------------------------------------------------------------------------
     using value_type             = typename array_type::value_type;
     using size_type              = typename array_type::size_type;
     using difference_type        = typename array_type::difference_type;
@@ -143,9 +143,8 @@ public:
     using reverse_iterator       = typename array_type::reverse_iterator;
     using const_reverse_iterator = typename array_type::const_reverse_iterator;
 
-    // -------------------------------------------------------------
-    // b. Strategy tag and trait constants
-    // -------------------------------------------------------------
+    // 1.2    Strategy tag and trait constants
+    //--------------------------------------------------------------------------
     using underlying_type    = array_type;
     using rcu_protected_type = protected_type;
     using snapshot_type      = DImmutableSnapshot<array_type>;
@@ -161,20 +160,25 @@ public:
         DArrayIterability iterability = array_type::iterability;
     D_STATIC_CONSTEXPR bool iterable  = array_type::iterable;
 
-    // -------------------------------------------------------------
-    // c. Construction
-    // -------------------------------------------------------------
+    // 1.3    Construction
+    //--------------------------------------------------------------------------
     // default: publishes a value-initialized array (DRcuProtected has no
     // default constructor; it always holds a published value).
     DRcuArray()
         : m_protected(array_type())
     {}
 
-    explicit DRcuArray(const array_type& _initial)
+    explicit
+    DRcuArray(
+        const array_type& _initial
+    )
         : m_protected(_initial)
     {}
 
-    explicit DRcuArray(array_type&& _initial)
+    explicit
+    DRcuArray(
+        array_type&& _initial
+    )
         : m_protected(std::move(_initial))
     {}
 
@@ -183,6 +187,7 @@ public:
     DRcuArray(
         const DRcuArray&
     ) = delete;
+
     DRcuArray& operator=(
         const DRcuArray&
     ) = delete;
@@ -190,18 +195,17 @@ public:
     DRcuArray(
         DRcuArray&&
     ) = delete;
+
     DRcuArray& operator=(
         DRcuArray&&
     ) = delete;
 
     ~DRcuArray() = default;
 
-    // -------------------------------------------------------------
-    // d. Read Access (epoch-guarded)
-    // -------------------------------------------------------------
-
+    // 1.4    Read Access (epoch-guarded)
+    //--------------------------------------------------------------------------
     // read
-    //   invokes _fn(const array&) under an DEpochGuard. _fn must NOT retain
+    //   invokes _fn(const array&) under an epoch_guard. _fn must NOT retain
     // the reference past return - the data may be retired once the epoch
     // closes. For long-lived reads, use snapshot() instead.
     template<typename Fn>
@@ -241,10 +245,8 @@ public:
         return ( size() == 0 );
     }
 
-    // -------------------------------------------------------------
-    // e. Update (copy-modify-publish)
-    // -------------------------------------------------------------
-
+    // 1.5    Update (copy-modify-publish)
+    //--------------------------------------------------------------------------
     // update
     //   the canonical RCU writer protocol:
     //     1. copy the current array
@@ -259,6 +261,7 @@ public:
     )
     {
         m_protected.modify(std::forward<Fn>(_fn));
+        return;
     }
 
     // replace
@@ -269,6 +272,7 @@ public:
     )
     {
         m_protected.update(_new_value);
+        return;
     }
 
     void replace(
@@ -276,12 +280,11 @@ public:
     )
     {
         m_protected.update(std::move(_new_value));
+        return;
     }
 
-    // -------------------------------------------------------------
-    // f. Snapshot
-    // -------------------------------------------------------------
-
+    // 1.6    Snapshot
+    //--------------------------------------------------------------------------
     // snapshot
     //   returns a copy of the current array, taken under an epoch guard and
     // held in a reference-counted DImmutableSnapshot. It survives later
@@ -307,7 +310,7 @@ using rcu_array = DRcuArray<Options...>;
 
 
 //==============================================================================
-// 2.  Trait Specializations (axis preservation)
+// 2.  TRAIT SPECIALIZATIONS (axis preservation)
 //==============================================================================
 //   The primaries for `is_contiguous_array`, `is_iterable_array`,
 // `has_static_extent`, and `array_lifetime_of` live directly in
@@ -345,7 +348,7 @@ NS_END  // djinterp
 
 
 //==============================================================================
-// 3.  Static Verification
+// 3.  STATIC VERIFICATION
 //==============================================================================
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER

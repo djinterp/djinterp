@@ -1,39 +1,57 @@
 /*******************************************************************************
 * djinterp [container]                               sorted_container_traits.hpp
 *
-*   The SORTEDNESS axis, container-side traits: does a container's TYPE
-* promise
+* The sortedness axis, type side: whether order is a kept invariant.
+*   The sortedness axis, container-side traits: does a container's type promise
 * its elements are kept in order (is_sorted_container), on what monotonicity
-* footing (sortedness: unsorted / monotone / strictly-sorted), and may a
-* holder
+* footing (sortedness: unsorted / monotone / strictly-sorted), and may a holder
 * therefore rely on ordered enumeration (admits_sorted_enumeration). These are
-* the compile-time CLASSIFIERS of the sortedness axis; the instance-level
-* check
-* that walks a particular object's elements (is_sorted_range) is an OPERATION
-* and
-* lives in container/sorted_container.hpp, which includes this header.
-*
-*   Sortedness sits just above the order axis: a sorted container is an
-* ordered
+* the compile-time classifiers of the sortedness axis; the instance-level check
+* that walks a particular object's elements (is_sorted_range) is an operation
+* and lives in container/sorted_container.hpp, which includes this header.
+*   Sortedness sits just above the order axis: a sorted container is an ordered
 * one whose order is a maintained key invariant, so is_ordered_container /
 * is_unordered_container are sourced from ordered_container_traits.hpp rather
-* than
-* re-derived here. A type opts in through a `sorted_invariant` marker
-* (honoured
-* first); otherwise the standard sorted associatives are recognised
+* than re-derived here. A type opts in through a `sorted_invariant` marker
+* (honoured first); otherwise the standard sorted associatives are recognised
 * structurally.
+*   Portability. C++11 baseline. Each `_v` companion is emitted through the
+* trait_detect macros (inline variable on C++17+, variable template on C++14,
+* absent on C++11).
 *
-*   PORTABILITY:
-*   C++11 baseline.  Each `_v` companion is emitted through the trait_detect
-* macros (inline variable on C++17+, variable template on C++14, absent on
-* C++11).
+* HOW TO USE
+* ----------
+*   Include it and ask sortedness_of, is_sorted_container, is_monotone_container
+* or admits_sorted_enumeration, or read DSortedContainerClass<T>; a type opts in
+* with a sorted_invariant marker.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/sorted_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SORTEDNESS SIGNALS
+    ------------------
+2.  SORTEDNESS CLASSIFICATION
+    -------------------------
+3.  CLASSIFICATION PREDICATES
+    -------------------------
+4.  AGGREGATE SNAPSHOT
+    ------------------
+*/
 
 #ifndef DJINTERP_CONTAINER_TRAITS_SORTED_CONTAINER_TRAITS_HPP
 #define DJINTERP_CONTAINER_TRAITS_SORTED_CONTAINER_TRAITS_HPP 1
@@ -45,20 +63,19 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::integral_constant, std::false_type
 // djinterp
-#include "../../djinterp.hpp"                 // framework root
-#include "../../meta/trait_detect.hpp"        // D_TYPE_TRAIT_* detection macros
-#include "./ordered_container_traits.hpp"     // is_ordered_container, is_unordered_container
+#include "../../djinterp.hpp"              // framework root
+#include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_* detection macros
+#include "./ordered_container_traits.hpp"  // is_ordered_container,
+                                           // is_unordered_container
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Sortedness signals
+// 1.  SORTEDNESS SIGNALS
 //==============================================================================
 
 NS_INTERNAL
@@ -113,7 +130,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  Sortedness classification
+// 2.  SORTEDNESS CLASSIFICATION
 //==============================================================================
 
 // DSortedness
@@ -122,9 +139,11 @@ enum class DSortedness
 {
     non_container,    // not an (iterable) container
     unordered,        // unordered, no comparator: sortedness not applicable
-    monotone,         // unordered but comparator-equipped: sorted-by-construction enumeration
+    monotone,         // unordered but comparator-equipped:
+                      // sorted-by-construction enumeration
     order_dependent,  // ordered: sortedness is a property of the instance
-    sorted            // ordered AND guaranteed in comparator order (interval / opt-in)
+    sorted            // ordered AND guaranteed in comparator order (interval /
+                      // opt-in)
 };
 
 // old name, until 0.9.0-rc.1
@@ -133,7 +152,8 @@ using sortedness = DSortedness;
 // sortedness_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* sortedness_name(
+const char*
+sortedness_name(
     DSortedness _s
 ) noexcept
 {
@@ -189,7 +209,7 @@ using sortedness_of_t = typename sortedness_of<Type>::type;
 
 
 //==============================================================================
-// 3.  Classification predicates
+// 3.  CLASSIFICATION PREDICATES
 //==============================================================================
 
 // is_sorted_container
@@ -251,7 +271,7 @@ D_TYPE_TRAIT_VALUE_BOOL(admits_sorted_enumeration)
 
 
 //==============================================================================
-// 5.  Aggregate snapshot
+// 4.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 // DSortedContainerClass

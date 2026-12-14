@@ -1,12 +1,12 @@
 /*******************************************************************************
 * djinterp [container]                           concurrency_strategy_traits.hpp
 *
-* Concurrency-strategy classification traits.
-*   Orthogonal companion to threadsafe_container_traits.hpp.  Where the
-* threadsafe traits classify a container by safety LEVEL (none, atomic_only,
+* Traits that read how a container synchronizes, and what that signs.
+*   Orthogonal companion to threadsafe_container_traits.hpp. Where the
+* threadsafe traits classify a container by safety level (none, atomic_only,
 * exclusive, shared, timed, shared_timed), this header classifies by the
-* synchronization STRATEGY - the realisation by which a container witnesses
-* the monograph's concurrency axis (linearizability of every history):
+* synchronization strategy - the realisation by which a container witnesses the
+* monograph's concurrency axis (linearizability of every history):
 *     locked    - mutual exclusion under a lock policy (one lock per op)
 *                 (DThreadsafeArray, threadsafe_tree, ...)
 *     cow       - copy-on-write: writers publish a new immutable version
@@ -19,29 +19,26 @@
 *     hazard    - hazard-pointer-protected lock-free pointer chasing
 *                 (lock-free lists, queues with deferred reclamation)
 *     none      - no synchronization (the sequential, non-concurrent default;
-*                 an IMMUTABLE container is nonetheless concurrent vacuously)
+*                 an immutable container is nonetheless concurrent vacuously)
 *     hybrid    - combines two or more of the above
-*
-*   FORMAL BASIS (containers_monograph, "Concurrency").  A container is
-* CONCURRENT iff every history it admits, over every finite agent set, is
-* LINEARIZABLE with respect to its sequential specification.  The immutable
-* case is trivial (no mutation to order), so the axis has weight only on
-* mutable, shared containers.  What distinguishes concurrent containers is
-* not their content but their realisation, and each realisation leaves a
-* characteristic SIGNATURE on the surrounding axes:
-*     - a PROGRESS grade   : sequential < blocking < lock-free < wait-free
-*     - an ARITY           : single-writer/multi-reader < multi-writer/...
-*     - an ITERATION mode  : snapshot / weakly-consistent (/ inconsistent)
-*     - a RECLAMATION duty : none / individual / reference-count /
+*   Formal basis (containers_monograph, "Concurrency"). A container is
+* concurrent iff every history it admits, over every finite agent set, is
+* linearizable with respect to its sequential specification. The immutable case
+* is trivial (no mutation to order), so the axis has weight only on mutable,
+* shared containers. What distinguishes concurrent containers is not their
+* content but their realisation, and each realisation leaves a characteristic
+* signature on the surrounding axes:
+*     - a progress grade   : sequential < blocking < lock-free < wait-free
+*     - an arity           : single-writer/multi-reader < multi-writer/...
+*     - an iteration mode  : snapshot / weakly-consistent (/ inconsistent)
+*     - a reclamation duty : none / individual / reference-count /
 *                            grace-period / hazard / collector
-* Section VI records that signature per strategy; Section IV.b records the
-* vacuous-concurrency rule (immutable => concurrent) and its complement
-* (mutable + unsynchronised => sequential).
-*
-*   The two axes (LEVEL and STRATEGY) are independent.  A
-* DCowArray<T, N, L, I, DSharedLockPolicy> is BOTH `shared` level AND
-* `cow` strategy.  An DAtomicArray<T, N> is `atomic_only` level AND
-* `atomic` strategy.
+*   Section 6 records that signature per strategy; section 4.1 records the
+* vacuous-concurrency rule (immutable => concurrent) and its complement (mutable
+* + unsynchronised => sequential).
+*   The two axes (level and strategy) are independent. A DCowArray<T, N, L, I,
+* DSharedLockPolicy> is both `shared` level and `cow` strategy. An
+* DAtomicArray<T, N> is `atomic_only` level and `atomic` strategy.
 *   Detection has two paths:
 *     1. Tag-alias (preferred): containers expose
 *        `using concurrency_strategy_tag = DLockedStrategyTag;`
@@ -50,46 +47,51 @@
 *        looks for canonical members (e.g. `lock_policy_type` +
 *        `read_lock()` for locked; `snapshot()` returning an
 *        DImmutableSnapshot for cow; etc.).
+*   Dependencies:
+*     threadsafe_container_traits.hpp  - level detection, mutex extraction
+*     threadsafe.hpp                   - strategy primitives (DCowState,
+*                                        DRcuProtected, hazard_domain)
 *
-* DEPENDENCIES:
-*   threadsafe_container_traits.hpp  - level detection, mutex extraction
-*   threadsafe.hpp                   - strategy primitives (DCowState,
-*                                      DRcuProtected, DHazardDomain)
+* HOW TO USE
+* ----------
+*   Include it and ask concurrency_strategy_of, is_locked_container,
+* is_cow_container, is_rcu_container, is_concurrent_container and the rest, or
+* concurrency_signature_of for the progress, arity, iteration and reclamation a
+* strategy carries.
 *
-*            concurrency_strategy_traits.hpp
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/concurrency_strategy_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    strategy enum and tag types
-      ---------------------------
-
-II.   tag-alias detection
-      -------------------
-
-III.  structural detection helpers
-      ----------------------------
-
-IV.   per-strategy predicates
-      -----------------------
-
-      IV.b    vacuous concurrency and the sequential complement
-
-V.    strategy deduction
-      ------------------
-
-VI.   monograph concurrency signature (progress / arity / iteration / reclamation)
-      ----------------------------------------------------------------------------
-
-VII.  combined classification
-      -----------------------
+1.  STRATEGY ENUM AND TAG TYPES
+    ---------------------------
+2.  TAG-ALIAS DETECTION
+    -------------------
+3.  STRUCTURAL DETECTION HELPERS
+    ----------------------------
+4.  PER-STRATEGY PREDICATES
+    -----------------------
+    1.  Vacuous Concurrency and the Sequential Complement
+5.  STRATEGY DEDUCTION
+    ------------------
+6.  MONOGRAPH CONCURRENCY SIGNATURE
+    -------------------------------
+7.  COMBINED CLASSIFICATION
+    -----------------------
 */
 
 #ifndef DJINTERP_CONTAINER_TRAITS_CONCURRENCY_STRATEGY_TRAITS_HPP
@@ -102,21 +104,22 @@ VII.  combined classification
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_same, std::false_type, std::true_type
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
-#include "../../sync/concurrency_strategy_tags.hpp"
-#include "container_traits.hpp"
-#include "threadsafe_container_traits.hpp"
+#include "../../djinterp.hpp"                        // framework root
+#include "../../meta/type_traits.hpp"                // D_TYPE_TRAIT_DETECTED
+#include "../../sync/concurrency_strategy_tags.hpp"  // DConcurrencyProgress
+#include "container_traits.hpp"                      // D_TYPE_TRAIT_DETECTED
+#include "threadsafe_container_traits.hpp"           // DConcurrencyProgress
 
 
 NS_DJINTERP
 
-// =============================================================================
-// I.   Strategy Enum and Tag Types
-// =============================================================================
+
+//==============================================================================
+// 1.  STRATEGY ENUM AND TAG TYPES
+//==============================================================================
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -144,7 +147,8 @@ enum class DConcurrencyStrategy
 // not print, so an audit of every axis had to fall back to an integer for this
 // one.
 constexpr
-const char* concurrency_strategy_name(
+const char*
+concurrency_strategy_name(
     DConcurrencyStrategy _s
 ) noexcept
 {
@@ -192,13 +196,13 @@ typedef DConcurrencyStrategy::value_type concurrency_strategy_value;
 // header. They are visible here unchanged through the
 // concurrency_strategy_tags.hpp include above.
 
-// =============================================================================
-// II.  Tag-Alias Detection
-// =============================================================================
+
+//==============================================================================
+// 2.  TAG-ALIAS DETECTION
+//==============================================================================
 
 // has_concurrency_strategy_tag
-//   type trait: true if the container exposes a concurrency_strategy_tag
-// alias.
+//   type trait: true if the container exposes a concurrency_strategy_tag alias.
 D_TYPE_TRAIT_DETECTED(has_concurrency_strategy_tag,
                   typename Type::concurrency_strategy_tag)
 
@@ -287,8 +291,8 @@ NS_INTERNAL
     };
 
     // safe_strategy_tag<Type, true>
-    //   helper: the case where `has_concurrency_strategy_tag_v<Type` is true;
-    // it maps to `typename Type::concurrency_strategy_tag`.
+    //   helper: the case where `has_concurrency_strategy_tag_v<Type>` is
+    // true; it maps to `typename Type::concurrency_strategy_tag`.
     template<typename Type>
     struct safe_strategy_tag<Type, true>
     {
@@ -301,9 +305,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// =============================================================================
-// III. Structural Detection Helpers
-// =============================================================================
+
+//==============================================================================
+// 3.  STRUCTURAL DETECTION HELPERS
+//==============================================================================
 // Used as fallback when no concurrency_strategy_tag is
 // present.  Each helper detects a canonical member that
 // indicates the strategy.
@@ -337,7 +342,8 @@ NS_INTERNAL
     {};
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    //   NOTE: uses djinterp's portable `void_t` (from meta/type_traits.hpp), NOT
+    //   NOTE: uses djinterp's portable `void_t` (from meta/type_traits.hpp),
+    // NOT
     //   std::void_t - the latter is C++17 and would break this C++11-guarded
     // branch on C++11/14 toolchains.
     template<typename Type>
@@ -348,7 +354,10 @@ NS_INTERNAL
         // load(memory_order) member that returns something convertible from
         // the atomic.
         template<typename U>
-        static auto test(int)
+        static
+        auto test(
+            int
+        )
             -> decltype(std::declval<U&>().load(
                             std::memory_order_seq_cst),
                         std::true_type{});
@@ -370,14 +379,15 @@ D_TYPE_TRAIT_DETECTED(has_atomic_load_at,
     decltype(std::declval<const Type&>().load(
         std::declval<std::size_t>())))
 
-// --- hazard: container has a DHazardDomain member type ---
+// --- hazard: container has a hazard_domain member type ---
 
 D_TYPE_TRAIT_DETECTED(has_hazard_domain_type,
     typename Type::hazard_domain_type)
 
-// =============================================================================
-// IV.  Per-Strategy Predicates
-// =============================================================================
+
+//==============================================================================
+// 4.  PER-STRATEGY PREDICATES
+//==============================================================================
 
 // is_locked_container
 //   type trait: true if the container uses mutex/rwlock synchronization under
@@ -587,9 +597,8 @@ template<typename Type>
 inline constexpr bool is_hazard_container_v =
     is_hazard_container<Type>::value;
 
-// =============================================================================
-// IV.b Vacuous Concurrency and the Sequential Complement
-// =============================================================================
+// 4.1    Vacuous Concurrency and the Sequential Complement
+//------------------------------------------------------------------------------
 //   The monograph's concurrency axis is entailed-INTO by immutability:
 // an immutable container is concurrent VACUOUSLY (all its operations are
 // queries, so no history has anything to linearize, and any linear extension
@@ -673,9 +682,10 @@ template<typename Type>
 inline constexpr bool is_unsynchronized_container_v =
     is_unsynchronized_container<Type>::value;
 
-// =============================================================================
-// V.   Strategy Deduction
-// =============================================================================
+
+//==============================================================================
+// 5.  STRATEGY DEDUCTION
+//==============================================================================
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -695,7 +705,8 @@ NS_INTERNAL
             ( is_hazard_container_v<clean_type>  ? 1 : 0 );
 
         // tag wins if present
-        static constexpr bool has_tag = has_concurrency_strategy_tag_v<clean_type>;
+        static constexpr bool has_tag =
+            has_concurrency_strategy_tag_v<clean_type>;
 
         static constexpr DConcurrencyStrategy value =
             has_tag
@@ -733,9 +744,10 @@ inline constexpr DConcurrencyStrategy concurrency_strategy_of_v =
 
 #endif  // C++11
 
-// =============================================================================
-// VI.  Monograph Concurrency Signature
-// =============================================================================
+
+//==============================================================================
+// 6.  MONOGRAPH CONCURRENCY SIGNATURE
+//==============================================================================
 //   The monograph fixes a container's place on the concurrency axis as a
 // tuple: a PROGRESS grade and an ARITY, together with the ITERATION overlap-
 // semantics it offers and the RECLAMATION discipline it owes.  Each strategy
@@ -961,9 +973,10 @@ inline constexpr bool offers_snapshot_iteration_v =
 
 #endif  // C++11
 
-// =============================================================================
-// VII. Combined Classification
-// =============================================================================
+
+//==============================================================================
+// 7.  COMBINED CLASSIFICATION
+//==============================================================================
 
 // DContainerConcurrencyClass
 //   struct: complete concurrency classification. Combines strategy (this file)

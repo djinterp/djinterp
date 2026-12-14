@@ -1,25 +1,37 @@
 /*******************************************************************************
 * djinterp [container]                                    file_tree_concepts.hpp
 *
-* File tree concepts:
-*   C++20 concepts layered over file_tree_traits.hpp.  These concepts provide
+* C++20 concepts for file-tree-like containers.
+*   C++20 concepts layered over file_tree_traits.hpp. These concepts provide
 * readable constraints for file-tree-like containers without replacing the
 * underlying SFINAE trait surface, which remains available for C++11/14/17.
+*   The concepts mirror the structural detection axes from file_tree_traits.hpp:
+*     - core alias and scanning surface
+*     - resolution and naming surface
+*     - traversal capability (dfs / bfs)
+*     - mutation capability
+*     - payload shape (file_entry-like)
+*     - aggregate file-tree classification
 *
-*   The concepts mirror the structural detection axes from
-* file_tree_traits.hpp:
-*   - core alias and scanning surface
-*   - resolution and naming surface
-*   - traversal capability (dfs / bfs)
-*   - mutation capability
-*   - payload shape (file_entry-like)
-*   - aggregate file-tree classification
+* HOW TO USE
+* ----------
+*   Include it and constrain a template with scannable_file_tree,
+* resolvable_file_tree, traversable_file_tree, file_tree_type and the rest; each
+* forwards to its trait in file_tree_traits.hpp.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -39,8 +51,8 @@ TABLE OF CONTENTS
     ---------------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_CONCEPTS_HPP
-#define DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_CONCEPTS_HPP 1
+#ifndef DJINTERP_CONTAINER_TREE_FILE_TREE_CONCEPTS_HPP
+#define DJINTERP_CONTAINER_TREE_FILE_TREE_CONCEPTS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -50,10 +62,10 @@ TABLE OF CONTENTS
 
 #ifndef __cplusplus
     #error "file_tree_concepts.hpp requires C++ compilation"
-#endif
+#endif  // __cplusplus
 
 // djinterp
-#include "./file_tree_traits.hpp"
+#include "./file_tree_traits.hpp"  // DFileTreeClass, file_payload_type_of_t
 
 NS_DJINTERP
 
@@ -243,4 +255,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_CONCEPTS_HPP
+#endif  // DJINTERP_CONTAINER_TREE_FILE_TREE_CONCEPTS_HPP

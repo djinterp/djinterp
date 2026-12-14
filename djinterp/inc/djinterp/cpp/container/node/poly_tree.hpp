@@ -1,17 +1,45 @@
 /*******************************************************************************
 * djinterp [container]                                             poly_tree.hpp
 *
-* Polymorphic Arena Tree:
-* A high-performance, variant-based tree container. It stores mixed node
+* DPolyTree: a tree of variant nodes kept in one contiguous arena.
+*   A high-performance, variant-based tree container. It stores mixed node
 * topologies in a contiguous arena, avoiding heap fragmentation and virtual
 * dispatch overhead.
+*
+* HOW TO USE
+* ----------
+*   Include it, name a DPolyTree by its node types, emplace_node each node,
+* set_root, and iterate it (depth-first by default).
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/node/poly_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  POLY TREE
+    ---------
+    1.  constructors
+    2.  capacity
+    3.  root access
+    4.  modifiers
+    5.  iterators — DFS (pre-order, default)
+    6.  iterators — BFS (level-order)
+    7.  iterators — post-order
+    8.  comparison
+*/
 
 #ifndef DJINTERP_CONTAINER_NODE_POLY_TREE_HPP
 #define DJINTERP_CONTAINER_NODE_POLY_TREE_HPP 1
@@ -23,25 +51,24 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <utility>
-#include <variant>
-#include <vector>
+#include <utility>  // std::forward, std::in_place_type
+#include <variant>  // std::variant
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "node_common.hpp"
-#include "node_iterator.hpp"
+#include "../../djinterp.hpp"  // framework root
+#include "node_iterator.hpp"   // DArenaIterator, DConstArenaIterator
 
 
 NS_DJINTERP
 
-    // =========================================================================
-    // I.   POLY TREE
-    // =========================================================================
+    //==========================================================================
+    // 1.  POLY TREE
+    //==========================================================================
 
     // DPolyTree
     //   class: a generic container that manages a contiguous memory arena of
     //   variant nodes. Allows O(1) insertion and trait-driven iteration.
-    template<typename ValueType,
+    template<typename    ValueType,
              typename... NodeTypes>
     class DPolyTree
     {
@@ -53,9 +80,12 @@ NS_DJINTERP
         using index_type   = size_type;
 
         // Iterator types: DFS by default
-        using iterator       = DArenaIterator<arena_type, value_type, DDfsPolicy>;
-        using const_iterator = DConstArenaIterator<arena_type, value_type, DDfsPolicy>;
-        using bfs_iterator   = DArenaIterator<arena_type, value_type, DBfsPolicy>;
+        using iterator           =
+            DArenaIterator<arena_type, value_type, DDfsPolicy>;
+        using const_iterator     =
+            DConstArenaIterator<arena_type, value_type, DDfsPolicy>;
+        using bfs_iterator       =
+            DArenaIterator<arena_type, value_type, DBfsPolicy>;
         using const_bfs_iterator =
             DConstArenaIterator<arena_type, value_type, DBfsPolicy>;
         using post_order_iterator =
@@ -66,10 +96,8 @@ NS_DJINTERP
         // Sentinel value
         static constexpr index_type npos = static_cast<index_type>(-1);
 
-        // -----------------------------------------------------------------
-        // constructors
-        // -----------------------------------------------------------------
-
+        // 1.1    constructors
+        //----------------------------------------------------------------------
         D_CONSTEXPR
         DPolyTree()
             : m_arena{},
@@ -77,17 +105,17 @@ NS_DJINTERP
         {}
 
         D_CONSTEXPR explicit
-        DPolyTree(std::size_t _reserve_size)
+        DPolyTree(
+            std::size_t _reserve_size
+        )
             : m_arena{},
               m_root_id(npos)
         {
             m_arena.reserve(_reserve_size);
         }
 
-        // -----------------------------------------------------------------
-        // capacity
-        // -----------------------------------------------------------------
-
+        // 1.2    capacity
+        //----------------------------------------------------------------------
         D_CONSTEXPR
         bool empty() const
         {
@@ -114,10 +142,8 @@ NS_DJINTERP
             return (_id < m_arena.size());
         }
 
-        // -----------------------------------------------------------------
-        // root access
-        // -----------------------------------------------------------------
-
+        // 1.3    root access
+        //----------------------------------------------------------------------
         D_CONSTEXPR
         index_type root_id() const
         {
@@ -130,14 +156,12 @@ NS_DJINTERP
             return (m_root_id != npos);
         }
 
-        // -----------------------------------------------------------------
-        // modifiers
-        // -----------------------------------------------------------------
-
+        // 1.4    modifiers
+        //----------------------------------------------------------------------
         // emplace_node
         //   method: constructs a node directly in the arena and returns its
         // ID.
-        template<typename ConcreteNode,
+        template<typename    ConcreteNode,
                  typename... Args>
         D_CONSTEXPR
         index_type emplace_node(
@@ -224,10 +248,8 @@ NS_DJINTERP
             return;
         }
 
-        // -----------------------------------------------------------------
-        // iterators — DFS (pre-order, default)
-        // -----------------------------------------------------------------
-
+        // 1.5    iterators — DFS (pre-order, default)
+        //----------------------------------------------------------------------
         D_CONSTEXPR
         iterator begin()
         {
@@ -264,10 +286,8 @@ NS_DJINTERP
             return const_iterator();
         }
 
-        // -----------------------------------------------------------------
-        // iterators — BFS (level-order)
-        // -----------------------------------------------------------------
-
+        // 1.6    iterators — BFS (level-order)
+        //----------------------------------------------------------------------
         D_CONSTEXPR
         bfs_iterator bfs_begin()
         {
@@ -292,10 +312,8 @@ NS_DJINTERP
             return const_bfs_iterator();
         }
 
-        // -----------------------------------------------------------------
-        // iterators — post-order
-        // -----------------------------------------------------------------
-
+        // 1.7    iterators — post-order
+        //----------------------------------------------------------------------
         D_CONSTEXPR
         post_order_iterator post_begin()
         {
@@ -320,10 +338,8 @@ NS_DJINTERP
             return const_post_order_iterator();
         }
 
-        // -----------------------------------------------------------------
-        // comparison
-        // -----------------------------------------------------------------
-
+        // 1.8    comparison
+        //----------------------------------------------------------------------
         D_CONSTEXPR friend
         bool operator==(
             const DPolyTree& _a,
@@ -349,7 +365,7 @@ NS_DJINTERP
     };
 
     // old name, until 0.9.0-rc.1
-    template<typename ValueType,
+    template<typename    ValueType,
              typename... NodeTypes>
     using poly_tree = DPolyTree<ValueType, NodeTypes...>;
 

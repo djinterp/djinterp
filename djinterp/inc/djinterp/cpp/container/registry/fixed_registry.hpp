@@ -1,54 +1,57 @@
 /*******************************************************************************
 * djinterp [container]                                        fixed_registry.hpp
 *
-*   fixed_registry - a registry whose KEY SET is settled at construction and
-* never grows or shrinks thereafter: STRUCTURALLY FIXED.  On the Mutability
-* axis it is the value-mutable grade with the map's key-const access
-* restriction - element mutation (overwrite a value in place) WITHOUT
-* structural mutation (no insert / erase / clear).  This is the runtime,
-* value-carrying analogue of option_set: fixed keys addressing settable value
-* slots, established once and then only read or re-valued.
-*
+* DFixedRegistry: a registry whose keys are fixed at construction.
+*   fixed_registry - a registry whose key set is settled at construction and
+* never grows or shrinks thereafter: Structurally fixed. On the Mutability axis
+* it is the value-mutable grade with the map's key-const access restriction -
+* element mutation (overwrite a value in place) without structural mutation (no
+* insert / erase / clear). This is the runtime, value-carrying analogue of
+* DOptionSet: fixed keys addressing settable value slots, established once and
+* then only read or re-valued.
 *     grade value-mutable (element mutation, no structural change)
 *     access restriction key-const      (the key coordinate frozen)
-*
-*   FIXITY FORCES REJECT. A registry's guarded update fold offers two answers
-* to
+*   Fixity forces reject. A registry's guarded update fold offers two answers to
 * an edit that moves a key: reject (leave the entry) or reposition (erase the
-* stale slot and reinsert at the new key). Reposition IS structural mutation
-* -
-* it changes the set of positions - so it is unavailable here: a
-* fixed_registry
+* stale slot and reinsert at the new key). Reposition is structural mutation -
+* it changes the set of positions - so it is unavailable here: a fixed_registry
 * pins the rekey policy to reject_rekey and exposes update() (reject-only) and
-* try_update(), but not update_or_move().  A key move is therefore always
+* try_update(), but not update_or_move(). A key move is therefore always
 * refused, the entry left untouched.
-*
-*   WHAT IS AND IS NOT OFFERED.  Re-exported from the base verbatim: the whole
+*   What is and is not offered. Re-exported from the base verbatim: the whole
 * const surface (size / lookup / iteration), the key-const value surface (read
 * always; the direct writes at / operator[] / set when the value region is
-* disjoint from the key), and the reject-only update path.  WITHHELD: insert,
+* disjoint from the key), and the reject-only update path. Withheld: insert,
 * erase, erase_at, clear - the structural operations. The container is thus a
-* container by the Mutability section's own test (it answers a const size()
-* and
+* container by the Mutability section's own test (it answers a const size() and
 * admits element mutation), distinguished from a plain value, yet fixed in
 * shape.
-*
-*   NOTE ON LIFETIME vs MUTABILITY.  "Fixed" here is a MUTABILITY statement
-* (which changes the interface admits), not a Lifetime one: a fixed_registry
-* is
-* still built at runtime with a runtime-expressible size; its size simply
-* cannot
-* change once built.  A fully const, observation-only registry (the immutable
+*   Note on lifetime vs mutability. "Fixed" here is a mutability statement
+* (which changes the interface admits), not a Lifetime one: a fixed_registry is
+* still built at runtime with a runtime-expressible size; its size simply cannot
+* change once built. A fully const, observation-only registry (the immutable
 * grade, withholding even value writes) is a further tightening of this one.
+*   Portability. C++17 (inherits the base registry's requirements).
 *
-*   PORTABILITY:
-*   C++17 (inherits the base registry's requirements).
+* HOW TO USE
+* ----------
+*   Include it and take a DFixedKvRegistry<Key, Value>, built with its keys;
+* read and re-value entries with at, set, update and try_update, and nothing
+* inserts or erases.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/registry/fixed_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -58,10 +61,6 @@ TABLE OF CONTENTS
     -----------------------------------
 2.  fixed_registry (class)
     ----------------------
-    1.    re-exported base surface (member types, lookup, value)
-    2.    axis markers (lifetime immutable; structurally_fixed; value_mutable)
-    3.    construction (the key set is settled here, once)
-    4.    value update (reject-only; no reposition)
 3.  fixed_kv_registry
     -----------------
 */
@@ -76,13 +75,13 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <initializer_list>
-#include <type_traits>
+#include <cstddef>           // std::ptrdiff_t, std::size_t
+#include <functional>        // std::less
+#include <initializer_list>  // std::initializer_list
+#include <type_traits>       // std::false_type, std::true_type
 // djinterp
-#include "../../djinterp.hpp"        // NS_*, D_NODISCARD, clean_t
-#include "./registry.hpp"            // registry (base), DKvPair, reject_rekey
+#include "../../djinterp.hpp"  // framework root
+#include "./registry.hpp"      // registry (base), DKvPair, reject_rekey
 
 
 NS_DJINTERP
@@ -110,8 +109,15 @@ NS_INTERNAL
     struct is_fixed_registry_impl : std::false_type
     {};
 
-    template<typename    R, typename KP, typename VP, typename KC,
-             bool        U, bool KD, typename S, typename D, typename... O>
+    template<typename    R,
+             typename    KP,
+             typename    VP,
+             typename    KC,
+             bool        U,
+             bool        KD,
+             typename    S,
+             typename    D,
+             typename... O>
     struct is_fixed_registry_impl<
         DFixedRegistry<R, KP, VP, KC, U, KD, S, D, O...>>
         : std::true_type
@@ -141,10 +147,10 @@ inline constexpr bool is_fixed_registry_v = is_fixed_registry<Type>::value;
 template<typename    Record,
          typename    KeyProj,
          typename    ValueProj,
-         typename    KeyCompare      = std::less<>,
-         bool        UniqueKeys      = true,
-         bool        KeyDisjoint     = false,
-         typename    SizeType        = std::size_t,
+         typename    KeyCompare     = std::less<>,
+         bool        UniqueKeys     = true,
+         bool        KeyDisjoint    = false,
+         typename    SizeType       = std::size_t,
          typename    DifferenceType = std::ptrdiff_t,
          typename... Options>
 class DFixedRegistry
@@ -221,16 +227,18 @@ public:
     static constexpr bool structural_mutation = false;
     static constexpr bool value_mutable       = true;
 
-    static constexpr DContainerStorageKind  storage_kind       = base::storage_kind;
-    static constexpr DContainerOrdering      ordering           = base::ordering;
-    static constexpr DContainerBounds        bounds             = base::bounds;
-    static constexpr DContainerIterability   iterability        = base::iterability;
-    static constexpr DContainerMultiplicity  multiplicity_grade = base::multiplicity_grade;
-    static constexpr DContainerStructure     structure          = base::structure;
+    static constexpr DContainerStorageKind  storage_kind = base::storage_kind;
+    static constexpr DContainerOrdering     ordering     = base::ordering;
+    static constexpr DContainerBounds       bounds       = base::bounds;
+    static constexpr DContainerIterability  iterability  = base::iterability;
+    static constexpr DContainerMultiplicity multiplicity_grade =
+        base::multiplicity_grade;
+    static constexpr DContainerStructure    structure    = base::structure;
 
     // fixed after construction: immutable lifetime (the value is settled and
     // enduring, even though its cells stay individually writable)
-    static constexpr DContainerLifetime      lifetime = DContainerLifetime::immutable;
+    static constexpr DContainerLifetime     lifetime     =
+        DContainerLifetime::immutable;
 
     // --- 3. construction ---
     //   The key set is settled HERE and nowhere else. After construction no
@@ -240,9 +248,10 @@ public:
         : base()
     {}
 
-    explicit DFixedRegistry(
-        KeyProj     _kproj,
-        ValueProj   _vproj,
+    explicit
+    DFixedRegistry(
+        KeyProj    _kproj,
+        ValueProj  _vproj,
         KeyCompare _cmp = KeyCompare()
     )
         : base(_kproj, _vproj, _cmp)
@@ -260,11 +269,23 @@ public:
         : base(_records, _kproj, _vproj, _cmp)
     {}
 
-    DFixedRegistry(const DFixedRegistry&)            = default;
-    DFixedRegistry(DFixedRegistry&&)                 = default;
-    DFixedRegistry& operator=(const DFixedRegistry&) = default;
-    DFixedRegistry& operator=(DFixedRegistry&&)      = default;
-    ~DFixedRegistry()                                = default;
+    DFixedRegistry(
+        const DFixedRegistry&
+    ) = default;
+
+    DFixedRegistry(
+        DFixedRegistry&&
+    ) = default;
+
+    DFixedRegistry& operator=(
+        const DFixedRegistry&
+    ) = default;
+
+    DFixedRegistry& operator=(
+        DFixedRegistry&&
+    ) = default;
+
+    ~DFixedRegistry() = default;
 
     // --- 4. value update (reject-only; no reposition) ---
     //   The universal value-edit path, hard-pinned to reject: a key move is
@@ -290,13 +311,15 @@ public:
 template<typename    Record,
          typename    KeyProj,
          typename    ValueProj,
-         typename    KeyCompare      = std::less<>,
-         bool        UniqueKeys      = true,
-         bool        KeyDisjoint     = false,
-         typename    SizeType        = std::size_t,
+         typename    KeyCompare     = std::less<>,
+         bool        UniqueKeys     = true,
+         bool        KeyDisjoint    = false,
+         typename    SizeType       = std::size_t,
          typename    DifferenceType = std::ptrdiff_t,
          typename... Options>
-using fixed_registry = DFixedRegistry<Record, KeyProj, ValueProj, KeyCompare, UniqueKeys, KeyDisjoint, SizeType, DifferenceType, Options...>;
+using fixed_registry =
+    DFixedRegistry<Record, KeyProj, ValueProj, KeyCompare, UniqueKeys,
+                   KeyDisjoint, SizeType, DifferenceType, Options...>;
 
 
 //==============================================================================
@@ -307,7 +330,7 @@ using fixed_registry = DFixedRegistry<Record, KeyProj, ValueProj, KeyCompare, Un
 //   alias: a structurally-frozen kv map/multimap - fixed keys, settable
 // values. The direct value setters are available (the value region is disjoint
 // from the key); the shape is fixed at construction. The runtime
-// value-carrying option_set, as a registry.
+// value-carrying DOptionSet, as a registry.
 template<typename Key,
          typename Value,
          typename KeyCompare = std::less<>,

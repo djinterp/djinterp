@@ -1,89 +1,89 @@
 /*******************************************************************************
 * djinterp [container]                             iterable_container_traits.hpp
 *
-*   SFINAE structural traits for the ITERABILITY axis - in what mode a
-* container's contents may be traversed. To iterate a container is to visit
-* its
+* Structural traits for the iterability axis and its mode.
+*   SFINAE structural traits for the iterability axis - in what mode a
+* container's contents may be traversed. To iterate a container is to visit its
 * positions in the order of some enumeration, taking a per-position access at
-* each; a container is ITERABLE if it exposes such a traversal (a begin/end
-* pair), and NON-ITERABLE if it offers only positional access (data/size/
+* each; a container is iterable if it exposes such a traversal (a begin/end
+* pair), and non-iterable if it offers only positional access (data/size/
 * operator[]) with no traversal.
+*   The formal axis is classified along two independent sub-axes:
+*     Stage   the stage at which the traversal runs - compile-time (statically
+*             evaluable, requiring compile-time-expressible structure) or
+*             runtime. Compile-time iterability entails runtime iterability.
+*     Mode    the access each visited position grants - const (read-only: a
+*             getter leaving the container invariant) or non-const (settable:
+*             the value may be replaced, the position set preserved).
+*             Non-const iteration changes which values sit at existing
+*             positions; it does not subsume structural insertion or erasure,
+*             which is the Mutability axis.
+*   This header owns the runtime base (iterable vs non-iterable), the mode
+* sub-axis, and the operational iterator-category layer (from
+* iterator_category_traits.hpp). The stage sub-axis - compile-time iterability -
+* is classified by constexpr_iterator_traits.hpp (whose is_constexpr_iterable
+* answers it); the two compose into the four traversal kinds {compile-time,
+* runtime} x {const, non-const}. This split keeps the stage detection, which
+* needs the iterator layer, out of this file.
+*   Mode and the other axes. Per the formal model the mode is a capability order
+* - non-const iteration subsumes const - so the three levels rank none <
+* const-only < non-const. A container's mode is read structurally: a non-const
+* traversal is detected by a begin() whose dereference is a settable lvalue. As
+* with the element-mutation signal of mutable_container_traits.hpp, the probe is
+* whole-element-shaped (assigning a value_type through *begin()); an overlay
+* that makes the element or key const - a set element, a map key - therefore
+* reads as const-only here, its finer per-coordinate mutability (a map's value)
+* being a distinction the formal model notes but a single structural probe does
+* not separate.
+*   Operational category. Beyond the formal axis, iterator_category_traits.hpp
+* classifies a container's iterator by std category - forward, bidirectional, or
+* random-access - together with contiguity (a data() accessor). This is not a
+* formal iterability sub-axis (the model's are stage and mode); it is an
+* operational bridge to the standard iterator taxonomy, taken through
+* std::iterator_traits so a pointer iterator (as std::array yields) resolves to
+* random-access, and gated on iterability so the category is never read from a
+* non-iterator. It exists so operations may dispatch on backing shape - the
+* sequential-layout classification and the filter strategy both consume it.
+*   Relation to iterator-level traits. The category traits here are
+* container-level - they read the category of a container's begin() iterator.
+* Traits over an iterator type itself (is_forward_iterator<It> and the like) are
+* a separate, iterator-level concern and do not live here.
+*   Portability. C++11 baseline; the `_v` companions the D_TYPE_TRAIT_* engine
+* emits degrade with the language exactly as the rest of the trait family's do.
 *
-*   The formal axis is classified along two INDEPENDENT sub-axes:
+* HOW TO USE
+* ----------
+*   Include it and ask is_iterable_container, iteration_mode_of,
+* is_const_iterable_container or is_mutable_iterable_container, or read
+* DIterableContainerClass<T>.
 *
-*     STAGE  the stage at which the traversal runs - compile-time (statically
-*            evaluable, requiring compile-time-expressible structure) or
-*          runtime.
-*            Compile-time iterability entails runtime iterability.
-*     MODE the access each visited position grants - CONST (read-only: a
-*   getter
-*            leaving the container invariant) or NON-CONST (settable: the
-*          value
-*            may be replaced, the position set preserved). Non-const iteration
-*            changes WHICH values sit at existing positions; it does NOT
-*          subsume
-*            structural insertion or erasure, which is the Mutability axis.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   This header owns the runtime base (iterable vs non-iterable), the MODE
-* sub-axis, and the operational iterator-CATEGORY layer (section IV). The
-* STAGE
-* sub-axis - compile-time iterability - is classified by
-* constexpr_iterator_traits.hpp (whose is_constexpr_iterable answers it); the
-* two
-* compose into the four traversal kinds {compile-time, runtime} x {const,
-* non-const}.  This split keeps the stage detection, which needs the iterator
-* layer, out of this file.
-*
-*   MODE AND THE OTHER AXES:
-*   Per the formal model the mode is a CAPABILITY order - non-const iteration
-* subsumes const - so the three levels rank none < const-only < non-const.  A
-* container's mode is read structurally: a non-const traversal is detected by
-* a
-* begin() whose dereference is a settable lvalue. As with the element-mutation
-* signal of mutable_container_traits.hpp, the probe is whole-element-shaped
-* (assigning a value_type through *begin()); an overlay that makes the element
-* or
-* key const - a set element, a map key - therefore reads as const-only here,
-* its
-* finer per-coordinate mutability (a map's value) being a distinction the
-* formal
-* model notes but a single structural probe does not separate.
-*
-*   OPERATIONAL CATEGORY:
-*   Beyond the formal axis, section IV classifies a container's iterator by
-* std
-* CATEGORY - forward, bidirectional, or random-access - together with
-* contiguity
-* (a data() accessor). This is NOT a formal iterability sub-axis (the model's
-* are
-* stage and mode); it is an operational bridge to the standard iterator
-* taxonomy,
-* taken through std::iterator_traits so a pointer iterator (as std::array
-* yields)
-* resolves to random-access, and gated on iterability so the category is never
-* read from a non-iterator. It exists so operations may dispatch on backing
-* shape
-* - the sequential-layout classification and the filter strategy both consume
-* it.
-*
-*   RELATION TO ITERATOR-LEVEL TRAITS:
-*   The category traits here are CONTAINER-level - they read the category of a
-* container's begin() iterator.  Traits over an iterator TYPE itself
-* (is_forward_iterator<It> and the like) are a separate, iterator-level
-* concern
-* and do not live here.
-*
-*   PORTABILITY:
-*   C++11 baseline; the `_v` companions the D_TYPE_TRAIT_* engine emits
-* degrade
-* with the language exactly as the rest of the trait family's do.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/iterable_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SFINAE METHOD / ALIAS DETECTION
+    -------------------------------
+2.  BASE CLASSIFICATION (iterable vs non-iterable)
+    ----------------------------------------------
+3.  MODE SUB-AXIS (const vs non-const iteration)
+    --------------------------------------------
+4.  AGGREGATE SNAPSHOT
+    ------------------
+*/
 
 #ifndef DJINTERP_CONTAINER_TRAITS_ITERABLE_CONTAINER_TRAITS_HPP
 #define DJINTERP_CONTAINER_TRAITS_ITERABLE_CONTAINER_TRAITS_HPP 1
@@ -95,12 +95,10 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::integral_constant
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"            // clean_t, NS_*, D_ENV_* feature macros
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros
 
 
@@ -108,12 +106,12 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  SFINAE method / alias detection
+// 1.  SFINAE METHOD / ALIAS DETECTION
 //==============================================================================
 //   Probes strip cv-ref via clean_t.  begin()/end() are probed on a non-const
 // lvalue, so the presence of a traversal is detected whether the entry points
 // are const- or non-const-qualified (the const/non-const MODE is separated in
-// section III).
+// section 3).
 
 // has_begin_method
 //   trait: detects a begin() member (const- or non-const-qualified).
@@ -140,7 +138,7 @@ D_TYPE_TRAIT_HAS_TYPE(has_value_type_alias, value_type)
 
 
 //==============================================================================
-// 2.  Base classification (iterable vs non-iterable)
+// 2.  BASE CLASSIFICATION (iterable vs non-iterable)
 //==============================================================================
 
 // is_iterable_container
@@ -169,7 +167,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_non_iterable_container)
 
 
 //==============================================================================
-// 3.  Mode sub-axis (const vs non-const iteration)
+// 3.  MODE SUB-AXIS (const vs non-const iteration)
 //==============================================================================
 
 // provides_const_iteration
@@ -189,8 +187,7 @@ D_TYPE_TRAIT_TRUE(provides_mutable_iteration,
 
 // DIterationMode
 //   enum: the access mode a container's traversal grants. A capability order:
-// none (not iterable) < const_only (observe) < non_const (observe and
-// replace).
+// none (not iterable) < const_only (observe) < non_const (observe and replace).
 enum class DIterationMode
 {
     none,           // no traversal
@@ -204,7 +201,8 @@ using iteration_mode = DIterationMode;
 // iteration_mode_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* iteration_mode_name(
+const char*
+iteration_mode_name(
     DIterationMode _m
 ) noexcept
 {
@@ -216,7 +214,8 @@ const char* iteration_mode_name(
 // is_no_iteration_mode / is_const_only_mode / is_non_const_mode
 //   function: value-level predicates over an iteration_mode.
 constexpr
-bool is_no_iteration_mode(
+bool
+is_no_iteration_mode(
     DIterationMode _m
 ) noexcept
 {
@@ -224,7 +223,8 @@ bool is_no_iteration_mode(
 }
 
 constexpr
-bool is_const_only_mode(
+bool
+is_const_only_mode(
     DIterationMode _m
 ) noexcept
 {
@@ -232,7 +232,8 @@ bool is_const_only_mode(
 }
 
 constexpr
-bool is_non_const_mode(
+bool
+is_non_const_mode(
     DIterationMode _m
 ) noexcept
 {
@@ -243,7 +244,8 @@ bool is_non_const_mode(
 //   function: true iff the mode permits observing elements (const_only OR
 // non_const) - i.e. any traversal at all.
 constexpr
-bool mode_grants_observation(
+bool
+mode_grants_observation(
     DIterationMode _m
 ) noexcept
 {
@@ -253,7 +255,8 @@ bool mode_grants_observation(
 // mode_grants_mutation
 //   function: true iff the mode permits replacing element values (non_const).
 constexpr
-bool mode_grants_mutation(
+bool
+mode_grants_mutation(
     DIterationMode _m
 ) noexcept
 {
@@ -264,7 +267,8 @@ bool mode_grants_mutation(
 //   function: the capability rank (none=0 < const_only=1 < non_const=2), the
 // linear order the formal mode preorder collapses to.
 constexpr
-int iteration_mode_rank(
+int
+iteration_mode_rank(
     DIterationMode _m
 ) noexcept
 {
@@ -274,10 +278,10 @@ int iteration_mode_rank(
 }
 
 // iteration_mode_subsumes
-//   function: true iff mode _a grants at least the access _b does (rank
-// order).
+//   function: true iff mode _a grants at least the access _b does (rank order).
 constexpr
-bool iteration_mode_subsumes(
+bool
+iteration_mode_subsumes(
     DIterationMode _a,
     DIterationMode _b
 ) noexcept
@@ -346,12 +350,11 @@ D_TYPE_TRAIT_VALUE_BOOL(is_mutable_iterable_container)
 
 
 //==============================================================================
-// 5.  Aggregate snapshot
+// 4.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 // DIterableContainerClass
-//   trait: one-shot snapshot of the iterability axis for `Type`. Gathers
-// every
+//   trait: one-shot snapshot of the iterability axis for `Type`. Gathers every
 // signal and verdict this header computes into a single instantiation, so
 // a caller that needs several of them pays for detection once rather than per
 // query.

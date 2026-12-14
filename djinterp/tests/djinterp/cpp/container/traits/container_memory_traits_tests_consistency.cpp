@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]             container_memory_traits_tests_consistency.cpp
 *
-*   Section IV - container_memory_consistent, the cross-check between a
+*   Section 4 - container_memory_consistent, the cross-check between a
 * container's resolved DISCIPLINE and its independently classified SITING (from
 * container_storage_traits.hpp) under discipline_siting_consistent.  The bridge
 * holds when any of three clauses is met:
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_consistency.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

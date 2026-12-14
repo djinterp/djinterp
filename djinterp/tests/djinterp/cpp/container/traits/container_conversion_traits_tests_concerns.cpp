@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]            container_conversion_traits_tests_concerns.cpp
 *
-*   Section III - the per-concern predicates the tier verdict is assembled
+*   Section 3 - the per-concern predicates the tier verdict is assembled
 * from, each tested in isolation:
 *     - elements_compatible        same-or-convertible value_type (the
 *                                  prerequisite of any element-carrying move).
@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_concerns.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.11.15
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

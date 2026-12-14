@@ -1,32 +1,49 @@
 /*******************************************************************************
 * djinterp [container]                                         file_tree_ios.hpp
 *
-* iOS file tree scanner:
-*   iOS runs the Darwin kernel, so the directory-enumeration machinery
-* is identical to macOS - this header reuses apple_scanner underneath.
-* What differs is the *reachable* filesystem: an iOS app is confined to
-* its container (Documents, Library, tmp, plus security-scoped bookmarks
-* it has been granted).  Walking outside the sandbox fails with EPERM
-* rather than returning entries.
-*
+* DIosScanner: the iOS backend, the Darwin scanner inside a sandbox.
+*   iOS runs the Darwin kernel, so the directory-enumeration machinery is
+* identical to macOS - this header reuses apple_scanner underneath. What differs
+* is the *reachable* filesystem: an iOS app is confined to its container
+* (Documents, Library, tmp, plus security-scoped bookmarks it has been granted).
+* Walking outside the sandbox fails with EPERM rather than returning entries.
 *   ios_scanner therefore adds one sandbox-aware guard: it treats an
-* opendir/open failure on the *root* path as a definitive "not
-* permitted" result (producing a root-only tree) rather than a transient
-* error, and otherwise delegates entirely to apple_scanner.  This keeps
-* the iOS backend a thin, documented specialization instead of a copy.
+* opendir/open failure on the *root* path as a definitive "not permitted" result
+* (producing a root-only tree) rather than a transient error, and otherwise
+* delegates entirely to apple_scanner. This keeps the iOS backend a thin,
+* documented specialization instead of a copy.
+*   getattrlistbulk is available on iOS 8+, so the batch path in apple_scanner
+* applies here too.
 *
-*   getattrlistbulk is available on iOS 8+, so the batch path in
-* apple_scanner applies here too.
+* HOW TO USE
+* ----------
+*   Used by file_tree.hpp on iOS; name it with DFileTree<DOperatingSystem::ios>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_FILESYS_ALLOW_IOS (cfg_filesys.h) enables this backend on a foreign
+* host; the native backend is always on. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_ios.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_IOS_HPP
-#define DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_IOS_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  ios_scanner
+    -----------
+*/
+
+#ifndef DJINTERP_CONTAINER_TREE_FILE_TREE_IOS_HPP
+#define DJINTERP_CONTAINER_TREE_FILE_TREE_IOS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -35,21 +52,22 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "./file_tree_common.hpp"
+#include "./file_tree_common.hpp"  // DFileNodeId
 
 #if D_FILESYS_ENABLE_IOS
 
-#include "./file_tree_apple.hpp"
+#include "./file_tree_apple.hpp"  // DFileNodeId, through file_tree_common.hpp
 
 // std
-#include <string>
+#include <string>  // std::string
 
 
 NS_DJINTERP
 
-// ================================================================
-//  ios_scanner
-// ================================================================
+
+//==============================================================================
+// 1.  ios_scanner
+//==============================================================================
 
 // DIosScanner
 //   policy: Darwin enumeration confined to the app sandbox. Shares
@@ -93,4 +111,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_IOS_HPP
+#endif  // DJINTERP_CONTAINER_TREE_FILE_TREE_IOS_HPP

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]         container_transform_traits_tests_preservation.cpp
 *
-*   Section IV - preservation, the weight of the axis and the exact complement of
+*   Section 4 - preservation, the weight of the axis and the exact complement of
 * selection's.  Mapping keeps every position and its arrangement but REWRITES the
 * value: so it preserves the value-independent anatomy (arrangement and size) and
 * may break the value-dependent (sortedness, uniqueness).
@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_preservation.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

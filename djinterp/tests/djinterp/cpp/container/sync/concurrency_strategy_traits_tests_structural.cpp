@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]          concurrency_strategy_traits_tests_structural.cpp
 *
-*   Section III - the structural member detectors used as the tag-less
+*   Section 3 - the structural member detectors used as the tag-less
 * fallback.  Each detector is exercised on a type that has the member and one
 * that lacks it.  Defines the "structural" block.
 *
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_structural.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,

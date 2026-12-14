@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]             container_storage_traits_tests_predicates.cpp
 *
-*   Section III - the boolean projections of storage_duration_of.  The exclusive
+*   Section 3 - the boolean projections of storage_duration_of.  The exclusive
 * predicates (is_static / is_dynamic / is_hybrid) ask whether the siting is
 * PURELY that value; the component predicates (has_static_component /
 * has_dynamic_component) ask whether the siting INCLUDES that part.  They diverge
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

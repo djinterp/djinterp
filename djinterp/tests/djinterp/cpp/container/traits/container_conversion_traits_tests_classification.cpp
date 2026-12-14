@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]      container_conversion_traits_tests_classification.cpp
 *
-*   Section IV (classification) - conversion_tier_of, the verdict itself, driven
+*   Section 4 (classification) - conversion_tier_of, the verdict itself, driven
 * across every tier and every decision branch, plus the boolean projections
 * built on it (is_convertible_between, is_view_conversion, is_lossless_conversion,
 * is_lossy_conversion, conversion_requires_restructuring).
@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.11.15
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

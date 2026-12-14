@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]          concurrency_strategy_traits_tests_predicates.cpp
 *
-*   Section IV - the five per-strategy predicates.  Each is checked on its tag
+*   Section 4 - the five per-strategy predicates.  Each is checked on its tag
 * path, on its structural path, and (where it matters) on the boundary where a
 * related-but-different structure must NOT match.  Precedence gets its own
 * test.  Defines the "predicates" block.
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,

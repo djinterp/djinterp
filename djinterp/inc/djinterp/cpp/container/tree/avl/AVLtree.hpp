@@ -1,34 +1,28 @@
 /*******************************************************************************
 * djinterp [container]                                               AVLtree.hpp
 *
-* link(s):   TBA
+* The AVL tree header, not yet written.
+*
+* HOW TO USE
+* ----------
+*   Nothing to use yet: it declares nothing.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it, and it compiles at every level.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/avl/AVLtree.hpp
+* link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.12
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
-#pragma once
 
 #ifndef DJINTERP_CONTAINER_TREE_AVL_AVLTREE_HPP
 #define DJINTERP_CONTAINER_TREE_AVL_AVLTREE_HPP 1
-
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
-// 2's rule). The owner's ruling: compile at every level first; port down only
-// where something needs it.
-#include "../../../../env/env.h"  // D_ENV_LANG_*
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
-
-// std
-#include <memory>
-#include <type_traits>
-// djinterp
-
-namespace djinterp
-{
-
-};  // djinterp
-
-#endif  // floor, for now
 
 #endif  // DJINTERP_CONTAINER_TREE_AVL_AVLTREE_HPP

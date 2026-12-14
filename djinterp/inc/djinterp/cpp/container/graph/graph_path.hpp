@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -93,18 +93,18 @@ TABLE OF CONTENTS
 #define DJINTERP_CONTAINER_GRAPH_PATH_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"     // framework root
-#include "./graph.hpp"            // DGraph, the handles, DGraphError
+#include "../../djinterp.hpp"    // framework root
+#include "./graph.hpp"           // DGraph, the handles, DGraphError
 #include "./graph_traverse.hpp"  // DGraphDirection, the searches' internals
+// re_std
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"      // re_std::uint32_t
+#include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
+#include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 // std
 #include <algorithm>  // std::push_heap, std::pop_heap, std::swap
 #include <cstddef>    // std::size_t
 #include <utility>    // std::swap
 #include <vector>     // std::vector
-// re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"      // re_std::uint32_t
-#include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
-#include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 
 
 NS_DJINTERP

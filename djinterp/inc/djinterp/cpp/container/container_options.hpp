@@ -1,105 +1,97 @@
 /*******************************************************************************
 * djinterp [container]                                     container_options.hpp
 *
-* Universal per-axis option keys, enums, and canonical aliases for
-*   container configuration.
-*
-*   This header is the foundation for every container module's options
-* surface.  Each universal classification axis from the framework's
-* twelve-axis taxonomy that is *configurable* (rather than detection-
-* only) gets:
-*
+* The per-axis option keys, enums and aliases every container reads.
+*   This header is the foundation for every container module's options surface.
+* Each universal classification axis from the framework's twelve-axis taxonomy
+* that is *configurable* (rather than detection-only) gets:
 *     1. an enum naming the valid positions on that axis,
 *     2. an enumerator of `DContainerAxis` that serves as the option key, and
 *     3. a `container_opt_<axis>` alias that wraps a value of the enum
 *        into a fully-formed `DOption<key, integral_constant<...>>`.
-*
-*   The nine axes covered here are: lifetime, ordering, bounds,
-* multiplicity, structure, storage, thread_safety, backing, and
-* iterability.  Detection-only axes (binary, database, text) are not
-* exposed as configuration options because they are not selected by
-* the user; they are observed from the container's structure.
-*
-*   This header also exports the `DOptionsContainerBase` mixin, which
-* every container in the framework inherits to gain the options surface
-* (::options_type, ::option_count, ::has_option_v<>, ::option_t<>).  It
-* wraps an `DOptionSet<Options...>` and re-exports its query surface.
-*
-* HOW IT IS USED:
-*   Container modules consume an arbitrary user pack of options by
-* inheriting `DOptionsContainerBase<Options...>` and querying per-axis
-* keys.  A per-axis position is read with
-* `container_axis_value_v<options_type, container_axis::<axis>, <default>>`,
-* which yields the configured enum value or the supplied default when the
-* axis is absent.  Axes that do not apply to a given container are silently
-* ignored - no static_assert fires when a user passes
-* `DContainerOptThreadSafety<...>` to a container with no lock policy hook.
-*
-* KEYS ARE NTTPs:
-*   `DOption<>` keys are values (NTTPs), and `option_set` compares keys with
-* `==`, so every key must share one type.  The nine axis keys are therefore
-* enumerators of a single `DContainerAxis` enum, not distinct tag structs.
-* (This replaces the pre-2026.07 per-axis empty-tag keys, which predated the
-* NTTP-keyed `DOption<>` and no longer form a valid key.)
-*
-* STANDARD:
-*   The configuration ENUMS are available at the C++14 baseline.  The
+*   The nine axes covered here are: lifetime, ordering, bounds, multiplicity,
+* structure, storage, thread_safety, backing, and iterability. Detection-only
+* axes (binary, database, text) are not exposed as configuration options because
+* they are not selected by the user; they are observed from the container's
+* structure.
+*   This header also exports the `DOptionsContainerBase` mixin, which every
+* container in the framework inherits to gain the options surface
+* (::options_type, ::option_count, ::has_option_v<>, ::option_t<>). It wraps an
+* `DOptionSet<Options...>` and re-exports its query surface.
+*   How it is used. Container modules consume an arbitrary user pack of options
+* by inheriting `DOptionsContainerBase<Options...>` and querying per-axis keys.
+* A per-axis position is read with `container_axis_value_v<options_type,
+* container_axis::<axis>, <default>>`, which yields the configured enum value or
+* the supplied default when the axis is absent. Axes that do not apply to a
+* given container are silently ignored - no static_assert fires when a user
+* passes `DContainerOptThreadSafety<...>` to a container with no lock policy
+* hook.
+*   Keys are NTTPs. `DOption<>` keys are values (NTTPs), and `DOptionSet`
+* compares keys with `==`, so every key must share one type. The nine axis keys
+* are therefore enumerators of a single `DContainerAxis` enum, not distinct tag
+* structs. (This replaces the pre-2026.07 per-axis empty-tag keys, which
+* predated the NTTP-keyed `DOption<>` and no longer form a valid key.)
+*   Standard. The configuration enums are available at the C++14 baseline. The
 * option-carrying layer (aliases, `DOptionsContainerBase`, the value-lookup
-* trait) is built on `DOption<>` / `DOptionSet<>`, which require auto NTTPs
-* and inline variables, so it is compiled only under C++17 and later; below
-* that, `DOptionsContainerBase` degrades to an empty base so a container's
-* core remains buildable while its options surface is simply unavailable.
+* trait) is built on `DOption<>` / `DOptionSet<>`, which require auto NTTPs and
+* inline variables, so it is compiled only under C++17 and later; below that,
+* `DOptionsContainerBase` degrades to an empty base so a container's core
+* remains buildable while its options surface is simply unavailable.
+*   Scope. This header is intentionally CLI-agnostic. String resolution,
+* parsing, name tables, and any other human-facing translation are the
+* responsibility of the (forthcoming) CLI axis. Nothing in this header knows or
+* cares that an enumerator might one day appear as user-typed text - the values
+* here are pure compile-time tokens.
+*   Dependencies:
+*     djinterp.hpp             - NS_*, D_ENV_* language macros
+*     option/option.hpp        - DOption<...> for the canonical aliases (C++17+)
+*     option/DOptionSet.hpp    - DOptionSet<...> + queries for the
+*                                options_container_base surface (C++17+)
 *
-* SCOPE:
-*   This header is intentionally CLI-agnostic.  String resolution,
-* parsing, name tables, and any other human-facing translation are
-* the responsibility of the (forthcoming) CLI axis.  Nothing in this
-* header knows or cares that an enumerator might one day appear as
-* user-typed text - the values here are pure compile-time tokens.
+* HOW TO USE
+* ----------
+*   Include it and configure a container with the DContainerOpt* aliases
+* (DContainerOptLifetime, DContainerOptOrdering and the rest); a container
+* inherits DOptionsContainerBase<Options...> and reads an axis with
+* container_axis_value_v.
 *
-* DEPENDENCIES:
-*   djinterp.hpp             - NS_*, D_ENV_* language macros
-*   option/option.hpp        - DOption<...> for the canonical aliases (C++17+)
-*   option/option_set.hpp    - DOptionSet<...> + queries for the
-*                              options_container_base surface (C++17+)
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. The
+* option-carrying layer needs C++17.
 *
 *
 * path:      /inc/djinterp/cpp/container/container_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.05
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Per-Axis Configuration Enums
+1.  PER-AXIS CONFIGURATION ENUMS
     ----------------------------
-    1.    container_lifetime
-    2.    DContainerOrdering
-    3.    DContainerBounds
-    4.    DContainerMultiplicity
-    5.    container_structure
-    6.    DContainerStorageKind
-    7.    DContainerThreadSafety
-    8.    DContainerBacking
-    9.    container_iterability
-2.  Per-Axis Option Keys        (container_axis)
-    --------------------------------------------
-3.  Canonical-Form Option Aliases
+2.  PER-AXIS OPTION KEYS
+    --------------------
+3.  CANONICAL-FORM OPTION ALIASES
     -----------------------------
-4.  Type-Carrying Keys          (lock_policy, element_type, extent)
-    ---------------------------------------------------------------
+4.  TYPE-CARRYING KEYS
+    ------------------
 5.  options_container_base
     ----------------------
-6.  container_axis_value         (read-or-default axis lookup)
-    ----------------------------------------------------------
-7.  container_axis_type          (read-or-default type-carrying lookup)
-    -------------------------------------------------------------------
+6.  container_axis_value
+    --------------------
+7.  container_axis_type
+    -------------------
 */
 
-#ifndef DJINTERP_CONTAINER_CONTAINER_OPTIONS_HPP
-#define DJINTERP_CONTAINER_CONTAINER_OPTIONS_HPP 1
+#ifndef DJINTERP_CONTAINER_OPTIONS_HPP
+#define DJINTERP_CONTAINER_OPTIONS_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -108,14 +100,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple_element_t
+#include <type_traits>  // std::integral_constant
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    #include "../option/option.hpp"       // DOption<>  (NTTP-keyed)
-    #include "../option/option_set.hpp"   // DOptionSet<> + option_set_contains / find
+    #include "../option/option.hpp"      // DOption<> (NTTP-keyed)
+    #include "../option/option_set.hpp"  // DOptionSet<> + option_set_contains /
+                                         // find
 #endif
 
 
@@ -123,7 +116,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Per-Axis Configuration Enums
+// 1.  PER-AXIS CONFIGURATION ENUMS
 //==============================================================================
 
 // DContainerLifetime
@@ -208,14 +201,14 @@ using container_iterability = DContainerIterability;
 
 
 //==============================================================================
-// 2.  Per-Axis Option Keys
+// 2.  PER-AXIS OPTION KEYS
 //==============================================================================
 
 // DContainerAxis
 //   enum: the option key for each configurable axis. DOption<> keys are NTTPs
-// and option_set resolves them with ==, so all keys share this one type rather
+// and DOptionSet resolves them with ==, so all keys share this one type rather
 // than being distinct empty-tag structs. `lock_policy` names the type-carrying
-// key of Section IV.
+// key of section 4.
 enum class DContainerAxis
 {
     lifetime,
@@ -242,7 +235,7 @@ using container_axis = DContainerAxis;
 
 
 //==============================================================================
-// 3.  Canonical-Form Option Aliases
+// 3.  CANONICAL-FORM OPTION ALIASES
 //==============================================================================
 //   Each wraps an axis position into DOption<container_axis::<axis>,
 // integral_constant<enum, value>> - a fully-formed, NTTP-keyed DOption<> ready
@@ -295,7 +288,7 @@ using DContainerOptIterability = DOption<
 
 
 //==============================================================================
-// 4.  Type-Carrying Keys
+// 4.  TYPE-CARRYING KEYS
 //==============================================================================
 
 // DContainerOptLockPolicy
@@ -313,7 +306,7 @@ using DContainerOptLockPolicy = DOption<DContainerAxis::lock_policy, Policy>;
 // array_extent_key and wraps them as array_opt_type<T> (the value position is
 // the element type) and DArrayOptExtent<N> (an integral_constant<size_t, N>).
 // They are container_axis enumerators, not keys of an array-local enum,
-// because option_set takes one key type per set and an array's pack mixes
+// because DOptionSet takes one key type per set and an array's pack mixes
 // them with the universal axes above.
 
 
@@ -346,7 +339,7 @@ class DOptionsContainerBase
 public:
     // options_type
     //   the aggregated option set (its type-level face; the value-carrying
-    // face is available on option_set itself under C++20).
+    // face is available on DOptionSet itself under C++20).
     using options_type = DOptionSet<Options...>;
 
     // option_count
@@ -375,6 +368,7 @@ public:
 
 protected:
     DOptionsContainerBase() = default;
+
     ~DOptionsContainerBase() = default;
 };
 
@@ -517,6 +511,7 @@ class DOptionsContainerBase
 {
 protected:
     DOptionsContainerBase() = default;
+
     ~DOptionsContainerBase() = default;
 };
 
@@ -530,4 +525,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_CONTAINER_OPTIONS_HPP
+#endif  // DJINTERP_CONTAINER_OPTIONS_HPP

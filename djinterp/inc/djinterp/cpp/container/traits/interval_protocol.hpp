@@ -1,24 +1,38 @@
 /*******************************************************************************
 * djinterp [container]                                     interval_protocol.hpp
 *
-* The interval protocol, checked by its shape.
+* The interval protocol: a bound on size, depth or multiplicity.
 *   A container states a bound on its size, depth or multiplicity by naming a
 * type as its size_interval, depth_interval or multiplicity_interval. Any type
 * with math::interval's shape serves: static lower_bound and upper_bound
 * members, and static bool is_left_open and is_right_open. This header checks
-* that shape without including math, so that container, a stable module,
-* does not depend on math, a preview one: math::interval satisfies the
-* protocol because it has the shape, not because container names it.
+* that shape without including math, so that container, a stable module, does
+* not depend on math, a preview one: math::interval satisfies the protocol
+* because it has the shape, not because container names it.
 *   closed_bounds is the smallest type with the shape, for a container that
 * states a closed range of sizes without math.
 *   C++11 and up; below C++11 this file is empty, as the container traits it
 * serves are.
 *
+* HOW TO USE
+* ----------
+*   Include it and ask is_interval_protocol<I> of a bound type, or name a closed
+* range of sizes with DClosedBounds<Value, Lower, Upper> as a container's
+* size_interval.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*
 *
 * path:      /inc/djinterp/cpp/container/traits/interval_protocol.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -29,15 +43,15 @@ TABLE OF CONTENTS
     1.  Detection
          1.  is_interval_protocol
     2.  The smallest interval
-         1.  closed_bounds
+         1.  DClosedBounds
 */
 
 #ifndef DJINTERP_CONTAINER_TRAITS_INTERVAL_PROTOCOL_HPP
 #define DJINTERP_CONTAINER_TRAITS_INTERVAL_PROTOCOL_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"            // framework root
-#include "../../meta/trait_detect.hpp"   // D_VOID_T, D_TYPE_TRAIT_VALUE_BOOL
+#include "../../djinterp.hpp"           // framework root
+#include "../../meta/trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_VALUE_BOOL
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -124,7 +138,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_interval_protocol)
 // 1.2    The smallest interval
 //------------------------------------------------------------------------------
 // 1.2.1
-// closed_bounds
+// DClosedBounds
 //   trait: the closed range [Lower, Upper] of a Value, as the interval
 // protocol states it: what a container names as its size_interval,
 // depth_interval or multiplicity_interval where it needs no more of an

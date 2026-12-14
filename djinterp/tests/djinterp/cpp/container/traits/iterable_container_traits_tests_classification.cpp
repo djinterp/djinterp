@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]        iterable_container_traits_tests_classification.cpp
 *
-*   Section II - the base split.  is_iterable_container requires BOTH halves of a
+*   Section 2 - the base split.  is_iterable_container requires BOTH halves of a
 * traversal (begin AND end); is_non_iterable_container is the positional-access
 * case - a value_type (the container-hood marker) with no traversal.
 *
@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

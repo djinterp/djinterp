@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                container_transform_traits_tests_stage.cpp
 *
-*   Section III - the stage at which a container admits mapping: compile-time when
+*   Section 3 - the stage at which a container admits mapping: compile-time when
 * its data are compile-staged (a literal type, the map assumed statically
 * evaluable), else runtime; none for a non-source.
 *
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_stage.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

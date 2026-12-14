@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [container]                                          array_traits.hpp
 *
-* Array-specific compile-time classification traits.
-*   Detects capabilities unique to array-based (contiguous, random-
-* access) containers:
+* Compile-time classification traits for array-based containers.
+*   Detects capabilities unique to array-based (contiguous, random-access)
+* containers:
 *     - capacity model:  fixed vs dynamic vs small-buffer optimized
 *     - contiguity:      data() + contiguous iterators
 *     - circular:        head/tail cursor, wrap-around access
@@ -13,67 +13,68 @@
 *     - growth policy:   reserve, shrink_to_fit, growth factor
 *     - lifetime:        constexpr / immutable / mutable
 *     - iterability:     iterable / non-iterable
+*   CV and references. Each trait answers for the type with references removed,
+* and with cv removed except from a C array's elements: `const int[4]` is an
+* array of const elements, and reads as immutable. A trait that a wrapper
+* specializes (has_static_extent, is_contiguous_array, is_iterable_array)
+* forwards a cv- or reference-qualified type to the clean one, so the wrapper's
+* specialization answers for `const W&` too.
+*   Portability. The header compiles from C++17 (the floor, for now). Variable
+* template `_v` aliases are gated behind
+* D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES.
 *
-*   CV AND REFERENCES.  Each trait answers for the type with references
-* removed, and with cv removed except from a C array's elements: `const int[4]`
-* is an array of const elements, and reads as immutable.  A trait that a
-* wrapper specializes (has_static_extent, is_contiguous_array,
-* is_iterable_array) forwards a cv- or reference-qualified type to the clean
-* one, so the wrapper's specialization answers for `const W&` too.
+* HOW TO USE
+* ----------
+*   Include it and ask is_contiguous_array, has_static_extent,
+* capacity_model_of, is_circular_buffer, is_iterable_array and the rest, or read
+* the whole verdict from array_class<T>.
 *
-*   PORTABILITY:
-*   The header compiles from C++17 (the floor, for now).  Variable template
-* `_v` aliases are gated behind D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/array_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.    C-array / std::array detection
-      ------------------------------
-
-2.    capacity model detection
-      ------------------------
-
-3.    contiguity detection
-      --------------------
-
-4.    circular buffer detection
-      -------------------------
-
-5.    chunked array detection
-      -----------------------
-
-6.    element metrics
-      ---------------
-
-7.    shift and rotation detection
-      ----------------------------
-
-8.    growth policy detection
-      -----------------------
-
-9.    lifetime classification
-      -----------------------
-
-10.   iterability classification
-      --------------------------
-
-11.   strategy classification
-      -----------------------
-
-12.   combined classification
-      -----------------------
+1.  C-ARRAY / std::array DETECTION
+    ------------------------------
+2.  CAPACITY MODEL DETECTION
+    ------------------------
+3.  CONTIGUITY DETECTION
+    --------------------
+4.  CIRCULAR BUFFER DETECTION
+    -------------------------
+5.  CHUNKED ARRAY DETECTION
+    -----------------------
+6.  ELEMENT METRICS
+    ---------------
+7.  SHIFT AND ROTATION DETECTION
+    ----------------------------
+8.  GROWTH POLICY DETECTION
+    -----------------------
+9.  LIFETIME CLASSIFICATION
+    -----------------------
+10. ITERABILITY CLASSIFICATION
+    --------------------------
+11. STRATEGY CLASSIFICATION
+    -----------------------
+12. COMBINED CLASSIFICATION
+    -----------------------
 */
 
-#ifndef DJINTERP_CONTAINER_ARRAY_ARRAY_TRAITS_HPP
-#define DJINTERP_CONTAINER_ARRAY_ARRAY_TRAITS_HPP 1
+#ifndef DJINTERP_CONTAINER_ARRAY_TRAITS_HPP
+#define DJINTERP_CONTAINER_ARRAY_TRAITS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -82,24 +83,27 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <array>
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <array>        // std::array
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
-#include "../traits/container_traits.hpp"
-#include "../traits/node_container_traits.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "../iterator/constexpr_iterator_traits.hpp"
+#include "../../djinterp.hpp"                         // framework root
+#include "../../meta/type_traits.hpp"                 // is_detected
+#include "../traits/container_traits.hpp"             // is_c_array
+#include "../traits/node_container_traits.hpp"        // has_head_method
+#include "../iterator/iterator_traits.hpp"            // D_TYPE_TRAIT_DETECTED,
+                                                      // through
+                                                      // trait_detect.hpp
+#include "../iterator/constexpr_iterator_traits.hpp"  // has_constexpr_iteration
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   C-Array / std::array Detection
-// ===========================================================================
+
+//==============================================================================
+// 1.  C-ARRAY / std::array DETECTION
+//==============================================================================
 
 NS_INTERNAL
 
@@ -111,7 +115,7 @@ NS_INTERNAL
 
     // is_std_array_helper<std::array<Elem, N>>
     //   trait: the `std::array<Elem, N>` case; it reports true.
-    template<typename Elem,
+    template<typename    Elem,
              std::size_t N>
     struct is_std_array_helper<std::array<Elem, N>>
         : std::true_type
@@ -151,9 +155,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ===========================================================================
-// II.  Capacity Model Detection
-// ===========================================================================
+
+//==============================================================================
+// 2.  CAPACITY MODEL DETECTION
+//==============================================================================
 
 // DCapacityModel
 //   enum: classifies how the array manages capacity.
@@ -228,9 +233,9 @@ NS_INTERNAL
     struct has_tuple_size_check : std::false_type
     {};
 
-    // has_tuple_size_check<Type, void_t< decltype(std::tuple_size<Type>
-    //   trait: the `void_t< decltype(std::tuple_size<Type` case; it reports
-    // true.
+    // has_tuple_size_check (specialization)
+    //   trait: the case where `decltype(std::tuple_size<Type>::value)` is
+    // well-formed; it reports true.
     template<typename Type>
     struct has_tuple_size_check<Type, void_t<
         decltype(std::tuple_size<Type>::value)
@@ -250,7 +255,7 @@ NS_INTERNAL
     // `extent` that isn't dynamic_extent, through std::tuple_size with
     // data() (std::array; a pair or tuple is not an array), or as a C array.
     template<typename Type,
-             bool IsClean = array_is_clean<Type>::value>
+             bool     IsClean = array_is_clean<Type>::value>
     struct has_static_extent_of
         : has_static_extent<array_clean_t<Type>>
     {};
@@ -408,9 +413,10 @@ struct capacity_model_of
         capacity_model_of<Type>::value;
 #endif
 
-// ===========================================================================
-// III. Contiguity Detection
-// ===========================================================================
+
+//==============================================================================
+// 3.  CONTIGUITY DETECTION
+//==============================================================================
 
 template<typename Type>
 struct is_contiguous_array;
@@ -421,7 +427,7 @@ NS_INTERNAL
     //   helper: is_contiguous_array's value.  A qualified type forwards to
     // the clean one, where a wrapper's specialization is found.
     template<typename Type,
-             bool IsClean = array_is_clean<Type>::value>
+             bool     IsClean = array_is_clean<Type>::value>
     struct is_contiguous_array_of
         : is_contiguous_array<array_clean_t<Type>>
     {};
@@ -453,9 +459,10 @@ struct is_contiguous_array
         is_contiguous_array<Type>::value;
 #endif
 
-// ===========================================================================
-// IV.  Circular Buffer Detection
-// ===========================================================================
+
+//==============================================================================
+// 4.  CIRCULAR BUFFER DETECTION
+//==============================================================================
 
 // has_is_full_method
 D_TYPE_TRAIT_DETECTED(has_is_full_method,
@@ -493,9 +500,10 @@ public:
         is_circular_buffer<Type>::value;
 #endif
 
-// ===========================================================================
-// V.   Chunked Array Detection
-// ===========================================================================
+
+//==============================================================================
+// 5.  CHUNKED ARRAY DETECTION
+//==============================================================================
 
 NS_INTERNAL
 
@@ -558,9 +566,10 @@ public:
         is_chunked_array<Type>::value;
 #endif
 
-// ===========================================================================
-// VI.  Element Metrics
-// ===========================================================================
+
+//==============================================================================
+// 6.  ELEMENT METRICS
+//==============================================================================
 
 NS_INTERNAL
 
@@ -587,7 +596,7 @@ NS_INTERNAL
         typename safe_value_type<Type>::type;
 
     template<typename Type,
-             bool IsArr = std::is_array<Type>::value>
+             bool     IsArr = std::is_array<Type>::value>
     struct c_array_element
     {
         using type = void;
@@ -703,9 +712,10 @@ public:
         is_trivially_relocatable_array<Type>::value;
 #endif
 
-// ===========================================================================
-// VII. Shift and Rotation Detection
-// ===========================================================================
+
+//==============================================================================
+// 7.  SHIFT AND ROTATION DETECTION
+//==============================================================================
 
 // has_shift_left_method
 D_TYPE_TRAIT_DETECTED(has_shift_left_method,
@@ -749,9 +759,10 @@ public:
         is_shiftable_array<Type>::value;
 #endif
 
-// ===========================================================================
-// VIII. Growth Policy Detection
-// ===========================================================================
+
+//==============================================================================
+// 8.  GROWTH POLICY DETECTION
+//==============================================================================
 
 NS_INTERNAL
 
@@ -792,9 +803,10 @@ D_TYPE_TRAIT_DETECTED(has_resize_method,
     decltype(std::declval<Type&>().resize(
         std::declval<std::size_t>())))
 
-// ===========================================================================
-// IX.  Lifetime Classification
-// ===========================================================================
+
+//==============================================================================
+// 9.  LIFETIME CLASSIFICATION
+//==============================================================================
 // Three positions on the lifetime axis:
 //   constexpr_lifetime - data exists at compile time, fully
 //                        immutable.
@@ -819,8 +831,7 @@ NS_INTERNAL
     {};
 
     // has_lifetime_marker<Type, void_t< decltype(Type::lifetime) >>
-    //   trait: the `void_t< decltype(Type::lifetime) >` case; it reports
-    // true.
+    //   trait: the `void_t< decltype(Type::lifetime) >` case; it reports true.
     template<typename Type>
     struct has_lifetime_marker<Type, void_t<
         decltype(Type::lifetime)
@@ -828,16 +839,17 @@ NS_INTERNAL
     {};
 
     // marker_eq
-    template<typename Type, DArrayLifetime V,
-             bool Has = has_lifetime_marker<
-                 clean_t<Type>>::value>
+    template<typename       Type,
+             DArrayLifetime V,
+             bool           Has  = has_lifetime_marker< clean_t<Type>>::value>
     struct marker_eq : std::false_type
     {};
 
     // marker_eq<Type, V, true>
-    //   helper: the case where `has_lifetime_marker< clean_t<Type>>::value`
-    // is true; it reports false.
-    template<typename Type, DArrayLifetime V>
+    //   helper: the case where `has_lifetime_marker<clean_t<Type>>::value`
+    // is true; it reports whether the marker is V.
+    template<typename       Type,
+             DArrayLifetime V>
     struct marker_eq<Type, V, true>
         : std::integral_constant<bool,
               (clean_t<Type>::lifetime == V)>
@@ -1024,8 +1036,8 @@ public:
 NS_INTERNAL
 
     template<typename Type,
-             bool HasMarker = has_lifetime_marker<
-                 array_clean_t<Type>>::value>
+             bool     HasMarker =
+                 has_lifetime_marker<array_clean_t<Type>>::value>
     struct DArrayLifetimeHelper
     {
     private:
@@ -1068,9 +1080,10 @@ struct array_lifetime_of
         array_lifetime_of<Type>::value;
 #endif
 
-// ===========================================================================
-// X.   Iterability Classification
-// ===========================================================================
+
+//==============================================================================
+// 10.  ITERABILITY CLASSIFICATION
+//==============================================================================
 // Two-position axis: an array may be iterable (has begin/end)
 // or non-iterable (raw storage with data()/size() but no
 // iteration entry points).
@@ -1122,7 +1135,7 @@ NS_INTERNAL
     //   helper: is_iterable_array's value.  A qualified type forwards to the
     // clean one, where a wrapper's specialization is found.
     template<typename Type,
-             bool IsClean = array_is_clean<Type>::value>
+             bool     IsClean = array_is_clean<Type>::value>
     struct is_iterable_array_of
         : is_iterable_array<array_clean_t<Type>>
     {};
@@ -1174,9 +1187,10 @@ public:
     constexpr bool is_non_iterable_array_v = is_non_iterable_array<Type>::value;
 #endif
 
-// ===========================================================================
-// XI.  Strategy Classification
-// ===========================================================================
+
+//==============================================================================
+// 11.  STRATEGY CLASSIFICATION
+//==============================================================================
 
 enum class DArrayOperationsStrategy
 {
@@ -1223,9 +1237,10 @@ struct array_strategy
         array_strategy<Type>::value;
 #endif
 
-// ===========================================================================
-// XII. Combined Classification
-// ===========================================================================
+
+//==============================================================================
+// 12.  COMBINED CLASSIFICATION
+//==============================================================================
 
 template<typename Type>
 struct array_class
@@ -1234,7 +1249,8 @@ struct array_class
     static constexpr DCapacityModel capacity = capacity_model_of<Type>::value;
     static constexpr bool is_fixed           = is_fixed_capacity<Type>::value;
     static constexpr bool is_dynamic         = is_dynamic_capacity<Type>::value;
-    static constexpr bool is_sbo             = is_small_buffer_optimized<Type>::value;
+    static constexpr bool is_sbo             =
+        is_small_buffer_optimized<Type>::value;
     static constexpr bool has_static_size    = has_static_extent<Type>::value;
     // contiguity
     static constexpr bool is_contiguous = is_contiguous_array<Type>::value;
@@ -1286,4 +1302,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_ARRAY_ARRAY_TRAITS_HPP
+#endif  // DJINTERP_CONTAINER_ARRAY_TRAITS_HPP

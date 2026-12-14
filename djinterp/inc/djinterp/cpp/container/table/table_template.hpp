@@ -1,103 +1,107 @@
 /*******************************************************************************
 * djinterp [container]                                        table_template.hpp
 *
-*   The TEMPLATING layer over a table model - what turns a table written once
-* into a table that can be filled many times.  Two independent features, both
+* Table templates: cell interpolation and multi-cell placeholders.
+*   The templating layer over a table model - what turns a table written once
+* into a table that can be filled many times. Two independent features, both
 * model -> model, so they compose with the parse and compose legs rather than
 * complicating either:
-*
-*     1. CELL INTERPOLATION.  A cell's text may carry {key} placeholders; a
-*        resolver says what each becomes. This is not re-implemented here -
-*      it
-*        IS interpolate.hpp (DBraceScanner / resolver / sink), applied per
-*      cell.
-*        A MISS LEAVES THE PLACEHOLDER UNTOUCHED, which is what makes PARTIAL
-*        interpolation well-defined there and here alike: a table may be
-*      filled
+*     1. Cell interpolation. A cell's text may carry {key} placeholders; a
+*        resolver says what each becomes. This is not re-implemented here - it
+*        is interpolate.hpp (DBraceScanner / resolver / sink), applied per cell.
+*        A miss leaves the placeholder untouched, which is what makes partial
+*        interpolation well-defined there and here alike: a table may be filled
 *        in passes, each resolver supplying what it knows.
-*
-*     2. MULTI-CELL PLACEHOLDERS.  A cell whose text is `name...` stands for a
-*        WHOLE RUN of cells, not one:
-*
+*     2. Multi-cell placeholders. A cell whose text is `name...` stands for a
+*        whole run of cells, not one:
 *            | headers... |||||        <- one placeholder, five cells
-*
 *        Expanding it replaces the spanning cell with the cells its binding
 *        names. The interesting case is the one the sketch asks about: what if
 *        the binding does not fit the span one-to-one?  That is not a new
 *        question - it is the placeholder_fit policy (table_options.hpp),
 *        already graded:
-*
 *            exact     a mismatch is an error       (5 cells need 5 values)
 *            truncate  a surplus is dropped         (7 values fill 5 cells)
-*            pad a shortfall is filled (4 values fill 5, last empty)
+*            pad       a shortfall is filled    (4 values fill 5, last empty)
 *            lenient   either is accepted
-*
-*   BOTH ARE MODEL -> MODEL.  Neither knows whether the model came from
+*   Both are model -> model. Neither knows whether the model came from
 * table_builder or table_parser, which is the point of having one carrier: a
 * template declared in types and a template read from text expand identically.
-*
-*   ITERATION. The sketch's `#` sigil marks a cell as iterated. Its detection
-* is here (iteration_of / is_iterated); what an iterated cell EXPANDS to is a
+*   Iteration. The sketch's `#` sigil marks a cell as iterated. Its detection is
+* here (iteration_of / is_iterated); what an iterated cell expands to is a
 * binding question, so it routes through the same multi-cell expansion - an
 * iterated cell is a run whose values a resolver names.
+*   Portability. C++17 (interpolate.hpp is C++17 - std::string_view backs its
+* piece views).
 *
-*   PORTABILITY:
-*   C++17 (interpolate.hpp is C++17 - std::string_view backs its piece
-* views).
+* HOW TO USE
+* ----------
+*   Include it and expand a model's {key} placeholders with an interpolate.hpp
+* resolver, and its `name...` run placeholders with DMultiBindings; the
+* placeholder_fit grade decides a mismatch.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_TABLE_TEMPLATE (cfg_table.h) compiles this layer, and its ellipsis and
+* iteration sigil come from there; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/table_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  template_syntax             (the markers: ellipsis, iteration sigil)
-    --------------------------------------------------------------------
-2.  placeholder detection       (is_multi_placeholder / multi_placeholder_key
-    -------------------------------------------------------------------------
-    / is_iterated / iteration_of)
-3.  multi_bindings              (key -> a run of values)
-    ----------------------------------------------------
-4.  expand_multi_placeholders   (the run expansion; placeholder_fit applied)
-    ------------------------------------------------------------------------
-5.  interpolate_cells           ({key} per cell, via interpolate.hpp)
-    -----------------------------------------------------------------
+1.  template_syntax
+    ---------------
+2.  PLACEHOLDER DETECTION
+    ---------------------
+3.  multi_bindings
+    --------------
+4.  expand_multi_placeholders
+    -------------------------
+5.  interpolate_cells
+    -----------------
 */
 
-#ifndef DJINTERP_CONTAINER_TABLE_TABLE_TEMPLATE_HPP
-#define DJINTERP_CONTAINER_TABLE_TABLE_TEMPLATE_HPP 1
+#ifndef DJINTERP_CONTAINER_TABLE_TEMPLATE_HPP
+#define DJINTERP_CONTAINER_TABLE_TEMPLATE_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
+// config
 #include "../../../config/cpp/container/table/cfg_table.h"  // D_INTERNAL_TABLE_TEMPLATE
 // and empty, too, when D_CFG_TABLE_TEMPLATE compiles this layer out
 #if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) &&                                     \
       (D_INTERNAL_TABLE_TEMPLATE) )
 
 // std
-#include <cstddef>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <utility>  // std::pair
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"                  // NS_*, D_CONSTEXPR, D_NODISCARD
-#include "./table_model.hpp"                    // table_model_value
-#include "./table_options.hpp"                  // table_strictness (placeholder_fit)
-#include "../../../config/cpp/container/table/cfg_table.h"   // the markers
+#include "../../djinterp.hpp"   // framework root
+#include "./table_model.hpp"    // table_model_value
+#include "./table_options.hpp"  // table_strictness (placeholder_fit)
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <string_view>
+#include <string_view>  // std::string_view
 // djinterp
-#include "../../../modules/parse/cpp/parse.hpp"      // DParseResult / DParseError
-#include "../../functional/interpolate.hpp"      // DBraceScanner, DInterpStringSink,
+#include "../../../modules/parse/cpp/parse.hpp"  // DParseResult / DParseError
+#include "../../functional/interpolate.hpp"      // DBraceScanner,
+                                                 // DInterpStringSink,
                                                  // interpolate_into (flat in
                                                  // djinterp)
 
@@ -114,7 +118,8 @@ NS_DJINTERP
 // of C++ ellipses, say) can move them.
 struct DTemplateSyntax
 {
-    std::string m_ellipsis;         // marks a MULTI-cell placeholder: "headers..."
+    std::string m_ellipsis;         // marks a MULTI-cell placeholder:
+                                    // "headers..."
     char        m_iteration_sigil;  // marks an ITERATED cell: "bar#"
 
     //   Read from cfg_table.h so a dialect that collides with the defaults
@@ -130,13 +135,15 @@ using template_syntax = DTemplateSyntax;
 
 
 //==============================================================================
-// 2.  placeholder detection
+// 2.  PLACEHOLDER DETECTION
 //==============================================================================
 
 // is_multi_placeholder
 //   function: whether _text names a RUN of cells rather than one - it ends
 // with the ellipsis. `headers...` is the run; `headers` is an ordinary cell.
-D_NODISCARD inline bool is_multi_placeholder(
+D_NODISCARD inline
+bool
+is_multi_placeholder(
     const std::string&     _text,
     const DTemplateSyntax& _syntax = DTemplateSyntax()
 )
@@ -153,9 +160,10 @@ D_NODISCARD inline bool is_multi_placeholder(
 }
 
 // multi_placeholder_key
-//   function: the key a run placeholder names - its text without the
-// ellipsis.
-D_NODISCARD inline std::string multi_placeholder_key(
+//   function: the key a run placeholder names - its text without the ellipsis.
+D_NODISCARD inline
+std::string
+multi_placeholder_key(
     const std::string&     _text,
     const DTemplateSyntax& _syntax = DTemplateSyntax()
 )
@@ -171,7 +179,9 @@ D_NODISCARD inline std::string multi_placeholder_key(
 // is_iterated
 //   function: whether _text carries the iteration sigil, at either end - the
 // sketch writes both `bar#` and `#gamma`, so neither position is privileged.
-D_NODISCARD inline bool is_iterated(
+D_NODISCARD inline
+bool
+is_iterated(
     const std::string&     _text,
     const DTemplateSyntax& _syntax = DTemplateSyntax()
 )
@@ -188,7 +198,9 @@ D_NODISCARD inline bool is_iterated(
 // iteration_of
 //   function: the base name an iterated cell carries - its text without the
 // sigil. `bar#` and `#bar` both name bar.
-D_NODISCARD inline std::string iteration_of(
+D_NODISCARD inline
+std::string
+iteration_of(
     const std::string&     _text,
     const DTemplateSyntax& _syntax = DTemplateSyntax()
 )
@@ -253,7 +265,8 @@ public:
     // error: an unresolved placeholder is left standing, exactly as
     // interpolate's resolvers leave an unresolved {key}, so a table may be
     // filled in passes.
-    D_NODISCARD const run_type* find(
+    D_NODISCARD
+    const run_type* find(
         const std::string& _key
     ) const
     {
@@ -268,14 +281,16 @@ public:
         return nullptr;
     }
 
-    D_NODISCARD bool contains(
+    D_NODISCARD
+    bool contains(
         const std::string& _key
     ) const
     {
         return (find(_key) != nullptr);
     }
 
-    D_NODISCARD std::size_t size() const
+    D_NODISCARD
+    std::size_t size() const
     {
         return m_entries.size();
     }
@@ -300,7 +315,8 @@ NS_INTERNAL
     // check in the DSL (table_builder's row_width_ok, table_parser's
     // row_span_ok) - one rule, three call sites.
     inline
-    bool run_fits(
+    bool
+    run_fits(
         DTableStrictness _s,
         std::size_t      _have,
         std::size_t      _want
@@ -317,13 +333,13 @@ NS_INTERNAL
     // sketch's PRIMARY case - `| headers... |||||` is a HEADER row, not a body
     // row - so a run in a header level must resolve exactly as one in the body
     // does. A spanning cell becomes the span's worth of unit cells, which
-    // leaves
-    // the level's EXTENT unchanged and so keeps table_metadata's own
-    // conformance
-    // check (header_extent == the column count) true across the expansion.
+    // leaves the level's EXTENT unchanged and so keeps table_metadata's own
+    // conformance check (header_extent == the column count) true across the
+    // expansion.
     template<typename Stack>
     inline
-    bool expand_header_stack(
+    bool
+    expand_header_stack(
         Stack&                 _stack,
         const DMultiBindings&  _bindings,
         DTableStrictness       _fit,
@@ -385,87 +401,40 @@ NS_INTERNAL
 
     // expand_header_stack (an opaque stack)
     //   function: a header representation this layer cannot read is left alone
-    // -
-    // the same stance table_metadata takes with header_extent, and render with
-    // is_header_stack.
+    // - the same stance table_metadata takes with header_extent, and render
+    // with is_header_stack.
     template<typename Stack>
     inline bool
     expand_header_stack(
-        Stack&                /*_stack*/,
+        Stack&                 /*_stack*/,
         const DMultiBindings&  /*_bindings*/,
         DTableStrictness       /*_fit*/,
         const DTemplateSyntax& /*_syntax*/,
         std::string&           /*_key_out*/,
-        std::false_type)
+        std::false_type
+    )
     {
         return true;
     }
 
-NS_END  // internal
-
-// expand_multi_placeholders
-//   function: replace every run placeholder with the cells its binding names.
-// A cell reading `headers...` and spanning five columns becomes those five
-// cells, filled from the run bound to `headers`; the merge that carried it is
-// gone, because the run resolves INTO the atomic grid.
-//
-//   The fit is the placeholder_fit policy, applied: a run longer than the span
-// is
-// truncated, a shorter one padded, an exact match demanded - or any of it
-// tolerated - exactly as the option grades name.  A placeholder whose key is
-// unbound is LEFT STANDING (and keeps its span), so a template may be expanded
-// in
-// passes, each binding set supplying what it knows.
-//
-// Example (the sketch's own question):
-//   | headers... |||||          five cells, one placeholder
-//   bindings: headers -> [a, b, c, d]     (four values, five cells)
-//     exact     -> error
-//     pad       -> | a | b | c | d |   |
-//     truncate  -> error (a shortfall is not a surplus)
-//     lenient   -> | a | b | c | d |   |
-template<typename Cell,
-         typename Metadata>
-D_NODISCARD parse::DParseResult<DTableModelValue<Cell, Metadata>> expand_multi_placeholders(
-    const DTableModelValue<Cell, Metadata>& _model,
-    const DMultiBindings&                    _bindings,
-    DTableStrictness                         _fit = default_placeholder_fit,
-    const DTemplateSyntax&                   _syntax = DTemplateSyntax()
-)
-{
-    using model_type  = DTableModelValue<Cell, Metadata>;
-    using result_type = parse::DParseResult<model_type>;
-
-    model_type _out(_model.rows(), _model.cols());
-
-    // the metadata rides across, and its HEADERS are expanded too: the sketch's
-    // `| headers... |||||` is a header row, so a run must resolve there exactly
-    // as
-    // it does in the body.  The open key-value entries are untouched.
-    _out.metadata() = _model.metadata();
-
-    if (_out.metadata().has_column_headers())
-    {
-        using headers_t = typename Metadata::column_headers_type;
-
-        std::string _bad_key;
-
-        const bool _ok = internal::expand_header_stack(
-            _out.metadata().column_headers(), _bindings, _fit, _syntax, _bad_key,
-            is_header_stack<headers_t>{});
-
-        if (!_ok)
-        {
-            return result_type::make_error(
-                parse::DParseStatusMalformed, 0,
-                "expand_multi_placeholders: the run bound to '" + _bad_key +
-                "' does not fit the header cells it must fill.  Relax this with "
-                "a placeholder_fit policy - truncate (drop a surplus), pad "
-                "(fill a shortfall), or lenient (either).");
-        }
-    }
-
-    for (std::size_t _r = 0; _r < _model.rows(); ++_r)
+    // expand_run_row
+    //   function: expand the run placeholders of row _r of _model into _out.
+    // An unbound (or non-) placeholder is carried across verbatim, span and
+    // all. Returns false, the key in _key_out, where a bound run does not fit
+    // the cells it must fill under _fit.
+    template<typename Cell,
+             typename Metadata>
+    inline
+    bool
+    expand_run_row(
+        const DTableModelValue<Cell, Metadata>& _model,
+        DTableModelValue<Cell, Metadata>&       _out,
+        const DMultiBindings&                   _bindings,
+        DTableStrictness                        _fit,
+        const DTemplateSyntax&                  _syntax,
+        std::size_t                             _r,
+        std::string&                            _key_out
+    )
     {
         std::size_t _c = 0;
 
@@ -514,19 +483,15 @@ D_NODISCARD parse::DParseResult<DTableModelValue<Cell, Metadata>> expand_multi_p
             }
 
             // the fit, graded
-            if (!internal::run_fits(_fit, _run->size(), _span))
+            if (!run_fits(_fit, _run->size(), _span))
             {
-                return result_type::make_error(
-                    parse::DParseStatusMalformed, 0,
-                    "expand_multi_placeholders: the run bound to '" + _key +
-                    "' does not fit the cells it must fill.  Relax this with a "
-                    "placeholder_fit policy - truncate (drop a surplus), pad "
-                    "(fill a shortfall), or lenient (either).");
+                _key_out = _key;
+
+                return false;
             }
 
             // the run resolves INTO the grid: one atomic cell per column of
-            // the
-            // span, padded with empties where the run runs out
+            // the span, padded with empties where the run runs out
             for (std::size_t _i = 0; _i < _span; ++_i)
             {
                 const Cell _value =
@@ -536,6 +501,96 @@ D_NODISCARD parse::DParseResult<DTableModelValue<Cell, Metadata>> expand_multi_p
             }
 
             _c += _span;
+        }
+
+        return true;
+    }
+
+NS_END  // internal
+
+// expand_multi_placeholders
+//   function: replace every run placeholder with the cells its binding names.
+// A cell reading `headers...` and spanning five columns becomes those five
+// cells, filled from the run bound to `headers`; the merge that carried it is
+// gone, because the run resolves INTO the atomic grid.
+//
+//   The fit is the placeholder_fit policy, applied: a run longer than the span
+// is truncated, a shorter one padded, an exact match demanded - or any of it
+// tolerated - exactly as the option grades name.  A placeholder whose key is
+// unbound is LEFT STANDING (and keeps its span), so a template may be expanded
+// in passes, each binding set supplying what it knows.
+//
+// Example (the sketch's own question):
+//   | headers... |||||          five cells, one placeholder
+//   bindings: headers -> [a, b, c, d]     (four values, five cells)
+//     exact     -> error
+//     pad       -> | a | b | c | d |   |
+//     truncate  -> error (a shortfall is not a surplus)
+//     lenient   -> | a | b | c | d |   |
+template<typename Cell,
+         typename Metadata>
+D_NODISCARD
+parse::DParseResult<DTableModelValue<Cell, Metadata>>
+expand_multi_placeholders(
+    const DTableModelValue<Cell, Metadata>& _model,
+    const DMultiBindings&                   _bindings,
+    DTableStrictness                        _fit = default_placeholder_fit,
+    const DTemplateSyntax&                  _syntax = DTemplateSyntax()
+)
+{
+    using model_type  = DTableModelValue<Cell, Metadata>;
+    using result_type = parse::DParseResult<model_type>;
+
+    model_type _out(_model.rows(), _model.cols());
+
+    // the metadata rides across, and its HEADERS are expanded too: the sketch's
+    // `| headers... |||||` is a header row, so a run must resolve there exactly
+    // as it does in the body.  The open key-value entries are untouched.
+    _out.metadata() = _model.metadata();
+
+    if (_out.metadata().has_column_headers())
+    {
+        using headers_t = typename Metadata::column_headers_type;
+
+        std::string _bad_key;
+
+        const bool _ok = internal::expand_header_stack(
+            _out.metadata().column_headers(),
+            _bindings,
+            _fit,
+            _syntax,
+            _bad_key,
+            is_header_stack<headers_t>{});
+
+        if (!_ok)
+        {
+            return result_type::make_error(
+                parse::DParseStatusMalformed, 0,
+                "expand_multi_placeholders: the run bound to '" + _bad_key +
+                "' does not fit the header cells it must fill.  Relax this "
+                "with a placeholder_fit policy - truncate (drop a surplus), "
+                "pad (fill a shortfall), or lenient (either).");
+        }
+    }
+
+    for (std::size_t _r = 0; _r < _model.rows(); ++_r)
+    {
+        std::string _bad_key;
+
+        if (!internal::expand_run_row(_model,
+                                      _out,
+                                      _bindings,
+                                      _fit,
+                                      _syntax,
+                                      _r,
+                                      _bad_key))
+        {
+            return result_type::make_error(
+                parse::DParseStatusMalformed, 0,
+                "expand_multi_placeholders: the run bound to '" + _bad_key +
+                "' does not fit the cells it must fill.  Relax this with a "
+                "placeholder_fit policy - truncate (drop a surplus), pad "
+                "(fill a shortfall), or lenient (either).");
         }
     }
 
@@ -553,8 +608,7 @@ D_NODISCARD parse::DParseResult<DTableModelValue<Cell, Metadata>> expand_multi_p
 // (DBraceScanner over the cell, the caller's resolver, a string sink), so the
 // table surface inherits that module's whole vocabulary - inline bindings, a
 // callable lookup, chained frames, predicate-gated frames, recursive expansion
-// -
-// for free, and behaves identically to every other interpolated text in the
+// - for free, and behaves identically to every other interpolated text in the
 // framework. In particular a MISS LEAVES THE PLACEHOLDER STANDING, so a table
 // may be filled in passes.
 //
@@ -567,9 +621,11 @@ D_NODISCARD parse::DParseResult<DTableModelValue<Cell, Metadata>> expand_multi_p
 template<typename Cell,
          typename Metadata,
          typename Resolver>
-D_NODISCARD DTableModelValue<Cell, Metadata> interpolate_cells(
+D_NODISCARD
+DTableModelValue<Cell, Metadata>
+interpolate_cells(
     const DTableModelValue<Cell, Metadata>& _model,
-    const Resolver&                          _resolver
+    const Resolver&                         _resolver
 )
 {
     DTableModelValue<Cell, Metadata> _out(_model.rows(), _model.cols());
@@ -615,4 +671,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now; D_CFG_TABLE_TEMPLATE
 
-#endif  // DJINTERP_CONTAINER_TABLE_TABLE_TEMPLATE_HPP
+#endif  // DJINTERP_CONTAINER_TABLE_TEMPLATE_HPP

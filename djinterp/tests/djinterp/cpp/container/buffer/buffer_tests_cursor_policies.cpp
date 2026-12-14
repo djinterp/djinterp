@@ -2,7 +2,7 @@
 * djinterp [container]                          buffer_tests_cursor_policies.cpp
 *
 *   Unit tests for write_only_cursor_policy and dual_cursor_policy
-* (section IV of buffer.hpp).  Each policy is exercised directly by
+* (section 4 of buffer.hpp).  Each policy is exercised directly by
 * operating on its static helpers and cursor_state struct, without going
 * through DBufferBase - so any regression in the policy itself is caught
 * before higher-level integration tests run.
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_cursor_policies.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

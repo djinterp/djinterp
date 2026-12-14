@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]              container_memory_traits_tests_predicates.cpp
 *
-*   Section III - the boolean projections of container_memory_discipline:
+*   Section 3 - the boolean projections of container_memory_discipline:
 * container_has_inline_storage (none), container_uses_individual_heap
 * (individual), container_uses_pool (pooled), container_uses_arena (arena),
 * container_allocates (individual OR pooled OR arena), and
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

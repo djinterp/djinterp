@@ -1,11 +1,11 @@
 /*******************************************************************************
 * djinterp [container]             iterable_container_traits_tests_detection.cpp
 *
-*   Section I - the raw SFINAE probes.  has_begin_method / has_end_method are taken
+*   Section 1 - the raw SFINAE probes.  has_begin_method / has_end_method are taken
 * on a NON-CONST lvalue, so they detect a traversal whatever its qualification: a
 * const-only begin() still fires (a const member is callable on a non-const lvalue),
 * which is what keeps the presence question separate from the const/non-const MODE
-* of section III.  has_iterator_alias / has_const_iterator_alias / has_value_type_alias
+* of section 3.  has_iterator_alias / has_const_iterator_alias / has_value_type_alias
 * detect nested type aliases, independently of any traversal.
 *
 *   The edges: the two method probes are INDEPENDENT (DBeginOnly and DEndOnly fire
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests_detection.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

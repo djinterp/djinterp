@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                 element_relation_traits_tests_element.cpp
 *
-*   Section II - the element relation, read of a container's value_type.
+*   Section 2 - the element relation, read of a container's value_type.
 * element_type_of extracts that type (void where there is none); the has_*_elements
 * traits ask which comparisons it admits: == (equality), < (an order),
 * the full relational set (totally ordered), and <=> (three-way, C++20).
@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/traits/element_relation_traits_tests_element.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

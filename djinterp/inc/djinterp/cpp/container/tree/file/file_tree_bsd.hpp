@@ -1,30 +1,47 @@
 /*******************************************************************************
 * djinterp [container]                                         file_tree_bsd.hpp
 *
-* BSD-family file tree scanner:
-*   Defines bsd_scanner, used by the BSD-derived systems (FreeBSD,
-* OpenBSD, NetBSD, DragonFly) and any host whose dirent carries a
-* populated d_type field.  It reads the entry type directly from the
-* directory stream, skipping fstatat entirely for everything except
-* regular files - where a stat is still issued to obtain the size that
-* file_entry stores.
+* DBsdScanner: the BSD backend, reading d_type to skip stat calls.
+*   Defines bsd_scanner, used by the BSD-derived systems (FreeBSD, OpenBSD,
+* NetBSD, DragonFly) and any host whose dirent carries a populated d_type field.
+* It reads the entry type directly from the directory stream, skipping fstatat
+* entirely for everything except regular files - where a stat is still issued to
+* obtain the size that file_entry stores.
+*   When d_type reports DT_UNKNOWN (some filesystems, network mounts), it falls
+* back to an fstatat for that entry only, so the result is always correct.
+*   Directories carry no size in file_entry, so a directory entry seen via
+* d_type costs zero stat calls - the common case on a tree walk.
 *
-*   When d_type reports DT_UNKNOWN (some filesystems, network mounts),
-* it falls back to an fstatat for that entry only, so the result is
-* always correct.
+* HOW TO USE
+* ----------
+*   Used by file_tree.hpp on the BSDs and any host whose dirent fills d_type;
+* name it with DFileTree<DOperatingSystem::bsd>.
 *
-*   Directories carry no size in file_entry, so a directory entry seen
-* via d_type costs zero stat calls - the common case on a tree walk.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_FILESYS_ALLOW_BSD (cfg_filesys.h) enables this backend on a foreign
+* host; the native backend is always on. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_bsd.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_BSD_HPP
-#define DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_BSD_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  bsd_scanner
+    -----------
+*/
+
+#ifndef DJINTERP_CONTAINER_TREE_FILE_TREE_BSD_HPP
+#define DJINTERP_CONTAINER_TREE_FILE_TREE_BSD_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -33,27 +50,27 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "./file_tree_common.hpp"
+#include "./file_tree_common.hpp"  // file_type_unknown, DFileNodeId, DFileType
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 #if D_FILESYS_ENABLE_BSD
 
-#include "./file_tree_posix.hpp"   // reuse classify / is_dot_entry / fallback
+#include "./file_tree_posix.hpp"  // reuse classify / is_dot_entry / fallback
 
-#include <dirent.h>
-#include <fcntl.h>
-#include <sys/stat.h>
-#include <unistd.h>
-#include <cstring>
-#include <string>
+#include <dirent.h>    // opendir, readdir, closedir, DT_DIR
+#include <fcntl.h>     // AT_SYMLINK_NOFOLLOW
+#include <sys/stat.h>  // fstatat, stat
+#include <cstring>     // std::strlen
+#include <string>      // std::string
 
 
 NS_DJINTERP
 
-// ================================================================
-//  bsd_scanner
-// ================================================================
+
+//==============================================================================
+// 1.  bsd_scanner
+//==============================================================================
 
 // DBsdScanner
 //   policy: BSD/Linux directory walk that consults dirent::d_type before
@@ -80,7 +97,7 @@ struct DBsdScanner
 #else
         (void)_dtype;
         return file_type_unknown;
-#endif
+#endif  // DT_DIR
     }
 
     // scan
@@ -120,7 +137,7 @@ struct DBsdScanner
             DFileType type = type_from_dtype(ent->d_type);
 #else
             file_type type = file_type_unknown;
-#endif
+#endif  // DT_DIR
             re_std::uint64_t sz = 0;
 
             // size needed for regular files; type needed when the directory
@@ -180,4 +197,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_BSD_HPP
+#endif  // DJINTERP_CONTAINER_TREE_FILE_TREE_BSD_HPP

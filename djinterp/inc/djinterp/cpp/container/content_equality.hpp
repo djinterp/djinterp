@@ -1,57 +1,63 @@
 /*******************************************************************************
 * djinterp [container]                                      content_equality.hpp
 *
-*   The value-level companion to the comparison profile: the content
-* equalities
-* of the model, computed over two container VALUES. Where the profile compares
-* TYPES, this asks whether two containers hold the same content, and at which
+* Content equality of two containers, at each rung of the hierarchy.
+*   The value-level companion to the comparison profile: the content equalities
+* of the model, computed over two container values. Where the profile compares
+* types, this asks whether two containers hold the same content, and at which
 * rung of the content hierarchy they agree.
-*
 *   The hierarchy, finest to coarsest, each coarser than the last:
-*
 *     =str  structural - same nesting, same positions, same values.
-*     =seq  sequential - same FRONTIER: the same leaves, in order, nesting
+*     =seq  sequential - same frontier: the same leaves, in order, nesting
 *                        flattened away.
 *     =bag  multiset   - the same leaves with the same multiplicities, in any
 *                        order.
-*     =set  support    - the same DISTINCT leaves, multiplicities and order
+*     =set  support    - the same distinct leaves, multiplicities and order
 *                        forgotten.
-*
-*   =str implies =seq implies =bag implies =set.  Each forgets something the
+*   =str implies =seq implies =bag implies =set. Each forgets something the
 * finer one keeps: shape, then order, then count. All are taken relative to an
 * element relation on the leaf type - here, the leaf's == .
-*
-*   The FRONTIER descends nesting to the leaves: a container of containers
+*   The frontier descends nesting to the leaves: a container of containers
 * expands, a plain container yields its elements, and a text buffer (a string,
 * carrying c_str()) is treated as a leaf atom rather than a sequence of
-* characters.  A type's NATIVE rung is fixed by its discipline; content_equal
-* compares two containers at the COARSER of their natives, the finest rung
-* both
+* characters. A type's native rung is fixed by its discipline; content_equal
+* compares two containers at the coarser of their natives, the finest rung both
 * can be held to.
-*
-*   COST.  The frontier is materialised and the bag/set tests run in the
+*   Cost. The frontier is materialised and the bag/set tests run in the
 * straightforward quadratic form - correctness and clarity over an ordering or
-* hashing the leaf type may not offer.  Every equality requires only leaf == .
+* hashing the leaf type may not offer. Every equality requires only leaf == .
+*   Portability. C++11 baseline. These are runtime algorithms (they allocate the
+* frontier); they are ordinary function templates, not constexpr.
 *
-*   PORTABILITY:
-*   C++11 baseline. These are runtime algorithms (they allocate the frontier);
-* they are ordinary function templates, not constexpr.
+* HOW TO USE
+* ----------
+*   Include it and call content_equal(a, b) for the coarser of the two natives,
+* or structural_content_equal, sequential_content_equal, multiset_content_equal
+* or set_content_equal for one rung.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/content_equality.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Frontier (leaves in order)
+1.  FRONTIER (leaves in order)
     --------------------------
-2.  The content equalities
+2.  THE CONTENT EQUALITIES
     ----------------------
-3.  Comparison at the native level
+3.  COMPARISON AT THE NATIVE LEVEL
     ------------------------------
 */
 
@@ -65,16 +71,17 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <iterator>     // std::begin, std::end
+#include <type_traits>  // std::integral_constant, std::false_type
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"                          // clean_t, NS_*, feature macros
-#include "../meta/trait_detect.hpp"                 // D_VOID_T
-#include "./traits/container_comparison_traits.hpp" // content_level, native level
-#include "./traits/element_relation_traits.hpp"     // element_type_of_t
+#include "../djinterp.hpp"                           // framework root
+#include "../meta/trait_detect.hpp"                  // D_VOID_T
+#include "./traits/container_comparison_traits.hpp"  // content_level, native
+                                                     // level
+#include "./traits/element_relation_traits.hpp"      // element_type_of_t
 #include "./traits/iterable_container_traits.hpp"    // is_iterable_container
 
 
@@ -82,7 +89,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Frontier (leaves in order)
+// 1.  FRONTIER (leaves in order)
 //==============================================================================
 
 NS_INTERNAL
@@ -90,7 +97,8 @@ NS_INTERNAL
     // content_has_c_str_helper
     //   helper: detects a c_str() accessor - marks a text buffer, which the
     // frontier treats as a leaf rather than descending into its characters.
-    template<typename Elem, typename = void>
+    template<typename Elem,
+             typename = void>
     struct content_has_c_str_helper : std::false_type {};
     // content_has_c_str_helper specialization
     //   helper: the detected case - selected when the type exposes the member
@@ -114,7 +122,7 @@ NS_INTERNAL
     //   helper: the ultimate leaf type, descending nesting until a
     // non-container (or text buffer) element is reached.
     template<typename Container,
-             bool Recurse =
+             bool     Recurse =
                  recurse_into_element<element_type_of_t<Container>>::value>
     struct leaf_type_helper
     {
@@ -147,17 +155,22 @@ NS_INTERNAL
     //   helper: appends a container's leaves, in order, to an output sequence
     // - pushing each element at the leaf level, recursing at a nested level.
     template<typename Container,
-             bool Recurse =
+             bool     Recurse =
                  recurse_into_element<element_type_of_t<Container>>::value>
     struct leaf_collector
     {
         template<typename Out>
-        static void collect(const Container& _container, Out& _out)
+        static
+        void collect(
+            const Container& _container,
+            Out&             _out
+        )
         {
             for (const auto& _element : _container)
             {
                 _out.push_back(_element);
             }
+            return;
         }
     };
 
@@ -176,6 +189,7 @@ NS_INTERNAL
                 leaf_collector<clean_t<element_type_of_t<Container>>>
                     ::collect(_element, _out);
             }
+            return;
         }
     };
 
@@ -185,7 +199,8 @@ NS_END  // internal
 //   function: the frontier of a container - its leaves in position order, with
 // all nesting flattened away.
 template<typename Container>
-std::vector<leaf_type_of_t<Container>> frontier_of(
+std::vector<leaf_type_of_t<Container>>
+frontier_of(
     const Container& _container
 )
 {
@@ -196,14 +211,16 @@ std::vector<leaf_type_of_t<Container>> frontier_of(
 
 
 //==============================================================================
-// 2.  The content equalities
+// 2.  THE CONTENT EQUALITIES
 //==============================================================================
 
 NS_INTERNAL
 
     // count_of / contains_of: multiplicity and membership by leaf == .
-    template<typename Sequence, typename Value>
-    std::size_t count_of(
+    template<typename Sequence,
+             typename Value>
+    std::size_t
+    count_of(
         const Sequence& _seq,
         const Value&    _value
     )
@@ -220,8 +237,10 @@ NS_INTERNAL
         return _n;
     }
 
-    template<typename Sequence, typename Value>
-    bool contains_of(
+    template<typename Sequence,
+             typename Value>
+    bool
+    contains_of(
         const Sequence& _seq,
         const Value&    _value
     )
@@ -243,7 +262,8 @@ NS_END  // internal
 //   function: =seq - the two frontiers are equal leaf-for-leaf, in order.
 template<typename Left,
          typename Right>
-bool sequential_content_equal(
+bool
+sequential_content_equal(
     const Left&  _left,
     const Right& _right
 )
@@ -272,7 +292,8 @@ bool sequential_content_equal(
 // multiplicities, order forgotten.
 template<typename Left,
          typename Right>
-bool multiset_content_equal(
+bool
+multiset_content_equal(
     const Left&  _left,
     const Right& _right
 )
@@ -303,7 +324,8 @@ bool multiset_content_equal(
 // and order forgotten.
 template<typename Left,
          typename Right>
-bool set_content_equal(
+bool
+set_content_equal(
     const Left&  _left,
     const Right& _right
 )
@@ -338,18 +360,16 @@ NS_INTERNAL
     // a nesting mismatch is unequal shape and needs no element comparison.
     template<typename Left,
              typename Right,
-             bool RecurseLeft =
+             bool     RecurseLeft  =
                  recurse_into_element<element_type_of_t<Left>>::value,
-             bool RecurseRight =
+             bool     RecurseRight =
                  recurse_into_element<element_type_of_t<Right>>::value>
     struct structural_equal_helper;
 
     // structural_equal_helper<Left, Right, false, false>
-    //   helper: the case where
-    // `recurse_into_element<element_type_of_t<Left>>::value, bool
-    // RecurseRight = recurse_into_element<element_type_of_t<Right>>::value`
-    // is false.
-    template<typename Left, typename Right>
+    //   helper: the case where neither side's element recurses.
+    template<typename Left,
+             typename Right>
     struct structural_equal_helper<Left, Right, false, false>
     {
         static
@@ -375,7 +395,8 @@ NS_INTERNAL
         }
     };
 
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     struct structural_equal_helper<Left, Right, true, true>
     {
         static
@@ -405,16 +426,32 @@ NS_INTERNAL
     };
 
     // nesting mismatch -> different shape
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     struct structural_equal_helper<Left, Right, true, false>
     {
-        static bool equal(const Left&, const Right&) { return false; }
+        static
+        bool equal(
+            const Left&,
+            const Right&
+        )
+        {
+            return false;
+        }
     };
 
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     struct structural_equal_helper<Left, Right, false, true>
     {
-        static bool equal(const Left&, const Right&) { return false; }
+        static
+        bool equal(
+            const Left&,
+            const Right&
+        )
+        {
+            return false;
+        }
     };
 
 NS_END  // internal
@@ -423,7 +460,8 @@ NS_END  // internal
 //   function: =str - same nesting, same positions, same values.
 template<typename Left,
          typename Right>
-bool structural_content_equal(
+bool
+structural_content_equal(
     const Left&  _left,
     const Right& _right
 )
@@ -434,14 +472,16 @@ bool structural_content_equal(
 
 
 //==============================================================================
-// 3.  Comparison at the native level
+// 3.  COMPARISON AT THE NATIVE LEVEL
 //==============================================================================
 
 NS_INTERNAL
 
     // content_equal_helper: dispatch to the equality of a given content level.
-    template<typename Left, typename Right>
-    bool content_equal_helper(
+    template<typename Left,
+             typename Right>
+    bool
+    content_equal_helper(
         const Left&  _left,
         const Right& _right,
         std::integral_constant<DContentLevel, DContentLevel::str>
@@ -450,8 +490,10 @@ NS_INTERNAL
         return structural_content_equal(_left, _right);
     }
 
-    template<typename Left, typename Right>
-    bool content_equal_helper(
+    template<typename Left,
+             typename Right>
+    bool
+    content_equal_helper(
         const Left&  _left,
         const Right& _right,
         std::integral_constant<DContentLevel, DContentLevel::seq>
@@ -460,8 +502,10 @@ NS_INTERNAL
         return sequential_content_equal(_left, _right);
     }
 
-    template<typename Left, typename Right>
-    bool content_equal_helper(
+    template<typename Left,
+             typename Right>
+    bool
+    content_equal_helper(
         const Left&  _left,
         const Right& _right,
         std::integral_constant<DContentLevel, DContentLevel::bag>
@@ -470,8 +514,10 @@ NS_INTERNAL
         return multiset_content_equal(_left, _right);
     }
 
-    template<typename Left, typename Right>
-    bool content_equal_helper(
+    template<typename Left,
+             typename Right>
+    bool
+    content_equal_helper(
         const Left&  _left,
         const Right& _right,
         std::integral_constant<DContentLevel, DContentLevel::set>
@@ -481,8 +527,10 @@ NS_INTERNAL
     }
 
     // content_level::none - no shared content rung; not content-equal.
-    template<typename Left, typename Right>
-    bool content_equal_helper(
+    template<typename Left,
+             typename Right>
+    bool
+    content_equal_helper(
         const Left&,
         const Right&,
         std::integral_constant<DContentLevel, DContentLevel::none>
@@ -500,7 +548,8 @@ NS_END  // internal
 // their frontier (at =seq); two nested containers by shape (at =str).
 template<typename Left,
          typename Right>
-bool content_equal(
+bool
+content_equal(
     const Left&  _left,
     const Right& _right
 )

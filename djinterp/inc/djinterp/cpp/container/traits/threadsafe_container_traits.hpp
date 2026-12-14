@@ -1,10 +1,10 @@
 /*******************************************************************************
 * djinterp [container]                           threadsafe_container_traits.hpp
 *
-* Thread-safe container traits for the djinterp framework.
-*   Provides compile-time detection of thread-safety capabilities at
-* the container level, including lock policy classification, mutex
-* type extraction, and synchronization strategy selection.
+* Thread-safety detection: lock policies, mutexes and safety levels.
+*   Provides compile-time detection of thread-safety capabilities at the
+* container level, including lock policy classification, mutex type extraction,
+* and synchronization strategy selection.
 *   Detection operates at three levels:
 *     1. Lock policy:    does the container expose a lock_policy_type
 *        alias with the expected structural members (mutex_type,
@@ -13,71 +13,73 @@
 *        unlock(), try_lock(), lock_shared(), etc.?
 *     3. Atomic state:   does the container use atomic members for
 *        lock-free metadata (size, version)?
-*   The lockable named requirement traits (is_basic_lockable,
-* is_lockable, is_shared_lockable, is_timed_lockable) are defined
-* in section III below using structural SFINAE detection.  They
-* mirror the standard library's named requirements:
-*     BasicLockable    - lock(), unlock()
-*     Lockable         - BasicLockable + try_lock()
-*     SharedLockable   - lock_shared(), unlock_shared() (C++17)
-*     TimedLockable    - try_lock_for(duration)        (C++11)
+*   The lockable named requirement traits (is_basic_lockable, is_lockable,
+* is_shared_lockable, is_timed_lockable) are defined in section 3 below using
+* structural SFINAE detection. They mirror the standard library's named
+* requirements:
+*     BasicLockable   - lock(), unlock()
+*     Lockable        - BasicLockable + try_lock()
+*     SharedLockable  - lock_shared(), unlock_shared() (C++17)
+*     TimedLockable   - try_lock_for(duration) (C++11)
 *   All detection is purely structural SFINAE.
+*   Layering (monograph "Concurrency"). This is the mechanism layer: it answers
+* how a container synchronizes and distils that into a DThreadSafetyLevel (a
+* lock-policy taxonomy). The formal concurrency axis - is a container
+* linearizable, and with what (progress, arity, iteration, reclamation)
+* signature - is the semantics layer's remit and lives in
+* concurrency_strategy_traits.hpp, which is built on top of this file. The one
+* formal coordinate the mechanism can supply by itself is the progress grade of
+* the lock discipline; section 6.1 bridges to it (lock_progress_of). Everything
+* else is deliberately left upstream so the two layers do not restate each
+* other.
+*   Dependencies:
+*     container_traits.hpp            - container classification
+*     threadsafe.hpp                  - lock policies, DThreadSafetyLevel
+*     concurrency_strategy_tags.hpp   - DConcurrencyProgress (bridge, VI.b)
 *
-*   LAYERING (monograph "Concurrency").  This is the MECHANISM layer: it
-* answers HOW a container synchronizes and distils that into a
-* DThreadSafetyLevel (a lock-policy taxonomy).  The formal concurrency
-* AXIS - is a container linearizable, and with what (progress, arity,
-* iteration, reclamation) signature - is the SEMANTICS layer's remit and
-* lives in concurrency_strategy_traits.hpp, which is built ON TOP of this
-* file.  The one formal coordinate the mechanism can supply by itself is the
-* progress grade of the lock discipline; section VI.b bridges to it
-* (lock_progress_of).  Everything else is deliberately left upstream so the
-* two layers do not restate each other.
+* HOW TO USE
+* ----------
+*   Include it and ask is_threadsafe_container, container_thread_safety_level,
+* lock_policy_of, container_mutex_type, is_lockable and its kin, or read
+* DContainerThreadsafeClass<T>.
 *
-* DEPENDENCIES:
-*   container_traits.hpp            - container classification
-*   threadsafe.hpp                  - lock policies, DThreadSafetyLevel
-*   concurrency_strategy_tags.hpp   - DConcurrencyProgress (bridge, VI.b)
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*                threadsafe_container_traits.hpp
-*
-*            threadsafe_container_traits.hpp
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/threadsafe_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    lock policy detection
-      ---------------------
-
-II.   lock policy classification
-      --------------------------
-
-III.  direct locking detection
-      ------------------------
-
-IV.   atomic state detection
-      ----------------------
-
-V.    mutex type extraction
-      ---------------------
-
-VI.   thread safety level deduction
-      -----------------------------
-
-      VI.b    monograph progress bridge
-
-VII.  convenience predicates
-      ----------------------
-
-VIII. combined classification
-      -----------------------
+1.  LOCK POLICY DETECTION
+    ---------------------
+2.  LOCK POLICY CLASSIFICATION
+    --------------------------
+3.  DIRECT LOCKING DETECTION
+    ------------------------
+    1.  Lockable Named Requirement Traits
+    2.  Direct Lockable Container Detection
+4.  ATOMIC STATE DETECTION
+    ----------------------
+5.  MUTEX TYPE EXTRACTION
+    ---------------------
+6.  THREAD SAFETY LEVEL DEDUCTION
+    -----------------------------
+    1.  Monograph Progress Bridge
+7.  CONVENIENCE PREDICATES
+    ----------------------
+8.  COMBINED CLASSIFICATION
+    -----------------------
 */
 
 #ifndef DJINTERP_CONTAINER_TRAITS_THREADSAFE_CONTAINER_TRAITS_HPP
@@ -90,23 +92,26 @@ VIII. combined classification
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <atomic>
-#include <chrono>
-#include <cstddef>
-#include <type_traits>
+#include <chrono>       // std::chrono
+#include <type_traits>  // std::false_type, std::true_type, std::enable_if
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
-#include "../../sync/threadsafe.hpp"
-#include "../../sync/concurrency_strategy_tags.hpp"  // DConcurrencyProgress (monograph bridge)
-#include "./container_traits.hpp"
+#include "../../djinterp.hpp"                        // framework root
+#include "../../meta/type_traits.hpp"                // clean_t, through
+                                                     // type_utility.hpp
+#include "../../sync/threadsafe.hpp"                 // DThreadSafetyLevel,
+                                                     // through lock_policy.hpp
+#include "../../sync/concurrency_strategy_tags.hpp"  // DConcurrencyProgress
+                                                     // (monograph bridge)
+#include "./container_traits.hpp"                    // D_TYPE_TRAIT_DETECTED,
+                                                     // through trait_detect.hpp
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   Lock Policy Detection
-// ===========================================================================
+
+//==============================================================================
+// 1.  LOCK POLICY DETECTION
+//==============================================================================
 // Detects whether a container exposes a lock_policy_type
 // alias and whether that policy satisfies the structural
 // contract defined in threadsafe.hpp.
@@ -152,12 +157,14 @@ NS_INTERNAL
     //   trait: the `void_t<typename Predicate::read_lock_type>` case; it
     // reports true.
     template<typename Predicate>
-    struct policy_has_read_lock<Predicate, void_t<typename Predicate::read_lock_type>>
+    struct policy_has_read_lock<Predicate,
+                                void_t<typename Predicate::read_lock_type>>
         : std::true_type
     {};
 
     // policy_has_write_lock
-    template<typename Predicate, typename = void>
+    template<typename Predicate,
+             typename = void>
     struct policy_has_write_lock : std::false_type
     {};
 
@@ -172,7 +179,8 @@ NS_INTERNAL
     {};
 
     // policy_has_is_threadsafe
-    template<typename Predicate, typename = void>
+    template<typename Predicate,
+             typename = void>
     struct policy_has_is_threadsafe : std::false_type
     {};
 
@@ -187,13 +195,13 @@ NS_INTERNAL
     {};
 
     // policy_has_level
-    template<typename Predicate, typename = void>
+    template<typename Predicate,
+             typename = void>
     struct policy_has_level : std::false_type
     {};
 
     // policy_has_level<Predicate, void_t<decltype(Predicate::level)>>
-    //   trait: the `void_t<decltype(Predicate::level)>` case; it reports
-    // true.
+    //   trait: the `void_t<decltype(Predicate::level)>` case; it reports true.
     template<typename Predicate>
     struct policy_has_level<Predicate,
         void_t<decltype(Predicate::level)>>
@@ -201,7 +209,8 @@ NS_INTERNAL
     {};
 
     // policy_has_supports_shared
-    template<typename Predicate, typename = void>
+    template<typename Predicate,
+             typename = void>
     struct policy_has_supports_shared : std::false_type
     {};
 
@@ -216,7 +225,8 @@ NS_INTERNAL
     {};
 
     // policy_has_supports_timed
-    template<typename Predicate, typename = void>
+    template<typename Predicate,
+             typename = void>
     struct policy_has_supports_timed : std::false_type
     {};
 
@@ -232,8 +242,7 @@ NS_INTERNAL
 
     // is_valid_lock_policy_check
     //   helper: true when a policy type satisfies the minimum structural
-    // contract (mutex_type + read_lock_type + write_lock_type +
-    // is_threadsafe).
+    // contract (mutex_type + read_lock_type + write_lock_type + is_threadsafe).
     template<typename Predicate>
     struct is_valid_lock_policy_check
     {
@@ -247,7 +256,8 @@ NS_INTERNAL
     // safe_lock_policy
     //   helper: extracts lock_policy_type from a container if present,
     // otherwise yields DNullLockPolicy.
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct safe_lock_policy
     {
         using type = DNullLockPolicy;
@@ -287,9 +297,10 @@ template<typename Type>
 inline constexpr bool has_valid_lock_policy_v =
     has_valid_lock_policy<Type>::value;
 
-// ===========================================================================
-// II.  Lock Policy Classification
-// ===========================================================================
+
+//==============================================================================
+// 2.  LOCK POLICY CLASSIFICATION
+//==============================================================================
 // Queries the policy's static constexpr members to
 // classify its capabilities.
 
@@ -375,20 +386,20 @@ template<typename Type>
 inline constexpr bool policy_supports_timed_v =
     DPolicySupportsTimed<Type>::value;
 
-// ===========================================================================
-// III. Direct Locking Detection
-// ===========================================================================
+
+//==============================================================================
+// 3.  DIRECT LOCKING DETECTION
+//==============================================================================
 // Detects whether the container itself exposes lock/unlock
 // methods (as opposed to delegating to a policy).
 //
-// Section III.A defines the lockable named requirement
+// Section 3.1 defines the lockable named requirement
 // traits (BasicLockable, Lockable, SharedLockable,
-// TimedLockable).  Section III.B applies them to container
+// TimedLockable).  Section 3.2 applies them to container
 // types via the is_directly_* family.
 
-// ---------------------------------------------------------------------------
-// III.A  Lockable Named Requirement Traits
-// ---------------------------------------------------------------------------
+// 3.1    Lockable Named Requirement Traits
+//------------------------------------------------------------------------------
 // Structural SFINAE detection mirroring the standard
 // library's lockable named requirements.  Detection is
 // purely on the presence of the required member functions;
@@ -521,10 +532,8 @@ template<typename Type>
 inline constexpr bool is_timed_lockable_v =
     is_timed_lockable<Type>::value;
 
-// ---------------------------------------------------------------------------
-// III.B  Direct Lockable Container Detection
-// ---------------------------------------------------------------------------
-
+// 3.2    Direct Lockable Container Detection
+//------------------------------------------------------------------------------
 // is_directly_lockable
 //   type trait: true if the container itself satisfies the BasicLockable named
 // requirement (has lock()/unlock()).
@@ -585,9 +594,10 @@ D_TYPE_TRAIT_DETECTED(has_get_mutex_method,
 D_TYPE_TRAIT_DETECTED(has_get_mutex_accessor,
     decltype(std::declval<Type&>().get_mutex()))
 
-// ===========================================================================
-// IV.  Atomic State Detection
-// ===========================================================================
+
+//==============================================================================
+// 4.  ATOMIC STATE DETECTION
+//==============================================================================
 // Detects whether the container uses atomic members for
 // lock-free metadata tracking.
 
@@ -608,9 +618,10 @@ D_TYPE_TRAIT_DETECTED(has_atomic_version_type,
 // a version stamp. Defined in container_traits.hpp, which n-ary trees read
 // too (decision L1).
 
-// ===========================================================================
-// V.   Mutex Type Extraction
-// ===========================================================================
+
+//==============================================================================
+// 5.  MUTEX TYPE EXTRACTION
+//==============================================================================
 // SFINAE-safe extraction of the mutex type from a
 // container's lock policy or direct members.
 
@@ -682,9 +693,10 @@ template<typename Type>
 using lock_policy_of_t =
     typename lock_policy_of<Type>::type;
 
-// ===========================================================================
-// VI.  Thread Safety Level Deduction
-// ===========================================================================
+
+//==============================================================================
+// 6.  THREAD SAFETY LEVEL DEDUCTION
+//==============================================================================
 // Determines the effective DThreadSafetyLevel for a
 // container based on its detected capabilities.
 
@@ -765,9 +777,8 @@ inline constexpr DThreadSafetyLevel::value
     container_thread_safety_level_v =
         container_thread_safety_level<Type>::value;
 
-// ===========================================================================
-// VI.b Monograph Progress Bridge
-// ===========================================================================
+// 6.1    Monograph Progress Bridge
+//------------------------------------------------------------------------------
 //   This file is the MECHANISM layer: it detects HOW a container
 // synchronizes (lock policy, lockable requirements, mutex, atomic state) and
 // distils it into DThreadSafetyLevel.  That level is a lock-policy taxonomy,
@@ -835,9 +846,10 @@ inline constexpr DConcurrencyProgress::value lock_progress_of_v =
 
 #endif  // C++11
 
-// ===========================================================================
-// VII. Convenience Predicates
-// ===========================================================================
+
+//==============================================================================
+// 7.  CONVENIENCE PREDICATES
+//==============================================================================
 
 // is_threadsafe_container
 //   type trait: true if the container provides any form of thread safety
@@ -921,9 +933,10 @@ template<typename Type>
 inline constexpr bool has_version_tracking_v =
     has_version_tracking<Type>::value;
 
-// ===========================================================================
-// VIII. Combined Classification
-// ===========================================================================
+
+//==============================================================================
+// 8.  COMBINED CLASSIFICATION
+//==============================================================================
 
 // DContainerThreadsafeClass
 //   struct: complete thread-safety classification of a container type. All

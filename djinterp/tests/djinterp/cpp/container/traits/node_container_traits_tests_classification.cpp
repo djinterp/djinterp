@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // djinterp
 #include "node_container_traits_tests.hpp"
@@ -17,7 +17,7 @@ NS_TESTING
 // ===========================================================================
 // VI.  Combined classification
 // ===========================================================================
-//   Section V leaves the shape predicates overlapping; this section resolves
+//   Section 5 leaves the shape predicates overlapping; this section resolves
 // the overlap into a single answer by a fixed order, and republishes the whole
 // header as one flat snapshot.  The snapshot adds no logic, so the test that
 // matters most is the agreement test: every member must equal the trait it

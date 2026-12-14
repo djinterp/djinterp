@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph_traverse.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -107,12 +107,12 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 #include "./graph.hpp"         // DGraph, the handles, DGraphError
-// std
-#include <cstddef>  // std::size_t
-#include <vector>   // std::vector
 // re_std
 #include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
 #include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
+// std
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 
 
 NS_DJINTERP

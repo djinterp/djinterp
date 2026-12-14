@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_umbrellas.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // djinterp
 #include "mutable_container_traits_tests.hpp"
@@ -17,7 +17,7 @@ NS_TESTING
 // ===========================================================================
 // II.  Capability umbrellas
 // ===========================================================================
-//   The umbrellas are OR-combinations of the section I signals, plus one
+//   The umbrellas are OR-combinations of the section 1 signals, plus one
 // conjunction (is_immutable_container) that gates on the size() marker
 // consumed from bounded_container_traits.hpp.  These tests fix both the
 // per-type answers and the combination shape itself.

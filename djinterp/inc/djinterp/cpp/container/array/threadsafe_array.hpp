@@ -1,52 +1,46 @@
 /*******************************************************************************
 * djinterp [container]                                      threadsafe_array.hpp
 *
-* Lock-policy-protected concurrent array.
-*   Composes the canonical `DArray<Options...>` with a chosen lock
-* policy.  All structural axes (capacity model, contiguity, element
-* traits, lifetime, iterability, ordering) are inherited verbatim
-* from the wrapped array; this module adds only axis 8 (thread
-* safety) on top.
-*
-*   `DThreadsafeArray<Options...>` follows the framework
-* options-container contract: a single template parameter pack,
-* normalized via `with_options_pack`, with axes resolved from the
-* same option_list that drives the wrapped `DArray<>`.  The lock
-* policy is read from the pack's lock-policy option
-* (`DContainerOptLockPolicy<P>`); when absent, from
+* DThreadsafeArray: an array guarded by a lock policy.
+*   Composes the canonical `DArray<Options...>` with a chosen lock policy. All
+* structural axes (capacity model, contiguity, element traits, lifetime,
+* iterability, ordering) are inherited verbatim from the wrapped array; this
+* module adds only axis 8 (thread safety) on top.
+*   `DThreadsafeArray<Options...>` follows the framework options-container
+* contract: a single template parameter pack, normalized via
+* `with_options_pack`, with axes resolved from the same option_list that drives
+* the wrapped `DArray<>`. The lock policy is read from the pack's lock-policy
+* option (`DContainerOptLockPolicy<P>`); when absent, from
 * D_CFG_CONTAINER_DEFAULT_LOCK_POLICY (array_lock_policy.hpp).
-*
 *   Three access tiers:
-*   Lock-free     - size_lockfree(), empty_lockfree(), version()
-*                   through DAtomicState.  No synchronization cost.
-*                   Every constructor records the extent there.
-*   Single-op     - at(i), set(i,v), assign(...), apply(fn).  Each
-*                   acquires and releases its own lock per call.
-*   Handle-based  - read_access(), write_access() and batch() return
-*                   handles that hold a lock while they live; a write
-*                   handle's writes reach readers when it is released,
-*                   as one write.  snapshot() copies under a read lock
-*                   and then iterates without holding any lock.
-*
-*   optimistic(fn) reads without the lock where the seqlock covers the
-* array (optimistic_is_lock_free): C++20, trivially copyable elements, at
-* most D_CFG_CONTAINER_SEQLOCK_MAX_BYTES bytes, not immutable.  There every
-* write stores through atomics, and a whole-array write (apply(), assign(),
-* a write handle) works on a copy that it publishes; readers copy the array
-* and call fn on the copy.  Other arrays read under the read lock.
-*
+*     Lock-free     - size_lockfree(), empty_lockfree(), version()
+*                     through DAtomicState.  No synchronization cost.
+*                     Every constructor records the extent there.
+*     Single-op     - at(i), set(i,v), assign(...), apply(fn).  Each
+*                     acquires and releases its own lock per call.
+*     Handle-based  - read_access(), write_access() and batch() return
+*                     handles that hold a lock while they live; a write
+*                     handle's writes reach readers when it is released,
+*                     as one write.  snapshot() copies under a read lock
+*                     and then iterates without holding any lock.
+*   optimistic(fn) reads without the lock where the seqlock covers the array
+* (optimistic_is_lock_free): C++20, trivially copyable elements, at most
+* D_CFG_CONTAINER_SEQLOCK_MAX_BYTES bytes, not immutable. There every write
+* stores through atomics, and a whole-array write (apply(), assign(), a write
+* handle) works on a copy that it publishes; readers copy the array and call fn
+* on the copy. Other arrays read under the read lock.
 *   Convenience aliases:
-*   DMutexArray<Options...>     - DExclusiveLockPolicy
-*   DSharedArray<Options...>    - DSharedLockPolicy (C++17)
-*   DTimedArray<Options...>     - DTimedLockPolicy
+*     DMutexArray<Options...>     - DExclusiveLockPolicy
+*     DSharedArray<Options...>    - DSharedLockPolicy (C++17)
+*     DTimedArray<Options...>     - DTimedLockPolicy
 *
 * HOW TO USE
 * ----------
-*   Include this header and name the array as DArray's options plus a lock
-* policy: DThreadsafeArray<DArrayOptType<int>, DArrayOptExtent<4>>, or an
-* alias such as DMutexArray<...>.  Read with at() or optimistic(), write
-* with set(), apply() or a handle from write_access(); a handle holds the
-* lock until it goes out of scope.
+*   Include it, name a DThreadsafeArray by its array options (or take
+* DMutexArray, DSharedArray or DTimedArray), and use the lock-free, single-op or
+* handle tiers: size_lockfree, at and set, read_access, write_access, batch and
+* snapshot; optimistic(fn) reads without the lock where the seqlock covers the
+* array.
 *
 * OPTIONS
 * -------
@@ -54,17 +48,16 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_CONTAINER_DEFAULT_LOCK_POLICY  the policy when the options name
-*                                        none (cfg_array.h)
-*   D_CFG_CONTAINER_REQUIRE_LOCK_POLICY  1: the options must name one
-*   D_CFG_CONTAINER_SEQLOCK_MAX_BYTES    the largest array optimistic()
-*                                        reads without the lock (4096)
+*   D_CFG_CONTAINER_DEFAULT_LOCK_POLICY (cfg_array.h) names the lock policy used
+* when the options name none; with D_CFG_CONTAINER_REQUIRE_LOCK_POLICY at 1 an
+* array that names none does not compile. D_CFG_CONTAINER_SEQLOCK_MAX_BYTES caps
+* the arrays optimistic(fn) reads without the lock. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/threadsafe_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -103,6 +96,7 @@ TABLE OF CONTENTS
 #include "./array_lock_policy.hpp"                    // the lock policy
 #include "./array_options.hpp"                        // DArrayOptType
 #include "./array_traits.hpp"                         // the array traits
+// config
 #include "../../../config/cpp/container/array/cfg_array.h"  // the bound
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
@@ -300,8 +294,7 @@ public:
 
     // copy: lock the source for the duration of the copy.  The lock is a
     // temporary of the delegating call, so it is held while m_data is
-    // copy-constructed (which an immutable array needs; it can't be
-    // assigned).
+    // copy-constructed (which an immutable array needs; it can't be assigned).
     DThreadsafeArray(
         const DThreadsafeArray& _other
     )
@@ -670,7 +663,7 @@ private:
 // 2.  CONVENIENCE ALIASES
 //==============================================================================
 // each alias appends a lock-policy option to the user's pack. A pack that
-// already carries one would hold the key twice, which option_set rejects at
+// already carries one would hold the key twice, which DOptionSet rejects at
 // compile time ("all keys must be unique"); for a policy of your own, name
 // DThreadsafeArray<..., DContainerOptLockPolicy<P>> directly.
 

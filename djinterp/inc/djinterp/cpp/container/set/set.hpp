@@ -1,122 +1,106 @@
 /*******************************************************************************
 * djinterp [container]                                                   set.hpp
 *
-*   The djinterp SET family, in one header: the set OVERLAY traits, their
-* C++20
-* concept faces, and the four concrete set containers.  A set is the canonical
-* overlay {mu_1^E} (the spec, Overlays): an UNKEYED, UNIQUE discipline worn by
-* an
-* otherwise arbitrary backing. Its multiset sibling relaxes the uniqueness
-* bound
-* to {mu_m^E}, m > 1. Neither names its backing; conformance is a property of
-* a
-* container's CONTENTS, not its construction.
-*
-*   THIS HEADER MERGES what were formerly set_traits.hpp, set_concepts.hpp,
-* and
-* set.hpp, and re-bases them on the current container subframework. Two
-* changes
+* The set family: overlay traits, concepts and four set containers.
+*   The djinterp set family, in one header: the set overlay traits, their C++20
+* concept faces, and the four concrete set containers. A set is the canonical
+* overlay {mu_1^E} (the spec, Overlays): an unkeyed, unique discipline worn by
+* an otherwise arbitrary backing. Its multiset sibling relaxes the uniqueness
+* bound to {mu_m^E}, m > 1. Neither names its backing; conformance is a property
+* of a container's contents, not its construction.
+*   This header merges what were formerly set_traits.hpp, set_concepts.hpp, and
+* set.hpp, and re-bases them on the current container subframework. Two changes
 * are load-bearing and worth stating up front:
-*
-*   1. NAMESPACE.  The subframework is flat: axes, overlays, and concrete
-*      containers all live directly in `djinterp` (no `container` / `traits`
-*      sub-namespaces).  Everything here follows suit.
-*
-*   2. THE ORDER-AXIS RENAME.  In the current framework `is_ordered_container`
-*      means POSITIONAL identity - a container with a position function - and
-*    a
-*      set, keyed and permutation-invariant, is therefore UNORDERED (its
-*    identity
-*      is its bag). A comparator-equipped set is MONOTONE: it has no
-*    positions,
-*      but enumerates in comparator order "by construction" (sorted_container_
-*      traits.hpp).  The old set traits used "ordered"/"unordered" for the
-*      comparator/hash split, which now collides with the axis. They are
-*    renamed:
-*          old is_ordered_set (std::set, comparator) -> is_monotone_set
-*          old is_unordered_set  (std::unordered_set, hash)  -> is_hashed_set
-*      The set layer DEFERS the shared verdicts (multiplicity, sortedness,
-*    overlay,
-*      mutability) to the subframework rather than re-deriving them, so a set
-*    is
-*      classified consistently with every other container.
-*
-*   THE FOUR CONTAINERS delegate to the corresponding standard container while
-* exposing the structural surface the classifier reads (key_type / value_type,
-* a
-* comparator or hasher, a uniqueness-revealing insert, a const traversal,
-* size).
-* They carry `structure_category = flat` (a set is flat - depth 1 - whatever
-* its
+*     1. Namespace. The subframework is flat: axes, overlays, and concrete
+*        containers all live directly in `djinterp` (no `container` / `traits`
+*        sub-namespaces). Everything here follows suit.
+*     2. The order-axis rename. In the current framework `is_ordered_container`
+*        means positional identity - a container with a position function - and
+*        a set, keyed and permutation-invariant, is therefore unordered (its
+*        identity is its bag). A comparator-equipped set is monotone: it has no
+*        positions, but enumerates in comparator order "by construction"
+*        (sorted_container_traits.hpp). The old set traits used
+*        "ordered"/"unordered" for the comparator/hash split, which now collides
+*        with the axis. They are renamed:
+*          old is_ordered_set   (std::set, comparator)       -> is_monotone_set
+*          old is_unordered_set (std::unordered_set, hash)   -> is_hashed_set
+*        The set layer defers the shared verdicts (multiplicity, sortedness,
+*        overlay, mutability) to the subframework rather than re-deriving them,
+*        so a set is classified consistently with every other container.
+*   The four containers delegate to the corresponding standard container while
+* exposing the structural surface the classifier reads (key_type / value_type, a
+* comparator or hasher, a uniqueness-revealing insert, a const traversal, size).
+* They carry `structure_category = flat` (a set is flat - depth 1 - whatever its
 * element type), and their element access is const by construction (std::set's
 * iterator dereferences to a const element), so the framework reads them as
-* structure-mutable with an element-const access restriction, exactly the
-* spec's
+* structure-mutable with an element-const access restriction, exactly the spec's
 * Mutability row for a set.
+*   Portability. The traits are a C++11 baseline: each `_v` companion is emitted
+* through the trait_detect macros (inline variable on C++17+, variable template
+* on C++14, absent on C++11). The concepts are C++20-only (Part II
+* self-suppresses below it). The containers track their underlying std
+* counterparts - std::set / std::unordered_set are C++11, but the node-handle
+* surface they re-expose (node_type, extract, merge) is C++17, so the containers
+* require C++17 in full; the has_set_extract / has_set_merge traits report this
+* correctly by SFINAE.
 *
-*   PORTABILITY:
-*   The TRAITS are a C++11 baseline: each `_v` companion is emitted through
-* the
-* trait_detect macros (inline variable on C++17+, variable template on C++14,
-* absent on C++11). The CONCEPTS are C++20-only (Part II self-suppresses below
-* it).  The CONTAINERS track their underlying std counterparts - std::set /
-* std::unordered_set are C++11, but the node-handle surface they re-expose
-* (node_type, extract, merge) is C++17, so the containers require C++17 in
-* full;
-* the has_set_extract / has_set_merge traits report this correctly by SFINAE.
+* HOW TO USE
+* ----------
+*   Include it and use DSet, DMultiset, DUnorderedSet or DUnorderedMultiset as
+* you would their std counterparts, or ask is_set_like, is_monotone_set,
+* is_hashed_set and the rest of any type.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/container/set/set.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-
-      PART I  - TRAITS
-
-I.    core structural detection          (is_set_like)
-      ------------------------------------------------
-
-II.   backing / enumeration axis         (monotone vs hashed)
-      -------------------------------------------------------
-
-III.  multiplicity axis                  (unique vs multi)
-      ----------------------------------------------------
-
-IV.   flat-set backing detection
-      --------------------------
-
-V.    compound classifications
-      ------------------------
-
-VI.   overlay bridge                     (canonical_overlay)
-      ------------------------------------------------------
-
-VII.  set-specific method detection
-      -----------------------------
-
-VIII. strategy enums
-      --------------
-
-IX.   DSetClass aggregate snapshot
-      ----------------------------
-
-X.    type extractors
-      ---------------
-
-      PART II - CONCEPTS (C++20)
-
-      PART III - CONTAINERS
-
-      set / multiset / unordered_set / unordered_multiset
+1.  CORE STRUCTURAL DETECTION
+    -------------------------
+2.  BACKING / ENUMERATION AXIS (monotone vs hashed)
+    -----------------------------------------------
+3.  MULTIPLICITY AXIS (unique vs multi)
+    -----------------------------------
+4.  FLAT-SET BACKING DETECTION
+    --------------------------
+5.  COMPOUND CLASSIFICATIONS
+    ------------------------
+6.  OVERLAY BRIDGE (canonical_overlay)
+    ----------------------------------
+7.  SET-SPECIFIC METHOD DETECTION
+    -----------------------------
+8.  STRATEGY ENUMS
+    --------------
+9.  DSetClass AGGREGATE SNAPSHOT
+    ----------------------------
+10. TYPE EXTRACTORS
+    ---------------
+11. SET - MONOTONE UNIQUE
+    ---------------------
+12. MULTISET - MONOTONE MULTI
+    -------------------------
+13. unordered_set - HASHED UNIQUE
+    -----------------------------
+14. unordered_multiset - HASHED MULTI
+    ---------------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_SET_SET_HPP
-#define DJINTERP_CONTAINER_SET_SET_HPP 1
+#ifndef DJINTERP_CONTAINER_SET_HPP
+#define DJINTERP_CONTAINER_SET_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -126,24 +110,27 @@ X.    type extractors
 
 #ifndef __cplusplus
     #error "set.hpp requires C++ compilation"
-#endif
+#endif  // __cplusplus
 
 // std
-#include <cstddef>
-#include <functional>
-#include <initializer_list>
-#include <memory>
-#include <set>
-#include <type_traits>
-#include <unordered_set>
-#include <utility>
+#include <functional>        // std::equal_to, std::hash, std::less
+#include <initializer_list>  // std::initializer_list
+#include <memory>            // std::allocator
+#include <set>               // std::multiset, std::set
+#include <type_traits>       // std::integral_constant, std::false_type
+#include <unordered_set>     // std::unordered_multiset, std::unordered_set
+#include <utility>           // std::declval, std::pair, std::forward, std::move
 // djinterp
-#include "../../djinterp.hpp"              // clean_t, NS_*, D_ENV_* feature macros
-#include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_* detection macros, D_VOID_T
-#include "../../meta/member_types.hpp"     // has_key_type / has_value_type / has_mapped_type
+#include "../../djinterp.hpp"              // framework root
+#include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_* detection macros,
+                                           // D_VOID_T
+#include "../../meta/member_types.hpp"     // has_key_type / has_value_type /
+                                           // has_mapped_type
 #include "../../meta/multiplicity.hpp"     // multiplicity_kind vocabulary
-#include "../../meta/flat.hpp"             // flat tag (structure_category opt-in)
-#include "../traits/container_traits.hpp"  // DContainerClass + the ordered / sorted /
+#include "../../meta/flat.hpp"             // flat tag (structure_category
+                                           // opt-in)
+#include "../traits/container_traits.hpp"  // DContainerClass + the ordered /
+                                           // sorted /
 
 NS_DJINTERP
 
@@ -151,17 +138,17 @@ NS_DJINTERP
 // ##  PART I  -  TRAITS                                                    ##
 // ###########################################################################
 
-// ===========================================================================
-// I.   Core structural detection
-// ===========================================================================
+
+//==============================================================================
+// 1.  CORE STRUCTURAL DETECTION
+//==============================================================================
 //   A type is SET-LIKE when it presents the associative surface of a set: it
 // carries a key_type AND a value_type, is iterable, and does NOT expose a
 // mapped_type (which would make it map-like - keyed, its elements not the
 // keys).
 // This is the structural gate every set trait below stands on; the richer
 // verdicts (which multiplicity, which enumeration, which overlay) are deferred
-// to
-// the subframework, keyed off this gate.
+// to the subframework, keyed off this gate.
 
 // is_set_like
 //   trait: true iff Type is a set-like associative container - key_type and
@@ -186,16 +173,17 @@ struct is_set_like<Type, D_VOID_T<
 
 D_TYPE_TRAIT_VALUE_BOOL(is_set_like)
 
-// ===========================================================================
-// II.  Backing / enumeration axis  (monotone vs hashed)
-// ===========================================================================
+
+//==============================================================================
+// 2.  BACKING / ENUMERATION AXIS (monotone vs hashed)
+//==============================================================================
 //   A set's backing is deliberately forgotten by the overlay, but a set library
 // must still tell the comparator-ordered form from the hash-ordered one,
-// because
-// only the former enumerates in comparator order and offers range lookups.  The
-// distinction rides the subframework's SORTEDNESS axis, not the (positional)
-// order axis: a comparator-equipped set is MONOTONE (sorted-by-construction
-// enumeration); a hash-based set is unordered with no such guarantee.
+// because only the former enumerates in comparator order and offers range
+// lookups. The distinction rides the subframework's SORTEDNESS axis, not the
+// (positional) order axis: a comparator-equipped set is MONOTONE
+// (sorted-by-construction enumeration); a hash-based set is unordered with no
+// such guarantee.
 //
 //   RENAME NOTE: is_monotone_set was is_ordered_set; is_hashed_set was
 // is_unordered_set.  See the file header for why.
@@ -228,15 +216,15 @@ struct is_hashed_set
 
 D_TYPE_TRAIT_VALUE_BOOL(is_hashed_set)
 
-// ===========================================================================
-// III. Multiplicity axis  (unique vs multi)
-// ===========================================================================
+
+//==============================================================================
+// 3.  MULTIPLICITY AXIS (unique vs multi)
+//==============================================================================
 //   Whether a set caps each value-class at one occurrence (mu_1, set semantics)
 // or admits repeats (mu_m, m > 1, multiset semantics). The subframework decides
 // this structurally - a unique associative's single-element insert returns a
 // pair<iterator,bool>, a multiset's a plain iterator - so the set layer reads
-// the
-// verdict off multiplicity_kind_of rather than re-probing.
+// the verdict off multiplicity_kind_of rather than re-probing.
 
 // is_unique_set
 //   trait: true iff Type is a set-like container enforcing unique keys (mu =
@@ -262,9 +250,10 @@ struct is_multi_set
 
 D_TYPE_TRAIT_VALUE_BOOL(is_multi_set)
 
-// ===========================================================================
-// IV.  Flat-set backing detection
-// ===========================================================================
+
+//==============================================================================
+// 4.  FLAT-SET BACKING DETECTION
+//==============================================================================
 
 // is_flat_set
 //   trait: true iff Type is a monotone set backed by another container - the
@@ -281,9 +270,10 @@ struct is_flat_set
 
 D_TYPE_TRAIT_VALUE_BOOL(is_flat_set)
 
-// ===========================================================================
-// V.   Compound classifications
-// ===========================================================================
+
+//==============================================================================
+// 5.  COMPOUND CLASSIFICATIONS
+//==============================================================================
 //   The backing axis crossed with the multiplicity axis: the six concrete
 // set shapes the standard library and the flat adaptors realise.
 
@@ -353,15 +343,15 @@ struct is_flat_multi_set
 
 D_TYPE_TRAIT_VALUE_BOOL(is_flat_multi_set)
 
-// ===========================================================================
-// VI.  Overlay bridge  (canonical_overlay)
-// ===========================================================================
+
+//==============================================================================
+// 6.  OVERLAY BRIDGE (canonical_overlay)
+//==============================================================================
 //   A set IS a canonical overlay; these traits tie the set-local classification
 // to the subframework's overlay verdict (container_overlay_traits.hpp), so a
 // caller reasoning in overlay terms and one reasoning in set terms agree.  The
 // bridge keys on canonical_overlay_of, which classifies by (multiplicity,
-// keyed):
-// an unkeyed unique container wears `DSet`, an unkeyed repeatable one
+// keyed): an unkeyed unique container wears `DSet`, an unkeyed repeatable one
 // `DMultiset`.
 
 // wears_set_overlay
@@ -388,13 +378,13 @@ struct wears_multiset_overlay
 
 D_TYPE_TRAIT_VALUE_BOOL(wears_multiset_overlay)
 
-// ===========================================================================
-// VII. Set-specific method detection
-// ===========================================================================
+
+//==============================================================================
+// 7.  SET-SPECIFIC METHOD DETECTION
+//==============================================================================
 //   The associative operations a set may expose.  These remain set-local (they
 // are the set's own lookup / insert / erase surface); the strategy enums of
-// section VIII pick the strongest available at compile time. Probes strip
-// cv-ref
+// section 8 pick the strongest available at compile time. Probes strip cv-ref
 // via clean_t, matching the rest of the trait family.
 
 // has_set_find
@@ -470,12 +460,12 @@ D_TYPE_TRAIT_TRUE(has_set_merge,
     decltype(std::declval<clean_t<Type>&>().merge(
         std::declval<clean_t<Type>&>())))
 
-// ===========================================================================
-// VIII. Strategy enums
-// ===========================================================================
+
+//==============================================================================
+// 8.  STRATEGY ENUMS
+//==============================================================================
 //   The dispatch a holder should use for the three set operations, each
-// selected
-// top-to-bottom (first match wins) by DSetClass in section IX.
+// selected top-to-bottom (first match wins) by DSetClass in section 9.
 
 // DSetLookupStrategy
 //   enum: how to test membership.
@@ -510,7 +500,8 @@ enum class DSetEraseStrategy
 // set_erase_strategy_name
 //   functions: stable spellings, for diagnostics and agent-facing summaries.
 constexpr
-const char* set_lookup_strategy_name(
+const char*
+set_lookup_strategy_name(
     DSetLookupStrategy _s
 ) noexcept
 {
@@ -522,7 +513,8 @@ const char* set_lookup_strategy_name(
 }
 
 constexpr
-const char* set_insert_strategy_name(
+const char*
+set_insert_strategy_name(
     DSetInsertStrategy _s
 ) noexcept
 {
@@ -532,7 +524,8 @@ const char* set_insert_strategy_name(
 }
 
 constexpr
-const char* set_erase_strategy_name(
+const char*
+set_erase_strategy_name(
     DSetEraseStrategy _s
 ) noexcept
 {
@@ -541,15 +534,15 @@ const char* set_erase_strategy_name(
            :                                            "unsupported" );
 }
 
-// ===========================================================================
-// IX.  DSetClass aggregate snapshot
-// ===========================================================================
+
+//==============================================================================
+// 9.  DSetClass AGGREGATE SNAPSHOT
+//==============================================================================
 //   The full set-side classification of a type in one place - query this
-// instead
-// of the individual traits when the whole picture is wanted.  The final block
-// cross-references the shared subframework verdicts, so a set's location on the
-// common axes (multiplicity, sortedness, overlay, mutability, iteration) sits
-// beside its set-local classification.
+// instead of the individual traits when the whole picture is wanted. The final
+// block cross-references the shared subframework verdicts, so a set's location
+// on the common axes (multiplicity, sortedness, overlay, mutability, iteration)
+// sits beside its set-local classification.
 
 template<typename Type>
 struct DSetClass
@@ -559,34 +552,50 @@ private:
 
 public:
     // --- core classification ---
-    static constexpr bool is_set               = is_set_like<clean_type>::value;
-    static constexpr bool is_monotone          = is_monotone_set<clean_type>::value;
-    static constexpr bool is_hashed            = is_hashed_set<clean_type>::value;
-    static constexpr bool is_unique            = is_unique_set<clean_type>::value;
-    static constexpr bool is_multi             = is_multi_set<clean_type>::value;
-    static constexpr bool is_flat              = is_flat_set<clean_type>::value;
+    static constexpr bool is_set             = is_set_like<clean_type>::value;
+    static constexpr bool is_monotone        =
+        is_monotone_set<clean_type>::value;
+    static constexpr bool is_hashed          = is_hashed_set<clean_type>::value;
+    static constexpr bool is_unique          = is_unique_set<clean_type>::value;
+    static constexpr bool is_multi           = is_multi_set<clean_type>::value;
+    static constexpr bool is_flat            = is_flat_set<clean_type>::value;
 
     // --- compound classifications ---
-    static constexpr bool is_monotone_unique   = is_monotone_unique_set<clean_type>::value;
-    static constexpr bool is_monotone_multi    = is_monotone_multi_set<clean_type>::value;
-    static constexpr bool is_hashed_unique     = is_hashed_unique_set<clean_type>::value;
-    static constexpr bool is_hashed_multi      = is_hashed_multi_set<clean_type>::value;
-    static constexpr bool is_flat_unique       = is_flat_unique_set<clean_type>::value;
-    static constexpr bool is_flat_multi        = is_flat_multi_set<clean_type>::value;
+    static constexpr bool is_monotone_unique =
+        is_monotone_unique_set<clean_type>::value;
+    static constexpr bool is_monotone_multi  =
+        is_monotone_multi_set<clean_type>::value;
+    static constexpr bool is_hashed_unique   =
+        is_hashed_unique_set<clean_type>::value;
+    static constexpr bool is_hashed_multi    =
+        is_hashed_multi_set<clean_type>::value;
+    static constexpr bool is_flat_unique     =
+        is_flat_unique_set<clean_type>::value;
+    static constexpr bool is_flat_multi      =
+        is_flat_multi_set<clean_type>::value;
 
     // --- method availability ---
-    static constexpr bool has_find             = has_set_find<clean_type>::value;
-    static constexpr bool has_count            = has_set_count<clean_type>::value;
-    static constexpr bool has_contains         = has_set_contains<clean_type>::value;
-    static constexpr bool has_equal_range      = has_set_equal_range<clean_type>::value;
-    static constexpr bool has_lower_bound      = has_set_lower_bound<clean_type>::value;
-    static constexpr bool has_upper_bound      = has_set_upper_bound<clean_type>::value;
-    static constexpr bool has_insert           = has_set_insert<clean_type>::value;
-    static constexpr bool has_emplace          = has_set_emplace<clean_type>::value;
-    static constexpr bool has_erase_key        = has_set_erase_key<clean_type>::value;
-    static constexpr bool has_erase_iterator   = has_set_erase_iterator<clean_type>::value;
-    static constexpr bool has_extract          = has_set_extract<clean_type>::value;
-    static constexpr bool has_merge            = has_set_merge<clean_type>::value;
+    static constexpr bool has_find           = has_set_find<clean_type>::value;
+    static constexpr bool has_count          = has_set_count<clean_type>::value;
+    static constexpr bool has_contains       =
+        has_set_contains<clean_type>::value;
+    static constexpr bool has_equal_range    =
+        has_set_equal_range<clean_type>::value;
+    static constexpr bool has_lower_bound    =
+        has_set_lower_bound<clean_type>::value;
+    static constexpr bool has_upper_bound    =
+        has_set_upper_bound<clean_type>::value;
+    static constexpr bool has_insert         =
+        has_set_insert<clean_type>::value;
+    static constexpr bool has_emplace        =
+        has_set_emplace<clean_type>::value;
+    static constexpr bool has_erase_key      =
+        has_set_erase_key<clean_type>::value;
+    static constexpr bool has_erase_iterator =
+        has_set_erase_iterator<clean_type>::value;
+    static constexpr bool has_extract        =
+        has_set_extract<clean_type>::value;
+    static constexpr bool has_merge          = has_set_merge<clean_type>::value;
 
     // --- derived lookup support ---
     static constexpr bool has_range_lookup =
@@ -612,9 +621,11 @@ public:
                         DSetInsertStrategy::unsupported );
 
     static constexpr DSetEraseStrategy erase_strategy =
-        ( has_erase_key                     ? DSetEraseStrategy::erase_key      :
-          ( has_find && has_erase_iterator ) ? DSetEraseStrategy::erase_iterator :
-                                              DSetEraseStrategy::unsupported );
+        ( has_erase_key
+              ? DSetEraseStrategy::erase_key :
+          ( has_find && has_erase_iterator )
+              ? DSetEraseStrategy::erase_iterator :
+                DSetEraseStrategy::unsupported );
 
     // --- aggregate capability ---
     static constexpr bool is_readable =
@@ -629,11 +640,10 @@ public:
 
     // --- shared subframework cross-reference ---
     //   The set's location on the common container axes, taken straight from
-    // the
-    // subframework so a set is described in the same vocabulary as every other
-    // container. (Member names are chosen to not shadow the namespace-scope
-    // enums / traits they draw from - e.g. `canonical` for the overlay,
-    // `grade` for the mutability enum.)
+    // the subframework so a set is described in the same vocabulary as every
+    // other container. (Member names are chosen to not shadow the
+    // namespace-scope enums / traits they draw from - e.g. `canonical` for the
+    // overlay, `grade` for the mutability enum.)
     static constexpr DMultiplicityKind::value multiplicity =
         multiplicity_kind_of<clean_type>::value;
     static constexpr DSortedness               sorted_kind =
@@ -655,12 +665,12 @@ public:
         multiplicity_kind_name(multiplicity);
 };
 
-// ===========================================================================
-// X.   Type extractors
-// ===========================================================================
+
+//==============================================================================
+// 10.  TYPE EXTRACTORS
+//==============================================================================
 //   SFINAE-safe extraction of a set's characteristic member types, each
-// yielding
-// void when the type does not carry it.  Built through the framework's
+// yielding void when the type does not carry it. Built through the framework's
 // extract-or-fall-back macro (emits `<name>` and `<name>_t`).
 
 // set_key_type_of / _t
@@ -884,9 +894,10 @@ concept ClassifiedSet = DSetClass<Type>::is_set;
 // containers' const element iterators give them the element-const access
 // restriction of the spec's Mutability row for free.
 
-// ===========================================================================
-// I.   set  -  monotone unique
-// ===========================================================================
+
+//==============================================================================
+// 11.  SET - MONOTONE UNIQUE
+//==============================================================================
 
 // DSet
 //   class: a sorted, unique-key associative container - the canonical set
@@ -895,7 +906,7 @@ concept ClassifiedSet = DSetClass<Type>::is_set;
 // construction enumeration), unique, flat, dynamic storage, structure-mutable
 // with an element-const access restriction, bidirectional const iteration.
 template<typename Key,
-         typename Compare    = std::less<Key>,
+         typename Compare   = std::less<Key>,
          typename Allocator = std::allocator<Key>>
 class DSet
 {
@@ -921,161 +932,402 @@ public:
     using iterator               = typename underlying_type::iterator;
     using const_iterator         = typename underlying_type::const_iterator;
     using reverse_iterator       = typename underlying_type::reverse_iterator;
-    using const_reverse_iterator = typename underlying_type::const_reverse_iterator;
+    using const_reverse_iterator =
+        typename underlying_type::const_reverse_iterator;
     using node_type              = typename underlying_type::node_type;
 
     // --- constructors ---
 
     DSet() = default;
 
-    explicit DSet(const Compare&   _comp,
-                 const Allocator& _allocator = Allocator())
+    explicit
+    DSet(
+        const Compare&   _comp,
+        const Allocator& _allocator = Allocator()
+    )
         : m_data(_comp, _allocator)
     {}
 
     template<typename InputIt>
-    DSet(InputIt           _first,
-        InputIt           _last,
-        const Compare&   _comp      = Compare(),
-        const Allocator& _allocator = Allocator())
+    DSet(
+        InputIt          _first,
+        InputIt          _last,
+        const Compare&   _comp = Compare(),
+        const Allocator& _allocator = Allocator()
+    )
         : m_data(_first, _last, _comp, _allocator)
     {}
 
-    DSet(std::initializer_list<Key> _init,
-        const Compare&             _comp      = Compare(),
-        const Allocator&           _allocator = Allocator())
+    DSet(
+        std::initializer_list<Key> _init,
+        const Compare&             _comp = Compare(),
+        const Allocator&           _allocator = Allocator()
+    )
         : m_data(_init, _comp, _allocator)
     {}
 
-    DSet(const DSet&) = default;
-    DSet(DSet&&)      = default;
+    DSet(
+        const DSet&
+    ) = default;
 
-    DSet& operator=(const DSet&) = default;
-    DSet& operator=(DSet&&)      = default;
+    DSet(
+        DSet&&
+    ) = default;
+
+    DSet& operator=(
+        const DSet&
+    ) = default;
+
+    DSet& operator=(
+        DSet&&
+    ) = default;
 
     // --- iteration (const traversal only; the element is frozen) ---
 
-    iterator               begin()         noexcept { return m_data.begin();   }
-    const_iterator         begin()   const noexcept { return m_data.begin();   }
-    iterator               end()           noexcept { return m_data.end();     }
-    const_iterator         end()     const noexcept { return m_data.end();     }
-    const_iterator         cbegin()  const noexcept { return m_data.cbegin();  }
-    const_iterator         cend()    const noexcept { return m_data.cend();    }
-    reverse_iterator       rbegin()        noexcept { return m_data.rbegin();  }
-    const_reverse_iterator rbegin()  const noexcept { return m_data.rbegin();  }
-    reverse_iterator       rend()          noexcept { return m_data.rend();    }
-    const_reverse_iterator rend()    const noexcept { return m_data.rend();    }
+    iterator begin() noexcept
+    {
+        return m_data.begin();
+    }
+
+    const_iterator begin() const noexcept
+    {
+        return m_data.begin();
+    }
+
+    iterator end() noexcept
+    {
+        return m_data.end();
+    }
+
+    const_iterator end() const noexcept
+    {
+        return m_data.end();
+    }
+
+    const_iterator cbegin() const noexcept
+    {
+        return m_data.cbegin();
+    }
+
+    const_iterator cend() const noexcept
+    {
+        return m_data.cend();
+    }
+
+    reverse_iterator rbegin() noexcept
+    {
+        return m_data.rbegin();
+    }
+
+    const_reverse_iterator rbegin() const noexcept
+    {
+        return m_data.rbegin();
+    }
+
+    reverse_iterator rend() noexcept
+    {
+        return m_data.rend();
+    }
+
+    const_reverse_iterator rend() const noexcept
+    {
+        return m_data.rend();
+    }
 
     // --- capacity ---
 
-    bool      empty()    const noexcept { return m_data.empty();    }
-    size_type size()     const noexcept { return m_data.size();     }
-    size_type max_size() const noexcept { return m_data.max_size(); }
+    bool empty() const noexcept
+    {
+        return m_data.empty();
+    }
+
+    size_type size() const noexcept
+    {
+        return m_data.size();
+    }
+
+    size_type max_size() const noexcept
+    {
+        return m_data.max_size();
+    }
 
     // --- modifiers ---
 
-    void clear() noexcept { m_data.clear(); }
+    void clear() noexcept
+    {
+        m_data.clear();
+        return;
+    }
 
-    std::pair<iterator, bool> insert(const value_type& _value)
+    std::pair<iterator, bool> insert(
+        const value_type& _value
+    )
     {
         return m_data.insert(_value);
     }
 
-    std::pair<iterator, bool> insert(value_type&& _value)
+    std::pair<iterator, bool> insert(
+        value_type&& _value
+    )
     {
         return m_data.insert(std::move(_value));
     }
 
-    iterator insert(const_iterator    _hint,
-                    const value_type& _value)
+    iterator insert(
+        const_iterator    _hint,
+        const value_type& _value
+    )
     {
         return m_data.insert(_hint, _value);
     }
 
     template<typename InputIt>
-    void insert(InputIt _first,
-                InputIt _last)
+    void insert(
+        InputIt _first,
+        InputIt _last
+    )
     {
         m_data.insert(_first, _last);
+        return;
     }
 
-    void insert(std::initializer_list<value_type> _init)
+    void insert(
+        std::initializer_list<value_type> _init
+    )
     {
         m_data.insert(_init);
+        return;
     }
 
     template<typename... Args>
-    std::pair<iterator, bool> emplace(Args&&... _args)
+    std::pair<iterator, bool> emplace(
+        Args&&... _args
+    )
     {
         return m_data.emplace(std::forward<Args>(_args)...);
     }
 
     template<typename... Args>
-    iterator emplace_hint(const_iterator _hint,
-                          Args&&...     _args)
+    iterator emplace_hint(
+        const_iterator _hint,
+        Args&&...      _args
+    )
     {
         return m_data.emplace_hint(_hint, std::forward<Args>(_args)...);
     }
 
-    iterator  erase(const_iterator _pos)               { return m_data.erase(_pos);          }
-    iterator  erase(const_iterator _first,
-                    const_iterator _last)              { return m_data.erase(_first, _last); }
-    size_type erase(const key_type& _key)              { return m_data.erase(_key);          }
-
-    void swap(DSet& _other) noexcept { m_data.swap(_other.m_data); }
-
-    node_type extract(const_iterator _pos)             { return m_data.extract(_pos); }
-    node_type extract(const key_type& _key)            { return m_data.extract(_key); }
-
-    template<typename Comp2>
-    void merge(std::set<Key, Comp2, Allocator>& _source)
+    iterator erase(
+        const_iterator _pos
+    )
     {
-        m_data.merge(_source);
+        return m_data.erase(_pos);
     }
 
-    void merge(DSet& _source) { m_data.merge(_source.m_data); }
+    iterator erase(
+        const_iterator _first,
+        const_iterator _last
+    )
+    {
+        return m_data.erase(_first, _last);
+    }
+
+    size_type erase(
+        const key_type& _key
+    )
+    {
+        return m_data.erase(_key);
+    }
+
+    void swap(
+        DSet& _other
+    ) noexcept
+    {
+        m_data.swap(_other.m_data);
+        return;
+    }
+
+    node_type extract(
+        const_iterator _pos
+    )
+    {
+        return m_data.extract(_pos);
+    }
+
+    node_type extract(
+        const key_type& _key
+    )
+    {
+        return m_data.extract(_key);
+    }
+
+    template<typename Comp2>
+    void merge(
+        std::set<Key, Comp2, Allocator>& _source
+    )
+    {
+        m_data.merge(_source);
+        return;
+    }
+
+    void merge(
+        DSet& _source
+    )
+    {
+        m_data.merge(_source.m_data);
+        return;
+    }
 
     // --- lookup ---
 
-    size_type      count(const key_type& _key)    const { return m_data.count(_key);     }
-    iterator       find(const key_type& _key)           { return m_data.find(_key);      }
-    const_iterator find(const key_type& _key)     const { return m_data.find(_key);      }
-    bool           contains(const key_type& _key) const { return m_data.count(_key) > 0; }
+    size_type count(
+        const key_type& _key
+    ) const
+    {
+        return m_data.count(_key);
+    }
 
-    std::pair<iterator, iterator>
-    equal_range(const key_type& _key)                   { return m_data.equal_range(_key); }
-    std::pair<const_iterator, const_iterator>
-    equal_range(const key_type& _key)             const { return m_data.equal_range(_key); }
+    iterator find(
+        const key_type& _key
+    )
+    {
+        return m_data.find(_key);
+    }
 
-    iterator       lower_bound(const key_type& _key)       { return m_data.lower_bound(_key); }
-    const_iterator lower_bound(const key_type& _key) const { return m_data.lower_bound(_key); }
-    iterator       upper_bound(const key_type& _key)       { return m_data.upper_bound(_key); }
-    const_iterator upper_bound(const key_type& _key) const { return m_data.upper_bound(_key); }
+    const_iterator find(
+        const key_type& _key
+    ) const
+    {
+        return m_data.find(_key);
+    }
+
+    bool contains(
+        const key_type& _key
+    ) const
+    {
+        return m_data.count(_key) > 0;
+    }
+
+    std::pair<iterator, iterator> equal_range(
+        const key_type& _key
+    )
+    {
+        return m_data.equal_range(_key);
+    }
+
+    std::pair<const_iterator, const_iterator> equal_range(
+        const key_type& _key
+    ) const
+    {
+        return m_data.equal_range(_key);
+    }
+
+    iterator lower_bound(
+        const key_type& _key
+    )
+    {
+        return m_data.lower_bound(_key);
+    }
+
+    const_iterator lower_bound(
+        const key_type& _key
+    ) const
+    {
+        return m_data.lower_bound(_key);
+    }
+
+    iterator upper_bound(
+        const key_type& _key
+    )
+    {
+        return m_data.upper_bound(_key);
+    }
+
+    const_iterator upper_bound(
+        const key_type& _key
+    ) const
+    {
+        return m_data.upper_bound(_key);
+    }
 
     // --- observers ---
 
-    key_compare   key_comp()   const { return m_data.key_comp();   }
-    value_compare value_comp() const { return m_data.value_comp(); }
+    key_compare key_comp() const
+    {
+        return m_data.key_comp();
+    }
+
+    value_compare value_comp() const
+    {
+        return m_data.value_comp();
+    }
 
     // --- comparison operators ---
 
-    friend bool operator==(const DSet& _lhs, const DSet& _rhs) { return _lhs.m_data == _rhs.m_data; }
-    friend bool operator!=(const DSet& _lhs, const DSet& _rhs) { return _lhs.m_data != _rhs.m_data; }
-    friend bool operator< (const DSet& _lhs, const DSet& _rhs) { return _lhs.m_data <  _rhs.m_data; }
-    friend bool operator<=(const DSet& _lhs, const DSet& _rhs) { return _lhs.m_data <= _rhs.m_data; }
-    friend bool operator> (const DSet& _lhs, const DSet& _rhs) { return _lhs.m_data >  _rhs.m_data; }
-    friend bool operator>=(const DSet& _lhs, const DSet& _rhs) { return _lhs.m_data >= _rhs.m_data; }
+    friend
+    bool operator==(
+        const DSet& _lhs,
+        const DSet& _rhs
+    )
+    {
+        return _lhs.m_data == _rhs.m_data;
+    }
+
+    friend
+    bool operator!=(
+        const DSet& _lhs,
+        const DSet& _rhs
+    )
+    {
+        return _lhs.m_data != _rhs.m_data;
+    }
+
+    friend
+    bool operator<(
+        const DSet& _lhs,
+        const DSet& _rhs
+    )
+    {
+        return _lhs.m_data < _rhs.m_data;
+    }
+
+    friend
+    bool operator<=(
+        const DSet& _lhs,
+        const DSet& _rhs
+    )
+    {
+        return _lhs.m_data <= _rhs.m_data;
+    }
+
+    friend
+    bool operator>(
+        const DSet& _lhs,
+        const DSet& _rhs
+    )
+    {
+        return _lhs.m_data > _rhs.m_data;
+    }
+
+    friend
+    bool operator>=(
+        const DSet& _lhs,
+        const DSet& _rhs
+    )
+    {
+        return _lhs.m_data >= _rhs.m_data;
+    }
 };
 
 // old name, until 0.9.0-rc.1
 template<typename Key,
-         typename Compare    = std::less<Key>,
+         typename Compare   = std::less<Key>,
          typename Allocator = std::allocator<Key>>
 using set = DSet<Key, Compare, Allocator>;
 
-// ===========================================================================
-// II.  multiset  -  monotone multi
-// ===========================================================================
+
+//==============================================================================
+// 12.  MULTISET - MONOTONE MULTI
+//==============================================================================
 
 // DMultiset
 //   class: a sorted associative container admitting duplicate keys - the
@@ -1083,7 +1335,7 @@ using set = DSet<Key, Compare, Allocator>;
 // Classifies as: set-like, monotone, multi, flat, dynamic, structure-mutable
 // (element-const), bidirectional const iteration.
 template<typename Key,
-         typename Compare    = std::less<Key>,
+         typename Compare   = std::less<Key>,
          typename Allocator = std::allocator<Key>>
 class DMultiset
 {
@@ -1109,148 +1361,405 @@ public:
     using iterator               = typename underlying_type::iterator;
     using const_iterator         = typename underlying_type::const_iterator;
     using reverse_iterator       = typename underlying_type::reverse_iterator;
-    using const_reverse_iterator = typename underlying_type::const_reverse_iterator;
+    using const_reverse_iterator =
+        typename underlying_type::const_reverse_iterator;
     using node_type              = typename underlying_type::node_type;
 
     // --- constructors ---
 
     DMultiset() = default;
 
-    explicit DMultiset(const Compare&   _comp,
-                      const Allocator& _allocator = Allocator())
+    explicit
+    DMultiset(
+        const Compare&   _comp,
+        const Allocator& _allocator = Allocator()
+    )
         : m_data(_comp, _allocator)
     {}
 
     template<typename InputIt>
-    DMultiset(InputIt           _first,
-             InputIt           _last,
-             const Compare&   _comp      = Compare(),
-             const Allocator& _allocator = Allocator())
+    DMultiset(
+        InputIt          _first,
+        InputIt          _last,
+        const Compare&   _comp = Compare(),
+        const Allocator& _allocator = Allocator()
+    )
         : m_data(_first, _last, _comp, _allocator)
     {}
 
-    DMultiset(std::initializer_list<Key> _init,
-             const Compare&             _comp      = Compare(),
-             const Allocator&           _allocator = Allocator())
+    DMultiset(
+        std::initializer_list<Key> _init,
+        const Compare&             _comp = Compare(),
+        const Allocator&           _allocator = Allocator()
+    )
         : m_data(_init, _comp, _allocator)
     {}
 
-    DMultiset(const DMultiset&) = default;
-    DMultiset(DMultiset&&)      = default;
+    DMultiset(
+        const DMultiset&
+    ) = default;
 
-    DMultiset& operator=(const DMultiset&) = default;
-    DMultiset& operator=(DMultiset&&)      = default;
+    DMultiset(
+        DMultiset&&
+    ) = default;
+
+    DMultiset& operator=(
+        const DMultiset&
+    ) = default;
+
+    DMultiset& operator=(
+        DMultiset&&
+    ) = default;
 
     // --- iteration ---
 
-    iterator               begin()         noexcept { return m_data.begin();   }
-    const_iterator         begin()   const noexcept { return m_data.begin();   }
-    iterator               end()           noexcept { return m_data.end();     }
-    const_iterator         end()     const noexcept { return m_data.end();     }
-    const_iterator         cbegin()  const noexcept { return m_data.cbegin();  }
-    const_iterator         cend()    const noexcept { return m_data.cend();    }
-    reverse_iterator       rbegin()        noexcept { return m_data.rbegin();  }
-    const_reverse_iterator rbegin()  const noexcept { return m_data.rbegin();  }
-    reverse_iterator       rend()          noexcept { return m_data.rend();    }
-    const_reverse_iterator rend()    const noexcept { return m_data.rend();    }
+    iterator begin() noexcept
+    {
+        return m_data.begin();
+    }
+
+    const_iterator begin() const noexcept
+    {
+        return m_data.begin();
+    }
+
+    iterator end() noexcept
+    {
+        return m_data.end();
+    }
+
+    const_iterator end() const noexcept
+    {
+        return m_data.end();
+    }
+
+    const_iterator cbegin() const noexcept
+    {
+        return m_data.cbegin();
+    }
+
+    const_iterator cend() const noexcept
+    {
+        return m_data.cend();
+    }
+
+    reverse_iterator rbegin() noexcept
+    {
+        return m_data.rbegin();
+    }
+
+    const_reverse_iterator rbegin() const noexcept
+    {
+        return m_data.rbegin();
+    }
+
+    reverse_iterator rend() noexcept
+    {
+        return m_data.rend();
+    }
+
+    const_reverse_iterator rend() const noexcept
+    {
+        return m_data.rend();
+    }
 
     // --- capacity ---
 
-    bool      empty()    const noexcept { return m_data.empty();    }
-    size_type size()     const noexcept { return m_data.size();     }
-    size_type max_size() const noexcept { return m_data.max_size(); }
+    bool empty() const noexcept
+    {
+        return m_data.empty();
+    }
+
+    size_type size() const noexcept
+    {
+        return m_data.size();
+    }
+
+    size_type max_size() const noexcept
+    {
+        return m_data.max_size();
+    }
 
     // --- modifiers ---
-    //   NOTE: the single-element insert returns a plain iterator (no bool),
-    // the
+    //   NOTE: the single-element insert returns a plain iterator (no bool), the
     // structural mark that separates multiset from set semantics for the
     // multiplicity classifier (has_unique_insert).
 
-    void clear() noexcept { m_data.clear(); }
+    void clear() noexcept
+    {
+        m_data.clear();
+        return;
+    }
 
-    iterator insert(const value_type& _value)         { return m_data.insert(_value);            }
-    iterator insert(value_type&& _value)              { return m_data.insert(std::move(_value));  }
-    iterator insert(const_iterator    _hint,
-                    const value_type& _value)         { return m_data.insert(_hint, _value);     }
+    iterator insert(
+        const value_type& _value
+    )
+    {
+        return m_data.insert(_value);
+    }
+
+    iterator insert(
+        value_type&& _value
+    )
+    {
+        return m_data.insert(std::move(_value));
+    }
+
+    iterator insert(
+        const_iterator    _hint,
+        const value_type& _value
+    )
+    {
+        return m_data.insert(_hint, _value);
+    }
 
     template<typename InputIt>
-    void insert(InputIt _first,
-                InputIt _last)                       { m_data.insert(_first, _last); }
+    void insert(
+        InputIt _first,
+        InputIt _last
+    )
+    {
+        m_data.insert(_first, _last);
+        return;
+    }
 
-    void insert(std::initializer_list<value_type> _init) { m_data.insert(_init); }
+    void insert(
+        std::initializer_list<value_type> _init
+    )
+    {
+        m_data.insert(_init);
+        return;
+    }
 
     template<typename... Args>
-    iterator emplace(Args&&... _args)
+    iterator emplace(
+        Args&&... _args
+    )
     {
         return m_data.emplace(std::forward<Args>(_args)...);
     }
 
     template<typename... Args>
-    iterator emplace_hint(const_iterator _hint,
-                          Args&&...     _args)
+    iterator emplace_hint(
+        const_iterator _hint,
+        Args&&...      _args
+    )
     {
         return m_data.emplace_hint(_hint, std::forward<Args>(_args)...);
     }
 
-    iterator  erase(const_iterator _pos)               { return m_data.erase(_pos);          }
-    iterator  erase(const_iterator _first,
-                    const_iterator _last)              { return m_data.erase(_first, _last); }
-    size_type erase(const key_type& _key)              { return m_data.erase(_key);          }
-
-    void swap(DMultiset& _other) noexcept { m_data.swap(_other.m_data); }
-
-    node_type extract(const_iterator _pos)             { return m_data.extract(_pos); }
-    node_type extract(const key_type& _key)            { return m_data.extract(_key); }
-
-    template<typename Comp2>
-    void merge(std::multiset<Key, Comp2, Allocator>& _source)
+    iterator erase(
+        const_iterator _pos
+    )
     {
-        m_data.merge(_source);
+        return m_data.erase(_pos);
     }
 
-    void merge(DMultiset& _source) { m_data.merge(_source.m_data); }
+    iterator erase(
+        const_iterator _first,
+        const_iterator _last
+    )
+    {
+        return m_data.erase(_first, _last);
+    }
+
+    size_type erase(
+        const key_type& _key
+    )
+    {
+        return m_data.erase(_key);
+    }
+
+    void swap(
+        DMultiset& _other
+    ) noexcept
+    {
+        m_data.swap(_other.m_data);
+        return;
+    }
+
+    node_type extract(
+        const_iterator _pos
+    )
+    {
+        return m_data.extract(_pos);
+    }
+
+    node_type extract(
+        const key_type& _key
+    )
+    {
+        return m_data.extract(_key);
+    }
+
+    template<typename Comp2>
+    void merge(
+        std::multiset<Key, Comp2, Allocator>& _source
+    )
+    {
+        m_data.merge(_source);
+        return;
+    }
+
+    void merge(
+        DMultiset& _source
+    )
+    {
+        m_data.merge(_source.m_data);
+        return;
+    }
 
     // --- lookup ---
 
-    size_type      count(const key_type& _key)    const { return m_data.count(_key);     }
-    iterator       find(const key_type& _key)           { return m_data.find(_key);      }
-    const_iterator find(const key_type& _key)     const { return m_data.find(_key);      }
-    bool           contains(const key_type& _key) const { return m_data.count(_key) > 0; }
+    size_type count(
+        const key_type& _key
+    ) const
+    {
+        return m_data.count(_key);
+    }
 
-    std::pair<iterator, iterator>
-    equal_range(const key_type& _key)                   { return m_data.equal_range(_key); }
-    std::pair<const_iterator, const_iterator>
-    equal_range(const key_type& _key)             const { return m_data.equal_range(_key); }
+    iterator find(
+        const key_type& _key
+    )
+    {
+        return m_data.find(_key);
+    }
 
-    iterator       lower_bound(const key_type& _key)       { return m_data.lower_bound(_key); }
-    const_iterator lower_bound(const key_type& _key) const { return m_data.lower_bound(_key); }
-    iterator       upper_bound(const key_type& _key)       { return m_data.upper_bound(_key); }
-    const_iterator upper_bound(const key_type& _key) const { return m_data.upper_bound(_key); }
+    const_iterator find(
+        const key_type& _key
+    ) const
+    {
+        return m_data.find(_key);
+    }
+
+    bool contains(
+        const key_type& _key
+    ) const
+    {
+        return m_data.count(_key) > 0;
+    }
+
+    std::pair<iterator, iterator> equal_range(
+        const key_type& _key
+    )
+    {
+        return m_data.equal_range(_key);
+    }
+
+    std::pair<const_iterator, const_iterator> equal_range(
+        const key_type& _key
+    ) const
+    {
+        return m_data.equal_range(_key);
+    }
+
+    iterator lower_bound(
+        const key_type& _key
+    )
+    {
+        return m_data.lower_bound(_key);
+    }
+
+    const_iterator lower_bound(
+        const key_type& _key
+    ) const
+    {
+        return m_data.lower_bound(_key);
+    }
+
+    iterator upper_bound(
+        const key_type& _key
+    )
+    {
+        return m_data.upper_bound(_key);
+    }
+
+    const_iterator upper_bound(
+        const key_type& _key
+    ) const
+    {
+        return m_data.upper_bound(_key);
+    }
 
     // --- observers ---
 
-    key_compare   key_comp()   const { return m_data.key_comp();   }
-    value_compare value_comp() const { return m_data.value_comp(); }
+    key_compare key_comp() const
+    {
+        return m_data.key_comp();
+    }
+
+    value_compare value_comp() const
+    {
+        return m_data.value_comp();
+    }
 
     // --- comparison operators ---
 
-    friend bool operator==(const DMultiset& _lhs, const DMultiset& _rhs) { return _lhs.m_data == _rhs.m_data; }
-    friend bool operator!=(const DMultiset& _lhs, const DMultiset& _rhs) { return _lhs.m_data != _rhs.m_data; }
-    friend bool operator< (const DMultiset& _lhs, const DMultiset& _rhs) { return _lhs.m_data <  _rhs.m_data; }
-    friend bool operator<=(const DMultiset& _lhs, const DMultiset& _rhs) { return _lhs.m_data <= _rhs.m_data; }
-    friend bool operator> (const DMultiset& _lhs, const DMultiset& _rhs) { return _lhs.m_data >  _rhs.m_data; }
-    friend bool operator>=(const DMultiset& _lhs, const DMultiset& _rhs) { return _lhs.m_data >= _rhs.m_data; }
+    friend
+    bool operator==(
+        const DMultiset& _lhs,
+        const DMultiset& _rhs
+    )
+    {
+        return _lhs.m_data == _rhs.m_data;
+    }
+
+    friend
+    bool operator!=(
+        const DMultiset& _lhs,
+        const DMultiset& _rhs
+    )
+    {
+        return _lhs.m_data != _rhs.m_data;
+    }
+
+    friend
+    bool operator<(
+        const DMultiset& _lhs,
+        const DMultiset& _rhs
+    )
+    {
+        return _lhs.m_data < _rhs.m_data;
+    }
+
+    friend
+    bool operator<=(
+        const DMultiset& _lhs,
+        const DMultiset& _rhs
+    )
+    {
+        return _lhs.m_data <= _rhs.m_data;
+    }
+
+    friend
+    bool operator>(
+        const DMultiset& _lhs,
+        const DMultiset& _rhs
+    )
+    {
+        return _lhs.m_data > _rhs.m_data;
+    }
+
+    friend
+    bool operator>=(
+        const DMultiset& _lhs,
+        const DMultiset& _rhs
+    )
+    {
+        return _lhs.m_data >= _rhs.m_data;
+    }
 };
 
 // old name, until 0.9.0-rc.1
 template<typename Key,
-         typename Compare    = std::less<Key>,
+         typename Compare   = std::less<Key>,
          typename Allocator = std::allocator<Key>>
 using multiset = DMultiset<Key, Compare, Allocator>;
 
-// ===========================================================================
-// III. unordered_set  -  hashed unique
-// ===========================================================================
+
+//==============================================================================
+// 13.  unordered_set - HASHED UNIQUE
+//==============================================================================
 
 // DUnorderedSet
 //   class: a hash-based unique-key associative container - the set overlay
@@ -1258,8 +1767,8 @@ using multiset = DMultiset<Key, Compare, Allocator>;
 // identity, NO monotone enumeration - hash-ordered), unique, flat, dynamic,
 // structure-mutable (element-const), forward const iteration.
 template<typename Key,
-         typename Hash       = std::hash<Key>,
-         typename KeyEqual   = std::equal_to<Key>,
+         typename Hash      = std::hash<Key>,
+         typename KeyEqual  = std::equal_to<Key>,
          typename Allocator = std::allocator<Key>>
 class DUnorderedSet
 {
@@ -1290,143 +1799,370 @@ public:
 
     DUnorderedSet() = default;
 
-    explicit DUnorderedSet(
-        size_type         _bucket_count,
-        const Hash&      _hash      = Hash(),
-        const KeyEqual&  _equal     = KeyEqual(),
-        const Allocator& _allocator = Allocator())
+    explicit
+    DUnorderedSet(
+        size_type        _bucket_count,
+        const Hash&      _hash = Hash(),
+        const KeyEqual&  _equal = KeyEqual(),
+        const Allocator& _allocator = Allocator()
+    )
         : m_data(_bucket_count, _hash, _equal, _allocator)
     {}
 
     template<typename InputIt>
     DUnorderedSet(
-        InputIt           _first,
-        InputIt           _last,
-        size_type         _bucket_count = 0,
-        const Hash&      _hash         = Hash(),
-        const KeyEqual&  _equal        = KeyEqual(),
-        const Allocator& _allocator    = Allocator())
+        InputIt          _first,
+        InputIt          _last,
+        size_type        _bucket_count = 0,
+        const Hash&      _hash = Hash(),
+        const KeyEqual&  _equal = KeyEqual(),
+        const Allocator& _allocator = Allocator()
+    )
         : m_data(_first, _last, _bucket_count, _hash, _equal, _allocator)
     {}
 
     DUnorderedSet(
         std::initializer_list<Key> _init,
-        size_type                   _bucket_count = 0,
-        const Hash&                _hash         = Hash(),
-        const KeyEqual&            _equal        = KeyEqual(),
-        const Allocator&           _allocator    = Allocator())
+        size_type                  _bucket_count = 0,
+        const Hash&                _hash = Hash(),
+        const KeyEqual&            _equal = KeyEqual(),
+        const Allocator&           _allocator = Allocator()
+    )
         : m_data(_init, _bucket_count, _hash, _equal, _allocator)
     {}
 
-    DUnorderedSet(const DUnorderedSet&) = default;
-    DUnorderedSet(DUnorderedSet&&)      = default;
+    DUnorderedSet(
+        const DUnorderedSet&
+    ) = default;
 
-    DUnorderedSet& operator=(const DUnorderedSet&) = default;
-    DUnorderedSet& operator=(DUnorderedSet&&)      = default;
+    DUnorderedSet(
+        DUnorderedSet&&
+    ) = default;
+
+    DUnorderedSet& operator=(
+        const DUnorderedSet&
+    ) = default;
+
+    DUnorderedSet& operator=(
+        DUnorderedSet&&
+    ) = default;
 
     // --- iteration ---
 
-    iterator       begin()        noexcept { return m_data.begin();  }
-    const_iterator begin()  const noexcept { return m_data.begin();  }
-    iterator       end()          noexcept { return m_data.end();    }
-    const_iterator end()    const noexcept { return m_data.end();    }
-    const_iterator cbegin() const noexcept { return m_data.cbegin(); }
-    const_iterator cend()   const noexcept { return m_data.cend();   }
+    iterator begin() noexcept
+    {
+        return m_data.begin();
+    }
+
+    const_iterator begin() const noexcept
+    {
+        return m_data.begin();
+    }
+
+    iterator end() noexcept
+    {
+        return m_data.end();
+    }
+
+    const_iterator end() const noexcept
+    {
+        return m_data.end();
+    }
+
+    const_iterator cbegin() const noexcept
+    {
+        return m_data.cbegin();
+    }
+
+    const_iterator cend() const noexcept
+    {
+        return m_data.cend();
+    }
 
     // --- capacity ---
 
-    bool      empty()    const noexcept { return m_data.empty();    }
-    size_type size()     const noexcept { return m_data.size();     }
-    size_type max_size() const noexcept { return m_data.max_size(); }
+    bool empty() const noexcept
+    {
+        return m_data.empty();
+    }
+
+    size_type size() const noexcept
+    {
+        return m_data.size();
+    }
+
+    size_type max_size() const noexcept
+    {
+        return m_data.max_size();
+    }
 
     // --- modifiers ---
 
-    void clear() noexcept { m_data.clear(); }
+    void clear() noexcept
+    {
+        m_data.clear();
+        return;
+    }
 
-    std::pair<iterator, bool> insert(const value_type& _value) { return m_data.insert(_value);            }
-    std::pair<iterator, bool> insert(value_type&& _value)      { return m_data.insert(std::move(_value)); }
-    iterator insert(const_iterator    _hint,
-                    const value_type& _value)                  { return m_data.insert(_hint, _value);     }
+    std::pair<iterator, bool> insert(
+        const value_type& _value
+    )
+    {
+        return m_data.insert(_value);
+    }
+
+    std::pair<iterator, bool> insert(
+        value_type&& _value
+    )
+    {
+        return m_data.insert(std::move(_value));
+    }
+
+    iterator insert(
+        const_iterator    _hint,
+        const value_type& _value
+    )
+    {
+        return m_data.insert(_hint, _value);
+    }
 
     template<typename InputIt>
-    void insert(InputIt _first,
-                InputIt _last)                                { m_data.insert(_first, _last); }
+    void insert(
+        InputIt _first,
+        InputIt _last
+    )
+    {
+        m_data.insert(_first, _last);
+        return;
+    }
 
-    void insert(std::initializer_list<value_type> _init) { m_data.insert(_init); }
+    void insert(
+        std::initializer_list<value_type> _init
+    )
+    {
+        m_data.insert(_init);
+        return;
+    }
 
     template<typename... Args>
-    std::pair<iterator, bool> emplace(Args&&... _args)
+    std::pair<iterator, bool> emplace(
+        Args&&... _args
+    )
     {
         return m_data.emplace(std::forward<Args>(_args)...);
     }
 
     template<typename... Args>
-    iterator emplace_hint(const_iterator _hint,
-                          Args&&...     _args)
+    iterator emplace_hint(
+        const_iterator _hint,
+        Args&&...      _args
+    )
     {
         return m_data.emplace_hint(_hint, std::forward<Args>(_args)...);
     }
 
-    iterator  erase(const_iterator _pos)               { return m_data.erase(_pos);          }
-    iterator  erase(const_iterator _first,
-                    const_iterator _last)              { return m_data.erase(_first, _last); }
-    size_type erase(const key_type& _key)              { return m_data.erase(_key);          }
+    iterator erase(
+        const_iterator _pos
+    )
+    {
+        return m_data.erase(_pos);
+    }
 
-    void swap(DUnorderedSet& _other) noexcept { m_data.swap(_other.m_data); }
+    iterator erase(
+        const_iterator _first,
+        const_iterator _last
+    )
+    {
+        return m_data.erase(_first, _last);
+    }
 
-    node_type extract(const_iterator _pos)             { return m_data.extract(_pos); }
-    node_type extract(const key_type& _key)            { return m_data.extract(_key); }
+    size_type erase(
+        const key_type& _key
+    )
+    {
+        return m_data.erase(_key);
+    }
 
-    void merge(DUnorderedSet& _source) { m_data.merge(_source.m_data); }
+    void swap(
+        DUnorderedSet& _other
+    ) noexcept
+    {
+        m_data.swap(_other.m_data);
+        return;
+    }
+
+    node_type extract(
+        const_iterator _pos
+    )
+    {
+        return m_data.extract(_pos);
+    }
+
+    node_type extract(
+        const key_type& _key
+    )
+    {
+        return m_data.extract(_key);
+    }
+
+    void merge(
+        DUnorderedSet& _source
+    )
+    {
+        m_data.merge(_source.m_data);
+        return;
+    }
 
     // --- lookup ---
 
-    size_type      count(const key_type& _key)    const { return m_data.count(_key);     }
-    iterator       find(const key_type& _key)           { return m_data.find(_key);      }
-    const_iterator find(const key_type& _key)     const { return m_data.find(_key);      }
-    bool           contains(const key_type& _key) const { return m_data.count(_key) > 0; }
+    size_type count(
+        const key_type& _key
+    ) const
+    {
+        return m_data.count(_key);
+    }
 
-    std::pair<iterator, iterator>
-    equal_range(const key_type& _key)                   { return m_data.equal_range(_key); }
-    std::pair<const_iterator, const_iterator>
-    equal_range(const key_type& _key)             const { return m_data.equal_range(_key); }
+    iterator find(
+        const key_type& _key
+    )
+    {
+        return m_data.find(_key);
+    }
+
+    const_iterator find(
+        const key_type& _key
+    ) const
+    {
+        return m_data.find(_key);
+    }
+
+    bool contains(
+        const key_type& _key
+    ) const
+    {
+        return m_data.count(_key) > 0;
+    }
+
+    std::pair<iterator, iterator> equal_range(
+        const key_type& _key
+    )
+    {
+        return m_data.equal_range(_key);
+    }
+
+    std::pair<const_iterator, const_iterator> equal_range(
+        const key_type& _key
+    ) const
+    {
+        return m_data.equal_range(_key);
+    }
 
     // --- bucket interface ---
 
-    size_type bucket_count()               const { return m_data.bucket_count();     }
-    size_type max_bucket_count()           const { return m_data.max_bucket_count(); }
-    size_type bucket_size(size_type _n)    const { return m_data.bucket_size(_n);    }
-    size_type bucket(const key_type& _key) const { return m_data.bucket(_key);       }
+    size_type bucket_count() const
+    {
+        return m_data.bucket_count();
+    }
+
+    size_type max_bucket_count() const
+    {
+        return m_data.max_bucket_count();
+    }
+
+    size_type bucket_size(
+        size_type _n
+    ) const
+    {
+        return m_data.bucket_size(_n);
+    }
+
+    size_type bucket(
+        const key_type& _key
+    ) const
+    {
+        return m_data.bucket(_key);
+    }
 
     // --- hash policy ---
 
-    float load_factor()               const { return m_data.load_factor();     }
-    float max_load_factor()           const { return m_data.max_load_factor(); }
-    void  max_load_factor(float _mlf)       { m_data.max_load_factor(_mlf);    }
-    void  rehash(size_type _count)          { m_data.rehash(_count);           }
-    void  reserve(size_type _count)         { m_data.reserve(_count);          }
+    float load_factor() const
+    {
+        return m_data.load_factor();
+    }
+
+    float max_load_factor() const
+    {
+        return m_data.max_load_factor();
+    }
+
+    void max_load_factor(
+        float _mlf
+    )
+    {
+        m_data.max_load_factor(_mlf);
+        return;
+    }
+
+    void rehash(
+        size_type _count
+    )
+    {
+        m_data.rehash(_count);
+        return;
+    }
+
+    void reserve(
+        size_type _count
+    )
+    {
+        m_data.reserve(_count);
+        return;
+    }
 
     // --- observers ---
 
-    hasher    hash_function() const { return m_data.hash_function(); }
-    key_equal key_eq()        const { return m_data.key_eq();        }
+    hasher hash_function() const
+    {
+        return m_data.hash_function();
+    }
+
+    key_equal key_eq() const
+    {
+        return m_data.key_eq();
+    }
 
     // --- comparison operators ---
 
-    friend bool operator==(const DUnorderedSet& _lhs, const DUnorderedSet& _rhs) { return _lhs.m_data == _rhs.m_data; }
-    friend bool operator!=(const DUnorderedSet& _lhs, const DUnorderedSet& _rhs) { return _lhs.m_data != _rhs.m_data; }
+    friend
+    bool operator==(
+        const DUnorderedSet& _lhs,
+        const DUnorderedSet& _rhs
+    )
+    {
+        return _lhs.m_data == _rhs.m_data;
+    }
+
+    friend
+    bool operator!=(
+        const DUnorderedSet& _lhs,
+        const DUnorderedSet& _rhs
+    )
+    {
+        return _lhs.m_data != _rhs.m_data;
+    }
 };
 
 // old name, until 0.9.0-rc.1
 template<typename Key,
-         typename Hash       = std::hash<Key>,
-         typename KeyEqual   = std::equal_to<Key>,
+         typename Hash      = std::hash<Key>,
+         typename KeyEqual  = std::equal_to<Key>,
          typename Allocator = std::allocator<Key>>
 using unordered_set = DUnorderedSet<Key, Hash, KeyEqual, Allocator>;
 
-// ===========================================================================
-// IV.  unordered_multiset  -  hashed multi
-// ===========================================================================
+
+//==============================================================================
+// 14.  unordered_multiset - HASHED MULTI
+//==============================================================================
 
 // DUnorderedMultiset
 //   class: a hash-based associative container admitting duplicate keys - the
@@ -1434,13 +2170,14 @@ using unordered_set = DUnorderedSet<Key, Hash, KeyEqual, Allocator>;
 // set-like, unordered (hash-ordered), multi, flat, dynamic, structure-mutable
 // (element-const), forward const iteration.
 template<typename Key,
-         typename Hash       = std::hash<Key>,
-         typename KeyEqual   = std::equal_to<Key>,
+         typename Hash      = std::hash<Key>,
+         typename KeyEqual  = std::equal_to<Key>,
          typename Allocator = std::allocator<Key>>
 class DUnorderedMultiset
 {
 private:
-    using underlying_type = std::unordered_multiset<Key, Hash, KeyEqual, Allocator>;
+    using underlying_type =
+        std::unordered_multiset<Key, Hash, KeyEqual, Allocator>;
 
     underlying_type m_data;
 
@@ -1466,137 +2203,363 @@ public:
 
     DUnorderedMultiset() = default;
 
-    explicit DUnorderedMultiset(
-        size_type         _bucket_count,
-        const Hash&      _hash      = Hash(),
-        const KeyEqual&  _equal     = KeyEqual(),
-        const Allocator& _allocator = Allocator())
+    explicit
+    DUnorderedMultiset(
+        size_type        _bucket_count,
+        const Hash&      _hash = Hash(),
+        const KeyEqual&  _equal = KeyEqual(),
+        const Allocator& _allocator = Allocator()
+    )
         : m_data(_bucket_count, _hash, _equal, _allocator)
     {}
 
     template<typename InputIt>
     DUnorderedMultiset(
-        InputIt           _first,
-        InputIt           _last,
-        size_type         _bucket_count = 0,
-        const Hash&      _hash         = Hash(),
-        const KeyEqual&  _equal        = KeyEqual(),
-        const Allocator& _allocator    = Allocator())
+        InputIt          _first,
+        InputIt          _last,
+        size_type        _bucket_count = 0,
+        const Hash&      _hash = Hash(),
+        const KeyEqual&  _equal = KeyEqual(),
+        const Allocator& _allocator = Allocator()
+    )
         : m_data(_first, _last, _bucket_count, _hash, _equal, _allocator)
     {}
 
     DUnorderedMultiset(
         std::initializer_list<Key> _init,
-        size_type                   _bucket_count = 0,
-        const Hash&                _hash         = Hash(),
-        const KeyEqual&            _equal        = KeyEqual(),
-        const Allocator&           _allocator    = Allocator())
+        size_type                  _bucket_count = 0,
+        const Hash&                _hash = Hash(),
+        const KeyEqual&            _equal = KeyEqual(),
+        const Allocator&           _allocator = Allocator()
+    )
         : m_data(_init, _bucket_count, _hash, _equal, _allocator)
     {}
 
-    DUnorderedMultiset(const DUnorderedMultiset&) = default;
-    DUnorderedMultiset(DUnorderedMultiset&&)      = default;
+    DUnorderedMultiset(
+        const DUnorderedMultiset&
+    ) = default;
 
-    DUnorderedMultiset& operator=(const DUnorderedMultiset&) = default;
-    DUnorderedMultiset& operator=(DUnorderedMultiset&&)      = default;
+    DUnorderedMultiset(
+        DUnorderedMultiset&&
+    ) = default;
+
+    DUnorderedMultiset& operator=(
+        const DUnorderedMultiset&
+    ) = default;
+
+    DUnorderedMultiset& operator=(
+        DUnorderedMultiset&&
+    ) = default;
 
     // --- iteration ---
 
-    iterator       begin()        noexcept { return m_data.begin();  }
-    const_iterator begin()  const noexcept { return m_data.begin();  }
-    iterator       end()          noexcept { return m_data.end();    }
-    const_iterator end()    const noexcept { return m_data.end();    }
-    const_iterator cbegin() const noexcept { return m_data.cbegin(); }
-    const_iterator cend()   const noexcept { return m_data.cend();   }
+    iterator begin() noexcept
+    {
+        return m_data.begin();
+    }
+
+    const_iterator begin() const noexcept
+    {
+        return m_data.begin();
+    }
+
+    iterator end() noexcept
+    {
+        return m_data.end();
+    }
+
+    const_iterator end() const noexcept
+    {
+        return m_data.end();
+    }
+
+    const_iterator cbegin() const noexcept
+    {
+        return m_data.cbegin();
+    }
+
+    const_iterator cend() const noexcept
+    {
+        return m_data.cend();
+    }
 
     // --- capacity ---
 
-    bool      empty()    const noexcept { return m_data.empty();    }
-    size_type size()     const noexcept { return m_data.size();     }
-    size_type max_size() const noexcept { return m_data.max_size(); }
+    bool empty() const noexcept
+    {
+        return m_data.empty();
+    }
+
+    size_type size() const noexcept
+    {
+        return m_data.size();
+    }
+
+    size_type max_size() const noexcept
+    {
+        return m_data.max_size();
+    }
 
     // --- modifiers (single-element insert returns a plain iterator) ---
 
-    void clear() noexcept { m_data.clear(); }
+    void clear() noexcept
+    {
+        m_data.clear();
+        return;
+    }
 
-    iterator insert(const value_type& _value)         { return m_data.insert(_value);            }
-    iterator insert(value_type&& _value)              { return m_data.insert(std::move(_value));  }
-    iterator insert(const_iterator    _hint,
-                    const value_type& _value)         { return m_data.insert(_hint, _value);     }
+    iterator insert(
+        const value_type& _value
+    )
+    {
+        return m_data.insert(_value);
+    }
+
+    iterator insert(
+        value_type&& _value
+    )
+    {
+        return m_data.insert(std::move(_value));
+    }
+
+    iterator insert(
+        const_iterator    _hint,
+        const value_type& _value
+    )
+    {
+        return m_data.insert(_hint, _value);
+    }
 
     template<typename InputIt>
-    void insert(InputIt _first,
-                InputIt _last)                       { m_data.insert(_first, _last); }
+    void insert(
+        InputIt _first,
+        InputIt _last
+    )
+    {
+        m_data.insert(_first, _last);
+        return;
+    }
 
-    void insert(std::initializer_list<value_type> _init) { m_data.insert(_init); }
+    void insert(
+        std::initializer_list<value_type> _init
+    )
+    {
+        m_data.insert(_init);
+        return;
+    }
 
     template<typename... Args>
-    iterator emplace(Args&&... _args)
+    iterator emplace(
+        Args&&... _args
+    )
     {
         return m_data.emplace(std::forward<Args>(_args)...);
     }
 
     template<typename... Args>
-    iterator emplace_hint(const_iterator _hint,
-                          Args&&...     _args)
+    iterator emplace_hint(
+        const_iterator _hint,
+        Args&&...      _args
+    )
     {
         return m_data.emplace_hint(_hint, std::forward<Args>(_args)...);
     }
 
-    iterator  erase(const_iterator _pos)               { return m_data.erase(_pos);          }
-    iterator  erase(const_iterator _first,
-                    const_iterator _last)              { return m_data.erase(_first, _last); }
-    size_type erase(const key_type& _key)              { return m_data.erase(_key);          }
+    iterator erase(
+        const_iterator _pos
+    )
+    {
+        return m_data.erase(_pos);
+    }
 
-    void swap(DUnorderedMultiset& _other) noexcept { m_data.swap(_other.m_data); }
+    iterator erase(
+        const_iterator _first,
+        const_iterator _last
+    )
+    {
+        return m_data.erase(_first, _last);
+    }
 
-    node_type extract(const_iterator _pos)             { return m_data.extract(_pos); }
-    node_type extract(const key_type& _key)            { return m_data.extract(_key); }
+    size_type erase(
+        const key_type& _key
+    )
+    {
+        return m_data.erase(_key);
+    }
 
-    void merge(DUnorderedMultiset& _source) { m_data.merge(_source.m_data); }
+    void swap(
+        DUnorderedMultiset& _other
+    ) noexcept
+    {
+        m_data.swap(_other.m_data);
+        return;
+    }
+
+    node_type extract(
+        const_iterator _pos
+    )
+    {
+        return m_data.extract(_pos);
+    }
+
+    node_type extract(
+        const key_type& _key
+    )
+    {
+        return m_data.extract(_key);
+    }
+
+    void merge(
+        DUnorderedMultiset& _source
+    )
+    {
+        m_data.merge(_source.m_data);
+        return;
+    }
 
     // --- lookup ---
 
-    size_type      count(const key_type& _key)    const { return m_data.count(_key);     }
-    iterator       find(const key_type& _key)           { return m_data.find(_key);      }
-    const_iterator find(const key_type& _key)     const { return m_data.find(_key);      }
-    bool           contains(const key_type& _key) const { return m_data.count(_key) > 0; }
+    size_type count(
+        const key_type& _key
+    ) const
+    {
+        return m_data.count(_key);
+    }
 
-    std::pair<iterator, iterator>
-    equal_range(const key_type& _key)                   { return m_data.equal_range(_key); }
-    std::pair<const_iterator, const_iterator>
-    equal_range(const key_type& _key)             const { return m_data.equal_range(_key); }
+    iterator find(
+        const key_type& _key
+    )
+    {
+        return m_data.find(_key);
+    }
+
+    const_iterator find(
+        const key_type& _key
+    ) const
+    {
+        return m_data.find(_key);
+    }
+
+    bool contains(
+        const key_type& _key
+    ) const
+    {
+        return m_data.count(_key) > 0;
+    }
+
+    std::pair<iterator, iterator> equal_range(
+        const key_type& _key
+    )
+    {
+        return m_data.equal_range(_key);
+    }
+
+    std::pair<const_iterator, const_iterator> equal_range(
+        const key_type& _key
+    ) const
+    {
+        return m_data.equal_range(_key);
+    }
 
     // --- bucket interface ---
 
-    size_type bucket_count()               const { return m_data.bucket_count();     }
-    size_type max_bucket_count()           const { return m_data.max_bucket_count(); }
-    size_type bucket_size(size_type _n)    const { return m_data.bucket_size(_n);    }
-    size_type bucket(const key_type& _key) const { return m_data.bucket(_key);       }
+    size_type bucket_count() const
+    {
+        return m_data.bucket_count();
+    }
+
+    size_type max_bucket_count() const
+    {
+        return m_data.max_bucket_count();
+    }
+
+    size_type bucket_size(
+        size_type _n
+    ) const
+    {
+        return m_data.bucket_size(_n);
+    }
+
+    size_type bucket(
+        const key_type& _key
+    ) const
+    {
+        return m_data.bucket(_key);
+    }
 
     // --- hash policy ---
 
-    float load_factor()               const { return m_data.load_factor();     }
-    float max_load_factor()           const { return m_data.max_load_factor(); }
-    void  max_load_factor(float _mlf)       { m_data.max_load_factor(_mlf);    }
-    void  rehash(size_type _count)          { m_data.rehash(_count);           }
-    void  reserve(size_type _count)         { m_data.reserve(_count);          }
+    float load_factor() const
+    {
+        return m_data.load_factor();
+    }
+
+    float max_load_factor() const
+    {
+        return m_data.max_load_factor();
+    }
+
+    void max_load_factor(
+        float _mlf
+    )
+    {
+        m_data.max_load_factor(_mlf);
+        return;
+    }
+
+    void rehash(
+        size_type _count
+    )
+    {
+        m_data.rehash(_count);
+        return;
+    }
+
+    void reserve(
+        size_type _count
+    )
+    {
+        m_data.reserve(_count);
+        return;
+    }
 
     // --- observers ---
 
-    hasher    hash_function() const { return m_data.hash_function(); }
-    key_equal key_eq()        const { return m_data.key_eq();        }
+    hasher hash_function() const
+    {
+        return m_data.hash_function();
+    }
+
+    key_equal key_eq() const
+    {
+        return m_data.key_eq();
+    }
 
     // --- comparison operators ---
 
-    friend bool operator==(const DUnorderedMultiset& _lhs, const DUnorderedMultiset& _rhs) { return _lhs.m_data == _rhs.m_data; }
-    friend bool operator!=(const DUnorderedMultiset& _lhs, const DUnorderedMultiset& _rhs) { return _lhs.m_data != _rhs.m_data; }
+    friend
+    bool operator==(
+        const DUnorderedMultiset& _lhs,
+        const DUnorderedMultiset& _rhs
+    )
+    {
+        return _lhs.m_data == _rhs.m_data;
+    }
+
+    friend
+    bool operator!=(
+        const DUnorderedMultiset& _lhs,
+        const DUnorderedMultiset& _rhs
+    )
+    {
+        return _lhs.m_data != _rhs.m_data;
+    }
 };
 
 // old name, until 0.9.0-rc.1
 template<typename Key,
-         typename Hash       = std::hash<Key>,
-         typename KeyEqual   = std::equal_to<Key>,
+         typename Hash      = std::hash<Key>,
+         typename KeyEqual  = std::equal_to<Key>,
          typename Allocator = std::allocator<Key>>
 using unordered_multiset = DUnorderedMultiset<Key, Hash, KeyEqual, Allocator>;
 
@@ -1604,4 +2567,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_SET_SET_HPP
+#endif  // DJINTERP_CONTAINER_SET_HPP

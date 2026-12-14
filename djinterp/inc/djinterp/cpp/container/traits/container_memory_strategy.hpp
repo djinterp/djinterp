@@ -1,57 +1,64 @@
 /*******************************************************************************
 * djinterp [container]                             container_memory_strategy.hpp
 *
-* Container-side binding for the memory-strategy axis  (Sub-option A).
-*   This is the ONLY module on the axis that is container-aware, and the
-* dependency runs ONE WAY: this header knows the memory-strategy core, and the
-* core knows nothing of it.  Nothing under inc/djinterp/cpp/memory names a
+* The memory strategy that supplies a container, resolved by precedence.
+*   This is the only module on the axis that is container-aware, and the
+* dependency runs one way: this header knows the memory-strategy core, and the
+* core knows nothing of it. Nothing under inc/djinterp/cpp/memory names a
 * container, and no memory suite tests a container shape.
-*
-*   It resolves WHAT supplies a container's memory and WITH WHAT discipline,
+*   It resolves what supplies a container's memory and with what discipline,
 * with no opt-in required, by precedence:
-*
 *     1. explicit `using memory_strategy = ...;` member on the container
 *     2. its allocator_type            -> wrapped as DAllocatorMemoryStrategy
 *     3. compile-time extent / tuple_size -> DStaticExtentStrategy
 *     4. unknown
-*
-*   A resolved strategy's DECLARED DStorageKind wins; otherwise the
-* container's
+*   A resolved strategy's declared DStorageKind wins; otherwise the container's
 * own shape (extent / tuple_size / capacity+reserve) is inferred locally into
-* the core storage_kind.  This SUBSUMES the static/dynamic predicates of
+* the core DStorageKind. This subsumes the static/dynamic predicates of
 * container_storage_traits.hpp and cross-validates against them.
-*
 *   Shape inference is reproduced here (a dozen lines) rather than taken from
-* container_storage_traits.hpp ON PURPOSE: that header declares its own
-* DStorageKind enum, and including it alongside the core would be a
-* redefinition
+* container_storage_traits.hpp on purpose: that header declares its own
+* DStorageKind enum, and including it alongside the core would be a redefinition
 * clash until the two enums are unified.
-*
-* DEPENDENCIES (the C-backed strategy layer, canonical since 2026.10.01):
-*   memory_strategy_common.hpp - DStorageKind and the traits read here
-*   memory_strategy.hpp        - DAllocatorMemoryStrategy (precedence step 2)
-*   DStaticExtentStrategy, the descriptive strategy of precedence step 3,
-* is defined below.
-*
+*   Dependencies (the C-backed strategy layer, canonical since 2026.10.01):
+*     memory_strategy_common.hpp - DStorageKind and the traits read here
+*     memory_strategy.hpp        - DAllocatorMemoryStrategy (precedence step 2)
+*   DStaticExtentStrategy, the descriptive strategy of precedence step 3, is
+* defined below.
 *   Both sit flat in inc/djinterp/cpp/memory, with the rest of the layer.
+*
+* HOW TO USE
+* ----------
+*   Include it and ask container_memory_strategy_t<C> for the resolved strategy,
+* or DContainerMemoryStrategy<C> for the resolution; a container names its own
+* with a memory_strategy member alias.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_memory_strategy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Local container-shape detection
+1.  LOCAL CONTAINER-SHAPE DETECTION
     -------------------------------
-2.  Strategy resolution (precedence chain)
+2.  STRATEGY RESOLUTION (precedence chain)
     --------------------------------------
 3.  DContainerMemoryStrategy
     ------------------------
-4.  Concepts
+4.  CONCEPTS
     --------
 */
 
@@ -65,23 +72,25 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple_size
+#include <type_traits>  // std::false_type, std::true_type, std::is_void
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
-#include "../../memory/memory_strategy_common.hpp"  // DStorageKind, has_storage_kind,
-                                                   // strategy_storage_kind_of,
-                                                   // is_stable_strategy
+#include "../../djinterp.hpp"                       // framework root
+#include "../../meta/type_traits.hpp"               // detected_or_t
+#include "../../memory/memory_strategy_common.hpp"  // DStorageKind,
+                                                    // has_storage_kind,
+                                                    // strategy_storage_kind_of,
+                                                    // is_stable_strategy
 #include "../../memory/memory_strategy.hpp"         // DAllocatorMemoryStrategy
+
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Local container-shape detection
+// 1.  LOCAL CONTAINER-SHAPE DETECTION
 //==============================================================================
 
 NS_INTERNAL
@@ -142,7 +151,7 @@ NS_INTERNAL
         : std::true_type {};
 
     // DCmsInferKind
-    //   helper: container-shape inference into core storage_kind.
+    //   helper: container-shape inference into core DStorageKind.
     template<typename Type>
     struct DCmsInferKind
     {
@@ -190,7 +199,8 @@ struct DStaticExtentStrategy
 static_assert(has_storage_kind<DStaticExtentStrategy<int, 0> >::value,
               "static_extent_strategy must declare strategy_storage_kind, "
               "the member the strategy layer's traits read");
-static_assert( (strategy_storage_kind_of<DStaticExtentStrategy<int, 0> >::value ==
+static_assert( (strategy_storage_kind_of<
+                    DStaticExtentStrategy<int, 0> >::value ==
                 DStorageKind::static_storage),
               "static_extent_strategy must describe static storage");
 static_assert(is_stable_strategy<DStaticExtentStrategy<int, 0> >::value,
@@ -198,7 +208,7 @@ static_assert(is_stable_strategy<DStaticExtentStrategy<int, 0> >::value,
 
 
 //==============================================================================
-// 2.  Strategy resolution (precedence chain)
+// 2.  STRATEGY RESOLUTION (precedence chain)
 //==============================================================================
 
 NS_INTERNAL
@@ -266,7 +276,8 @@ public:
 
     static constexpr bool is_static  = ( kind == DStorageKind::static_storage );
     static constexpr bool is_fixed   = ( kind == DStorageKind::fixed_storage );
-    static constexpr bool is_dynamic = ( kind == DStorageKind::dynamic_storage );
+    static constexpr bool is_dynamic =
+        ( kind == DStorageKind::dynamic_storage );
 
     static constexpr bool pointer_stable =
         ( !std::is_void<type>::value
@@ -297,7 +308,7 @@ using container_memory_strategy_t =
 
 
 //==============================================================================
-// 4.  Concepts
+// 4.  CONCEPTS
 //==============================================================================
 
 #if defined(__cpp_concepts) && (__cpp_concepts >= 201907L)

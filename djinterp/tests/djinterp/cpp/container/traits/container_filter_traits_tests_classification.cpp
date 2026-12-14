@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]          container_filter_traits_tests_classification.cpp
 *
-*   Section VI - DContainerFilterClass, the assembled Filterability of a
+*   Section 6 - DContainerFilterClass, the assembled Filterability of a
 * container (capability, realization, stage, and preserved invariants), checked
 * as a coherent whole across representative types, plus the `_v` variable-
 * template companions of the individual traits.
@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

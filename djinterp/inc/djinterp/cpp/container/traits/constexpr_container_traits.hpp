@@ -1,72 +1,73 @@
 /*******************************************************************************
 * djinterp [container]                            constexpr_container_traits.hpp
 *
-*   Structural traits for the COMPILE-TIME end of a container's Lifetime axis.
-* A container has a STATIC lifetime - is usable in constant evaluation - when
-* both its size and its component values are fixed by the program text and
-* types alone; it is DYNAMIC otherwise.  This module decides that question and
+* Structural traits for the compile-time end of the lifetime axis.
+*   Structural traits for the compile-time end of a container's Lifetime axis. A
+* container has a static lifetime - is usable in constant evaluation - when both
+* its size and its component values are fixed by the program text and types
+* alone; it is dynamic otherwise. This module decides that question and
 * expresses the verdict in the shared vocabulary of meta/lifetime.hpp.
-*
-*   THE COMPOSITION (the formal axis, in code):
-*   The Lifetime axis defines a container's stage as the latest among its
-* defining data,
+*   The composition (the formal axis, in code). The Lifetime axis defines a
+* container's stage as the latest among its defining data,
 *       stage(c) = max( stage|c|, max_p stage(val_c(p)) )      (c < r),
-* i.e. static iff the SIZE and ALL component values are determined at compile
-* time.  Under the one-bit-per-stage lattice of meta/lifetime.hpp that maximum
-* is exactly the lattice MEET (bitwise AND): the compile-time bit survives
-* only
-* when both operands carry it.  Hence
+* i.e. static iff the size and all component values are determined at compile
+* time. Under the one-bit-per-stage lattice of meta/lifetime.hpp that maximum is
+* exactly the lattice meet (bitwise and): the compile-time bit survives only
+* when both operands carry it. Hence
 *       container_lifetime_of<T> = lifetime_meet( DSizeLifetime<T>,
-*                                              lifetime_of<T> )
-*   where DSizeLifetime<T> answers "is the size compile-time-expressible?"
-* from
-* container-shaped signals, and lifetime_of<T> (from meta/lifetime.hpp)
-* answers
-* "are the contents compile-time-constructible?" from the type's literal-ness
-* or its opt-in lifetime_category.  is_constexpr_container is then simply the
+*                                                 lifetime_of<T> )
+* where DSizeLifetime<T> answers "is the size compile-time-expressible?" from
+* container-shaped signals, and lifetime_of<T> (from meta/lifetime.hpp) answers
+* "are the contents compile-time-constructible?" from the type's literal-ness or
+* its opt-in lifetime_category. is_constexpr_container is then simply the
 * compile-time bit of that meet.
-*
-*   DETECTION of a compile-time-expressible SIZE (any one suffices):
+*   Detection of a compile-time-expressible size (any one suffices):
 *     1. opt-in `is_constexpr_container` member alias equal to std::true_type
 *        - an explicit claim of static-lifetime capability (forces `both`);
 *     2. a static `extent` member (our array<>::extent, std::span<>::extent);
 *     3. a structural probe that `T{}.size()` is a constant expression;
 *     4. has_constexpr_iteration (constexpr_iterator_traits.hpp).
+*   Orthogonality. The compile-time axis is independent of mutability
+* (relaxed-constexpr in C++14+ permits constexpr mutators), of iterability (a
+* constexpr container may or may not expose begin()/end()), and of storage (a
+* static-lifetime value may still be held in dynamic storage; only the converse
+* entailment holds).
+*   Portability. C++11 baseline. Every `_v` companion is emitted through the
+* canonical trait_detect macros, which degrade with the language (inline
+* variable on C++17+, variable template on C++14, absent on C++11 - the
+* `::value` member is always present).
 *
-*   ORTHOGONALITY:
-*   The compile-time axis is independent of mutability (relaxed-constexpr in
-* C++14+ permits constexpr mutators), of iterability (a constexpr container
-* may
-* or may not expose begin()/end()), and of storage (a static-lifetime value
-* may
-* still be held in dynamic storage; only the converse entailment holds).
+* HOW TO USE
+* ----------
+*   Include it and ask is_constexpr_container, container_lifetime_of or
+* DSizeLifetime, or read DConstexprContainerClass<T>; a type claims the
+* capability with an is_constexpr_container member alias.
 *
-*   PORTABILITY:
-*   C++11 baseline.  Every `_v` companion is emitted through the canonical
-* trait_detect macros, which degrade with the language (inline variable on
-* C++17+, variable template on C++14, absent on C++11 - the `::value` member
-* is
-* always present).
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*            constexpr_container_traits.hpp
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/constexpr_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Compile-time-expressible-SIZE signals
+1.  COMPILE-TIME-EXPRESSIBLE-SIZE SIGNALS
     -------------------------------------
-2.  Lifetime of a container
+2.  LIFETIME OF A CONTAINER
     -----------------------
-3.  Classification umbrella
+3.  CLASSIFICATION UMBRELLA
     -----------------------
-4.  Aggregate snapshot
+4.  AGGREGATE SNAPSHOT
     ------------------
 */
 
@@ -80,22 +81,23 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple_size
+#include <type_traits>  // std::integral_constant, std::decay, std::decay_t
 // djinterp
-#include "../../djinterp.hpp"                        // clean_t, NS_*, D_ENV_*
-#include "../../meta/trait_detect.hpp"               // D_TYPE_TRAIT_* macros
-#include "../../meta/lifetime.hpp"                   // lifetime, lifetime_meet, lifetime_of
-#include "../iterator/constexpr_iterator_traits.hpp" // has_constexpr_iteration
+#include "../../djinterp.hpp"                         // framework root
+#include "../../meta/trait_detect.hpp"                // D_TYPE_TRAIT_* macros
+#include "../../meta/lifetime.hpp"                    // lifetime,
+                                                      // lifetime_meet,
+                                                      // lifetime_of
+#include "../iterator/constexpr_iterator_traits.hpp"  // has_constexpr_iteration
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Compile-time-expressible-SIZE signals
+// 1.  COMPILE-TIME-EXPRESSIBLE-SIZE SIGNALS
 //==============================================================================
 //   Each answers, structurally, "is the container's size fixed by its type?"
 // All probes strip cv-ref via clean_t so the answer agrees for T, const T, T&.
@@ -189,7 +191,7 @@ D_TYPE_TRAIT_TRUE(has_tuple_size,
 
 
 //==============================================================================
-// 2.  Lifetime of a container
+// 2.  LIFETIME OF A CONTAINER
 //==============================================================================
 
 // DSizeLifetime
@@ -259,7 +261,7 @@ using container_lifetime_of_t = typename container_lifetime_of<Type>::type;
 
 
 //==============================================================================
-// 3.  Classification umbrella
+// 3.  CLASSIFICATION UMBRELLA
 //==============================================================================
 
 // is_constexpr_container
@@ -287,7 +289,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_not_constexpr_container)
 
 
 //==============================================================================
-// 4.  Aggregate snapshot
+// 4.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 // DConstexprContainerClass

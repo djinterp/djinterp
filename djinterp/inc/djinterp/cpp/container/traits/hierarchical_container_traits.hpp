@@ -1,81 +1,70 @@
 /*******************************************************************************
 * djinterp [container]                         hierarchical_container_traits.hpp
 *
-*   SFINAE structural traits for the HIERARCHICAL side of the structure axis -
-* whether a container NESTS. A container type factors as T = tau + F[T]: a
-* leaf
-* summand (an element of the base type tau) and an optional NODE summand F[T]
-* (a
-* sub-container), present exactly where nesting occurs.  The depth d counts
-* nodes; a container is HIERARCHICAL when d >= 2.
-*
-*   DETECTION - STRUCTURAL FIRST, TAG IN CONJUNCTION:
-*   The verdict is reached by combining signals of differing strength, with
-* the
-* structural ones deciding wherever they are conclusive:
-*
-*     1. node_type (container-shaped) the STRONG structural tell - a type
-*   advertising
-*                                   the F[T] summand (a sub-container) IS
-*                                 nesting.
-*                                   Authoritative; the container-shape
-*                                 requirement
-*                                   excludes the std node-handle node_type
-*                                 (C++17+).
-*     2. container-shaped value_type the WEAK structural heuristic -
-*   container_depth
-*                                   walks the value_type chain
-*                                 (vector<vector<T>> ->
-*                                   depth 2). It reads a container-shaped
-*                                 element
-*                                   (a string) as a nested level, so it can
-*                                 over-
-*                                   report; an opt-in flat tag may suppress
-*                                 it.
-*     3. structure_category tag the OPT-IN supplement (flat / hierarchical) -
-*                                   the hierarchical tag asserts nesting the
-*                                 chain
-*                                   cannot expose; the flat tag suppresses
-*                                 signal 2.
-*
-*   The combination: a node_type or a hierarchical tag yields hierarchy
-* outright
-* (an O(1) check that also SHORT-CIRCUITS the recursive depth walk);
-* otherwise,
-* absent a flat tag, the depth heuristic decides. A flat tag never overrides
-* the
+* The nesting side of the structure axis: whether a container nests.
+*   SFINAE structural traits for the hierarchical side of the structure axis -
+* whether a container nests. A container type factors as T = tau + F[T]: a leaf
+* summand (an element of the base type tau) and an optional node summand F[T] (a
+* sub-container), present exactly where nesting occurs. The depth d counts
+* nodes; a container is hierarchical when d >= 2.
+*   Detection - structural first, tag in conjunction. The verdict is reached by
+* combining signals of differing strength, with the structural ones deciding
+* wherever they are conclusive:
+*     1. node_type (container-shaped): the strong structural tell - a type
+*        advertising the F[T] summand (a sub-container) is nesting.
+*        Authoritative; the container-shape requirement excludes the std
+*        node-handle node_type (C++17+).
+*     2. container-shaped value_type: the weak structural heuristic -
+*        container_depth walks the value_type chain (vector<vector<T>> -> depth
+*        2). It reads a container-shaped element (a string) as a nested level,
+*        so it can over-report; an opt-in flat tag may suppress it.
+*     3. structure_category tag: the opt-in supplement (flat / hierarchical) -
+*        the hierarchical tag asserts nesting the chain cannot expose; the flat
+*        tag suppresses signal 2.
+*   The combination: a node_type or a hierarchical tag yields hierarchy outright
+* (an O(1) check that also short-circuits the recursive depth walk); otherwise,
+* absent a flat tag, the depth heuristic decides. A flat tag never overrides the
 * strong node_type signal - one cannot un-nest a declared node summand.
-*
-*   This header owns the structure axis's shared machinery - the
-* container-shape
+*   This header owns the structure axis's shared machinery - the container-shape
 * guard, container_depth, the structural/tag detection, and the DStructureKind
 * summary - which flat_container_traits.hpp consumes to define flatness as the
-* complement.  The axis is orthogonal to the other intrinsic axes.
+* complement. The axis is orthogonal to the other intrinsic axes.
+*   Portability. C++11 baseline; `_v` companions degrade with the language as
+* the rest do.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language as the rest do.
+* HOW TO USE
+* ----------
+*   Include it and ask is_hierarchical_container, container_depth,
+* structure_kind_of or has_node_summand, or read DHierarchicalContainerClass<T>;
+* a type tags itself with structure_category.
 *
-*            hierarchical_container_traits.hpp
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/hierarchical_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Structural detection signals
+1.  STRUCTURAL DETECTION SIGNALS
     ----------------------------
-2.  Recursive depth (the weak structural heuristic)
+2.  RECURSIVE DEPTH (the weak structural heuristic)
     -----------------------------------------------
-3.  Tag reading + verdict
+3.  TAG READING + VERDICT
     ---------------------
-4.  Structure-kind summary
+4.  STRUCTURE-KIND SUMMARY
     ----------------------
-5.  Aggregate snapshot
+5.  AGGREGATE SNAPSHOT
     ------------------
 */
 
@@ -89,21 +78,23 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::integral_constant, std::false_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"            // clean_t, NS_*, D_VOID_T-via-trait_detect, feature macros
-#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros, D_VOID_T
-#include "../../meta/hierarchical.hpp"            // hierarchical tag (structure_category opt-in)
-#include "../../meta/flat.hpp"                    // flat tag (structure_category opt-in)
+#include "../../djinterp.hpp"           // framework root
+#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros,
+                                        // D_VOID_T
+#include "../../meta/hierarchical.hpp"  // hierarchical tag (structure_category
+                                        // opt-in)
+#include "../../meta/flat.hpp"          // flat tag (structure_category opt-in)
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Structural detection signals
+// 1.  STRUCTURAL DETECTION SIGNALS
 //==============================================================================
 
 // is_container_shape
@@ -147,7 +138,7 @@ D_TYPE_TRAIT_HAS_TYPE(has_structure_category, structure_category)
 
 
 //==============================================================================
-// 2.  Recursive depth (the weak structural heuristic)
+// 2.  RECURSIVE DEPTH (the weak structural heuristic)
 //==============================================================================
 
 NS_INTERNAL
@@ -162,12 +153,10 @@ NS_INTERNAL
         : std::integral_constant<std::size_t, 0>
     {};
 
-    // container_depth_helper<Type, Remaining, typename std::enable_if<
-    // (Remaining > 0) && is_container_shape<Type>
-    //   trait: the `typename std::enable_if< (Remaining > 0) &&
-    // is_container_shape<Type` case; it reports `1 + container_depth_helper<
-    // typename clean_t<Type`.
-    template<typename Type,
+    // container_depth_helper (specialization)
+    //   trait: the case where depth remains and Type is container-shaped; it
+    // reports one more than the depth of its value_type.
+    template<typename    Type,
              std::size_t Remaining>
     struct container_depth_helper<Type, Remaining,
         typename std::enable_if<
@@ -188,10 +177,9 @@ NS_END  // internal
 // vector<vector<T>>, 0 for a non-container. MaxDepth caps the recursion
 // (default 32) against pathologically self-referential types. This measures
 // the REGULAR (uniform) nesting visible in the type; composite hierarchy
-// advertised
-// only through node_type is caught by is_hierarchical_container, not counted
-// here.
-template<typename Type,
+// advertised only through node_type is caught by is_hierarchical_container, not
+// counted here.
+template<typename    Type,
          std::size_t MaxDepth = 32>
 struct container_depth
     : std::integral_constant<std::size_t,
@@ -207,7 +195,7 @@ struct container_depth
 
 // max_depth_of
 //   trait: alias of container_depth, for parity with the other "_of" names.
-template<typename Type,
+template<typename    Type,
          std::size_t MaxDepth = 32>
 struct max_depth_of
     : container_depth<Type, MaxDepth>
@@ -222,7 +210,7 @@ struct max_depth_of
 
 
 //==============================================================================
-// 3.  Tag reading + verdict
+// 3.  TAG READING + VERDICT
 //==============================================================================
 
 NS_INTERNAL
@@ -249,7 +237,9 @@ NS_INTERNAL
     template<typename Type>
     struct structure_tag_flat_helper<Type,
         D_VOID_T<decltype(clean_t<Type>::structure_category::nests)>>
-        : std::integral_constant<bool, !clean_t<Type>::structure_category::nests>
+        : std::integral_constant<
+              bool,
+              !clean_t<Type>::structure_category::nests>
     {};
 
     // hierarchical_resolve_helper
@@ -260,15 +250,16 @@ NS_INTERNAL
     //   Fast = node_type OR hierarchical tag -> hierarchical outright.
     //   TagFlat = flat tag -> suppress the depth heuristic.
     template<typename Type,
-             bool Fast =
+             bool     Fast    =
                  ( has_node_summand<Type>::value ||
                    structure_tag_hierarchical_helper<Type>::value ),
-             bool TagFlat = structure_tag_flat_helper<Type>::value>
+             bool     TagFlat = structure_tag_flat_helper<Type>::value>
     struct hierarchical_resolve_helper
         : std::integral_constant<bool, (container_depth<Type>::value >= 2)>
     {};
 
-    template<typename Type, bool TagFlat>
+    template<typename Type,
+             bool     TagFlat>
     struct hierarchical_resolve_helper<Type, true, TagFlat>
         : std::true_type
     {};
@@ -305,7 +296,7 @@ struct is_depth_bounded_container
 
 
 //==============================================================================
-// 4.  Structure-kind summary
+// 4.  STRUCTURE-KIND SUMMARY
 //==============================================================================
 
 // DStructureKind
@@ -321,7 +312,8 @@ enum class DStructureKind
 // structure_kind_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* structure_kind_name(
+const char*
+structure_kind_name(
     DStructureKind _k
 ) noexcept
 {
@@ -368,7 +360,7 @@ using structure_kind_of_t = typename structure_kind_of<Type>::type;
 
 
 //==============================================================================
-// 5.  Aggregate snapshot
+// 5.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 template<typename Type>

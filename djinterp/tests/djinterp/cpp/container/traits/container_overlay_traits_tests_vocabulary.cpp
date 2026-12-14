@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]             container_overlay_traits_tests_vocabulary.cpp
 *
-*   Section I - the restriction vocabulary: the scope and kind enums, their
+*   Section 1 - the restriction vocabulary: the scope and kind enums, their
 * stable spellings, and scope_of_restriction, which records what each restriction
 * inspects.  The load-bearing fact is that only `sorted` is sequence-level (and
 * only `keyed` is static); every other restriction is bag-level - which is what
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_vocabulary.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

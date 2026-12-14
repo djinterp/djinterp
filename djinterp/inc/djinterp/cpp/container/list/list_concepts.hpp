@@ -1,51 +1,58 @@
 /*******************************************************************************
 * djinterp [container]                                         list_concepts.hpp
 *
-* C++20 concepts for the abstract list module:
-*   This header layers concept syntax over the SFINAE traits in
-* list_traits.hpp.  Every trait there has a corresponding concept
-* here, plus a small set of composite concepts for the most common
-* constraint patterns.  The concepts allow `requires` clauses and
-* shorthand template constraints in code that targets C++20+.
-*
-*   When concepts are unavailable (pre-C++20 or compilers without
-* __cpp_concepts >= 201907L), the entire concept block is elided.
-* The trait surface in list_traits.hpp remains the canonical
-* dispatch mechanism — concepts are a syntactic convenience.
-*
+* C++20 concepts for the abstract list contract.
+*   This header layers concept syntax over the SFINAE traits in list_traits.hpp.
+* Every trait there has a corresponding concept here, plus a small set of
+* composite concepts for the most common constraint patterns. The concepts allow
+* `requires` clauses and shorthand template constraints in code that targets
+* C++20+.
+*   When concepts are unavailable (pre-C++20 or compilers without __cpp_concepts
+* >= 201907L), the entire concept block is elided. The trait surface in
+* list_traits.hpp remains the canonical dispatch mechanism - concepts are a
+* syntactic convenience.
 *   Concepts for specific list shapes (singly_linked / doubly_linked /
-* xor_linked / skip-list) live in linked_list_concepts.hpp.  This
-* header focuses on the abstract list contract that is shared by
-* every list implementation.
+* xor_linked / skip-list) live in linked_list_concepts.hpp. This header focuses
+* on the abstract list contract that is shared by every list implementation.
+*
+* HOW TO USE
+* ----------
+*   Include it and constrain a template with list_like,
+* spliceable_list_container, mergeable_list_container, sortable_list_container
+* and the rest; each forwards to its trait in list_traits.hpp.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/list/list_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    method-presence concepts
-      ------------------------
-
-II.   iterator-return-shape concepts
-      ------------------------------
-
-III.  composite list concepts
-      -----------------------
-
-IV.   capability concepts
-      -------------------
-
-V.    stability concepts
-      ------------------
+1.  METHOD-PRESENCE CONCEPTS
+    ------------------------
+2.  ITERATOR-RETURN-SHAPE CONCEPTS
+    ------------------------------
+3.  COMPOSITE LIST CONCEPTS
+    -----------------------
+4.  CAPABILITY CONCEPTS
+    -------------------
+5.  STABILITY CONCEPTS
+    ------------------
 */
 
-#ifndef DJINTERP_CONTAINER_LIST_LIST_CONCEPTS_HPP
-#define DJINTERP_CONTAINER_LIST_LIST_CONCEPTS_HPP 1
+#ifndef DJINTERP_CONTAINER_LIST_CONCEPTS_HPP
+#define DJINTERP_CONTAINER_LIST_CONCEPTS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -54,13 +61,13 @@ V.    stability concepts
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"  // framework root
 
 #ifndef D_ENV_LANG_DETECTED_CPP
     #error "list_concepts.hpp requires C++ compilation"
 #endif  // D_ENV_LANG_DETECTED_CPP
 
-#include "./list_traits.hpp"
+#include "./list_traits.hpp"  // is_list_container, has_iter_erase_method
 
 // below C++20 concepts this header is empty: a facility above its tier
 // is absent, never an #error
@@ -68,9 +75,10 @@ V.    stability concepts
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   METHOD-PRESENCE CONCEPTS
-// ===========================================================================
+
+//==============================================================================
+// 1.  METHOD-PRESENCE CONCEPTS
+//==============================================================================
 
 // has_splice
 //   concept: matches types exposing splice(const_iterator, T&).
@@ -84,8 +92,7 @@ template<typename Type>
 concept has_splice_after = has_splice_after_method<Type>::value;
 
 // has_unique
-//   concept: matches types exposing unique() (consecutive- duplicate
-// collapse).
+//   concept: matches types exposing unique() (consecutive- duplicate collapse).
 template<typename Type>
 concept has_unique = has_unique_method<Type>::value;
 
@@ -130,9 +137,10 @@ concept has_list_sort_cmp = has_list_sort_cmp_method<Type>::value;
 template<typename Type>
 concept has_list_reverse = has_list_reverse_method<Type>::value;
 
-// ===========================================================================
-// II.  ITERATOR-RETURN-SHAPE CONCEPTS
-// ===========================================================================
+
+//==============================================================================
+// 2.  ITERATOR-RETURN-SHAPE CONCEPTS
+//==============================================================================
 
 // has_iter_erase
 //   concept: matches types exposing erase(const_iterator) returning iterator.
@@ -145,9 +153,10 @@ concept has_iter_erase = has_iter_erase_method<Type>::value;
 template<typename Type>
 concept has_iter_insert = has_iter_insert_method<Type>::value;
 
-// ===========================================================================
-// III. COMPOSITE LIST CONCEPTS
-// ===========================================================================
+
+//==============================================================================
+// 3.  COMPOSITE LIST CONCEPTS
+//==============================================================================
 
 // list_container_type
 //   concept: matches any container satisfying the list contract. The defining
@@ -169,9 +178,10 @@ concept list_like = is_list_container<Type>::value;
 template<typename Type>
 concept full_list_type = is_full_list<Type>::value;
 
-// ===========================================================================
-// IV.  CAPABILITY CONCEPTS
-// ===========================================================================
+
+//==============================================================================
+// 4.  CAPABILITY CONCEPTS
+//==============================================================================
 
 // spliceable_list_container
 //   concept: list_container with a splice operation (trivially satisfied by
@@ -205,9 +215,10 @@ concept removable_list_container = is_removable_list<Type>::value;
 template<typename Type>
 concept reversible_list_container = is_reversible_list<Type>::value;
 
-// ===========================================================================
-// V.   STABILITY CONCEPTS
-// ===========================================================================
+
+//==============================================================================
+// 5.  STABILITY CONCEPTS
+//==============================================================================
 
 // node_stable_list_container
 //   concept: list_container that opts in to the node-stability guarantee via
@@ -222,4 +233,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_LIST_LIST_CONCEPTS_HPP
+#endif  // DJINTERP_CONTAINER_LIST_CONCEPTS_HPP
