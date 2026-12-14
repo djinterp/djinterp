@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/c/functional/extractor.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -197,9 +197,8 @@ d_extractor_chain_init(
  * @param[in]     _extractor  the projection to apply.
  * @param[in]     _source     the value to read from.
  * @param[in,out] _target     destination for the projected feature.
- * @return A boolean value corresponding to either: - true, if the projection
- *         produced a value, or - false, if it declined or the parameters were
- *         unusable.
+ * @return `true` if the projection produced a value; `false` if it declined or
+ *         the parameters were unusable.
  */
 bool
 d_extract(
@@ -260,10 +259,9 @@ d_contramap_predicate_init(
  *
  * @param[in]     _element  the `Source` value under test.
  * @param[in,out] _binding  the `dj_contramap_predicate` to run.
- * @return A boolean value corresponding to either: - true, if the projection
- *         succeeded and the predicate admitted it, or - false, otherwise. A
- *         failed projection reads as a rejection, since there is no feature to
- *         test.
+ * @return `true` if the projection succeeded and the predicate admitted it,
+ *         `false` otherwise. A failed projection reads as a rejection, since
+ *         there is no feature to test.
  */
 bool
 d_contramap_test(
@@ -303,10 +301,10 @@ d_contramap_comparator_init(
  * @param[in]     _left     the left `Source` value.
  * @param[in]     _right    the right `Source` value.
  * @param[in,out] _binding  the `dj_contramap_comparator` to run.
- * @return A boolean value corresponding to either: - true, if the left value's
- *         feature strictly precedes the right's, or - false, otherwise. A
- *         failed projection on either side orders neither before the other,
- *         which keeps the ordering strict rather than inventing a rank.
+ * @return `true` if the left value's feature strictly precedes the right's,
+ *         `false` otherwise. A failed projection on either side orders neither
+ *         before the other, which keeps the ordering strict rather than
+ *         inventing a rank.
  */
 bool
 d_contramap_precedes(

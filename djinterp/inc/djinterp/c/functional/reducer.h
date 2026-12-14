@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/c/functional/reducer.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -268,8 +268,8 @@ d_reducing_state_mark_done(
  * @brief Reports whether the termination latch is set.
  *
  * @param[in] _state  the state to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the state is
- *         non-NULL and its latch is set, or - false, otherwise.
+ * @return `true` if the state is non-NULL and its latch is set, `false`
+ *         otherwise.
  */
 bool
 d_reducing_state_is_done(
@@ -349,8 +349,8 @@ d_reducer_from_quantifier(
  * @brief Reports whether a reducer carries a callable step.
  *
  * @param[in] _reducer  the reducer to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the reducer is
- *         non-NULL and its step is set, or - false, otherwise.
+ * @return `true` if the reducer is non-NULL and its step is set, `false`
+ *         otherwise.
  */
 bool
 d_reducer_is_valid(
@@ -440,8 +440,8 @@ d_reducer_drive_array_reverse(
  * @param[in,out] _accumulator   caller-owned accumulator storage.
  * @param[in]     _step          the fold step.
  * @param[in,out] _context       context forwarded to `_step`; may be NULL.
- * @return A boolean value corresponding to either: - true, if every element was
- *         folded, or - false, if the parameters were unusable.
+ * @return `true` if every element was folded; `false` if the parameters were
+ *         unusable.
  */
 bool
 d_fold_left(
@@ -466,8 +466,8 @@ d_fold_left(
  * @param[in,out] _accumulator   caller-owned accumulator storage.
  * @param[in]     _step          the fold step.
  * @param[in,out] _context       context forwarded to `_step`; may be NULL.
- * @return A boolean value corresponding to either: - true, if every element was
- *         folded, or - false, if the parameters were unusable.
+ * @return `true` if every element was folded; `false` if the parameters were
+ *         unusable.
  */
 bool
 d_fold_right(
@@ -487,8 +487,7 @@ d_fold_right(
  *        its accumulator must start from.
  *
  * @param[in] _kind  the quantifier kind.
- * @return A boolean value corresponding to either: - false, for
- *         D_QUANTIFIER_ANY, or - true, for D_QUANTIFIER_ALL and
+ * @return `false` for D_QUANTIFIER_ANY; `true` for D_QUANTIFIER_ALL and
  *         D_QUANTIFIER_NONE.
  */
 bool
@@ -508,9 +507,8 @@ d_quantifier_seed(
  *                               non-zero.
  * @param[in]     _predicate     the test applied to each element.
  * @param[in,out] _context       context forwarded to `_predicate`; may be NULL.
- * @return A boolean value corresponding to either: - true, if some element
- *         satisfied the predicate, or - false, if none did or the parameters
- *         were unusable.
+ * @return `true` if some element satisfied the predicate; `false` if none did
+ *         or the parameters were unusable.
  */
 bool
 d_reducer_any(
@@ -533,9 +531,8 @@ d_reducer_any(
  *                               non-zero.
  * @param[in]     _predicate     the test applied to each element.
  * @param[in,out] _context       context forwarded to `_predicate`; may be NULL.
- * @return A boolean value corresponding to either: - true, if every element
- *         satisfied the predicate or the array was empty, or - false, if some
- *         element did not.
+ * @return `true` if every element satisfied the predicate or the array was
+ *         empty; `false` if some element did not.
  */
 bool
 d_reducer_all(
@@ -559,8 +556,8 @@ d_reducer_all(
  *                               non-zero.
  * @param[in]     _predicate     the test applied to each element.
  * @param[in,out] _context       context forwarded to `_predicate`; may be NULL.
- * @return A boolean value corresponding to either: - true, if no element
- *         satisfied the predicate, or - false, if some element did.
+ * @return `true` if no element satisfied the predicate; `false` if some element
+ *         did.
  */
 bool
 d_reducer_none(

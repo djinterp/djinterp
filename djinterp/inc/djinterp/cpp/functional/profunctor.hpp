@@ -50,19 +50,19 @@
 * path:      /inc/djinterp/cpp/functional/profunctor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE ARROW WRAPPER  (profn<F>)
+1.  THE ARROW WRAPPER  (DProfn<F>)
     -----------------------------
 2.  PROFUNCTOR PROTOCOL
     -------------------
 3.  GENERIC PROFUNCTOR OPERATIONS
     -----------------------------
-4.  INSTANCE  (profn<F>)
+4.  INSTANCE  (DProfn<F>)
     --------------------
 */
 
@@ -86,10 +86,10 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  THE ARROW WRAPPER  (profn<F>)
+// 1.  THE ARROW WRAPPER  (DProfn<F>)
 //==============================================================================
 
-// profn
+// DProfn
 //   struct: a profunctor-wrapped callable - the canonical Profunctor. Holds a
 // callable F and forwards operator() to it, so a profn is used exactly like the
 // function it wraps; dimap / lmap / rmap build a new profn around a composed
@@ -327,7 +327,7 @@ rmap(
 
 
 //==============================================================================
-// 4.  INSTANCE  (profn<F>)
+// 4.  INSTANCE  (DProfn<F>)
 //==============================================================================
 
 // profunctor_traits<profn<Fn>>

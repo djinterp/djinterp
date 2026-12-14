@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/functional/extractor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -93,7 +93,8 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
 // only where something needs it.
-#include "../../env/env.h"  // D_ENV_LANG_*
+#include "../../env/env.h"            // D_ENV_LANG_*
+#include "../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
@@ -569,6 +570,7 @@ NS_INTERNAL
             typename std::decay<
                 decltype(std::declval<const Extractor&>()(_value))>::type>
         {
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
             using extracted_t = typename std::decay<
                 decltype(m_e(_value))>::type;
 
@@ -580,6 +582,10 @@ NS_INTERNAL
             {
                 return nothing<extracted_t>();
             }
+#else
+            // without exceptions the extractor cannot fail by throwing
+            return just(m_e(_value));
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
         }
 
     private:

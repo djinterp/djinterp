@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/functional/producer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -89,12 +89,12 @@ TABLE OF CONTENTS
 #include <utility>      // std::forward, std::declval, std::move
 #include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"        // framework root
-#include "./function_traits.hpp"  // function_traits
-#include "./functor.hpp"          // functor_traits
-#include "./foldable.hpp"         // fold_left, foldable_traits
-#include "../meta/carrier.hpp"    // val_t / type_t leaves for the compile-time
-                                  // unfold
+#include "../djinterp.hpp"         // framework root
+#include "./function_traits.hpp"   // function_traits
+#include "./functor.hpp"           // functor_traits
+#include "./foldable.hpp"          // fold_left, foldable_traits
+#include "../meta/carrier.hpp"     // val_t / type_t leaves for the compile-time
+                                   // unfold
 #include "../meta/value_list.hpp"  // materialization target of the compile-time
                                    // unfold
 

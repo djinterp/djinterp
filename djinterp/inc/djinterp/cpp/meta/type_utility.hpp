@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/meta/type_utility.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -42,7 +42,7 @@ TABLE OF CONTENTS
     1.  Detection idiom
          1.  void_t
     2.  Absolute value
-         1.  abs_value
+         1.  DAbsValue
          2.  abs_value_v
          3.  abs_value_to_size_t
     3.  Type cleaning
@@ -77,7 +77,7 @@ TABLE OF CONTENTS
     #include <tuple>        // std::tuple
     #include <type_traits>  // std::conditional, std::integral_constant,
                             // std::is_nothrow_move_*
-    #include <utility>  // std::swap
+    #include <utility>      // std::swap
 #endif
 
 
@@ -104,7 +104,7 @@ NS_DJINTERP
 // 1.2    Absolute value
 //------------------------------------------------------------------------------
 // 1.2.1
-// abs_value
+// DAbsValue
 //   trait: computes the absolute value of a compile-time integral constant.
 // std::numeric_limits, not std::is_integral, checks the type: the two agree
 // on every type a template parameter can have, and <limits> is C++98.

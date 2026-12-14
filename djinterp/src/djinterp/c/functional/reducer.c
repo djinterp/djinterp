@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/functional/reducer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/reducer.h"  // corresponding header
 
@@ -233,9 +233,8 @@ d_internal_reducer_count_step(
  * @param[in] _predicate     the test applied to each element.
  * @param[in] _context       context forwarded to `_predicate`; may be NULL.
  * @param[in] _kind          which quantifier to fold.
- * @return A boolean value corresponding to either: - the quantified answer over
- *         the array, or - the vacuous answer for `_kind` if the parameters are
- *         unusable.
+ * @return The quantified answer over the array, or the vacuous answer for
+ *         `_kind` if the parameters are unusable.
  */
 static
 bool

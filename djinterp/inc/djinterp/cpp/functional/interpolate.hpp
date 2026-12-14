@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/cpp/functional/interpolate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -1099,7 +1099,7 @@ class DPreparedInterpolation;
 // 7.  THE LAZY FUNCTOR
 //==============================================================================
 
-// interpolation
+// DInterpolation
 //   class: a bound template together with a resolver CHAIN carried in the type
 // (no std::function, fully inlinable).  `.interpolate(...)` returns a new
 // interpolation whose type appends a frame and does no work; a terminal

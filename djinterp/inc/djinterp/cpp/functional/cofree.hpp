@@ -82,13 +82,13 @@
 * path:      /inc/djinterp/cpp/functional/cofree.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE COFREE COMONAD TYPE  (cofree<F, A>)
+1.  THE COFREE COMONAD TYPE  (DCofree<F, A>)
     ---------------------------------------
 2.  COFREE OPERATIONS
     -----------------
@@ -126,10 +126,10 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  THE COFREE COMONAD TYPE  (cofree<F, A>)
+// 1.  THE COFREE COMONAD TYPE  (DCofree<F, A>)
 //==============================================================================
 
-// cofree
+// DCofree
 //   class: the cofree comonad over a single-argument functor F. Every node is
 // a head value of type A together with a layer F<shared_ptr<cofree>> of child
 // nodes - there is no empty case. A and F<shared_ptr<cofree>> must be

@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/functional/producer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/producer.h"  // corresponding header
 
@@ -37,9 +37,8 @@ d_internal_producer_next_empty(
  *
  * @param[in,out] _state  the `dj_producer_array_state` to advance.
  * @param[out]    _out    destination for the emitted element.
- * @return A boolean value corresponding to either: - true, if an element was
- *         written to `_out`, or - false, if the array is exhausted or the
- *         parameters are unusable.
+ * @return `true` if an element was written to `_out`; `false` if the array is
+ *         exhausted or the parameters are unusable.
  */
 static
 bool
@@ -80,9 +79,8 @@ d_internal_producer_next_array(
  *
  * @param[in,out] _state  the `dj_producer_range_state` to advance.
  * @param[out]    _out    destination for the emitted value.
- * @return A boolean value corresponding to either: - true, if a value was
- *         written to `_out`, or - false, if the range is exhausted, the step is
- *         zero, or the parameters are unusable.
+ * @return `true` if a value was written to `_out`; `false` if the range is
+ *         exhausted, the step is zero, or the parameters are unusable.
  */
 static
 bool
@@ -130,9 +128,8 @@ d_internal_producer_next_range(
  *
  * @param[in,out] _state  the `dj_producer_repeat_state` to advance.
  * @param[out]    _out    destination for the emitted value.
- * @return A boolean value corresponding to either: - true, if a value was
- *         written to `_out`, or - false, if the bound is spent or the
- *         parameters are unusable.
+ * @return `true` if a value was written to `_out`; `false` if the bound is
+ *         spent or the parameters are unusable.
  */
 static
 bool
@@ -179,8 +176,7 @@ d_internal_producer_next_repeat(
  * @param[in,out] _state  the `dj_producer_generate_state` carrying the
  *                        callback.
  * @param[out]    _out    destination for the emitted value.
- * @return A boolean value corresponding to either: - true, if the callback
- *         produced a value, or - false, otherwise.
+ * @return `true` if the callback produced a value, `false` otherwise.
  */
 static
 bool
@@ -217,9 +213,8 @@ d_internal_producer_next_generate(
  *
  * @param[in,out] _state  the `dj_producer_iterate_state` to advance.
  * @param[out]    _out    destination for the emitted value.
- * @return A boolean value corresponding to either: - true, if a value was
- *         written to `_out`, or - false, if the transform failed or the
- *         parameters are unusable.
+ * @return `true` if a value was written to `_out`; `false` if the transform
+ *         failed or the parameters are unusable.
  */
 static
 bool
@@ -279,9 +274,8 @@ d_internal_producer_next_iterate(
  *
  * @param[in,out] _state  the `dj_producer_take_state` to advance.
  * @param[out]    _out    destination for the emitted value.
- * @return A boolean value corresponding to either: - true, if a value was
- *         passed through, or - false, if the bound is spent, the inner producer
- *         is exhausted, or the parameters are unusable.
+ * @return `true` if a value was passed through; `false` if the bound is spent,
+ *         the inner producer is exhausted, or the parameters are unusable.
  */
 static
 bool
@@ -329,9 +323,8 @@ d_internal_producer_next_take(
  *
  * @param[in,out] _state  the `dj_producer_drop_state` to advance.
  * @param[out]    _out    destination for the emitted value.
- * @return A boolean value corresponding to either: - true, if a value was
- *         passed through, or - false, if the inner producer is exhausted or the
- *         parameters are unusable.
+ * @return `true` if a value was passed through; `false` if the inner producer
+ *         is exhausted or the parameters are unusable.
  */
 static
 bool
@@ -382,9 +375,8 @@ d_internal_producer_next_drop(
  *
  * @param[in,out] _state  the `dj_producer_concat_state` to advance.
  * @param[out]    _out    destination for the emitted value.
- * @return A boolean value corresponding to either: - true, if a value was
- *         emitted from either producer, or - false, if both are exhausted or
- *         the parameters are unusable.
+ * @return `true` if a value was emitted from either producer; `false` if both
+ *         are exhausted or the parameters are unusable.
  */
 static
 bool
@@ -436,9 +428,8 @@ d_internal_producer_next_concat(
  *
  * @param[in,out] _state  the `dj_producer_filter_state` to advance.
  * @param[out]    _out    destination for the admitted value.
- * @return A boolean value corresponding to either: - true, if an admitted value
- *         was written to `_out`, or - false, if the inner producer exhausted
- *         first or the parameters are unusable.
+ * @return `true` if an admitted value was written to `_out`; `false` if the
+ *         inner producer exhausted first or the parameters are unusable.
  */
 static
 bool
@@ -487,9 +478,9 @@ d_internal_producer_next_filter(
  *
  * @param[in,out] _state  the `dj_producer_transform_state` to advance.
  * @param[out]    _out    destination for the mapped value.
- * @return A boolean value corresponding to either: - true, if a mapped value
- *         was written to `_out`, or - false, if the inner producer exhausted,
- *         the transform failed, or the parameters are unusable.
+ * @return `true` if a mapped value was written to `_out`; `false` if the inner
+ *         producer exhausted, the transform failed, or the parameters are
+ *         unusable.
  */
 static
 bool

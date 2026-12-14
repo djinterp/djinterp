@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/meta/type_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -182,7 +182,7 @@ struct nonesuch
 };
 
 NS_INTERNAL
-    // detector
+    // DDetector
     //   trait: primary template for detection idiom (failure case).
     // Returns false_type and Default when Op<Args...> is ill-formed.
     template<typename                       Default,

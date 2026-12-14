@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/c/functional/maybe.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -198,8 +198,8 @@ d_maybe_view(
  * @brief Reports whether a view describes usable storage.
  *
  * @param[in] _maybe  the view to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the view points
- *         at a tag and a slot of non-zero width, or - false, otherwise.
+ * @return `true` if the view points at a tag and a slot of non-zero width,
+ *         `false` otherwise.
  */
 bool
 d_maybe_is_valid(
@@ -215,8 +215,8 @@ d_maybe_is_valid(
  *
  * @param[in,out] _maybe  the view to write through.
  * @param[in]     _value  the value to copy in, of `value_size` bytes.
- * @return A boolean value corresponding to either: - true, if the value was
- *         stored, or - false, if the parameters were unusable.
+ * @return `true` if the value was stored; `false` if the parameters were
+ *         unusable.
  */
 bool
 d_maybe_just(
@@ -230,8 +230,8 @@ d_maybe_just(
  *        cleared, since an absent value has no bytes worth reading.
  *
  * @param[in,out] _maybe  the view to write through.
- * @return A boolean value corresponding to either: - true, if the cell was
- *         marked empty, or - false, if the view was unusable.
+ * @return `true` if the cell was marked empty; `false` if the view was
+ *         unusable.
  */
 bool
 d_maybe_nothing(
@@ -245,8 +245,8 @@ d_maybe_nothing(
  * @brief Reports whether the cell holds a value.
  *
  * @param[in] _maybe  the view to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the cell holds a
- *         value, or - false, if it is empty or the view was unusable.
+ * @return `true` if the cell holds a value; `false` if it is empty or the view
+ *         was unusable.
  */
 bool
 d_maybe_is_just(
@@ -261,8 +261,8 @@ d_maybe_is_just(
  *        value.
  *
  * @param[in] _maybe  the view to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the cell is empty
- *         or the view was unusable, or - false, if it holds a value.
+ * @return `true` if the cell is empty or the view was unusable; `false` if it
+ *         holds a value.
  */
 bool
 d_maybe_is_nothing(
@@ -277,9 +277,8 @@ d_maybe_is_nothing(
  * @param[in]  _maybe     the view to read.
  * @param[out] _out       destination of `value_size` bytes.
  * @param[in]  _fallback  the value written when the cell is empty.
- * @return A boolean value corresponding to either: - true, if the held value
- *         was written, or - false, if the fallback was written or the
- *         parameters were unusable.
+ * @return `true` if the held value was written; `false` if the fallback was
+ *         written or the parameters were unusable.
  */
 bool
 d_maybe_value_or(
@@ -304,8 +303,8 @@ d_maybe_value_or(
  *                            tag nor its slot.
  * @param[in]     _transform  the mapping applied to a held value.
  * @param[in,out] _context    context forwarded to `_transform`; may be NULL.
- * @return A boolean value corresponding to either: - true, if the output cell
- *         was left definite, or - false, if the parameters were unusable.
+ * @return `true` if the output cell was left definite; `false` if the
+ *         parameters were unusable.
  */
 bool
 d_maybe_map(
@@ -326,8 +325,8 @@ d_maybe_map(
  * @param[out]    _out      the destination view, handed to the arrow.
  * @param[in]     _arrow    the Kleisli arrow.
  * @param[in,out] _context  context forwarded to `_arrow`; may be NULL.
- * @return A boolean value corresponding to either: - true, if the output cell
- *         was left definite, or - false, if the parameters were unusable.
+ * @return `true` if the output cell was left definite; `false` if the
+ *         parameters were unusable.
  */
 bool
 d_maybe_bind(
@@ -346,8 +345,7 @@ d_maybe_bind(
  * @param[in,out] _maybe      the view to filter in place.
  * @param[in]     _predicate  the admission test.
  * @param[in,out] _context    context forwarded to `_predicate`; may be NULL.
- * @return A boolean value corresponding to either: - true, if a value was held
- *         and admitted, or - false, otherwise.
+ * @return `true` if a value was held and admitted, `false` otherwise.
  */
 bool
 d_maybe_filter(
@@ -366,9 +364,8 @@ d_maybe_filter(
  * @param[in]  _first   the preferred view.
  * @param[in]  _second  the fallback view.
  * @param[out] _out     the destination view.
- * @return A boolean value corresponding to either: - true, if the result holds
- *         a value, or - false, if both alternatives were empty or the
- *         parameters were unusable.
+ * @return `true` if the result holds a value; `false` if both alternatives were
+ *         empty or the parameters were unusable.
  */
 bool
 d_maybe_alt(
@@ -382,8 +379,8 @@ d_maybe_alt(
  * @brief The Alternative identity: the empty cell.
  *
  * @param[out] _out  the destination view.
- * @return A boolean value corresponding to either: - true, if the cell was
- *         marked empty, or - false, if the view was unusable.
+ * @return `true` if the cell was marked empty; `false` if the view was
+ *         unusable.
  */
 bool
 d_maybe_aempty(
@@ -419,9 +416,8 @@ d_maybe_drive(
  * @param[in,out] _accumulator  caller-owned accumulator storage.
  * @param[in]     _step         the fold step.
  * @param[in,out] _context      context forwarded to `_step`; may be NULL.
- * @return A boolean value corresponding to either: - true, if a held value was
- *         folded, or - false, if the cell was empty or the parameters were
- *         unusable.
+ * @return `true` if a held value was folded; `false` if the cell was empty or
+ *         the parameters were unusable.
  */
 bool
 d_maybe_fold(

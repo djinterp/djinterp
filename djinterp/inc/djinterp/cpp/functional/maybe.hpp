@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/functional/maybe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -78,10 +78,12 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
 // only where something needs it.
-#include "../../env/env.h"  // D_ENV_LANG_*
+#include "../../env/env.h"            // D_ENV_LANG_*
+#include "../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <cstdlib>      // std::abort
 #include <memory>       // std::addressof, std::construct_at, std::destroy_at
 #include <new>          // placement new
 #include <stdexcept>    // std::runtime_error
@@ -93,8 +95,8 @@ TABLE OF CONTENTS
 #include "../djinterp.hpp"      // framework root
 #include "../meta/kv_pair.hpp"  // DKvPair (the unfold step's (value, next)
                                 // pairing)
-#include "./monad.hpp"     // monad_traits
-#include "./foldable.hpp"  // fold_left, foldable_traits
+#include "./monad.hpp"          // monad_traits
+#include "./foldable.hpp"       // fold_left, foldable_traits
 
 
 NS_DJINTERP
@@ -392,7 +394,12 @@ public:
     {
         if (!m_has_value)
         {
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
             throw std::runtime_error(_message);
+#else
+            static_cast<void>(_message);
+            std::abort();
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
         }
 
         return *m_pointer();

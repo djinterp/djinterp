@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/c/functional/foldable.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -247,8 +247,8 @@ d_foldable_producer(
  * @brief Reports whether a dictionary carries a usable drive.
  *
  * @param[in] _foldable  the dictionary to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the drive is set
- *         and the element width is non-zero, or - false, otherwise.
+ * @return `true` if the drive is set and the element width is non-zero, `false`
+ *         otherwise.
  */
 bool
 d_foldable_is_valid(
@@ -298,8 +298,8 @@ d_foldable_length(
  *
  * @param[in] _foldable  the carrier's dictionary.
  * @param[in] _carrier   the carrier.
- * @return A boolean value corresponding to either: - true, if the carrier
- *         yielded nothing, or - false, if it yielded at least one element.
+ * @return `true` if the carrier yielded nothing; `false` if it yielded at least
+ *         one element.
  */
 bool
 d_foldable_is_empty(
@@ -316,8 +316,7 @@ d_foldable_is_empty(
  * @param[in,out] _accumulator  caller-owned accumulator storage.
  * @param[in]     _step         the fold step.
  * @param[in,out] _context      context forwarded to `_step`; may be NULL.
- * @return A boolean value corresponding to either: - true, if the fold ran, or
- *         - false, if the parameters were unusable.
+ * @return `true` if the fold ran; `false` if the parameters were unusable.
  */
 bool
 d_foldable_fold(
@@ -379,9 +378,8 @@ d_foldable_all(
  * @param[in]  _carrier   the carrier.
  * @param[in]  _monoid    the monoid supplying the combine and the identity.
  * @param[out] _out       destination of the monoid's `value_size` bytes.
- * @return A boolean value corresponding to either: - true, if the combination
- *         (or the identity) was written, or - false, if the parameters were
- *         unusable.
+ * @return `true` if the combination (or the identity) was written; `false` if
+ *         the parameters were unusable.
  */
 bool
 d_foldable_mconcat(
@@ -412,8 +410,7 @@ d_alternative_maybe(void);
  * @brief Reports whether a dictionary carries both operations.
  *
  * @param[in] _alternative  the dictionary to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if both operations
- *         are set, or - false, otherwise.
+ * @return `true` if both operations are set, `false` otherwise.
  */
 bool
 d_alternative_is_valid(

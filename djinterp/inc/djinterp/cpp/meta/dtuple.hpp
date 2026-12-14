@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/meta/dtuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -92,11 +92,11 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::integral_constant, std::true_type
 #include <utility>      // std::index_sequence, std::forward
 // djinterp
-#include "../djinterp.hpp"     // framework root
-#include "./type_utility.hpp"  // repeat_type_t, clean_t
-#include "./type_traits.hpp"   // to_tuple, is_tuple, to_tuple_t
-#include "./trait_detect.hpp"  // D_TYPE_TRAIT_TYPE_ALIAS, _TRUE_AS,
-                               // _IS_SPECIALIZATION_OF_AS
+#include "../djinterp.hpp"        // framework root
+#include "./type_utility.hpp"     // repeat_type_t, clean_t
+#include "./type_traits.hpp"      // to_tuple, is_tuple, to_tuple_t
+#include "./trait_detect.hpp"     // D_TYPE_TRAIT_TYPE_ALIAS, _TRUE_AS,
+                                  // _IS_SPECIALIZATION_OF_AS
 #include "./tuple_partition.hpp"  // internal::sum_sizes
 
 

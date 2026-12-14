@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/cpp/functional/free.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -46,13 +46,19 @@ TABLE OF CONTENTS
 1.  THE FREE MONAD TYPE
     -------------------
     1.  Free<F, A>
+         1.  DFree
 2.  FREE OPERATIONS
     ---------------
     1.  Interpretation
+         1.  fold_free
     2.  Construction
+         1.  free_bind
+         2.  free_map
+         3.  lift_free
 3.  TYPECLASS REGISTRATION
     ----------------------
-    1.  monad_traits<free<F, A>>
+    1.  monad_traits<DFree<F, A>>
+         1.  monad_traits<DFree<F, A>>
 */
 
 #ifndef DJINTERP_FUNCTIONAL_FREE_HPP
@@ -88,7 +94,7 @@ NS_DJINTERP
 // 1.1    Free<F, A>
 //------------------------------------------------------------------------------
 // 1.1.1
-// free
+// DFree
 //   class: the free monad over a single-argument functor F. A node is either a
 // Pure leaf holding an A, or a Roll holding one layer F<shared_ptr<free>> of
 // child nodes. The two cases are exclusive, so neither A nor the layer needs a
@@ -314,10 +320,10 @@ lift_free(
 // functor instance from it, exactly as for maybe and result; registering
 // functor_traits here as well would make the two specializations ambiguous.
 
-// 3.1    monad_traits<free<F, A>>
+// 3.1    monad_traits<DFree<F, A>>
 //------------------------------------------------------------------------------
 // 3.1.1
-// monad_traits<free<F, A>>
+// monad_traits<DFree<F, A>>
 //   trait: unit is pure, bind is free_bind.
 template<template<typename> class F,
          typename                 A>

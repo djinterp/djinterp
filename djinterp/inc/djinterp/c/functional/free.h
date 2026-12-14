@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/c/functional/free.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -351,8 +351,8 @@ d_free_node(
  * @brief Reports whether a node is a hole.
  *
  * @param[in] _tree  the node to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the node is a
- *         hole, or - false, if it is a node or the pointer was NULL.
+ * @return `true` if the node is a hole; `false` if it is a node or the pointer
+ *         was NULL.
  */
 bool
 d_free_is_hole(
@@ -415,8 +415,8 @@ d_free_hole_count(
  * @param[in,out] _scratch       caller-owned region for intermediate child
  *                               results.
  * @param[in]     _scratch_size  the region's size in bytes.
- * @return A boolean value corresponding to either: - true, if the tree folded,
- *         or - false, if an arm declined or the scratch was too small.
+ * @return `true` if the tree folded; `false` if an arm declined or the scratch
+ *         was too small.
  */
 bool
 d_free_fold(
@@ -521,9 +521,8 @@ d_free_bind(
  * @param[in,out] _arena     the node arena for the rebuilt tree.
  * @param[in,out] _values    the arena the visited values are written into.
  * @param[out]    _out_tree  receives the rebuilt tree on success; may be NULL.
- * @return A boolean value corresponding to either: - true, if every hole was
- *         visited successfully, or - false, if any visit declined or an arena
- *         ran out.
+ * @return `true` if every hole was visited successfully; `false` if any visit
+ *         declined or an arena ran out.
  */
 bool
 d_free_traverse(
