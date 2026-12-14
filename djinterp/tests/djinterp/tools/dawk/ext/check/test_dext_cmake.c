@@ -38,7 +38,8 @@
 
 // D_TESTS_MKDIR
 //   macro: makes the directory `_path`: the one directory call the test
-// needs, which ISO C does not have.
+// needs, which ISO C does not have.  A macro, as each platform names the
+// call and its arguments in its own way.
 #if defined(_WIN32)
     #define D_TESTS_MKDIR(_path) _mkdir(_path)
 #else
