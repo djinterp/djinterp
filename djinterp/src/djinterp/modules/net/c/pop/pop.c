@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/pop/pop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/pop/pop.h"  // corresponding header
 // std
@@ -619,7 +619,7 @@ d_pop_error_from_net(
 // dj_internal_pop_commands
 //   the command table, indexed by dj_pop_command. This is the single statement
 // of which command is legal where, takes what, and answers with a body.
-// USER and PASS are gated on the USER capability (RFC 2449 section 6.6); APOP
+// USER and PASS are gated on the USER capability (RFC 2449 section 6.2); APOP
 // has no capability and is discovered from the greeting.
 static const struct dj_pop_command_info
 dj_internal_pop_commands[D_POP_COMMAND_COUNT] =
