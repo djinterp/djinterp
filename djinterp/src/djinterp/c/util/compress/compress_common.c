@@ -39,7 +39,7 @@
 * path:      /src/djinterp/c/util/compress/compress_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // corresponding header
 // std
@@ -1726,15 +1726,6 @@ d_internal_store_compress(
       (D_INTERNAL_COMPRESS_BROTLI_ENCODE) ||                                  \
       (D_INTERNAL_COMPRESS_BROTLI_DECODE) )
 
-// D_INTERNAL_COMPRESS_DECODE_LEAF
-//   resolved: 1 when a leaf that decodes is compiled, so d_decompress_to_sink
-// has a codec to count through; without one it builds no tee.
-#define D_INTERNAL_COMPRESS_DECODE_LEAF                                       \
-    ( (D_INTERNAL_COMPRESS_ZLIB_LEAF) ||                                      \
-      (D_INTERNAL_COMPRESS_BZIP2)     ||                                      \
-      (D_INTERNAL_COMPRESS_LZMA)      ||                                      \
-      (D_INTERNAL_COMPRESS_BROTLI_DECODE) )
-
 #if D_INTERNAL_COMPRESS_ANY_LEAF
 
 /**
@@ -2294,7 +2285,78 @@ d_internal_zlib_decompress(
     return status;
 }
 
-#endif  // zlib family
+#else  // !D_INTERNAL_COMPRESS_ZLIB_LEAF
+
+/**
+ * @brief The DEFLATE-family compress leaf in a build without zlib or zlib-ng:
+ *        it compresses nothing.
+ *
+ * @param[in] _codec    DEFLATE, ZLIB or GZIP.
+ * @param[in] _in       the input bytes.
+ * @param[in] _in_size  how many.
+ * @param[in] _options  a resolved option set.
+ * @param[in] _sink     the destination.
+ * @param[in] _header   for GZIP, the header to write.
+ * @return D_PACK_STATUS_UNAVAILABLE.
+ */
+static
+enum dj_pack_status
+d_internal_zlib_compress(
+    enum dj_codec_id                  _codec,
+    const void*                       _in,
+    size_t                            _in_size,
+    const struct dj_compress_options* _options,
+    struct dj_pack_sink               _sink,
+    const struct dj_gzip_header*      _header
+)
+{
+    (void)_codec;
+    (void)_in;
+    (void)_in_size;
+    (void)_options;
+    (void)_sink;
+    (void)_header;
+
+    return D_PACK_STATUS_UNAVAILABLE;
+}
+
+/**
+ * @brief The DEFLATE-family decompress leaf in a build without zlib or zlib-ng:
+ *        it decompresses nothing.
+ *
+ * @param[in]  _codec          DEFLATE, ZLIB or GZIP.
+ * @param[in]  _in             the compressed bytes.
+ * @param[in]  _in_size        how many.
+ * @param[in]  _sink           the destination.
+ * @param[out] _header         for GZIP, the header; left as it is.
+ * @param[out] _name           the header name's buffer; left as it is.
+ * @param[in]  _name_capacity  its size.
+ * @return D_PACK_STATUS_UNAVAILABLE.
+ */
+static
+enum dj_pack_status
+d_internal_zlib_decompress(
+    enum dj_codec_id       _codec,
+    const void*            _in,
+    size_t                 _in_size,
+    struct dj_pack_sink    _sink,
+    struct dj_gzip_header* _header,
+    char*                  _name,
+    size_t                 _name_capacity
+)
+{
+    (void)_codec;
+    (void)_in;
+    (void)_in_size;
+    (void)_sink;
+    (void)_header;
+    (void)_name;
+    (void)_name_capacity;
+
+    return D_PACK_STATUS_UNAVAILABLE;
+}
+
+#endif  // D_INTERNAL_COMPRESS_ZLIB_LEAF
 
 #if D_INTERNAL_COMPRESS_BZIP2
 
@@ -2519,7 +2581,60 @@ d_internal_bzip2_decompress(
     return status;
 }
 
-#endif  // bzip2
+#else  // !D_INTERNAL_COMPRESS_BZIP2
+
+/**
+ * @brief The bzip2 compress leaf in a build without bzip2: it compresses
+ *        nothing.
+ *
+ * @param[in] _in       the input bytes.
+ * @param[in] _in_size  how many.
+ * @param[in] _options  a resolved option set.
+ * @param[in] _sink     the destination.
+ * @return D_PACK_STATUS_UNAVAILABLE.
+ */
+static
+enum dj_pack_status
+d_internal_bzip2_compress(
+    const void*                       _in,
+    size_t                            _in_size,
+    const struct dj_compress_options* _options,
+    struct dj_pack_sink               _sink
+)
+{
+    (void)_in;
+    (void)_in_size;
+    (void)_options;
+    (void)_sink;
+
+    return D_PACK_STATUS_UNAVAILABLE;
+}
+
+/**
+ * @brief The bzip2 decompress leaf in a build without bzip2: it decompresses
+ *        nothing.
+ *
+ * @param[in] _in       the compressed bytes.
+ * @param[in] _in_size  how many.
+ * @param[in] _sink     the destination.
+ * @return D_PACK_STATUS_UNAVAILABLE.
+ */
+static
+enum dj_pack_status
+d_internal_bzip2_decompress(
+    const void*         _in,
+    size_t              _in_size,
+    struct dj_pack_sink _sink
+)
+{
+    (void)_in;
+    (void)_in_size;
+    (void)_sink;
+
+    return D_PACK_STATUS_UNAVAILABLE;
+}
+
+#endif  // D_INTERNAL_COMPRESS_BZIP2
 
 #if D_INTERNAL_COMPRESS_LZMA
 
@@ -2814,7 +2929,60 @@ d_internal_xz_decompress(
                              _sink);
 }
 
-#endif  // xz
+#else  // !D_INTERNAL_COMPRESS_LZMA
+
+/**
+ * @brief The xz compress leaf in a build without liblzma: it compresses
+ *        nothing.
+ *
+ * @param[in] _in       the input bytes.
+ * @param[in] _in_size  how many.
+ * @param[in] _options  a resolved option set.
+ * @param[in] _sink     the destination.
+ * @return D_PACK_STATUS_UNAVAILABLE.
+ */
+static
+enum dj_pack_status
+d_internal_xz_compress(
+    const void*                       _in,
+    size_t                            _in_size,
+    const struct dj_compress_options* _options,
+    struct dj_pack_sink               _sink
+)
+{
+    (void)_in;
+    (void)_in_size;
+    (void)_options;
+    (void)_sink;
+
+    return D_PACK_STATUS_UNAVAILABLE;
+}
+
+/**
+ * @brief The xz decompress leaf in a build without liblzma: it decompresses
+ *        nothing.
+ *
+ * @param[in] _in       the compressed bytes.
+ * @param[in] _in_size  how many.
+ * @param[in] _sink     the destination.
+ * @return D_PACK_STATUS_UNAVAILABLE.
+ */
+static
+enum dj_pack_status
+d_internal_xz_decompress(
+    const void*         _in,
+    size_t              _in_size,
+    struct dj_pack_sink _sink
+)
+{
+    (void)_in;
+    (void)_in_size;
+    (void)_sink;
+
+    return D_PACK_STATUS_UNAVAILABLE;
+}
+
+#endif  // D_INTERNAL_COMPRESS_LZMA
 
 #if D_INTERNAL_COMPRESS_BROTLI_ENCODE
 
@@ -2908,7 +3076,36 @@ d_internal_brotli_compress(
     return status;
 }
 
-#endif  // brotli encoder
+#else  // !D_INTERNAL_COMPRESS_BROTLI_ENCODE
+
+/**
+ * @brief The brotli compress leaf in a build without brotli's encoder: it
+ *        compresses nothing.
+ *
+ * @param[in] _in       the input bytes.
+ * @param[in] _in_size  how many.
+ * @param[in] _options  a resolved option set.
+ * @param[in] _sink     the destination.
+ * @return D_PACK_STATUS_UNAVAILABLE.
+ */
+static
+enum dj_pack_status
+d_internal_brotli_compress(
+    const void*                       _in,
+    size_t                            _in_size,
+    const struct dj_compress_options* _options,
+    struct dj_pack_sink               _sink
+)
+{
+    (void)_in;
+    (void)_in_size;
+    (void)_options;
+    (void)_sink;
+
+    return D_PACK_STATUS_UNAVAILABLE;
+}
+
+#endif  // D_INTERNAL_COMPRESS_BROTLI_ENCODE
 
 #if D_INTERNAL_COMPRESS_BROTLI_DECODE
 
@@ -2988,7 +3185,33 @@ d_internal_brotli_decompress(
     return status;
 }
 
-#endif  // brotli decoder
+#else  // !D_INTERNAL_COMPRESS_BROTLI_DECODE
+
+/**
+ * @brief The brotli decompress leaf in a build without brotli's decoder: it
+ *        decompresses nothing.
+ *
+ * @param[in] _in       the compressed bytes.
+ * @param[in] _in_size  how many.
+ * @param[in] _sink     the destination.
+ * @return D_PACK_STATUS_UNAVAILABLE.
+ */
+static
+enum dj_pack_status
+d_internal_brotli_decompress(
+    const void*         _in,
+    size_t              _in_size,
+    struct dj_pack_sink _sink
+)
+{
+    (void)_in;
+    (void)_in_size;
+    (void)_sink;
+
+    return D_PACK_STATUS_UNAVAILABLE;
+}
+
+#endif  // D_INTERNAL_COMPRESS_BROTLI_DECODE
 
 
 //==============================================================================
@@ -3047,18 +3270,18 @@ d_internal_compress_prepare(
         return status;
     }
 
-#if D_INTERNAL_COMPRESS_VALIDATE
     // D_CFG_COMPRESS_VALIDATE: name an out-of-range knob here rather than let
     // the backend fail on it
-    status = d_compress_options_validate(_codec,
-                                         _resolved,
-                                         NULL);
+    status = (D_INTERNAL_COMPRESS_VALIDATE)
+                 ? d_compress_options_validate(_codec,
+                                               _resolved,
+                                               NULL)
+                 : D_PACK_STATUS_OK;
 
     if (status != D_PACK_STATUS_OK)
     {
         return status;
     }
-#endif
 
     // the build last: the request above is answered the same everywhere
     return d_codec_can_compress(_codec) ? D_PACK_STATUS_OK
@@ -3113,7 +3336,6 @@ d_compress_to_sink(
                                                counted);
             break;
         }
-#if D_INTERNAL_COMPRESS_ZLIB_LEAF
         case D_CODEC_ID_DEFLATE:
         case D_CODEC_ID_ZLIB:
         case D_CODEC_ID_GZIP:
@@ -3126,8 +3348,6 @@ d_compress_to_sink(
                                               NULL);
             break;
         }
-#endif
-#if D_INTERNAL_COMPRESS_BZIP2
         case D_CODEC_ID_BZIP2:
         {
             status = d_internal_bzip2_compress(_in,
@@ -3136,8 +3356,6 @@ d_compress_to_sink(
                                                counted);
             break;
         }
-#endif
-#if D_INTERNAL_COMPRESS_LZMA
         case D_CODEC_ID_XZ:
         {
             status = d_internal_xz_compress(_in,
@@ -3146,8 +3364,6 @@ d_compress_to_sink(
                                             counted);
             break;
         }
-#endif
-#if D_INTERNAL_COMPRESS_BROTLI_ENCODE
         case D_CODEC_ID_BROTLI:
         {
             status = d_internal_brotli_compress(_in,
@@ -3156,7 +3372,6 @@ d_compress_to_sink(
                                                 counted);
             break;
         }
-#endif
         default:
         {
             status = D_PACK_STATUS_UNAVAILABLE;
@@ -3173,20 +3388,19 @@ d_compress_to_sink(
     return status;
 }
 
-#if D_INTERNAL_COMPRESS_DECODE_LEAF
 /**
  * @brief Runs a codec's decompress leaf.
  *
- * @param[in] _codec    a codec this build decompresses with a library.
+ * @param[in] _codec    a codec other than store.
  * @param[in] _in       the compressed bytes.
  * @param[in] _in_size  how many.
  * @param[in] _sink     the destination.
  * @return the leaf's status; D_PACK_STATUS_UNAVAILABLE for a codec with no
  *         leaf in this build.
  *
- * A switch from the codec to its leaf, each case compiled only where its
- * library is. DEFLATE, zlib and gzip share the zlib leaf, which reads no
- * header here.
+ * A switch from the codec to its leaf; a leaf whose library this build
+ * lacks is a stub that answers D_PACK_STATUS_UNAVAILABLE. DEFLATE, zlib and
+ * gzip share the zlib leaf, which reads no header here.
  */
 static
 enum dj_pack_status
@@ -3201,7 +3415,6 @@ d_internal_decompress_leaf(
 
     switch (_codec)
     {
-#if D_INTERNAL_COMPRESS_ZLIB_LEAF
         case D_CODEC_ID_DEFLATE:
         case D_CODEC_ID_ZLIB:
         case D_CODEC_ID_GZIP:
@@ -3215,8 +3428,6 @@ d_internal_decompress_leaf(
                                                 0u);
             break;
         }
-#endif
-#if D_INTERNAL_COMPRESS_BZIP2
         case D_CODEC_ID_BZIP2:
         {
             status = d_internal_bzip2_decompress(_in,
@@ -3224,8 +3435,6 @@ d_internal_decompress_leaf(
                                                  _sink);
             break;
         }
-#endif
-#if D_INTERNAL_COMPRESS_LZMA
         case D_CODEC_ID_XZ:
         {
             status = d_internal_xz_decompress(_in,
@@ -3233,8 +3442,6 @@ d_internal_decompress_leaf(
                                               _sink);
             break;
         }
-#endif
-#if D_INTERNAL_COMPRESS_BROTLI_DECODE
         case D_CODEC_ID_BROTLI:
         {
             status = d_internal_brotli_decompress(_in,
@@ -3242,7 +3449,6 @@ d_internal_decompress_leaf(
                                                   _sink);
             break;
         }
-#endif
         default:
         {
             status = D_PACK_STATUS_UNAVAILABLE;
@@ -3252,7 +3458,6 @@ d_internal_decompress_leaf(
 
     return status;
 }
-#endif  // D_INTERNAL_COMPRESS_DECODE_LEAF
 
 /*
 d_decompress_to_sink
@@ -3304,7 +3509,6 @@ d_decompress_to_sink(
         return status;
     }
 
-#if D_INTERNAL_COMPRESS_DECODE_LEAF
     // a tee, so the produced size is known whatever the caller's sink does
     struct dj_internal_tee tally;
     struct dj_pack_sink    counted = d_internal_tee_bind(&tally,
@@ -3322,10 +3526,6 @@ d_decompress_to_sink(
     }
 
     return status;
-#else
-    // no library leaf decodes: store, above, is all this build can do
-    return D_PACK_STATUS_UNAVAILABLE;
-#endif
 }
 
 /*
@@ -3382,30 +3582,24 @@ d_compress_gzip_to_sink(
         return status;
     }
 
-#if D_INTERNAL_COMPRESS_ZLIB_LEAF
+    struct dj_internal_tee tally;
+    struct dj_pack_sink    counted = d_internal_tee_bind(&tally,
+                                                         _sink);
+
+    status = d_internal_zlib_compress(D_CODEC_ID_GZIP,
+                                      _in,
+                                      _in_size,
+                                      &resolved,
+                                      counted,
+                                      _header);
+
+    if ( (status == D_PACK_STATUS_OK) &&
+         (_out_size != NULL) )
     {
-        struct dj_internal_tee tally;
-        struct dj_pack_sink    counted = d_internal_tee_bind(&tally,
-                                                             _sink);
-
-        status = d_internal_zlib_compress(D_CODEC_ID_GZIP,
-                                          _in,
-                                          _in_size,
-                                          &resolved,
-                                          counted,
-                                          _header);
-
-        if ( (status == D_PACK_STATUS_OK) &&
-             (_out_size != NULL) )
-        {
-            *_out_size = tally.total;
-        }
+        *_out_size = tally.total;
     }
 
     return status;
-#else
-    return D_PACK_STATUS_UNAVAILABLE;
-#endif
 }
 
 /*
@@ -3450,35 +3644,26 @@ d_decompress_gzip_to_sink(
         return D_PACK_STATUS_UNAVAILABLE;
     }
 
-#if D_INTERNAL_COMPRESS_ZLIB_LEAF
+    struct dj_internal_tee tally;
+    struct dj_pack_sink    counted = d_internal_tee_bind(&tally,
+                                                         _sink);
+    enum dj_pack_status    status;
+
+    status = d_internal_zlib_decompress(D_CODEC_ID_GZIP,
+                                        _in,
+                                        _in_size,
+                                        counted,
+                                        _header,
+                                        _name,
+                                        _name_capacity);
+
+    if ( (status == D_PACK_STATUS_OK) &&
+         (_out_size != NULL) )
     {
-        struct dj_internal_tee tally;
-        struct dj_pack_sink    counted = d_internal_tee_bind(&tally,
-                                                             _sink);
-        enum dj_pack_status    status;
-
-        status = d_internal_zlib_decompress(D_CODEC_ID_GZIP,
-                                            _in,
-                                            _in_size,
-                                            counted,
-                                            _header,
-                                            _name,
-                                            _name_capacity);
-
-        if ( (status == D_PACK_STATUS_OK) &&
-             (_out_size != NULL) )
-        {
-            *_out_size = tally.total;
-        }
-
-        return status;
+        *_out_size = tally.total;
     }
-#else
-    (void)_name;
-    (void)_name_capacity;
 
-    return D_PACK_STATUS_UNAVAILABLE;
-#endif
+    return status;
 }
 
 /**
