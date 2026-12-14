@@ -83,8 +83,32 @@
 * path:      /inc/djinterp/cpp/paradigm/path/path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  KEYWORD
+    -------
+2.  PATH OPERATIONS
+    ---------------
+    1.  path_separator
+    2.  DPathComponent
+    3.  path_split
+    4.  path_join
+    5.  path_label_is_renderable
+    6.  path_normalize
+    7.  path_parent
+    8.  path_filename
+    9.  path_stem / path_extension
+    10. path_is_absolute
+    11. path_level
+    12. path_meet
+    13. path_relative_to
+    14. path_starts_with / path_ends_with
+    15. path_to_posix / path_to_windows
+*/
 
 #ifndef DJINTERP_PARADIGM_PATH_HPP
 #define DJINTERP_PARADIGM_PATH_HPP 1
@@ -105,16 +129,23 @@
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
 
 
+//==============================================================================
+// 1.  KEYWORD
+//==============================================================================
+
 // D_KEYWORD_PATH
 //   keyword: resolves to `path`.
 #define D_KEYWORD_PATH              path
 
 NS_DJINTERP
 
-// ================================================================
-//  path_separator
-// ================================================================
 
+//==============================================================================
+// 2.  PATH OPERATIONS
+//==============================================================================
+
+// 2.1    path_separator
+//------------------------------------------------------------------------------
 // path_separator
 //   constant: the platform-preferred path separator character.
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
@@ -142,10 +173,8 @@ path_is_separator(
              (_c == '\\') );
 }
 
-// ================================================================
-//  path_component
-// ================================================================
-
+// 2.2    DPathComponent
+//------------------------------------------------------------------------------
 // DPathComponent
 //   struct: a lightweight, non-owning view into a path string.
 // Represents a single component (directory name, filename, etc.)
@@ -226,10 +255,8 @@ struct DPathComponent
 // old name, until 0.9.0-rc.1
 using path_component = DPathComponent;
 
-// ================================================================
-//  path_split
-// ================================================================
-
+// 2.3    path_split
+//------------------------------------------------------------------------------
 // path_split
 /**
  * @brief Decomposes _path into its individual components.
@@ -326,10 +353,8 @@ path_split_strings(
     return result;
 }
 
-// ================================================================
-//  path_join
-// ================================================================
-
+// 2.4    path_join
+//------------------------------------------------------------------------------
 // path_join
 /**
  * @brief Combines two path strings with a single separator between them.
@@ -486,10 +511,8 @@ path_from_components(
     return result;
 }
 
-// ================================================================
-//  path_label_is_renderable
-// ================================================================
-
+// 2.5    path_label_is_renderable
+//------------------------------------------------------------------------------
 // path_label_is_renderable
 /**
  * @brief Whether _label survives the round trip through _sep: it is non-empty,
@@ -564,10 +587,8 @@ path_labels_are_renderable(
     return true;
 }
 
-// ================================================================
-//  path_normalize
-// ================================================================
-
+// 2.6    path_normalize
+//------------------------------------------------------------------------------
 // path_normalize
 /**
  * @brief Collapses consecutive separators, resolves "." (current dir) and ".."
@@ -653,10 +674,8 @@ path_normalize(
     return result;
 }
 
-// ================================================================
-//  path_parent
-// ================================================================
-
+// 2.7    path_parent
+//------------------------------------------------------------------------------
 // path_parent
 /**
  * @brief Removes the last component from _path.
@@ -717,10 +736,8 @@ path_parent(
                         parent_end);
 }
 
-// ================================================================
-//  path_filename
-// ================================================================
-
+// 2.8    path_filename
+//------------------------------------------------------------------------------
 // path_filename
 /**
  * @brief Extracts the last component of _path (the filename or leaf directory
@@ -766,10 +783,8 @@ path_filename(
                         end - start);
 }
 
-// ================================================================
-//  path_stem / path_extension
-// ================================================================
-
+// 2.9    path_stem / path_extension
+//------------------------------------------------------------------------------
 // path_extension
 /**
  * @brief Extracts the extension from the filename, including the leading dot.
@@ -864,10 +879,8 @@ path_replace_extension(
                      stem + _new_ext);
 }
 
-// ================================================================
-//  path_is_absolute
-// ================================================================
-
+// 2.10   path_is_absolute
+//------------------------------------------------------------------------------
 // path_is_absolute
 /**
  * @brief Whether _path is an absolute path.
@@ -937,10 +950,8 @@ path_is_relative(
     return !path_is_absolute(_path);
 }
 
-// ================================================================
-//  path_level
-// ================================================================
-
+// 2.11   path_level
+//------------------------------------------------------------------------------
 // path_has_root_separator
 /**
  * @brief Whether _path opens with a separator - the only ROOT the component
@@ -1032,10 +1043,8 @@ path_depth(
     return path_level(_path);
 }
 
-// ================================================================
-//  path_meet
-// ================================================================
-
+// 2.12   path_meet
+//------------------------------------------------------------------------------
 // path_meet
 /**
  * @brief The MEET of _a and _b in the prefix order: their longest common
@@ -1125,10 +1134,8 @@ path_common_prefix(
                      _sep);
 }
 
-// ================================================================
-//  path_relative_to
-// ================================================================
-
+// 2.13   path_relative_to
+//------------------------------------------------------------------------------
 // path_relative_to
 /**
  * @brief Computes the relative path from _base to _target - the (k, v) pair of
@@ -1199,10 +1206,8 @@ path_relative_to(
                                 _sep);
 }
 
-// ================================================================
-//  path_starts_with / path_ends_with
-// ================================================================
-
+// 2.14   path_starts_with / path_ends_with
+//------------------------------------------------------------------------------
 // path_starts_with
 /**
  * @brief Whether _path starts with _prefix, compared component-wise (not
@@ -1288,10 +1293,8 @@ path_ends_with(
     return true;
 }
 
-// ================================================================
-//  path_to_posix / path_to_windows
-// ================================================================
-
+// 2.15   path_to_posix / path_to_windows
+//------------------------------------------------------------------------------
 // path_to_posix
 /**
  * @brief Replaces all backslashes with forward slashes.

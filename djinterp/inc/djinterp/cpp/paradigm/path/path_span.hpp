@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/cpp/paradigm/path/path_span.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARADIGM_PATH_SPAN_HPP
@@ -36,7 +36,7 @@
 #include <iterator>  // std::forward_iterator_tag
 #include <string>    // std::string
 // djinterp
-#include "../../djinterp.hpp"        // framework root
+#include "../../djinterp.hpp"           // framework root
 #include "../../../c/text/path_span.h"  // dj_path_span, dj_path_grammar
 
 

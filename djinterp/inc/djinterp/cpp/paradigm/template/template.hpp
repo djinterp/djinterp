@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/paradigm/template/template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.13
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -57,36 +57,34 @@ TABLE OF CONTENTS
 =================
 1.  TRANSFORMATION TRAITS
     ---------------------
-    1.  transformation_sink (sigma deduction) + _t
-    2.  is_transformation (F : tau x tau -> sigma) + _v
-    3.  source_transformer_sink + _t; is_source_transformer + _v
-
+    1.  detection probes (internal)
+    2.  transformation_sink
+    3.  is_transformation
+    4.  source_transformer_sink
+    5.  is_source_transformer
 2.  THE ALGEBRA
     -----------
-    1.  evaluate                 - ev : (tau -> sigma) x tau -> sigma
-    2.  DTransformerHelper       - F_t = F(t, .) (internal)
-    3.  instantiate              - F_hat at a point
-    4.  DTemplateSystem          - packages (tau, sigma, F)
+    1.  evaluate
+    2.  DTransformerHelper (internal)
+    3.  instantiate
+    4.  DTemplateSystem
     5.  make_template_system
-
 3.  STAGE PIPELINES
     ---------------
-    1.  unary_chain_helper       - g_n . ... . g_1 (internal)
-    2.  DStageChainHelper       - f_n . ... . f_1, f_1 binary (internal)
-    3.  stages                   - template consumed at stage 1
-    4.  reader_chain_helper      - ambient template (internal)
-    5.  reader_stages            - the Reader / environment variant
-
+    1.  unary_chain_helper (internal)
+    2.  DStageChainHelper (internal)
+    3.  stages
+    4.  reader_chain_helper (internal)
+    5.  reader_stages
 4.  PARSERS (sigma = (rho x tau) + E)
     ---------------------------------
-    1.  DParseSuccessTag / DParseFailureTag (internal)
-    2.  DParseOutcome            - the parser sink
-    3.  parse_success / parse_failure
-    4.  is_parse_outcome + _v
-    5.  DParserSystem            - alias pinning sigma
-    6.  DKleisliThenHelper / DKleisliBindHelper (internal)
-    7.  kleisli_then / kleisli_bind
-
+    1.  DParseSuccessTag, DParseFailureTag (internal)
+    2.  DParseOutcome
+    3.  parse_success, parse_failure
+    4.  is_parse_outcome
+    5.  DParserSystem
+    6.  DKleisliThenHelper, DKleisliBindHelper (internal)
+    7.  kleisli_then, kleisli_bind
 5.  CONCEPTS (C++20)
     ----------------
 */
@@ -141,6 +139,8 @@ NS_DJINTERP
 // statement that the corresponding sink is detectable, so the detection
 // expression lives in exactly one place.
 
+// 1.1    detection probes (internal)
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // transformation_sink_probe
@@ -220,6 +220,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// 1.2    transformation_sink
+//------------------------------------------------------------------------------
 // transformation_sink
 //   trait: the sink type sigma produced by a transformation Fn applied to a
 // template and a source, both of carrier type Tau (i.e. the result of
@@ -237,6 +239,8 @@ template<typename Fn,
          typename Tau>
 using transformation_sink_t = typename transformation_sink<Fn, Tau>::type;
 
+// 1.3    is_transformation
+//------------------------------------------------------------------------------
 // is_transformation
 //   trait: true iff Fn is a transformation over carrier Tau - callable as
 // `F(const Tau&, const Tau&)`, i.e. its sink is detectable.  Parallel
@@ -263,6 +267,8 @@ struct is_transformation
     constexpr bool is_transformation_v = is_transformation<Fn, Tau>::value;
 #endif
 
+// 1.4    source_transformer_sink
+//------------------------------------------------------------------------------
 // source_transformer_sink
 //   trait: the sink sigma produced by a source-transformer F_t applied to a
 // single source of carrier Tau (i.e. the result of `g(const Tau&)`), or
@@ -281,6 +287,8 @@ template<typename Fn,
 using source_transformer_sink_t =
     typename source_transformer_sink<Fn, Tau>::type;
 
+// 1.5    is_source_transformer
+//------------------------------------------------------------------------------
 // is_source_transformer
 //   trait: true iff Fn is a source-transformer F_t : tau -> sigma over carrier
 // Tau - callable as `g(const Tau&)`, i.e. its sink is detectable.  Parallel
@@ -311,6 +319,8 @@ struct is_source_transformer
 // 2.  THE ALGEBRA
 //==============================================================================
 
+// 2.1    evaluate
+//------------------------------------------------------------------------------
 // evaluate
 /**
  * @brief The universal evaluation map ev : (tau -> sigma) x tau -> sigma.
@@ -337,6 +347,8 @@ evaluate(
     return static_cast<Transformer&&>(_g)(static_cast<Source&&>(_alpha));
 }
 
+// 2.2    DTransformerHelper (internal)
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // DTransformerHelper
@@ -389,6 +401,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// 2.3    instantiate
+//------------------------------------------------------------------------------
 // instantiate
 /**
  * @brief F_hat at a point.
@@ -416,6 +430,8 @@ instantiate(
         static_cast<Tau&&>(_t));
 }
 
+// 2.4    DTemplateSystem
+//------------------------------------------------------------------------------
 // DTemplateSystem
 //   class: a template-source-sink system (tau, sigma, F) realized as a value.
 // Holds the transformation F : tau x tau -> sigma.  `apply` (and operator()) is
@@ -516,6 +532,8 @@ private:
     Fn m_fn;
 };
 
+// 2.5    make_template_system
+//------------------------------------------------------------------------------
 // make_template_system
 /**
  * @brief Build a DTemplateSystem over carrier Tau (explicit, since it is not
@@ -545,6 +563,8 @@ make_template_system(
 // later stage is unary.  The result is itself a transformation, pluggable as
 // the F of a DTemplateSystem.
 
+// 3.1    unary_chain_helper (internal)
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // unary_chain_helper
@@ -626,6 +646,8 @@ NS_INTERNAL
         unary_chain_helper<Gs...> m_rest;
     };
 
+    // 3.2    DStageChainHelper (internal)
+    //--------------------------------------------------------------------------
     // DStageChainHelper
     //   class: a binary first stage f_1 : tau x tau -> tau_1 followed by the
     // unary chain f_2 .. f_n.  Calling with (t, alpha) runs f_1 on the product
@@ -678,6 +700,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// 3.3    stages
+//------------------------------------------------------------------------------
 // stages
 /**
  * @brief Assemble a transformation F = f_n . ... . f_1 from a binary first
@@ -705,6 +729,8 @@ stages(
         static_cast<Rest&&>(_rest)...);
 }
 
+// 3.4    reader_chain_helper (internal)
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // reader_chain_helper
@@ -812,6 +838,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// 3.5    reader_stages
+//------------------------------------------------------------------------------
 // reader_stages
 /**
  * @brief Assemble a transformation in the Reader / environment convention, F_t
@@ -849,6 +877,8 @@ reader_stages(
 // Nothing in the schema changes - only the choice of sigma.  An instantiated
 // parser is the source-transformer P_t : tau -> DParseOutcome.
 
+// 4.1    DParseSuccessTag, DParseFailureTag (internal)
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // DParseSuccessTag
@@ -863,6 +893,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// 4.2    DParseOutcome
+//------------------------------------------------------------------------------
 // DParseOutcome
 //   class: a concrete (rho x tau) + E.  On success it carries a result of type
 // Result and the remaining source of type Source; on failure it carries an
@@ -1006,6 +1038,8 @@ private:
     bool    m_ok;
 };
 
+// 4.3    parse_success, parse_failure
+//------------------------------------------------------------------------------
 // parse_success
 /**
  * @brief Build a successful DParseOutcome carrying a result _value and the
@@ -1058,10 +1092,14 @@ parse_failure(
         static_cast<Error&&>(_error));
 }
 
+// 4.4    is_parse_outcome
+//------------------------------------------------------------------------------
 // is_parse_outcome
 //   trait: true iff Type is a DParseOutcome<...> (+ is_parse_outcome_v).
 D_TYPE_TRAIT_IS_SPECIALIZATION_OF(is_parse_outcome, DParseOutcome)
 
+// 4.5    DParserSystem
+//------------------------------------------------------------------------------
 // DParserSystem
 //   type: a DTemplateSystem whose sink is pinned to the parser shape
 // (rho x tau) + E.  The transformation Fn is the grammar-and-input map
@@ -1073,6 +1111,8 @@ template<typename Fn,
 using DParserSystem =
     DTemplateSystem<Fn, Tau, DParseOutcome<Result, Tau, Error>>;
 
+// 4.6    DKleisliThenHelper, DKleisliBindHelper (internal)
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // DKleisliThenHelper
@@ -1193,6 +1233,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// 4.7    kleisli_then, kleisli_bind
+//------------------------------------------------------------------------------
 // kleisli_then
 /**
  * @brief Sequence two parsers, threading the remaining source and keeping the

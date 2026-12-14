@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/paradigm/mediator/mediator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -59,7 +59,6 @@ TABLE OF CONTENTS
     3.  D_MEDIATOR_HAS_STRING_VIEW
     4.  D_MEDIATOR_HAS_VARIANT
     5.  D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
-
 2.  MEDIATOR TRAITS
     ---------------
     1.  has_notify_method
@@ -69,46 +68,37 @@ TABLE OF CONTENTS
     5.  is_mediator_like
     6.  is_colleague_like
     7.  mediator_capability (aggregate)
-
 3.  CLASSIC MEDIATOR (C++11+)
     -------------------------
-    1.  colleague_id
+    1.  DColleagueId
     2.  DMediatorBase
-    3.  colleague_base
-    4.  concrete_mediator
-
+    3.  DColleagueBase
+    4.  DConcreteMediator
 4.  EVENT BUS (C++11+, via re_std::any)
     -----------------------------------
     1.  event_handler_base (internal)
     2.  typed_event_handler (internal)
-    3.  event_bus
-
+    3.  DEventBus
 5.  VARIANT EVENT BUS (C++17+)
     --------------------------
-    1.  variant_event_bus
-
+    1.  DVariantEventBus
 6.  SIGNAL HUB (C++11+)
     -------------------
-    1.  signal_id
-    2.  connection (internal)
-    3.  signal_hub
-
+    1.  DSignalId
+    2.  DSignalHub
 7.  STATIC MEDIATOR - CRTP (C++11+)
     -------------------------------
-    1.  static_colleague
-    2.  static_mediator
-
+    1.  DStaticColleague
+    2.  DStaticMediator
 8.  DISPATCH POLICIES
     -----------------
-    1.  broadcast_policy
-    2.  targeted_policy
-    3.  filtered_policy
-
+    1.  DBroadcastPolicy
+    2.  DTargetedPolicy
+    3.  DFilteredPolicy
 9.  CONVENIENCE FACTORIES (C++14+)
     ------------------------------
     1.  make_event_bus
     2.  make_signal_hub
-
 10. CONCEPT-CONSTRAINED INTERFACES (C++20+)
     ---------------------------------------
     1.  mediator_for (concept)
@@ -156,6 +146,8 @@ TABLE OF CONTENTS
 // 1.  CONFIGURATION & FEATURE GATES
 //==============================================================================
 
+// 1.1    D_MEDIATOR_HAS_IF_CONSTEXPR
+//------------------------------------------------------------------------------
 // D_MEDIATOR_HAS_IF_CONSTEXPR
 //   macro: 1 if if-constexpr is available (C++17+).
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -164,6 +156,8 @@ TABLE OF CONTENTS
     #define D_MEDIATOR_HAS_IF_CONSTEXPR 0
 #endif
 
+// 1.2    D_MEDIATOR_HAS_CONCEPTS
+//------------------------------------------------------------------------------
 // D_MEDIATOR_HAS_CONCEPTS
 //   macro: 1 if concepts are available (C++20+).
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
@@ -172,6 +166,8 @@ TABLE OF CONTENTS
     #define D_MEDIATOR_HAS_CONCEPTS 0
 #endif
 
+// 1.3    D_MEDIATOR_HAS_STRING_VIEW
+//------------------------------------------------------------------------------
 // D_MEDIATOR_HAS_STRING_VIEW
 //   macro: 1 if std::string_view is available (C++17+).
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -180,6 +176,8 @@ TABLE OF CONTENTS
     #define D_MEDIATOR_HAS_STRING_VIEW 0
 #endif
 
+// 1.4    D_MEDIATOR_HAS_VARIANT
+//------------------------------------------------------------------------------
 // D_MEDIATOR_HAS_VARIANT
 //   macro: 1 if std::variant is available (C++17+).
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -188,6 +186,8 @@ TABLE OF CONTENTS
     #define D_MEDIATOR_HAS_VARIANT 0
 #endif
 
+// 1.5    D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
+//------------------------------------------------------------------------------
 // D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
 //   macro: default maximum colleague count for fixed-size arrays.
 // Users may define this before including mediator.hpp.
@@ -206,6 +206,8 @@ NS_DJINTERP
 
 NS_INTERNAL
 
+    // 2.1    has_notify_method
+    //--------------------------------------------------------------------------
     // has_notify_method
     //   trait: detects T::notify(args...) accepting a type-erased event.
     template<typename T,
@@ -220,6 +222,8 @@ NS_INTERNAL
     >> : std::true_type
     {};
 
+    // 2.2    has_subscribe_method
+    //--------------------------------------------------------------------------
     // has_subscribe_method
     //   trait: detects T::subscribe(...) accepting a callback or handler.
     template<typename T,
@@ -234,6 +238,8 @@ NS_INTERNAL
     >> : std::true_type
     {};
 
+    // 2.3    has_set_mediator_method
+    //--------------------------------------------------------------------------
     // has_set_mediator_method
     //   trait: detects T::set_mediator(mediator*).
     template<typename T,
@@ -248,6 +254,8 @@ NS_INTERNAL
     >> : std::true_type
     {};
 
+    // 2.4    has_on_event_method
+    //--------------------------------------------------------------------------
     // has_on_event_method
     //   trait: detects T::on_event(any) handler.
     template<typename T,
@@ -264,6 +272,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// 2.5    is_mediator_like
+//------------------------------------------------------------------------------
 // is_mediator_like
 //   trait: true if T exposes a notify-capable interface.
 template<typename T>
@@ -273,6 +283,8 @@ struct is_mediator_like
         internal::has_notify_method<T>::value;
 };
 
+// 2.6    is_colleague_like
+//------------------------------------------------------------------------------
 // is_colleague_like
 //   trait: true if T can participate in mediation (has set_mediator
 // or on_event).
@@ -296,6 +308,8 @@ struct is_colleague_like
 
 #endif
 
+// 2.7    mediator_capability (aggregate)
+//------------------------------------------------------------------------------
 // mediator_capability
 //   struct: aggregate classification of a type's mediator conformance.
 template<typename T>
@@ -329,6 +343,8 @@ struct mediator_capability
 // to mediator_base and call send(); the mediator's receive() routes
 // events to the appropriate colleagues.
 
+// 3.1    DColleagueId
+//------------------------------------------------------------------------------
 // DColleagueId
 //   type: opaque identifier for a registered colleague.
 using DColleagueId = std::size_t;
@@ -336,6 +352,8 @@ using DColleagueId = std::size_t;
 // old name, until 0.9.0-rc.1
 using colleague_id = DColleagueId;
 
+// 3.2    DMediatorBase
+//------------------------------------------------------------------------------
 // DMediatorBase
 //   class: abstract base for classic mediators. Concrete mediators
 // override receive() to implement routing logic.
@@ -369,6 +387,8 @@ public:
 // old name, until 0.9.0-rc.1
 using mediator_base = DMediatorBase;
 
+// 3.3    DColleagueBase
+//------------------------------------------------------------------------------
 // DColleagueBase
 //   class: abstract base for participants in classic mediation.
 // Each colleague holds a mediator pointer and a unique id.
@@ -477,6 +497,8 @@ private:
 // old name, until 0.9.0-rc.1
 using colleague_base = DColleagueBase;
 
+// 3.4    DConcreteMediator
+//------------------------------------------------------------------------------
 // DConcreteMediator
 //   class: a generic concrete mediator that manages a dynamic set
 // of colleagues. receive() broadcasts the event to all registered
@@ -582,6 +604,8 @@ using concrete_mediator = DConcreteMediator;
 
 NS_INTERNAL
 
+    // 4.1    event_handler_base (internal)
+    //--------------------------------------------------------------------------
     // event_handler_base
     //   class: type-erased handler interface.
     struct event_handler_base
@@ -615,6 +639,8 @@ NS_INTERNAL
         re_std::any_type_id event_type() const noexcept = 0;
     };
 
+    // 4.2    typed_event_handler (internal)
+    //--------------------------------------------------------------------------
     // typed_event_handler
     //   class: concrete handler wrapping a callable for event type Event.
     template<typename Event,
@@ -675,6 +701,8 @@ using DSubscriptionId = std::size_t;
 // old name, until 0.9.0-rc.1
 using subscription_id = DSubscriptionId;
 
+// 4.3    DEventBus
+//------------------------------------------------------------------------------
 // DEventBus
 //   class: type-indexed publish/subscribe mediator. Handlers
 // subscribe to specific event types and are invoked when an event
@@ -881,6 +909,8 @@ using event_bus = DEventBus;
 
 #if D_MEDIATOR_HAS_VARIANT
 
+// 5.1    DVariantEventBus
+//------------------------------------------------------------------------------
 // DVariantEventBus
 //   class: closed-set event bus parameterised on a fixed list of event
 // types. Uses std::variant internally, enabling exhaustive handling and
@@ -1055,6 +1085,8 @@ using variant_event_bus = DVariantEventBus<Events...>;
 // connected callbacks. Channel names are std::string (C++11) or
 // std::string_view (C++17).
 
+// 6.1    DSignalId
+//------------------------------------------------------------------------------
 // DSignalId
 //   type: channel identifier.
 using DSignalId = std::string;
@@ -1062,6 +1094,8 @@ using DSignalId = std::string;
 // old name, until 0.9.0-rc.1
 using signal_id = DSignalId;
 
+// 6.2    DSignalHub
+//------------------------------------------------------------------------------
 // DSignalHub
 //   class: named-signal multicast mediator. Callbacks are registered
 // under string keys and invoked when that signal is emitted.
@@ -1367,6 +1401,8 @@ using signal_hub = DSignalHub;
 // mediator whose colleague set is fixed at compile time. Zero virtual
 // dispatch; all routing resolved statically.
 
+// 7.1    DStaticColleague
+//------------------------------------------------------------------------------
 // DStaticColleague
 //   class: CRTP base for colleagues in a static mediator. Derived is
 // the concrete colleague; Mediator is the static mediator type.
@@ -1440,6 +1476,8 @@ template<typename Derived,
          typename Mediator>
 using static_colleague = DStaticColleague<Derived, Mediator>;
 
+// 7.2    DStaticMediator
+//------------------------------------------------------------------------------
 // DStaticMediator
 //   class: CRTP-based compile-time mediator. Derived implements
 // the routing logic; Colleagues is the fixed set of colleague types.
@@ -1592,6 +1630,8 @@ using static_mediator = DStaticMediator<Derived, Colleagues...>;
 // stateless structs with a single static dispatch() method that
 // receives the handler list and the event.
 
+// 8.1    DBroadcastPolicy
+//------------------------------------------------------------------------------
 // DBroadcastPolicy
 //   policy: delivers the event to every handler unconditionally.
 struct DBroadcastPolicy
@@ -1623,6 +1663,8 @@ struct DBroadcastPolicy
 // old name, until 0.9.0-rc.1
 using broadcast_policy = DBroadcastPolicy;
 
+// 8.2    DTargetedPolicy
+//------------------------------------------------------------------------------
 // DTargetedPolicy
 //   policy: delivers the event only to a handler matching a target
 // predicate. The predicate is passed alongside the event.
@@ -1661,6 +1703,8 @@ struct DTargetedPolicy
 // old name, until 0.9.0-rc.1
 using targeted_policy = DTargetedPolicy;
 
+// 8.3    DFilteredPolicy
+//------------------------------------------------------------------------------
 // DFilteredPolicy
 //   policy: delivers the event only if a filter predicate applied
 // to the event itself returns true.
@@ -1707,6 +1751,8 @@ using filtered_policy = DFilteredPolicy;
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
+// 9.1    make_event_bus
+//------------------------------------------------------------------------------
 // make_event_bus
 /**
  * @brief Creates an event_bus.
@@ -1720,6 +1766,8 @@ make_event_bus()
     return DEventBus{};
 }
 
+// 9.2    make_signal_hub
+//------------------------------------------------------------------------------
 // make_signal_hub
 /**
  * @brief Creates a signal_hub.
@@ -1796,6 +1844,8 @@ unsubscribe_all(
 
 #if D_MEDIATOR_HAS_CONCEPTS
 
+// 10.1   mediator_for (concept)
+//------------------------------------------------------------------------------
 // mediator_for
 //   concept: constrains a type that can mediate events for a set
 // of colleague types. Must accept re_std::any via receive() or notify().
@@ -1806,6 +1856,8 @@ concept mediator_for = requires(Mediator& _m,
     { _m.notify(_e) };
 };
 
+// 10.2   colleague_of (concept)
+//------------------------------------------------------------------------------
 // colleague_of
 //   concept: constrains a type that participates in mediation.
 // Must accept events and be bindable to a mediator.
@@ -1818,6 +1870,8 @@ concept colleague_of = requires(Colleague& _c,
     _c.on_event(std::declval<const re_std::any&>());
 };
 
+// 10.3   mediator_handler_for (concept)
+//------------------------------------------------------------------------------
 // mediator_handler_for
 //   concept: constrains a callable that can handle a specific event.
 template<typename Fn,

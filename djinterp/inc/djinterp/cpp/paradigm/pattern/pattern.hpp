@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/paradigm/pattern/pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -60,17 +60,27 @@ TABLE OF CONTENTS
     ------------
 2.  CAPTURE MAP
     -----------
+    1.  capacity
+    2.  lookup
+    3.  mutation
+    4.  iteration
+    5.  storage access
 3.  MATCH RESULT
     ------------
 4.  PATTERN (CRTP BASE)
     -------------------
+    1.  predicate face (operator())
+    2.  match face
+    3.  extractor face
+    4.  renderer face
+    5.  rewrite face
 5.  PATTERN TRAITS
     --------------
 6.  COMBINATORS
     -----------
-    a. pattern_and
-    b. pattern_or
-    c.    pattern_not
+    1.  pattern_and
+    2.  pattern_or
+    3.  pattern_not
 7.  C++20 CONCEPTS
     --------------
 */
@@ -205,10 +215,8 @@ public:
         : m_entries()
     {}
 
-    // -----------------------------------------------------------------
-    //  capacity
-    // -----------------------------------------------------------------
-
+    // 2.1    capacity
+    //--------------------------------------------------------------------------
     // empty
     /**
      * @brief Whether the map binds no key.
@@ -244,10 +252,8 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  lookup
-    // -----------------------------------------------------------------
-
+    // 2.2    lookup
+    //--------------------------------------------------------------------------
     // find
     /**
      * @brief A pointer to the value bound to _key, or nullptr if the key is
@@ -312,10 +318,8 @@ public:
         return (find(_key) != nullptr);
     }
 
-    // -----------------------------------------------------------------
-    //  mutation
-    // -----------------------------------------------------------------
-
+    // 2.3    mutation
+    //--------------------------------------------------------------------------
     // set
     /**
      * @brief Binds _key to _value, replacing any existing binding.
@@ -429,10 +433,8 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  iteration
-    // -----------------------------------------------------------------
-
+    // 2.4    iteration
+    //--------------------------------------------------------------------------
     // begin
     /**
      * @brief An iterator at the first binding.
@@ -477,10 +479,8 @@ public:
         return m_entries.end();
     }
 
-    // -----------------------------------------------------------------
-    //  storage access
-    // -----------------------------------------------------------------
-
+    // 2.5    storage access
+    //--------------------------------------------------------------------------
     // entries
     /**
      * @brief The bindings, in insertion order.
@@ -593,10 +593,8 @@ class DPattern
 public:
     using derived_type = Derived;
 
-    // -----------------------------------------------------------------
-    //  predicate face (operator())
-    // -----------------------------------------------------------------
-
+    // 4.1    predicate face (operator())
+    //--------------------------------------------------------------------------
     // operator()
     /**
      * @brief Predicate face: whether the input conforms to the pattern.
@@ -618,10 +616,8 @@ public:
         return m_self().do_match(_in);
     }
 
-    // -----------------------------------------------------------------
-    //  match face
-    // -----------------------------------------------------------------
-
+    // 4.2    match face
+    //--------------------------------------------------------------------------
     // match
     /**
      * @brief Whether the input conforms to the pattern; operator()'s explicit
@@ -641,10 +637,8 @@ public:
         return m_self().do_match(_in);
     }
 
-    // -----------------------------------------------------------------
-    //  extractor face
-    // -----------------------------------------------------------------
-
+    // 4.3    extractor face
+    //--------------------------------------------------------------------------
     // extract
     /**
      * @brief A match result populated with the captures bound by the input.
@@ -666,10 +660,8 @@ public:
         return m_self().do_extract(_in);
     }
 
-    // -----------------------------------------------------------------
-    //  renderer face
-    // -----------------------------------------------------------------
-
+    // 4.4    renderer face
+    //--------------------------------------------------------------------------
     // render
     /**
      * @brief Produces an input value from a capture map, substituting bound
@@ -690,10 +682,8 @@ public:
         return m_self().do_render(_captures);
     }
 
-    // -----------------------------------------------------------------
-    //  rewrite face
-    // -----------------------------------------------------------------
-
+    // 4.5    rewrite face
+    //--------------------------------------------------------------------------
     // rewrite
     /**
      * @brief Parses _in, replaces the capture for _key with _value, and
@@ -933,10 +923,8 @@ using pattern = DPattern<Derived>;
 // 6.  COMBINATORS
 //==============================================================================
 
-// =================================================================
-//  a. pattern_and
-// =================================================================
-
+// 6.1    pattern_and
+//------------------------------------------------------------------------------
 // DPatternAndCombinator
 //   class: combinator that matches iff both child patterns match.
 // Extraction merges both capture maps (right-hand keys win on
@@ -1129,10 +1117,8 @@ pattern_and
             std::forward<PatternB>(_b));
 }
 
-// =================================================================
-//  b. pattern_or
-// =================================================================
-
+// 6.2    pattern_or
+//------------------------------------------------------------------------------
 // DPatternOrCombinator
 //   class: combinator that matches iff either child pattern
 // matches.  Extraction returns the left-hand result if it
@@ -1322,10 +1308,8 @@ pattern_or
             std::forward<PatternB>(_b));
 }
 
-// =================================================================
-//  c. pattern_not
-// =================================================================
-
+// 6.3    pattern_not
+//------------------------------------------------------------------------------
 // DPatternNotCombinator
 //   class: combinator that matches iff the wrapped pattern does
 // NOT match.  Extraction yields an empty capture map on success

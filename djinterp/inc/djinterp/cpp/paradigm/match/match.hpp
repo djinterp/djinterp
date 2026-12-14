@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/paradigm/match/match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -65,14 +65,17 @@ TABLE OF CONTENTS
     ----------------------
 3.  MATCH CLAUSE (static)
     ---------------------
-    a. match_clause
-    b. when
+    1.  DMatchClause
+    2.  when
 4.  MATCHER (runtime, type-erased)
     ------------------------------
+    1.  clause registration
+    2.  evaluation
+    3.  introspection
 5.  FREE-FUNCTION HELPERS
     ---------------------
-    a. make_matcher
-    b. apply_range
+    1.  make_matcher
+    2.  apply_range
 6.  STRUCTURAL TRAITS
     -----------------
 7.  C++20 CONCEPTS
@@ -372,10 +375,8 @@ static D_CONSTEXPR bool is_match_guard_v =
 // 3.  MATCH CLAUSE (static)
 //==============================================================================
 
-// =================================================================
-//  a. match_clause
-// =================================================================
-
+// 3.1    DMatchClause
+//------------------------------------------------------------------------------
 // DMatchClause
 //   class: a static (pattern, handler) pairing - one arm of a match,
 // with no type erasure.  Exposes the applicability test and the arm
@@ -516,10 +517,8 @@ template<typename Pattern,
          typename Handler>
 using match_clause = DMatchClause<Pattern, Handler>;
 
-// =================================================================
-//  b. when
-// =================================================================
-
+// 3.2    when
+//------------------------------------------------------------------------------
 // when
 /**
  * @brief Constructs a match_clause from a pattern and a handler.
@@ -578,10 +577,8 @@ public:
           m_otherwise()
     {}
 
-    // -----------------------------------------------------------------
-    //  clause registration
-    // -----------------------------------------------------------------
-
+    // 4.1    clause registration
+    //--------------------------------------------------------------------------
     // when
     /**
      * @brief Appends a clause - when the input matches _pattern, the arm
@@ -739,10 +736,8 @@ public:
         return *this;
     }
 
-    // -----------------------------------------------------------------
-    //  evaluation
-    // -----------------------------------------------------------------
-
+    // 4.2    evaluation
+    //--------------------------------------------------------------------------
     // apply
     /**
      * @brief Evaluates first-match-wins.
@@ -803,10 +798,8 @@ public:
         return err<output_type, status_type>(DMatchStatusNoMatch);
     }
 
-    // -----------------------------------------------------------------
-    //  introspection
-    // -----------------------------------------------------------------
-
+    // 4.3    introspection
+    //--------------------------------------------------------------------------
     // size
     /**
      * @brief The number of clauses.
@@ -966,10 +959,8 @@ using matcher = DMatcher<Input, Output>;
 // 5.  FREE-FUNCTION HELPERS
 //==============================================================================
 
-// =================================================================
-//  a. make_matcher
-// =================================================================
-
+// 5.1    make_matcher
+//------------------------------------------------------------------------------
 // make_matcher
 /**
  * @brief Constructs an empty matcher<Input, Output>, letting the caller open a
@@ -986,10 +977,8 @@ make_matcher()
     return DMatcher<Input, Output>();
 }
 
-// =================================================================
-//  b. apply_range
-// =================================================================
-
+// 5.2    apply_range
+//------------------------------------------------------------------------------
 // apply_range
 /**
  * @brief Applies a matcher across [_first, _last), collecting the output of
