@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/util/dregex/dregex_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./dregex_tests.h"  // corresponding header
 // std
@@ -644,15 +644,14 @@ d_tests_offsets(void)
     size_t extent = 0;
 
     // an anchored probe succeeds exactly where the text begins with it
-    (void)d_tests_dregex_check(
-        (d_regex_match_at(regex,
-                          text,
-                          6,
-                          0,
-                          &extent)) &&
-        (extent == 2),
-        __LINE__,
-        "/ab/ anchored at 0 matches 2 bytes");
+    (void)d_tests_dregex_check((d_regex_match_at(regex,
+                                                 text,
+                                                 6,
+                                                 0,
+                                                 &extent)) &&
+                               (extent == 2),
+                               __LINE__,
+                               "/ab/ anchored at 0 matches 2 bytes");
 
     // an anchored probe fails where the text does not begin with it
     (void)d_tests_dregex_check(!d_regex_match_at(regex,
@@ -887,16 +886,15 @@ d_tests_captures(void)
         return;
     }
 
-    (void)d_tests_dregex_check(
-        (d_regex_search_groups(regex,
-                               "ab",
-                               2,
-                               0,
-                               groups,
-                               2) == D_REGEX_OK) &&
-        (groups[0].start == D_REGEX_NO_MATCH),
-        __LINE__,
-        "/(z)/ on \"ab\": OK, with no match");
+    (void)d_tests_dregex_check((d_regex_search_groups(regex,
+                                                      "ab",
+                                                      2,
+                                                      0,
+                                                      groups,
+                                                      2) == D_REGEX_OK) &&
+                               (groups[0].start == D_REGEX_NO_MATCH),
+                               __LINE__,
+                               "/(z)/ on \"ab\": OK, with no match");
 
     d_regex_free(regex);
 
