@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/git/test_dgit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // corresponding header
 // std
@@ -817,7 +817,7 @@ struct dj_tests_wild
     const char* text;
 };
 
-static const struct dj_tests_wild d_tests_wilds[] =
+static const struct dj_tests_wild dj_internal_tests_wilds[] =
 {
     { "1111", "main.c", "main.c" },
     { "0000", "main.c", "main.h" },
@@ -965,7 +965,8 @@ d_tests_wildmatch(void)
         D_GIT_TEXT_PATHNAME, D_GIT_TEXT_PATHNAME | D_GIT_TEXT_CASEFOLD, 0u,
         D_GIT_TEXT_CASEFOLD };
 
-    const size_t count      = sizeof(d_tests_wilds) / sizeof(d_tests_wilds[0]);
+    const size_t count      = sizeof(dj_internal_tests_wilds) /
+                              sizeof(dj_internal_tests_wilds[0]);
     char         what[256]  = {0};
     char         text[4096] = {0};
 
@@ -976,7 +977,7 @@ d_tests_wildmatch(void)
     // each vector, under each flag
     for (size_t at = 0u; at < count; ++at)
     {
-        const struct dj_tests_wild* const wild = &d_tests_wilds[at];
+        const struct dj_tests_wild* const wild = &dj_internal_tests_wilds[at];
 
         // each flag
         for (size_t mode = 0u; mode < 4u; ++mode)
@@ -1593,7 +1594,7 @@ struct dj_tests_edit
     const char*             after;
 };
 
-static const struct dj_tests_edit d_tests_edits[] =
+static const struct dj_tests_edit dj_internal_tests_edits[] =
 {
     { D_TESTS_SET, true, "core.editor", "vim",
       "[core]\n\tbare = false\n",
@@ -1795,7 +1796,8 @@ static
 void
 d_tests_config_edits(void)
 {
-    const size_t count     = sizeof(d_tests_edits) / sizeof(d_tests_edits[0]);
+    const size_t count     = sizeof(dj_internal_tests_edits) /
+                             sizeof(dj_internal_tests_edits[0]);
     char         what[128] = {0};
     char         why[256]  = {0};
 
@@ -1804,7 +1806,7 @@ d_tests_config_edits(void)
     // each edit
     for (size_t at = 0u; at < count; ++at)
     {
-        const struct dj_tests_edit* const edit = &d_tests_edits[at];
+        const struct dj_tests_edit* const edit = &dj_internal_tests_edits[at];
         struct dj_git_doc* const          doc  =
             d_git_doc_make("config",
                            D_GIT_TEXT_CONFIG,
@@ -2800,7 +2802,7 @@ struct dj_tests_hash
     const char* sha256;
 };
 
-static const struct dj_tests_hash d_tests_hashes[] =
+static const struct dj_tests_hash dj_internal_tests_hashes[] =
 {
     { 0u,       "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "473a0f4c3be8a93681a267e3b1e9a7dcda1185436fe141f7749120a303721813" },
@@ -2858,7 +2860,8 @@ d_tests_hashing(
 
     // each length, in each hash
     for (size_t at = 0u;
-         at < (sizeof(d_tests_hashes) / sizeof(d_tests_hashes[0]));
+         at < (sizeof(dj_internal_tests_hashes) /
+               sizeof(dj_internal_tests_hashes[0]));
          ++at)
     {
         struct dj_git_oid oid = {0};
@@ -2866,24 +2869,24 @@ d_tests_hashing(
         d_git_repo_hash_object(_sha1->repo,
                                D_GIT_OBJECT_BLOB,
                                x,
-                               d_tests_hashes[at].length,
+                               dj_internal_tests_hashes[at].length,
                                &oid);
         d_git_repo_hex(_sha1->repo,
                        &oid,
                        hex);
         d_tests_is(hex,
-                   d_tests_hashes[at].sha1,
+                   dj_internal_tests_hashes[at].sha1,
                    "a blob's SHA-1 name");
         d_git_repo_hash_object(_sha256->repo,
                                D_GIT_OBJECT_BLOB,
                                x,
-                               d_tests_hashes[at].length,
+                               dj_internal_tests_hashes[at].length,
                                &oid);
         d_git_repo_hex(_sha256->repo,
                        &oid,
                        hex);
         d_tests_is(hex,
-                   d_tests_hashes[at].sha256,
+                   dj_internal_tests_hashes[at].sha256,
                    "a blob's SHA-256 name");
     }
 
@@ -2892,13 +2895,13 @@ d_tests_hashing(
     return;
 }
 
-static const unsigned char d_tests_z_fixed[] =
+static const unsigned char dj_internal_tests_z_fixed[] =
 {
     0x78, 0xda, 0x4b, 0xca, 0xc9, 0x4f, 0x52, 0x30, 0x63, 0xc8, 0x48, 0xcd,
     0xc9, 0xc9, 0xe7, 0x02, 0x00, 0x1d, 0xc5, 0x04, 0x14
 };
 
-static const unsigned char d_tests_z_dynamic[] =
+static const unsigned char dj_internal_tests_z_dynamic[] =
 {
     0x78, 0xda, 0x95, 0xd7, 0x49, 0x4e, 0x03, 0x31, 0x10, 0x40, 0x51, 0xd6,
     0x9c, 0xc2, 0x07, 0x60, 0x11, 0xbb, 0x3c, 0xd0, 0xd7, 0xe9, 0xa6, 0x23,
@@ -2924,7 +2927,7 @@ static const unsigned char d_tests_z_dynamic[] =
     0x3f, 0x99, 0x57, 0x6e, 0x60
 };
 
-static const unsigned char d_tests_z_stored[] =
+static const unsigned char dj_internal_tests_z_stored[] =
 {
     0x78, 0x01, 0x01, 0x35, 0x01, 0xca, 0xfe, 0x62, 0x6c, 0x6f, 0x62, 0x20,
     0x33, 0x30, 0x30, 0x00, 0x00, 0x07, 0x0e, 0x15, 0x1c, 0x23, 0x2a, 0x31,
@@ -2955,7 +2958,7 @@ static const unsigned char d_tests_z_stored[] =
     0x18, 0x1f, 0x26, 0x2d, 0x24, 0x6b, 0x94, 0xb1
 };
 
-static const unsigned char d_tests_z_blocks[] =
+static const unsigned char dj_internal_tests_z_blocks[] =
 {
     0x78, 0x9c, 0x4a, 0xca, 0xc9, 0x4f, 0x52, 0x30, 0x34, 0x35, 0x30, 0x60,
     0x48, 0x4c, 0x4a, 0x1e, 0x45, 0xa3, 0x68, 0x08, 0x21, 0x00, 0x00, 0x00,
@@ -3050,11 +3053,13 @@ d_tests_inflating(
         "23e2880f02df641162c12d798f8537dfbeffc6b7",
         "60a086413ec2dd3d02987bf7d05a6e4084f0e86b" };
     static const unsigned char* const vectors[4] = {
-        d_tests_z_fixed, d_tests_z_dynamic, d_tests_z_stored,
-        d_tests_z_blocks };
+        dj_internal_tests_z_fixed, dj_internal_tests_z_dynamic,
+        dj_internal_tests_z_stored, dj_internal_tests_z_blocks };
     static const size_t               sizes[4]   = {
-        sizeof(d_tests_z_fixed), sizeof(d_tests_z_dynamic),
-        sizeof(d_tests_z_stored), sizeof(d_tests_z_blocks) };
+        sizeof(dj_internal_tests_z_fixed),
+        sizeof(dj_internal_tests_z_dynamic),
+        sizeof(dj_internal_tests_z_stored),
+        sizeof(dj_internal_tests_z_blocks) };
     char                              path[1200] = {0};
     unsigned char                     bad[64]    = {0};
 
@@ -3104,20 +3109,20 @@ d_tests_inflating(
                         path,
                         sizeof(path));
     memcpy(bad,
-           d_tests_z_fixed,
-           sizeof(d_tests_z_fixed));
-    bad[sizeof(d_tests_z_fixed) - 1u] ^= 0x01u;
+           dj_internal_tests_z_fixed,
+           sizeof(dj_internal_tests_z_fixed));
+    bad[sizeof(dj_internal_tests_z_fixed) - 1u] ^= 0x01u;
     (void)d_tests_put(path,
                       bad,
-                      sizeof(d_tests_z_fixed));
+                      sizeof(dj_internal_tests_z_fixed));
     d_tests_check(!d_git_repo_read(_world->repo,
                                    &hello,
                                    &object),
                   "a wrong check refused");
     d_git_object_release(&object);
     (void)d_tests_put(path,
-                      d_tests_z_fixed,
-                      sizeof(d_tests_z_fixed) - 6u);
+                      dj_internal_tests_z_fixed,
+                      sizeof(dj_internal_tests_z_fixed) - 6u);
     d_tests_check(!d_git_repo_read(_world->repo,
                                    &hello,
                                    &object),
@@ -3140,8 +3145,8 @@ d_tests_inflating(
     d_git_object_release(&object);
     free(deflated);
     (void)d_tests_put(path,
-                      d_tests_z_fixed,
-                      sizeof(d_tests_z_fixed));
+                      dj_internal_tests_z_fixed,
+                      sizeof(dj_internal_tests_z_fixed));
 
     return;
 }

@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests_output.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./dawk_host_tests.h"  // corresponding header
 
@@ -28,7 +28,7 @@ d_tests_dawk_output_print
 bool
 d_tests_dawk_output_print(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { print \"a\", \"b\"; "
@@ -56,8 +56,8 @@ d_tests_dawk_output_unredirected
 bool
 d_tests_dawk_output_unredirected(void)
 {
-    static const char       input[] = "x\ny\n";
-    struct d_tests_dawk_run run     = {0};
+    static const char        input[] = "x\ny\n";
+    struct dj_tests_dawk_run run     = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "/y/ "
@@ -91,7 +91,7 @@ d_tests_dawk_output_redirected(void)
 {
     static const char path[] = D_TEST_OUTPUT_DIR "/dawk_host_redirected.txt";
 
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { print \"to file\" > path; "
@@ -130,8 +130,8 @@ d_tests_dawk_output_flush
 bool
 d_tests_dawk_output_flush(void)
 {
-    struct d_tests_dawk_run run  = {0};
-    struct dj_awk_sink      sink = {0};
+    struct dj_tests_dawk_run run  = {0};
+    struct dj_awk_sink       sink = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { a = fflush(); "
@@ -171,7 +171,7 @@ d_tests_dawk_output_refused
 bool
 d_tests_dawk_output_refused(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { print \"one\"; print \"two\"; "
@@ -213,7 +213,7 @@ d_tests_dawk_output_flush_fails
 bool
 d_tests_dawk_output_flush_fails(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { printf \"%d\", fflush() }"));
@@ -239,8 +239,8 @@ d_tests_dawk_output_reset
 bool
 d_tests_dawk_output_reset(void)
 {
-    struct d_tests_dawk_run run    = {0};
-    struct dj_awk_sink      broken = { NULL, NULL, NULL };
+    struct dj_tests_dawk_run run    = {0};
+    struct dj_awk_sink       broken = { NULL, NULL, NULL };
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { printf \"x\" }"));

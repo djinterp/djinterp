@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests_input.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./dawk_host_tests.h"  // corresponding header
 
@@ -28,9 +28,9 @@
 static
 bool
 d_tests_dawk_input_add(
-    struct d_tests_dawk_run* _run,
-    const char*              _name,
-    const char*              _text
+    struct dj_tests_dawk_run* _run,
+    const char*               _name,
+    const char*               _text
 )
 {
     return d_awk_interp_add_text(_run->interp,
@@ -50,7 +50,7 @@ d_tests_dawk_input_texts
 bool
 d_tests_dawk_input_texts(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "{ print FILENAME, FNR, NR, $0 } "
@@ -82,7 +82,7 @@ d_tests_dawk_input_rs
 bool
 d_tests_dawk_input_rs(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "{ printf \"[%s]\", $0 }"));
@@ -144,7 +144,7 @@ d_tests_dawk_input_rs_regex
 bool
 d_tests_dawk_input_rs_regex(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "{ printf \"[%s]\", $0 }"));
@@ -208,7 +208,7 @@ d_tests_dawk_input_argv
 bool
 d_tests_dawk_input_argv(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { print ARGV[1], ARGV[2], ARGC; "
@@ -250,8 +250,9 @@ d_tests_dawk_input_operands
 bool
 d_tests_dawk_input_operands(void)
 {
-    static const char       path[] = D_TEST_OUTPUT_DIR "/dawk_host_operand.txt";
-    struct d_tests_dawk_run run    = {0};
+    static const char        path[] =
+        D_TEST_OUTPUT_DIR "/dawk_host_operand.txt";
+    struct dj_tests_dawk_run run    = {0};
 
     // the file, written by a run of its own
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
@@ -296,7 +297,7 @@ d_tests_dawk_input_getline
 bool
 d_tests_dawk_input_getline(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { while ((getline line) > 0) "
@@ -349,7 +350,7 @@ d_tests_dawk_input_refused
 bool
 d_tests_dawk_input_refused(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { print ARGC }"));

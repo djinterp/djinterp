@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dselect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // d_match_rule, d_match_unsupported
@@ -26,7 +26,7 @@
 // three.
 #define D_TESTS_NONE 999u
 
-// d_tests_select_tree
+// dj_tests_select_tree
 //   struct: the fixture's tree, and the index of each node the tests name:
 //
 //     file
@@ -34,7 +34,7 @@
 //       fn(name=b)  > param(n=1) body
 //       fn(name=c)  > body
 //       decl(name=d)
-struct d_tests_select_tree
+struct dj_tests_select_tree
 {
     struct dj_node_tree* tree;
     uint32_t             file;
@@ -50,8 +50,8 @@ struct d_tests_select_tree
     uint32_t             ret;
 };
 
-static int                        g_failed  = 0;
-static struct d_tests_select_tree g_fixture = {0};
+static int                         g_failed  = 0;
+static struct dj_tests_select_tree g_fixture = {0};
 
 /**
  * @brief Counts a check that fails, and names it.
@@ -84,7 +84,7 @@ static
 void
 d_tests_select_build(void)
 {
-    struct d_tests_select_tree* const f = &g_fixture;
+    struct dj_tests_select_tree* const f = &g_fixture;
 
     f->tree = d_node_tree_new();
     f->file = d_node_add(f->tree,
@@ -298,7 +298,7 @@ static
 void
 d_tests_select_structural(void)
 {
-    const struct d_tests_select_tree* const f = &g_fixture;
+    const struct dj_tests_select_tree* const f = &g_fixture;
 
     d_tests_select_expect("param:first-child { x: 1; }",
                           f->params_a[0],
@@ -352,7 +352,7 @@ static
 void
 d_tests_select_logical(void)
 {
-    const struct d_tests_select_tree* const f = &g_fixture;
+    const struct dj_tests_select_tree* const f = &g_fixture;
 
     d_tests_select_expect("fn:not([name=a]) { x: 1; }",
                           f->fn_b,
@@ -378,7 +378,7 @@ static
 void
 d_tests_select_has(void)
 {
-    const struct d_tests_select_tree* const f = &g_fixture;
+    const struct dj_tests_select_tree* const f = &g_fixture;
 
     d_tests_select_expect("fn:has(> param) { x: 1; }",
                           f->fn_a,
@@ -430,7 +430,7 @@ static
 void
 d_tests_select_lists(void)
 {
-    const struct d_tests_select_tree* const f = &g_fixture;
+    const struct dj_tests_select_tree* const f = &g_fixture;
 
     d_tests_select_expect(
         "fn:not(:has(param), :is([name=a])), decl:not(:has(x)) { x: 1; }",

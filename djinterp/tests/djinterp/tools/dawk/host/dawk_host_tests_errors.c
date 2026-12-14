@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests_errors.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./dawk_host_tests.h"  // corresponding header
 
@@ -26,8 +26,8 @@
 static
 bool
 d_tests_dawk_errors_hold(
-    struct d_tests_dawk_run*  _run,
-    struct d_tests_dawk_sink* _sink
+    struct dj_tests_dawk_run*  _run,
+    struct dj_tests_dawk_sink* _sink
 )
 {
     struct dj_awk_sink sink = {0};
@@ -54,8 +54,8 @@ d_tests_dawk_errors_hold(
 static
 bool
 d_tests_dawk_errors_held(
-    const struct d_tests_dawk_sink* _sink,
-    const char*                     _expected
+    const struct dj_tests_dawk_sink* _sink,
+    const char*                      _expected
 )
 {
     const size_t length = strlen(_expected);
@@ -78,8 +78,8 @@ d_tests_dawk_errors_print
 bool
 d_tests_dawk_errors_print(void)
 {
-    struct d_tests_dawk_run  run = {0};
-    struct d_tests_dawk_sink err = {0};
+    struct dj_tests_dawk_run  run = {0};
+    struct dj_tests_dawk_sink err = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { print \"e1\" > \"/dev/stderr\"; "
@@ -112,8 +112,8 @@ d_tests_dawk_errors_flush
 bool
 d_tests_dawk_errors_flush(void)
 {
-    struct d_tests_dawk_run  run = {0};
-    struct d_tests_dawk_sink err = {0};
+    struct dj_tests_dawk_run  run = {0};
+    struct dj_tests_dawk_sink err = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { a = fflush(\"/dev/stderr\"); "
@@ -143,8 +143,8 @@ d_tests_dawk_errors_refused
 bool
 d_tests_dawk_errors_refused(void)
 {
-    struct d_tests_dawk_run  run = {0};
-    struct d_tests_dawk_sink err = {0};
+    struct dj_tests_dawk_run  run = {0};
+    struct dj_tests_dawk_sink err = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { print \"before\"; "
@@ -176,8 +176,8 @@ d_tests_dawk_errors_flush_fails
 bool
 d_tests_dawk_errors_flush_fails(void)
 {
-    struct d_tests_dawk_run  run = {0};
-    struct d_tests_dawk_sink err = {0};
+    struct dj_tests_dawk_run  run = {0};
+    struct dj_tests_dawk_sink err = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { printf \"%d%d\", "
@@ -206,9 +206,9 @@ d_tests_dawk_errors_reset
 bool
 d_tests_dawk_errors_reset(void)
 {
-    struct d_tests_dawk_run  run    = {0};
-    struct d_tests_dawk_sink err    = {0};
-    struct dj_awk_sink       broken = { NULL, NULL, NULL };
+    struct dj_tests_dawk_run  run    = {0};
+    struct dj_tests_dawk_sink err    = {0};
+    struct dj_awk_sink        broken = { NULL, NULL, NULL };
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { printf \"x\" > "

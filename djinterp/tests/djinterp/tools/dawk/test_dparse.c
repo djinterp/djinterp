@@ -11,10 +11,11 @@
 * path:      /tests/djinterp/tools/dawk/test_dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
+#include <stdarg.h>  // va_list, va_start, va_end
 #include <stdio.h>   // printf, snprintf
 #include <string.h>  // strlen, strcmp
 
@@ -35,9 +36,6 @@ d_tests_emit(
     const char* _format,
     ...
 );
-
-// std
-#include <stdarg.h>  // va_list, va_start, va_end
 
 /*
 d_tests_emit

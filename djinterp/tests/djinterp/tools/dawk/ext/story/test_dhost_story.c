@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/story/test_dhost_story.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_story.h"  // corresponding header
 // std
@@ -1185,10 +1185,10 @@ d_tests_audio(void)
 // so that no two hold the same bytes; its checksum is Python's hashlib.md5
 // of those bytes.
 
-// d_tests_clip
+// dj_tests_clip
 //   struct: a clip: its file's name, its frames, its checksum; and where on
 //   its layer it starts, in milliseconds.
-struct d_tests_clip
+struct dj_tests_clip
 {
     const char* name;
     unsigned    frames;
@@ -1196,7 +1196,7 @@ struct d_tests_clip
     long        start;
 };
 
-static const struct d_tests_clip CLIPS[] =
+static const struct dj_tests_clip CLIPS[] =
 {
     { "NARR_welcome.mp3", 161u, "beb93339b94365296e1d2aff8d659888", 1000L },
     { "NARR_two_1.mp3",    96u, "85a4eac150ee4c60ddd57316fb2a583a", 1000L },
@@ -1211,10 +1211,10 @@ static const struct d_tests_clip CLIPS[] =
 //   constant: how many clips CLIPS holds.
 #define D_TESTS_CLIP_COUNT (sizeof(CLIPS) / sizeof(CLIPS[0]))
 
-// d_tests_slide_def
+// dj_tests_slide_def
 //   struct: a slide: its scene and number, its name, its timeline's length,
 //   its base layer's clips and its layers', by index into CLIPS (-1 none).
-struct d_tests_slide_def
+struct dj_tests_slide_def
 {
     unsigned    scene;
     const char* name;
@@ -1224,7 +1224,7 @@ struct d_tests_slide_def
     int         layer_clip[2];
 };
 
-static const struct d_tests_slide_def SLIDES[] =
+static const struct dj_tests_slide_def SLIDES[] =
 {
     { 1u, "Welcome",   6000L,  { 0, -1 }, { NULL, NULL },
       { -1, -1 } },
@@ -1248,10 +1248,10 @@ static const char RELS_OPEN[] =
     "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/"
     "relationships\">";
 
-// d_tests_text
+// dj_tests_text
 //   struct: a text being built in a buffer of the caller's; `ok` is false
 //   once it did not fit.
-struct d_tests_text
+struct dj_tests_text
 {
     char*  at;
     size_t size;
@@ -1269,7 +1269,7 @@ struct d_tests_text
 static
 void
 d_tests_say(
-    struct d_tests_text* _text,
+    struct dj_tests_text* _text,
     const char*          _format,
     ...
 )
@@ -1433,9 +1433,9 @@ d_tests_clip_ms(
 static
 void
 d_tests_sound_xml(
-    struct d_tests_text* _xml,
-    size_t               _clip,
-    unsigned             _z
+    struct dj_tests_text* _xml,
+    size_t                _clip,
+    unsigned              _z
 )
 {
     char g[5][40] = {0};
@@ -1489,7 +1489,7 @@ d_tests_sound_xml(
 static
 void
 d_tests_media_xml(
-    struct d_tests_text* _xml
+    struct dj_tests_text* _xml
 )
 {
     d_tests_say(_xml,
@@ -1557,12 +1557,12 @@ d_tests_media_xml(
 static
 void
 d_tests_slide_xml(
-    struct d_tests_text* _xml,
-    size_t               _slide
+    struct dj_tests_text* _xml,
+    size_t                _slide
 )
 {
-    const struct d_tests_slide_def* const slide    = &SLIDES[_slide];
-    char                                  g[6][40] = {0};
+    const struct dj_tests_slide_def* const slide    = &SLIDES[_slide];
+    char                                   g[6][40] = {0};
 
     for (unsigned k = 0; k < 6u; ++k)
     {
@@ -1621,7 +1621,7 @@ d_tests_slide_xml(
         for (unsigned k = 0; ( (k < 2u)          &&
                                (slide->layer[k]) ); ++k)
         {
-            const struct d_tests_clip* const clip =
+            const struct dj_tests_clip* const clip =
                 &CLIPS[slide->layer_clip[k]];
 
             const long ends = clip->start + d_tests_clip_ms(clip->frames);
@@ -1674,7 +1674,7 @@ d_tests_make_course(
 )
 {
     static char          buffer[65536];
-    struct d_tests_text  xml      = { buffer, sizeof(buffer), 0u, true };
+    struct dj_tests_text xml      = { buffer, sizeof(buffer), 0u, true };
     struct dj_zip* const zip      = d_zip_new();
     bool                 ok       = (zip != NULL);
     char                 name[64] = {0};
@@ -1774,8 +1774,8 @@ d_tests_make_course(
     // each slide, and the media it relates
     for (size_t at = 0; at < D_TESTS_SLIDE_COUNT; ++at)
     {
-        const struct d_tests_slide_def* const slide   = &SLIDES[at];
-        const int                             held[4] =
+        const struct dj_tests_slide_def* const slide   = &SLIDES[at];
+        const int                              held[4] =
             { slide->base[0], slide->base[1], slide->layer_clip[0],
               slide->layer_clip[1] };
 
