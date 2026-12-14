@@ -14,7 +14,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "./ftp_tests.h"  // the suite
+#include "./ftp_tests.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t

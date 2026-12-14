@@ -11,7 +11,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "./starttls_tests.h"  // the suite
+#include "./starttls_tests.h"  // corresponding header
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // posix

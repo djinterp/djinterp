@@ -10,7 +10,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "./codec_tests.h"  // the suite
+#include "./codec_tests.h"  // corresponding header
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 

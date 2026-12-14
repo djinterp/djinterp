@@ -20,7 +20,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "./sftp_tests.h"  // the suite
+#include "./sftp_tests.h"  // corresponding header
 // std
 #include <errno.h>    // errno, EINTR
 #include <signal.h>   // signal, SIGPIPE

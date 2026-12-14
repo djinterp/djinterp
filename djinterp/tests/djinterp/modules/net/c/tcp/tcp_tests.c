@@ -10,9 +10,9 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "./tcp_tests.h"  // the suite
+#include "./tcp_tests.h"  // corresponding header
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
