@@ -32,6 +32,27 @@
 * compile time, and the fold's binding, table_traits, is compiled only when
 * that layer defines DJINTERP_HAVE_CONTAINER_TABLE_RENDER.
 *
+* HOW TO USE
+* ----------
+*     sqlite_table<> scores(db, "scores");
+*     scores.refresh();
+*     const relational_table_view<sqlite_table<>> seen =
+*         make_relational_table_view(scores);
+*     for (std::size_t r = 0; r < seen.rows(); ++r)
+*         ...  // seen.cell(r, c), for each column
+*
+*   The container render fold reaches a database_table through this view;
+* store_table is the table's commit(), and load_table its refresh().
+*
+* OPTIONS
+* -------
+*   None.
+*
+* CONFIGURATION
+* -------------
+*   C++17, below which the header compiles to nothing; it has no knob of its
+* own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/database_table_render.hpp
 * link(s):   TBA
@@ -81,11 +102,11 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "./database.hpp"         // field_type, query_exception, store_table,
-                                  // load_table
-#include "./database_table.hpp"   // database_table, table_schema,
-                                  // column_info
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "./database.hpp"             // field_type, query_exception,
+                                      // store_table, load_table
+#include "./database_table.hpp"       // database_table, table_schema,
+                                      // column_info
 
 
 NS_DJINTERP

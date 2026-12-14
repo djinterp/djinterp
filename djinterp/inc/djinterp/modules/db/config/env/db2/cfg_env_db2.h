@@ -14,8 +14,29 @@
 * and platform are always manual: D_CFG_ENV_DB2_SERVER_VERSION or
 * D_ENV_DB2_DETECTED_SERVER_*, and D_CFG_ENV_DB2_PLATFORM or
 * D_ENV_DB2_DETECTED_ZOS and D_ENV_DB2_DETECTED_ISERIES.
-*   targets:  env/db/db2/env_db2.h -> D_CFG_ENV_*
+*   targets:  modules/db/env/db2/env_db2.h -> D_CFG_ENV_*
 *   requires: cfg_common.h (D_CFG_IS_BOOL, user overrides, testing preset)
+*
+* HOW TO USE
+* ----------
+*   Not included by a caller: env_db2.h includes it, and so does dconfig.h. Set
+* a knob before the first of them, with -D, in cfg_custom.h or in the including
+* file.
+*
+* OPTIONS
+* -------
+*   None: detection is fixed when the build compiles.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_USING_DB2: 0, the default, includes no vendor header, and the
+* client reads as absent; 1 includes the CLI header named by
+* D_CFG_ENV_DB2_C_PATH (<sqlcli1.h>). D_CFG_ENV_DB2_CUSTOM: 0 detects the
+* version from the vendor's macros; 1 takes pre-defined results; 0 is the
+* default. D_CFG_ENV_DB2_SERVER_VERSION, undefined by default, names the target
+* server's version, as MAJOR*10000 + MINOR*100 + PATCH. D_CFG_ENV_DB2_PLATFORM
+* is one of D_CFG_ENV_DB2_PLATFORM_LUW, _ZOS and _ISERIES: LUW unless
+* D_ENV_DB2_DETECTED_ZOS or D_ENV_DB2_DETECTED_ISERIES is defined.
 *
 *
 * path:      /inc/djinterp/modules/db/config/env/db2/cfg_env_db2.h
@@ -51,7 +72,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_ENV_DB_DB2_CFG_ENV_DB2_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_IS_BOOL, overrides, testing preset
+#include "../../../../../config/cfg_common.h"  // D_CFG_IS_BOOL, overrides,
+                                               // testing preset
 
 
 //==============================================================================

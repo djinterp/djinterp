@@ -35,7 +35,7 @@
 #include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_common.h"  // results
 #include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_document.h"  // counts
 #include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
-#include "../db_internal.h"       // the rows builder
+#include "../db_internal.h"      // the rows builder
 #include "./mongodb_internal.h"  // mongoc.h, the floor, the plumbing
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, int32_t

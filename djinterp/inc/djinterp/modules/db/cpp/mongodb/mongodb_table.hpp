@@ -30,6 +30,27 @@
 * row_count_remote - and its other settings, with no meaning here, it has
 * not (db_audit.md, 12).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/mongodb/mongodb_table.hpp"
+*     using namespace djinterp::db;
+*     mongodb::mongo_table<> orders(db, "orders");
+*     orders.set_filter("{\"open\": true}");
+*     orders.set_sort("{\"n\": -1}");
+*     orders.refresh();
+*     orders.add_document("{\"n\": 8, \"open\": true}");
+*     orders.commit();
+*
+* OPTIONS
+* -------
+*   set_filter, set_sort, set_limit and set_offset choose the documents
+* refresh() reads; set_atomic, whether commit() writes in a transaction of its
+* own.
+*
+* CONFIGURATION
+* -------------
+*   C++17, and the connection's own; the table has no knob of its own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb_table.hpp
 * link(s):   TBA
@@ -50,8 +71,8 @@ TABLE OF CONTENTS
          1.  mongo_table
 */
 
-#ifndef DJINTERP_DB_MONGODB_MONGODB_TABLE_HPP
-#define DJINTERP_DB_MONGODB_MONGODB_TABLE_HPP 1
+#ifndef DJINTERP_DB_MONGODB_TABLE_HPP
+#define DJINTERP_DB_MONGODB_TABLE_HPP 1
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
@@ -69,10 +90,10 @@ TABLE OF CONTENTS
 #include <utility>    // std::move, std::exchange
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../database.hpp"          // query_exception, transaction
-#include "../database_statement.hpp" // buffered_result_set
-#include "./mongodb.hpp"            // mongo_connection
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../database.hpp"               // query_exception, transaction
+#include "../database_statement.hpp"     // buffered_result_set
+#include "./mongodb.hpp"                 // mongo_connection
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -1036,4 +1057,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_MONGODB_MONGODB_TABLE_HPP
+#endif  // DJINTERP_DB_MONGODB_TABLE_HPP

@@ -13,8 +13,27 @@
 * version and the distribution are always manual:
 * D_CFG_ENV_REDIS_SERVER_VERSION or D_ENV_REDIS_DETECTED_SERVER_*, and
 * D_ENV_REDIS_DETECTED_VALKEY, _ENTERPRISE, _CLOUD and _STACK.
-*   targets:  env/db/redis/env_redis.h -> D_CFG_ENV_*
+*   targets:  modules/db/env/redis/env_redis.h -> D_CFG_ENV_*
 *   requires: cfg_common.h (D_CFG_IS_BOOL, user overrides, testing preset)
+*
+* HOW TO USE
+* ----------
+*   Not included by a caller: env_redis.h includes it, and so does dconfig.h.
+* Set a knob before the first of them, with -D, in cfg_custom.h or in the
+* including file.
+*
+* OPTIONS
+* -------
+*   None: detection is fixed when the build compiles.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_USING_REDIS: 0, the default, includes no vendor header, and the
+* client reads as absent; 1 includes the hiredis header named by
+* D_CFG_ENV_REDIS_C_PATH (<hiredis/hiredis.h>). D_CFG_ENV_REDIS_CUSTOM: 0
+* detects the version from the vendor's macros; 1 takes pre-defined results; 0
+* is the default. D_CFG_ENV_REDIS_SERVER_VERSION, undefined by default, names
+* the target server's version, as MAJOR*10000 + MINOR*100 + PATCH.
 *
 *
 * path:      /inc/djinterp/modules/db/config/env/redis/cfg_env_redis.h
@@ -45,7 +64,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_ENV_DB_REDIS_CFG_ENV_REDIS_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_IS_BOOL, overrides, testing preset
+#include "../../../../../config/cfg_common.h"  // D_CFG_IS_BOOL, overrides,
+                                               // testing preset
 
 
 //==============================================================================

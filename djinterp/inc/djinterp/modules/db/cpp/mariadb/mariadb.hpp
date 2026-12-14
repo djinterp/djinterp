@@ -25,6 +25,29 @@
 * of that name. Its trailing sections carry MariaDB's capability-detection
 * traits and C++20 concepts.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/mariadb/mariadb.hpp"
+*     using namespace djinterp::db;
+*     mariadb::mariadb_connection db(config);
+*     db.connect();
+*     if (db.supports_returning())
+*         db.execute_query("DELETE FROM t WHERE x < 0 RETURNING id");
+*     db.disconnect();
+*
+*   Link mariadb.cpp, mysql_common.cpp, database.cpp and the MariaDB layer.
+*
+* OPTIONS
+* -------
+*   mariadb_connect_config: mysql_common.hpp's, with Galera's causal reads and
+* sync wait, and the default storage engine.
+*
+* CONFIGURATION
+* -------------
+*   C++17. The client's capabilities read env_mariadb.h, whose detection a
+* program asks for with D_CFG_ENV_USING_MARIADB (cfg_env_mariadb.h); without it
+* each reads false.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/mariadb/mariadb.hpp
 * link(s):   TBA
@@ -93,27 +116,27 @@ TABLE OF CONTENTS
     4.  Former names
 */
 
-#ifndef DJINTERP_DB_MARIADB_MARIADB_HPP
-#define DJINTERP_DB_MARIADB_MARIADB_HPP 1
+#ifndef DJINTERP_DB_MARIADB_HPP
+#define DJINTERP_DB_MARIADB_HPP 1
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                   // uint32_t, int64_t
+                                                          // uint32_t, int64_t
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <string>  // std::string
 // djinterp
-#include "../../../../cpp/djinterp.hpp"            // framework root
-#include "mariadb_face.hpp"  // face::mariadb
-#include "./mariadb_codes.hpp"  // its enums' values
-#include "../../env/mariadb/env_mariadb.h"            // D_ENV_MARIADB_*
-#include "../../../../cpp/meta/type_utility.hpp"      // clean_t
-#include "../database.hpp"                         // the vocabulary
-#include "../mysql/mysql_common.hpp"               // mysql_common_connection
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "mariadb_face.hpp"                       // face::mariadb
+#include "./mariadb_codes.hpp"                    // its enums' values
+#include "../../env/mariadb/env_mariadb.h"        // D_ENV_MARIADB_*
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t
+#include "../database.hpp"                        // the vocabulary
+#include "../mysql/mysql_common.hpp"              // mysql_common_connection
 
 
 NS_DJINTERP
@@ -1467,4 +1490,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_MARIADB_MARIADB_HPP
+#endif  // DJINTERP_DB_MARIADB_HPP

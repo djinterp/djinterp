@@ -34,6 +34,29 @@
 * loaded. Public headers never include sqlite3.h, which ISO C++98 rejects;
 * include it yourself to call SQLite directly.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/c/sqlite/sqlite_common.h"
+*     if (d_sqlite_library_at_least(3, 35, 0))
+*         ...  // RETURNING is there
+*     printf("%s\n", d_sqlite_error_message(db));
+*
+*   Every module includes it; include it alone for the versions, the features
+* and the messages.
+*
+* OPTIONS
+* -------
+*   d_sqlite_supports asks for a feature by its enum dj_sqlite_feature.
+* d_sqlite_kind_set replaces, for the whole process, the function that sorts a
+* result code into db_common.h's vendor kinds; set it once, before the first
+* connection. d_sqlite_kind_default is the layer's own.
+*
+* CONFIGURATION
+* -------------
+*   cfg_sqlite_common.h's D_CFG_SQLITE builds the layer over SQLite (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether sqlite3.h can be
+* found. The floor, D_SQLITE_FLOOR_VERSION_NUMBER, is 3.7.17.
+*
 *
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_common.h
 * link(s):   TBA
@@ -62,13 +85,13 @@ TABLE OF CONTENTS
     1.  Errors
 */
 
-#ifndef DJINTERP_C_DB_SQLITE_SQLITE_COMMON_H
-#define DJINTERP_C_DB_SQLITE_SQLITE_COMMON_H 1
+#ifndef DJINTERP_C_DB_SQLITE_COMMON_H
+#define DJINTERP_C_DB_SQLITE_COMMON_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h"                           // framework root
-#include "../db_common.h"                                  // the vocabulary
-#include "../../config/c/sqlite/cfg_sqlite_common.h"                   // layer config
+#include "../../../../c/djinterp.h"                   // framework root
+#include "../db_common.h"                             // the vocabulary
+#include "../../config/c/sqlite/cfg_sqlite_common.h"  // layer config
 
 
 D_EXTERN_C_BEGIN
@@ -227,4 +250,4 @@ const char* d_sqlite_error_message(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_SQLITE_SQLITE_COMMON_H
+#endif  // DJINTERP_C_DB_SQLITE_COMMON_H

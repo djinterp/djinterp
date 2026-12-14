@@ -29,12 +29,11 @@
 #include <utility>      // std::pair
 #include <vector>       // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/modules/db/c/sqlite/sqlite.h"  // d_sqlite_*,
-                                                              // D_SQLITE_*
-#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"
-                                       // prepared_statement, failure_kind
+#include "../../../../../../inc/djinterp/modules/db/c/sqlite/sqlite.h"  // d_sqlite_*, D_SQLITE_*
+#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // prepared_statement, failure_kind
 // re_std
 #include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+
 
 NS_DJINTERP
 NS_DB
@@ -179,6 +178,123 @@ void check_opening(
                             failure_kind::connection,
                             _operation,
                             _result);
+    }
+
+    return;
+}
+
+/**
+ * @brief Refuses what a connection's configuration may not ask of SQLite:
+ *        a NUL in its VFS or a PRAGMA, and a custom option, which SQLite
+ *        has nothing to give to; a URI's scheme is none.
+ *
+ * @param[in] _config  the connection's configuration.
+ * @param[in] _sqlite  SQLite's.
+ * @throws connection_exception, naming what it refuses.
+ */
+void refuse_open_settings(
+    const connection_config&     _config,
+    const sqlite_connect_config& _sqlite
+)
+{
+    internal::refuse_nul_setting(_sqlite.vfs_name,
+                                 "SQLite open",
+                                 "vfs_name");
+
+    // each PRAGMA the configuration names, by name and value
+    for (const std::pair<const std::string, std::string>& pragma :
+         _sqlite.pragmas)
+    {
+        internal::refuse_nul_setting(pragma.first,
+                                     "SQLite open",
+                                     "a PRAGMA's name");
+        internal::refuse_nul_setting(pragma.second,
+                                     "SQLite open",
+                                     pragma.first.c_str());
+    }
+
+    // settings SQLite has nothing to give to; a URI's scheme is none
+    for (const std::pair<const std::string, std::string>& option :
+         _config.custom_options)
+    {
+        if (option.first != "scheme")
+        {
+            throw connection_exception("SQLite open: the custom option '" +
+                                           option.first + "' is not "
+                                           "supported; a PRAGMA goes in "
+                                           "sqlite_connect_config::pragmas",
+                                       D_DB_UNSUPPORTED);
+        }
+    }
+
+    return;
+}
+
+/**
+ * @brief Gives a database opened its settings, before the connection takes
+ *        it: the busy timeout, foreign keys, the journal, the cache and page
+ *        sizes where they are not SQLite's defaults, then every other PRAGMA
+ *        the configuration names, in order.
+ *
+ * @param[in,out] _opened  the database opened.
+ * @param[in]     _sqlite  SQLite's configuration.
+ * @throws connection_exception, from the first setting that fails.
+ */
+void apply_open_settings(
+    face::sqlite&                _opened,
+    const sqlite_connect_config& _sqlite
+)
+{
+    check_opening(_opened,
+                  _opened.set_busy_timeout(_sqlite.busy_timeout_ms),
+                  "set_busy_timeout");
+    check_opening(_opened,
+                  _opened.set_foreign_keys(_sqlite.enable_foreign_keys),
+                  "set_foreign_keys");
+
+    // the journal, where it is not SQLite's default
+    if ( (_sqlite.enable_wal) ||
+         (_sqlite.journal_mode != sqlite_journal_mode::mode_delete) )
+    {
+        const enum dj_sqlite_journal_mode mode =
+            (_sqlite.enable_wal)
+                ? D_SQLITE_JOURNAL_WAL
+                : static_cast<enum dj_sqlite_journal_mode>(
+                      _sqlite.journal_mode);
+
+        check_opening(_opened,
+                      _opened.set_journal_mode(face::string_arg(), mode),
+                      "set_journal_mode");
+    }
+
+    // the cache and page sizes, where they are not SQLite's defaults
+    if (_sqlite.cache_size != -2000)
+    {
+        check_opening(_opened,
+                      _opened.set_pragma(face::string_arg(),
+                                         "cache_size",
+                                         std::to_string(_sqlite.cache_size)),
+                      "cache_size");
+    }
+
+    if (_sqlite.page_size != 4096)
+    {
+        check_opening(_opened,
+                      _opened.set_pragma(face::string_arg(),
+                                         "page_size",
+                                         std::to_string(_sqlite.page_size)),
+                      "page_size");
+    }
+
+    // every other PRAGMA the configuration names, in order
+    for (const std::pair<const std::string, std::string>& pragma :
+         _sqlite.pragmas)
+    {
+        check_opening(_opened,
+                      _opened.set_pragma(face::string_arg(),
+                                         pragma.first,
+                                         pragma.second),
+                      "set_pragma");
     }
 
     return;
@@ -868,35 +984,7 @@ void sqlite_connection::connect_impl()
         static_cast<unsigned>(static_cast<int>(m_sqlite_config.open_flags));
     face::sqlite      opened;
 
-    internal::refuse_nul_setting(m_sqlite_config.vfs_name,
-                                 "SQLite open",
-                                 "vfs_name");
-
-    // each PRAGMA the configuration names, by name and value
-    for (const std::pair<const std::string, std::string>& pragma :
-         m_sqlite_config.pragmas)
-    {
-        internal::refuse_nul_setting(pragma.first,
-                                     "SQLite open",
-                                     "a PRAGMA's name");
-        internal::refuse_nul_setting(pragma.second,
-                                     "SQLite open",
-                                     pragma.first.c_str());
-    }
-
-    // settings SQLite has nothing to give to; a URI's scheme is none
-    for (const std::pair<const std::string, std::string>& option :
-         this->m_config.custom_options)
-    {
-        if (option.first != "scheme")
-        {
-            throw connection_exception("SQLite open: the custom option '" +
-                                           option.first + "' is not "
-                                           "supported; a PRAGMA goes in "
-                                           "sqlite_connect_config::pragmas",
-                                       D_DB_UNSUPPORTED);
-        }
-    }
+    refuse_open_settings(this->m_config, m_sqlite_config);
 
     // a cache shared with the process's other connections, when asked for
     if (m_sqlite_config.enable_shared_cache)
@@ -922,59 +1010,7 @@ void sqlite_connection::connect_impl()
                             result);
     }
 
-    check_opening(opened,
-                  opened.set_busy_timeout(m_sqlite_config.busy_timeout_ms),
-                  "set_busy_timeout");
-    check_opening(opened,
-                  opened.set_foreign_keys(m_sqlite_config.enable_foreign_keys),
-                  "set_foreign_keys");
-
-    // the journal, where it is not SQLite's default
-    if ( (m_sqlite_config.enable_wal) ||
-         (m_sqlite_config.journal_mode != sqlite_journal_mode::mode_delete) )
-    {
-        const enum dj_sqlite_journal_mode mode =
-            (m_sqlite_config.enable_wal)
-                ? D_SQLITE_JOURNAL_WAL
-                : static_cast<enum dj_sqlite_journal_mode>(
-                      m_sqlite_config.journal_mode);
-
-        check_opening(opened,
-                      opened.set_journal_mode(face::string_arg(), mode),
-                      "set_journal_mode");
-    }
-
-    // the cache and page sizes, where they are not SQLite's defaults
-    if (m_sqlite_config.cache_size != -2000)
-    {
-        check_opening(opened,
-                      opened.set_pragma(face::string_arg(),
-                                        "cache_size",
-                                        std::to_string(
-                                            m_sqlite_config.cache_size)),
-                      "cache_size");
-    }
-
-    if (m_sqlite_config.page_size != 4096)
-    {
-        check_opening(opened,
-                      opened.set_pragma(face::string_arg(),
-                                        "page_size",
-                                        std::to_string(
-                                            m_sqlite_config.page_size)),
-                      "page_size");
-    }
-
-    // every other PRAGMA the configuration names, in order
-    for (const std::pair<const std::string, std::string>& pragma :
-         m_sqlite_config.pragmas)
-    {
-        check_opening(opened,
-                      opened.set_pragma(face::string_arg(),
-                                        pragma.first,
-                                        pragma.second),
-                      "set_pragma");
-    }
+    apply_open_settings(opened, m_sqlite_config);
 
     m_db.swap(opened);
     m_sqlite_config.file_path = path;

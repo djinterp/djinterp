@@ -13,6 +13,26 @@
 *   What a server supports depends on its version, which the layer reads
 * when the connection opens: the has_ members ask it, never the headers.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/mariadb/mariadb_table.hpp"
+*     using namespace djinterp::db;
+*     mariadb::mariadb_table<> prices(db, "prices");
+*     prices.refresh_as_of(std::chrono::system_clock::now() -
+*                          std::chrono::hours(24));
+*     prices.set_galera_sync_on_commit(true);
+*     prices.commit();
+*
+* OPTIONS
+* -------
+*   set_galera_sync_on_commit makes the reads after a commit causal on a Galera
+* cluster. refresh_as_of and refresh_between read a system-versioned table, from
+* MariaDB 10.3.4; insert_row_returning and delete_returning need 10.5.
+*
+* CONFIGURATION
+* -------------
+*   C++17, and the connection's own; the table has no knob of its own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/mariadb/mariadb_table.hpp
 * link(s):   TBA
@@ -29,8 +49,8 @@ TABLE OF CONTENTS
          1.  mariadb_table
 */
 
-#ifndef DJINTERP_DB_MARIADB_MARIADB_TABLE_HPP
-#define DJINTERP_DB_MARIADB_MARIADB_TABLE_HPP 1
+#ifndef DJINTERP_DB_MARIADB_TABLE_HPP
+#define DJINTERP_DB_MARIADB_TABLE_HPP 1
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
@@ -45,7 +65,7 @@ TABLE OF CONTENTS
 #include <utility>   // std::move
 #include <vector>    // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"      // framework root
+#include "../../../../cpp/djinterp.hpp"     // framework root
 #include "../mysql/mysql_common_table.hpp"  // mysql_common_table
 #include "./mariadb.hpp"                    // mariadb_connection
 
@@ -696,4 +716,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_MARIADB_MARIADB_TABLE_HPP
+#endif  // DJINTERP_DB_MARIADB_TABLE_HPP

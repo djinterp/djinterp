@@ -53,6 +53,35 @@
 *   BUILDS. Without libpq the layer builds as stubs that report
 * D_DB_UNSUPPORTED (cfg_postgres_common.h, D_CFG_POSTGRES).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/c/postgres/postgres_common.h"
+*     char code[6];
+*     if (rc == D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION)
+*         ...
+*     d_postgres_result_sqlstate(rc, code);
+*     printf("%s: %s\n", code, d_postgres_error_message(db));
+*
+*   Every module includes it; include it alone for the codes, the versions and
+* the features.
+*
+* OPTIONS
+* -------
+*   d_postgres_supports asks the server for a feature by its enum
+* dj_postgres_feature, and d_postgres_client_supports libpq by its enum
+* dj_postgres_client_feature. d_postgres_kind_set replaces, for the whole
+* process, the function that sorts a result into db_common.h's vendor kinds; set
+* it once, before the first connection. d_postgres_kind_default is the layer's
+* own. The layer's own flags, D_POSTGRES_CASCADE, _CONCURRENTLY, _FORCE,
+* _REPLACE, _FULL and _ANALYZE, are declared here.
+*
+* CONFIGURATION
+* -------------
+*   cfg_postgres_common.h's D_CFG_POSTGRES builds the layer over libpq (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be
+* found. The floors, D_POSTGRES_FLOOR_*, are a client and a server of version
+* 10.
+*
 *
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_common.h
 * link(s):   TBA
@@ -102,14 +131,14 @@ TABLE OF CONTENTS
     1.  Errors
 */
 
-#ifndef DJINTERP_C_DB_POSTGRES_POSTGRES_COMMON_H
-#define DJINTERP_C_DB_POSTGRES_POSTGRES_COMMON_H 1
+#ifndef DJINTERP_C_DB_POSTGRES_COMMON_H
+#define DJINTERP_C_DB_POSTGRES_COMMON_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"    // the vocabulary
-#include "./postgres_common_codes.h"  // its enums' values
-#include "../../config/c/postgres/cfg_postgres_common.h"                   // layer config
+#include "../../../../c/djinterp.h"                       // framework root
+#include "../db_common.h"                                 // the vocabulary
+#include "./postgres_common_codes.h"                      // its enums' values
+#include "../../config/c/postgres/cfg_postgres_common.h"  // layer config
 
 
 D_EXTERN_C_BEGIN
@@ -514,4 +543,4 @@ bool d_postgres_result_is_own(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_COMMON_H
+#endif  // DJINTERP_C_DB_POSTGRES_COMMON_H

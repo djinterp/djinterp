@@ -29,6 +29,29 @@
 * the 64-bit floor - ISO strict C++98 wherever `long` is 32 bits - section
 * 5 compiles to nothing, as the vendor layers do.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/c/db_common.h"
+*     struct dj_db_rows rows;
+*     int64_t           n;
+*     // a layer's d_<vendor>_query_rows fills rows
+*     d_db_value_int64(d_db_rows_value(&rows, 0, 0), &n);
+*     d_db_rows_free(&rows);
+*
+*   A layer includes it for its callers; include it alone to read what a layer
+* returned. d_db_status_message names a negative D_DB_* code.
+*
+* OPTIONS
+* -------
+*   The flags a layer's create and drop calls take: D_DB_IF_NOT_EXISTS,
+* D_DB_IF_EXISTS and D_DB_UNIQUE, and a column's D_DB_COLUMN_* bits in struct
+* dj_db_column.
+*
+* CONFIGURATION
+* -------------
+*   None of its own. Section 5, the rows, needs a 64-bit integer type, and
+* compiles to nothing without one, as the vendor layers do.
+*
 *
 * path:      /inc/djinterp/modules/db/c/db_common.h
 * link(s):   TBA
@@ -93,16 +116,17 @@ TABLE OF CONTENTS
     5.  Release
 */
 
-#ifndef DJINTERP_C_DB_DB_COMMON_H
-#define DJINTERP_C_DB_DB_COMMON_H 1
+#ifndef DJINTERP_C_DB_COMMON_H
+#define DJINTERP_C_DB_COMMON_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../c/djinterp.h" // framework root
+#include "../../../c/djinterp.h"  // framework root
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 5's floor;
-                                              // int64_t
+                                                   // int64_t
+
 
 D_EXTERN_C_BEGIN
 
@@ -660,4 +684,4 @@ void d_db_rows_free(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_DB_COMMON_H
+#endif  // DJINTERP_C_DB_COMMON_H

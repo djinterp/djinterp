@@ -23,25 +23,26 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <chrono>     // std::chrono::system_clock, duration_cast, floor
-#include <cmath>      // std::isnan, std::isinf
-#include <cstddef>    // std::size_t
-#include <iomanip>    // std::setprecision
-#include <limits>     // std::numeric_limits
-#include <locale>     // std::locale::classic
-#include <map>        // std::map
-#include <optional>   // std::optional
-#include <sstream>    // std::ostringstream
-#include <string>     // std::string, std::to_string
-#include <utility>    // std::pair
-#include <variant>    // std::visit, std::monostate
-#include <vector>     // std::vector
+#include <chrono>    // std::chrono::system_clock, duration_cast, floor
+#include <cmath>     // std::isnan, std::isinf
+#include <cstddef>   // std::size_t
+#include <iomanip>   // std::setprecision
+#include <limits>    // std::numeric_limits
+#include <locale>    // std::locale::classic
+#include <map>       // std::map
+#include <optional>  // std::optional
+#include <sstream>   // std::ostringstream
+#include <string>    // std::string, std::to_string
+#include <utility>   // std::pair
+#include <variant>   // std::visit, std::monostate
+#include <vector>    // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_value_*,
-                                                       // d_db_type_name
+#include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_value_*, d_db_type_name
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                       // int64_t, uint8_t
+                                                              // int64_t,
+                                                              // uint8_t
+
 
 NS_DJINTERP
 NS_DB
@@ -268,6 +269,46 @@ bool read_double(
 
     return ( (_text.find('\0') == std::string::npos) &&
              (d_db_value_double(&described, &_value) == 0) );
+}
+
+/**
+ * @brief Reads a floating-point value: a number, or one of the words
+ *        PostgreSQL writes for the values with no digits.
+ *
+ * @param[in] _str  the text.
+ * @return the value.
+ * @throws exception with D_DB_INVALID_ARGUMENT for text that is neither.
+ */
+double read_floating(
+    const std::string& _str
+)
+{
+    const std::string word = ascii_lower(_str);
+    double            read = 0.0;
+
+    // the words PostgreSQL writes for the values with no digits
+    if (word == "nan")
+    {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+
+    if ( (word == "infinity") ||
+         (word == "+infinity") )
+    {
+        return std::numeric_limits<double>::infinity();
+    }
+
+    if (word == "-infinity")
+    {
+        return -std::numeric_limits<double>::infinity();
+    }
+
+    if (!read_double(_str, read))
+    {
+        refuse_value(_str, "a number");
+    }
+
+    return read;
 }
 
 /**
@@ -578,6 +619,62 @@ struct DTimeReader
 };
 
 /**
+ * @brief Reads the offset from UTC that ends a time: Z, or a sign, hours,
+ *        and minutes with or without a colon.
+ *
+ * @param[in,out] _reader  the reader, after the time.
+ * @param[out]    _offset  receives the seconds to add to the local time for
+ *                         UTC: 0 for Z.
+ * @return `true` when an offset was read.
+ */
+bool read_utc_offset(
+    DTimeReader&     _reader,
+    re_std::int64_t& _offset
+) noexcept
+{
+    _offset = 0;
+
+    if (_reader.skip('Z'))
+    {
+        return true;
+    }
+
+    const bool west = ( (!_reader.done()) &&
+                        (_reader.text[_reader.at] == '-') );
+    unsigned   offset_hours   = 0u;
+    unsigned   offset_minutes = 0u;
+
+    if ( ( (!_reader.skip('+')) &&
+           (!_reader.skip('-')) ) ||
+         (!_reader.number(2u, offset_hours)) ||
+         (offset_hours > 23u) )
+    {
+        return false;
+    }
+
+    // minutes, after a colon or not
+    if (!_reader.done())
+    {
+        (void)_reader.skip(':');
+
+        if ( (!_reader.number(2u, offset_minutes)) ||
+             (offset_minutes > 59u) )
+        {
+            return false;
+        }
+    }
+
+    const re_std::int64_t offset =
+        (static_cast<re_std::int64_t>(offset_hours) * 3600) +
+        (static_cast<re_std::int64_t>(offset_minutes) * 60);
+
+    _offset = (west) ? offset
+                     : -offset;
+
+    return true;
+}
+
+/**
  * @brief Reads the time of day and the offset after a date.
  *
  * @param[in,out] _reader   the reader, after the date.
@@ -661,42 +758,14 @@ bool read_time_of_day(
     }
 
     // Z, or a sign, hours, and minutes with or without a colon
-    if (_reader.skip('Z'))
-    {
-        return _reader.done();
-    }
+    re_std::int64_t offset = 0;
 
-    const bool west = ( (!_reader.done()) &&
-                        (_reader.text[_reader.at] == '-') );
-    unsigned   offset_hours   = 0u;
-    unsigned   offset_minutes = 0u;
-
-    if ( ( (!_reader.skip('+')) &&
-           (!_reader.skip('-')) ) ||
-         (!_reader.number(2u, offset_hours)) ||
-         (offset_hours > 23u) )
+    if (!read_utc_offset(_reader, offset))
     {
         return false;
     }
 
-    // minutes, after a colon or not
-    if (!_reader.done())
-    {
-        (void)_reader.skip(':');
-
-        if ( (!_reader.number(2u, offset_minutes)) ||
-             (offset_minutes > 59u) )
-        {
-            return false;
-        }
-    }
-
-    const re_std::int64_t offset =
-        (static_cast<re_std::int64_t>(offset_hours) * 3600) +
-        (static_cast<re_std::int64_t>(offset_minutes) * 60);
-
-    _seconds += (west) ? offset
-                       : -offset;
+    _seconds += offset;
 
     return _reader.done();
 }
@@ -890,6 +959,76 @@ re_std::uint16_t read_port(
 }
 
 /**
+ * @brief Applies an sslmode, libpq's word for whether TLS is asked for and
+ *        its peer verified, to a configuration.
+ *
+ * @param[in,out] _config  the configuration.
+ * @param[in]     _value   the mode, in any case.
+ * @throws exception with D_DB_INVALID_ARGUMENT for a word that is not a
+ *         mode.
+ */
+void apply_sslmode(
+    connection_config& _config,
+    const std::string& _value
+)
+{
+    const std::string mode = ascii_lower(_value);
+
+    // the modes that do not ask for TLS, then those that do
+    if ( (mode == "disable") ||
+         (mode == "allow")   ||
+         (mode == "prefer") )
+    {
+        _config.enable_ssl = false;
+    }
+    else if (mode == "require")
+    {
+        _config.enable_ssl = true;
+        _config.verify_ssl = false;
+    }
+    else if ( (mode == "verify-ca") ||
+              (mode == "verify-full") )
+    {
+        _config.enable_ssl = true;
+        _config.verify_ssl = true;
+    }
+    else
+    {
+        refuse_string("'" + _value + "' is not an sslmode");
+    }
+
+    return;
+}
+
+/**
+ * @brief Reads a connect_timeout: whole seconds, none of them negative, at
+ *        most a day.
+ *
+ * @param[in] _value  the value, as written.
+ * @return the timeout.
+ * @throws exception with D_DB_INVALID_ARGUMENT for any other value.
+ */
+std::chrono::seconds read_connect_timeout(
+    const std::string& _value
+)
+{
+    re_std::int64_t seconds = 0;
+
+    // whole seconds, none of them negative
+    if ( (_value.empty())               ||
+         (_value[0] == '+')             ||
+         (_value[0] == '-')             ||
+         (!read_int64(_value, seconds)) ||
+         (seconds > 86400) )
+    {
+        refuse_string("'" + _value + "' is not a connect_timeout in "
+                      "seconds");
+    }
+
+    return std::chrono::seconds(seconds);
+}
+
+/**
  * @brief Applies one key and its value to a configuration.
  *
  * @param[in,out] _config  the configuration.
@@ -949,30 +1088,7 @@ void apply_keyword(
     }
     else if (key == "sslmode")
     {
-        const std::string mode = ascii_lower(_value);
-
-        // the modes that do not ask for TLS, then those that do
-        if ( (mode == "disable") ||
-             (mode == "allow")   ||
-             (mode == "prefer") )
-        {
-            _config.enable_ssl = false;
-        }
-        else if (mode == "require")
-        {
-            _config.enable_ssl = true;
-            _config.verify_ssl = false;
-        }
-        else if ( (mode == "verify-ca") ||
-                  (mode == "verify-full") )
-        {
-            _config.enable_ssl = true;
-            _config.verify_ssl = true;
-        }
-        else
-        {
-            refuse_string("'" + _value + "' is not an sslmode");
-        }
+        apply_sslmode(_config, _value);
     }
     else if (key == "sslcert")
     {
@@ -989,20 +1105,7 @@ void apply_keyword(
     }
     else if (key == "connect_timeout")
     {
-        re_std::int64_t seconds = 0;
-
-        // whole seconds, none of them negative
-        if ( (_value.empty())               ||
-             (_value[0] == '+')             ||
-             (_value[0] == '-')             ||
-             (!read_int64(_value, seconds)) ||
-             (seconds > 86400) )
-        {
-            refuse_string("'" + _value + "' is not a connect_timeout in "
-                          "seconds");
-        }
-
-        _config.connect_timeout = std::chrono::seconds(seconds);
+        _config.connect_timeout = read_connect_timeout(_value);
     }
     else
     {
@@ -1045,6 +1148,75 @@ bool has_bare_semicolon(
     }
 
     return false;
+}
+
+/**
+ * @brief Reads the value of a pair in libpq's keyword form: in single quotes,
+ *        where it may hold white space, or up to white space; `\` escapes the
+ *        character after it.
+ *
+ * @param[in]     _text  the string.
+ * @param[in,out] _at    where the value starts; receives where it ends.
+ * @param[in]     _key   the pair's key, for a refusal's message.
+ * @return the value, unquoted.
+ * @throws exception with D_DB_INVALID_ARGUMENT for an unterminated quote.
+ */
+std::string read_libpq_value(
+    const std::string& _text,
+    std::size_t&       _at,
+    const std::string& _key
+)
+{
+    std::string value;
+
+    // a quoted value, or one up to white space
+    if ( (_at < _text.size()) &&
+         (_text[_at] == '\'') )
+    {
+        bool closed = false;
+
+        for (++_at; _at < _text.size(); ++_at)
+        {
+            if ( (_text[_at] == '\\') &&
+                 (_at + 1u < _text.size()) )
+            {
+                value += _text[++_at];
+            }
+            else if (_text[_at] == '\'')
+            {
+                closed = true;
+                ++_at;
+
+                break;
+            }
+            else
+            {
+                value += _text[_at];
+            }
+        }
+
+        if (!closed)
+        {
+            refuse_string("the value of '" + _key + "' has no closing "
+                          "quote");
+        }
+    }
+    else
+    {
+        for (; ( (_at < _text.size()) &&
+                 (!ascii_space(_text[_at])) ); ++_at)
+        {
+            if ( (_text[_at] == '\\') &&
+                 (_at + 1u < _text.size()) )
+            {
+                ++_at;
+            }
+
+            value += _text[_at];
+        }
+    }
+
+    return value;
 }
 
 /**
@@ -1112,54 +1284,7 @@ void read_libpq_keywords(
             ++at;
         }
 
-        std::string value;
-
-        // a quoted value, or one up to white space
-        if ( (at < _text.size()) &&
-             (_text[at] == '\'') )
-        {
-            bool closed = false;
-
-            for (++at; at < _text.size(); ++at)
-            {
-                if ( (_text[at] == '\\') &&
-                     (at + 1u < _text.size()) )
-                {
-                    value += _text[++at];
-                }
-                else if (_text[at] == '\'')
-                {
-                    closed = true;
-                    ++at;
-
-                    break;
-                }
-                else
-                {
-                    value += _text[at];
-                }
-            }
-
-            if (!closed)
-            {
-                refuse_string("the value of '" + key + "' has no closing "
-                              "quote");
-            }
-        }
-        else
-        {
-            for (; ( (at < _text.size()) &&
-                     (!ascii_space(_text[at])) ); ++at)
-            {
-                if ( (_text[at] == '\\') &&
-                     (at + 1u < _text.size()) )
-                {
-                    ++at;
-                }
-
-                value += _text[at];
-            }
-        }
+        const std::string value = read_libpq_value(_text, at, key);
 
         apply_keyword(_config, key, value);
     }
@@ -1284,6 +1409,111 @@ void read_odbc_keywords(
 }
 
 /**
+ * @brief Reads a URI's host and port: an IPv6 address in brackets, a list of
+ *        hosts, which keeps its ports, or a host and an optional port.
+ *
+ * @param[in]     _authority  the authority, its user and password taken off.
+ * @param[in]     _text       the whole URI, for a refusal's message.
+ * @param[in,out] _config     the configuration.
+ * @throws exception with D_DB_INVALID_ARGUMENT for a bracket left open, or
+ *         a port that is not one.
+ */
+void read_uri_host(
+    const std::string& _authority,
+    const std::string& _text,
+    connection_config& _config
+)
+{
+    if ( (!_authority.empty()) &&
+         (_authority[0] == '[') )
+    {
+        const std::size_t close = _authority.find(']');
+
+        if (close == std::string::npos)
+        {
+            refuse_string("an IPv6 host in '" + _text + "' has no ']'");
+        }
+
+        _config.host = _authority.substr(1u, close - 1u);
+
+        if (close + 1u < _authority.size())
+        {
+            if (_authority[close + 1u] != ':')
+            {
+                refuse_string("'" + _authority + "' is not a host and "
+                              "port");
+            }
+
+            _config.port = read_port(_authority.substr(close + 2u));
+        }
+    }
+    else if (_authority.find(',') != std::string::npos)
+    {
+        _config.host = percent_decode(_authority);
+    }
+    else
+    {
+        const std::size_t colon = _authority.find(':');
+
+        _config.host = percent_decode(_authority.substr(0u, colon));
+
+        if (colon != std::string::npos)
+        {
+            _config.port = read_port(_authority.substr(colon + 1u));
+        }
+    }
+
+    return;
+}
+
+/**
+ * @brief Reads a URI's query: its `&`-separated pairs, each a keyword and
+ *        its value, percent-decoded.
+ *
+ * @param[in]     _query   the query, after the `?`.
+ * @param[in,out] _config  the configuration.
+ * @throws exception with D_DB_INVALID_ARGUMENT for a pair without `=`; and
+ *         as apply_keyword.
+ */
+void read_uri_query(
+    const std::string& _query,
+    connection_config& _config
+)
+{
+    std::size_t at = 0u;
+
+    while (at < _query.size())
+    {
+        const std::size_t amp   = _query.find('&', at);
+        const std::string pair  = _query.substr(at,
+                                                (amp == std::string::npos)
+                                                    ? std::string::npos
+                                                    : amp - at);
+        const std::size_t equal = pair.find('=');
+
+        at = (amp == std::string::npos) ? _query.size()
+                                        : amp + 1u;
+
+        // an empty pair, as `&&` leaves, is nothing
+        if (pair.empty())
+        {
+            continue;
+        }
+
+        if (equal == std::string::npos)
+        {
+            refuse_string("'" + pair + "' in the URI's query has no '='");
+        }
+
+        apply_keyword(_config,
+                      percent_decode(pair.substr(0u, equal)),
+                      percent_decode(pair.substr(equal + 1u)));
+    }
+
+    return;
+}
+
+/**
  * @brief Reads the URI form.
  *
  * @param[in]     _text    the string, `scheme:` and the rest.
@@ -1357,76 +1587,11 @@ void read_uri(
         }
 
         // the host - an IPv6 address in brackets - and the port
-        if ( (!authority.empty()) &&
-             (authority[0] == '[') )
-        {
-            const std::size_t close = authority.find(']');
-
-            if (close == std::string::npos)
-            {
-                refuse_string("an IPv6 host in '" + _text + "' has no ']'");
-            }
-
-            _config.host = authority.substr(1u, close - 1u);
-
-            if (close + 1u < authority.size())
-            {
-                if (authority[close + 1u] != ':')
-                {
-                    refuse_string("'" + authority + "' is not a host and "
-                                  "port");
-                }
-
-                _config.port = read_port(authority.substr(close + 2u));
-            }
-        }
-        else if (authority.find(',') != std::string::npos)
-        {
-            _config.host = percent_decode(authority);
-        }
-        else
-        {
-            const std::size_t colon = authority.find(':');
-
-            _config.host = percent_decode(authority.substr(0u, colon));
-
-            if (colon != std::string::npos)
-            {
-                _config.port = read_port(authority.substr(colon + 1u));
-            }
-        }
+        read_uri_host(authority, _text, _config);
     }
 
     // the query's pairs, as keywords
-    std::size_t at = 0u;
-
-    while (at < query.size())
-    {
-        const std::size_t amp   = query.find('&', at);
-        const std::string pair  = query.substr(at,
-                                               (amp == std::string::npos)
-                                                   ? std::string::npos
-                                                   : amp - at);
-        const std::size_t equal = pair.find('=');
-
-        at = (amp == std::string::npos) ? query.size()
-                                        : amp + 1u;
-
-        // an empty pair, as `&&` leaves, is nothing
-        if (pair.empty())
-        {
-            continue;
-        }
-
-        if (equal == std::string::npos)
-        {
-            refuse_string("'" + pair + "' in the URI's query has no '='");
-        }
-
-        apply_keyword(_config,
-                      percent_decode(pair.substr(0u, equal)),
-                      percent_decode(pair.substr(equal + 1u)));
-    }
+    read_uri_query(query, _config);
 
     return;
 }
@@ -2063,34 +2228,7 @@ value string_to_value(
         }
 
         case field_type::floating_point:
-        {
-            const std::string word = ascii_lower(_str);
-            double            read = 0.0;
-
-            // the words PostgreSQL writes for the values with no digits
-            if (word == "nan")
-            {
-                return std::numeric_limits<double>::quiet_NaN();
-            }
-
-            if ( (word == "infinity") ||
-                 (word == "+infinity") )
-            {
-                return std::numeric_limits<double>::infinity();
-            }
-
-            if (word == "-infinity")
-            {
-                return -std::numeric_limits<double>::infinity();
-            }
-
-            if (!read_double(_str, read))
-            {
-                refuse_value(_str, "a number");
-            }
-
-            return read;
-        }
+            return read_floating(_str);
 
         case field_type::binary:
         {

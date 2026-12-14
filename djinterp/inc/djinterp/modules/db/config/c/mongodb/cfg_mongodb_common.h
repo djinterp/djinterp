@@ -27,6 +27,28 @@
 *             D_INTERNAL_MONGODB_LOG_LEVEL, D_MONGODB_FLOOR_*
 *   requires: cfg_common.h, cfg_env_mongodb.h
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: mongodb_common.h includes it, as do the layer's
+* sources and dconfig.h. Set a knob before the first of them, with -D, in
+* cfg_custom.h or in the including file.
+*
+* OPTIONS
+* -------
+*   Both value knobs are only defaults: d_mongodb_set_document_format changes a
+* handle's document format, and d_mongodb_set_log_level the driver's log level
+* while the program runs.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_MONGODB: 1 builds the layer over the C driver, 0 as stubs that answer
+* D_DB_UNSUPPORTED; by default, whether <mongoc/mongoc.h> can be found.
+* D_CFG_MONGODB_DOCUMENT_FORMAT: how a handle writes the documents it returns, 0
+* (canonical extended JSON, the default), 1 (relaxed) or 2 (BSON bytes).
+* D_CFG_MONGODB_LOG_LEVEL: the most verbose of the driver's levels, 0 to 6, that
+* its log may print, 2 (warnings) by default; -1 leaves the handler alone. The
+* floors, D_MONGODB_FLOOR_*, are driver 1.21 and server 4.2.
+*
 *
 * path:      /inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h
 * link(s):   TBA
@@ -71,7 +93,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_MONGODB_CFG_MONGODB_COMMON_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_IS_ON, D_CFG_IS_BOOL, user overrides
+#include "../../../../../config/cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_BOOL,
+                                               // user overrides
 
 
 //==============================================================================
@@ -174,7 +197,7 @@ TABLE OF CONTENTS
 #endif
 
 // djinterp
-#include "../../env/mongodb/cfg_env_mongodb.h"           // env's knobs
+#include "../../env/mongodb/cfg_env_mongodb.h"  // env's knobs
 
 
 //==============================================================================

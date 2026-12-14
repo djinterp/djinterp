@@ -31,6 +31,27 @@
 * JSON unless the program asked for relaxed - or, with D_MONGODB_BSON, a
 * BLOB holding its BSON.
 *
+* HOW TO USE
+* ----------
+*     char* reply;
+*     d_mongodb_exec(db, NULL, "{\"ping\": 1}");
+*     d_mongodb_command(db, "admin", &reply, "{\"buildInfo\": 1}");
+*     d_db_free(reply);
+*
+*   d_mongodb_query_rows runs a command whose reply holds a cursor and returns
+* its documents as rows; the `f` forms build the command from a format.
+*
+* OPTIONS
+* -------
+*   A command is Extended JSON, as the server takes it; the layer adds an open
+* transaction's session.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mongodb_common.h's D_CFG_MONGODB builds the layer over the C driver (1)
+* or as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* <mongoc/mongoc.h> can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_query.h
 * link(s):   TBA
@@ -49,15 +70,16 @@ TABLE OF CONTENTS
     4.  Rows
 */
 
-#ifndef DJINTERP_C_DB_MONGODB_MONGODB_QUERY_H
-#define DJINTERP_C_DB_MONGODB_MONGODB_QUERY_H 1
+#ifndef DJINTERP_C_DB_MONGODB_QUERY_H
+#define DJINTERP_C_DB_MONGODB_QUERY_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./mongodb_common.h"  // dj_mongodb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./mongodb_common.h"        // dj_mongodb, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // int64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -211,4 +233,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_MONGODB_MONGODB_QUERY_H
+#endif  // DJINTERP_C_DB_MONGODB_QUERY_H

@@ -13,6 +13,23 @@
 * connection string named, or none, which a function given a NULL database
 * then refuses with D_DB_INVALID_ARGUMENT.
 *
+* HOW TO USE
+* ----------
+*     d_mongodb_use_database(db, "shop");
+*     if (d_mongodb_has_database(db, "archive"))
+*         d_mongodb_drop_database(db, "archive", 0);
+*
+* OPTIONS
+* -------
+*   D_DB_IF_EXISTS makes a drop idempotent. A database is created by the first
+* write to it.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mongodb_common.h's D_CFG_MONGODB builds the layer over the C driver (1)
+* or as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* <mongoc/mongoc.h> can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_database.h
 * link(s):   TBA
@@ -31,13 +48,13 @@ TABLE OF CONTENTS
     4.  The current database
 */
 
-#ifndef DJINTERP_C_DB_MONGODB_MONGODB_DATABASE_H
-#define DJINTERP_C_DB_MONGODB_MONGODB_DATABASE_H 1
+#ifndef DJINTERP_C_DB_MONGODB_DATABASE_H
+#define DJINTERP_C_DB_MONGODB_DATABASE_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"      // D_DB_IF_EXISTS, dj_db_name_list
-#include "./mongodb_common.h"  // dj_mongodb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "../db_common.h"            // D_DB_IF_EXISTS, dj_db_name_list
+#include "./mongodb_common.h"        // dj_mongodb, the layer's results
 
 
 D_EXTERN_C_BEGIN
@@ -125,4 +142,4 @@ int d_mongodb_current_database(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_MONGODB_MONGODB_DATABASE_H
+#endif  // DJINTERP_C_DB_MONGODB_DATABASE_H

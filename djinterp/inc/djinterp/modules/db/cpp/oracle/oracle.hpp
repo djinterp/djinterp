@@ -43,8 +43,33 @@
 *
 *   DETECTION:
 *   Also carries this database's capability-detection traits and C++20 concepts
-* (trailing sections), folded in from oracle_traits.hpp and the matching *_concepts.hpp;
-* detection now lives with the connection. Concepts gated on concept support.
+* (trailing sections), folded in from oracle_traits.hpp and the matching
+* *_concepts.hpp; detection now lives with the connection. Concepts gated on
+* concept support.
+*
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/oracle/oracle.hpp"
+*     using namespace djinterp::db;
+*     field_type t = oracle::oci_sqlt_to_field_type(
+*         D_OCI_SQLT_STR_V);  // oci_sqlt::sqlt_str's value
+*     static_assert(!oracle::is_oci_connection<int>::value, "");
+*
+*   A preview: oracle_connection and its configuration are declared, and no
+* source defines the connection's operations yet, so a program uses the type
+* mapping, the traits and the C++20 concepts.
+*
+* OPTIONS
+* -------
+*   ora_connect_config, which a connection will take: the service name, SID, TNS
+* descriptor or alias, the wallet, the session mode (oci_session_mode), the
+* edition, NLS_LANG, the statement cache and events.
+*
+* CONFIGURATION
+* -------------
+*   C++17. Its capabilities read env_oracle.h, whose detection a program asks
+* for with D_CFG_ENV_USING_ORACLE (cfg_env_oracle.h); the sections it gates are
+* left out without it.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle.hpp
@@ -53,23 +78,26 @@
 *                                                            revised: 2026.10.02
 *******************************************************************************/
 
-#ifndef DJINTERP_DB_ORACLE_ORACLE_HPP
-#define DJINTERP_DB_ORACLE_ORACLE_HPP
+#ifndef DJINTERP_DB_ORACLE_HPP
+#define DJINTERP_DB_ORACLE_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                   // uint32_t, int64_t,
-                                                   // uint64_t, ...
+                                                          // uint32_t, int64_t,
+                                                          // uint64_t, ...
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../database_connection.hpp"
-#include "./oracle_codes.hpp"  // its enums' values
-#include "../../env/oracle/env_oracle.h"
-#include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
+#include "../database_connection.hpp"             // database_connection,
+                                                  // connection_config,
+                                                  // database_type
+#include "./oracle_codes.hpp"                     // its enums' values
+#include "../../env/oracle/env_oracle.h"          // D_ENV_ORA_*
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
+
 
 NS_DJINTERP
 NS_DB
@@ -1197,7 +1225,9 @@ public:
     // get_implicit_results
     //   function: retrieves implicit result sets from PL/SQL.
     // Available since Oracle 12.1.
-    auto get_implicit_results() -> std::vector<std::unique_ptr< result_set<struct oracle_result_set_impl>>>;
+    auto get_implicit_results()
+        -> std::vector<
+               std::unique_ptr<result_set<struct oracle_result_set_impl>>>;
     #endif
 
     #if D_ENV_ORA_HAS_OCI_CONTINUOUS_QUERY
@@ -2121,4 +2151,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_ORACLE_ORACLE_HPP
+#endif  // DJINTERP_DB_ORACLE_HPP

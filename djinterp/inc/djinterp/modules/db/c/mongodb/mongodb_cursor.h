@@ -29,6 +29,36 @@
 * start after: give it as "resumeAfter" or "startAfter" among the options.
 *   Close every cursor and stream before the handle they read through.
 *
+* HOW TO USE
+* ----------
+*     struct dj_mongodb_cursor* cur;
+*     struct dj_db_rows         page;
+*     d_mongodb_find_cursor(db, NULL, "orders", "{\"open\": true}", NULL, &cur);
+*     do
+*     {
+*         if (d_mongodb_cursor_fetch(cur, 100, &page) != 0)
+*             break;
+*         ...  // each row a document
+*         d_db_rows_free(&page);
+*     } while (!d_mongodb_cursor_is_done(cur));
+*     d_mongodb_cursor_close(cur);
+*
+*   d_mongodb_watch_collection and its siblings open a change stream, read the
+* same way with d_mongodb_change_stream_fetch.
+*
+* OPTIONS
+* -------
+*   Filters, updates, pipelines and options are Extended JSON, as the server's
+* commands take them; NULL is none, and a NULL database the handle's current
+* one. A change stream's options take a resume token, which
+* d_mongodb_change_stream_resume_token gives.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mongodb_common.h's D_CFG_MONGODB builds the layer over the C driver (1)
+* or as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* <mongoc/mongoc.h> can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_cursor.h
 * link(s):   TBA
@@ -51,19 +81,19 @@ TABLE OF CONTENTS
     3.  Closing
 */
 
-#ifndef DJINTERP_C_DB_MONGODB_MONGODB_CURSOR_H
-#define DJINTERP_C_DB_MONGODB_MONGODB_CURSOR_H 1
+#ifndef DJINTERP_C_DB_MONGODB_CURSOR_H
+#define DJINTERP_C_DB_MONGODB_CURSOR_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"      // dj_db_rows
-#include "./mongodb_common.h"  // dj_mongodb, dj_mongodb_cursor,
-                               // dj_mongodb_change_stream
+#include "../../../../c/djinterp.h"  // framework root
+#include "../db_common.h"            // dj_db_rows
+#include "./mongodb_common.h"        // dj_mongodb, dj_mongodb_cursor,
+                                     // dj_mongodb_change_stream
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -250,4 +280,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_MONGODB_MONGODB_CURSOR_H
+#endif  // DJINTERP_C_DB_MONGODB_CURSOR_H

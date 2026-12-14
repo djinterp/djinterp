@@ -113,7 +113,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb_common.h"  // layer
-#include "../../../../../../inc/djinterp/modules/db/env/mariadb/env_mariadb.h" // mysql.h
+#include "../../../../../../inc/djinterp/modules/db/env/mariadb/env_mariadb.h"  // mysql.h
 #include "../db_internal.h"  // dj_internal_db_buffer, the builders
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

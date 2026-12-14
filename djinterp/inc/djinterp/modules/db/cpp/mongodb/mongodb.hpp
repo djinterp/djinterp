@@ -3,7 +3,7 @@
 *
 * djinterp MongoDB connection module:
 *   The MongoDB connection, mongo_connection, over the MongoDB layer's C++
-* face (modules/db/c/mongodb/mongodb_face.hpp), whose handle - the layer's
+* face (modules/db/cpp/mongodb/mongodb_face.hpp), whose handle - the layer's
 * struct dj_mongodb, around the driver's client - it holds: every operation is
 * the layer's, and core/db adds exceptions, result sets that outlive their
 * query, and cursors and change streams that close with the connection.
@@ -34,6 +34,32 @@
 * header: env_mongodb.h includes mongoc.h only where a program asks for
 * env's detection (D_CFG_ENV_USING_MONGODB). Its trailing sections carry
 * MongoDB's capability-detection traits and C++20 concepts.
+*
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/mongodb/mongodb.hpp"
+*     using namespace djinterp::db;
+*     mongodb::mongo_connection db("mongodb://localhost/shop");
+*     db.connect();
+*     db.insert_one("orders", "{\"n\": 7}");
+*     auto found = db.find("orders", "{\"n\": 7}");
+*     auto stats = db.execute_query("{\"collStats\": \"orders\"}");
+*     db.disconnect();
+*
+*   Link mongodb.cpp, database.cpp and the MongoDB layer.
+*
+* OPTIONS
+* -------
+*   mongo_connect_config: a connection string, the app name, the authentication
+* source and mechanism, the replica set, the read concern, write concern and
+* read preference, retries, compressors, the stable API, and any other option.
+*
+* CONFIGURATION
+* -------------
+*   C++17. The client's capabilities read env_mongodb.h, whose detection a
+* program asks for with D_CFG_ENV_USING_MONGODB (cfg_env_mongodb.h); without it
+* each reads false. D_CFG_ENV_MONGO_SERVER_VERSION names the server's version
+* for them. The layer's knobs set up each connection.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp
@@ -126,15 +152,15 @@ TABLE OF CONTENTS
     4.  Former names
 */
 
-#ifndef DJINTERP_DB_MONGODB_MONGODB_HPP
-#define DJINTERP_DB_MONGODB_MONGODB_HPP 1
+#ifndef DJINTERP_DB_MONGODB_HPP
+#define DJINTERP_DB_MONGODB_HPP 1
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
-                                                   // uint16_t, uint32_t,
-                                                   // int64_t
+                                                          // uint16_t, uint32_t,
+                                                          // int64_t
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -148,17 +174,18 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"            // framework root
-#include "mongodb_face.hpp"  // face::mongodb, the layer
-#include "./mongodb_codes.hpp"  // its enums' values
-#include "../../env/mongodb/env_mongodb.h"            // D_ENV_MONGO_*
-#include "../../../../cpp/meta/type_utility.hpp"      // clean_t
-#include "../database_connection.hpp"              // database_connection;
-                                                   // through database.hpp,
-                                                   // has_connect, can_connect
-#include "../database_statement.hpp"               // failure_kind,
-                                                   // buffered_result_set,
-                                                   // internal::session
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "mongodb_face.hpp"                       // face::mongodb, the layer
+#include "./mongodb_codes.hpp"                    // its enums' values
+#include "../../env/mongodb/env_mongodb.h"        // D_ENV_MONGO_*
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t
+#include "../database_connection.hpp"             // database_connection;
+                                                  // through database.hpp,
+                                                  // has_connect, can_connect
+#include "../database_statement.hpp"              // failure_kind,
+                                                  // buffered_result_set,
+                                                  // internal::session
+
 
 NS_DJINTERP
 NS_DB
@@ -3282,4 +3309,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_MONGODB_MONGODB_HPP
+#endif  // DJINTERP_DB_MONGODB_HPP

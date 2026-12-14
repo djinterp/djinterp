@@ -29,6 +29,30 @@
 * a transaction they roll back with it, save those that cannot run in one
 * (D_POSTGRES_CONCURRENTLY).
 *
+* HOW TO USE
+* ----------
+*     static const struct dj_db_column cols[] = {
+*         { "id",   D_DB_TYPE_BIG_INTEGER, D_DB_COLUMN_PRIMARY_KEY },
+*         { "name", D_DB_TYPE_STRING,      D_DB_COLUMN_NOT_NULL }
+*     };
+*     d_postgres_create_table(db, NULL, "t", cols, 2, D_DB_IF_NOT_EXISTS);
+*     d_postgres_create_index(db, NULL, "t_name", "t", "name", 0);
+*
+*   A NULL schema is the search path's; every name is quoted by the layer.
+*
+* OPTIONS
+* -------
+*   D_DB_IF_NOT_EXISTS and D_DB_IF_EXISTS make a create or a drop idempotent,
+* and D_DB_UNIQUE makes an index unique; D_POSTGRES_CASCADE drops what depends
+* on an object, D_POSTGRES_CONCURRENTLY builds an index without blocking writes,
+* and D_POSTGRES_REPLACE replaces a view or, from PostgreSQL 14, a trigger.
+*
+* CONFIGURATION
+* -------------
+*   cfg_postgres_common.h's D_CFG_POSTGRES builds the layer over libpq (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be
+* found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_schema.h
 * link(s):   TBA
@@ -77,18 +101,19 @@ TABLE OF CONTENTS
     4.  Values
 */
 
-#ifndef DJINTERP_C_DB_POSTGRES_POSTGRES_SCHEMA_H
-#define DJINTERP_C_DB_POSTGRES_POSTGRES_SCHEMA_H 1
+#ifndef DJINTERP_C_DB_POSTGRES_SCHEMA_H
+#define DJINTERP_C_DB_POSTGRES_SCHEMA_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"       // dj_db_column, the lists, D_DB_*
-#include "./postgres_common.h"  // pg_conn, the layer's results and flags
+#include "../../../../c/djinterp.h"  // framework root
+#include "../db_common.h"            // dj_db_column, the lists, D_DB_*
+#include "./postgres_common.h"       // pg_conn, the layer's results and flags
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // int64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -665,4 +690,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_SCHEMA_H
+#endif  // DJINTERP_C_DB_POSTGRES_SCHEMA_H

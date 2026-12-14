@@ -9,9 +9,25 @@
 * bits, with tests and combinations over them.
 *   The per-database headers, env_arangodb.h through env_sqlite.h, detect each
 * system in depth, and each includes this one. This header reads only the
-* vendors' macros, so their headers must come first; it includes nothing but
-* its settings, cfg_env_db.h, where D_CFG_ENV_DB_CUSTOM, or any pre-defined
-* D_ENV_DB_DETECTED_*, switches to manual detection.
+* vendors' macros, so their headers must come first; it includes nothing but its
+* settings, cfg_env_db.h.
+*
+* HOW TO USE
+* ----------
+*   Nothing to call: each env_<vendor>.h includes it after its vendor's headers,
+* and it can be included alone after them. Read D_ENV_DB_ID and D_ENV_DB_NAME
+* for the system found, and test its category and feature bits with this
+* header's macros.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_db.h's D_CFG_ENV_DB_CUSTOM, 0 by default, detects from the vendors'
+* macros; 1 skips detection and takes the pre-defined D_ENV_DB_DETECTED_*
+* results as given, and any of them, defined first, sets it to 1.
 *
 *
 * path:      /inc/djinterp/modules/db/env/env_db.h
@@ -70,11 +86,11 @@ TABLE OF CONTENTS
          5.  D_ENV_DB_SUPPORTS_SCALE_OUT
 */
 
-#ifndef DJINTERP_ENV_DB_ENV_DB_H
-#define DJINTERP_ENV_DB_ENV_DB_H 1
+#ifndef DJINTERP_ENV_DB_H
+#define DJINTERP_ENV_DB_H 1
 
 // djinterp
-#include "../config/env/cfg_env_db.h"        // D_CFG_ENV_DB_CUSTOM
+#include "../config/env/cfg_env_db.h"  // D_CFG_ENV_DB_CUSTOM
 
 
 //==============================================================================
@@ -949,4 +965,4 @@ TABLE OF CONTENTS
     ( (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_SHARDING)) ||                    \
       (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_PARTITIONING)) )
 
-#endif  // DJINTERP_ENV_DB_ENV_DB_H
+#endif  // DJINTERP_ENV_DB_H

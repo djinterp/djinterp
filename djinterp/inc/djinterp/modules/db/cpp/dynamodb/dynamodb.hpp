@@ -51,8 +51,33 @@
 *
 *   DETECTION:
 *   Also carries this database's capability-detection traits and C++20 concepts
-* (trailing sections), folded in from dynamodb_traits.hpp and the matching *_concepts.hpp;
-* detection now lives with the connection. Concepts gated on concept support.
+* (trailing sections), folded in from dynamodb_traits.hpp and the matching
+* *_concepts.hpp; detection now lives with the connection. Concepts gated on
+* concept support.
+*
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/dynamodb/dynamodb.hpp"
+*     using namespace djinterp::db;
+*     field_type t = dynamodb::dynamodb_attribute_type_to_field_type(
+*         dynamodb::dynamodb_attribute_type::number);
+*     static_assert(!dynamodb::is_dynamodb_connection<int>::value, "");
+*
+*   A preview: dynamodb_connection and its configuration are declared, and no
+* source defines the connection's operations yet, so a program uses the type
+* mapping, the traits and the C++20 concepts.
+*
+* OPTIONS
+* -------
+*   dynamodb_connect_config, which a connection will take: the region, an
+* endpoint override, a DAX endpoint, the profile and session token, the read
+* consistency, the capacity mode, retries, the request timeout and tags.
+*
+* CONFIGURATION
+* -------------
+*   C++17. Its capabilities read env_dynamodb.h, whose detection a program asks
+* for with D_CFG_ENV_USING_DYNAMODB and D_CFG_ENV_DYNAMODB_TARGET
+* (cfg_env_dynamodb.h); the sections it gates are left out without it.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/dynamodb/dynamodb.hpp
@@ -61,29 +86,32 @@
 *                                                            revised: 2026.10.02
 *******************************************************************************/
 
-#ifndef DJINTERP_DB_DYNAMODB_DYNAMODB_HPP
-#define DJINTERP_DB_DYNAMODB_DYNAMODB_HPP
+#ifndef DJINTERP_DB_DYNAMODB_HPP
+#define DJINTERP_DB_DYNAMODB_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <chrono>
-#include <map>
-#include <memory>
-#include <optional>
-#include <string>
-#include <vector>
+#include <chrono>    // std::chrono::milliseconds
+#include <map>       // std::map
+#include <memory>    // std::unique_ptr
+#include <optional>  // std::optional
+#include <string>    // std::string
+#include <vector>    // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
-#include "../../env/dynamodb/env_dynamodb.h"
-#include "../database_connection.hpp"
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
+#include "../../env/dynamodb/env_dynamodb.h"      // D_ENV_DYNAMODB_*
+#include "../database_connection.hpp"             // database_connection,
+                                                  // connection_config,
+                                                  // database_type
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                   // uint32_t, uint8_t
+                                                          // uint32_t, uint8_t
+
 
 NS_DJINTERP
 NS_DB
@@ -485,13 +513,18 @@ struct dynamodb_feature_support
 struct dynamodb_version_info
 {
 #if D_ENV_DYNAMODB_DETECTED
-    static constexpr bool          detected    = true;
-    static constexpr const char*   api_version = D_ENV_DYNAMODB_API_VERSION;
-    static constexpr re_std::uint32_t sdk_id      = D_ENV_DYNAMODB_SDK_VERSION_ID;
-    static constexpr re_std::uint16_t sdk_major   = D_ENV_DYNAMODB_SDK_VERSION_MAJOR;
-    static constexpr re_std::uint16_t sdk_minor   = D_ENV_DYNAMODB_SDK_VERSION_MINOR;
-    static constexpr re_std::uint16_t sdk_patch   = D_ENV_DYNAMODB_SDK_VERSION_PATCH;
-    static constexpr const char*   sdk_string  = D_ENV_DYNAMODB_SDK_VERSION_STRING;
+    static constexpr bool             detected    = true;
+    static constexpr const char*      api_version = D_ENV_DYNAMODB_API_VERSION;
+    static constexpr re_std::uint32_t sdk_id      =
+        D_ENV_DYNAMODB_SDK_VERSION_ID;
+    static constexpr re_std::uint16_t sdk_major   =
+        D_ENV_DYNAMODB_SDK_VERSION_MAJOR;
+    static constexpr re_std::uint16_t sdk_minor   =
+        D_ENV_DYNAMODB_SDK_VERSION_MINOR;
+    static constexpr re_std::uint16_t sdk_patch   =
+        D_ENV_DYNAMODB_SDK_VERSION_PATCH;
+    static constexpr const char*      sdk_string  =
+        D_ENV_DYNAMODB_SDK_VERSION_STRING;
 #else
     static constexpr bool          detected    = false;
     static constexpr const char*   api_version = "not detected";
@@ -2689,7 +2722,8 @@ using enable_if_dynamodb_connection =
 //   type: SFINAE helper for DynamoDB transaction constraints.
 template<typename Type>
 using enable_if_has_dynamodb_transactions =
-    typename std::enable_if<has_dynamodb_transactions<clean_t<Type>>::value>::type;
+    typename std::enable_if<
+        has_dynamodb_transactions<clean_t<Type>>::value>::type;
 
 // enable_if_has_dynamodb_partiql
 //   type: SFINAE helper for DynamoDB PartiQL constraints.
@@ -2707,15 +2741,16 @@ using enable_if_has_dynamodb_streams =
 //   type: SFINAE helper for DynamoDB global table constraints.
 template<typename Type>
 using enable_if_has_dynamodb_global_tables =
-    typename std::enable_if<has_dynamodb_global_tables<clean_t<Type>>::value>::type;
+    typename std::enable_if<
+        has_dynamodb_global_tables<clean_t<Type>>::value>::type;
 
 
 //==============================================================================
 // 13. C++20 CONCEPTS
 //==============================================================================
 //   The DynamoDB classification concepts, folded in from the former
-// dynamodb_concepts.hpp.  Each forwards to a trait / tagless capability declared
-// above.  Gated on concept support so the traits remain usable at the C++17
+// dynamodb_concepts.hpp. Each forwards to a trait / tagless capability declared
+// above. Gated on concept support so the traits remain usable at the C++17
 // baseline (matching functor.hpp / monoid.hpp).
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
@@ -3056,4 +3091,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_DYNAMODB_DYNAMODB_HPP
+#endif  // DJINTERP_DB_DYNAMODB_HPP

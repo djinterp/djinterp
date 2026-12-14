@@ -56,6 +56,26 @@
 *   Neither class is thread-safe: a connection, its statements and its result
 * sets belong to one thread at a time, as each client's own do.
 *
+* HOW TO USE
+* ----------
+*     auto st = db.prepare("SELECT name FROM t WHERE id = ?");
+*     st->bind_long(1, 7);
+*     auto rows = st->execute_query();
+*     if (rows->next())
+*         std::cout << rows->get_string(0).value_or("") << '\n';
+*
+*   A buffered result set holds every row, and outlives the connection; a
+* streaming one, from a connection's stream_query, reads a page at a time.
+*
+* OPTIONS
+* -------
+*   A streaming result set's page size, given where it is opened.
+*
+* CONFIGURATION
+* -------------
+*   C++17, below which the header compiles to nothing; it has no knob of its
+* own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/database_statement.hpp
 * link(s):   TBA
@@ -108,15 +128,17 @@ TABLE OF CONTENTS
 #include <variant>      // std::visit
 #include <vector>       // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "../../../cpp/meta/type_traits.hpp" // is_detected_v
-#include "db_face.hpp"   // face::rows, face::string_arg, d_db_*
-#include "./database.hpp"           // value, result_set, statement, the
-                                    // exceptions
-#include "./database_async.hpp"     // async_operation
+#include "../../../cpp/djinterp.hpp"          // framework root
+#include "../../../cpp/meta/type_traits.hpp"  // is_detected_v
+#include "db_face.hpp"                        // face::rows, face::string_arg,
+                                              // d_db_*
+#include "./database.hpp"                     // value, result_set, statement,
+                                              // the exceptions
+#include "./database_async.hpp"               // async_operation
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, int64_t,
-                                                // uint8_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
+                                                       // int64_t, uint8_t
+
 
 NS_DJINTERP
 NS_DB
@@ -1373,7 +1395,8 @@ the connection from then on; its first page is read last, so that a failure
 there unwinds through the stream's destructor, which ends the run.
 */
 template<typename Layer>
-std::unique_ptr<streaming_result_set<Layer>> prepared_statement<Layer>::execute_stream(
+std::unique_ptr<streaming_result_set<Layer>>
+prepared_statement<Layer>::execute_stream(
     std::size_t _page_size
 )
 {
@@ -1887,7 +1910,8 @@ std::optional<std::string> streaming_result_set<Layer>::get_string(
 }
 
 template<typename Layer>
-std::optional<std::vector<re_std::uint8_t>> streaming_result_set<Layer>::get_binary(
+std::optional<std::vector<re_std::uint8_t>>
+streaming_result_set<Layer>::get_binary(
     std::size_t _index
 ) const
 {
@@ -1951,7 +1975,8 @@ std::optional<std::string> streaming_result_set<Layer>::get_string(
 }
 
 template<typename Layer>
-std::optional<std::vector<re_std::uint8_t>> streaming_result_set<Layer>::get_binary(
+std::optional<std::vector<re_std::uint8_t>>
+streaming_result_set<Layer>::get_binary(
     const std::string& _name
 ) const
 {
@@ -2303,7 +2328,8 @@ NS_END  // internal
 
 // prepared_statement's members that do not block, over the steps
 template<typename Layer>
-async_operation<std::unique_ptr<buffered_result_set>> prepared_statement<Layer>::execute_query_async()
+async_operation<std::unique_ptr<buffered_result_set>>
+prepared_statement<Layer>::execute_query_async()
 {
     using result_type = std::unique_ptr<buffered_result_set>;
 
@@ -2327,7 +2353,8 @@ async_operation<std::unique_ptr<buffered_result_set>> prepared_statement<Layer>:
 }
 
 template<typename Layer>
-async_operation<re_std::int64_t> prepared_statement<Layer>::execute_update_async()
+async_operation<re_std::int64_t>
+prepared_statement<Layer>::execute_update_async()
 {
     // the face's run without waiting, or the run made as it starts
     if constexpr (is_detected_v<internal::execute_start_t, statement_face>)

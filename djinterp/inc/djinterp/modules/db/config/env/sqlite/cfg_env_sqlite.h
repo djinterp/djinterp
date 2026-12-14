@@ -12,11 +12,31 @@
 *   NOTE: SQLite has no official C++ header in the standard distribution,
 * so only C_PATH is provided.
 *
-*   targets:  env/db/sqlite/env_sqlite.h -> D_CFG_ENV_USING_SQLITE,
-*             D_CFG_ENV_SQLITE_C_PATH, D_CFG_ENV_SQLITE_CUSTOM
-*             modules/db/c/sqlite/cfg_sqlite_common.h -> D_CFG_ENV_USING_SQLITE,
-*             D_CFG_ENV_SQLITE_C_PATH
+*   targets:  modules/db/env/sqlite/env_sqlite.h
+*             -> D_CFG_ENV_USING_SQLITE, D_CFG_ENV_SQLITE_C_PATH,
+*                D_CFG_ENV_SQLITE_CUSTOM
+*             modules/db/config/c/sqlite/cfg_sqlite_common.h
+*             -> D_CFG_ENV_USING_SQLITE, D_CFG_ENV_SQLITE_C_PATH
 *   requires: cfg_common.h (D_CFG_IS_BOOL, D_CFG_CUSTOM, user overrides)
+*
+* HOW TO USE
+* ----------
+*   Not included by a caller: env_sqlite.h includes it, and so do
+* cfg_sqlite_common.h and dconfig.h. Set a knob before the first of them, with
+* -D, in cfg_custom.h or in the including file.
+*
+* OPTIONS
+* -------
+*   None: detection is fixed when the build compiles.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_USING_SQLITE: 0, the default, includes no vendor header, and the
+* client reads as absent; 1 includes the header named by D_CFG_ENV_SQLITE_C_PATH
+* (<sqlite3.h>). D_CFG_ENV_SQLITE_CUSTOM: 0 detects the version from the
+* vendor's macros; 1 takes pre-defined results, and is the default wherever one
+* of them is defined first. The SQLite layer turns D_CFG_ENV_USING_SQLITE on for
+* its own sources (cfg_sqlite_common.h).
 *
 *
 * path:      /inc/djinterp/modules/db/config/env/sqlite/cfg_env_sqlite.h
@@ -45,7 +65,8 @@ TABLE OF CONTENTS
 // cfg_common.h, never the dconfig.h umbrella: it picks up user overrides
 // itself, and the umbrella, reached from here, re-entered env detection
 // before it had finished
-#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h"  // D_CFG_* helpers,
+                                               // user overrides
 
 
 //==============================================================================

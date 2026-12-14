@@ -418,6 +418,53 @@ bool d_sqlite_is_database_file(
 
 // 3.1    Serializing
 //------------------------------------------------------------------------------
+#if (D_INTERNAL_SQLITE_SERIALIZE == 1)
+/**
+ * @brief Whether d_sqlite_serialize can read a schema: that it is there, and
+ *        its page count read through the layer.
+ *
+ * @param[in] _db      the connection.
+ * @param[in] _schema  the schema's name.
+ * @return SQLITE_OK; D_DB_NOT_FOUND; or the read's failure.
+ *
+ * The read opens a temporary database not yet opened, and reports one that
+ * cannot be read with the connection's own message.
+ */
+static
+int d_internal_sqlite_serialize_ready(
+    sqlite3*    _db,
+    const char* _schema
+)
+{
+    sqlite3_stmt* statement = NULL;
+    int64_t       pages     = 0;
+    bool          exists    = false;
+    int           result    = d_sqlite_has_database_s(_db, _schema, &exists);
+
+    if (result != SQLITE_OK)
+    {
+        return result;
+    }
+
+    if (!exists)
+    {
+        return D_DB_NOT_FOUND;
+    }
+
+    result = d_internal_sqlite_prepare(_db,
+                                       &statement,
+                                       "PRAGMA \"%w\".page_count",
+                                       _schema);
+
+    if (result == SQLITE_OK)
+    {
+        result = d_internal_sqlite_step_int64(statement, &pages);
+    }
+
+    return result;
+}
+#endif  // D_INTERNAL_SQLITE_SERIALIZE
+
 /*
 d_sqlite_serialize
   The database's page count is read first, through the layer: that opens a
@@ -451,33 +498,10 @@ int d_sqlite_serialize(
     }
 
 #if (D_INTERNAL_SQLITE_SERIALIZE == 1)
-    const char*   schema    = d_internal_sqlite_schema(_schema);
-    sqlite3_stmt* statement = NULL;
-    int64_t       pages     = 0;
-    bool          exists    = false;
-    int           result    = d_sqlite_has_database_s(_db, schema, &exists);
+    const char* schema = d_internal_sqlite_schema(_schema);
+    int         result = d_internal_sqlite_serialize_ready(_db, schema);
 
     // a database that is there, and can be read
-    if (result != SQLITE_OK)
-    {
-        return result;
-    }
-
-    if (!exists)
-    {
-        return D_DB_NOT_FOUND;
-    }
-
-    result = d_internal_sqlite_prepare(_db,
-                                       &statement,
-                                       "PRAGMA \"%w\".page_count",
-                                       schema);
-
-    if (result == SQLITE_OK)
-    {
-        result = d_internal_sqlite_step_int64(statement, &pages);
-    }
-
     if (result != SQLITE_OK)
     {
         return result;

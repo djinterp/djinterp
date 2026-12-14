@@ -13,6 +13,29 @@
 *   Getters write their answer only on success. A string they return is the
 * caller's, released with d_db_free.
 *
+* HOW TO USE
+* ----------
+*     d_mariadb_set_isolation_level(db, D_MARIADB_ISOLATION_READ_COMMITTED);
+*     d_mariadb_set_time_zone(db, "+00:00");
+*     d_mariadb_set_lock_wait_timeout(db, 5);
+*
+*   Each setter has its getter; d_mariadb_set_variable reaches any other session
+* variable.
+*
+* OPTIONS
+* -------
+*   enum dj_mariadb_isolation, for the session or, with
+* d_mariadb_set_next_isolation_level, the next transaction only;
+* d_mariadb_session_track reads what the server tracked, by enum
+* dj_mariadb_track.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mariadb_common.h's D_CFG_MARIADB_CHARSET is the character set a
+* connection starts with. cfg_mariadb_common.h's D_CFG_MARIADB builds the layer
+* over a MySQL-protocol client (1) or as stubs that answer D_DB_UNSUPPORTED (0),
+* by default whether the client's mysql.h can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_settings.h
 * link(s):   TBA
@@ -47,12 +70,12 @@ TABLE OF CONTENTS
     1.  Changes reported
 */
 
-#ifndef DJINTERP_C_DB_MARIADB_MARIADB_SETTINGS_H
-#define DJINTERP_C_DB_MARIADB_MARIADB_SETTINGS_H 1
+#ifndef DJINTERP_C_DB_MARIADB_SETTINGS_H
+#define DJINTERP_C_DB_MARIADB_SETTINGS_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./mariadb_common.h"  // dj_mariadb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./mariadb_common.h"        // dj_mariadb, the layer's results
 
 
 D_EXTERN_C_BEGIN
@@ -302,4 +325,4 @@ int d_mariadb_session_track(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_MARIADB_MARIADB_SETTINGS_H
+#endif  // DJINTERP_C_DB_MARIADB_SETTINGS_H

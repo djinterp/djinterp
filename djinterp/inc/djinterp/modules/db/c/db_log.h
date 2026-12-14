@@ -66,10 +66,10 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_LOG_H 1
 
 // djinterp
-#include "../../../c/djinterp.h"                           // framework root
-#include "../../../c/log/log.h"                            // the tables' kit
-#include "db_common.h"                                     // the tables, kinds
-#include "../config/c/cfg_db_log.h"                        // its knob
+#include "../../../c/djinterp.h"     // framework root
+#include "../../../c/log/log.h"      // the tables' kit
+#include "db_common.h"               // the tables, kinds
+#include "../config/c/cfg_db_log.h"  // its knob
 
 
 D_EXTERN_C_BEGIN

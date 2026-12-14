@@ -28,6 +28,31 @@
 * Its trailing sections carry MySQL's capability-detection traits and C++20
 * concepts.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/mysql/mysql.hpp"
+*     using namespace djinterp::db;
+*     mysql::mysql_connection db(config);
+*     db.connect();
+*     if (db.supports_query_attributes())
+*         db.set_query_attribute("trace", "42");
+*     db.disconnect();
+*
+*   Link mysql.cpp, mysql_common.cpp, database.cpp and the MariaDB layer, over
+* libmysqlclient or Connector/C.
+*
+* OPTIONS
+* -------
+*   oracle_mysql_connect_config: mysql_common.hpp's, with the TLS mode
+* (mysql_ssl_mode), version and cipher suites, the authentication plugin and
+* server public key, session tracking and connect attributes.
+*
+* CONFIGURATION
+* -------------
+*   C++17. The client's capabilities read env_mysql.h, whose detection a program
+* asks for with D_CFG_ENV_USING_MYSQL (cfg_env_mysql.h); without it each reads
+* false.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql.hpp
 * link(s):   TBA
@@ -89,14 +114,15 @@ TABLE OF CONTENTS
     4.  Former names
 */
 
-#ifndef DJINTERP_DB_MYSQL_MYSQL_HPP
-#define DJINTERP_DB_MYSQL_MYSQL_HPP 1
+#ifndef DJINTERP_DB_MYSQL_HPP
+#define DJINTERP_DB_MYSQL_HPP 1
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
-                                                   // uint16_t, uint8_t, int64_t
+                                                          // uint16_t, uint8_t,
+                                                          // int64_t
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -105,11 +131,11 @@ TABLE OF CONTENTS
 #include <map>      // std::map
 #include <string>   // std::string
 // djinterp
-#include "../../../../cpp/djinterp.hpp"            // framework root
-#include "../mariadb/mariadb_face.hpp"  // face::mariadb
-#include "../../env/mysql/env_mysql.h"                // D_ENV_MYSQL_*
-#include "../../../../cpp/meta/type_utility.hpp"      // clean_t
-#include "./mysql_common.hpp"                      // mysql_common_connection
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../mariadb/mariadb_face.hpp"            // face::mariadb
+#include "../../env/mysql/env_mysql.h"            // D_ENV_MYSQL_*
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t
+#include "./mysql_common.hpp"                     // mysql_common_connection
 
 
 NS_DJINTERP
@@ -1292,4 +1318,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_MYSQL_MYSQL_HPP
+#endif  // DJINTERP_DB_MYSQL_HPP

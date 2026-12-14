@@ -49,6 +49,29 @@
 * aside, so TIMESTAMP(3) is a TIMESTAMP and TIMESTAMP WITH TIME ZONE falls to
 * the affinity rules.
 *
+* HOW TO USE
+* ----------
+*     int64_t n;
+*     char*   name;
+*     d_sqlite_execf(db, "INSERT INTO t (name) VALUES (%Q)", input);
+*     d_sqlite_query_int64(db, &n, "SELECT count(*) FROM t");
+*     d_sqlite_query_textf(db, &name, "SELECT name FROM %I LIMIT 1", table);
+*     d_db_free(name);
+*
+*   d_sqlite_query_rows returns every row as a struct dj_db_rows, which
+* d_db_rows_free releases.
+*
+* OPTIONS
+* -------
+*   The `f` forms' format dialect: sqlite3_mprintf's, unless the format names %I
+* or %T, which select the dialect the MariaDB and PostgreSQL layers share.
+*
+* CONFIGURATION
+* -------------
+*   cfg_sqlite_common.h's D_CFG_SQLITE builds the layer over SQLite (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether sqlite3.h can be
+* found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_query.h
 * link(s):   TBA
@@ -68,15 +91,16 @@ TABLE OF CONTENTS
     5.  Quoting
 */
 
-#ifndef DJINTERP_C_DB_SQLITE_SQLITE_QUERY_H
-#define DJINTERP_C_DB_SQLITE_SQLITE_QUERY_H 1
+#ifndef DJINTERP_C_DB_SQLITE_QUERY_H
+#define DJINTERP_C_DB_SQLITE_QUERY_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./sqlite_common.h"  // sqlite3, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./sqlite_common.h"         // sqlite3, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // int64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -254,4 +278,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_SQLITE_SQLITE_QUERY_H
+#endif  // DJINTERP_C_DB_SQLITE_QUERY_H

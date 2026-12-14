@@ -13,6 +13,26 @@
 *   Backups are mariadb-dump's and mysqldump's work, which the client
 * library does not offer, and are not here.
 *
+* HOW TO USE
+* ----------
+*     bool     ok;
+*     uint64_t sum;
+*     d_mariadb_check_table(db, NULL, "orders", &ok);
+*     d_mariadb_analyze_table(db, NULL, "orders");
+*     d_mariadb_checksum_table(db, NULL, "orders", &sum);
+*
+*   A NULL schema is the connection's current database.
+*
+* OPTIONS
+* -------
+*   None.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mariadb_common.h's D_CFG_MARIADB builds the layer over a MySQL-protocol
+* client (1) or as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* the client's mysql.h can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_maintenance.h
 * link(s):   TBA
@@ -29,15 +49,16 @@ TABLE OF CONTENTS
     2.  Checks
 */
 
-#ifndef DJINTERP_C_DB_MARIADB_MARIADB_MAINTENANCE_H
-#define DJINTERP_C_DB_MARIADB_MARIADB_MAINTENANCE_H 1
+#ifndef DJINTERP_C_DB_MARIADB_MAINTENANCE_H
+#define DJINTERP_C_DB_MARIADB_MAINTENANCE_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./mariadb_common.h"  // dj_mariadb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./mariadb_common.h"        // dj_mariadb, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; uint64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // uint64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -94,4 +115,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_MARIADB_MARIADB_MAINTENANCE_H
+#endif  // DJINTERP_C_DB_MARIADB_MAINTENANCE_H

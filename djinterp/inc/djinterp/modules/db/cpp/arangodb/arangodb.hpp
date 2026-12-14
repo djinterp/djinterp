@@ -48,9 +48,34 @@
 *
 *   DETECTION:
 *   Also carries the ArangoDB capability-detection traits and C++20 concepts
-* (trailing sections), folded in from arango_traits.hpp / arango_concepts.hpp; detection
-* now lives with the connection. The connection concept is capitalized (Arango_connection)
-* to avoid the class clash; concepts gated on concept support.
+* (trailing sections), folded in from arango_traits.hpp / arango_concepts.hpp;
+* detection now lives with the connection. The connection concept is capitalized
+* (Arango_connection) to avoid the class clash; concepts gated on concept
+* support.
+*
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/arangodb/arangodb.hpp"
+*     using namespace djinterp::db;
+*     field_type t = arangodb::vpack_type_to_field_type(
+*         arangodb::vpack_type::type_null);
+*     static_assert(!arangodb::is_arango_connection<int>::value, "");
+*
+*   A preview: arango_connection and its configuration are declared, and no
+* source defines the connection's operations yet, so a program uses the type
+* mapping, the traits and the C++20 concepts.
+*
+* OPTIONS
+* -------
+*   arango_connect_config, which a connection will take: the endpoint, the
+* database, the account or a JWT, the authentication method, the cursor batch
+* size, the timeouts, VelocyStream, TLS verification and extra headers.
+*
+* CONFIGURATION
+* -------------
+*   C++17. Its capabilities read env_arangodb.h, whose detection a program asks
+* for with D_CFG_ENV_USING_ARANGODB (cfg_env_arangodb.h); the sections it gates
+* are left out without it.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/arangodb/arangodb.hpp
@@ -59,23 +84,26 @@
 *                                                            revised: 2026.10.02
 *******************************************************************************/
 
-#ifndef DJINTERP_DB_ARANGODB_ARANGODB_HPP
-#define DJINTERP_DB_ARANGODB_ARANGODB_HPP
+#ifndef DJINTERP_DB_ARANGODB_HPP
+#define DJINTERP_DB_ARANGODB_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, uint32_t,
-                                                   // uint16_t, int64_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
+                                                          // uint32_t, uint16_t,
+                                                          // int64_t
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
-#include "../../env/arangodb/env_arangodb.h"
-#include "../database_connection.hpp"
-#include "./arangodb_codes.hpp"  // its enums' values
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
+#include "../../env/arangodb/env_arangodb.h"      // D_ENV_ARANGO_*
+#include "../database_connection.hpp"             // database_connection,
+                                                  // connection_config,
+                                                  // database_type
+#include "./arangodb_codes.hpp"                   // its enums' values
 
 
 NS_DJINTERP
@@ -1400,8 +1428,9 @@ struct arango_result_set_impl;
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
 // ===========================================================================
-//   Folded in from the former arango_traits.hpp / arango_concepts.hpp so detection
-// lives with the connection it describes. Traits build at C++17; concepts under C++20.
+//   Folded in from the former arango_traits.hpp / arango_concepts.hpp so
+// detection lives with the connection it describes. Traits build at C++17;
+// concepts under C++20.
 
 
 //==============================================================================
@@ -1728,7 +1757,8 @@ struct has_arango_cursor : djinterp::conjunction<
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    constexpr bool has_arango_cursor_v = has_arango_cursor<clean_t<Type>>::value;
+    constexpr bool has_arango_cursor_v =
+        has_arango_cursor<clean_t<Type>>::value;
 #endif
 
 // has_arango_indexes
@@ -1953,16 +1983,17 @@ using enable_if_has_arango_stream_trx =
 
 template<typename Type>
 using enable_if_has_arango_database_ops =
-    typename std::enable_if<has_arango_database_ops<clean_t<Type>>::value>::type;
+    typename std::enable_if<
+        has_arango_database_ops<clean_t<Type>>::value>::type;
 
 
 //==============================================================================
 // 13. C++20 CONCEPTS
 //==============================================================================
 //   The ArangoDB classification concepts, folded in from the former
-// arango_concepts.hpp. The connection concept is capitalized (Arango_connection)
-// so it does not collide with the arango_connection class. Gated on concept
-// support; traits build at the C++17 baseline.
+// arango_concepts.hpp. The connection concept is capitalized
+// (Arango_connection) so it does not collide with the arango_connection class.
+// Gated on concept support; traits build at the C++17 baseline.
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -2220,4 +2251,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_ARANGODB_ARANGODB_HPP
+#endif  // DJINTERP_DB_ARANGODB_HPP

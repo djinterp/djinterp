@@ -39,10 +39,10 @@
 #include <stddef.h>  // size_t, NULL
 #include <stdio.h>   // vsnprintf
 #include <stdlib.h>  // malloc, free
-#include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strcmp,
-                     // strlen
+#include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strcmp, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*, the lists
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*,
+                                                                    // the lists
 #include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_common.h"  // results
 #include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_document.h"  // counts
 #include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
@@ -52,11 +52,13 @@
 // where the C library has no <threads.h>, as mingw-w64's (db_audit.md,
 // 3.7.6)
 #if (D_INTERNAL_MONGODB == 1)
-    #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_call_once, dj_mutex_t
+    #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_call_once,
+                                                               // dj_mutex_t
 #endif  // D_INTERNAL_MONGODB
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t,
-                                                         // uint32_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
+                                                             // uint8_t,
+                                                             // uint32_t
 
 #if (D_INTERNAL_MONGODB == 1)
 

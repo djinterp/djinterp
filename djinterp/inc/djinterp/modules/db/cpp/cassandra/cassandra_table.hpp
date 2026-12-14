@@ -76,6 +76,24 @@
 *       {"event_time"}
 *   };
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/cassandra/cassandra_table.hpp"
+*     using namespace djinterp::db;
+*     cassandra::cassandra_table<> people(connection, "people");
+*
+*   A preview: the class compiles over cassandra_connection, a preview whose
+* operations no source defines yet, so a program cannot run it.
+*
+* OPTIONS
+* -------
+*   set_partition_keys and set_clustering_keys name the table's key;
+* select_by_partition reads one partition.
+*
+* CONFIGURATION
+* -------------
+*   C++17, and the connection's own; the table has no knob of its own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra_table.hpp
 * link(s):   TBA
@@ -83,30 +101,33 @@
 *                                                            revised: 2026.10.02
 *******************************************************************************/
 
-#ifndef DJINTERP_DB_CASSANDRA_CASSANDRA_TABLE_HPP
-#define DJINTERP_DB_CASSANDRA_CASSANDRA_TABLE_HPP
+#ifndef DJINTERP_DB_CASSANDRA_TABLE_HPP
+#define DJINTERP_DB_CASSANDRA_TABLE_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <chrono>
-#include <map>
-#include <optional>
-#include <sstream>
-#include <stdexcept>
-#include <string>
-#include <utility>
-#include <variant>
-#include <vector>
+#include <chrono>     // std::chrono::system_clock, std::chrono::duration_cast,
+                      // std::chrono::milliseconds
+#include <map>        // std::map
+#include <optional>   // std::optional, std::nullopt
+#include <sstream>    // std::ostringstream
+#include <stdexcept>  // std::invalid_argument
+#include <string>     // std::string, std::to_string
+#include <utility>    // std::move
+#include <variant>    // std::visit, std::monostate
+#include <vector>     // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "./cassandra.hpp"
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "./cassandra.hpp"               // cassandra_connection; through it,
+                                         // connection_exception, row, value
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, int64_t,
-                                                   // uint8_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
+                                                          // int64_t, uint8_t
+
 
 NS_DJINTERP
 NS_DB
@@ -1092,7 +1113,8 @@ namespace cassandra {
                     const std::chrono::system_clock::time_point& _time) const
                 {
                     // CQL takes a timestamp as milliseconds since the epoch
-                    oss << std::chrono::duration_cast<std::chrono::milliseconds>(
+                    oss << std::chrono::duration_cast<
+                               std::chrono::milliseconds>(
                                _time.time_since_epoch()).count();
 
                     return;
@@ -1124,4 +1146,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_CASSANDRA_CASSANDRA_TABLE_HPP
+#endif  // DJINTERP_DB_CASSANDRA_TABLE_HPP

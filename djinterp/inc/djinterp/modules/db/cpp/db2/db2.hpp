@@ -43,8 +43,34 @@
 *
 *   DETECTION:
 *   Also carries this database's capability-detection traits and C++20 concepts
-* (trailing sections), folded in from db2_traits.hpp and the matching *_concepts.hpp;
-* detection now lives with the connection. Concepts gated on concept support.
+* (trailing sections), folded in from db2_traits.hpp and the matching
+* *_concepts.hpp; detection now lives with the connection. Concepts gated on
+* concept support.
+*
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/db2/db2.hpp"
+*     using namespace djinterp::db;
+*     field_type t = db2::db2_type_to_field_type(
+*         db2::db2_type::bigint);
+*     static_assert(!db2::is_db2_connection<int>::value, "");
+*
+*   A preview: db2_connection and its configuration are declared, and no source
+* defines the connection's operations yet, so a program uses the type mapping,
+* the traits and the C++20 concepts.
+*
+* OPTIONS
+* -------
+*   db2_connect_config, which a connection will take: the database alias, the
+* current schema and path, TLS and its keystore, the application name, the code
+* page, the query timeout and a connection string.
+*
+* CONFIGURATION
+* -------------
+*   C++17. Its capabilities read env_db2.h, whose detection a program asks for
+* with D_CFG_ENV_USING_DB2, D_CFG_ENV_DB2_SERVER_VERSION and
+* D_CFG_ENV_DB2_PLATFORM (cfg_env_db2.h); the sections it gates are left out
+* without it.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/db2/db2.hpp
@@ -53,29 +79,31 @@
 *                                                            revised: 2026.10.02
 *******************************************************************************/
 
-#ifndef DJINTERP_DB_DB2_DB2_HPP
-#define DJINTERP_DB_DB2_DB2_HPP
+#ifndef DJINTERP_DB_DB2_HPP
+#define DJINTERP_DB_DB2_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <map>
-#include <memory>
-#include <optional>
-#include <string>
-#include <vector>
+#include <map>     // std::map
+#include <memory>  // std::unique_ptr
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
-#include "../../env/db2/env_db2.h"
-#include "../database_connection.hpp"
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
+#include "../../env/db2/env_db2.h"                // D_ENV_DB2_*
+#include "../database_connection.hpp"             // database_connection,
+                                                  // connection_config,
+                                                  // database_type
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                   // uint32_t, uint8_t,
-                                                   // int64_t
+                                                          // uint32_t, uint8_t,
+                                                          // int64_t
+
 
 NS_DJINTERP
 NS_DB
@@ -221,6 +249,48 @@ field_type db2_type_to_field_type(
     }
 }
 
+// db2_type_name
+//   struct: a name db2_type_from_name reads, and the
+// db2_type it names.
+struct db2_type_name
+{
+    const char* name;  // the name
+    db2_type    type;  // what it names
+};
+
+// db2_type_names
+//   constant: the names db2_type_from_name matches whole.
+inline constexpr db2_type_name db2_type_names[] =
+{
+    { "SMALLINT",    db2_type::smallint },
+    { "INTEGER",     db2_type::integer },
+    { "INT",         db2_type::integer },
+    { "BIGINT",      db2_type::bigint },
+    { "DECIMAL",     db2_type::decimal },
+    { "NUMERIC",     db2_type::decimal },
+    { "DEC",         db2_type::decimal },
+    { "DECFLOAT",    db2_type::decfloat },
+    { "REAL",        db2_type::real },
+    { "DOUBLE",      db2_type::double_ },
+    { "FLOAT",       db2_type::double_ },
+    { "CHAR",        db2_type::char_ },
+    { "CHARACTER",   db2_type::char_ },
+    { "VARCHAR",     db2_type::varchar },
+    { "CLOB",        db2_type::clob },
+    { "GRAPHIC",     db2_type::graphic },
+    { "VARGRAPHIC",  db2_type::vargraphic },
+    { "DBCLOB",      db2_type::dbclob },
+    { "BINARY",      db2_type::binary },
+    { "VARBINARY",   db2_type::varbinary },
+    { "BLOB",        db2_type::blob },
+    { "DATE",        db2_type::date },
+    { "TIME",        db2_type::time },
+    { "TIMESTAMP",   db2_type::timestamp },
+    { "XML",         db2_type::xml },
+    { "BOOLEAN",     db2_type::boolean },
+    { "ROWID",       db2_type::rowid }
+};
+
 // db2_type_from_name
 //   function: maps a Db2 SQL type name to db2_type. Length / precision
 // qualifiers are ignored; only the leading keyword is matched.
@@ -229,119 +299,12 @@ db2_type db2_type_from_name(
     const std::string& _name
 ) noexcept
 {
-    if (_name == "SMALLINT")
+    for (const db2_type_name& entry : db2_type_names)
     {
-        return db2_type::smallint;
-    }
-
-    if ( (_name == "INTEGER") ||
-         (_name == "INT") )
-    {
-        return db2_type::integer;
-    }
-
-    if (_name == "BIGINT")
-    {
-        return db2_type::bigint;
-    }
-
-    if ( (_name == "DECIMAL") ||
-         (_name == "NUMERIC") ||
-         (_name == "DEC") )
-    {
-        return db2_type::decimal;
-    }
-
-    if (_name == "DECFLOAT")
-    {
-        return db2_type::decfloat;
-    }
-
-    if (_name == "REAL")
-    {
-        return db2_type::real;
-    }
-
-    if ( (_name == "DOUBLE") ||
-         (_name == "FLOAT") )
-    {
-        return db2_type::double_;
-    }
-
-    if ( (_name == "CHAR") ||
-         (_name == "CHARACTER") )
-    {
-        return db2_type::char_;
-    }
-
-    if (_name == "VARCHAR")
-    {
-        return db2_type::varchar;
-    }
-
-    if (_name == "CLOB")
-    {
-        return db2_type::clob;
-    }
-
-    if (_name == "GRAPHIC")
-    {
-        return db2_type::graphic;
-    }
-
-    if (_name == "VARGRAPHIC")
-    {
-        return db2_type::vargraphic;
-    }
-
-    if (_name == "DBCLOB")
-    {
-        return db2_type::dbclob;
-    }
-
-    if (_name == "BINARY")
-    {
-        return db2_type::binary;
-    }
-
-    if (_name == "VARBINARY")
-    {
-        return db2_type::varbinary;
-    }
-
-    if (_name == "BLOB")
-    {
-        return db2_type::blob;
-    }
-
-    if (_name == "DATE")
-    {
-        return db2_type::date;
-    }
-
-    if (_name == "TIME")
-    {
-        return db2_type::time;
-    }
-
-    if (_name == "TIMESTAMP")
-    {
-        return db2_type::timestamp;
-    }
-
-    if (_name == "XML")
-    {
-        return db2_type::xml;
-    }
-
-    if (_name == "BOOLEAN")
-    {
-        return db2_type::boolean;
-    }
-
-    if (_name == "ROWID")
-    {
-        return db2_type::rowid;
+        if (_name == entry.name)
+        {
+            return entry.type;
+        }
     }
 
     return db2_type::unknown;
@@ -2148,4 +2111,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_DB2_DB2_HPP
+#endif  // DJINTERP_DB_DB2_HPP

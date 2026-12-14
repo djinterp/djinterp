@@ -43,6 +43,32 @@
 *   BUILDS. Without a client library the layer builds as stubs that report
 * D_DB_UNSUPPORTED (cfg_mariadb_common.h, D_CFG_MARIADB).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/c/mariadb/mariadb_common.h"
+*     if (d_mariadb_server_flavor(db) == D_MARIADB_FLAVOR_MARIADB &&
+*         d_mariadb_supports(db, D_MARIADB_FEATURE_RETURNING))
+*         ...
+*     printf("%s (%s)\n", d_mariadb_error_message(db), d_mariadb_sqlstate(db));
+*
+*   Every module includes it; include it alone for the versions, the features
+* and the messages.
+*
+* OPTIONS
+* -------
+*   d_mariadb_supports asks for a feature by its enum dj_mariadb_feature, and
+* d_mariadb_server_at_least for a version of a flavor. d_mariadb_kind_set
+* replaces, for the whole process, the function that sorts an error into
+* db_common.h's vendor kinds; set it once, before the first connection.
+* d_mariadb_kind_default is the layer's own.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mariadb_common.h's D_CFG_MARIADB builds the layer over a MySQL-protocol
+* client (1) or as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* the client's mysql.h can be found. The floors, D_MARIADB_FLOOR_*, are MySQL
+* 5.7, MariaDB 10.3 and a 5.7 client.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_common.h
 * link(s):   TBA
@@ -77,13 +103,13 @@ TABLE OF CONTENTS
     3.  Kinds
 */
 
-#ifndef DJINTERP_C_DB_MARIADB_MARIADB_COMMON_H
-#define DJINTERP_C_DB_MARIADB_MARIADB_COMMON_H 1
+#ifndef DJINTERP_C_DB_MARIADB_COMMON_H
+#define DJINTERP_C_DB_MARIADB_COMMON_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h"                             // framework root
-#include "../db_common.h"                                    // the vocabulary
-#include "../../config/c/mariadb/cfg_mariadb_common.h"                   // layer config
+#include "../../../../c/djinterp.h"                     // framework root
+#include "../db_common.h"                               // the vocabulary
+#include "../../config/c/mariadb/cfg_mariadb_common.h"  // layer config
 
 
 D_EXTERN_C_BEGIN
@@ -325,4 +351,4 @@ enum dj_db_vendor_kind d_mariadb_kind_default(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_MARIADB_MARIADB_COMMON_H
+#endif  // DJINTERP_C_DB_MARIADB_COMMON_H

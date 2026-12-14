@@ -18,6 +18,24 @@
 *             D_INTERNAL_MONGODB_APP_NAME
 *   requires: cfg_mongodb_common.h
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: mongodb_connection.c includes it, and so does
+* dconfig.h. Set a knob before the first of them, with -D, in cfg_custom.h or in
+* the including file.
+*
+* OPTIONS
+* -------
+*   None at run time: a connection string that names the same option wins over
+* the knob, and a client made with the driver's own calls gets neither.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_MONGODB_SERVER_SELECTION_TIMEOUT_MS: how long, in milliseconds, an
+* operation waits for a server it may use; 10000 by default, and 0 leaves the
+* driver's 30000. D_CFG_MONGODB_APP_NAME: the name a connection gives itself in
+* the handshake, at most 128 bytes; "" by default, which sends none.
+*
 *
 * path:      /inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_connection.h
 * link(s):   TBA

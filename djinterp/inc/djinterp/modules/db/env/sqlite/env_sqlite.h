@@ -14,10 +14,26 @@
 * the library was built: SQLITE_ENABLE_*, SQLITE_OMIT_* and SQLITE_THREADSAFE.
 *   D_ENV_SQLITE_HAS_* are capability flags, and D_ENV_SQLITE_VERSION_* the
 * version and its parts. Sections 4 onward read SQLite when it is detected;
-* without it, each of their macros is defined as 0. Settings live in
-* cfg_env_sqlite.h: D_CFG_ENV_USING_SQLITE includes sqlite3.h, and
-* D_CFG_ENV_SQLITE_CUSTOM switches to manual detection. This header also
-* includes env_db.h, for the base database detection.
+* without it, each of their macros is defined as 0.
+*
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through
+* sqlite.hpp or the SQLite layer, which does, and read its flags with #if.
+* D_ENV_SQLITE_DETECTED says whether SQLite was found, D_ENV_SQLITE_VERSION_*
+* which version, and D_ENV_SQLITE_HAS_* what it can do. env_db.h, for the base
+* detection, comes with it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_sqlite.h's: D_CFG_ENV_USING_SQLITE, 0 by default, includes the
+* header named by D_CFG_ENV_SQLITE_C_PATH (<sqlite3.h>). D_CFG_ENV_SQLITE_CUSTOM
+* skips detection for the pre-defined D_ENV_SQLITE_DETECTED_* results; it is 1
+* by default wherever one of them is defined.
 *
 *
 * path:      /inc/djinterp/modules/db/env/sqlite/env_sqlite.h
@@ -207,9 +223,9 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_SQLITE_ENV_SQLITE_H 1
 
 // djinterp
-#include "../../config/env/sqlite/cfg_env_sqlite.h"        // config
-#include "../../../../env/env_os.h" // D_ENV_OS_ID, D_ENV_IS_OS_POSIX_LIKE
-#include "../env_db.h"     // base database detection (D_ENV_DB_*)
+#include "../../config/env/sqlite/cfg_env_sqlite.h"  // config
+#include "../../../../env/env_os.h"  // D_ENV_OS_ID, D_ENV_IS_OS_POSIX_LIKE
+#include "../env_db.h"               // base database detection (D_ENV_DB_*)
 
 
 //==============================================================================

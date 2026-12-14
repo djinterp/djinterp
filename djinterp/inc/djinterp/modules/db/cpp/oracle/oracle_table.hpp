@@ -25,6 +25,24 @@
 *   PORTABILITY:
 *   Requires C++17 or later.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/oracle/oracle_table.hpp"
+*     using namespace djinterp::db;
+*     oracle::oracle_table<> people(connection, "people");
+*
+*   A preview: the class compiles over oracle_connection, a preview whose
+* operations no source defines yet, so a program cannot run it.
+*
+* OPTIONS
+* -------
+*   database_table's own, with the owner the table is qualified by and the
+* tablespace create_table names.
+*
+* CONFIGURATION
+* -------------
+*   C++17, and the connection's own; the table has no knob of its own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle_table.hpp
 * link(s):   TBA
@@ -32,20 +50,21 @@
 *                                                            revised: 2026.10.02
 *******************************************************************************/
 
-#ifndef DJINTERP_DB_ORACLE_ORACLE_TABLE_HPP
-#define DJINTERP_DB_ORACLE_ORACLE_TABLE_HPP
+#ifndef DJINTERP_DB_ORACLE_TABLE_HPP
+#define DJINTERP_DB_ORACLE_TABLE_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "./oracle.hpp"
-#include "../database_table.hpp"
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "./oracle.hpp"                  // oracle_connection
+#include "../database_table.hpp"         // database_table, table_schema,
+                                         // sync_config
 
 
 NS_DJINTERP
@@ -423,4 +442,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_ORACLE_ORACLE_TABLE_HPP
+#endif  // DJINTERP_DB_ORACLE_TABLE_HPP

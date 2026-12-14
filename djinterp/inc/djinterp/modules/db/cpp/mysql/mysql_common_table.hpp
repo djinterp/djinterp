@@ -13,6 +13,26 @@
 * a table's definition; create_table, drop_table, truncate_table, the alter_
 * members and the engine's setting cannot be rolled back.
 *
+* HOW TO USE
+* ----------
+*     mariadb::mariadb_table<> people(db, "people");  // or mysql_table
+*     people.set_engine("InnoDB");
+*     people.create_table();
+*     people.alter_modify_column(column);
+*
+*   A program uses a leaf, mariadb_table.hpp's or mysql_table.hpp's; this header
+* is what the two share.
+*
+* OPTIONS
+* -------
+*   set_engine names the storage engine create_table uses. database_table's own:
+* its schema, filter, order, limit and sync_config.
+*
+* CONFIGURATION
+* -------------
+*   C++17, and the connection's own; the table has no knob of its own. A change
+* to a table's definition commits any open transaction, on both servers.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_common_table.hpp
 * link(s):   TBA
@@ -32,8 +52,8 @@ TABLE OF CONTENTS
          1.  mysql_common_table
 */
 
-#ifndef DJINTERP_DB_MYSQL_MYSQL_COMMON_TABLE_HPP
-#define DJINTERP_DB_MYSQL_MYSQL_COMMON_TABLE_HPP 1
+#ifndef DJINTERP_DB_MYSQL_COMMON_TABLE_HPP
+#define DJINTERP_DB_MYSQL_COMMON_TABLE_HPP 1
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
@@ -46,9 +66,11 @@ TABLE OF CONTENTS
 #include <utility>    // std::move
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../database_table.hpp"  // database_table, table_schema, sync_config
-#include "./mysql_common.hpp"     // mysql_common_connection, face::mariadb
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../database_table.hpp"         // database_table, table_schema,
+                                         // sync_config
+#include "./mysql_common.hpp"            // mysql_common_connection,
+                                         // face::mariadb
 
 
 NS_DJINTERP
@@ -365,4 +387,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_MYSQL_MYSQL_COMMON_TABLE_HPP
+#endif  // DJINTERP_DB_MYSQL_COMMON_TABLE_HPP

@@ -13,6 +13,27 @@
 * by page while other connections go on using it, and produces a file that is
 * a database in its own right.
 *
+* HOW TO USE
+* ----------
+*     bool ok;
+*     d_sqlite_integrity_check(db, NULL, &ok);
+*     d_sqlite_analyze(db, NULL);
+*     d_sqlite_checkpoint(db, NULL, D_SQLITE_CHECKPOINT_TRUNCATE);
+*     d_sqlite_backup_to_file(db, NULL, "app.bak");
+*
+*   A NULL schema is "main".
+*
+* OPTIONS
+* -------
+*   d_sqlite_checkpoint's enum dj_sqlite_checkpoint_mode: PASSIVE, FULL, RESTART
+* or TRUNCATE.
+*
+* CONFIGURATION
+* -------------
+*   cfg_sqlite_common.h's D_CFG_SQLITE builds the layer over SQLite (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether sqlite3.h can be
+* found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_maintenance.h
 * link(s):   TBA
@@ -38,12 +59,12 @@ TABLE OF CONTENTS
     1.  Copying databases
 */
 
-#ifndef DJINTERP_C_DB_SQLITE_SQLITE_MAINTENANCE_H
-#define DJINTERP_C_DB_SQLITE_SQLITE_MAINTENANCE_H 1
+#ifndef DJINTERP_C_DB_SQLITE_MAINTENANCE_H
+#define DJINTERP_C_DB_SQLITE_MAINTENANCE_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./sqlite_common.h"  // sqlite3, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./sqlite_common.h"         // sqlite3, the layer's results
 
 
 D_EXTERN_C_BEGIN
@@ -202,4 +223,4 @@ int d_sqlite_restore_from_file(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_SQLITE_SQLITE_MAINTENANCE_H
+#endif  // DJINTERP_C_DB_SQLITE_MAINTENANCE_H

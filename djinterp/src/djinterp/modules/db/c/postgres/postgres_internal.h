@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres_common.h"  // layer
-#include "../../../../../../inc/djinterp/modules/db/env/postgres/env_postgres.h" // libpq
+#include "../../../../../../inc/djinterp/modules/db/env/postgres/env_postgres.h"  // libpq
 #include "../db_internal.h"  // dj_internal_db_buffer, the builders
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

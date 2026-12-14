@@ -12,6 +12,24 @@
 *             D_INTERNAL_MARIADB_CONNECT_*
 *   requires: cfg_mariadb_common.h
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: mariadb_connection.c includes it, and so does
+* dconfig.h. Set a knob before the first of them, with -D, in cfg_custom.h or in
+* the including file.
+*
+* OPTIONS
+* -------
+*   None at run time: a connection string or options that name a timeout win
+* over the knob, and a connection made with the client's own calls and adopted
+* gets none of it.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_MARIADB_CONNECT_TIMEOUT_S: how long, in seconds, a connection the
+* layer makes waits for the server to answer; 10 by default, and 0 leaves the
+* client's own.
+*
 *
 * path:      /inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_connection.h
 * link(s):   TBA
@@ -39,7 +57,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_MARIADB_CFG_MARIADB_CONNECTION_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h"  // D_CFG_* helpers,
+                                               // user overrides
 #include "./cfg_mariadb_common.h"  // the layer's shared configuration
 
 

@@ -64,8 +64,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/modules/db/c/sqlite/sqlite_common.h"  // layer
-#include "../../../../../../inc/djinterp/modules/db/env/sqlite/env_sqlite.h" // sqlite3.h
-#include "../db_internal.h"  // dj_internal_db_names, dj_internal_db_rows
+#include "../../../../../../inc/djinterp/modules/db/env/sqlite/env_sqlite.h"  // sqlite3.h
+#include "../db_internal.h"                             // dj_internal_db_names,
+                                                        // dj_internal_db_rows
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 

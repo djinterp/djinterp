@@ -38,6 +38,30 @@
 *         connection_template<vendor class, X>   the vendor's traits
 *           connection<vendor class>             the interface
 *
+* HOW TO USE
+* ----------
+*     sqlite::sqlite_connection db("app.db");
+*     db.connect();
+*     re_std::int64_t n = db.execute_update("DELETE FROM t WHERE x < 0");
+*     auto st = db.prepare("INSERT INTO t (x) VALUES (?)");
+*     st->bind_long(1, 7);
+*     st->execute_update();
+*     db.disconnect();
+*
+*   A program uses a vendor's connection, which derives from this class; a
+* vendor's class provides the hooks and never calls this header's members.
+*
+* OPTIONS
+* -------
+*   connection_config, at construction or connect(). set_isolation_level,
+* set_auto_commit and the reconnect attempts are the connection's; a connection
+* never reconnects on its own.
+*
+* CONFIGURATION
+* -------------
+*   C++17, below which the header compiles to nothing; it has no knob of its
+* own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/database_connection.hpp
 * link(s):   TBA
@@ -87,7 +111,7 @@ TABLE OF CONTENTS
 #include <utility>      // std::move, std::pair
 // djinterp
 #include "../../../cpp/djinterp.hpp"           // framework root
-#include "../../../cpp/meta/type_traits.hpp"      // is_detected
+#include "../../../cpp/meta/type_traits.hpp"   // is_detected
 #include "./database.hpp"                      // the vocabulary, connection
 #include "./database_connection_template.hpp"  // connection_template
 #include "./database_async.hpp"                // async_operation
@@ -1011,14 +1035,16 @@ bool database_connection<Derived, DbType>::ping() const noexcept
 
 template<typename      Derived,
          database_type DbType>
-DConnectionState database_connection<Derived, DbType>::get_state() const noexcept
+DConnectionState
+database_connection<Derived, DbType>::get_state() const noexcept
 {
     return m_effective_state();
 }
 
 template<typename      Derived,
          database_type DbType>
-std::unique_ptr<buffered_result_set> database_connection<Derived, DbType>::execute_query(
+std::unique_ptr<buffered_result_set>
+database_connection<Derived, DbType>::execute_query(
     const std::string& _query
 )
 {
@@ -1359,7 +1385,8 @@ template<typename      Derived,
          database_type DbType>
 template<typename Type,
          typename>
-isolation_level database_connection<Derived, DbType>::get_isolation_level() const
+isolation_level
+database_connection<Derived, DbType>::get_isolation_level() const
 {
     return ask_guarded(
         [this]() -> isolation_level
@@ -1474,7 +1501,8 @@ re_std::int64_t database_connection<Derived, DbType>::get_last_insert_id() const
 
 template<typename      Derived,
          database_type DbType>
-re_std::int64_t database_connection<Derived, DbType>::get_affected_rows() const noexcept
+re_std::int64_t
+database_connection<Derived, DbType>::get_affected_rows() const noexcept
 {
     return (m_session) ? m_session->changes()
                        : 0;
@@ -1571,7 +1599,9 @@ void database_connection<Derived, DbType>::clear_error() noexcept
 
 template<typename      Derived,
          database_type DbType>
-std::size_t database_connection<Derived, DbType>::get_max_reconnect_attempts() const noexcept
+std::size_t
+database_connection<Derived, DbType>::get_max_reconnect_attempts(
+) const noexcept
 {
     return m_max_reconnect_attempts;
 }
@@ -1589,7 +1619,8 @@ void database_connection<Derived, DbType>::set_max_reconnect_attempts(
 
 template<typename      Derived,
          database_type DbType>
-std::size_t database_connection<Derived, DbType>::get_reconnect_attempts() const noexcept
+std::size_t
+database_connection<Derived, DbType>::get_reconnect_attempts() const noexcept
 {
     return m_reconnect_attempts;
 }
@@ -1800,7 +1831,8 @@ void database_connection<Derived, DbType>::close_session_noexcept() noexcept
 
 template<typename      Derived,
          database_type DbType>
-std::shared_ptr<internal::session> database_connection<Derived, DbType>::share_session() const noexcept
+std::shared_ptr<internal::session>
+database_connection<Derived, DbType>::share_session() const noexcept
 {
     return m_session;
 }
@@ -1909,7 +1941,8 @@ face::rows database_connection<Derived, DbType>::m_query_as(
 
 template<typename      Derived,
          database_type DbType>
-DConnectionState database_connection<Derived, DbType>::m_effective_state() const noexcept
+DConnectionState
+database_connection<Derived, DbType>::m_effective_state() const noexcept
 {
     // a statement may have found the connection lost
     if ( (this->m_state == DConnectionState::connected) &&
@@ -2140,7 +2173,8 @@ template<typename      Derived,
          database_type DbType>
 template<typename Type,
          typename>
-async_operation<std::unique_ptr<buffered_result_set>> database_connection<Derived, DbType>::execute_query_async(
+async_operation<std::unique_ptr<buffered_result_set>>
+database_connection<Derived, DbType>::execute_query_async(
     const std::string& _query
 )
 {
@@ -2178,7 +2212,8 @@ template<typename      Derived,
          database_type DbType>
 template<typename Type,
          typename>
-async_operation<re_std::int64_t> database_connection<Derived, DbType>::execute_update_async(
+async_operation<re_std::int64_t>
+database_connection<Derived, DbType>::execute_update_async(
     const std::string& _query
 )
 {

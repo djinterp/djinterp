@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp]                                               postgres_face.hpp
+* djinterp [db]                                                postgres_face.hpp
 *
 * The C++ face of djinterp's PostgreSQL layer.
 *   face::postgres owns a connection, libpq's PGconn (struct pg_conn), and
@@ -17,16 +17,16 @@
 *         work.commit();
 *     }
 * Results are the layer's: 0, the server's SQLSTATE packed, or a negative
-* D_DB_*. Functions that need no connection -- results, libpq's version,
-* quoting a name -- are static. db_face.hpp describes what the face adds,
+* D_DB_*. Functions that need no connection - results, libpq's version,
+* quoting a name - are static. db_face.hpp describes what the face adds,
 * how strings, lists and text cross it, and what each language level adds
 * beside the exact forms: from C++17 std::optional text, from C++20 formats
 * checked at compile time and std::span columns, from C++23 std::expected
 * results.
 *   connect, connect_string and connect_with replace the connection only when
 * they succeed; a failure leaves the face as it was, and puts libpq's reason
-* in the text, where one is given. Their forms that do not block --
-* connect_start and its kin -- replace it with the connection being made
+* in the text, where one is given. Their forms that do not block -
+* connect_start and its kin - replace it with the connection being made
 * when they answer D_DB_WAIT, and connect_continue goes on with the
 * connection held, which the face holds no more once it fails. A member
 * called on a face with no connection passes NULL to the layer, which
@@ -49,9 +49,35 @@
 *   The members that forward are generated, by scripts/gen_db_face.py from the
 * layer's prototypes and scripts/db_face/postgres_face.hpp.in, and keep the C
 * functions' contracts, in the headers each part names; those written by
-* hand in the template -- the ones that connect, close or hand over the
-* connection or the statement, and result_sqlstate -- carry their own. Edit
+* hand in the template - the ones that connect, close or hand over the
+* connection or the statement, and result_sqlstate - carry their own. Edit
 * the template, not this file.
+*
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/postgres/postgres_face.hpp"
+*     using namespace djinterp::db;
+*     face::name_list names;
+*     db.list_tables(0, names);
+*     for (std::size_t i = 0; i < names.size(); ++i)
+*         std::puts(names[i]);
+*
+*   The example above opens a connection; the face releases the list, as it does
+* every list, row set, text and statement, when it goes.
+*
+* OPTIONS
+* -------
+*   The layer's own, passed as they are: its flags, enums and option structs.
+* face::runtime_format leaves a format built at run time unchecked, call by
+* call.
+*
+* CONFIGURATION
+* -------------
+*   cfg_db_face.h's D_CFG_DB_FACE_FORMAT_CHECK, 1 by default, checks a literal
+* format against its arguments at compile time, from C++20.
+* cfg_postgres_common.h's D_CFG_POSTGRES builds the layer over libpq or as
+* stubs; the face is the same either way. C++98 and up; std::span and
+* std::expected forms where the level has them.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/postgres/postgres_face.hpp
@@ -89,18 +115,21 @@ TABLE OF CONTENTS
     1.  Sizes and moves
 */
 
-#ifndef DJINTERP_DB_POSTGRES_POSTGRES_FACE_HPP
-#define DJINTERP_DB_POSTGRES_POSTGRES_FACE_HPP 1
+#ifndef DJINTERP_DB_POSTGRES_FACE_HPP
+#define DJINTERP_DB_POSTGRES_FACE_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../db_face.hpp"  // string_arg, text, the lists, the levels
-#include "../../../../modules/db/c/postgres/postgres.h"  // the layer
+#include "../db_face.hpp"               // string_arg, text, the lists,
+                                        // the levels
+#include "../../c/postgres/postgres.h"  // the layer
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, INT64_MAX
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
+                                                          // INT64_MAX
+
 
 // std, by level: what the forms each level adds take and return
 // (db_face.hpp, 1)
@@ -121,7 +150,6 @@ TABLE OF CONTENTS
 // compiles to nothing, as db_face.hpp does.
 #if defined(INT64_MAX)
 
-
 namespace djinterp
 {
 namespace db
@@ -134,13 +162,12 @@ namespace face
 // 1.  FACE
 //==============================================================================
 
-
 // 1.1    The statement
 //------------------------------------------------------------------------------
 // 1.1.1
 // postgres_statement
-//   class: a prepared statement -- the layer's struct dj_postgres_statement,
-// whose copy the server holds -- owned: finalized when the object goes.
+//   class: a prepared statement - the layer's struct dj_postgres_statement,
+// whose copy the server holds - owned: finalized when the object goes.
 // Made empty, and filled by face::postgres's prepare and preparef; every
 // function of postgres_statement.h that takes a statement is a member of
 // the same name, whose contract it keeps. Finalize it before closing its
@@ -178,7 +205,7 @@ public:
     }
 
 #if D_MOVE_ENABLED
-    // moving -- the statement passes to the object moved to, which
+    // moving - the statement passes to the object moved to, which
     // finalizes what it held; the object moved from holds none
     postgres_statement(
         postgres_statement&& _other
@@ -197,7 +224,7 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    // the handle -- the statement, for the layer's own calls, NULL when
+    // the handle - the statement, for the layer's own calls, NULL when
     // there is none; and whether there is one
     D_NODISCARD struct dj_postgres_statement*
     handle() const D_NOEXCEPT
@@ -292,7 +319,7 @@ public:
         return &m_statement;
     }
 
-    // swap -- the two objects trade statements
+    // swap - the two objects trade statements
     void
     swap(
         postgres_statement& _other
@@ -374,7 +401,7 @@ public:
     }
 
 #if D_MOVE_ENABLED
-    // moving -- the connection passes to the face moved to, which closes
+    // moving - the connection passes to the face moved to, which closes
     // what it held; the face moved from holds none
     postgres(
         postgres&& _other
@@ -393,7 +420,7 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    // the handle -- the connection, for the layer's or libpq's own calls,
+    // the handle - the connection, for the layer's or libpq's own calls,
     // NULL when there is none; and whether there is one
     D_NODISCARD struct pg_conn*
     handle() const D_NOEXCEPT
@@ -459,7 +486,7 @@ public:
         return;
     }
 
-    // swap -- the two faces trade connections
+    // swap - the two faces trade connections
     void
     swap(
         postgres& _other
@@ -473,7 +500,7 @@ public:
         return;
     }
 
-    // default_transaction_mode -- how face::transaction begins when told
+    // default_transaction_mode - how face::transaction begins when told
     // nothing: as BEGIN does, in the session's isolation level and access
     // mode
     D_NODISCARD static D_CONSTEXPR transaction_mode
@@ -701,7 +728,7 @@ public:
         return m_take(result, made);
     }
 
-    // connect_with -- the keywords and values as arrays of one size, the
+    // connect_with - the keywords and values as arrays of one size, the
     // count; from C++20 as std::spans, which must be the same size, or the
     // layer answers D_DB_INVALID_ARGUMENT; each with the reason too
     template<std::size_t Count>
@@ -1030,7 +1057,7 @@ public:
         return result;
     }
 
-    // cancel_finish -- abandons a cancel request under way, as
+    // cancel_finish - abandons a cancel request under way, as
     // d_postgres_cancel_finish does; NULL is accepted. Returns 0
     static int
     cancel_finish(
@@ -1092,7 +1119,7 @@ private:
     D_DELETED_FN_MSG(postgres& operator=(const postgres&),
                      "a face owns its connection; move it")
 
-    // m_take -- a connect's result; the connection it made replaces the
+    // m_take - a connect's result; the connection it made replaces the
     // face's when it succeeded. Each connect calls the layer first, in a
     // statement of its own, since the order a call's arguments are
     // evaluated in is the compiler's.
@@ -1111,7 +1138,7 @@ private:
         return _result;
     }
 
-    // m_take_started -- a start's result; the connection being made replaces
+    // m_take_started - a start's result; the connection being made replaces
     // the face's when it answered D_DB_WAIT
     int
     m_take_started(
@@ -1133,7 +1160,7 @@ private:
 
 // 1.3    Swapping
 //------------------------------------------------------------------------------
-// swapping -- the two connections, or statements, trade places, as std::swap
+// swapping - the two connections, or statements, trade places, as std::swap
 // would have them, for code that swaps unqualified
 inline void
 swap(
@@ -1162,7 +1189,6 @@ swap(
 // 2.  COST
 //==============================================================================
 
-
 // 2.1    Sizes and moves
 //------------------------------------------------------------------------------
 // the face is its connection, and a statement its handle, and from C++11
@@ -1182,12 +1208,10 @@ D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<postgres>::value) &&
                  "face::postgres moves without throwing");
 #endif  // D_MOVE_ENABLED
 
-
 }  // namespace face
 }  // namespace db
 }  // namespace djinterp
 
-
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_DB_POSTGRES_POSTGRES_FACE_HPP
+#endif  // DJINTERP_DB_POSTGRES_FACE_HPP

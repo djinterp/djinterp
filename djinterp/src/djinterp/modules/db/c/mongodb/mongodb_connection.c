@@ -36,18 +36,19 @@
 #include <stddef.h>  // size_t, NULL
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // calloc, free, malloc
-#include <string.h>  // memchr, memcpy, memset, strchr, strcmp, strcspn,
-                     // strlen, strstr
+#include <string.h>  // memchr, memcpy, memset, strchr, strcmp, strcspn, strlen,
+                     // strstr
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*
 #include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_common.h"  // results
 #include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
 #include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_connection.h"  // the defaults
-#include "../db_internal.h"       // buffers
+#include "../db_internal.h"      // buffers
 #include "./mongodb_internal.h"  // mongoc.h, the floor, the plumbing
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, INT32_MAX,
-                                                         // int64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t,
+                                                             // INT32_MAX,
+                                                             // int64_t
 
 #if (D_INTERNAL_MONGODB == 1)
 

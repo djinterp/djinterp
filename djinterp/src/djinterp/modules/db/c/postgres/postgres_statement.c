@@ -57,11 +57,14 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*, dj_db_rows
 #include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
-#include "../db_internal.h"  // the rows builder, formatting, numbers
+#include "../db_internal.h"                            // the rows builder,
+                                                       // formatting, numbers
 #include "../../../../../../inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h"  // D_INTERNAL_POSTGRES
-#include "./postgres_internal.h"  // libpq-fe.h, the floor, the plumbing
+#include "./postgres_internal.h"                       // libpq-fe.h, the floor,
+                                                       // the plumbing
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uintptr_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
+                                                             // uintptr_t
 
 // as its header: below the 64-bit floor there is nothing to define
 #if defined(INT64_MAX)
@@ -949,40 +952,24 @@ int d_internal_postgres_finish(
 }
 
 /**
- * @brief Sends the message of a statement's next exchange, in libpq's
- *        non-blocking mode.
+ * @brief Sends the message of a statement's exchange, for
+ *        d_internal_postgres_send_phase.
  *
  * @param[in,out] _statement  the statement.
  * @param[in]     _phase      the exchange.
- * @return D_DB_WAIT, the message queued and its writing begun by the
- *         caller; or the call finished with libpq's trouble: 08006 when
- *         the connection is lost, 08000 when it is not.
+ * @return 1, the message queued; 0, refused, as libpq's PQsend* answer.
  *
- * A cursor's run is libpq's single-row mode, which libpq takes only
- * straight after the send.
+ * A cursor's run is libpq's single-row mode, set here, straight after the
+ * send, the only moment libpq takes it.
  */
 static int
-d_internal_postgres_send_phase(
+d_internal_postgres_send_message(
     struct dj_postgres_statement*   _statement,
     enum dj_internal_postgres_phase _phase
 )
 {
     PGconn* const db   = _statement->db;
     int           sent = 0;
-
-    _statement->phase   = _phase;
-    _statement->failure = 0;
-
-    if (_statement->held)
-    {
-        PQclear(_statement->held);
-        _statement->held = NULL;
-    }
-
-    if (!_statement->turned_on)
-    {
-        _statement->turned_on = d_internal_postgres_nonblocking_on(db);
-    }
 
     switch (_phase)
     {
@@ -1059,6 +1046,47 @@ d_internal_postgres_send_phase(
 
             break;
     }
+
+    return sent;
+}
+
+/**
+ * @brief Sends the message of a statement's next exchange, in libpq's
+ *        non-blocking mode.
+ *
+ * @param[in,out] _statement  the statement.
+ * @param[in]     _phase      the exchange.
+ * @return D_DB_WAIT, the message queued and its writing begun by the
+ *         caller; or the call finished with libpq's trouble: 08006 when
+ *         the connection is lost, 08000 when it is not.
+ *
+ * A cursor's run is libpq's single-row mode, which libpq takes only
+ * straight after the send.
+ */
+static int
+d_internal_postgres_send_phase(
+    struct dj_postgres_statement*   _statement,
+    enum dj_internal_postgres_phase _phase
+)
+{
+    PGconn* const db   = _statement->db;
+    int           sent = 0;
+
+    _statement->phase   = _phase;
+    _statement->failure = 0;
+
+    if (_statement->held)
+    {
+        PQclear(_statement->held);
+        _statement->held = NULL;
+    }
+
+    if (!_statement->turned_on)
+    {
+        _statement->turned_on = d_internal_postgres_nonblocking_on(db);
+    }
+
+    sent = d_internal_postgres_send_message(_statement, _phase);
 
     // libpq has answered, by its return value and its message
     d_internal_postgres_heard(db);
@@ -2191,6 +2219,83 @@ int d_postgres_open_cursor(
 }
 
 /*
+d_internal_postgres_fetch_page
+  The rows of d_postgres_fetch_rows's page, a result a row, until the page is
+full or the run ends, which `_ended` then says: the columns once, from the
+first result, then any row. 0, or the failure that ends the run; a COPY,
+which the layer ends everywhere, ends the call at once, D_DB_UNSUPPORTED.
+*/
+static int
+d_internal_postgres_fetch_page(
+    struct dj_postgres_statement* _statement,
+    size_t                        _max,
+    struct dj_internal_db_rows*   _builder,
+    bool*                         _ended
+)
+{
+    PGconn* const db        = _statement->db;
+    size_t        count     = 0u;
+    bool          described = false;
+    bool          kept      = true;
+    int           result    = 0;
+
+    while ( (!*_ended) &&
+            (count < _max) )
+    {
+        PGresult* const next = PQgetResult(db);
+
+        // libpq has nothing more: the run is over, or the connection lost
+        if (!next)
+        {
+            *_ended = true;
+
+            return (PQstatus(db) == CONNECTION_BAD)
+                       ? D_POSTGRES_SQLSTATE_CONNECTION_FAILURE
+                       : 0;
+        }
+
+        const ExecStatusType status = PQresultStatus(next);
+
+        // a COPY, which the layer ends everywhere
+        if (d_internal_postgres_copying(status))
+        {
+            PQclear(next);
+            d_internal_postgres_end_copy(db, status);
+            _statement->running = false;
+
+            return D_DB_UNSUPPORTED;
+        }
+
+        // the end of the run, a failure among the ways
+        *_ended = (status != PGRES_SINGLE_TUPLE);
+        result  = d_internal_postgres_result(db, next);
+
+        // the columns once, from the first result; then any row
+        if (result == 0)
+        {
+            kept = ( ( (described) ||
+                       (d_internal_postgres_describe_columns(next,
+                                                             _builder)) ) &&
+                     (d_internal_postgres_keep_rows(next, _builder)) );
+            described = true;
+            count    += (size_t)PQntuples(next);
+        }
+
+        PQclear(next);
+
+        // memory ran out, which ends the run too
+        if (!kept)
+        {
+            *_ended = true;
+
+            return D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
+        }
+    }
+
+    return result;
+}
+
+/*
 d_postgres_fetch_rows
   One result a row, until the page is full or a result that is not a row's
 ends the run: the zero-row result of rows, which carries their columns; a
@@ -2223,67 +2328,11 @@ int d_postgres_fetch_rows(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    PGconn* const db        = _statement->db;
-    size_t        count     = 0u;
-    bool          described = false;
-    bool          ended     = false;
-    bool          kept      = true;
-    int           result    = 0;
-
-    // a row a result, until the page is full or the run ends
-    while ( (!ended) &&
-            (count < _max) )
-    {
-        PGresult* const next = PQgetResult(db);
-
-        // libpq has nothing more: the run is over, or the connection lost
-        if (!next)
-        {
-            ended  = true;
-            result = (PQstatus(db) == CONNECTION_BAD)
-                         ? D_POSTGRES_SQLSTATE_CONNECTION_FAILURE
-                         : 0;
-
-            break;
-        }
-
-        const ExecStatusType status = PQresultStatus(next);
-
-        // a COPY, which the layer ends everywhere
-        if (d_internal_postgres_copying(status))
-        {
-            PQclear(next);
-            d_internal_postgres_end_copy(db, status);
-            _statement->running = false;
-            d_internal_db_rows_release(&builder);
-
-            return D_DB_UNSUPPORTED;
-        }
-
-        // the end of the run, a failure among the ways
-        ended  = (status != PGRES_SINGLE_TUPLE);
-        result = d_internal_postgres_result(db, next);
-
-        // the columns once, from the first result; then any row
-        if (result == 0)
-        {
-            kept = ( ( (described) ||
-                       (d_internal_postgres_describe_columns(next,
-                                                             &builder)) ) &&
-                     (d_internal_postgres_keep_rows(next, &builder)) );
-            described = true;
-            count    += (size_t)PQntuples(next);
-        }
-
-        PQclear(next);
-
-        // memory ran out, which ends the run too
-        if (!kept)
-        {
-            ended  = true;
-            result = D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
-        }
-    }
+    bool ended  = false;
+    int  result = d_internal_postgres_fetch_page(_statement,
+                                                 _max,
+                                                 &builder,
+                                                 &ended);
 
     // the run's end read to libpq's NULL; a failure keeps its own code
     if (ended)

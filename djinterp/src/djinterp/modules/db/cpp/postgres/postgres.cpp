@@ -35,10 +35,10 @@
 #include <vector>    // std::vector
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres.h"  // the layer
-#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"
-                                       // prepared_statement, failure_kind
+#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // failure_kind, buffered_result_set, prepared_statement
 // re_std
 #include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+
 
 NS_DJINTERP
 NS_DB

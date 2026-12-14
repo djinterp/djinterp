@@ -17,11 +17,26 @@
 * flags, D_ENV_ARANGO_VERSION_* the version and its parts, and D_ENV_ARANGO_IS_*
 * the edition and release series. Sections 4 onward exist only when ArangoDB is
 * detected.
-*   Settings live in cfg_env_arangodb.h: D_CFG_ENV_USING_ARANGODB includes the
-* velocypack C++ header (C++ only), and D_CFG_ENV_ARANGO_CUSTOM, or any
-* pre-defined D_ENV_ARANGO_DETECTED_*, switches to manual detection. Otherwise,
-* include the ArangoDB headers first, so that their version macros exist. This
-* header also includes env_db.h, for the base database detection.
+*
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through
+* arangodb.hpp, which does, and read its flags with #if. D_ENV_ARANGO_DETECTED
+* says whether ArangoDB was found, D_ENV_ARANGO_VERSION_* which version, and
+* D_ENV_ARANGO_HAS_* what it can do. Include the ArangoDB headers first, so that
+* their version macros exist; env_db.h, for the base detection, comes with it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_arangodb.h's: D_CFG_ENV_USING_ARANGODB, 0 by default, includes the
+* velocypack header named by D_CFG_ENV_ARANGODB_CPP_PATH (<velocypack/vpack.h>),
+* C++ only. D_CFG_ENV_ARANGO_CUSTOM skips detection for the pre-defined
+* D_ENV_ARANGO_DETECTED_* results; it is 1 by default wherever one of them is
+* defined.
 *
 *
 * path:      /inc/djinterp/modules/db/env/arangodb/env_arangodb.h
@@ -223,7 +238,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_ARANGODB_ENV_ARANGODB_H 1
 
 // djinterp
-#include "../../config/env/arangodb/cfg_env_arangodb.h"        // config
+#include "../../config/env/arangodb/cfg_env_arangodb.h"  // config
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

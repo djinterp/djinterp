@@ -37,6 +37,28 @@
 *             D_MARIADB_FLOOR_*
 *   requires: cfg_common.h, cfg_env_mariadb.h
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: mariadb_common.h includes it, as do the layer's
+* sources and dconfig.h. Set a knob before the first of them, with -D, in
+* cfg_custom.h or in the including file.
+*
+* OPTIONS
+* -------
+*   D_CFG_MARIADB_CHARSET is only a default: d_mariadb_set_charset changes a
+* connection's character set while it is open. Whether the layer is built over a
+* client is fixed by the build: built as stubs, each call answers
+* D_DB_UNSUPPORTED.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_MARIADB: 1 builds the layer over the client library, 0 as stubs that
+* answer D_DB_UNSUPPORTED; by default, whether the client's mysql.h can be
+* found. D_CFG_MARIADB_CHARSET: the character set the layer asks for, for each
+* connection, database and table it makes, "utf8mb4" by default; "" leaves it to
+* the server. The client and server floors, D_MARIADB_FLOOR_*, are MySQL 5.7,
+* MariaDB 10.3 and a 5.7 client.
+*
 *
 * path:      /inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h
 * link(s):   TBA
@@ -79,7 +101,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_MARIADB_CFG_MARIADB_COMMON_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_IS_ON, D_CFG_IS_BOOL, user overrides
+#include "../../../../../config/cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_BOOL,
+                                               // user overrides
 
 
 //==============================================================================
@@ -162,7 +185,7 @@ TABLE OF CONTENTS
 #endif
 
 // djinterp
-#include "../../env/mariadb/cfg_env_mariadb.h"           // env's knobs
+#include "../../env/mariadb/cfg_env_mariadb.h"  // env's knobs
 
 
 //==============================================================================

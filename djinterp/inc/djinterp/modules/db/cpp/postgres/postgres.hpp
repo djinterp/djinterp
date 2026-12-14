@@ -3,7 +3,7 @@
 *
 * djinterp PostgreSQL connection module:
 *   The PostgreSQL connection, pg_connection, over the PostgreSQL layer's C++
-* face (modules/db/c/postgres/postgres_face.hpp), whose libpq connection it
+* face (modules/db/cpp/postgres/postgres_face.hpp), whose libpq connection it
 * holds: every operation is the layer's, and core/db adds exceptions, result
 * sets that outlive their query, and prepared statements that close with the
 * connection. Beside the operations every connection has, it sends SQL without
@@ -24,6 +24,33 @@
 * client's capabilities read. Its trailing sections carry
 * PostgreSQL's capability-detection traits and C++20 concepts.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/postgres/postgres.hpp"
+*     using namespace djinterp::db;
+*     postgres::pg_connection db("host=localhost dbname=shop user=app");
+*     db.connect();
+*     auto rows = db.exec_params("SELECT name FROM t WHERE id = $1",
+*                                std::vector<std::string>{ "7" });
+*     db.listen("orders");
+*     db.disconnect();
+*
+*   Link postgres.cpp, database.cpp and the PostgreSQL layer.
+*
+* OPTIONS
+* -------
+*   pg_connect_config: TLS (pg_ssl_mode), the application name, the search path,
+* the client encoding, libpq's options, the timeouts and any other parameter.
+* enter_pipeline and set_chunked_rows_mode change how statements are sent and
+* their rows read.
+*
+* CONFIGURATION
+* -------------
+*   C++17. The client's capabilities read env_postgres.h, whose detection a
+* program asks for with D_CFG_ENV_USING_POSTGRESQL (cfg_env_postgres.h); without
+* it each reads false. The layer's knobs (cfg_postgres_connection.h) set up each
+* connection.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/postgres/postgres.hpp
 * link(s):   TBA
@@ -41,9 +68,9 @@ TABLE OF CONTENTS
 2.  OID MAPPING
     -----------
     1.  To and from field_type
-         1.  pg_oid_to_field_type
-         2.  field_type_to_pg_sql
-         3.  pg_oid_is_array
+         1.  pg_oid_is_array
+         2.  pg_oid_to_field_type
+         3.  field_type_to_pg_sql
 3.  CLIENT CAPABILITIES
     -------------------
     1.  Compile-time capabilities
@@ -113,14 +140,15 @@ TABLE OF CONTENTS
     4.  Former names
 */
 
-#ifndef DJINTERP_DB_POSTGRES_POSTGRES_HPP
-#define DJINTERP_DB_POSTGRES_POSTGRES_HPP 1
+#ifndef DJINTERP_DB_POSTGRES_HPP
+#define DJINTERP_DB_POSTGRES_HPP 1
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
-                                                   // uint16_t, uint8_t, int64_t
+                                                          // uint16_t, uint8_t,
+                                                          // int64_t
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -132,16 +160,15 @@ TABLE OF CONTENTS
 #include <string>    // std::string
 #include <vector>    // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"              // framework root
-#include "postgres_face.hpp"  // face::postgres, the
-                                                     // layer
-#include "./postgres_codes.hpp"  // its enums' values
-#include "../../env/postgres/env_postgres.h"            // D_ENV_PG_*
-#include "../../../../cpp/meta/type_utility.hpp"        // clean_t
-#include "../database_connection.hpp"                // database_connection
-#include "../database_statement.hpp"                 // prepared_statement,
-                                                     // failure_kind,
-                                                     // buffered_result_set
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "postgres_face.hpp"                      // face::postgres, the layer
+#include "./postgres_codes.hpp"                   // its enums' values
+#include "../../env/postgres/env_postgres.h"      // D_ENV_PG_*
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t
+#include "../database_connection.hpp"             // database_connection
+#include "../database_statement.hpp"              // prepared_statement,
+                                                  // failure_kind,
+                                                  // buffered_result_set
 
 
 NS_DJINTERP
@@ -243,6 +270,31 @@ enum class pg_oid : unsigned int
 // 2.1    To and from field_type
 //------------------------------------------------------------------------------
 // 2.1.1
+// pg_oid_is_array
+//   function: returns true if the given OID represents an array type.
+// Built-in array OIDs are in the 1000-range; this checks the common
+// ones. For user-defined array types, query pg_type.typarray at
+// runtime.
+inline
+bool pg_oid_is_array(
+    unsigned int _oid
+) noexcept
+{
+    pg_oid oid = static_cast<pg_oid>(_oid);
+
+    return ( (oid == pg_oid::oid_bool_array)    ||
+             (oid == pg_oid::oid_int2_array)    ||
+             (oid == pg_oid::oid_int4_array)    ||
+             (oid == pg_oid::oid_int8_array)    ||
+             (oid == pg_oid::oid_float4_array)  ||
+             (oid == pg_oid::oid_float8_array)  ||
+             (oid == pg_oid::oid_text_array)    ||
+             (oid == pg_oid::oid_varchar_array) ||
+             (oid == pg_oid::oid_uuid_array)    ||
+             (oid == pg_oid::oid_jsonb_array) );
+}
+
+// 2.1.2
 // pg_oid_to_field_type
 //   function: maps a PostgreSQL OID to the generic djinterp field_type.
 inline
@@ -325,54 +377,15 @@ field_type pg_oid_to_field_type(
         case pg_oid::oid_xml:
             return field_type::xml;
 
-        // arrays
-        case pg_oid::oid_bool_array:
-        case pg_oid::oid_int2_array:
-        case pg_oid::oid_int4_array:
-        case pg_oid::oid_int8_array:
-        case pg_oid::oid_float4_array:
-        case pg_oid::oid_float8_array:
-        case pg_oid::oid_text_array:
-        case pg_oid::oid_varchar_array:
-        case pg_oid::oid_uuid_array:
-        case pg_oid::oid_jsonb_array:
-            return field_type::array;
-
-        // range and multirange map to custom
-        case pg_oid::oid_int4range:
-        case pg_oid::oid_int8range:
-        case pg_oid::oid_numrange:
-        case pg_oid::oid_tsrange:
-        case pg_oid::oid_tstzrange:
-        case pg_oid::oid_daterange:
-        case pg_oid::oid_int4multirange:
-        case pg_oid::oid_int8multirange:
-        case pg_oid::oid_nummultirange:
-        case pg_oid::oid_tsmultirange:
-        case pg_oid::oid_tstzmultirange:
-        case pg_oid::oid_datemultirange:
-            return field_type::custom;
-
-        // geometric types
-        case pg_oid::oid_point:
-        case pg_oid::oid_line:
-        case pg_oid::oid_lseg:
-        case pg_oid::oid_box:
-        case pg_oid::oid_path:
-        case pg_oid::oid_polygon:
-        case pg_oid::oid_circle:
-            return field_type::custom;
-
-        // composite / void / unknown
-        case pg_oid::oid_record:
-        case pg_oid::oid_void:
-        case pg_oid::oid_unknown:
+        // the built-in arrays; and the ranges, multiranges, geometric types,
+        // records and every other OID, which have no field_type of their own
         default:
-            return field_type::custom;
+            return (pg_oid_is_array(_oid)) ? field_type::array
+                                           : field_type::custom;
     }
 }
 
-// 2.1.2
+// 2.1.3
 // field_type_to_pg_sql
 //   function: returns the SQL type name string for a given field_type
 // as it would be used in PostgreSQL DDL.
@@ -402,31 +415,6 @@ const char* field_type_to_pg_sql(
         case field_type::custom:
         default:                         return "TEXT";
     }
-}
-
-// 2.1.3
-// pg_oid_is_array
-//   function: returns true if the given OID represents an array type.
-// Built-in array OIDs are in the 1000-range; this checks the common
-// ones. For user-defined array types, query pg_type.typarray at
-// runtime.
-inline
-bool pg_oid_is_array(
-    unsigned int _oid
-) noexcept
-{
-    pg_oid oid = static_cast<pg_oid>(_oid);
-
-    return ( (oid == pg_oid::oid_bool_array)    ||
-             (oid == pg_oid::oid_int2_array)    ||
-             (oid == pg_oid::oid_int4_array)    ||
-             (oid == pg_oid::oid_int8_array)    ||
-             (oid == pg_oid::oid_float4_array)  ||
-             (oid == pg_oid::oid_float8_array)  ||
-             (oid == pg_oid::oid_text_array)    ||
-             (oid == pg_oid::oid_varchar_array) ||
-             (oid == pg_oid::oid_uuid_array)    ||
-             (oid == pg_oid::oid_jsonb_array) );
 }
 
 
@@ -2944,4 +2932,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_POSTGRES_POSTGRES_HPP
+#endif  // DJINTERP_DB_POSTGRES_HPP

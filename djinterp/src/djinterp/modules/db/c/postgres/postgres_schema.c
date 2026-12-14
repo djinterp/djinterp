@@ -32,11 +32,12 @@
 #include <stdlib.h>  // free
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // dj_db_column, flags
-#include "../db_internal.h"  // buffers, builders, formatting, numbers
+#include "../db_internal.h"       // buffers, builders, formatting, numbers
 #include "../../../../../../inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h"  // D_INTERNAL_POSTGRES
 #include "./postgres_internal.h"  // libpq-fe.h, the floor, the plumbing
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MAX, int64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MAX,
+                                                             // int64_t
 
 // as its header: below the 64-bit floor there is nothing to define
 #if defined(INT64_MAX)

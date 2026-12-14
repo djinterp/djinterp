@@ -29,6 +29,31 @@
 * which must outlive it and stay where it is while it is under way. Not
 * copyable; movable. Not thread-safe, as nothing of core/db is.
 *
+* HOW TO USE
+* ----------
+*     auto op = db.execute_update_async("UPDATE t SET x = x + 1");
+*     op.start();
+*     while (!op.done())
+*     {
+*         unsigned came = wait_for(op.pending());  // poll(2), or a loop
+*         op.resume(came);
+*     }
+*     re_std::int64_t changed = op.result();
+*
+*   From C++20, co_await op.on(loop) in a coroutine, with the program's own
+* event loop.
+*
+* OPTIONS
+* -------
+*   cancel() asks the server to stop what an operation runs. The loop for on()
+* is the program's, any type concepts::db_event_loop accepts.
+*
+* CONFIGURATION
+* -------------
+*   C++17, below which the header compiles to nothing; it has no knob of its
+* own. What does not block is the client's: libmysqlclient's prepared
+* statements, and MongoDB's connection, refuse with D_DB_UNSUPPORTED.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/database_async.hpp
 * link(s):   TBA
@@ -79,9 +104,9 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::is_void_v
 #include <utility>      // std::move
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "db_common.hpp"           // NS_DB
-#include "../c/db_common.h"                   // dj_db_pending, dj_db_wait, D_DB_*
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "db_common.hpp"              // NS_DB
+#include "../c/db_common.h"           // dj_db_pending, dj_db_wait, D_DB_*
 
 
 // 2.1.1

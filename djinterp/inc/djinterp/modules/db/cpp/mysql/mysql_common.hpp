@@ -3,7 +3,7 @@
 *
 * djinterp MySQL-family common connection module:
 *   The connection MariaDB and Oracle's MySQL share, mysql_common_connection,
-* over the MariaDB layer's C++ face (modules/db/c/mariadb/mariadb_face.hpp),
+* over the MariaDB layer's C++ face (modules/db/cpp/mariadb/mariadb_face.hpp),
 * whose connection it holds: the layer serves both servers through either
 * client, MariaDB Connector/C or libmysqlclient. Every operation is the layer's,
 * and core/db adds exceptions, result sets that outlive their query, and
@@ -25,6 +25,30 @@
 * detection (D_CFG_ENV_USING_MARIADB, D_CFG_ENV_USING_MYSQL). Its trailing
 * sections carry the family's capability-detection traits and C++20
 * concepts.
+*
+* HOW TO USE
+* ----------
+*     mariadb::mariadb_connection db(config);  // or mysql::mysql_connection
+*     db.connect();
+*     db.set_charset("utf8mb4");
+*     db.execute_script("CREATE TABLE a (x INT); CREATE TABLE b (y INT);");
+*     std::string quoted = db.escape_string(input);
+*
+*   A program uses a leaf, mariadb.hpp's or mysql.hpp's; this header is what the
+* two share. Link mysql_common.cpp, database.cpp and the MariaDB layer.
+*
+* OPTIONS
+* -------
+*   mysql_connect_config: client flags, a Unix socket, the default character
+* set, an init command, compression, LOCAL INFILE, multi-statements and connect
+* attributes.
+*
+* CONFIGURATION
+* -------------
+*   C++17. cfg_mariadb_common.h's D_CFG_MARIADB_CHARSET is the character set a
+* connection asks for unless its configuration names one; the client's
+* capabilities read env_mariadb.h or env_mysql.h, whose detection a program asks
+* for with D_CFG_ENV_USING_MARIADB or D_CFG_ENV_USING_MYSQL.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp
@@ -104,8 +128,8 @@ TABLE OF CONTENTS
     4.  Former names
 */
 
-#ifndef DJINTERP_DB_MYSQL_MYSQL_COMMON_HPP
-#define DJINTERP_DB_MYSQL_MYSQL_COMMON_HPP 1
+#ifndef DJINTERP_DB_MYSQL_COMMON_HPP
+#define DJINTERP_DB_MYSQL_COMMON_HPP 1
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
@@ -123,15 +147,16 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"            // framework root
-#include "../mariadb/mariadb_face.hpp"  // face::mariadb, the layer
-#include "./mysql_common_codes.hpp"     // its enums' values
-#include "../../config/c/mariadb/cfg_mariadb_common.h"                   // the charset
+#include "../../../../cpp/djinterp.hpp"                 // framework root
+#include "../mariadb/mariadb_face.hpp"                  // face::mariadb,
+                                                        // the layer
+#include "./mysql_common_codes.hpp"                     // its enums' values
+#include "../../config/c/mariadb/cfg_mariadb_common.h"  // the charset
 #include "../../env/mysql/env_mysql_common.h"           // D_ENV_MYSQL_*
-#include "../../../../cpp/meta/type_utility.hpp"      // clean_t
-#include "../database_connection.hpp"              // database_connection
-#include "../database_statement.hpp"               // prepared_statement,
-                                                   // failure_kind
+#include "../../../../cpp/meta/type_utility.hpp"        // clean_t
+#include "../database_connection.hpp"                   // database_connection
+#include "../database_statement.hpp"                    // prepared_statement,
+                                                        // failure_kind
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -884,7 +909,8 @@ public:
         const std::string& _key,
         const std::string& _value
     );
-    const std::map<std::string, std::string>& get_connect_attributes() const noexcept;
+    const std::map<std::string, std::string>&
+    get_connect_attributes() const noexcept;
 
     // configuration - the family's settings, the generic configuration
     // among them as it now is (connect(config) and use_database change it);
@@ -1068,13 +1094,25 @@ private:
     Derived& m_derived() noexcept;
 
     // m_prepare_connect - the settings and the options a connect passes,
-    // the configuration's refusals thrown first; m_finish_connect - the
-    // set-up on a connection made, which the object then takes;
-    // m_refuse_connect - the connection_exception for a connect that
-    // failed, in the client's words where it gave some
+    // the configuration's refusals thrown first (m_check_connect), then the
+    // leaf's settings, the transport's (m_add_transport_settings) and the
+    // family's (m_add_family_settings); m_finish_connect - the set-up on a
+    // connection made, which the object then takes; m_refuse_connect - the
+    // connection_exception for a connect that failed, in the client's words
+    // where it gave some
     struct dj_mariadb_options m_prepare_connect(
         internal::mariadb_settings& _settings
     );
+    void m_check_connect(
+        unsigned long _flags
+    ) const;
+    void m_add_transport_settings(
+        internal::mariadb_settings& _settings
+    ) const;
+    void m_add_family_settings(
+        internal::mariadb_settings& _settings,
+        unsigned long               _flags
+    ) const;
     void m_finish_connect(
         face::mariadb& _opened
     );
@@ -1481,7 +1519,8 @@ ping_impl reaches it. The kinds number as the layer's.
 */
 template<typename      Derived,
          database_type DbType>
-std::vector<std::string> mysql_common_connection<Derived, DbType>::get_session_track_info(
+std::vector<std::string>
+mysql_common_connection<Derived, DbType>::get_session_track_info(
     mysql_session_track _kind
 ) const
 {
@@ -1519,14 +1558,16 @@ std::string mysql_common_connection<Derived, DbType>::get_stat() const
 
 template<typename      Derived,
          database_type DbType>
-unsigned long mysql_common_connection<Derived, DbType>::get_thread_id() const noexcept
+unsigned long
+mysql_common_connection<Derived, DbType>::get_thread_id() const noexcept
 {
     return m_db.connection_id();
 }
 
 template<typename      Derived,
          database_type DbType>
-unsigned int mysql_common_connection<Derived, DbType>::get_warning_count() const noexcept
+unsigned int
+mysql_common_connection<Derived, DbType>::get_warning_count() const noexcept
 {
     return m_db.warning_count();
 }
@@ -1649,7 +1690,8 @@ void mysql_common_connection<Derived, DbType>::get_option(
 
 template<typename      Derived,
          database_type DbType>
-mysql_client_flag mysql_common_connection<Derived, DbType>::get_client_flags() const noexcept
+mysql_client_flag
+mysql_common_connection<Derived, DbType>::get_client_flags() const noexcept
 {
     return m_mysql_config.client_flags;
 }
@@ -1700,7 +1742,9 @@ void mysql_common_connection<Derived, DbType>::set_connect_attribute(
 
 template<typename      Derived,
          database_type DbType>
-const std::map<std::string, std::string>& mysql_common_connection<Derived, DbType>::get_connect_attributes() const noexcept
+const std::map<std::string, std::string>&
+mysql_common_connection<Derived, DbType>::get_connect_attributes(
+) const noexcept
 {
     return m_mysql_config.connect_attributes;
 }
@@ -1713,7 +1757,8 @@ set, so it is replaced on the way out.
 */
 template<typename      Derived,
          database_type DbType>
-mysql_connect_config mysql_common_connection<Derived, DbType>::get_mysql_config() const
+mysql_connect_config
+mysql_common_connection<Derived, DbType>::get_mysql_config() const
 {
     mysql_connect_config config = m_mysql_config;
 
@@ -1762,7 +1807,8 @@ bool mysql_common_connection<Derived, DbType>::has_table(
 
 template<typename      Derived,
          database_type DbType>
-std::vector<std::string> mysql_common_connection<Derived, DbType>::list_tables() const
+std::vector<std::string>
+mysql_common_connection<Derived, DbType>::list_tables() const
 {
     return this->ask_guarded(
         [this]() -> std::vector<std::string>
@@ -1786,7 +1832,8 @@ face::mariadb& mysql_common_connection<Derived, DbType>::get_face() noexcept
 
 template<typename      Derived,
          database_type DbType>
-const face::mariadb& mysql_common_connection<Derived, DbType>::get_face() const noexcept
+const face::mariadb&
+mysql_common_connection<Derived, DbType>::get_face() const noexcept
 {
     return m_db;
 }
@@ -1920,7 +1967,8 @@ first; the options point into the configuration.
 */
 template<typename      Derived,
          database_type DbType>
-struct dj_mariadb_options mysql_common_connection<Derived, DbType>::m_prepare_connect(
+struct dj_mariadb_options
+mysql_common_connection<Derived, DbType>::m_prepare_connect(
     internal::mariadb_settings& _settings
 )
 {
@@ -1934,9 +1982,49 @@ struct dj_mariadb_options mysql_common_connection<Derived, DbType>::m_prepare_co
     const unsigned long      flags   =
         static_cast<unsigned long>(m_mysql_config.client_flags) & ~handled;
 
+    m_check_connect(flags);
+
+    // the configuration's init command, ahead of the leaf's, which the
+    // configuration's own fields make and which so win
+    if (!m_mysql_config.init_command.empty())
+    {
+        _settings.add_text(D_MARIADB_SETTING_INIT_COMMAND,
+                          m_mysql_config.init_command);
+    }
+
+    m_derived().add_settings_impl(_settings);
+
+    m_add_transport_settings(_settings);
+    m_add_family_settings(_settings, flags);
+
+    return dj_mariadb_options
+    {
+        internal::mysql_or_null(config.host),
+        internal::mysql_or_null(config.username),
+        internal::mysql_or_null(config.password),
+        internal::mysql_or_null(config.database),
+        static_cast<unsigned>(config.port),
+        internal::mysql_or_null(m_mysql_config.unix_socket)
+    };
+}
+
+/*
+mysql_common_connection::m_check_connect
+  What the family refuses in a configuration, before any setting is made:
+several statements a call, a custom option, and a NUL in a setting.
+*/
+template<typename      Derived,
+         database_type DbType>
+void
+mysql_common_connection<Derived, DbType>::m_check_connect(
+    unsigned long _flags
+) const
+{
+    const connection_config& config = this->m_config;
+
     // several statements a call are execute_script's, for that call alone
     if ( (m_mysql_config.multi_statements) ||
-         ( (flags &
+         ( (_flags &
             static_cast<unsigned long>(mysql_client_flag::multi_statements))
            != 0ul ) )
     {
@@ -1969,15 +2057,23 @@ struct dj_mariadb_options mysql_common_connection<Derived, DbType>::m_prepare_co
                                  "connect",
                                  "default_charset");
 
-    // the configuration's init command, ahead of the leaf's, which the
-    // configuration's own fields make and which so win
-    if (!m_mysql_config.init_command.empty())
-    {
-        _settings.add_text(D_MARIADB_SETTING_INIT_COMMAND,
-                          m_mysql_config.init_command);
-    }
+    return;
+}
 
-    m_derived().add_settings_impl(_settings);
+/*
+mysql_common_connection::m_add_transport_settings
+  The settings of the connection itself the configuration gives: its
+timeouts, the largest packet, and TLS, where the leaf named no mode of its
+own, with its files.
+*/
+template<typename      Derived,
+         database_type DbType>
+void
+mysql_common_connection<Derived, DbType>::m_add_transport_settings(
+    internal::mariadb_settings& _settings
+) const
+{
+    const connection_config& config = this->m_config;
 
     // the timeouts the configuration gives
     if (config.connect_timeout.count() > 0)
@@ -2043,6 +2139,25 @@ struct dj_mariadb_options mysql_common_connection<Derived, DbType>::m_prepare_co
         _settings.add_text(D_MARIADB_SETTING_SSL_CA, *config.ssl_ca);
     }
 
+    return;
+}
+
+/*
+mysql_common_connection::m_add_family_settings
+  The family's own settings: compression, LOCAL INFILE, connect attributes,
+the client flags left over, a character set other than the layer's, and the
+client options set_option gave.
+*/
+template<typename      Derived,
+         database_type DbType>
+void
+mysql_common_connection<Derived, DbType>::m_add_family_settings(
+    internal::mariadb_settings& _settings,
+    unsigned long               _flags
+) const
+{
+    const connection_config& config = this->m_config;
+
     // the family's own settings
     if (m_mysql_config.use_compression)
     {
@@ -2060,9 +2175,9 @@ struct dj_mariadb_options mysql_common_connection<Derived, DbType>::m_prepare_co
         _settings.add_attribute(attribute.first, attribute.second);
     }
 
-    if (flags != 0ul)
+    if (_flags != 0ul)
     {
-        _settings.add_number(D_MARIADB_SETTING_CLIENT_FLAGS, flags);
+        _settings.add_number(D_MARIADB_SETTING_CLIENT_FLAGS, _flags);
     }
 
     // a character set other than the one the layer asks for: the
@@ -2082,15 +2197,7 @@ struct dj_mariadb_options mysql_common_connection<Derived, DbType>::m_prepare_co
         _settings.add_native(option.first, option.second);
     }
 
-    return dj_mariadb_options
-    {
-        internal::mysql_or_null(config.host),
-        internal::mysql_or_null(config.username),
-        internal::mysql_or_null(config.password),
-        internal::mysql_or_null(config.database),
-        static_cast<unsigned>(config.port),
-        internal::mysql_or_null(m_mysql_config.unix_socket)
-    };
+    return;
 }
 
 /*
@@ -2137,7 +2244,8 @@ void mysql_common_connection<Derived, DbType>::disconnect_impl() noexcept
 
 template<typename      Derived,
          database_type DbType>
-bool mysql_common_connection<Derived, DbType>::is_connected_impl() const noexcept
+bool
+mysql_common_connection<Derived, DbType>::is_connected_impl() const noexcept
 {
     return m_db.is_open();
 }
@@ -2199,7 +2307,8 @@ face::mariadb_statement mysql_common_connection<Derived, DbType>::prepare_impl(
 
 template<typename      Derived,
          database_type DbType>
-std::string mysql_common_connection<Derived, DbType>::get_server_version_impl() const
+std::string
+mysql_common_connection<Derived, DbType>::get_server_version_impl() const
 {
     const char* const version = m_db.server_version();
 
@@ -2209,7 +2318,9 @@ std::string mysql_common_connection<Derived, DbType>::get_server_version_impl() 
 
 template<typename      Derived,
          database_type DbType>
-re_std::int64_t mysql_common_connection<Derived, DbType>::get_last_insert_id_impl() const noexcept
+re_std::int64_t
+mysql_common_connection<Derived, DbType>::get_last_insert_id_impl(
+) const noexcept
 {
     return static_cast<re_std::int64_t>(m_db.last_insert_id());
 }
@@ -2271,14 +2382,16 @@ void mysql_common_connection<Derived, DbType>::rollback_impl()
 
 template<typename      Derived,
          database_type DbType>
-bool mysql_common_connection<Derived, DbType>::in_transaction_impl() const noexcept
+bool
+mysql_common_connection<Derived, DbType>::in_transaction_impl() const noexcept
 {
     return m_db.in_transaction();
 }
 
 template<typename      Derived,
          database_type DbType>
-isolation_level mysql_common_connection<Derived, DbType>::get_isolation_level_impl() const
+isolation_level
+mysql_common_connection<Derived, DbType>::get_isolation_level_impl() const
 {
     enum dj_mariadb_isolation level = D_MARIADB_ISOLATION_REPEATABLE_READ;
 
@@ -2370,7 +2483,8 @@ bool mysql_common_connection<Derived, DbType>::get_auto_commit_impl() const
 
 template<typename      Derived,
          database_type DbType>
-struct ::dj_mariadb* mysql_common_connection<Derived, DbType>::native_handle_impl() const noexcept
+struct ::dj_mariadb*
+mysql_common_connection<Derived, DbType>::native_handle_impl() const noexcept
 {
     return m_db.handle();
 }
@@ -2404,7 +2518,8 @@ bool mysql_common_connection<Derived, DbType>::m_supports(
 
 template<typename      Derived,
          database_type DbType>
-bool mysql_common_connection<Derived, DbType>::m_supports_modern_sql() const noexcept
+bool
+mysql_common_connection<Derived, DbType>::m_supports_modern_sql() const noexcept
 {
     // each flavor's set, beside what both have
     const bool own =
@@ -3451,4 +3566,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_MYSQL_MYSQL_COMMON_HPP
+#endif  // DJINTERP_DB_MYSQL_COMMON_HPP

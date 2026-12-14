@@ -24,6 +24,31 @@
 *   Both servers commit any open transaction before a statement that changes
 * the schema; nothing here can be rolled back.
 *
+* HOW TO USE
+* ----------
+*     static const struct dj_db_column cols[] = {
+*         { "id",   D_DB_TYPE_BIG_INTEGER, D_DB_COLUMN_PRIMARY_KEY },
+*         { "name", D_DB_TYPE_STRING,      D_DB_COLUMN_NOT_NULL }
+*     };
+*     d_mariadb_create_table(db, NULL, "t", cols, 2, D_DB_IF_NOT_EXISTS);
+*     d_mariadb_create_index(db, NULL, "t_name", "t", "name", 0);
+*
+*   A NULL schema is the connection's current database; every name is quoted by
+* the layer.
+*
+* OPTIONS
+* -------
+*   D_DB_IF_NOT_EXISTS and D_DB_IF_EXISTS make a create or a drop idempotent,
+* and D_DB_UNIQUE makes an index unique; a column's D_DB_COLUMN_* bits say what
+* it is.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mariadb_common.h's D_CFG_MARIADB_CHARSET, "utf8mb4" by default, is each
+* table's character set. cfg_mariadb_common.h's D_CFG_MARIADB builds the layer
+* over a MySQL-protocol client (1) or as stubs that answer D_DB_UNSUPPORTED (0),
+* by default whether the client's mysql.h can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_schema.h
 * link(s):   TBA
@@ -66,18 +91,19 @@ TABLE OF CONTENTS
     3.  Listing
 */
 
-#ifndef DJINTERP_C_DB_MARIADB_MARIADB_SCHEMA_H
-#define DJINTERP_C_DB_MARIADB_MARIADB_SCHEMA_H 1
+#ifndef DJINTERP_C_DB_MARIADB_SCHEMA_H
+#define DJINTERP_C_DB_MARIADB_SCHEMA_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"      // dj_db_column, the lists, D_DB_*
-#include "./mariadb_common.h"  // dj_mariadb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "../db_common.h"            // dj_db_column, the lists, D_DB_*
+#include "./mariadb_common.h"        // dj_mariadb, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // int64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -555,4 +581,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_MARIADB_MARIADB_SCHEMA_H
+#endif  // DJINTERP_C_DB_MARIADB_SCHEMA_H

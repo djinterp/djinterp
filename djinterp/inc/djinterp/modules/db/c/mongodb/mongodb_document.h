@@ -29,6 +29,33 @@
 * or the reverse), or no current database where the database is NULL; and
 * D_DB_UNSUPPORTED where the server or the driver cannot.
 *
+* HOW TO USE
+* ----------
+*     struct dj_db_rows              found;
+*     struct dj_mongodb_write_counts counts;
+*     d_mongodb_insert_one(db, NULL, "orders", "{\"n\": 7}", NULL);
+*     d_mongodb_update_one(db, NULL, "orders", "{\"n\": 7}",
+*                          "{\"$set\": {\"open\": false}}", NULL, &counts);
+*     d_mongodb_find(db, NULL, "orders", "{\"open\": false}",
+*                    "{\"limit\": 10}", &found);
+*     d_db_rows_free(&found);
+*
+*   Documents found come back as rows of one column, "document".
+*
+* OPTIONS
+* -------
+*   Filters, updates, pipelines and options are Extended JSON, as the server's
+* commands take them; NULL is none, and a NULL database the handle's current
+* one. D_MONGODB_UNORDERED lets many writes go on past one that fails.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mongodb_common.h's D_CFG_MONGODB_DOCUMENT_FORMAT, canonical extended
+* JSON by default, is how a handle writes the documents it returns.
+* cfg_mongodb_common.h's D_CFG_MONGODB builds the layer over the C driver (1) or
+* as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* <mongoc/mongoc.h> can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_document.h
 * link(s):   TBA
@@ -57,16 +84,17 @@ TABLE OF CONTENTS
     8.  Many writes at once
 */
 
-#ifndef DJINTERP_C_DB_MONGODB_MONGODB_DOCUMENT_H
-#define DJINTERP_C_DB_MONGODB_MONGODB_DOCUMENT_H 1
+#ifndef DJINTERP_C_DB_MONGODB_DOCUMENT_H
+#define DJINTERP_C_DB_MONGODB_DOCUMENT_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"      // D_DB_VENDOR_FLAGS, dj_db_rows
-#include "./mongodb_common.h"  // dj_mongodb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "../db_common.h"            // D_DB_VENDOR_FLAGS, dj_db_rows
+#include "./mongodb_common.h"        // dj_mongodb, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // int64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -487,4 +515,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_MONGODB_MONGODB_DOCUMENT_H
+#endif  // DJINTERP_C_DB_MONGODB_DOCUMENT_H

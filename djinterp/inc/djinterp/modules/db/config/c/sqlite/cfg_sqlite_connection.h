@@ -14,6 +14,26 @@
 *             D_INTERNAL_SQLITE_OPEN_*
 *   requires: cfg_sqlite_common.h
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: sqlite_connection.c includes it, and so does
+* dconfig.h. Set a knob before the first of them, with -D, in cfg_custom.h or in
+* the including file.
+*
+* OPTIONS
+* -------
+*   Each knob is only how a connection starts: d_sqlite_set_busy_timeout and
+* d_sqlite_set_foreign_keys change an open one's, and a connection opened with
+* sqlite3_open_v2 itself gets none of them.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_SQLITE_OPEN_BUSY_TIMEOUT_MS: how long, in milliseconds, a connection
+* waits for another's lock; 5000 by default, and 0 does not wait.
+* D_CFG_SQLITE_OPEN_FOREIGN_KEYS: 1, the default, enforces foreign keys.
+* D_CFG_SQLITE_OPEN_EXTENDED_CODES: 1 reports extended result codes; 0, SQLite's
+* own default, is this one's.
+*
 *
 * path:      /inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_connection.h
 * link(s):   TBA
@@ -45,7 +65,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_SQLITE_CFG_SQLITE_CONNECTION_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h"  // D_CFG_* helpers,
+                                               // user overrides
 #include "./cfg_sqlite_common.h"  // the layer's shared configuration
 
 

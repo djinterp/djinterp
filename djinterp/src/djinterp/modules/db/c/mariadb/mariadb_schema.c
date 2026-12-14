@@ -30,7 +30,7 @@
 #include <string.h>  // strcmp, strncmp, strstr
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // dj_db_column, flags
-#include "../db_internal.h"  // buffers, builders, formatting, numbers
+#include "../db_internal.h"      // buffers, builders, formatting, numbers
 #include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 // re_std

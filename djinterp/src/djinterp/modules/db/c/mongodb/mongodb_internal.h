@@ -82,15 +82,17 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
 #include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_common.h"  // results
 #include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_document.h"  // counts
-#include "../db_internal.h"  // builders, the formatter
+#include "../db_internal.h"                             // builders,
+                                                        // the formatter
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, int32_t,
-                                                         // uint32_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
+                                                             // int32_t,
+                                                             // uint32_t
 
 #if (D_INTERNAL_MONGODB == 1)
 
 // djinterp
-#include "../../../../../../inc/djinterp/modules/db/env/mongodb/env_mongodb.h" // mongoc.h
+#include "../../../../../../inc/djinterp/modules/db/env/mongodb/env_mongodb.h"  // mongoc.h
 
 
 //==============================================================================

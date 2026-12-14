@@ -52,7 +52,7 @@
 #include <string.h>  // memcpy, memset, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*, dj_db_rows
-#include "../db_internal.h"  // the rows builder, formatting
+#include "../db_internal.h"      // the rows builder, formatting
 #include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 // re_std
@@ -1531,6 +1531,125 @@ int d_internal_mariadb_give_run(
 }
 
 /**
+ * @brief Stages 0 to 2 of a statement's run, for
+ *        d_internal_mariadb_execute_advance and _cursor_advance: the
+ *        multi-statement mode off, then the statement run; stage 3 is next.
+ *
+ * @param[in,out] _db       the connection.
+ * @param[out]    _pending  receives what to wait for.
+ * @return 0, stage 3 to go on with at once; D_DB_WAIT; or the call's
+ *         result, once it is over.
+ */
+static
+int d_internal_mariadb_run_statement(
+    struct dj_mariadb*    _db,
+    struct dj_db_pending* _pending
+)
+{
+    struct dj_internal_mariadb_async* const async = _db->async;
+
+    if (async->stage < 2)
+    {
+        const int off = d_internal_mariadb_mode_off(_db, 0, _pending);
+
+        if (off == D_DB_WAIT)
+        {
+            return D_DB_WAIT;
+        }
+
+        if (off != 0)
+        {
+            return d_internal_mariadb_call_over(async, off);
+        }
+
+        async->stage = 2;
+    }
+
+    return d_internal_mariadb_call_step(_db,
+                                        D_INTERNAL_MARIADB_STEP_EXECUTE,
+                                        3,
+                                        _pending);
+}
+
+/**
+ * @brief Stage 5 of d_internal_mariadb_execute_advance: a result's rows,
+ *        stored, counted and read where they are wanted, then freed; the
+ *        stage set to read every result after it.
+ *
+ * @param[in,out] _async  the call's record.
+ */
+static
+void d_internal_mariadb_execute_stored(
+    struct dj_internal_mariadb_async* _async
+)
+{
+    struct dj_mariadb_statement* const statement = _async->statement;
+    MYSQL_STMT* const                 native    = _async->stmt;
+
+    // the rows counted, and read where they are wanted
+    if (_async->ret != 0)
+    {
+        _async->failure = d_internal_mariadb_stmt_refused(native);
+    }
+    else
+    {
+        _async->count = (int64_t)mysql_stmt_num_rows(native);
+
+        if (_async->mode == D_INTERNAL_MARIADB_GIVES_ROWS)
+        {
+            _async->failure = d_internal_mariadb_stored_rows(
+                                  statement,
+                                  &_async->page);
+        }
+    }
+
+    (void)mysql_stmt_free_result(native);
+    _async->stage = 6;
+    _async->sub   = 0;
+
+    return;
+}
+
+/**
+ * @brief Stage 6 of d_internal_mariadb_execute_advance: every result after
+ *        the first, then the reply's end, and the run given.
+ *
+ * @param[in,out] _db       the connection.
+ * @param[out]    _pending  receives what to wait for.
+ * @return D_DB_WAIT; or the call's result.
+ */
+static
+int d_internal_mariadb_execute_end(
+    struct dj_mariadb*    _db,
+    struct dj_db_pending* _pending
+)
+{
+    struct dj_internal_mariadb_async* const async  = _db->async;
+    MYSQL_STMT* const                      native = async->stmt;
+
+    const int drained = d_internal_mariadb_drain_async(_db,
+                                                       _pending);
+
+    if (drained == D_DB_WAIT)
+    {
+        return D_DB_WAIT;
+    }
+
+    const int failure = (async->failure != 0) ? async->failure
+                                              : drained;
+
+    // the reply's end: the last result's, an OK packet unless
+    // rows end it without one
+    d_internal_mariadb_replied(
+        _db,
+        ( (failure == 0) &&
+          ( (mysql_stmt_field_count(native) == 0u) ||
+            (d_internal_mariadb_rows_end_ok(_db)) ) ));
+
+    return d_internal_mariadb_give_run(async, failure);
+}
+
+/**
  * @brief The stages of d_mariadb_execute_start's operation.
  *
  * @param[in,out] _db       the connection.
@@ -1550,9 +1669,8 @@ int d_internal_mariadb_execute_advance(
     struct dj_db_pending* _pending
 )
 {
-    struct dj_internal_mariadb_async* const async     = _db->async;
-    struct dj_mariadb_statement* const      statement = async->statement;
-    MYSQL_STMT* const                      native    = async->stmt;
+    struct dj_internal_mariadb_async* const async  = _db->async;
+    MYSQL_STMT* const                      native = async->stmt;
 
     for (;;)
     {
@@ -1560,35 +1678,14 @@ int d_internal_mariadb_execute_advance(
         {
             case 0:
             case 1:
-            {
-                const int off = d_internal_mariadb_mode_off(_db, 0, _pending);
-
-                if (off == D_DB_WAIT)
-                {
-                    return D_DB_WAIT;
-                }
-
-                if (off != 0)
-                {
-                    return d_internal_mariadb_call_over(async, off);
-                }
-
-                async->stage = 2;
-
-                continue;
-            }
-
             case 2:
             {
-                const int stepped = d_internal_mariadb_call_step(
-                                        _db,
-                                        D_INTERNAL_MARIADB_STEP_EXECUTE,
-                                        3,
-                                        _pending);
+                const int ran = d_internal_mariadb_run_statement(_db,
+                                                                 _pending);
 
-                if (stepped != 0)
+                if (ran != 0)
                 {
-                    return stepped;
+                    return ran;
                 }
 
                 continue;
@@ -1642,52 +1739,12 @@ int d_internal_mariadb_execute_advance(
             }
 
             case 5:
-                // the rows counted, and read where they are wanted
-                if (async->ret != 0)
-                {
-                    async->failure = d_internal_mariadb_stmt_refused(native);
-                }
-                else
-                {
-                    async->count = (int64_t)mysql_stmt_num_rows(native);
-
-                    if (async->mode == D_INTERNAL_MARIADB_GIVES_ROWS)
-                    {
-                        async->failure = d_internal_mariadb_stored_rows(
-                                             statement,
-                                             &async->page);
-                    }
-                }
-
-                (void)mysql_stmt_free_result(native);
-                async->stage = 6;
-                async->sub   = 0;
+                d_internal_mariadb_execute_stored(async);
 
                 continue;
 
             default:
-            {
-                const int drained = d_internal_mariadb_drain_async(_db,
-                                                                   _pending);
-
-                if (drained == D_DB_WAIT)
-                {
-                    return D_DB_WAIT;
-                }
-
-                const int failure = (async->failure != 0) ? async->failure
-                                                          : drained;
-
-                // the reply's end: the last result's, an OK packet unless
-                // rows end it without one
-                d_internal_mariadb_replied(
-                    _db,
-                    ( (failure == 0) &&
-                      ( (mysql_stmt_field_count(native) == 0u) ||
-                        (d_internal_mariadb_rows_end_ok(_db)) ) ));
-
-                return d_internal_mariadb_give_run(async, failure);
-            }
+                return d_internal_mariadb_execute_end(_db, _pending);
         }
     }
 }
@@ -1718,35 +1775,14 @@ int d_internal_mariadb_cursor_advance(
         {
             case 0:
             case 1:
-            {
-                const int off = d_internal_mariadb_mode_off(_db, 0, _pending);
-
-                if (off == D_DB_WAIT)
-                {
-                    return D_DB_WAIT;
-                }
-
-                if (off != 0)
-                {
-                    return d_internal_mariadb_call_over(async, off);
-                }
-
-                async->stage = 2;
-
-                continue;
-            }
-
             case 2:
             {
-                const int stepped = d_internal_mariadb_call_step(
-                                        _db,
-                                        D_INTERNAL_MARIADB_STEP_EXECUTE,
-                                        3,
-                                        _pending);
+                const int ran = d_internal_mariadb_run_statement(_db,
+                                                                 _pending);
 
-                if (stepped != 0)
+                if (ran != 0)
                 {
-                    return stepped;
+                    return ran;
                 }
 
                 continue;
@@ -1816,6 +1852,153 @@ int d_internal_mariadb_cursor_advance(
 }
 
 /**
+ * @brief Stage 1 of d_internal_mariadb_fetch_advance: the row fetched, taken
+ *        into the page.
+ *
+ * @param[in,out] _db       the connection.
+ * @param[in]     _fields   the run's fields.
+ * @param[out]    _pending  receives what to wait for.
+ * @return 0, the stage set to go on at once; D_DB_WAIT; or the call's
+ *         result, once it is over.
+ */
+static
+int d_internal_mariadb_fetch_take(
+    struct dj_mariadb*       _db,
+    const MYSQL_FIELD* const _fields,
+    struct dj_db_pending*    _pending
+)
+{
+    struct dj_internal_mariadb_async* const async     = _db->async;
+    struct dj_mariadb_statement* const      statement = async->statement;
+    MYSQL_STMT* const                      native    = async->stmt;
+    struct dj_internal_mariadb_run* const   run       = &statement->run;
+
+    bool      ended = false;
+    const int taken = d_internal_mariadb_take_row(
+                          native,
+                          _db->native,
+                          _fields,
+                          run->count,
+                          run->columns,
+                          run->binds,
+                          &async->page,
+                          async->ret,
+                          &ended);
+
+    // a failure ends the run, read to its end where rows remain
+    if (taken != 0)
+    {
+        async->failure = taken;
+
+        if (ended)
+        {
+            (void)d_internal_mariadb_run_end(statement, false);
+            d_internal_mariadb_replied(_db, false);
+
+            return d_internal_mariadb_call_over(async, taken);
+        }
+
+        return d_internal_mariadb_call_step(_db,
+                                            D_INTERNAL_MARIADB_STEP_STMT_FREE,
+                                            5,
+                                            _pending);
+    }
+
+    // the run's end, or the next row
+    if (ended)
+    {
+        return d_internal_mariadb_call_step(_db,
+                                            D_INTERNAL_MARIADB_STEP_STMT_FREE,
+                                            3,
+                                            _pending);
+    }
+
+    ++async->fetched;
+    async->stage = 0;
+
+    return 0;
+}
+
+/**
+ * @brief Stage 4 of d_internal_mariadb_fetch_advance: every result after the
+ *        run's rows, then the page given.
+ *
+ * @param[in,out] _db       the connection.
+ * @param[out]    _pending  receives what to wait for.
+ * @return D_DB_WAIT; or the call's result.
+ */
+static
+int d_internal_mariadb_fetch_end(
+    struct dj_mariadb*    _db,
+    struct dj_db_pending* _pending
+)
+{
+    struct dj_internal_mariadb_async* const async     = _db->async;
+    struct dj_mariadb_statement* const      statement = async->statement;
+    MYSQL_STMT* const                      native    = async->stmt;
+
+    // every result after its rows, then the reply's end
+    const int drained = d_internal_mariadb_drain_async(_db,
+                                                       _pending);
+
+    if (drained == D_DB_WAIT)
+    {
+        return D_DB_WAIT;
+    }
+
+    (void)d_internal_mariadb_run_end(statement, false);
+    d_internal_mariadb_replied(
+        _db,
+        ( (drained == 0) &&
+          ( (mysql_stmt_field_count(native) == 0u) ||
+            (d_internal_mariadb_rows_end_ok(_db)) ) ));
+
+    if (drained != 0)
+    {
+        return d_internal_mariadb_call_over(async, drained);
+    }
+
+    return d_internal_mariadb_call_over(
+               async,
+               (d_internal_db_rows_finish(&async->page,
+                                          async->rows))
+                   ? 0
+                   : D_INTERNAL_MARIADB_OUT_OF_MEMORY);
+}
+
+/**
+ * @brief Stage 6 of d_internal_mariadb_fetch_advance: a failure's end, every
+ *        result after the rows read away.
+ *
+ * @param[in,out] _db       the connection.
+ * @param[out]    _pending  receives what to wait for.
+ * @return D_DB_WAIT; or the failure.
+ */
+static
+int d_internal_mariadb_fetch_fail(
+    struct dj_mariadb*    _db,
+    struct dj_db_pending* _pending
+)
+{
+    struct dj_internal_mariadb_async* const async     = _db->async;
+    struct dj_mariadb_statement* const      statement = async->statement;
+
+    // a failure's end: every result after the rows read away
+    const int drained = d_internal_mariadb_drain_async(_db,
+                                                       _pending);
+
+    if (drained == D_DB_WAIT)
+    {
+        return D_DB_WAIT;
+    }
+
+    (void)d_internal_mariadb_run_end(statement, false);
+    d_internal_mariadb_replied(_db, false);
+
+    return d_internal_mariadb_call_over(async, async->failure);
+}
+
+/**
  * @brief The stages of d_mariadb_fetch_rows_start's operation.
  *
  * @param[in,out] _db       the connection.
@@ -1836,7 +2019,6 @@ int d_internal_mariadb_fetch_advance(
 {
     struct dj_internal_mariadb_async* const async     = _db->async;
     struct dj_mariadb_statement* const      statement = async->statement;
-    MYSQL_STMT* const                      native    = async->stmt;
     struct dj_internal_mariadb_run* const   run       = &statement->run;
     const MYSQL_FIELD* const               fields    =
         (run->metadata) ? mysql_fetch_fields(run->metadata) : NULL;
@@ -1888,58 +2070,9 @@ int d_internal_mariadb_fetch_advance(
                 break;
 
             case 1:
-            {
-                bool      ended = false;
-                const int taken = d_internal_mariadb_take_row(
-                                      native,
-                                      _db->native,
-                                      fields,
-                                      run->count,
-                                      run->columns,
-                                      run->binds,
-                                      &async->page,
-                                      async->ret,
-                                      &ended);
+                stepped = d_internal_mariadb_fetch_take(_db, fields, _pending);
 
-                // a failure ends the run, read to its end where rows remain
-                if (taken != 0)
-                {
-                    async->failure = taken;
-
-                    if (ended)
-                    {
-                        (void)d_internal_mariadb_run_end(statement, false);
-                        d_internal_mariadb_replied(_db, false);
-
-                        return d_internal_mariadb_call_over(async, taken);
-                    }
-
-                    stepped = d_internal_mariadb_call_step(
-                                  _db,
-                                  D_INTERNAL_MARIADB_STEP_STMT_FREE,
-                                  5,
-                                  _pending);
-
-                    break;
-                }
-
-                // the run's end, or the next row
-                if (ended)
-                {
-                    stepped = d_internal_mariadb_call_step(
-                                  _db,
-                                  D_INTERNAL_MARIADB_STEP_STMT_FREE,
-                                  3,
-                                  _pending);
-
-                    break;
-                }
-
-                ++async->fetched;
-                async->stage = 0;
-
-                continue;
-            }
+                break;
 
             case 3:
                 async->stage = 4;
@@ -1948,35 +2081,7 @@ int d_internal_mariadb_fetch_advance(
                 continue;
 
             case 4:
-            {
-                // every result after its rows, then the reply's end
-                const int drained = d_internal_mariadb_drain_async(_db,
-                                                                   _pending);
-
-                if (drained == D_DB_WAIT)
-                {
-                    return D_DB_WAIT;
-                }
-
-                (void)d_internal_mariadb_run_end(statement, false);
-                d_internal_mariadb_replied(
-                    _db,
-                    ( (drained == 0) &&
-                      ( (mysql_stmt_field_count(native) == 0u) ||
-                        (d_internal_mariadb_rows_end_ok(_db)) ) ));
-
-                if (drained != 0)
-                {
-                    return d_internal_mariadb_call_over(async, drained);
-                }
-
-                return d_internal_mariadb_call_over(
-                           async,
-                           (d_internal_db_rows_finish(&async->page,
-                                                      async->rows))
-                               ? 0
-                               : D_INTERNAL_MARIADB_OUT_OF_MEMORY);
-            }
+                return d_internal_mariadb_fetch_end(_db, _pending);
 
             case 5:
                 async->stage = 6;
@@ -1985,21 +2090,7 @@ int d_internal_mariadb_fetch_advance(
                 continue;
 
             default:
-            {
-                // a failure's end: every result after the rows read away
-                const int drained = d_internal_mariadb_drain_async(_db,
-                                                                   _pending);
-
-                if (drained == D_DB_WAIT)
-                {
-                    return D_DB_WAIT;
-                }
-
-                (void)d_internal_mariadb_run_end(statement, false);
-                d_internal_mariadb_replied(_db, false);
-
-                return d_internal_mariadb_call_over(async, async->failure);
-            }
+                return d_internal_mariadb_fetch_fail(_db, _pending);
         }
 
         // the stage's call, waiting, or finished at once

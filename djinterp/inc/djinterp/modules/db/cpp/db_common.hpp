@@ -47,7 +47,7 @@ TABLE OF CONTENTS
 #define DJINTERP_DB_COMMON_HPP 1
 
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
+#include "../../../cpp/djinterp.hpp"  // framework root
 
 
 //==============================================================================

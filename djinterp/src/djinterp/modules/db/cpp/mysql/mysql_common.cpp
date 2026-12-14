@@ -23,8 +23,8 @@
 #include <string>   // std::string, std::to_string
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb.h"  // d_mariadb_*
-#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"
-                                       // prepared_statement, failure_kind
+#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // prepared_statement, failure_kind
+
 
 NS_DJINTERP
 NS_DB

@@ -10,6 +10,26 @@
 * IMMEDIATE at once, so a write cannot later fail for want of it, EXCLUSIVE at
 * once and keeping readers out too (outside WAL mode).
 *
+* HOW TO USE
+* ----------
+*     d_sqlite_begin_transaction(db, D_SQLITE_TRANSACTION_IMMEDIATE);
+*     d_sqlite_create_savepoint(db, "step");
+*     if (d_sqlite_exec(db, sql) != 0)
+*         d_sqlite_rollback_to_savepoint(db, "step");
+*     d_sqlite_commit(db);
+*
+* OPTIONS
+* -------
+*   enum dj_sqlite_transaction_mode: DEFERRED, the default, takes its lock at
+* the first write; IMMEDIATE at once; EXCLUSIVE at once, keeping readers out
+* too.
+*
+* CONFIGURATION
+* -------------
+*   cfg_sqlite_common.h's D_CFG_SQLITE builds the layer over SQLite (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether sqlite3.h can be
+* found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_transaction.h
 * link(s):   TBA
@@ -31,12 +51,12 @@ TABLE OF CONTENTS
     1.  Savepoints
 */
 
-#ifndef DJINTERP_C_DB_SQLITE_SQLITE_TRANSACTION_H
-#define DJINTERP_C_DB_SQLITE_SQLITE_TRANSACTION_H 1
+#ifndef DJINTERP_C_DB_SQLITE_TRANSACTION_H
+#define DJINTERP_C_DB_SQLITE_TRANSACTION_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./sqlite_common.h"  // sqlite3, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./sqlite_common.h"         // sqlite3, the layer's results
 
 
 D_EXTERN_C_BEGIN
@@ -133,4 +153,4 @@ int d_sqlite_rollback_to_savepoint(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_SQLITE_SQLITE_TRANSACTION_H
+#endif  // DJINTERP_C_DB_SQLITE_TRANSACTION_H

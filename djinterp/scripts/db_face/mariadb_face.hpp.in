@@ -1,9 +1,9 @@
 /*******************************************************************************
-* djinterp [cpp]                                                mariadb_face.hpp
+* djinterp [db]                                                 mariadb_face.hpp
 *
 * The C++ face of djinterp's MariaDB and MySQL layer.
-*   face::mariadb owns a connection -- the layer's handle, struct dj_mariadb,
-* over the client's MYSQL -- and closes it when it goes; every function of
+*   face::mariadb owns a connection - the layer's handle, struct dj_mariadb,
+* over the client's MYSQL - and closes it when it goes; every function of
 * the layer (mariadb.h) is a member of the same name, the connection
 * argument dropped, each with its C function's contract:
 *     const dj_mariadb_options where = { "db.example", "app", secret, "shop",
@@ -19,14 +19,14 @@
 *     }
 * One face for both servers, through either client library. Results are the
 * layer's: 0, the client's error number, or a negative D_DB_*. Functions
-* that need no connection -- the client's version, quoting a name -- are
+* that need no connection - the client's version, quoting a name - are
 * static. db_face.hpp describes what the face adds, how strings, lists and
 * text cross it, and what each language level adds beside the exact forms:
 * from C++17 std::optional text, from C++20 formats checked at compile time
 * and std::span columns, from C++23 std::expected results.
 *   connect, connect_with and adopt replace the connection only when they
 * succeed; a failure leaves the face as it was. Their forms that do not
-* block -- connect_start and connect_with_start -- replace it with the
+* block - connect_start and connect_with_start - replace it with the
 * connection being made when they answer D_DB_WAIT, or made when they answer
 * 0, and connect_continue goes on with the connection held, which the face
 * holds no more once it fails. cancel_start puts a cancel request's own
@@ -52,9 +52,35 @@
 *   The members that forward are generated, by scripts/gen_db_face.py from the
 * layer's prototypes and scripts/db_face/mariadb_face.hpp.in, and keep the C
 * functions' contracts, in the headers each part names; those written by
-* hand in the template -- the ones that connect, close or hand over the
-* connection or the statement -- carry their own. Edit the template, not
+* hand in the template - the ones that connect, close or hand over the
+* connection or the statement - carry their own. Edit the template, not
 * this file.
+*
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/mariadb/mariadb_face.hpp"
+*     using namespace djinterp::db;
+*     face::name_list names;
+*     db.list_tables(0, names);
+*     for (std::size_t i = 0; i < names.size(); ++i)
+*         std::puts(names[i]);
+*
+*   The example above opens a connection; the face releases the list, as it does
+* every list, row set, text and statement, when it goes.
+*
+* OPTIONS
+* -------
+*   The layer's own, passed as they are: its flags, enums and option structs.
+* face::runtime_format leaves a format built at run time unchecked, call by
+* call.
+*
+* CONFIGURATION
+* -------------
+*   cfg_db_face.h's D_CFG_DB_FACE_FORMAT_CHECK, 1 by default, checks a literal
+* format against its arguments at compile time, from C++20.
+* cfg_mariadb_common.h's D_CFG_MARIADB builds the layer over a MySQL-protocol
+* client or as stubs; the face is the same either way. C++98 and up; std::span
+* and std::expected forms where the level has them.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/mariadb/mariadb_face.hpp
@@ -91,18 +117,20 @@ TABLE OF CONTENTS
     1.  Sizes and moves
 */
 
-#ifndef DJINTERP_DB_MARIADB_MARIADB_FACE_HPP
-#define DJINTERP_DB_MARIADB_MARIADB_FACE_HPP 1
+#ifndef DJINTERP_DB_MARIADB_FACE_HPP
+#define DJINTERP_DB_MARIADB_FACE_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../db_face.hpp"  // string_arg, text, the lists, the levels
-#include "../../../../modules/db/c/mariadb/mariadb.h"  // the layer
+#include "../db_face.hpp"             // string_arg, text, the lists, the levels
+#include "../../c/mariadb/mariadb.h"  // the layer
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, INT64_MAX
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
+                                                          // INT64_MAX
+
 
 // std, by level: what the forms each level adds take and return
 // (db_face.hpp, 1)
@@ -123,7 +151,6 @@ TABLE OF CONTENTS
 // compiles to nothing, as db_face.hpp does.
 #if defined(INT64_MAX)
 
-
 namespace djinterp
 {
 namespace db
@@ -136,13 +163,12 @@ namespace face
 // 1.  FACE
 //==============================================================================
 
-
 // 1.1    The statement
 //------------------------------------------------------------------------------
 // 1.1.1
 // mariadb_statement
-//   class: a prepared statement -- the layer's struct dj_mariadb_statement,
-// over the client's MYSQL_STMT -- owned: finalized when the object goes.
+//   class: a prepared statement - the layer's struct dj_mariadb_statement,
+// over the client's MYSQL_STMT - owned: finalized when the object goes.
 // Made empty, and filled by face::mariadb's prepare and preparef; every
 // function of mariadb_statement.h that takes a statement is a member of the
 // same name, whose contract it keeps. Finalize it before closing its
@@ -180,7 +206,7 @@ public:
     }
 
 #if D_MOVE_ENABLED
-    // moving -- the statement passes to the object moved to, which
+    // moving - the statement passes to the object moved to, which
     // finalizes what it held; the object moved from holds none
     mariadb_statement(
         mariadb_statement&& _other
@@ -199,7 +225,7 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    // the handle -- the statement, for the layer's own calls, NULL when
+    // the handle - the statement, for the layer's own calls, NULL when
     // there is none; and whether there is one
     D_NODISCARD struct dj_mariadb_statement*
     handle() const D_NOEXCEPT
@@ -294,7 +320,7 @@ public:
         return &m_statement;
     }
 
-    // swap -- the two objects trade statements
+    // swap - the two objects trade statements
     void
     swap(
         mariadb_statement& _other
@@ -376,7 +402,7 @@ public:
     }
 
 #if D_MOVE_ENABLED
-    // moving -- the connection passes to the face moved to, which closes
+    // moving - the connection passes to the face moved to, which closes
     // what it held; the face moved from holds none
     mariadb(
         mariadb&& _other
@@ -395,7 +421,7 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    // the handle -- the layer's handle, for its calls, NULL when there is
+    // the handle - the layer's handle, for its calls, NULL when there is
     // none (native() is the client's MYSQL*); and whether there is one
     D_NODISCARD struct dj_mariadb*
     handle() const D_NOEXCEPT
@@ -461,7 +487,7 @@ public:
         return;
     }
 
-    // swap -- the two faces trade connections
+    // swap - the two faces trade connections
     void
     swap(
         mariadb& _other
@@ -475,7 +501,7 @@ public:
         return;
     }
 
-    // default_transaction_mode -- how face::transaction begins when told
+    // default_transaction_mode - how face::transaction begins when told
     // nothing: READ WRITE
     D_NODISCARD static D_CONSTEXPR transaction_mode
     default_transaction_mode() D_NOEXCEPT
@@ -579,7 +605,7 @@ public:
         return m_take(result, made);
     }
 
-    // connect_with -- the settings as an array, its size the count; from
+    // connect_with - the settings as an array, its size the count; from
     // C++20 as a std::span; each with the reason too
     template<std::size_t Count>
     int
@@ -753,7 +779,7 @@ public:
         return m_take_started(result, made);
     }
 
-    // connect_with_start -- the settings as an array, its size the count;
+    // connect_with_start - the settings as an array, its size the count;
     // from C++20 as a std::span; each with the reason too
     template<std::size_t Count>
     int
@@ -1035,7 +1061,7 @@ private:
     D_DELETED_FN_MSG(mariadb& operator=(const mariadb&),
                      "a face owns its connection; move it")
 
-    // m_take -- a connect's result; the handle it made replaces the face's
+    // m_take - a connect's result; the handle it made replaces the face's
     // when it succeeded. Each connect calls the layer first, in a statement
     // of its own, since the order a call's arguments are evaluated in is the
     // compiler's.
@@ -1054,7 +1080,7 @@ private:
         return _result;
     }
 
-    // m_take_started -- a start's result; the connection being made, or
+    // m_take_started - a start's result; the connection being made, or
     // made at once, replaces the face's when it answered D_DB_WAIT or 0
     int
     m_take_started(
@@ -1072,7 +1098,7 @@ private:
         return _result;
     }
 
-    // m_take_request -- a cancel's start's result; the request's connection
+    // m_take_request - a cancel's start's result; the request's connection
     // replaces the face's while it is under way, the layer having closed it
     // otherwise
     int
@@ -1095,7 +1121,7 @@ private:
 
 // 1.3    Swapping
 //------------------------------------------------------------------------------
-// swapping -- the two connections, or statements, trade places, as std::swap
+// swapping - the two connections, or statements, trade places, as std::swap
 // would have them, for code that swaps unqualified
 inline void
 swap(
@@ -1124,7 +1150,6 @@ swap(
 // 2.  COST
 //==============================================================================
 
-
 // 2.1    Sizes and moves
 //------------------------------------------------------------------------------
 // the face is its handle, and a statement its own, and from C++11 each moves
@@ -1144,12 +1169,10 @@ D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<mariadb>::value) &&
                  "face::mariadb moves without throwing");
 #endif  // D_MOVE_ENABLED
 
-
 }  // namespace face
 }  // namespace db
 }  // namespace djinterp
 
-
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_DB_MARIADB_MARIADB_FACE_HPP
+#endif  // DJINTERP_DB_MARIADB_FACE_HPP

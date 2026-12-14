@@ -14,6 +14,26 @@
 * the server keeps current, reporting every change; libpq quotes values for
 * the encoding it last reported.
 *
+* HOW TO USE
+* ----------
+*     d_postgres_set_search_path(db, "sales, public");
+*     d_postgres_set_statement_timeout(db, 5000);
+*     d_postgres_set_isolation_level(db, D_POSTGRES_ISOLATION_SERIALIZABLE);
+*
+*   Each setter has its getter; d_postgres_set_parameter reaches any other
+* run-time parameter.
+*
+* OPTIONS
+* -------
+*   enum dj_postgres_isolation, for the session.
+*
+* CONFIGURATION
+* -------------
+*   cfg_postgres_connection.h chooses the client encoding and
+* client_min_messages a connection starts with. cfg_postgres_common.h's
+* D_CFG_POSTGRES builds the layer over libpq (1) or as stubs that answer
+* D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_settings.h
 * link(s):   TBA
@@ -35,12 +55,12 @@ TABLE OF CONTENTS
     6.  Any parameter
 */
 
-#ifndef DJINTERP_C_DB_POSTGRES_POSTGRES_SETTINGS_H
-#define DJINTERP_C_DB_POSTGRES_POSTGRES_SETTINGS_H 1
+#ifndef DJINTERP_C_DB_POSTGRES_SETTINGS_H
+#define DJINTERP_C_DB_POSTGRES_SETTINGS_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./postgres_common.h"  // pg_conn, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./postgres_common.h"       // pg_conn, the layer's results
 
 
 D_EXTERN_C_BEGIN
@@ -164,4 +184,4 @@ int d_postgres_get_parameter(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_SETTINGS_H
+#endif  // DJINTERP_C_DB_POSTGRES_SETTINGS_H

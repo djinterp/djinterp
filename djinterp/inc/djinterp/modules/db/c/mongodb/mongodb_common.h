@@ -62,6 +62,34 @@
 * D_DB_UNSUPPORTED (cfg_mongodb_common.h, D_CFG_MONGODB). The driver has no
 * calls that do not block, so the layer has none (ruling 11.26.6).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/c/mongodb/mongodb_common.h"
+*     if (rc == 11000)  // DuplicateKey
+*         ...
+*     printf("%s: %s\n", d_mongodb_error_name(db), d_mongodb_error_message(db));
+*     if (d_mongodb_error_has_label(db, "TransientTransactionError"))
+*         ...  // retry the transaction
+*
+*   Every module includes it; include it alone for the codes, the versions and
+* the features.
+*
+* OPTIONS
+* -------
+*   d_mongodb_supports asks the server for a feature by its enum
+* dj_mongodb_feature, and d_mongodb_server_topology reads its enum
+* dj_mongodb_topology. d_mongodb_set_log_level changes, for the whole process,
+* what the driver's log may print.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mongodb_common.h's D_CFG_MONGODB builds the layer over the C driver (1)
+* or as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* <mongoc/mongoc.h> can be found. D_CFG_MONGODB_LOG_LEVEL, 2 by default
+* (warnings and worse), is the log level the layer starts with; -1 leaves the
+* driver's handler alone. The floors, D_MONGODB_FLOOR_*, are driver 1.21 and
+* server 4.2.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_common.h
 * link(s):   TBA
@@ -114,13 +142,13 @@ TABLE OF CONTENTS
     2.  Errors
 */
 
-#ifndef DJINTERP_C_DB_MONGODB_MONGODB_COMMON_H
-#define DJINTERP_C_DB_MONGODB_MONGODB_COMMON_H 1
+#ifndef DJINTERP_C_DB_MONGODB_COMMON_H
+#define DJINTERP_C_DB_MONGODB_COMMON_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h"                             // framework root
-#include "../db_common.h"                                    // the vocabulary
-#include "../../config/c/mongodb/cfg_mongodb_common.h"                   // layer config
+#include "../../../../c/djinterp.h"                     // framework root
+#include "../db_common.h"                               // the vocabulary
+#include "../../config/c/mongodb/cfg_mongodb_common.h"  // layer config
 
 
 D_EXTERN_C_BEGIN
@@ -478,4 +506,4 @@ int d_mongodb_error_reply(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_MONGODB_MONGODB_COMMON_H
+#endif  // DJINTERP_C_DB_MONGODB_COMMON_H

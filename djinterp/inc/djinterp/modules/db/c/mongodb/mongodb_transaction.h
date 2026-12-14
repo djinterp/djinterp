@@ -27,6 +27,30 @@
 * mongodb_common.h). The layer runs no code of its caller's, so the retry is
 * the caller's loop, as core/db's is.
 *
+* HOW TO USE
+* ----------
+*     d_mongodb_begin_transaction(db);
+*     if (d_mongodb_insert_one(db, NULL, "orders", doc, NULL) != 0)
+*         d_mongodb_rollback(db);
+*     else
+*         d_mongodb_commit(db);
+*
+*   Every call on the handle runs in the open transaction until it ends; a
+* transaction needs a replica set, from MongoDB 4.0, or a sharded cluster, from
+* 4.2.
+*
+* OPTIONS
+* -------
+*   d_mongodb_begin_transaction_with takes the transaction's options as Extended
+* JSON: readConcern, writeConcern, readPreference and maxCommitTimeMS; without
+* them it takes the handle's.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mongodb_common.h's D_CFG_MONGODB builds the layer over the C driver (1)
+* or as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* <mongoc/mongoc.h> can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_transaction.h
 * link(s):   TBA
@@ -44,12 +68,12 @@ TABLE OF CONTENTS
     3.  State
 */
 
-#ifndef DJINTERP_C_DB_MONGODB_MONGODB_TRANSACTION_H
-#define DJINTERP_C_DB_MONGODB_MONGODB_TRANSACTION_H 1
+#ifndef DJINTERP_C_DB_MONGODB_TRANSACTION_H
+#define DJINTERP_C_DB_MONGODB_TRANSACTION_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./mongodb_common.h"  // dj_mongodb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./mongodb_common.h"        // dj_mongodb, the layer's results
 
 
 D_EXTERN_C_BEGIN
@@ -108,4 +132,4 @@ bool d_mongodb_in_failed_transaction(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_MONGODB_MONGODB_TRANSACTION_H
+#endif  // DJINTERP_C_DB_MONGODB_TRANSACTION_H

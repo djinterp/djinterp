@@ -20,10 +20,26 @@
 * release series. Sections 6 onward exist only when a client or a server
 * version is known; the last of them publishes the extra names the connection
 * layer uses.
-*   Settings live in cfg_env_db2.h: D_CFG_ENV_USING_DB2 includes the CLI
-* header, D_CFG_ENV_DB2_CUSTOM switches the client to manual detection, and
-* D_CFG_ENV_DB2_PLATFORM names the platform family. This header also includes
-* env_db.h, for the base database detection.
+*
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through
+* db2.hpp, which does, and read its flags with #if. D_ENV_DB2_HAS_* say what the
+* client and the target server can do, and D_ENV_DB2_IS_* which platform and
+* release. env_db.h, for the base detection, comes with it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_db2.h's: D_CFG_ENV_USING_DB2, 0 by default, includes the CLI header
+* named by D_CFG_ENV_DB2_C_PATH (<sqlcli1.h>). D_CFG_ENV_DB2_CUSTOM, 0 by
+* default, takes the client version from D_ENV_DB2_DETECTED_CLIENT_VERSION.
+* D_CFG_ENV_DB2_SERVER_VERSION names the target server's version, and
+* D_CFG_ENV_DB2_PLATFORM its family: LUW by default, z/OS or Db2 for i where
+* D_ENV_DB2_DETECTED_ZOS or D_ENV_DB2_DETECTED_ISERIES is defined.
 *
 *
 * path:      /inc/djinterp/modules/db/env/db2/env_db2.h
@@ -163,7 +179,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_DB2_ENV_DB2_H 1
 
 // djinterp
-#include "../../config/env/db2/cfg_env_db2.h"        // D_CFG_ENV_*
+#include "../../config/env/db2/cfg_env_db2.h"  // D_CFG_ENV_*
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

@@ -39,11 +39,12 @@
 #include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_common.h"  // results
 #include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_transaction.h"  // in_transaction
 #include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
-#include "../db_internal.h"       // the rows builder
+#include "../db_internal.h"      // the rows builder
 #include "./mongodb_internal.h"  // mongoc.h, the floor, the plumbing
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t,
-                                                         // UINT32_MAX
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
+                                                             // uint32_t,
+                                                             // UINT32_MAX
 
 
 //==============================================================================

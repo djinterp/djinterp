@@ -14,6 +14,29 @@
 *   The state comes from libpq, which the server updates with every reply, so
 * asking it costs no round trip.
 *
+* HOW TO USE
+* ----------
+*     d_postgres_begin_transaction(db, D_POSTGRES_TRANSACTION_SERIALIZABLE);
+*     d_postgres_create_savepoint(db, "step");
+*     if (d_postgres_exec(db, sql) != 0)
+*         d_postgres_rollback_to_savepoint(db, "step");
+*     d_postgres_commit(db);
+*
+*   d_postgres_in_failed_transaction says whether a failure has left the
+* transaction able only to roll back.
+*
+* OPTIONS
+* -------
+*   enum dj_postgres_transaction_mode: DEFAULT, the session's; READ_ONLY;
+* READ_COMMITTED, REPEATABLE_READ or SERIALIZABLE; or DEFERRABLE, a serializable
+* read-only transaction that waits for a safe snapshot.
+*
+* CONFIGURATION
+* -------------
+*   cfg_postgres_common.h's D_CFG_POSTGRES builds the layer over libpq (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be
+* found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_transaction.h
 * link(s):   TBA
@@ -36,12 +59,12 @@ TABLE OF CONTENTS
     1.  Savepoints
 */
 
-#ifndef DJINTERP_C_DB_POSTGRES_POSTGRES_TRANSACTION_H
-#define DJINTERP_C_DB_POSTGRES_POSTGRES_TRANSACTION_H 1
+#ifndef DJINTERP_C_DB_POSTGRES_TRANSACTION_H
+#define DJINTERP_C_DB_POSTGRES_TRANSACTION_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./postgres_common.h"  // pg_conn, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./postgres_common.h"       // pg_conn, the layer's results
 
 
 D_EXTERN_C_BEGIN
@@ -164,4 +187,4 @@ int d_postgres_rollback_to_savepoint(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_TRANSACTION_H
+#endif  // DJINTERP_C_DB_POSTGRES_TRANSACTION_H

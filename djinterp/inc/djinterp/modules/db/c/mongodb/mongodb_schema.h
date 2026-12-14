@@ -36,6 +36,27 @@
 * Existence and the lists are asked outside any transaction, which holds
 * none of them, and so do not see what the open one has made.
 *
+* HOW TO USE
+* ----------
+*     d_mongodb_create_collection(db, NULL, "orders", NULL, D_DB_IF_NOT_EXISTS);
+*     d_mongodb_create_index(db, NULL, "orders", "by_n", "{\"n\": 1}", NULL,
+*                            D_DB_UNIQUE);
+*     if (d_mongodb_has_collection(db, NULL, "orders"))
+*         ...
+*
+* OPTIONS
+* -------
+*   D_DB_IF_NOT_EXISTS and D_DB_IF_EXISTS make a create or a drop idempotent,
+* and D_DB_UNIQUE makes an index unique; D_MONGODB_DROP_TARGET lets a rename
+* replace a collection that is there. A collection's and an index's options are
+* Extended JSON.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mongodb_common.h's D_CFG_MONGODB builds the layer over the C driver (1)
+* or as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* <mongoc/mongoc.h> can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_schema.h
 * link(s):   TBA
@@ -69,17 +90,19 @@ TABLE OF CONTENTS
     3.  Listing
 */
 
-#ifndef DJINTERP_C_DB_MONGODB_MONGODB_SCHEMA_H
-#define DJINTERP_C_DB_MONGODB_MONGODB_SCHEMA_H 1
+#ifndef DJINTERP_C_DB_MONGODB_SCHEMA_H
+#define DJINTERP_C_DB_MONGODB_SCHEMA_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"      // D_DB_IF_*, D_DB_UNIQUE, D_DB_VENDOR_FLAGS,
-                               // dj_db_name_list, dj_db_rows
-#include "./mongodb_common.h"  // dj_mongodb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "../db_common.h"            // D_DB_IF_*, D_DB_UNIQUE,
+                                     // D_DB_VENDOR_FLAGS, dj_db_name_list,
+                                     // dj_db_rows
+#include "./mongodb_common.h"        // dj_mongodb, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 4.3's
-                                                 // floor, dj_db_rows's
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 4.3's floor,
+                                                      // dj_db_rows's
+
 
 D_EXTERN_C_BEGIN
 
@@ -355,4 +378,4 @@ int d_mongodb_describe_indexes(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_MONGODB_MONGODB_SCHEMA_H
+#endif  // DJINTERP_C_DB_MONGODB_SCHEMA_H

@@ -9,6 +9,27 @@
 * (D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION, 25001); ANALYZE and REINDEX
 * can, save REINDEX CONCURRENTLY.
 *
+* HOW TO USE
+* ----------
+*     int64_t bytes;
+*     d_postgres_vacuum(db, NULL, "orders", D_POSTGRES_ANALYZE);
+*     d_postgres_reindex(db, NULL, "orders", 0);
+*     d_postgres_table_size(db, NULL, "orders", &bytes);
+*
+*   A NULL schema is the search path's.
+*
+* OPTIONS
+* -------
+*   d_postgres_vacuum takes D_POSTGRES_FULL, to rewrite the table compactly, and
+* D_POSTGRES_ANALYZE; d_postgres_reindex takes D_POSTGRES_CONCURRENTLY, from
+* PostgreSQL 12.
+*
+* CONFIGURATION
+* -------------
+*   cfg_postgres_common.h's D_CFG_POSTGRES builds the layer over libpq (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be
+* found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_maintenance.h
 * link(s):   TBA
@@ -26,15 +47,16 @@ TABLE OF CONTENTS
     3.  Sizes
 */
 
-#ifndef DJINTERP_C_DB_POSTGRES_POSTGRES_MAINTENANCE_H
-#define DJINTERP_C_DB_POSTGRES_POSTGRES_MAINTENANCE_H 1
+#ifndef DJINTERP_C_DB_POSTGRES_MAINTENANCE_H
+#define DJINTERP_C_DB_POSTGRES_MAINTENANCE_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./postgres_common.h"  // pg_conn, the layer's results and flags
+#include "../../../../c/djinterp.h"  // framework root
+#include "./postgres_common.h"       // pg_conn, the layer's results and flags
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // int64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -128,4 +150,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_MAINTENANCE_H
+#endif  // DJINTERP_C_DB_POSTGRES_MAINTENANCE_H

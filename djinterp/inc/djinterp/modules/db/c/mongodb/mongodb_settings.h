@@ -26,6 +26,28 @@
 * not JSON. Each `get` writes its answer only on success, released with
 * d_db_free.
 *
+* HOW TO USE
+* ----------
+*     d_mongodb_set_write_concern(db, "{\"w\": \"majority\"}");
+*     d_mongodb_set_read_concern(db, "{\"level\": \"majority\"}");
+*     d_mongodb_set_max_time_ms(db, 5000);
+*     d_mongodb_set_document_format(db, D_MONGODB_JSON_RELAXED);
+*
+*   Each setter has its getter; each setting is the handle's.
+*
+* OPTIONS
+* -------
+*   enum dj_mongodb_document_format: D_MONGODB_JSON_CANONICAL,
+* D_MONGODB_JSON_RELAXED or D_MONGODB_BSON. A write concern of w: 0 is refused,
+* since the layer reports what every write did.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mongodb_common.h's D_CFG_MONGODB_DOCUMENT_FORMAT is the document format
+* a handle starts with. cfg_mongodb_common.h's D_CFG_MONGODB builds the layer
+* over the C driver (1) or as stubs that answer D_DB_UNSUPPORTED (0), by default
+* whether <mongoc/mongoc.h> can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_settings.h
 * link(s):   TBA
@@ -45,15 +67,16 @@ TABLE OF CONTENTS
     5.  Time limit
 */
 
-#ifndef DJINTERP_C_DB_MONGODB_MONGODB_SETTINGS_H
-#define DJINTERP_C_DB_MONGODB_MONGODB_SETTINGS_H 1
+#ifndef DJINTERP_C_DB_MONGODB_SETTINGS_H
+#define DJINTERP_C_DB_MONGODB_SETTINGS_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./mongodb_common.h"  // dj_mongodb, dj_mongodb_document_format
+#include "../../../../c/djinterp.h"  // framework root
+#include "./mongodb_common.h"        // dj_mongodb, dj_mongodb_document_format
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 1.5's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 1.5's floor;
+                                                      // int64_t
+
 
 D_EXTERN_C_BEGIN
 
@@ -137,4 +160,4 @@ int64_t d_mongodb_get_max_time_ms(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_MONGODB_MONGODB_SETTINGS_H
+#endif  // DJINTERP_C_DB_MONGODB_SETTINGS_H

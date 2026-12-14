@@ -9,12 +9,33 @@
 * dconfig.h umbrella: reached from here, that re-entered env detection
 * before it had finished.
 *
-*   targets:  env/db/mariadb/env_mariadb.h, through
-*             env/db/mysql/env_mysql_common.h -> D_CFG_ENV_USING_MARIADB,
-*             D_CFG_ENV_MARIADB_C_PATH, _CPP_PATH, _CUSTOM
-*             modules/db/c/mariadb/cfg_mariadb_common.h ->
-*             D_CFG_ENV_USING_MARIADB, D_CFG_ENV_MARIADB_C_PATH
+*   targets:  modules/db/env/mariadb/env_mariadb.h, through
+*             modules/db/env/mysql/env_mysql_common.h
+*             -> D_CFG_ENV_USING_MARIADB, D_CFG_ENV_MARIADB_C_PATH,
+*                _CPP_PATH, _CUSTOM
+*             modules/db/config/c/mariadb/cfg_mariadb_common.h
+*             -> D_CFG_ENV_USING_MARIADB, D_CFG_ENV_MARIADB_C_PATH
 *   requires: cfg_common.h (D_CFG_IS_BOOL, D_CFG_CUSTOM, user overrides)
+*
+* HOW TO USE
+* ----------
+*   Not included by a caller: env_mysql_common.h includes it, for env_mariadb.h,
+* and so do cfg_mariadb_common.h and dconfig.h. Set a knob before the first of
+* them, with -D, in cfg_custom.h or in the including file.
+*
+* OPTIONS
+* -------
+*   None: detection is fixed when the build compiles.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_USING_MARIADB: 0, the default, includes no vendor header, and the
+* client reads as absent; 1 includes the client header named by
+* D_CFG_ENV_MARIADB_C_PATH (<mysql.h>), and in C++ the one named by
+* D_CFG_ENV_MARIADB_CPP_PATH (<mariadb/conncpp.hpp>). D_CFG_ENV_MARIADB_CUSTOM:
+* 0 detects the version from the vendor's macros; 1 takes pre-defined results,
+* and is the default wherever one of them is defined first. The MariaDB layer
+* turns D_CFG_ENV_USING_MARIADB on for its own sources (cfg_mariadb_common.h).
 *
 *
 * path:      /inc/djinterp/modules/db/config/env/mariadb/cfg_env_mariadb.h
@@ -44,7 +65,8 @@ TABLE OF CONTENTS
 // cfg_common.h, never the dconfig.h umbrella: it picks up user overrides
 // itself, and the umbrella, reached from here, re-entered env detection
 // before it had finished
-#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h"  // D_CFG_* helpers,
+                                               // user overrides
 
 
 //==============================================================================

@@ -48,6 +48,30 @@
 *     interval, inet, cidr, macaddr, bit, bit
 *     varying, money, unknown, void, and any other  D_DB_TYPE_NONE
 *
+* HOW TO USE
+* ----------
+*     int64_t n;
+*     char*   name;
+*     d_postgres_execf(db, "INSERT INTO t (name) VALUES (%Q)", input);
+*     d_postgres_query_int64(db, &n, "SELECT count(*) FROM t");
+*     d_postgres_query_textf(db, &name, "SELECT name FROM %I LIMIT 1", table);
+*     d_db_free(name);
+*
+*   d_postgres_query_rows returns every row as a struct dj_db_rows, which
+* d_db_rows_free releases; d_postgres_query_rows_params takes $1, $2 and on as
+* values.
+*
+* OPTIONS
+* -------
+*   The `f` forms read the format dialect the MariaDB layer shares: %Q a value,
+* %I a name, %T a qualified name.
+*
+* CONFIGURATION
+* -------------
+*   cfg_postgres_common.h's D_CFG_POSTGRES builds the layer over libpq (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be
+* found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_query.h
 * link(s):   TBA
@@ -67,17 +91,18 @@ TABLE OF CONTENTS
     5.  Quoting
 */
 
-#ifndef DJINTERP_C_DB_POSTGRES_POSTGRES_QUERY_H
-#define DJINTERP_C_DB_POSTGRES_POSTGRES_QUERY_H 1
+#ifndef DJINTERP_C_DB_POSTGRES_QUERY_H
+#define DJINTERP_C_DB_POSTGRES_QUERY_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./postgres_common.h"  // pg_conn, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./postgres_common.h"       // pg_conn, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // int64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -302,4 +327,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_QUERY_H
+#endif  // DJINTERP_C_DB_POSTGRES_QUERY_H

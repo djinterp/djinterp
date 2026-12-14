@@ -12,23 +12,45 @@
 * describes the columns, exists() asks after the table, and create_table(),
 * drop_table(), rename_table(), truncate_table() and the alter_ members
 * change it.
-*   commit() writes the cache back as one unit: in a transaction of its own,
-* or, inside one the program began, under a savepoint, so that a failure
-* leaves the database as it was and the program's transaction usable. With
-* a primary key it is differential: each row read stays the row of the
-* database it was read as (table_row), so a row the cache no longer holds is
-* deleted, a changed row is updated - its key too, in place, so that the
-* key's ON UPDATE rules apply, not its ON DELETE ones - a new row is
-* inserted, and no other row is touched. Without one it replaces the rows refresh() read -
-* those the filter selected, or every row - and refuses rows read a page
-* at a time, which it could not name. Rows the cache never read are
-* inserted. A NULL in a column that refuses NULL, or in a key, is left out
-* of the row's INSERT, so that the column's default, identity or sequence
-* fills it, and a generated column is never written; the cache is then read
-* again, to hold what the database chose or computed.
+*   commit() writes the cache back as one unit: in a transaction of its own, or,
+* inside one the program began, under a savepoint, so that a failure leaves the
+* database as it was and the program's transaction usable. With a primary key it
+* is differential: each row read stays the row of the database it was read as
+* (table_row), so a row the cache no longer holds is deleted, a changed row is
+* updated - its key too, in place, so that the key's ON UPDATE rules apply, not
+* its ON DELETE ones - a new row is inserted, and no other row is touched.
+* Without one it replaces the rows refresh() read - those the filter selected,
+* or every row - and refuses rows read a page at a time, which it could not
+* name. Rows the cache never read are inserted. A NULL in a column that refuses
+* NULL, or in a key, is left out of the row's INSERT, so that the column's
+* default, identity or sequence fills it, and a generated column is never
+* written; the cache is then read again, to hold what the database chose or
+* computed.
 *   The table is a concrete class, nothing in it virtual: a vendor's table
 * (sqlite_table, mysql_table, mariadb_table, postgres_table) derives from
 * it, adds what its vendor has, and is used through its own type.
+*
+* HOW TO USE
+* ----------
+*     database_table<sqlite::sqlite_connection> people(db, "people");
+*     people.refresh();
+*     people.update_cell(0, 1, value(std::string("Ada")));
+*     people.remove_row(2);
+*     people.commit();
+*
+*   insert_row adds a row; set_where, set_order and set_limit choose the rows
+* refresh() reads.
+*
+* OPTIONS
+* -------
+*   sync_config's sync_policy: manual, the default, where refresh() alone reads
+* and commit() alone writes; on_access, on_modify or periodic. table_kind: a
+* table, or a view, which refuses changes.
+*
+* CONFIGURATION
+* -------------
+*   C++17, below which the header compiles to nothing; it has no knob of its
+* own.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/database_table.hpp
@@ -97,16 +119,20 @@ TABLE OF CONTENTS
 #include <variant>           // std::visit, std::monostate
 #include <vector>            // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "db_face.hpp"   // face::string_arg, face::column_list,
-                                    // dj_db_column, the D_DB_* codes
-#include "../../../cpp/meta/type_traits.hpp" // is_detected
-#include "./database.hpp"           // value, field_type, database_type,
-                                    // quote_identifier, transaction
-#include "./database_statement.hpp" // buffered_result_set
+#include "../../../cpp/djinterp.hpp"          // framework root
+#include "db_face.hpp"                        // face::string_arg,
+                                              // face::column_list,
+                                              // dj_db_column, the D_DB_* codes
+#include "../../../cpp/meta/type_traits.hpp"  // is_detected
+#include "./database.hpp"                     // value, field_type,
+                                              // database_type,
+                                              // quote_identifier, transaction
+#include "./database_statement.hpp"           // buffered_result_set
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, int32_t,
-                                                // uint8_t, uint64_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
+                                                       // int32_t, uint8_t,
+                                                       // uint64_t
+
 
 NS_DJINTERP
 NS_DB

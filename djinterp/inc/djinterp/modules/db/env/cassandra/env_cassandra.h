@@ -19,10 +19,26 @@
 * release series. Sections 5 onward exist only when a driver or a server
 * version is known; the last of them publishes the flattened D_ENV_CASSANDRA_*
 * vocabulary that cassandra.hpp consumes.
-*   Settings live in cfg_env_cassandra.h: D_CFG_ENV_USING_CASSANDRA includes
-* the driver header, and D_CFG_ENV_CASS_CUSTOM switches the driver to manual
-* detection. This header also includes env_db.h, for the base database
-* detection.
+*
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through
+* cassandra.hpp, which does, and read its flags with #if. D_ENV_CASS_HAS_* say
+* what the driver and the target server can do, and D_ENV_CASSANDRA_* are the
+* names cassandra.hpp reads. env_db.h, for the base detection, comes with it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_cassandra.h's: D_CFG_ENV_USING_CASSANDRA, 0 by default, includes the
+* driver header named by D_CFG_ENV_CASSANDRA_C_PATH (<cassandra.h>).
+* D_CFG_ENV_CASS_CUSTOM, 0 by default, takes the driver version from
+* D_ENV_CASS_DETECTED_DRIVER_VERSION in place of the driver's macros.
+* D_CFG_ENV_CASS_SERVER_VERSION names the target server's version; DSE and Astra
+* are named by D_ENV_CASS_DETECTED_DSE and D_ENV_CASS_DETECTED_ASTRA.
 *
 *
 * path:      /inc/djinterp/modules/db/env/cassandra/env_cassandra.h
@@ -184,7 +200,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_CASSANDRA_ENV_CASSANDRA_H 1
 
 // djinterp
-#include "../../config/env/cassandra/cfg_env_cassandra.h"        // D_CFG_ENV_*
+#include "../../config/env/cassandra/cfg_env_cassandra.h"  // D_CFG_ENV_*
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

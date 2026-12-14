@@ -16,6 +16,27 @@
 *   In memory a database can be bytes: a database of the connection copied
 * out as its file would hold it, and bytes put in a database's place.
 *
+* HOW TO USE
+* ----------
+*     d_sqlite_attach_database(db, "archive.db", "archive");
+*     if (d_sqlite_has_database(db, "archive"))
+*         d_sqlite_query_int64(db, &n, "SELECT count(*) FROM archive.t");
+*     d_sqlite_detach_database(db, "archive");
+*
+*   d_sqlite_create_database_file, d_sqlite_is_database_file and
+* d_sqlite_delete_database_file work on files, with no connection.
+*
+* OPTIONS
+* -------
+*   The file calls take D_DB_IF_NOT_EXISTS and D_DB_IF_EXISTS;
+* d_sqlite_deserialize's _read_only opens the bytes read-only.
+*
+* CONFIGURATION
+* -------------
+*   cfg_sqlite_common.h's D_CFG_SQLITE builds the layer over SQLite (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether sqlite3.h can be
+* found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_database.h
 * link(s):   TBA
@@ -41,13 +62,13 @@ TABLE OF CONTENTS
     2.  Deserializing
 */
 
-#ifndef DJINTERP_C_DB_SQLITE_SQLITE_DATABASE_H
-#define DJINTERP_C_DB_SQLITE_SQLITE_DATABASE_H 1
+#ifndef DJINTERP_C_DB_SQLITE_DATABASE_H
+#define DJINTERP_C_DB_SQLITE_DATABASE_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"     // dj_db_name_list, D_DB_IF_*
-#include "./sqlite_common.h"  // sqlite3, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "../db_common.h"            // dj_db_name_list, D_DB_IF_*
+#include "./sqlite_common.h"         // sqlite3, the layer's results
 
 
 D_EXTERN_C_BEGIN
@@ -267,4 +288,4 @@ int d_sqlite_deserialize(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_SQLITE_SQLITE_DATABASE_H
+#endif  // DJINTERP_C_DB_SQLITE_DATABASE_H

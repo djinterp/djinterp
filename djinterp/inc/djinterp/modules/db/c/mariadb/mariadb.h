@@ -15,6 +15,34 @@
 * where there is neither, as stubs that report D_DB_UNSUPPORTED
 * (D_CFG_MARIADB).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/c/mariadb/mariadb.h"
+*     struct dj_mariadb_options opts = { "localhost", "app", secret, "shop" };
+*     struct dj_mariadb*        db;
+*     int64_t                   n;
+*     if (d_mariadb_connect(&opts, &db) == 0)
+*     {
+*         d_mariadb_query_int64(db, &n, "SELECT COUNT(*) FROM orders");
+*         d_mariadb_close(db);
+*     }
+*
+*   Each call returns 0 or the server's error number, which
+* d_mariadb_error_message describes.
+*
+* OPTIONS
+* -------
+*   Those of its modules: each module header lists its own.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mariadb_common.h's D_CFG_MARIADB builds the layer over a MySQL-protocol
+* client (1) or as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* the client's mysql.h can be found. D_CFG_MARIADB_CHARSET, "utf8mb4" by
+* default, is the character set the layer asks for, and
+* cfg_mariadb_connection.h's D_CFG_MARIADB_CONNECT_TIMEOUT_S its connect
+* timeout.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb.h
 * link(s):   TBA
@@ -22,8 +50,8 @@
 *                                                            revised: 2026.10.15
 *******************************************************************************/
 
-#ifndef DJINTERP_C_DB_MARIADB_MARIADB_H
-#define DJINTERP_C_DB_MARIADB_MARIADB_H 1
+#ifndef DJINTERP_C_DB_MARIADB_H
+#define DJINTERP_C_DB_MARIADB_H 1
 
 // djinterp
 #include "./mariadb_common.h"       // foundation: client, servers, errors
@@ -32,11 +60,9 @@
                                     // quoting
 #include "./mariadb_statement.h"    // prepare, bind, execute, finalize
 #include "./mariadb_database.h"     // databases, the current database
-#include "./mariadb_schema.h"       // tables, columns, indexes, views,
-                                    // triggers
+#include "./mariadb_schema.h"       // tables, columns, indexes, views, triggers
 #include "./mariadb_transaction.h"  // begin, commit, rollback, savepoints
-#include "./mariadb_settings.h"     // autocommit, isolation, session
-                                    // variables
+#include "./mariadb_settings.h"     // autocommit, isolation, session variables
 #include "./mariadb_maintenance.h"  // analyze, optimize, check, checksum
 
-#endif  // DJINTERP_C_DB_MARIADB_MARIADB_H
+#endif  // DJINTERP_C_DB_MARIADB_H
