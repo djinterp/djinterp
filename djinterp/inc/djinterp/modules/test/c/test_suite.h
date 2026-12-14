@@ -70,7 +70,11 @@
 * --repeat=N, --repeat-until=all|failure, --update, --timeout-ms=N,
 * --timeout-mode=after|watchdog|isolate, --no-listeners,
 * --hook-failure=skip|fail|stop, --paused-tests=report|omit,
-* --array-diffs=N, --report-junit=PATH and --help.
+* --array-diffs=N, --report-junit=PATH and --help; and, for a report
+* builder (output/test_report_runner.h), the document it writes:
+* --document=pdf|html|markdown|tex|text|wiki|xml, --split=whole-run|per-module
+* and --output-file=PATH. The spec runner writes no document, and leaves
+* those three alone.
 *   A run tells its listeners what happens in it, as the event alphabet's
 * kinds (test_event.h); runs the hooks a spec gives its modules and blocks;
 * can be paused and resumed; holds each test to a time limit; and compares
@@ -90,7 +94,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -143,6 +147,9 @@ TABLE OF CONTENTS
          1.  D_TEST_SUITE_NODE_MODULE
          2.  D_TEST_SUITE_NODE_BLOCK
          3.  D_TEST_SUITE_NODE_TEST
+    11. Documents
+         1.  D_TEST_SUITE_SPLIT_WHOLE_RUN
+         2.  D_TEST_SUITE_SPLIT_PER_MODULE
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -214,6 +221,7 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"                   // framework root
 #include "../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 #include "../../../env/env.h"                       // D_ENV_OS_*, D_ENV_PP_*
+#include "../../../c/util/document/document_format.h"  // dj_doc_format
 #include "../config/c/cfg_test_suite.h"            // the knobs
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
@@ -460,6 +468,20 @@ struct dj_ostream;
 //   constant: a listener's node is a test.
 #define D_TEST_SUITE_NODE_TEST    2
 
+// 1.11   Documents
+//------------------------------------------------------------------------------
+// 1.11.1
+// D_TEST_SUITE_SPLIT_WHOLE_RUN
+//   constant: a report builder writes one document for the whole run. The
+// default.
+#define D_TEST_SUITE_SPLIT_WHOLE_RUN   0
+
+// 1.11.2
+// D_TEST_SUITE_SPLIT_PER_MODULE
+//   constant: a report builder writes one document for each module, each
+// with the run's cover.
+#define D_TEST_SUITE_SPLIT_PER_MODULE  1
+
 
 //==============================================================================
 // 2.  TYPES
@@ -513,6 +535,12 @@ struct dj_test_summary
 // how a paused run reports; array_diffs how many differences an
 // arrays-equal failure lists. report_junit, a path or "-" for stdout, is
 // read by d_test_run_modules, which writes the run's JUnit report there.
+//   document, split and output_file are a report builder's
+// (output/test_report_runner.h), as the C++ builder's option set has them:
+// the document's format, an enum dj_doc_format (text, the default, writes
+// none; pdf writes a PDF), one for the run or one a module
+// (D_TEST_SUITE_SPLIT_*), and the path of a whole run's document or of the
+// container it is packed in, or NULL for its name by pattern.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -536,6 +564,9 @@ struct dj_test_suite_options
     int                paused_tests;     // D_TEST_SUITE_PAUSED_*
     size_t             array_diffs;      // differences listed, 1 to 64
     const char*        report_junit;     // a JUnit report's path, or "-"
+    int                document;         // a builder's dj_doc_format
+    int                split;            // D_TEST_SUITE_SPLIT_*
+    const char*        output_file;      // a builder's document's path
 };
 
 // 2.3    Specs

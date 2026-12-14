@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -174,6 +174,9 @@ struct dj_test_desc_options_record
     int           paused_tests;
     size_t        array_diffs;
     const char*   report_junit;
+    int           document;
+    int           split;
+    const char*   output_file;
 };
 
 // dj_test_desc_case_record
@@ -282,6 +285,9 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, paused_tests),
         D_TEST_DESC_ROW(dj_test_suite_options, options, array_diffs),
         D_TEST_DESC_ROW(dj_test_suite_options, options, report_junit),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, document),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, split),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, output_file),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),

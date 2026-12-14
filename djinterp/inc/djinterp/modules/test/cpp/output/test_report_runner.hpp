@@ -92,7 +92,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -1308,6 +1308,13 @@ private:
     {
         const std::vector<DPendingDoc> docs = m_render_documents();
         std::vector<std::string>       written{};
+
+        // nothing to write: a run split by module with no module; a
+        // container of nothing is no report, and none is named
+        if (docs.empty())
+        {
+            return written;
+        }
 
 #if defined(D_TEST_REPORT_ENABLE_ARCHIVE)
         // packaged into one container

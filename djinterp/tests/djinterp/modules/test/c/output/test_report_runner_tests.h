@@ -3,7 +3,8 @@
 *
 * The suite of DTest's C runner front end, test_report_runner.h: making and
 * configuring a builder, what each call records, the console it prints and
-* where that goes, finishing, the table runner and the checks of a value.
+* where that goes, finishing, the table runner, the checks of a value, and
+* the documents a run writes.
 *   The console is read back through a string ostream (the capture below),
 * or through a file where the test is about files. Exact texts are held
 * here for the cases a reader should see whole; the C++ suite's parity block
@@ -13,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_runner_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -26,6 +27,7 @@ TABLE OF CONTENTS
     1.  The builder
     2.  The console
     3.  Finishing
+    4.  The documents
 3.  SPEC
     ----
     1.  The provider
@@ -215,6 +217,21 @@ d_tests_test_report_runner_named_tests(void);
 bool
 d_tests_test_report_runner_value_checks(void);
 
+// 2.4    The documents
+//------------------------------------------------------------------------------
+
+bool
+d_tests_test_report_runner_document_options(void);
+
+bool
+d_tests_test_report_runner_document_setters(void);
+
+bool
+d_tests_test_report_runner_document_loose(void);
+
+bool
+d_tests_test_report_runner_document_packed(void);
+
 
 //==============================================================================
 // 3.  SPEC
@@ -285,6 +302,24 @@ static const struct dj_test_case_spec d_tests_report_runner_finish_rows[] =
                 "shown")
 };
 
+// d_tests_report_runner_document_rows
+//   constant: the documents block's rows.
+static const struct dj_test_case_spec d_tests_report_runner_document_rows[] =
+{
+    D_TEST_CASE(d_tests_test_report_runner_document_options,
+                "--document, --split and --output-file: defaults, every "
+                "format's name, refusals"),
+    D_TEST_CASE(d_tests_test_report_runner_document_setters,
+                "each call sets what it says; free keeps the options and "
+                "the packaging"),
+    D_TEST_CASE(d_tests_test_report_runner_document_loose,
+                "a PDF of the run, one a module by pattern, none for other "
+                "formats, none written said"),
+    D_TEST_CASE(d_tests_test_report_runner_document_packed,
+                "in a container, chosen or named for the report; compressed "
+                "with the codec's suffix")
+};
+
 // d_tests_test_report_runner_blocks
 //   constant: the suite's blocks.
 static const struct dj_test_block_spec d_tests_test_report_runner_blocks[] =
@@ -312,6 +347,15 @@ static const struct dj_test_block_spec d_tests_test_report_runner_blocks[] =
       d_tests_report_runner_finish_rows,
       sizeof(d_tests_report_runner_finish_rows) /
           sizeof(d_tests_report_runner_finish_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL },
+    { "documents",
+      "the documents a run writes, and the options that choose them",
+      d_tests_report_runner_document_rows,
+      sizeof(d_tests_report_runner_document_rows) /
+          sizeof(d_tests_report_runner_document_rows[0]),
       NULL,
       NULL,
       NULL,

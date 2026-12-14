@@ -18,10 +18,18 @@
 * set_file); `stream`; the console stream (d_test_suite_console). The rest of
 * the options are a suite's, and the builder leaves them alone.
 *
-*   WHAT IS NOT HERE YET. The C++ builder also renders and writes the report
-* as a document (a PDF, one for the run or one a module, loose or packaged).
-* Whether the C face does too waits on a ruling; until then a C builder's run
-* is console only, as the C++ builder's is below C++17.
+*   THE DOCUMENTS. Once the assessment is printed, finish writes the
+* documents the options ask for, as the C++ builder does: with `document`
+* D_DOC_FORMAT_PDF, the report as a PDF (test_report_pdf.h), one for the run
+* or one a module (`split`), named by `output_file` or by the builder's
+* file-name pattern, and written loose, compressed or in one container, as
+* its packaging says (test_packaging.h). The console names each file
+* written, or says that none was. Any other format writes nothing, as in
+* the C++.
+*   Where the faces differ: the C builder always has packaging, which the
+* C++ builder has only under D_TEST_REPORT_ENABLE_ARCHIVE; and the C suites'
+* options have no silent level, so a run whose console is on always says
+* when no document was written.
 *
 *   MEMORY. A result the builder could not record (memory ran out) is still
 * printed, but is lost from the report; the builder remembers it, the
@@ -42,6 +50,7 @@
 *     d_test_report_builder_open_unit(&rb, "tokens", NULL);
 *     D_TEST_REPORT_CHECK_UINT(&rb, token_count(&tokens), 4u);
 *     d_test_report_builder_close_unit(&rb);
+*     d_test_report_builder_use_pdf(&rb, "nightly.pdf");
 *
 *     code = d_test_report_builder_finish(&rb);
 *     d_test_report_builder_free(&rb);
@@ -53,12 +62,15 @@
 * -------
 *   A struct dj_test_suite_options, as above: d_test_report_builder_init
 * starts from d_test_suite_options_init's, d_test_report_builder_init_with
-* from the caller's.
+* from the caller's; its document, split and output_file choose the
+* documents. The builder's own: its file-name pattern, and its packaging, a
+* struct dj_output_config whose defaults are DTest's knobs.
 *
 * CONFIGURATION
 * -------------
 *   D_TEST_REPORT_RULE_COLS sets the console rule's width (80), as it does
-* for the C++ face. No D_CFG_* knob reaches this header.
+* for the C++ face. cfg_test_output.h's knobs choose a new builder's
+* packaging.
 *
 *
 * path:      /inc/djinterp/modules/test/c/output/test_report_runner.h
@@ -75,6 +87,7 @@ TABLE OF CONTENTS
     1.  Making and configuring
     2.  Recording
     3.  Finishing
+    4.  The documents
 2.  RUNNING A TABLE OF TESTS
     ------------------------
 3.  CHECKS OF A VALUE
@@ -89,6 +102,8 @@ TABLE OF CONTENTS
 #include <stdio.h>   // FILE
 // djinterp
 #include "../../../../c/djinterp.h"  // framework root
+#include "../../../../c/dstring.h"   // dj_string
+#include "../../../../c/util/output/output_packaging.h"  // dj_output_config
 #include "../test_suite.h"           // dj_test_suite_options, fn_test_case
 #include "../test_common.h"          // dj_test_int, dj_test_uint
 #include "./test_report.h"           // dj_test_report
@@ -131,6 +146,10 @@ struct dj_test_report_builder
     bool                         unit_dropped;    // the unit last asked for
                                                   // could not be had
     bool                         lost;            // a result was not recorded
+    struct dj_string             file_name_pattern;  // names each document,
+                                                     // when set
+    struct dj_output_config      packaging;          // how the documents are
+                                                     // packed
 };
 
 // 1.1    Making and configuring
@@ -437,9 +456,10 @@ d_test_report_builder_close_unit(
 //------------------------------------------------------------------------------
 
 /**
- * @brief Prints each module's box of results, the summary across modules,
- *        the overall assessment and a last tally of unit tests, then flushes
- *        the console.
+ * @brief Prints each module's box of results, the summary across modules
+ *        and the overall assessment, writes the documents the options ask
+ *        for and names them, then prints a last tally of unit tests and
+ *        flushes the console.
  *
  * @param[in,out] _builder  the builder.
  * @return the process's exit code: 0 when the whole run passed, every
@@ -452,6 +472,99 @@ d_test_report_builder_close_unit(
 int
 d_test_report_builder_finish(
     struct dj_test_report_builder* _builder
+);
+
+// 1.4    The documents
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Chooses the PDF document and, when given, its path: the one call
+ *        a runner needs to have finish write a PDF.
+ *
+ * @param[in,out] _builder      the builder; `NULL` is ignored.
+ * @param[in]     _output_file  the path, kept, not copied; `NULL` or "" to
+ *                              leave the path as it is.
+ */
+void
+d_test_report_builder_use_pdf(
+    struct dj_test_report_builder* _builder,
+    const char*                    _output_file
+);
+
+/**
+ * @brief Sets the document to write: the options' `document`.
+ *
+ * @param[in,out] _builder  the builder; `NULL` is ignored.
+ * @param[in]     _format   an enum dj_doc_format; only D_DOC_FORMAT_PDF
+ *                          writes one.
+ */
+void
+d_test_report_builder_set_document(
+    struct dj_test_report_builder* _builder,
+    int                            _format
+);
+
+/**
+ * @brief Sets the document's path: the options' `output_file`, a whole
+ *        run's document's or the container's.
+ *
+ * @param[in,out] _builder      the builder; `NULL` is ignored.
+ * @param[in]     _output_file  the path, kept, not copied; `NULL` for none.
+ */
+void
+d_test_report_builder_set_output_file(
+    struct dj_test_report_builder* _builder,
+    const char*                    _output_file
+);
+
+/**
+ * @brief Chooses one document for the whole run or one a module: the
+ *        options' `split`.
+ *
+ * @param[in,out] _builder  the builder; `NULL` is ignored.
+ * @param[in]     _split    D_TEST_SUITE_SPLIT_*.
+ */
+void
+d_test_report_builder_set_split(
+    struct dj_test_report_builder* _builder,
+    int                            _split
+);
+
+/**
+ * @brief Sets the pattern each document's file is named by, folded through
+ *        test_report.h's d_test_report_file_name when the documents are
+ *        written ({module}, {index}, {title}, {date}, {time}, {ext}).
+ *
+ * @warning Allocates.
+ *
+ * @param[in,out] _builder  the builder.
+ * @param[in]     _pattern  the pattern, copied; `NULL` or "" for the
+ *                          default, "{module}.{ext}".
+ * @return `false` when `_builder` is `NULL` or memory could not be had; the
+ *         pattern is then as it was.
+ */
+bool
+d_test_report_builder_set_file_name_pattern(
+    struct dj_test_report_builder* _builder,
+    const char*                    _pattern
+);
+
+/**
+ * @brief Sets how the documents are packed: loose, compressed with a
+ *        codec, or in one container, and each one's tuning.
+ *
+ * @param[in,out] _builder    the builder; `NULL` is ignored.
+ * @param[in]     _packaging  the packaging, copied; `NULL` for DTest's
+ *                            defaults (d_test_report_packaging_init). Its
+ *                            naming and its container's name are the
+ *                            builder's: each document keeps its name, and
+ *                            the container is "report" with its format's
+ *                            extension unless `output_file` names it.
+ */
+void
+d_test_report_builder_set_packaging(
+    struct dj_test_report_builder* _builder,
+    const struct dj_output_config* _packaging
 );
 
 
