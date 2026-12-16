@@ -11,9 +11,9 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests_json.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
-#include "./ostream_template_tests.h"  // the shared checks and helpers
+#include "./ostream_template_tests.h"  // corresponding header
 // std
 #include <float.h>   // DBL_MAX, DBL_MIN
 #include <locale.h>  // setlocale, LC_NUMERIC

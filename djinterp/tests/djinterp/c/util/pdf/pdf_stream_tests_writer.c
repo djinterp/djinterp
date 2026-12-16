@@ -18,10 +18,10 @@
 * path:      /tests/djinterp/c/util/pdf/pdf_stream_tests_writer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
-#include "./pdf_stream_tests.h"  // the suite's entry points, DTest's C face
+#include "./pdf_stream_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, offsetof
 #include <stdio.h>   // FILE, fread

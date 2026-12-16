@@ -22,7 +22,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 *                                                            revised: 2026.12.15
 *******************************************************************************/
-#include "./ostream_template_tests.h"  // the suite's helpers, DTest's C face
+#include "./ostream_template_tests.h"  // corresponding header
 // std
 #include <errno.h>   // EINVAL, ENOENT
 #include <math.h>    // HUGE_VAL

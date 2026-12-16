@@ -10,7 +10,7 @@
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "./text_template_tests.h"                               // d_tests_text_template_new, dj_test_suite
+#include "./text_template_tests.h"                               // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 #include "../../../../inc/djinterp/c/text/text_template.h"       // dj_text_template_error
 #include "../../../../inc/djinterp/c/string_fn.h"                // d_strdup

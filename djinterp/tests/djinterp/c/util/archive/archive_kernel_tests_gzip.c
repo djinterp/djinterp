@@ -14,9 +14,9 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_gzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
-#include "./archive_kernel_tests.h"  // the suite's helpers
+#include "./archive_kernel_tests.h"  // corresponding header
 // std
 #include <stdlib.h>  // free
 #include <string.h>  // memcmp, memcpy, strlen
