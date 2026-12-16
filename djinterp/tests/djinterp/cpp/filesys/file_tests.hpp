@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/cpp/filesys/file_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_FS_FILE_TESTS_HPP_
@@ -148,6 +148,16 @@ bool fs_test_write(
 bool fs_test_contents_are(
     const DPath& _p,
     const char* _expect
+);
+
+// fs_test_size_now
+//   function: the bytes the system holds for the file at _p now, while a
+// stream may still have it open, or -1. On Windows it asks through a handle
+// that wants only the file's attributes, which no sharing mode refuses, so a
+// file a stream holds unshared (fopen_s opens one so) still answers;
+// elsewhere through a raw stat.
+long long fs_test_size_now(
+    const DPath& _p
 );
 
 // fs_test_exists
