@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/make/test_dmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake.h"  // corresponding header
 // std
@@ -44,8 +44,8 @@
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake_doc.h"  // dj_make_doc
 
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 
 //==============================================================================
@@ -65,12 +65,12 @@ d_tests_check(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // a failed check is named, so a green run says what it checked
     if (!_condition)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n",
                _what);
     }
@@ -1856,7 +1856,7 @@ d_tests_corpus(
 //==============================================================================
 
 // the pieces random text is made of
-static const char* const g_pieces[] =
+static const char* const dj_internal_pieces[] =
 {
     "x", "$(Y)", "a b", "#", ";", ":", "=", "\\", "\n", "", "\t@echo hi",
     "ifeq (a,b)", "endif", "else", "define Z", "endef", ".if 1", ".endif",
@@ -1899,7 +1899,8 @@ d_tests_random_text(
 {
     const size_t count  = 1u + d_tests_random(_state,
                                               3u);
-    const size_t pieces = sizeof(g_pieces) / sizeof(g_pieces[0]);
+    const size_t pieces = sizeof(dj_internal_pieces) /
+                          sizeof(dj_internal_pieces[0]);
 
     _out[0] = '\0';
 
@@ -1907,8 +1908,8 @@ d_tests_random_text(
     for (size_t at = 0; at < count; at++)
     {
         (void)strcat(_out,
-                     g_pieces[d_tests_random(_state,
-                                             pieces)]);
+                     dj_internal_pieces[d_tests_random(_state,
+                                                       pieces)]);
     }
 
     return;
@@ -2300,8 +2301,8 @@ main(
     d_tests_doc_statements();
     d_tests_doc_save((_argc > 1) ? _argv[1] : ".");
     printf("test_dmake: %d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

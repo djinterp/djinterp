@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dzip.h"  // corresponding header
 // std
@@ -23,8 +23,8 @@
 #include <string.h>  // memcmp, strcmp, strlen, strstr
 
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 /**
  * @brief Counts one check, and names it when it fails.
@@ -39,12 +39,12 @@ d_tests_check(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // a failed check is named, so a green run says what it checked
     if (!_condition)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n",
                _what);
     }
@@ -54,7 +54,7 @@ d_tests_check(
 
 // the archive, as Python wrote it: stored.txt, fixed.xml, dynamic.xml,
 // level0.bin and empty, in that order
-static const unsigned char ARCHIVE[] =
+static const unsigned char dj_internal_archive[] =
 {
     0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x60,
     0x50, 0x5d, 0x3c, 0x42, 0x55, 0x0f, 0x10, 0x00, 0x00, 0x00, 0x10, 0x00,
@@ -278,8 +278,8 @@ d_tests_reading(
                    "%s/python.zip",
                    _work);
     d_tests_check(d_tests_write(path,
-                                ARCHIVE,
-                                sizeof(ARCHIVE)),
+                                dj_internal_archive,
+                                sizeof(dj_internal_archive)),
                   "the archive is written");
 
     struct dj_zip* const zip = d_zip_open(path,
@@ -326,11 +326,11 @@ d_tests_reading(
                   "an absent name is found nowhere");
     d_zip_free(zip);
 
-    unsigned char damaged[sizeof(ARCHIVE)] = {0};
+    unsigned char damaged[sizeof(dj_internal_archive)] = {0};
 
     memcpy(damaged,
-           ARCHIVE,
-           sizeof(ARCHIVE));
+           dj_internal_archive,
+           sizeof(dj_internal_archive));
 
     // a byte in the middle of the dynamic stream's data is changed
     for (size_t at = 0; at + 11u < sizeof(damaged); ++at)
@@ -575,8 +575,8 @@ main(
     d_tests_saving(work);
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

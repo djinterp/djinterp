@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
@@ -20,10 +20,10 @@
 #include <string.h>  // strlen, strcmp
 
 
-static int    g_checks    = 0;
-static int    g_failed    = 0;
-static char   g_out[4096];
-static size_t g_used;
+static int    dj_internal_checks    = 0;
+static int    dj_internal_failed    = 0;
+static char   dj_internal_out[4096];
+static size_t dj_internal_used;
 
 /**
  * @brief Appends formatted text to the rendering buffer.
@@ -54,8 +54,8 @@ d_tests_emit(
     va_start(args,
              _format);
 
-    const int written = vsnprintf(&g_out[g_used],
-                                  sizeof(g_out) - g_used,
+    const int written = vsnprintf(&dj_internal_out[dj_internal_used],
+                                  sizeof(dj_internal_out) - dj_internal_used,
                                   _format,
                                   args);
 
@@ -63,9 +63,9 @@ d_tests_emit(
 
     // a truncated rendering still leaves the buffer terminated
     if ( (written > 0)                                &&
-         ((size_t)written < (sizeof(g_out) - g_used)) )
+         ((size_t)written < (sizeof(dj_internal_out) - dj_internal_used)) )
     {
-        g_used += (size_t)written;
+        dj_internal_used += (size_t)written;
     }
 
     return;
@@ -388,9 +388,9 @@ d_tests_expect(
     const char* _expected
 )
 {
-    g_used    = 0;
-    g_out[0]  = '\0';
-    g_checks++;
+    dj_internal_used    = 0;
+    dj_internal_out[0]  = '\0';
+    dj_internal_checks++;
 
     struct dj_awk_program* program = d_awk_parse(_source,
                                                  strlen(_source),
@@ -402,7 +402,7 @@ d_tests_expect(
         // report the failure only when a tree was expected
         if (_expected)
         {
-            g_failed++;
+            dj_internal_failed++;
             printf("  FAIL  %s\n        did not parse: %s\n",
                    _source,
                    d_awk_parse_error());
@@ -414,7 +414,7 @@ d_tests_expect(
     // a program that parses matches only a non-NULL expectation
     if (!_expected)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n        parsed but should have been rejected\n",
                _source);
         d_awk_program_free(program);
@@ -471,21 +471,21 @@ d_tests_expect(
     }
 
     // trim the separator the loop leaves behind
-    if ( (g_used > 0)                &&
-         (g_out[g_used - 1u] == ' ') )
+    if ( (dj_internal_used > 0)                &&
+         (dj_internal_out[dj_internal_used - 1u] == ' ') )
     {
-        g_out[--g_used] = '\0';
+        dj_internal_out[--dj_internal_used] = '\0';
     }
 
     // compare the rendering against the expectation
-    if (strcmp(g_out,
+    if (strcmp(dj_internal_out,
                _expected) != 0)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n        expected %s\n        got      %s\n",
                _source,
                _expected,
-               g_out);
+               dj_internal_out);
     }
 
     d_awk_program_free(program);
@@ -809,8 +809,8 @@ main(void)
     d_tests_builtins();
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/git/test_dgit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // corresponding header
 // std
@@ -46,8 +46,8 @@
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // dj_git_text
 
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 
 //==============================================================================
@@ -67,12 +67,12 @@ d_tests_check(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // a failed check is named, so a green run says what it checked
     if (!_condition)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n",
                _what);
     }
@@ -98,13 +98,13 @@ d_tests_is(
 {
     const char* const got = (_got) ? _got : "(none)";
 
-    g_checks++;
+    dj_internal_checks++;
 
     // both, between brackets, so a space at the end shows
     if (strcmp(got,
                _want) != 0)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n        want [%s]\n        got  [%s]\n",
                _what,
                _want,
@@ -172,12 +172,12 @@ d_tests_count_is(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // both numbers, for the reader of the failure
     if (_got != _want)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s: want %lu, got %lu\n",
                _what,
                (unsigned long)_want,
@@ -2592,8 +2592,8 @@ d_tests_world_make(
         printf("  FAIL  the repository %s is made: %s\n",
                _name,
                (made) ? why : "its files cannot be written");
-        g_checks++;
-        g_failed++;
+        dj_internal_checks++;
+        dj_internal_failed++;
     }
 
     return (_world->repo != NULL);
@@ -5104,8 +5104,8 @@ d_tests_corpus_repo(
 // --fuzz: random changes, each proved to touch only what it said
 //==============================================================================
 
-static unsigned long g_random = 1u;
-static size_t        g_change = 0u;
+static unsigned long dj_internal_random = 1u;
+static size_t        dj_internal_change = 0u;
 
 /**
  * @brief A number below `_below`, from a generator of a fixed sequence, so a
@@ -5120,10 +5120,11 @@ d_tests_random(
     size_t _below
 )
 {
-    g_random = (g_random * 1103515245ul) + 12345ul;
+    dj_internal_random = (dj_internal_random * 1103515245ul) + 12345ul;
 
-    return (_below == 0u) ? 0u
-                          : (size_t)(((g_random >> 16) & 0x7ffful) % _below);
+    return (_below == 0u)
+           ? 0u
+           : (size_t)(((dj_internal_random >> 16) & 0x7ffful) % _below);
 }
 
 /**
@@ -5427,7 +5428,7 @@ d_tests_fuzz_change(
     d_tests_random_text(text,
                         sizeof(text),
                         (which == 0u));
-    g_change     = which;
+    dj_internal_change     = which;
     *_out_splice = (which == 0u);
     *_out_start  = d_tests_random(length + 1u);
     *_out_end    = *_out_start + d_tests_random(length - *_out_start + 1u);
@@ -5582,7 +5583,7 @@ d_tests_fuzz_text(
             const char* const now    = d_git_doc_text(doc,
                                                       &length);
 
-            const char change = (char)('0' + g_change);
+            const char change = (char)('0' + dj_internal_change);
 
             d_tests_show("change",
                          &change,
@@ -6592,9 +6593,9 @@ main(
          (strcmp(_argv[1],
                  "--fuzz") == 0) )
     {
-        g_random = strtoul(_argv[2],
-                           NULL,
-                           10);
+        dj_internal_random = strtoul(_argv[2],
+                                     NULL,
+                                     10);
         d_tests_fuzz_seeds(&counts);
 
         // every directory named
@@ -6648,8 +6649,8 @@ main(
     d_tests_repository( (_argc > 1) ? _argv[1] : ".");
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

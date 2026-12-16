@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/wiki/test_dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -40,8 +40,8 @@
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki_doc.h"  // dj_wiki_doc
 
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 
 //==============================================================================
@@ -61,12 +61,12 @@ d_tests_check(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // a failed check is named, so a green run says what it checked
     if (!_condition)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n",
                _what);
     }
@@ -92,13 +92,13 @@ d_tests_is(
 {
     const char* const got = (_got) ? _got : "(none)";
 
-    g_checks++;
+    dj_internal_checks++;
 
     // both, between brackets, so a space at the end shows
     if (strcmp(got,
                _want) != 0)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n        want [%s]\n        got  [%s]\n",
                _what,
                _want,
@@ -123,12 +123,12 @@ d_tests_count_is(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // both numbers, for the reader of the failure
     if (_got != _want)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s: want %lu, got %lu\n",
                _what,
                (unsigned long)_want,
@@ -164,7 +164,7 @@ d_tests_read(
                                       why,
                                       sizeof(why));
 
-    g_checks++;
+    dj_internal_checks++;
 
     // the reason is what a reader of the failure needs
     if (!read)
@@ -172,7 +172,7 @@ d_tests_read(
         printf("  FAIL  %s: %s\n",
                _what,
                why);
-        g_failed++;
+        dj_internal_failed++;
     }
 
     return read;
@@ -585,7 +585,7 @@ d_tests_names(void)
 // reading Markdown
 //==============================================================================
 
-static const char g_markdown[] =
+static const char dj_internal_markdown[] =
     "---\n"
     "title: front matter\n"
     "---\n"
@@ -630,8 +630,9 @@ static const char g_markdown[] =
     "<a href=\"Raw-Page\">raw</a> \\[not a link\\] `[[code]]`\n";
 
 /**
- * @brief The blocks of g_markdown: front matter, headings of both kinds, code
- *        of both kinds, a quote, a list within a list, a table, and a comment.
+ * @brief The blocks of dj_internal_markdown: front matter, headings of both
+ *        kinds, code of both kinds, a quote, a list within a list, a table, and
+ *        a comment.
  *
  * @param[in] _wiki  the records.
  */
@@ -723,9 +724,9 @@ d_tests_markdown_blocks(
 }
 
 /**
- * @brief The headings and sections of g_markdown: titles as text, anchors as
- *        GitHub makes them, a repeated title's made unique, and the sections'
- *        nesting.
+ * @brief The headings and sections of dj_internal_markdown: titles as text,
+ *        anchors as GitHub makes them, a repeated title's made unique, and the
+ *        sections' nesting.
  *
  * @param[in] _wiki  the records.
  */
@@ -800,7 +801,8 @@ d_tests_markdown_headings(
 }
 
 /**
- * @brief The links of g_markdown, of every form, each with where it leads.
+ * @brief The links of dj_internal_markdown, of every form, each with where it
+ *        leads.
  *
  * @param[in] _wiki  the records.
  */
@@ -934,8 +936,8 @@ d_tests_markdown_links(
 }
 
 /**
- * @brief g_markdown read, record by record; and what is odd about a page kept
- *        as its problems.
+ * @brief dj_internal_markdown read, record by record; and what is odd about a
+ *        page kept as its problems.
  */
 static
 void
@@ -947,9 +949,9 @@ d_tests_markdown(void)
 
     // the page, every record
     if (d_tests_read(&wiki,
-                     g_markdown,
+                     dj_internal_markdown,
                      D_WIKI_MARKDOWN,
-                     "g_markdown"))
+                     "dj_internal_markdown"))
     {
         d_tests_markdown_blocks(&wiki);
         d_tests_markdown_headings(&wiki);
@@ -1042,7 +1044,7 @@ d_tests_markdown(void)
 // reading MediaWiki's
 //==============================================================================
 
-static const char g_mediawiki[] =
+static const char dj_internal_mediawiki[] =
     "{{Infobox\n"
     "| name = Thing\n"
     "| site = [[Site Page|the site]]\n"
@@ -1067,8 +1069,9 @@ static const char g_mediawiki[] =
     "text<ref>[[Ref Page]]</ref>\n";
 
 /**
- * @brief The links of g_mediawiki: internal, with a trail and a label; external
- *        and bare; images and categories; and none where there are none.
+ * @brief The links of dj_internal_mediawiki: internal, with a trail and a
+ *        label; external and bare; images and categories; and none where there
+ *        are none.
  *
  * @param[in] _wiki  the records.
  */
@@ -1144,7 +1147,8 @@ d_tests_mediawiki_links(
 }
 
 /**
- * @brief The templates of g_mediawiki, each of its kind, with its arguments.
+ * @brief The templates of dj_internal_mediawiki, each of its kind, with its
+ *        arguments.
  *
  * @param[in] _wiki  the records.
  */
@@ -1507,8 +1511,8 @@ d_tests_mediawiki_images(void)
 }
 
 /**
- * @brief g_mediawiki read, record by record; a redirect; and what is odd kept
- *        as problems.
+ * @brief dj_internal_mediawiki read, record by record; a redirect; and what is
+ *        odd kept as problems.
  */
 static
 void
@@ -1520,9 +1524,9 @@ d_tests_mediawiki(void)
 
     // the page, every record
     if (d_tests_read(&wiki,
-                     g_mediawiki,
+                     dj_internal_mediawiki,
                      D_WIKI_MEDIAWIKI,
-                     "g_mediawiki"))
+                     "dj_internal_mediawiki"))
     {
         d_tests_count_is(wiki.heading_count,
                          3u,
@@ -2126,7 +2130,7 @@ d_tests_changed(
     const char* const text   = d_wiki_doc_text(_doc,
                                                &length);
 
-    g_checks++;
+    dj_internal_checks++;
 
     // kept or refused, as it should be, with the text expected
     if ( (_kept != _want_kept) ||
@@ -2135,7 +2139,7 @@ d_tests_changed(
                  _want,
                  length) != 0) )
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s: %s%s%s\n        want [%s]\n        got  [%.*s]\n",
                _what,
                (_kept) ? "kept" : "refused",
@@ -2184,7 +2188,7 @@ d_tests_doc_make(
     return doc;
 }
 
-static const char g_doc_page[] =
+static const char dj_internal_doc_page[] =
     "# Title\n"
     "\n"
     "Intro [a link](Old-Page) and [[Old Page]] and [[Text|Old Page#sec]].\n"
@@ -2764,7 +2768,7 @@ d_tests_documents(
 )
 {
     struct dj_wiki_doc* const doc = d_tests_doc_make("t.md",
-                                                     g_doc_page);
+                                                     dj_internal_doc_page);
 
     puts("documents");
 
@@ -3363,7 +3367,7 @@ d_tests_walk(
 // --fuzz: random changes, each proved to touch only what it said
 //==============================================================================
 
-static unsigned long g_random = 1u;
+static unsigned long dj_internal_random = 1u;
 
 /**
  * @brief A number below `_below`, from a generator of the test's own, so a seed
@@ -3378,19 +3382,20 @@ d_tests_random(
     size_t _below
 )
 {
-    g_random = (g_random * 1103515245u + 12345u) & 0x7fffffffu;
+    dj_internal_random = (dj_internal_random * 1103515245u + 12345u) &
+                         0x7fffffffu;
 
-    return (_below == 0u) ? 0u : (size_t)((g_random >> 8) % _below);
+    return (_below == 0u) ? 0u : (size_t)((dj_internal_random >> 8) % _below);
 }
 
-static const char* const g_targets[] =
+static const char* const dj_internal_targets[] =
 {
     "Home", "Other Page", "Other-Page#usage", "#usage", "https://e.example/x",
     "mailto:a@b.example", "File:Logo.png", "images/logo.png", "A|B", "a]]b",
     "", "x\ny", "Category:Thing", "a b", "<x>"
 };
 
-static const char* const g_texts[] =
+static const char* const dj_internal_texts[] =
 {
     "plain text", "* a\n* b", "```\ncode\n```", "| a | b |\n|---|---|\n| 1 |",
     "<!-- c -->", "## a heading", "{{tmpl|a}}", "[[Link]]", "line\n\n\nmore",
@@ -3399,7 +3404,7 @@ static const char* const g_texts[] =
     "    code"
 };
 
-static const char* const g_snippets[] =
+static const char* const dj_internal_snippets[] =
 {
     "\n", "\n\n", "#", "# ", "[[", "]]", "[", "](x)", "```", "    ", "|",
     "{{", "}}", "<!--", "-->", "*", "_", "<ref>", "</ref>", "<nowiki>", "==",
@@ -3442,9 +3447,10 @@ d_tests_try(
     const struct dj_wiki* const wiki     = d_wiki_doc_records(_doc);
     const size_t                links    = wiki->link_count;
     const size_t                sections = wiki->section_count;
-    const size_t                t        = sizeof(g_texts) / sizeof(g_texts[0]);
+    const size_t                t        = sizeof(dj_internal_texts) /
+                                           sizeof(dj_internal_texts[0]);
     const size_t                which    = d_tests_random(10u);
-    const char* const           text     = d_tests_pick(g_texts,
+    const char* const           text     = d_tests_pick(dj_internal_texts,
                                                         t);
 
     // a change that has nothing to change is a splice
@@ -3459,9 +3465,10 @@ d_tests_try(
         return (which == 0u)
                    ? d_wiki_doc_set_link(_doc,
                                          link,
-                                         d_tests_pick(g_targets,
-                                                      sizeof(g_targets) /
-                                                      sizeof(g_targets[0])),
+                                         d_tests_pick(
+                                             dj_internal_targets,
+                                             sizeof(dj_internal_targets) /
+                                             sizeof(dj_internal_targets[0])),
                                          NULL)
              : (which == 1u) ? d_wiki_doc_set_link(_doc,
                                                    link,
@@ -3539,9 +3546,10 @@ d_tests_try(
         const size_t      cut     = d_tests_random(6u);
         const size_t      end     = (start + cut < wiki->length)
                                         ? start + cut : wiki->length;
-        const char* const snippet = d_tests_pick(g_snippets,
-                                                 sizeof(g_snippets) /
-                                                 sizeof(g_snippets[0]));
+        const char* const snippet = d_tests_pick(
+                                        dj_internal_snippets,
+                                        sizeof(dj_internal_snippets) /
+                                        sizeof(dj_internal_snippets[0]));
 
         return d_wiki_doc_splice(_doc,
                                  start,
@@ -4071,19 +4079,19 @@ d_tests_json(
     return;
 }
 
-static const char* const g_block_kinds[] =
+static const char* const dj_internal_block_kinds[] =
 {
     "paragraph", "heading", "code", "preformatted", "quote", "item", "table",
     "rule", "html", "comment", "definition", "metadata"
 };
 
-static const char* const g_forms[] =
+static const char* const dj_internal_forms[] =
 {
     "wiki", "inline", "reference", "auto", "bare", "external", "definition",
     "html", "option", "gallery"
 };
 
-static const char* const g_targets_named[] =
+static const char* const dj_internal_targets_named[] =
 {
     "page", "anchor", "url", "mail", "file", "image", "category", "tag"
 };
@@ -4106,7 +4114,7 @@ d_tests_dump_blocks(
 
         printf("{\"t\":\"block\",\"kind\":\"%s\",\"line\":%lu,"
                "\"end_line\":%lu,\"depth\":%lu",
-               g_block_kinds[block->kind],
+               dj_internal_block_kinds[block->kind],
                (unsigned long)block->line,
                (unsigned long)block->end_line,
                (unsigned long)block->depth);
@@ -4181,8 +4189,8 @@ d_tests_dump_links(
         printf("{\"t\":\"link\",\"form\":\"%s\",\"to\":\"%s\","
                "\"embedded\":%d,\"line\":%lu,\"column\":%lu,"
                "\"start\":%lu,\"end\":%lu,\"parent\":%ld,\"target\":",
-               g_forms[link->form],
-               g_targets_named[link->to],
+               dj_internal_forms[link->form],
+               dj_internal_targets_named[link->to],
                (link->embedded) ? 1 : 0,
                (unsigned long)link->line,
                (unsigned long)link->column,
@@ -4372,9 +4380,9 @@ main(
          (strcmp(_argv[1],
                  "--fuzz") == 0) )
     {
-        g_random = strtoul(_argv[2],
-                           NULL,
-                           10);
+        dj_internal_random = strtoul(_argv[2],
+                                     NULL,
+                                     10);
 
         // every directory named
         for (int at = 3; at < _argc; ++at)
@@ -4417,8 +4425,8 @@ main(
     d_tests_documents( (_argc > 1) ? _argv[1] : ".");
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

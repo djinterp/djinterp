@@ -11,7 +11,7 @@
 * path:      /tests/dawk/test_dext.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // djinterp
 #include "../../inc/djinterp/tools/dawk/dmatch.h"            // d_match_rule
@@ -25,7 +25,7 @@
 #include <string.h>   // strcmp, strlen
 
 
-static int g_failed = 0;
+static int dj_internal_failed = 0;
 
 /**
  * @brief Counts a check that fails, and names it.
@@ -45,7 +45,7 @@ d_tests_check(
     {
         printf("  FAIL %s\n",
                _what);
-        ++g_failed;
+        ++dj_internal_failed;
     }
 
     return;
@@ -864,8 +864,9 @@ main(void)
     d_tests_dext_indentation();
     d_tests_dext_shipped_parses();
 
-    printf(g_failed ? "\n%d check(s) failed\n" : "\nall checks passed\n",
-           g_failed);
+    printf(dj_internal_failed ? "\n%d check(s) failed\n"
+                              : "\nall checks passed\n",
+           dj_internal_failed);
 
-    return g_failed ? 1 : 0;
+    return dj_internal_failed ? 1 : 0;
 }

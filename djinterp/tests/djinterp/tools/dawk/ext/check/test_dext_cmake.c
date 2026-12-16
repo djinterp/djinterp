@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/check/test_dext_cmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_cmake.h"  // corresponding header
 // std
@@ -46,8 +46,8 @@
     #define D_TESTS_MKDIR(_path) mkdir((_path), 0755)
 #endif  // _WIN32
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 /**
  * @brief Counts one check, and names it when it fails.
@@ -62,12 +62,12 @@ d_tests_check(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // a failed check is named, so a green run says what it checked
     if (!_condition)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n",
                _what);
     }
@@ -274,7 +274,7 @@ d_tests_claims(void)
 
 // the text most checks below read: a function holding an if with both
 // branches, comments in every place, and an argument of every kind
-static const char LEAF[] =
+static const char dj_internal_leaf[] =
     "# a leaf\n"                                          // 1
     "cmake_minimum_required(VERSION 3.16)\n"              // 2
     "\n"                                                  // 3
@@ -306,69 +306,69 @@ d_tests_selectors(void)
     printf("selectors\n");
 
     d_tests_check(d_tests_matches("file[lang=cmake] { a: b; }",
-                                  LEAF) == 1u,
+                                  dj_internal_leaf) == 1u,
                   "the file is CMake");
     d_tests_check(d_tests_matches("command { a: b; }",
-                                  LEAF) == 10u,
+                                  dj_internal_leaf) == 10u,
                   "ten commands");
     d_tests_check(d_tests_matches("command[name=set] { a: b; }",
-                                  LEAF) == 2u,
+                                  dj_internal_leaf) == 2u,
                   "a name is compared in lower case");
     d_tests_check( (d_tests_matches("command[case=upper] { a: b; }",
-                                    LEAF) == 1u) &&
+                                    dj_internal_leaf) == 1u) &&
                    (d_tests_matches("command[case=mixed] { a: b; }",
-                                    LEAF) == 1u),
+                                    dj_internal_leaf) == 1u),
                    "...and its case is a fact of its own");
     d_tests_check(d_tests_matches("block[kind=function][name=add_leaf] "
                                   "> block[kind=if] { a: b; }",
-                                  LEAF) == 1u,
+                                  dj_internal_leaf) == 1u,
                   "a block within a block, a function named");
     d_tests_check( (d_tests_matches("block[kind=if] > command:first-child"
                                     "[role=open] { a: b; }",
-                                    LEAF) == 1u) &&
+                                    dj_internal_leaf) == 1u) &&
                    (d_tests_matches("block[kind=if] > command:last-child"
                                     "[name=endif] { a: b; }",
-                                    LEAF) == 1u) &&
+                                    dj_internal_leaf) == 1u) &&
                    (d_tests_matches("block[kind=if] > command[role=branch] "
                                     "{ a: b; }",
-                                    LEAF) == 2u),
+                                    dj_internal_leaf) == 2u),
                    "a block's opener, closer and branches");
     d_tests_check(d_tests_matches("block[kind=if] > command[name=set] "
                                   "{ a: b; }",
-                                  LEAF) == 2u,
+                                  dj_internal_leaf) == 2u,
                   "a body stands beside its branches");
     d_tests_check( (d_tests_matches("command[depth=\"2\"] { a: b; }",
-                                    LEAF) == 2u) &&
+                                    dj_internal_leaf) == 2u) &&
                    (d_tests_matches("command[name=add_executable]"
                                     "[depth=\"1\"][arguments=\"3\"]"
                                     "[lines=\"3\"] { a: b; }",
-                                    LEAF) == 1u),
+                                    dj_internal_leaf) == 1u),
                    "depth, argument count and line span");
     d_tests_check( (d_tests_matches("argument[kind=quoted]"
                                     "[value=\"/W4 /utf-8\"] { a: b; }",
-                                    LEAF) == 1u) &&
+                                    dj_internal_leaf) == 1u) &&
                    (d_tests_matches("argument[kind=bracket][value=\"-Wextra\"] "
                                     "{ a: b; }",
-                                    LEAF) == 1u) &&
+                                    dj_internal_leaf) == 1u) &&
                    (d_tests_matches("argument[legacy] { a: b; }",
-                                    LEAF) == 1u) &&
+                                    dj_internal_leaf) == 1u) &&
                    (d_tests_matches("argument[paren] { a: b; }",
-                                    LEAF) == 2u),
+                                    dj_internal_leaf) == 2u),
                    "an argument's kind, value and forms");
     d_tests_check( (d_tests_matches("file > comment { a: b; }",
-                                    LEAF) == 1u) &&
+                                    dj_internal_leaf) == 1u) &&
                    (d_tests_matches("block > comment:not([trailing]) "
                                     "{ a: b; }",
-                                    LEAF) == 1u) &&
+                                    dj_internal_leaf) == 1u) &&
                    (d_tests_matches("block > comment[trailing] { a: b; }",
-                                    LEAF) == 1u) &&
+                                    dj_internal_leaf) == 1u) &&
                    (d_tests_matches("command > comment[trailing] "
                                     "{ a: b; }",
-                                    LEAF) == 1u),
+                                    dj_internal_leaf) == 1u),
                    "comments beneath the file, a block, and a command");
     d_tests_check(d_tests_matches("command[unpaired], block[unclosed], "
                                   "refusal { a: b; }",
-                                  LEAF) == 0u,
+                                  dj_internal_leaf) == 0u,
                   "a sound file has nothing unpaired, unclosed or refused");
 
     return;
@@ -486,8 +486,8 @@ d_tests_geometry(void)
 
     (void)d_ext_cmake_build(tree,
                             D_DSS_NO_INDEX,
-                            LEAF,
-                            sizeof(LEAF) - 1u,
+                            dj_internal_leaf,
+                            sizeof(dj_internal_leaf) - 1u,
                             NULL,
                             NULL);
 
@@ -822,8 +822,8 @@ main(
     d_tests_banner(work);
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dselect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // d_match_rule,
@@ -53,8 +53,8 @@ struct dj_tests_select_tree
     uint32_t             ret;
 };
 
-static int                         g_failed  = 0;
-static struct dj_tests_select_tree g_fixture = {0};
+static int                         dj_internal_failed  = 0;
+static struct dj_tests_select_tree dj_internal_fixture = {0};
 
 /**
  * @brief Counts a check that fails, and names it.
@@ -74,20 +74,20 @@ d_tests_check(
     {
         printf("  FAIL %s\n",
                _what);
-        ++g_failed;
+        ++dj_internal_failed;
     }
 
     return;
 }
 
 /**
- * @brief Builds the fixture's tree into g_fixture.
+ * @brief Builds the fixture's tree into dj_internal_fixture.
  */
 static
 void
 d_tests_select_build(void)
 {
-    struct dj_tests_select_tree* const f = &g_fixture;
+    struct dj_tests_select_tree* const f = &dj_internal_fixture;
 
     f->tree = d_node_tree_new();
     f->file = d_node_add(f->tree,
@@ -198,11 +198,13 @@ d_tests_select_matches(
                                                          0);
 
     // every node, in index order
-    for (uint32_t n = 0; n < (uint32_t)d_node_count(g_fixture.tree); ++n)
+    for (uint32_t n = 0;
+         n < (uint32_t)d_node_count(dj_internal_fixture.tree);
+         ++n)
     {
         // a node the rule does not select
         if (!d_match_rule(sheet,
-                          g_fixture.tree,
+                          dj_internal_fixture.tree,
                           n,
                           rule))
         {
@@ -283,7 +285,7 @@ d_tests_select_expect(
                _sheet_text,
                got,
                want);
-        ++g_failed;
+        ++dj_internal_failed;
     }
 
     return;
@@ -301,7 +303,7 @@ static
 void
 d_tests_select_structural(void)
 {
-    const struct dj_tests_select_tree* const f = &g_fixture;
+    const struct dj_tests_select_tree* const f = &dj_internal_fixture;
 
     d_tests_select_expect("param:first-child { x: 1; }",
                           f->params_a[0],
@@ -355,7 +357,7 @@ static
 void
 d_tests_select_logical(void)
 {
-    const struct dj_tests_select_tree* const f = &g_fixture;
+    const struct dj_tests_select_tree* const f = &dj_internal_fixture;
 
     d_tests_select_expect("fn:not([name=a]) { x: 1; }",
                           f->fn_b,
@@ -381,7 +383,7 @@ static
 void
 d_tests_select_has(void)
 {
-    const struct dj_tests_select_tree* const f = &g_fixture;
+    const struct dj_tests_select_tree* const f = &dj_internal_fixture;
 
     d_tests_select_expect("fn:has(> param) { x: 1; }",
                           f->fn_a,
@@ -433,7 +435,7 @@ static
 void
 d_tests_select_lists(void)
 {
-    const struct dj_tests_select_tree* const f = &g_fixture;
+    const struct dj_tests_select_tree* const f = &dj_internal_fixture;
 
     d_tests_select_expect(
         "fn:not(:has(param), :is([name=a])), decl:not(:has(x)) { x: 1; }",
@@ -544,9 +546,9 @@ main(void)
     d_tests_select_refusals();
     d_tests_select_warnings();
 
-    d_node_tree_free(g_fixture.tree);
-    printf(g_failed ? "%d failure(s)\n" : "all checks passed\n",
-           g_failed);
+    d_node_tree_free(dj_internal_fixture.tree);
+    printf(dj_internal_failed ? "%d failure(s)\n" : "all checks passed\n",
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

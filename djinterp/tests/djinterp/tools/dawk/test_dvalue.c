@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dvalue.h"  // corresponding header
 // std
@@ -19,8 +19,8 @@
 #include <string.h>  // strlen, strcmp
 
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 /**
  * @brief Records one boolean assertion.
@@ -35,12 +35,12 @@ d_tests_report(
     const char* _label
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // only a failure is worth printing
     if (!_passed)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n",
                _label);
     }
@@ -608,8 +608,8 @@ main(void)
     d_tests_arrays();
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }
