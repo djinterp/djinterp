@@ -155,6 +155,9 @@ NS_DJINTERP
 NS_NET
 D_NAMESPACE(smtp)
 
+// forward declarations
+struct DSendReport;
+
 NS_INTERNAL
 
     // DClientState, DServerState
@@ -457,8 +460,6 @@ struct DFailure
     smtp::DError::value code;
     smtp::DReply        server_reply;
 };
-
-struct DSendReport;
 
 // 1.3.3
 // DReplyResult, DReportResult, DPortResult, DVoidResult, DResult

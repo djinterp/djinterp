@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_channel.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_channel.h"  // corresponding header
 // std
@@ -24,7 +24,15 @@
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 
 
-// the table of a channel's connection view, which the last functions define
+// forward declarations
+/**
+ * @brief The table of a channel's connection view, which every channel's
+ *        base points at.
+ *
+ * @return the table; static.
+ *
+ * The file's last functions define it, after the operations it names.
+ */
 D_STATIC
 const struct dj_net_connection_vtable*
 d_ssh_internal_view_table(void);

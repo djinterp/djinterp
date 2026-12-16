@@ -3224,7 +3224,7 @@ d_tls_context_destroy(
 // 14. SESSIONS
 //==============================================================================
 
-// the table of a session's connection view, which section 15 defines
+// forward declarations
 /**
  * @brief The table of a session's connection view, which every session's base
  *        points at.
@@ -3232,7 +3232,8 @@ d_tls_context_destroy(
  * @return the table; static.
  *
  * No destroy, the storage being the caller's, and no available: plaintext
- * waiting inside an engine is not counted through its interface.
+ * waiting inside an engine is not counted through its interface. Section 15
+ * defines it.
  */
 static
 const struct dj_net_connection_vtable*

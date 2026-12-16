@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/net/c/net_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -168,6 +168,10 @@ TABLE OF CONTENTS
 
 
 D_EXTERN_C_BEGIN
+
+// forward declarations
+// each operation receives the connection it belongs to, defined in 3.2.2
+struct dj_net_connection;
 
 
 //==============================================================================
@@ -449,9 +453,6 @@ struct dj_net_endpoint
 
 // 3.1    Operations
 //------------------------------------------------------------------------------
-// each operation receives the connection it belongs to, defined in 3.2.2
-struct dj_net_connection;
-
 // 3.1.1
 // dj_net_connection_read_fn
 //   function pointer: reads up to _size (at least 1) bytes into _buffer. A

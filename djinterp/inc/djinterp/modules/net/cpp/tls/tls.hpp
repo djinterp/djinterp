@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/modules/net/cpp/tls/tls.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -118,6 +118,10 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_NET
+
+// forward declarations
+class DTlsConnection;
+class DTlsContext;
 
 
 //==============================================================================
@@ -254,9 +258,6 @@ NS_END  // internal
 
 // 1.2    Contexts
 //------------------------------------------------------------------------------
-class DTlsConnection;
-class DTlsContext;
-
 // 1.2.1
 // DTlsLease
 //   class: a share of a DTlsContext's live kernel context, for another

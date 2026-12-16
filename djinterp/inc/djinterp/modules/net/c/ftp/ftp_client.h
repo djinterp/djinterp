@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -133,6 +133,9 @@ TABLE OF CONTENTS
 // linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_client.c.
 D_EXTERN_C_BEGIN
+
+// forward declarations
+struct dj_ftp_connection;
 
 
 //==============================================================================
@@ -210,8 +213,6 @@ typedef enum dj_ftp_error (*dj_ftp_source_fn)(void*   _context,
 // D_FTP_ERROR_TLS. Over a secured connection the layer reads and writes the
 // connection's `tcp.base` itself, and keeps its `failure` as the transport
 // last left it.
-
-struct dj_ftp_connection;
 
 // 2.2.1
 // dj_ftp_io
