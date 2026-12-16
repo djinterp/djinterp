@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_stress.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -111,7 +111,7 @@ d_tests_test_sync_stress_fixed(void)
     o.thread_count    = 4u;
     o.iterations      = 1000u;
     o.operation       = d_tests_sync_stress_bump;
-    o.context         = &count;
+    o.context         = (void*)&count;
     o.join_timeout_ns = 10000000000u;
 
     D_TEST_REQUIRE(d_test_stress_run(&o,
@@ -194,7 +194,7 @@ d_tests_test_sync_stress_timed(void)
     o.thread_count  = 2u;
     o.duration_ns   = 30000000u;
     o.operation     = d_tests_sync_stress_bump;
-    o.context       = &count;
+    o.context       = (void*)&count;
     o.join_grace_ns = 10000000000u;
 
     D_TEST_REQUIRE(d_test_stress_run_timed(&o,
@@ -375,7 +375,7 @@ d_tests_test_sync_stress_owned(void)
     // the fixed run: refused, then run
     o.thread_count = 0u;
     o.operation    = d_tests_sync_stress_nothing;
-    o.context      = &releases;
+    o.context      = (void*)&releases;
     o.release      = d_tests_sync_stress_release;
     D_TEST_EXPECT(!d_test_stress_run(&o,
                                      &r));
@@ -391,7 +391,7 @@ d_tests_test_sync_stress_owned(void)
     // the timed run: refused, then run
     t.thread_count = 2u;
     t.duration_ns  = 1000000u;
-    t.context      = &releases;
+    t.context      = (void*)&releases;
     t.release      = d_tests_sync_stress_release;
     D_TEST_EXPECT(!d_test_stress_run_timed(&t,
                                            &r));
@@ -406,7 +406,7 @@ d_tests_test_sync_stress_owned(void)
     // the mix: a kind with no action, then a whole one
     c.ops      = ops;
     c.op_count = 2u;
-    c.owned    = &releases;
+    c.owned    = (void*)&releases;
     c.release  = d_tests_sync_stress_release;
     D_TEST_EXPECT(!d_test_stress_run_chaos(&c,
                                            &r));

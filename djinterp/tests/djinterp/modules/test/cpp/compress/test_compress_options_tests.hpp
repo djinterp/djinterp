@@ -53,7 +53,7 @@
 * path:      /tests/djinterp/modules/test/cpp/compress/test_compress_options_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -150,7 +150,8 @@ bool compress_options_check(
 namespace dj = ::djinterp;
 
 // co_bump
-//   function: the next value of a numeric or enumerated field.  Adding one to
+//   function: the next value of a numeric or enumerated field, in the
+// field's own type (the sizes are int32_t now, as the C options are).  Adding one to
 // the CURRENT value keeps every mutator independent of the field's default, so
 // a row never has to name a magic constant that a later default change would
 // silently invalidate.
@@ -161,17 +162,6 @@ _T co_bump(
 )
 {
     return static_cast<_T>(static_cast<int>(_v) + 1);
-}
-
-// co_bump_size
-//   function: the size_t counterpart of co_bump, kept separate so the cast
-// never narrows a 64-bit width through int.
-inline
-std::size_t co_bump_size(
-    std::size_t _v
-)
-{
-    return (_v + 1u);
 }
 
 // co_mutator_fn
@@ -228,7 +218,7 @@ inline void co_m_lzma_extreme(dj::DCompressOptions& o)
 inline void co_m_lzma_check(dj::DCompressOptions& o)
     { o.lzma.check = co_bump(o.lzma.check); }
 inline void co_m_lzma_dict_size(dj::DCompressOptions& o)
-    { o.lzma.dict_size = co_bump_size(o.lzma.dict_size); }
+    { o.lzma.dict_size = co_bump(o.lzma.dict_size); }
 inline void co_m_lzma_lc(dj::DCompressOptions& o)
     { o.lzma.lc = co_bump(o.lzma.lc); }
 inline void co_m_lzma_lp(dj::DCompressOptions& o)
@@ -282,7 +272,7 @@ inline void co_m_zstd_dict_id(dj::DCompressOptions& o)
 inline void co_m_zstd_workers(dj::DCompressOptions& o)
     { o.zstd.workers = co_bump(o.zstd.workers); }
 inline void co_m_zstd_job_size(dj::DCompressOptions& o)
-    { o.zstd.job_size = co_bump_size(o.zstd.job_size); }
+    { o.zstd.job_size = co_bump(o.zstd.job_size); }
 inline void co_m_zstd_overlap_log(dj::DCompressOptions& o)
     { o.zstd.overlap_log = co_bump(o.zstd.overlap_log); }
 

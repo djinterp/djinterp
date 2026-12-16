@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_runs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -330,7 +330,7 @@ d_tests_test_sync_run_counts(void)
 
     D_TEST_REQUIRE(d_test_concurrent_run_simultaneous(8u,
                                                       d_tests_sync_run_bump,
-                                                      &count,
+                                                      (void*)&count,
                                                       10000000000u,
                                                       &r));
     D_TEST_EXPECT(d_test_concurrent_report_success(&r));

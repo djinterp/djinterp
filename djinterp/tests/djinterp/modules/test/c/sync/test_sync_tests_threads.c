@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_threads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -143,7 +143,7 @@ d_tests_test_sync_thread_life(void)
                                       7u,
                                       "life",
                                       d_tests_sync_bump,
-                                      &count));
+                                      (void*)&count));
     D_TEST_EXPECT(d_test_thread_state(&t) == D_TEST_THREAD_IDLE);
     D_TEST_EXPECT(!d_test_thread_joinable(&t));
     D_TEST_EXPECT(d_test_thread_started_at_ns(&t) == 0u);
@@ -313,7 +313,7 @@ d_tests_test_sync_group(void)
                                                i,
                                                NULL,
                                                d_tests_sync_bump,
-                                               &count) != NULL);
+                                               (void*)&count) != NULL);
     }
 
     D_TEST_EXPECT(group.count == 8u);
@@ -372,7 +372,7 @@ d_tests_test_sync_group_timed_join(void)
                                            0u,
                                            NULL,
                                            d_tests_sync_bump,
-                                           &count) != NULL);
+                                           (void*)&count) != NULL);
     D_TEST_REQUIRE(d_test_thread_group_add(&group,
                                            1u,
                                            NULL,
