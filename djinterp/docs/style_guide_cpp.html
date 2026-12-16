@@ -845,9 +845,13 @@ declarations when doing so aids scanning</li>
 <code>goto</code> cleanup label, any resource released at that label may
 be declared and initialized before the first <code>goto</code>, so that
 every jump crosses a fully initialized declaration.</p>
-<p><strong>Exception:</strong> a buffer that a call fills before
+<p><strong>Exception:</strong> an object that a call fills before
 anything reads it may be declared without a value, with a comment beside
-or above it saying so: <code>// filled before it is read</code>. A
+or above it saying so: <code>// filled before it is read</code>. Such an
+object is a buffer, a struct an initializing call sets up, an
+out-parameter's object, or a <code>va_list</code>, which takes no value
+but <code>va_start</code>'s. A value given first would cost a store and
+hide from MSan and valgrind a read the call forgot to fill. A
 <code>static</code> local counts as initialized, being zero by the
 language.</p>
 <h3 id="control-flow-and-spacing">Control Flow and Spacing</h3>
@@ -2112,6 +2116,10 @@ C each level form is empty and each <code>_INLINE</code> form is
 <code>D_CONSTEXPR_REQ</code>, which testing builds never strip.</li>
 <li>Never compose a level and <code>D_INLINE</code> by hand, or keep a
 module's own copy of a compound: the root's is the one spelling.</li>
+<li>One exception: a function that calls itself, and that runs at run
+time too, takes its level and plain <code>inline</code>, with a comment
+saying why. GCC will not force a recursive call inline, and stops
+where an <code>_INLINE</code> form would ask it to.</li>
 </ul>
 <p>dawk's <code>std</code> sheet finds a body that uses more than its
 level gives it, outside conditionals; the ladder finds the rest, and,
