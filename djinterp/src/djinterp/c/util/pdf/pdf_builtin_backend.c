@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_builtin_backend.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_backend.h"  // corresponding header
 // std
@@ -234,8 +234,8 @@ d_pdf_num(
     size_t _out_capacity
 )
 {
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
+    struct dj_ostream       os;     // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
 
     d_internal_pdf_fixed(&os,
                          &fixed,
@@ -302,8 +302,8 @@ d_pdf_set_color(
         return 0u;
     }
 
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
+    struct dj_ostream       os;     // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
 
     d_internal_pdf_fixed(&os,
                          &fixed,
@@ -371,7 +371,6 @@ d_pdf_format_date(
 )
 {
     const time_t seconds = (time_t)_unix_seconds;
-    char         stamp[D_PDF_DATE_MAX + 1];
 
     d_internal_pdf_terminate(_out,
                              _out_capacity,
@@ -386,6 +385,7 @@ d_pdf_format_date(
     const struct tm* const parts = _use_local_time ? localtime(&seconds)
                                                    : gmtime(&seconds);
 
+    char stamp[D_PDF_DATE_MAX + 1] = { 0 };
     if ( (!parts) ||
          (strftime(stamp,
                    sizeof(stamp),

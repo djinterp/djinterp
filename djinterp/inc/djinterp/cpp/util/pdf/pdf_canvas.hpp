@@ -541,7 +541,7 @@ public:
     {
         ensure_started();
 
-        DPdfUnit size;
+        DPdfUnit size = 0.0;
 
         switch (_level)
         {

@@ -113,7 +113,7 @@ NS_INTERNAL
                 continue;
             }
 
-            char buf[8];
+            char buf[8];  // filled before it is read
 
             std::snprintf(buf,
                           sizeof(buf),
@@ -143,9 +143,9 @@ NS_INTERNAL
         double _v
     )
     {
-        char              buf[64];
-        dj_ostream        os;
-        dj_ostream_fixed  fixed;
+        dj_ostream       os;       // filled before it is read
+        dj_ostream_fixed fixed;    // filled before it is read
+        char             buf[64];  // filled before it is read
 
         (void)d_ostream_init_fixed(&os,
                                    &fixed,
@@ -335,10 +335,9 @@ NS_INTERNAL
         int                       _obj_num
     )
     {
-        char buf[32];
-
         _offsets[static_cast<std::size_t>(_obj_num)] = _out.size();
 
+        char buf[32];  // filled before it is read
         std::snprintf(buf,
                       sizeof(buf),
                       "%d 0 obj\n",
@@ -463,11 +462,10 @@ NS_INTERNAL
 
         for (std::size_t i = 0; i < _length; ++i)
         {
-            const unsigned a = (i >= _bpp) ? _row[i - _bpp] : 0u;
-            const unsigned b = _above[i];
-            const unsigned c = (i >= _bpp) ? _above[i - _bpp] : 0u;
+            const unsigned a         = (i >= _bpp) ? _row[i - _bpp] : 0u;
+            const unsigned b         = _above[i];
+            const unsigned c         = (i >= _bpp) ? _above[i - _bpp] : 0u;
             unsigned       predicted = 0u;
-            unsigned char  value;
 
             switch (_filter)
             {
@@ -480,7 +478,8 @@ NS_INTERNAL
                 default: predicted = 0u;                          break;
             }
 
-            value   = static_cast<unsigned char>((_row[i] - predicted) & 0xffu);
+            unsigned char value =
+                static_cast<unsigned char>((_row[i] - predicted) & 0xffu);
             _out[i] = value;
             sum    += (value < 128u) ? value : (256u - value);
         }
@@ -1597,7 +1596,6 @@ private:
         int                       _level
     )
     {
-        char        buf[160];
         std::size_t colors = 3;
         const char* cs     = "/DeviceRGB";
         std::string data   = image_samples(_img,
@@ -1617,6 +1615,7 @@ private:
                                    _offsets,
                                    _obj_num);
         _out += "<< /Type /XObject /Subtype /Image";
+        char buf[160];  // filled before it is read
         std::snprintf(buf,
                       sizeof(buf),
                       " /Width %zu /Height %zu",
@@ -1680,7 +1679,6 @@ private:
         int                       _level
     )
     {
-        char        buf[64];
         std::string packed;
 
         _flate = ( (_flate) &&
@@ -1692,6 +1690,7 @@ private:
                                    _offsets,
                                    _obj_num);
         _out += "<< /Length ";
+        char buf[64];  // filled before it is read
         std::snprintf(buf,
                       sizeof(buf),
                       "%zu",
@@ -1742,8 +1741,7 @@ private:
         const std::vector<std::string>& _fonts
     ) const
     {
-        DLayout layout;
-        char    buf[64];
+        DLayout layout = DLayout();
 
         layout.font_count      = _fonts.size();
         layout.image_count     = m_images.size();
@@ -1756,6 +1754,7 @@ private:
         layout.total_objs = 3 + layout.font_count + layout.image_count +
                             (2 * layout.page_count);
 
+        char buf[64];  // filled before it is read
         for (std::size_t f = 0; f < layout.font_count; ++f)
         {
             std::snprintf(buf,
@@ -1795,7 +1794,6 @@ private:
     )
     {
         std::string kids;
-        char        buf[64];
 
         internal::pdf_begin_object(_out,
                                    _offsets,
@@ -1803,6 +1801,7 @@ private:
         _out += "<< /Type /Catalog /Pages 2 0 R >>\n";
         _out += "endobj\n";
 
+        char buf[64];  // filled before it is read
         for (std::size_t p = 0; p < _layout.page_count; ++p)
         {
             std::snprintf(buf,
@@ -1928,7 +1927,6 @@ private:
                                       ? DPdfSize(612.0, 792.0)
                                       : m_pages[_p].size;
         std::string content;
-        char        buf[64];
 
         if (!_layout.synth_page)
         {
@@ -1954,6 +1952,7 @@ private:
         }
 
         _out += " >> /Contents ";
+        char buf[64];  // filled before it is read
         std::snprintf(buf,
                       sizeof(buf),
                       "%d 0 R",
@@ -1989,9 +1988,9 @@ private:
     )
     {
         const std::size_t xref_offset = _out.size();
-        char              buf[64];
 
         _out += "xref\n";
+        char buf[64];  // filled before it is read
         std::snprintf(buf,
                       sizeof(buf),
                       "0 %zu\n",

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_primitives.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // corresponding header
 // std
@@ -56,10 +56,8 @@ d_pdf_make_point(
     double _y
 )
 {
-    struct dj_pdf_point point;
-
-    point.x = _x;
-    point.y = _y;
+    struct dj_pdf_point point = { .x = _x,
+                                  .y = _y };
 
     return point;
 }
@@ -74,10 +72,8 @@ d_pdf_make_size(
     double _h
 )
 {
-    struct dj_pdf_size size;
-
-    size.width  = _w;
-    size.height = _h;
+    struct dj_pdf_size size = { .width  = _w,
+                                .height = _h };
 
     return size;
 }
@@ -94,12 +90,10 @@ d_pdf_make_rect(
     double _h
 )
 {
-    struct dj_pdf_rect rect;
-
-    rect.x      = _x;
-    rect.y      = _y;
-    rect.width  = _w;
-    rect.height = _h;
+    struct dj_pdf_rect rect = { .x      = _x,
+                                .y      = _y,
+                                .width  = _w,
+                                .height = _h };
 
     return rect;
 }
@@ -159,17 +153,15 @@ d_internal_pdf_color(
     int32_t _space
 )
 {
-    struct dj_pdf_color color;
-
-    color.space    = _space;
-    color.reserved = 0;
-    color.r        = 0.0;
-    color.g        = 0.0;
-    color.b        = 0.0;
-    color.c        = 0.0;
-    color.m        = 0.0;
-    color.y        = 0.0;
-    color.k        = 0.0;
+    struct dj_pdf_color color = { .space    = _space,
+                                  .reserved = 0,
+                                  .r        = 0.0,
+                                  .g        = 0.0,
+                                  .b        = 0.0,
+                                  .c        = 0.0,
+                                  .m        = 0.0,
+                                  .y        = 0.0,
+                                  .k        = 0.0 };
 
     return color;
 }
@@ -458,11 +450,9 @@ d_pdf_make_font(
     double  _size
 )
 {
-    struct dj_pdf_font font;
-
-    font.family   = _family;
-    font.reserved = 0;
-    font.size     = _size;
+    struct dj_pdf_font font = { .family   = _family,
+                                .reserved = 0,
+                                .size     = _size };
 
     return font;
 }
@@ -497,7 +487,7 @@ defaults.
 struct dj_pdf_paint
 d_pdf_paint_init(void)
 {
-    struct dj_pdf_paint paint;
+    struct dj_pdf_paint paint = { 0 };
 
     paint.stroke     = d_pdf_color_rgb(0.0,
                                        0.0,
@@ -522,10 +512,8 @@ d_pdf_make_path(
     size_t                            _count
 )
 {
-    struct dj_pdf_path path;
-
-    path.segments = _segments;
-    path.count    = (_segments) ? _count : 0u;
+    struct dj_pdf_path path = { .segments = _segments,
+                                .count    = (_segments) ? _count : 0u };
 
     return path;
 }
@@ -543,14 +531,12 @@ d_pdf_make_image(
     size_t         _length
 )
 {
-    struct dj_pdf_image image;
-
-    image.width    = _width;
-    image.height   = _height;
-    image.format   = _format;
-    image.reserved = 0;
-    image.samples  = _samples;
-    image.length   = (_samples) ? _length : 0u;
+    struct dj_pdf_image image = { .width    = _width,
+                                  .height   = _height,
+                                  .format   = _format,
+                                  .reserved = 0,
+                                  .samples  = _samples,
+                                  .length   = (_samples) ? _length : 0u };
 
     return image;
 }
@@ -586,16 +572,13 @@ d_pdf_image_expected_size(
     size_t*                    _out
 )
 {
-    size_t  pixels;
-    int32_t components;
-
     if ( (!_image) ||
          (!_out) )
     {
         return 0;
     }
 
-    components = d_pdf_image_component_count(_image->format);
+    int32_t components = d_pdf_image_component_count(_image->format);
 
     // no format, or a product a size_t cannot hold
     if ( (components == 0) ||
@@ -605,7 +588,7 @@ d_pdf_image_expected_size(
         return 0;
     }
 
-    pixels = _image->width * _image->height;
+    size_t pixels = _image->width * _image->height;
 
     if (pixels > SIZE_MAX / (size_t)components)
     {

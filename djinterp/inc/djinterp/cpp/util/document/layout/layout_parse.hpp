@@ -811,7 +811,7 @@ NS_INTERNAL
         }
 
         // a content leaf?
-        DLayoutAtom::kind_t _kind;
+        DLayoutAtom::kind_t _kind;  // filled before it is read
         if (_grammar.leaf_kind_for(_keyword,
                                    _kind))
         {

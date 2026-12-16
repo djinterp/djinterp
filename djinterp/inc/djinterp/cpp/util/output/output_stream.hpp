@@ -312,10 +312,7 @@ private:
     static
     struct dj_ostream_cursor empty() D_NOEXCEPT
     {
-        struct dj_ostream_cursor cursor;
-
-        cursor.cur = D_NULLPTR;
-        cursor.end = D_NULLPTR;
+        struct dj_ostream_cursor cursor = { D_NULLPTR, D_NULLPTR };
 
         return cursor;
     }
@@ -1327,10 +1324,7 @@ private:
      */
     void reset() D_NOEXCEPT
     {
-        struct dj_pack_sink none;
-
-        none.write   = D_NULLPTR;
-        none.context = D_NULLPTR;
+        struct dj_pack_sink none = { D_NULLPTR, D_NULLPTR };
 
         (void)d_ostream_init(&m_stream,
                              none,
