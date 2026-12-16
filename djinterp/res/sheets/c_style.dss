@@ -98,6 +98,26 @@ file[lang=c] identifier[declarator][text^="D_"]:not([line-start]):not(:has(+ gro
     severity:  warn;
 }
 
+#  A file-local variable takes dj_internal_, a table among them (ruled
+#  2026.12.09), whatever its case: capitals are a named constant's, a
+#  single value's, never a table's (the guides' reading of 2026.12.14).
+#  So a table declared static at file scope is reported unless its name
+#  begins dj_internal_, and a single static at file scope is unless it
+#  begins dj_internal_ or is in capitals, a named constant.  `file >
+#  declaration` is a declaration at file scope, its name seen even where
+#  it starts its line under its type; a name the rules above report,
+#  d_'s anywhere and D_'s where it does not start its line, is left to
+#  them, so that a name is reported once.
+file[lang=c] > declaration:has(> keyword[text=static]) > identifier[declarator]:not([text^="dj_internal_"]):not([text^="d_"]):not([text^="D_"]:not([line-start])):has(+ group[open="["]) {
+    violation: "a file-local table is dj_internal_, whatever its case";
+    severity:  warn;
+}
+
+file[lang=c] > declaration:has(> keyword[text=static]) > identifier[declarator]:not([text^="dj_internal_"]):not([text^="d_"]):not([text^="D_"]:not([line-start])):not(:has(+ group[open="["])):not([case=upper]) {
+    violation: "a file-local variable is dj_internal_";
+    severity:  warn;
+}
+
 #  ── declarations (the item layer) ─────────────────────────────────
 #  A parameter's name has a single leading underscore.  `declarator`
 #  marks the identifier a declaration names, so a type or a macro in

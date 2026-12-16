@@ -66,8 +66,21 @@ typedef unsigned d_bad_size;
 static int d_bad_count = 0;
 
 // dj_good_count
-//   variable: negative.
+//   variable: positive: a file-local variable takes dj_internal_, not
+//   dj_ alone.
 static int dj_good_count = 0;
+
+// dj_internal_good_count
+//   variable: negative.
+static int dj_internal_good_count = 0;
+
+// g_bad_count
+//   variable: positive: a file-local variable takes dj_internal_, not g_.
+static int g_bad_count = 0;
+
+// GOOD_CONSTANT
+//   constant: negative: a single value in capitals is a named constant.
+static const unsigned int GOOD_CONSTANT = 7u;
 
 /*
 d_named
@@ -100,6 +113,20 @@ static const int D_BAD_TABLE[] = { 1, 2 };
 // dj_internal_good_table
 //   table: negative.
 static const int dj_internal_good_table[] = { 1, 2 };
+
+// BAD_CAPS_TABLE
+//   table: positive: a file-local table takes dj_internal_ in any case;
+//   capitals are a named constant's, a single value's.
+static const int BAD_CAPS_TABLE[] = { 1, 2 };
+
+// BAD_LINE_TABLE
+//   table: positive: the same, its name starting its line under its type.
+static const struct dj_good
+BAD_LINE_TABLE[] = { { 1 } };
+
+// g_bad_table
+//   table: positive: a file-local table takes dj_internal_, not g_.
+static char g_bad_table[4];
 
 // dj_good_kind
 //   enum: negative: its enumerators keep D_.
