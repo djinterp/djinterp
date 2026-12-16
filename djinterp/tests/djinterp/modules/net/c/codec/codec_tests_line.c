@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_line.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -180,31 +180,31 @@ d_tests_codec_line_find(
                                 TEST,
                                 "a CR before the search's start still counts",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (!d_net_line_find(d_tests_codec_line_text("abc"),
-                                     0u,
-                                     &line)) &&
-                   (!d_net_line_find(d_tests_codec_line_text("ab\n"),
-                                     3u,
-                                     &line)) &&
-                   (!d_net_line_find(d_tests_codec_line_text("ab\n"),
-                                     9u,
-                                     &line)) &&
-                   (line.size == 9u)         &&
-                   (line.crlf) ),
-                 TEST,
-                 "no LF, or nothing to search: nothing found",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (!d_net_line_find(broken,
-                                     0u,
-                                     &line)) &&
-                   (!d_net_line_find(d_tests_codec_line_text("a\n"),
-                                     0u,
-                                     NULL)) ),
-                 TEST,
-                 "a broken span or no line: nothing found",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (!d_net_line_find(d_tests_codec_line_text("abc"),
+                                               0u,
+                                               &line)) &&
+                             (!d_net_line_find(d_tests_codec_line_text("ab\n"),
+                                               3u,
+                                               &line)) &&
+                             (!d_net_line_find(d_tests_codec_line_text("ab\n"),
+                                               9u,
+                                               &line)) &&
+                             (line.size == 9u)         &&
+                             (line.crlf) ),
+                           TEST,
+                           "no LF, or nothing to search: nothing found",
+                           _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (!d_net_line_find(broken,
+                                               0u,
+                                               &line)) &&
+                             (!d_net_line_find(d_tests_codec_line_text("a\n"),
+                                               0u,
+                                               NULL)) ),
+                           TEST,
+                           "a broken span or no line: nothing found",
+                           _suite) && result;
 
     return result;
 }
@@ -278,26 +278,26 @@ d_tests_codec_line_next(
                                         0u };
     bool                     result  = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_splits_to("a\r\nb\nc",
-                                            6u,
-                                            MIXED,
-                                            3u)) &&
-                   (d_tests_codec_splits_to("a\r",
-                                            2u,
-                                            ONE,
-                                            1u)) &&
-                   (d_tests_codec_splits_to("a\r\n",
-                                            3u,
-                                            ONE,
-                                            1u)) &&
-                   (d_tests_codec_splits_to("a\n",
-                                            2u,
-                                            ONE,
-                                            1u)) ),
-                 TEST,
-                 "CR LF and LF alike, the last line's LF optional",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_tests_codec_splits_to("a\r\nb\nc",
+                                                      6u,
+                                                      MIXED,
+                                                      3u)) &&
+                             (d_tests_codec_splits_to("a\r",
+                                                      2u,
+                                                      ONE,
+                                                      1u)) &&
+                             (d_tests_codec_splits_to("a\r\n",
+                                                      3u,
+                                                      ONE,
+                                                      1u)) &&
+                             (d_tests_codec_splits_to("a\n",
+                                                      2u,
+                                                      ONE,
+                                                      1u)) ),
+                           TEST,
+                           "CR LF and LF alike, the last line's LF optional",
+                           _suite) && result;
     result = D_TESTS_NET_ASSERT(( (d_tests_codec_splits_to("\n\n",
                                                            2u,
                                                            EMPTY,
@@ -760,33 +760,33 @@ d_tests_codec_line_held(
                               line.size);
     held   = d_net_line_buffer_held(&buffer,
                                     storage);
-    result = D_TESTS_NET_ASSERT(
-                 ( (held.data == storage + 3)                     &&
-                   (held.length == 2u)                            &&
-                   (d_net_line_buffer_room(&buffer,
-                                           NULL,
-                                           &room) == NULL)        &&
-                   (d_net_line_buffer_room(&buffer,
-                                           storage,
-                                           NULL) == NULL)         &&
-                   (room == 99u)                                  &&
-                   (d_net_line_buffer_room(&buffer,
-                                           storage,
-                                           &room) == storage + 5) &&
-                   (room == 3u)                                   &&
-                   (buffer.start == 3u) ),
-                 TEST,
-                 "what follows a line, in place; room moves nothing",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (held.data == storage + 3)                     &&
+                             (held.length == 2u)                            &&
+                             (d_net_line_buffer_room(&buffer,
+                                                     NULL,
+                                                     &room) == NULL)        &&
+                             (d_net_line_buffer_room(&buffer,
+                                                     storage,
+                                                     NULL) == NULL)         &&
+                             (room == 99u)                                  &&
+                             (d_net_line_buffer_room(&buffer,
+                                                     storage,
+                                                     &room) == storage + 5) &&
+                             (room == 3u)                                   &&
+                             (buffer.start == 3u) ),
+                           TEST,
+                           "what follows a line, in place; room moves nothing",
+                           _suite) && result;
     d_net_line_buffer_consume(&buffer,
                               100u);
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_net_line_buffer_pending(&buffer) == 0u) &&
-                   (buffer.start == 0u)                       &&
-                   (buffer.end == 0u) ),
-                 TEST,
-                 "a consume past what is held empties the buffer",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_net_line_buffer_pending(&buffer) == 0u) &&
+                             (buffer.start == 0u)                       &&
+                             (buffer.end == 0u) ),
+                           TEST,
+                           "a consume past what is held empties the buffer",
+                           _suite) && result;
 
     return result;
 }

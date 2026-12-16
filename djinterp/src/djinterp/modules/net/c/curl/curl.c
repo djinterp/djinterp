@@ -23,7 +23,7 @@
 * path:      /src/djinterp/modules/net/c/curl/curl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/curl/curl.h"  // corresponding header
 // std
@@ -949,10 +949,10 @@ d_internal_curl_configure_policy(
     const char* const agent = (_options->user_agent != NULL)
                                   ? _options->user_agent
                                   : D_CURL_USER_AGENT_DEFAULT;
-    CURLcode          code  = curl_easy_setopt(
-                                  _easy,
-                                  CURLOPT_FOLLOWLOCATION,
-                                  (_options->follow_redirects) ? 1L : 0L);
+    CURLcode          code  =
+        curl_easy_setopt(_easy,
+                         CURLOPT_FOLLOWLOCATION,
+                         (_options->follow_redirects) ? 1L : 0L);
 
     code = d_internal_curl_then_long(_easy,
                                      code,

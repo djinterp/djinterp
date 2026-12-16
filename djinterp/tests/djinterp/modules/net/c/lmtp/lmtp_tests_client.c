@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -278,15 +278,15 @@ d_tests_lmtp_client_hang_up(
                                   &report);
     }
 
-    const bool held = D_TESTS_NET_ASSERT(
-                          ( (sent == D_SMTP_ERROR_CLOSED)  &&
-                            (delivery[0].code == 250u)     &&
-                            (delivery[1].code == 0u)       &&
-                            (report.delivered == 1u)       &&
-                            (report.data_code == 250u) ),
-                          TEST,
-                          "the reply that came is kept, the other is 0",
-                          _suite);
+    const bool held =
+        D_TESTS_NET_ASSERT(( (sent == D_SMTP_ERROR_CLOSED)  &&
+                             (delivery[0].code == 250u)     &&
+                             (delivery[1].code == 0u)       &&
+                             (report.delivered == 1u)       &&
+                             (report.data_code == 250u) ),
+                           TEST,
+                           "the reply that came is kept, the other is 0",
+                           _suite);
 
     d_smtp_client_close(&client.smtp);
     d_tests_net_peer_free(peer);
@@ -312,9 +312,9 @@ d_tests_lmtp_client_no_helo(
     struct dj_smtp_client     smtp   = {0};
     struct dj_tests_net_peer* lmtp   = d_tests_lmtp_peer(
         "220 lmtp.example LMTP ready\r\n500 5.5.1 Unknown command\r\n");
-    struct dj_tests_net_peer* esmtp  = d_tests_lmtp_peer(
-        "220 mail.example\r\n500 5.5.1 Unknown command\r\n"
-        "250 mail.example\r\n");
+    struct dj_tests_net_peer* esmtp  =
+        d_tests_lmtp_peer("220 mail.example\r\n500 5.5.1 Unknown command\r\n"
+                          "250 mail.example\r\n");
     enum dj_smtp_error        said   = D_SMTP_OK;
     enum dj_smtp_error        fell   = D_SMTP_ERROR_STATE;
     bool                      result = true;
@@ -419,22 +419,22 @@ d_tests_lmtp_client_serial(
                                   &report);
     }
 
-    const bool held = D_TESTS_NET_ASSERT(
-                          ( (sent == D_SMTP_OK)          &&
-                            (delivery[0].code == 250u)   &&
-                            (delivery[1].code == 250u)   &&
-                            (report.delivered == 2u)     &&
-                            (peer->writes > 4)           &&
-                            (d_tests_net_peer_sent(
-                                 peer,
-                                 "LHLO c.example\r\n"
-                                 "MAIL FROM:<alice@example.org>\r\n"
-                                 "RCPT TO:<bob@example.com>\r\n"
-                                 "RCPT TO:<carol@example.com>\r\n"
-                                 "DATA\r\nhi\r\n.\r\n")) ),
-                          TEST,
-                          "one command at a time, a reply for each",
-                          _suite);
+    const bool held =
+        D_TESTS_NET_ASSERT(( (sent == D_SMTP_OK)          &&
+                             (delivery[0].code == 250u)   &&
+                             (delivery[1].code == 250u)   &&
+                             (report.delivered == 2u)     &&
+                             (peer->writes > 4)           &&
+                             (d_tests_net_peer_sent(
+                                  peer,
+                                  "LHLO c.example\r\n"
+                                  "MAIL FROM:<alice@example.org>\r\n"
+                                  "RCPT TO:<bob@example.com>\r\n"
+                                  "RCPT TO:<carol@example.com>\r\n"
+                                  "DATA\r\nhi\r\n.\r\n")) ),
+                           TEST,
+                           "one command at a time, a reply for each",
+                           _suite);
 
     d_smtp_client_close(&client.smtp);
     d_tests_net_peer_free(peer);

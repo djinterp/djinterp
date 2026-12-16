@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_digest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -364,24 +364,24 @@ d_tests_codec_digest_sizes(
     const char* const TEST   = "digest sizes";
     bool              result = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_net_digest_size(D_NET_DIGEST_MD5) == 16)  &&
-                   (d_net_digest_size(D_NET_DIGEST_SHA1) == 20) &&
-                   (d_net_digest_size(D_NET_DIGEST_SHA256) == 32) ),
-                 TEST,
-                 "each function's digest has its documented size",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_net_digest_size(D_NET_DIGEST_MD5) == 16)  &&
+                             (d_net_digest_size(D_NET_DIGEST_SHA1) == 20) &&
+                             (d_net_digest_size(D_NET_DIGEST_SHA256) == 32) ),
+                           TEST,
+                           "each function's digest has its documented size",
+                           _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  ( (d_net_digest_size(D_NET_DIGEST_NONE) == 0) &&
                    (d_net_digest_size((enum dj_net_digest_kind)99) == 0) ),
                  TEST,
                  "no function, no size",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 (D_NET_DIGEST_MAX_SIZE == D_NET_DIGEST_SHA256_SIZE),
-                 TEST,
-                 "the largest digest is SHA-256's",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT((D_NET_DIGEST_MAX_SIZE == D_NET_DIGEST_SHA256_SIZE),
+                           TEST,
+                           "the largest digest is SHA-256's",
+                           _suite) && result;
 
     return result;
 }

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std
@@ -90,12 +90,12 @@ d_tests_smtp_server_script(
     d_smtp_server_config_init(&config);
     config.domain = "mail.example.com";
 
-    const enum dj_smtp_error served = d_tests_smtp_serve(
-                                          d_tests_net_peer_connection(peer,
-                                                                      true),
-                                          &config,
-                                          &inbox,
-                                          false);
+    const enum dj_smtp_error served =
+        d_tests_smtp_serve(d_tests_net_peer_connection(peer,
+                                                       true),
+                           &config,
+                           &inbox,
+                           false);
 
     result = D_TESTS_NET_ASSERT( (served == D_SMTP_OK),
                                  TEST,
@@ -106,17 +106,17 @@ d_tests_smtp_server_script(
                                  TEST,
                                  "every reply is exactly as expected",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (inbox.messages == 1u)             &&
-                   (inbox.recipients == 1u)           &&
-                   (strcmp(inbox.sender,
-                           "alice@example.org") == 0) &&
-                   (strcmp(inbox.data,
-                           "Subject: t\r\n\r\n.leading dot\r\n"
-                           "smuggle\r\n.\r\nstill data\r\n") == 0) ),
-                 TEST,
-                 "dots unstuffed, bare LFs normalized, no early end",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (inbox.messages == 1u)             &&
+                             (inbox.recipients == 1u)           &&
+                             (strcmp(inbox.sender,
+                                     "alice@example.org") == 0) &&
+                             (strcmp(inbox.data,
+                                     "Subject: t\r\n\r\n.leading dot\r\n"
+                                     "smuggle\r\n.\r\nstill data\r\n") == 0) ),
+                           TEST,
+                           "dots unstuffed, bare LFs normalized, no early end",
+                           _suite) && result;
     result = D_TESTS_NET_ASSERT( (peer->closes == 0),
                                  TEST,
                                  "the connection is left to its owner",
@@ -561,11 +561,11 @@ d_tests_smtp_server_arguments(
                                             &config,
                                             &inbox,
                                             false) == D_SMTP_OK);
-    const bool result = D_TESTS_NET_ASSERT(
-                            refused,
-                            TEST,
-                            "every bad argument refused, nothing written",
-                            _suite);
+    const bool result =
+        D_TESTS_NET_ASSERT(refused,
+                           TEST,
+                           "every bad argument refused, nothing written",
+                           _suite);
 
     d_tests_net_peer_free(peer);
 

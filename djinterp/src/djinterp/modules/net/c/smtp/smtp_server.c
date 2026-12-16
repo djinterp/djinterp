@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/net/c/smtp/smtp_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_server.h"  // corresponding header
 // std
@@ -429,11 +429,11 @@ d_internal_smtp_ehlo(
                                     .capacity = sizeof(storage),
                                     .length   = 0 };
     const unsigned int    auth   = d_internal_smtp_auth_offer(_session);
-    enum dj_smtp_error    result = d_internal_smtp_join(
-        &text,
-        _session->config->domain,
-        " Hello ",
-        _session->client_domain);
+    enum dj_smtp_error    result =
+        d_internal_smtp_join(&text,
+                             _session->config->domain,
+                             " Hello ",
+                             _session->client_domain);
 
     if (result == D_SMTP_OK)
     {
@@ -443,9 +443,9 @@ d_internal_smtp_ehlo(
 
     if (result == D_SMTP_OK)
     {
-        result = d_smtp_buffer_append_number(
-                     &text,
-                     _session->config->max_message_size);
+        result =
+            d_smtp_buffer_append_number(&text,
+                                        _session->config->max_message_size);
     }
 
     if (result == D_SMTP_OK)
@@ -541,11 +541,11 @@ d_internal_smtp_on_hello(
     struct dj_smtp_buffer    text   = { .data     = storage,
                                         .capacity = sizeof(storage),
                                         .length   = 0 };
-    const enum dj_smtp_error result = d_internal_smtp_join(
-        &text,
-        _session->config->domain,
-        " Hello ",
-        _session->client_domain);
+    const enum dj_smtp_error result =
+        d_internal_smtp_join(&text,
+                             _session->config->domain,
+                             " Hello ",
+                             _session->client_domain);
 
     return (result == D_SMTP_OK) ? d_internal_smtp_respond(_session,
                                                            250u,
@@ -1479,14 +1479,14 @@ d_internal_smtp_add_recipient(
     slot[_path->address_length] = '\0';
 
     const struct dj_smtp_server_handler*  handler = _session->handler;
-    const struct dj_internal_smtp_verdict verdict = d_internal_smtp_decide(
-        (handler->rcpt) ? handler->rcpt(handler->context,
-                                        &_session->info,
-                                        slot)
-                        : 0u,
-        "5.1.1",
-        "4.2.1",
-        "Recipient rejected");
+    const struct dj_internal_smtp_verdict verdict =
+        d_internal_smtp_decide((handler->rcpt) ? handler->rcpt(handler->context,
+                                                               &_session->info,
+                                                               slot)
+                                               : 0u,
+                               "5.1.1",
+                               "4.2.1",
+                               "Recipient rejected");
 
     if (verdict.code != 0)
     {
@@ -1715,11 +1715,11 @@ d_internal_smtp_receive(
         size_t                   length = 0;
         const char*              data   = NULL;
         size_t                   size   = 0;
-        const enum dj_smtp_error read   = d_smtp_reader_line(
-                                              &_session->reader,
-                                              _session->line,
-                                              sizeof(_session->line),
-                                              &length);
+        const enum dj_smtp_error read   =
+            d_smtp_reader_line(&_session->reader,
+                               _session->line,
+                               sizeof(_session->line),
+                               &length);
 
         if ( (read != D_SMTP_OK) &&
              (read != D_SMTP_ERROR_LINE_TOO_LONG) )
@@ -1922,11 +1922,11 @@ d_internal_smtp_on_data(
                    "No valid recipients");
     }
 
-    enum dj_smtp_error result = d_internal_smtp_respond(
-                                    _session,
-                                    354u,
-                                    NULL,
-                                    "Start mail input; end with <CRLF>.<CRLF>");
+    enum dj_smtp_error result =
+        d_internal_smtp_respond(_session,
+                                354u,
+                                NULL,
+                                "Start mail input; end with <CRLF>.<CRLF>");
 
     if (result == D_SMTP_OK)
     {
@@ -1949,9 +1949,9 @@ d_internal_smtp_on_data(
         return result;
     }
 
-    const struct dj_internal_smtp_verdict verdict = d_internal_smtp_judge(
-                                                        _session,
-                                                        &intake);
+    const struct dj_internal_smtp_verdict verdict =
+        d_internal_smtp_judge(_session,
+                              &intake);
 
     d_internal_smtp_reset(_session);
 
@@ -2104,11 +2104,11 @@ d_internal_smtp_next(
 {
     size_t                   length  = 0;
     struct dj_smtp_command   command = { .verb = D_SMTP_VERB_UNKNOWN };
-    const enum dj_smtp_error read    = d_smtp_reader_line(
-        &_session->reader,
-        _session->line,
-        sizeof(_session->line),
-        &length);
+    const enum dj_smtp_error read    =
+        d_smtp_reader_line(&_session->reader,
+                           _session->line,
+                           sizeof(_session->line),
+                           &length);
 
     if (read == D_SMTP_ERROR_LINE_TOO_LONG)
     {
@@ -2323,10 +2323,10 @@ d_smtp_server_session(
         return D_SMTP_ERROR_INVALID_ARGUMENT;
     }
 
-    struct dj_internal_smtp_session* session = d_internal_smtp_session_new(
-                                                   _connection,
-                                                   _config,
-                                                   _handler);
+    struct dj_internal_smtp_session* session =
+        d_internal_smtp_session_new(_connection,
+                                    _config,
+                                    _handler);
 
     if (!session)
     {
@@ -2338,13 +2338,13 @@ d_smtp_server_session(
     struct dj_smtp_buffer text   = { .data     = storage,
                                     .capacity = sizeof(storage),
                                     .length   = 0 };
-    enum dj_smtp_error    result = d_internal_smtp_join(
-                                       &text,
-                                       _config->domain,
-                                       (_config->dialect == D_SMTP_DIALECT_LMTP)
-                                       ? " LMTP ready"
-                                       : " ESMTP ready",
-                                       NULL);
+    enum dj_smtp_error    result =
+        d_internal_smtp_join(&text,
+                             _config->domain,
+                             (_config->dialect == D_SMTP_DIALECT_LMTP)
+                             ? " LMTP ready"
+                             : " ESMTP ready",
+                             NULL);
 
     if (result == D_SMTP_OK)
     {

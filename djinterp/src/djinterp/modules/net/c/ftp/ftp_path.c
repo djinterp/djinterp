@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_path.h"  // corresponding header
 // std
@@ -298,10 +298,10 @@ d_ftp_path_resolve(
 
     const char* const base     = ( (_base) &&
                                    (_path[0] != '/') ) ? _base : "";
-    const bool        bad_base = d_net_line_has_break(
-                                     d_pack_text_from_cstr(base));
-    const bool        bad_path = d_net_line_has_break(
-                                     d_pack_text_from_cstr(_path));
+    const bool        bad_base =
+        d_net_line_has_break(d_pack_text_from_cstr(base));
+    const bool        bad_path =
+        d_net_line_has_break(d_pack_text_from_cstr(_path));
 
     // CR and LF would reach a command line
     if ( (bad_base) ||

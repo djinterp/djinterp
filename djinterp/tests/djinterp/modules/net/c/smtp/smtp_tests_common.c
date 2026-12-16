@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -719,21 +719,21 @@ d_tests_smtp_base64(
                                    .capacity = 6u,
                                    .length   = 2u };
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_smtp_buffer_append_base64(&small,
-                                                "foo",
-                                                3) ==
-                    D_SMTP_ERROR_LINE_TOO_LONG) &&
-                   (d_smtp_buffer_append_from_base64(&small,
-                                                     "Zm9vYg==",
-                                                     8) ==
-                    D_SMTP_ERROR_LINE_TOO_LONG) &&
-                   (small.length == 2u)         &&
-                   (strcmp(storage,
-                           "ab") == 0) ),
-                 TEST,
-                 "what does not fit is refused, the buffer unchanged",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_smtp_buffer_append_base64(&small,
+                                                          "foo",
+                                                          3) ==
+                              D_SMTP_ERROR_LINE_TOO_LONG) &&
+                             (d_smtp_buffer_append_from_base64(&small,
+                                                               "Zm9vYg==",
+                                                               8) ==
+                              D_SMTP_ERROR_LINE_TOO_LONG) &&
+                             (small.length == 2u)         &&
+                             (strcmp(storage,
+                                     "ab") == 0) ),
+                           TEST,
+                           "what does not fit is refused, the buffer unchanged",
+                           _suite) && result;
 
     return result;
 }

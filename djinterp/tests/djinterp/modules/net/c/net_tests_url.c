@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./net_tests.h"  // the suite
 // std
@@ -533,10 +533,10 @@ d_tests_net_url_refusals(
     for (size_t i = 0u; i < count; ++i)
     {
         size_t                      at    = 99u;
-        const enum dj_net_url_error found = d_tests_url_parse_cstr(
-                                                REFUSALS[i].text,
-                                                &url,
-                                                &at);
+        const enum dj_net_url_error found =
+            d_tests_url_parse_cstr(REFUSALS[i].text,
+                                   &url,
+                                   &at);
 
         // a match, or the first mismatch recorded
         if ( (found == REFUSALS[i].error) &&
@@ -648,13 +648,13 @@ d_tests_net_url_hosts(
                  TEST,
                  "every valid IPv6 literal parses as IPv6",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 d_tests_url_count_valid(IPV6_INVALID,
-                                         invalid,
-                                         D_NET_URL_HOST_IPV6) == 0u,
-                 TEST,
-                 "no malformed IPv6 literal parses",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(d_tests_url_count_valid(IPV6_INVALID,
+                                                   invalid,
+                                                   D_NET_URL_HOST_IPV6) == 0u,
+                           TEST,
+                           "no malformed IPv6 literal parses",
+                           _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  (d_tests_url_count_valid(ipv4,
                                           3u,
@@ -958,11 +958,11 @@ d_tests_url_decodes_to(
     // the decoding
     char text[64] = { 0 };
 
-    const enum dj_net_url_error found = d_net_url_decode(
-                                            d_tests_url_cstr(_encoded),
-                                            text,
-                                            sizeof(text),
-                                            &length);
+    const enum dj_net_url_error found =
+        d_net_url_decode(d_tests_url_cstr(_encoded),
+                         text,
+                         sizeof(text),
+                         &length);
 
     return (_expected) ? ( (found == D_NET_URL_OK) &&
                            (strcmp(text,

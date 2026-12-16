@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_known_hosts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h"  // corresponding header
 // std
@@ -847,9 +847,9 @@ d_ssh_internal_hosts_field(
 
     uint8_t                 salt[D_NET_DIGEST_SHA1_SIZE] = { 0 };
     uint8_t                 mac[D_NET_DIGEST_SHA1_SIZE]  = { 0 };
-    const enum dj_ssh_error status                       = d_ssh_random(
-        salt,
-        sizeof(salt));
+    const enum dj_ssh_error status                       =
+        d_ssh_random(salt,
+                     sizeof(salt));
 
     if (status != D_SSH_OK)
     {

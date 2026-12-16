@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/http/http_tests_http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./http_tests.h"  // the suite
 // std
@@ -656,19 +656,19 @@ d_tests_http1_lookup(
         &used);
     d_http1_parser_init(&parser);
 
-    result = D_TESTS_NET_ASSERT(
-                 (d_http1_fields_index(&request.fields,
-                                       d_tests_http1_text("ACCEPT"),
-                                       0u) == 1u) &&
-                 (d_http1_fields_index(&request.fields,
-                                       d_tests_http1_text("Accept"),
-                                       2u) == 2u) &&
-                 (d_http1_fields_index(&request.fields,
-                                       d_tests_http1_text("Cookie"),
-                                       0u) == request.fields.count),
-                 "d_http1_fields_index",
-                 "found without case, repeated, and missing",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT((d_http1_fields_index(&request.fields,
+                                                 d_tests_http1_text("ACCEPT"),
+                                                 0u) == 1u) &&
+                           (d_http1_fields_index(&request.fields,
+                                                 d_tests_http1_text("Accept"),
+                                                 2u) == 2u) &&
+                           (d_http1_fields_index(&request.fields,
+                                                 d_tests_http1_text("Cookie"),
+                                                 0u) == request.fields.count),
+                           "d_http1_fields_index",
+                           "found without case, repeated, and missing",
+                           _suite) && result;
     result = D_TESTS_NET_ASSERT((d_http1_parse_request(NULL,
                                                        d_tests_http1_text("x"),
                                                        &request,

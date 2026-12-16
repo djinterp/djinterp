@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/net_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -649,12 +649,12 @@ d_internal_url_take_host(
     const struct dj_pack_text   name  = d_internal_url_view(_text,
                                                             _start,
                                                             colon);
-    const enum dj_net_url_error found = d_internal_url_scan(
-                                            name,
-                                            _start,
-                                            d_internal_url_allows_name,
-                                            D_NET_URL_ERROR_HOST,
-                                            _error_at);
+    const enum dj_net_url_error found =
+        d_internal_url_scan(name,
+                            _start,
+                            d_internal_url_allows_name,
+                            D_NET_URL_ERROR_HOST,
+                            _error_at);
 
     // a character no name may hold
     if (found != D_NET_URL_OK)
@@ -711,14 +711,14 @@ d_internal_url_take_authority_body(
     // userinfo, before the '@'
     if (at < end)
     {
-        const enum dj_net_url_error user = d_internal_url_scan(
-                                               d_internal_url_view(_text,
-                                                                   first,
-                                                                   at),
-                                               first,
-                                               d_internal_url_allows_userinfo,
-                                               D_NET_URL_ERROR_USERINFO,
-                                               _error_at);
+        const enum dj_net_url_error user =
+            d_internal_url_scan(d_internal_url_view(_text,
+                                                    first,
+                                                    at),
+                                first,
+                                d_internal_url_allows_userinfo,
+                                D_NET_URL_ERROR_USERINFO,
+                                _error_at);
 
         // a character userinfo may not hold
         if (user != D_NET_URL_OK)
@@ -810,14 +810,14 @@ d_internal_url_take_rest(
     const size_t          path_end = d_internal_url_find(_text,
                                                          _pos,
                                                          "?#");
-    enum dj_net_url_error result   = d_internal_url_scan(
-                                         d_internal_url_view(_text,
-                                                             _pos,
-                                                             path_end),
-                                         _pos,
-                                         d_internal_url_allows_path,
-                                         D_NET_URL_ERROR_PATH,
-                                         _error_at);
+    enum dj_net_url_error result   =
+        d_internal_url_scan(d_internal_url_view(_text,
+                                                _pos,
+                                                path_end),
+                            _pos,
+                            d_internal_url_allows_path,
+                            D_NET_URL_ERROR_PATH,
+                            _error_at);
     size_t                next     = path_end;
 
     _out->path = d_internal_url_view(_text,
@@ -962,12 +962,12 @@ d_net_url_parse_authority(
     _out->text = text;
     *at        = 0u;
 
-    const enum dj_net_url_error result = d_internal_url_take_authority_body(
-                                             text,
-                                             _out,
-                                             0u,
-                                             text.length,
-                                             at);
+    const enum dj_net_url_error result =
+        d_internal_url_take_authority_body(text,
+                                           _out,
+                                           0u,
+                                           text.length,
+                                           at);
 
     // a refused authority leaves nothing half-parsed
     if (result != D_NET_URL_OK)

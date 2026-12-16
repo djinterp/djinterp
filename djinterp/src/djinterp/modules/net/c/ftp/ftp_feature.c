@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_feature.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_feature.h"  // corresponding header
 // std
@@ -277,9 +277,9 @@ d_ftp_features_parse(
         }
 
         const struct dj_pack_text name       = { entry.data, name_length };
-        const struct dj_pack_text parameters = d_ftp_internal_trim(
-                                                   entry.data + name_length,
-                                                   entry.length - name_length);
+        const struct dj_pack_text parameters =
+            d_ftp_internal_trim(entry.data + name_length,
+                                entry.length - name_length);
 
         d_ftp_internal_feature(name,
                                parameters,

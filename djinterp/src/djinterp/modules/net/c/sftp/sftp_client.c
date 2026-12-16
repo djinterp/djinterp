@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_client.h"  // corresponding header
 // std
@@ -608,11 +608,11 @@ d_sftp_internal_client_attributes(
 )
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
-    enum dj_sftp_error    error  = d_sftp_internal_client_answer(
-                                       _client,
-                                       _id,
-                                       D_SFTP_FXP_ATTRS,
-                                       &packet);
+    enum dj_sftp_error    error  =
+        d_sftp_internal_client_answer(_client,
+                                      _id,
+                                      D_SFTP_FXP_ATTRS,
+                                      &packet);
 
     // one record, and nothing after it
     if ( (error == D_SFTP_OK) &&
@@ -653,11 +653,11 @@ d_sftp_internal_client_single_name(
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     struct dj_sftp_name   name   = { 0 };
     uint32_t              count  = 0u;
-    enum dj_sftp_error    error  = d_sftp_internal_client_answer(
-                                       _client,
-                                       _id,
-                                       D_SFTP_FXP_NAME,
-                                       &packet);
+    enum dj_sftp_error    error  =
+        d_sftp_internal_client_answer(_client,
+                                      _id,
+                                      D_SFTP_FXP_NAME,
+                                      &packet);
 
     memset(&name,
            0,
@@ -846,11 +846,11 @@ d_sftp_internal_client_limits(
         return error;
     }
 
-    _client->read_size  = d_sftp_internal_chunk(
-                              d_sftp_internal_packet_cap(limits.read_length,
+    _client->read_size  =
+        d_sftp_internal_chunk(d_sftp_internal_packet_cap(limits.read_length,
                                                          limits.packet_length));
-    _client->write_size = d_sftp_internal_chunk(
-                              d_sftp_internal_packet_cap(limits.write_length,
+    _client->write_size =
+        d_sftp_internal_chunk(d_sftp_internal_packet_cap(limits.write_length,
                                                          limits.packet_length));
 
     return D_SFTP_OK;
@@ -1513,12 +1513,12 @@ d_sftp_internal_client_entries(
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     uint32_t              id     = 0u;
     uint32_t              count  = 0u;
-    enum dj_sftp_error    error  = d_sftp_internal_client_handle_request(
-                                       _client,
-                                       D_SFTP_FXP_READDIR,
-                                       NULL,
-                                       _handle,
-                                       &id);
+    enum dj_sftp_error    error  =
+        d_sftp_internal_client_handle_request(_client,
+                                              D_SFTP_FXP_READDIR,
+                                              NULL,
+                                              _handle,
+                                              &id);
 
     // a NAME, or the directory's end
     if (error == D_SFTP_OK)

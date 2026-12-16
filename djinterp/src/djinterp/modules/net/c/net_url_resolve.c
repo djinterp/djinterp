@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_resolve.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -141,10 +141,10 @@ d_internal_url_remove_dots(
     // until the input is used up
     while (in < _length)
     {
-        const struct dj_net_url_dot_rule* rule = d_internal_url_dot_rule_at(
-                                                     _path,
-                                                     in,
-                                                     _length);
+        const struct dj_net_url_dot_rule* rule =
+            d_internal_url_dot_rule_at(_path,
+                                       in,
+                                       _length);
 
         // steps A to D: consume the pattern, perhaps leaving a '/'
         if (rule)

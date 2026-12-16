@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/imap/imap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/imap/imap.h"  // corresponding header
 // std
@@ -641,10 +641,10 @@ d_imap_internal_utf8_is_valid(
     while (position < _text.length)
     {
         uint32_t     code_point = 0;
-        const size_t used       = d_imap_internal_utf8_next(
-            data + position,
-            _text.length - position,
-            &code_point);
+        const size_t used       =
+            d_imap_internal_utf8_next(data + position,
+                                      _text.length - position,
+                                      &code_point);
 
         // an octet that starts no valid sequence
         if (used == 0)
@@ -5410,11 +5410,11 @@ d_imap_internal_parse_tagged(
     struct dj_imap_response* _response
 )
 {
-    const size_t           tag_end     = d_imap_internal_scan(
-                                             _line,
-                                             0,
-                                             _end,
-                                             d_imap_internal_is_tag_char);
+    const size_t           tag_end     =
+        d_imap_internal_scan(_line,
+                             0,
+                             _end,
+                             d_imap_internal_is_tag_char);
     size_t                 keyword_end = 0;
     enum dj_imap_condition condition   = D_IMAP_CONDITION_NONE;
 
@@ -6410,12 +6410,12 @@ d_imap_list_parse(
 
     d_imap_lexer_init(&lexer,
                       _data);
-    error = d_imap_internal_lex_name_list(
-                &lexer,
-                dj_imap_internal_mailbox_attribute_names,
-                D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
-                &entry.attributes,
-                &entry.unknown);
+    error =
+        d_imap_internal_lex_name_list(&lexer,
+                                      dj_imap_internal_mailbox_attribute_names,
+                                      D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
+                                      &entry.attributes,
+                                      &entry.unknown);
 
     if (error == D_IMAP_OK)
     {

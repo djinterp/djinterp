@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std
@@ -402,11 +402,11 @@ d_tests_smtp_loopback(
                          D_SMTP_SECURITY_NONE,
                          NULL);
 
-    const enum dj_smtp_error sent = d_tests_smtp_deliver(
-                                        &client,
-                                        &options,
-                                        false,
-                                        "Subject: loop\r\n\r\n.dot\nend");
+    const enum dj_smtp_error sent =
+        d_tests_smtp_deliver(&client,
+                             &options,
+                             false,
+                             "Subject: loop\r\n\r\n.dot\nend");
 
     d_tests_smtp_server_stop(&server,
                              thread);
@@ -580,31 +580,31 @@ d_tests_smtp_loopback_tls(
 
     d_smtp_client_init(&client);
 
-    const enum dj_smtp_error starttls = d_tests_smtp_tls_round(
-                                            &server,
-                                            &client,
-                                            contexts,
-                                            D_SMTP_SECURITY_STARTTLS,
-                                            "localhost");
+    const enum dj_smtp_error starttls =
+        d_tests_smtp_tls_round(&server,
+                               &client,
+                               contexts,
+                               D_SMTP_SECURITY_STARTTLS,
+                               "localhost");
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (starttls == D_SMTP_OK)       &&
-                   (server.result == D_SMTP_OK)  &&
-                   (server.inbox.messages == 1u) &&
-                   (strcmp(server.inbox.user,
-                           "alice") == 0)        &&
-                   (strcmp(server.inbox.data,
-                           "Subject: tls\r\n\r\nsecret\r\n") == 0) ),
-                 TEST,
-                 "STARTTLS, AUTH PLAIN and delivery",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (starttls == D_SMTP_OK)       &&
+                             (server.result == D_SMTP_OK)  &&
+                             (server.inbox.messages == 1u) &&
+                             (strcmp(server.inbox.user,
+                                     "alice") == 0)        &&
+                             (strcmp(server.inbox.data,
+                                     "Subject: tls\r\n\r\nsecret\r\n") == 0) ),
+                           TEST,
+                           "STARTTLS, AUTH PLAIN and delivery",
+                           _suite) && result;
 
-    const enum dj_smtp_error implicit = d_tests_smtp_tls_round(
-                                            &server,
-                                            &client,
-                                            contexts,
-                                            D_SMTP_SECURITY_TLS,
-                                            NULL);
+    const enum dj_smtp_error implicit =
+        d_tests_smtp_tls_round(&server,
+                               &client,
+                               contexts,
+                               D_SMTP_SECURITY_TLS,
+                               NULL);
 
     result = D_TESTS_NET_ASSERT( ( (implicit == D_SMTP_OK)      &&
                                    (server.result == D_SMTP_OK) &&
@@ -661,13 +661,13 @@ d_tests_smtp_loopback_mismatch(
     // by STARTTLS, then in TLS from the first byte
     for (size_t i = 0; i < 2u; ++i)
     {
-        const enum dj_smtp_error sent = d_tests_smtp_tls_round(
-            &server,
-            &client,
-            contexts,
-            (i == 1u) ? D_SMTP_SECURITY_TLS
-                      : D_SMTP_SECURITY_STARTTLS,
-            "wrong.example");
+        const enum dj_smtp_error sent =
+            d_tests_smtp_tls_round(&server,
+                                   &client,
+                                   contexts,
+                                   (i == 1u) ? D_SMTP_SECURITY_TLS
+                                             : D_SMTP_SECURITY_STARTTLS,
+                                   "wrong.example");
 
         refused = ( (sent == D_SMTP_ERROR_TLS)                &&
                     (client.tls_status == D_TLS_ERROR_VERIFY) &&
@@ -727,12 +727,12 @@ d_tests_smtp_loopback_policy(
 
     d_smtp_client_init(&client);
 
-    const enum dj_smtp_error optional = d_tests_smtp_tls_round(
-                                            &server,
-                                            &client,
-                                            contexts,
-                                            D_SMTP_SECURITY_STARTTLS_OPTIONAL,
-                                            "localhost");
+    const enum dj_smtp_error optional =
+        d_tests_smtp_tls_round(&server,
+                               &client,
+                               contexts,
+                               D_SMTP_SECURITY_STARTTLS_OPTIONAL,
+                               "localhost");
 
     result = D_TESTS_NET_ASSERT( ( (optional == D_SMTP_OK)      &&
                                    (server.result == D_SMTP_OK) &&
@@ -741,12 +741,12 @@ d_tests_smtp_loopback_policy(
                                  "optional, and offered: upgraded",
                                  _suite) && result;
 
-    const enum dj_smtp_error plain = d_tests_smtp_tls_round(
-                                         &server,
-                                         &client,
-                                         contexts,
-                                         D_SMTP_SECURITY_NONE,
-                                         "localhost");
+    const enum dj_smtp_error plain =
+        d_tests_smtp_tls_round(&server,
+                               &client,
+                               contexts,
+                               D_SMTP_SECURITY_NONE,
+                               "localhost");
 
     result = D_TESTS_NET_ASSERT( ( (plain == D_SMTP_ERROR_INSECURE) &&
                                    (!client.secure)                 &&
@@ -1160,13 +1160,13 @@ d_tests_smtp_connect_failures(
                                 TEST,
                                 "nothing listening: CONNECT, afresh",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 d_tests_smtp_policy_round(D_SMTP_SECURITY_STARTTLS,
-                                           &tls,
-                                           D_SMTP_ERROR_UNSUPPORTED),
-                 TEST,
-                 "STARTTLS required, not offered: fails closed",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(d_tests_smtp_policy_round(D_SMTP_SECURITY_STARTTLS,
+                                                     &tls,
+                                                     D_SMTP_ERROR_UNSUPPORTED),
+                           TEST,
+                           "STARTTLS required, not offered: fails closed",
+                           _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  d_tests_smtp_policy_round(D_SMTP_SECURITY_STARTTLS_OPTIONAL,
                                            &tls,
@@ -1701,14 +1701,14 @@ d_tests_smtp_identity(
 
     (void)d_net_connection_init(&placed.base,
                                 &PLACED_OPERATIONS);
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_smtp_identity_is("192.0.2.7",
-                                             "[192.0.2.7]"))       &&
-                   (d_tests_smtp_identity_is("2001:db8::7",
-                                             "[IPv6:2001:db8::7]")) ),
-                 TEST,
-                 "the name, or else an address literal",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_tests_smtp_identity_is("192.0.2.7",
+                                                       "[192.0.2.7]"))       &&
+                             (d_tests_smtp_identity_is("2001:db8::7",
+                                                       "[IPv6:2001:db8::7]")) ),
+                           TEST,
+                           "the name, or else an address literal",
+                           _suite) && result;
     result = D_TESTS_NET_ASSERT(( (d_tests_smtp_identity_is(NULL,
                                                             NULL))       &&
                                   (d_tests_smtp_identity_is("nowhere",

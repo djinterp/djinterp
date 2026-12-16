@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_unix.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -307,9 +307,9 @@ d_ftp_internal_unix_calendar(
 {
     const struct dj_ftp_time  empty     = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
     const unsigned            month     = d_ftp_internal_month(_first);
-    const size_t              third     = d_ftp_internal_skip_blanks(
-                                              _line,
-                                              _second_end);
+    const size_t              third     =
+        d_ftp_internal_skip_blanks(_line,
+                                   _second_end);
     const size_t              third_end = d_ftp_internal_token_end(_line,
                                                                    third);
     const struct dj_pack_text last      = d_ftp_internal_span_at(_line,

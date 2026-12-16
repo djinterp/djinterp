@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/pop/pop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/pop/pop.h"  // corresponding header
 // std
@@ -1291,8 +1291,8 @@ d_pop_command_parse(
 
     _out->command = d_pop_command_from_keyword(keyword);
 
-    const struct dj_pop_command_info* info = d_pop_command_info_of(
-                                                 _out->command);
+    const struct dj_pop_command_info* info =
+        d_pop_command_info_of(_out->command);
 
     // an extension command: split generically, tolerate extra tokens
     if (info == NULL)
@@ -1339,8 +1339,8 @@ d_internal_pop_command_measure(
     size_t*                           _out_size
 )
 {
-    const struct dj_pop_command_info* info = d_pop_command_info_of(
-                                                 _command->command);
+    const struct dj_pop_command_info* info =
+        d_pop_command_info_of(_command->command);
     const bool rest_of_line = ( (info != NULL) &&
                                 (info->rest_of_line != 0) );
 
@@ -1527,9 +1527,9 @@ d_internal_pop_parse_resp_code(
     _out->code_text = d_internal_pop_text(text.data + 1,
                                           inner);
     _out->code      = d_pop_resp_code_from_text(_out->code_text);
-    _out->text      = d_internal_pop_skip_space(
-                          d_internal_pop_text_after(text,
-                                                    inner + 2));
+    _out->text      =
+        d_internal_pop_skip_space(d_internal_pop_text_after(text,
+                                                            inner + 2));
 
     return;
 }
@@ -1582,9 +1582,9 @@ d_pop_response_parse(
                (_line.data[length] == ' ') ) )
         {
             _out->indicator = tokens[i].indicator;
-            _out->text      = d_internal_pop_skip_space(
-                                  d_internal_pop_text_after(_line,
-                                                            length));
+            _out->text      =
+                d_internal_pop_skip_space(d_internal_pop_text_after(_line,
+                                                                    length));
             break;
         }
     }
@@ -2816,9 +2816,9 @@ d_pop_reader_read_line(
             return D_POP_ERROR_LINE_TOO_LONG;
         }
 
-        const enum dj_pop_error status = d_internal_pop_reader_fill(
-            _reader,
-            _connection);
+        const enum dj_pop_error status =
+            d_internal_pop_reader_fill(_reader,
+                                       _connection);
 
         if (status != D_POP_OK)
         {
@@ -2877,9 +2877,9 @@ d_pop_reader_read_body(
             continue;
         }
 
-        const enum dj_pop_error status = d_internal_pop_reader_fill(
-            _reader,
-            _connection);
+        const enum dj_pop_error status =
+            d_internal_pop_reader_fill(_reader,
+                                       _connection);
 
         if (status != D_POP_OK)
         {

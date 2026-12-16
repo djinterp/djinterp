@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -90,11 +90,11 @@ d_tests_smtp_pipelined_run(
         .recipients      = RECIPIENTS,
         .recipient_count = 2u
     };
-    enum dj_smtp_error               step         = d_tests_smtp_open(
-        _client,
-        d_tests_net_peer_connection(_peer,
-                                    true),
-        true);
+    enum dj_smtp_error               step         =
+        d_tests_smtp_open(_client,
+                          d_tests_net_peer_connection(_peer,
+                                                      true),
+                          true);
 
     if (step == D_SMTP_OK)
     {
@@ -137,15 +137,15 @@ d_tests_smtp_client_script(
     struct dj_smtp_recipient_status statuses[2]    = { { .code = 0u } };
     struct dj_smtp_send_report      report         = { .recipients =
                                                           statuses };
-    struct dj_tests_net_peer*       peer           = d_tests_smtp_peer(
-        "220 mail.example.com ESMTP\r\n"
-        "250-mail.example.com Hello\r\n250-PIPELINING\r\n"
-        "250-SIZE 1000000\r\n250-AUTH PLAIN LOGIN\r\n"
-        "250 ENHANCEDSTATUSCODES\r\n"
-        "235 2.7.0 Authentication successful\r\n"
-        "250 2.1.0 Sender OK\r\n250 2.1.5 Recipient OK\r\n"
-        "550 5.1.1 No such user\r\n354 Go ahead\r\n"
-        "250 2.0.0 Queued\r\n221 2.0.0 Bye\r\n");
+    struct dj_tests_net_peer*       peer           =
+        d_tests_smtp_peer("220 mail.example.com ESMTP\r\n"
+                          "250-mail.example.com Hello\r\n250-PIPELINING\r\n"
+                          "250-SIZE 1000000\r\n250-AUTH PLAIN LOGIN\r\n"
+                          "250 ENHANCEDSTATUSCODES\r\n"
+                          "235 2.7.0 Authentication successful\r\n"
+                          "250 2.1.0 Sender OK\r\n250 2.1.5 Recipient OK\r\n"
+                          "550 5.1.1 No such user\r\n354 Go ahead\r\n"
+                          "250 2.0.0 Queued\r\n221 2.0.0 Bye\r\n");
     struct dj_smtp_client           client         = { .utf8 = false };
     char                            expected[1024] = { 0 };
     struct dj_smtp_buffer           text           =
@@ -288,11 +288,11 @@ d_tests_smtp_client_serial(
         .recipients      = RECIPIENTS,
         .recipient_count = 1u
     };
-    struct dj_tests_net_peer*     peer         = d_tests_smtp_peer(
-        "220 old.example.com\r\n"
-        "502 5.5.1 Command not implemented\r\n"
-        "250 old.example.com\r\n250 OK\r\n"
-        "550 5.1.1 Unknown user\r\n250 OK\r\n");
+    struct dj_tests_net_peer*     peer         =
+        d_tests_smtp_peer("220 old.example.com\r\n"
+                          "502 5.5.1 Command not implemented\r\n"
+                          "250 old.example.com\r\n250 OK\r\n"
+                          "550 5.1.1 Unknown user\r\n250 OK\r\n");
     struct dj_smtp_client         client       = { .utf8 = false };
     enum dj_smtp_error            opened       = D_SMTP_ERROR_STATE;
     enum dj_smtp_error            sent         = D_SMTP_ERROR_STATE;
@@ -360,15 +360,15 @@ d_tests_smtp_client_attach_with(
         "d_smtp_client_attach_with";
     const struct dj_smtp_credentials     credentials = { .user   = "u",
                                                         .secret = "p" };
-    struct dj_tests_net_peer*            peer        = d_tests_smtp_peer(
-                                                           "220 x\r\n"
-                                                           "250-x\r\n"
-                                                           "250 AUTH PLAIN\r\n"
-                                                           "235 ok\r\n");
-    struct dj_tests_net_peer*            again       = d_tests_smtp_peer(
-        "220 x\r\n"
-        "250-x\r\n"
-        "250 AUTH PLAIN\r\n");
+    struct dj_tests_net_peer*            peer        =
+        d_tests_smtp_peer("220 x\r\n"
+                          "250-x\r\n"
+                          "250 AUTH PLAIN\r\n"
+                          "235 ok\r\n");
+    struct dj_tests_net_peer*            again       =
+        d_tests_smtp_peer("220 x\r\n"
+                          "250-x\r\n"
+                          "250 AUTH PLAIN\r\n");
     struct dj_smtp_client                client      = { .utf8 = false };
     struct dj_smtp_client_attach_options options     = { .secure = false };
     bool                                 result      = true;
@@ -396,19 +396,19 @@ d_tests_smtp_client_attach_with(
 
     options.helo_domain = "not a domain!";
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_smtp_client_attach_with(&client,
-                                              connection,
-                                              NULL) ==
-                    D_SMTP_ERROR_INVALID_ARGUMENT) &&
-                   (d_smtp_client_attach_with(&client,
-                                              connection,
-                                              &options) ==
-                    D_SMTP_ERROR_INVALID_ARGUMENT) &&
-                   (client.state == D_SMTP_CLIENT_CLOSED) ),
-                 TEST,
-                 "NULL options and a malformed identity are refused",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_smtp_client_attach_with(&client,
+                                                        connection,
+                                                        NULL) ==
+                              D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                             (d_smtp_client_attach_with(&client,
+                                                        connection,
+                                                        &options) ==
+                              D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                             (client.state == D_SMTP_CLIENT_CLOSED) ),
+                           TEST,
+                           "NULL options and a malformed identity are refused",
+                           _suite) && result;
 
     options.helo_domain         = "c.example";
     options.allow_insecure_auth = true;
@@ -476,10 +476,10 @@ d_tests_smtp_client_guards(
     const struct dj_smtp_envelope    envelope    = { .sender          = "",
                                                     .recipients      = EVIL,
                                                     .recipient_count = 1u };
-    struct dj_tests_net_peer*        peer        = d_tests_smtp_peer(
-                                                       "220 x\r\n250-x\r\n"
-                                                       "250-PIPELINING\r\n"
-                                                       "250 AUTH PLAIN\r\n");
+    struct dj_tests_net_peer*        peer        =
+        d_tests_smtp_peer("220 x\r\n250-x\r\n"
+                          "250-PIPELINING\r\n"
+                          "250 AUTH PLAIN\r\n");
     struct dj_smtp_client            client      = { .utf8 = false };
     bool                             guarded     = false;
 
@@ -902,11 +902,11 @@ d_tests_smtp_client_replies(
 {
     const char* const               TEST     = "dj_smtp_client (replies)";
     const struct dj_smtp_envelope   envelope = { .sender = "a@example.org" };
-    struct dj_tests_net_peer* const peer     = d_tests_smtp_peer(
-                                                   "220 x\r\n250 x\r\n"
-                                                   "250 OK\r\n250 OK\r\n"
-                                                   "299 odd\r\n400 odd\r\n"
-                                                   "354 go\r\n554 no\r\n");
+    struct dj_tests_net_peer* const peer     =
+        d_tests_smtp_peer("220 x\r\n250 x\r\n"
+                          "250 OK\r\n250 OK\r\n"
+                          "299 odd\r\n400 odd\r\n"
+                          "354 go\r\n554 no\r\n");
     struct dj_smtp_client           client   = { .utf8 = false };
     bool                            classes  = false;
     bool                            result   = true;

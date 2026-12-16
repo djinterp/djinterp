@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/tcp/tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // corresponding header
 // std
@@ -539,10 +539,10 @@ d_internal_os_wake_signal(
     // a listener without a pipe has no one to wake
     if (_listener->wake_write != D_TCP_SOCKET_INVALID)
     {
-        const ssize_t written = write(
-                                    d_internal_os_handle(_listener->wake_write),
-                                    &byte,
-                                    1u);
+        const ssize_t written =
+            write(d_internal_os_handle(_listener->wake_write),
+                  &byte,
+                  1u);
 
         (void)written;
     }
@@ -1504,8 +1504,8 @@ d_internal_os_await_accept(
         return D_NET_OK;
     }
 
-    struct pollfd watched = { .fd      = d_internal_os_handle(
-                                             _listener->socket),
+    struct pollfd watched = { .fd      =
+        d_internal_os_handle(_listener->socket),
                               .events  = POLLIN,
                               .revents = 0 };
     const int     ready   = d_internal_os_poll(&watched,
@@ -2290,11 +2290,11 @@ d_tcp_connect_address(
         d_tcp_set_no_delay(candidate);
     }
 
-    const enum dj_net_error result = d_tcp_connect_socket(
-                                         candidate,
-                                         _entry->ai_addr,
-                                         (socklen_t)_entry->ai_addrlen,
-                                         _options->connect_timeout_ms);
+    const enum dj_net_error result =
+        d_tcp_connect_socket(candidate,
+                             _entry->ai_addr,
+                             (socklen_t)_entry->ai_addrlen,
+                             _options->connect_timeout_ms);
 
     // a failed connect's socket is discarded
     if (result != D_NET_OK)
@@ -2400,11 +2400,11 @@ d_tcp_connect_unix(
         return d_internal_os_error();
     }
 
-    const enum dj_net_error result = d_tcp_connect_socket(
-                                         candidate,
-                                         (const struct sockaddr*)&address,
-                                         length,
-                                         _options->connect_timeout_ms);
+    const enum dj_net_error result =
+        d_tcp_connect_socket(candidate,
+                             (const struct sockaddr*)&address,
+                             length,
+                             _options->connect_timeout_ms);
 
     // a failed connect's socket is discarded
     if (result != D_NET_OK)
@@ -2944,11 +2944,11 @@ d_tcp_bind_address(
         d_tcp_set_reuse_port(candidate);
     }
 
-    const enum dj_net_error bound = d_tcp_bind_listen(
-                                        candidate,
-                                        _entry->ai_addr,
-                                        (socklen_t)_entry->ai_addrlen,
-                                        _options->listen_backlog);
+    const enum dj_net_error bound =
+        d_tcp_bind_listen(candidate,
+                          _entry->ai_addr,
+                          (socklen_t)_entry->ai_addrlen,
+                          _options->listen_backlog);
 
     // a socket that failed to bind is discarded
     if (bound != D_NET_OK)
@@ -3058,11 +3058,11 @@ d_tcp_listen_unix(
 
     d_internal_os_remove_path(_endpoint);
 
-    const enum dj_net_error bound = d_tcp_bind_listen(
-                                        candidate,
-                                        (const struct sockaddr*)&address,
-                                        length,
-                                        _options->listen_backlog);
+    const enum dj_net_error bound =
+        d_tcp_bind_listen(candidate,
+                          (const struct sockaddr*)&address,
+                          length,
+                          _options->listen_backlog);
 
     // a socket that failed to bind is discarded
     if (bound != D_NET_OK)

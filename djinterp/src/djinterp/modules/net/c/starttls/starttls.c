@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/starttls/starttls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/starttls/starttls.h"  // corresponding header
 // std
@@ -399,13 +399,13 @@ d_starttls_internal_read(
     // after the upgrade every byte comes through TLS
     if (_session->state == D_STARTTLS_STATE_SECURE)
     {
-        status = d_starttls_internal_tls_outcome(
-                     _session,
-                     d_tls_session_read(_session->ssl,
-                                        _buffer,
-                                        _capacity,
-                                        _received),
-                     false);
+        status =
+            d_starttls_internal_tls_outcome(_session,
+                                            d_tls_session_read(_session->ssl,
+                                                               _buffer,
+                                                               _capacity,
+                                                               _received),
+                                            false);
     }
     else
     {

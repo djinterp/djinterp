@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_base64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -161,32 +161,32 @@ d_tests_codec_base64_known(
         const char* const padded   = dj_internal_tests_codec_base64_padded[i];
         const char* const unpadded = dj_internal_tests_codec_base64_unpadded[i];
 
-        result = D_TESTS_NET_ASSERT(
-                     ( (d_tests_codec_encodes(plain,
-                                              D_NET_BASE64_STANDARD,
-                                              padded)) &&
-                       (d_tests_codec_encodes(plain,
-                                              D_NET_BASE64_UNPADDED,
-                                              unpadded)) ),
-                     TEST,
-                     "a vector encodes, padded and not",
-                     _suite) && result;
-        result = D_TESTS_NET_ASSERT(
-                     ( (d_tests_codec_decodes(padded,
-                                              D_NET_BASE64_STANDARD,
-                                              D_NET_CODEC_OK,
-                                              plain)) &&
-                       (d_tests_codec_decodes(unpadded,
-                                              D_NET_BASE64_UNPADDED,
-                                              D_NET_CODEC_OK,
-                                              plain)) &&
-                       (d_tests_codec_decodes(padded,
-                                              D_NET_BASE64_UNPADDED,
-                                              D_NET_CODEC_OK,
-                                              plain)) ),
-                     TEST,
-                     "a vector decodes, padded and not",
-                     _suite) && result;
+        result =
+            D_TESTS_NET_ASSERT(( (d_tests_codec_encodes(plain,
+                                                        D_NET_BASE64_STANDARD,
+                                                        padded)) &&
+                                 (d_tests_codec_encodes(plain,
+                                                        D_NET_BASE64_UNPADDED,
+                                                        unpadded)) ),
+                               TEST,
+                               "a vector encodes, padded and not",
+                               _suite) && result;
+        result =
+            D_TESTS_NET_ASSERT(( (d_tests_codec_decodes(padded,
+                                                        D_NET_BASE64_STANDARD,
+                                                        D_NET_CODEC_OK,
+                                                        plain)) &&
+                                 (d_tests_codec_decodes(unpadded,
+                                                        D_NET_BASE64_UNPADDED,
+                                                        D_NET_CODEC_OK,
+                                                        plain)) &&
+                                 (d_tests_codec_decodes(padded,
+                                                        D_NET_BASE64_UNPADDED,
+                                                        D_NET_CODEC_OK,
+                                                        plain)) ),
+                               TEST,
+                               "a vector decodes, padded and not",
+                               _suite) && result;
     }
 
     return result;
@@ -426,28 +426,28 @@ d_tests_codec_base64_modified(
                  TEST,
                  "each alphabet maps every value and back",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_encodes("\xff\xff",
-                                          D_NET_BASE64_STANDARD,
-                                          "//8="))     &&
-                   (d_tests_codec_encodes("\xff\xff",
-                                          MODIFIED,
-                                          ",,8="))     &&
-                   (d_tests_codec_decodes(",,8=",
-                                          MODIFIED,
-                                          D_NET_CODEC_OK,
-                                          "\xff\xff")) &&
-                   (d_tests_codec_decodes("//8=",
-                                          MODIFIED,
-                                          D_NET_CODEC_ERROR_MALFORMED,
-                                          ""))         &&
-                   (d_tests_codec_decodes(",,8=",
-                                          D_NET_BASE64_STANDARD,
-                                          D_NET_CODEC_ERROR_MALFORMED,
-                                          "")) ),
-                 TEST,
-                 "63 is '/' in one alphabet and ',' in the other",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_tests_codec_encodes("\xff\xff",
+                                                    D_NET_BASE64_STANDARD,
+                                                    "//8="))     &&
+                             (d_tests_codec_encodes("\xff\xff",
+                                                    MODIFIED,
+                                                    ",,8="))     &&
+                             (d_tests_codec_decodes(",,8=",
+                                                    MODIFIED,
+                                                    D_NET_CODEC_OK,
+                                                    "\xff\xff")) &&
+                             (d_tests_codec_decodes("//8=",
+                                                    MODIFIED,
+                                                    D_NET_CODEC_ERROR_MALFORMED,
+                                                    ""))         &&
+                             (d_tests_codec_decodes(",,8=",
+                                                    D_NET_BASE64_STANDARD,
+                                                    D_NET_CODEC_ERROR_MALFORMED,
+                                                    "")) ),
+                           TEST,
+                           "63 is '/' in one alphabet and ',' in the other",
+                           _suite) && result;
 
     return result;
 }
@@ -608,22 +608,22 @@ d_tests_codec_base64_buffers(
     size_t                     size    = 0;
     bool                       result  = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_net_base64_encode(plain,
-                                        0u,
-                                        NULL,
-                                        0,
-                                        &length) == D_NET_CODEC_OK) &&
-                   (length == 8)                                    &&
-                   (d_net_base64_decode(text,
-                                        0u,
-                                        NULL,
-                                        0,
-                                        &size) == D_NET_CODEC_OK)   &&
-                   (size == 6) ),
-                 TEST,
-                 "no buffer measures",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_net_base64_encode(plain,
+                                                  0u,
+                                                  NULL,
+                                                  0,
+                                                  &length) == D_NET_CODEC_OK) &&
+                             (length == 8)                                    &&
+                             (d_net_base64_decode(text,
+                                                  0u,
+                                                  NULL,
+                                                  0,
+                                                  &size) == D_NET_CODEC_OK)   &&
+                             (size == 6) ),
+                           TEST,
+                           "no buffer measures",
+                           _suite) && result;
     result = D_TESTS_NET_ASSERT(d_tests_codec_too_small(out),
                                 TEST,
                                 "too small: the length reported, nothing "

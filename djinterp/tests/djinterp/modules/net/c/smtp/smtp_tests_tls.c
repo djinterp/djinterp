@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -282,9 +282,9 @@ d_tests_smtp_starttls_client(
         return false;
     }
 
-    const enum dj_smtp_error upgraded = d_tests_smtp_upgrade(
-                                            &world,
-                                            D_TESTS_NET_TOY_SERVER_NAME);
+    const enum dj_smtp_error upgraded =
+        d_tests_smtp_upgrade(&world,
+                             D_TESTS_NET_TOY_SERVER_NAME);
     const bool               secured  = d_tests_smtp_upgraded(&world,
                                                               upgraded);
     const bool               spoke    =
@@ -943,11 +943,11 @@ d_tests_smtp_starttls_after(
     };
 
     const char* const TEST   = "dj_smtp_client (after STARTTLS)";
-    bool              result = D_TESTS_NET_ASSERT(
-                                   d_tests_smtp_corrupt_hello(),
-                                   TEST,
-                                   "a TLS failure in the EHLO after it: TLS",
-                                   _suite);
+    bool              result =
+        D_TESTS_NET_ASSERT(d_tests_smtp_corrupt_hello(),
+                           TEST,
+                           "a TLS failure in the EHLO after it: TLS",
+                           _suite);
 
     // each failure, reported as itself
     for (size_t i = 0; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
@@ -1378,15 +1378,15 @@ d_tests_smtp_starttls_server(
                                  TEST,
                                  "every byte as expected, NOOP unanswered",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (world.inbox.messages == 1u) &&
-                   (strcmp(world.inbox.user,
-                           "alice") == 0)       &&
-                   (strcmp(world.inbox.data,
-                           "Subject: s\r\n\r\nsecret\r\n") == 0) ),
-                 TEST,
-                 "AUTH and a message, under TLS",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (world.inbox.messages == 1u) &&
+                             (strcmp(world.inbox.user,
+                                     "alice") == 0)       &&
+                             (strcmp(world.inbox.data,
+                                     "Subject: s\r\n\r\nsecret\r\n") == 0) ),
+                           TEST,
+                           "AUTH and a message, under TLS",
+                           _suite) && result;
     result = D_TESTS_NET_ASSERT( ( (world.toy.creates == 1)   &&
                                    (world.toy.shutdowns == 1) &&
                                    (world.toy.destroys == 1)  &&

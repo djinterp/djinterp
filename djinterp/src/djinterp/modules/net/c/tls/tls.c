@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/tls/tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // corresponding header
 // std
@@ -3969,10 +3969,10 @@ d_internal_tls_handshake_rounds(
                                              status);
         }
 
-        status = d_internal_tls_engine_status(
-                     engine->handshake(_session->handle),
-                     true,
-                     true);
+        status =
+            d_internal_tls_engine_status(engine->handshake(_session->handle),
+                                         true,
+                                         true);
 
         // a close_notify before the handshake finished is a refusal
         if (status == D_TLS_ERROR_CLOSED)

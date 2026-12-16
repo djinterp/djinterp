@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_values.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -506,12 +506,12 @@ d_tests_imap_seqset(
     // each set both ways
     for (size_t i = 0u; i < trips; ++i)
     {
-        result = D_TESTS_NET_ASSERT(
-                     (d_tests_imap_seqset_parsed(&ROUND_TRIPS[i])) &&
-                     (d_tests_imap_seqset_written(&ROUND_TRIPS[i])),
-                     "d_imap_seqset_parse",
-                     ROUND_TRIPS[i].what,
-                     _suite) && result;
+        result =
+            D_TESTS_NET_ASSERT((d_tests_imap_seqset_parsed(&ROUND_TRIPS[i])) &&
+                               (d_tests_imap_seqset_written(&ROUND_TRIPS[i])),
+                               "d_imap_seqset_parse",
+                               ROUND_TRIPS[i].what,
+                               _suite) && result;
     }
 
     // each set that only parses, or is refused

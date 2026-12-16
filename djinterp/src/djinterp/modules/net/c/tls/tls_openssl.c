@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/net/c/tls/tls_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // corresponding header
 // std
@@ -549,12 +549,12 @@ d_internal_tls_openssl_set_versions(
     const struct dj_tls_plan* _plan
 )
 {
-    const long lowest  = SSL_CTX_set_min_proto_version(
-                             _library,
-                             (uint16_t)_plan->min_version);
-    const long highest = SSL_CTX_set_max_proto_version(
-                             _library,
-                             (uint16_t)_plan->max_version);
+    const long lowest  =
+        SSL_CTX_set_min_proto_version(_library,
+                                      (uint16_t)_plan->min_version);
+    const long highest =
+        SSL_CTX_set_max_proto_version(_library,
+                                      (uint16_t)_plan->max_version);
 
     // either end of the window refused
     if ( (lowest != 1)  ||
@@ -1321,9 +1321,9 @@ d_internal_tls_openssl_configure(
 )
 {
     SSL_CTX* const    library = _context->library;
-    enum dj_tls_error status  = d_internal_tls_openssl_set_versions(
-                                    library,
-                                    &_context->plan);
+    enum dj_tls_error status  =
+        d_internal_tls_openssl_set_versions(library,
+                                            &_context->plan);
 
     d_internal_tls_openssl_set_verification(library,
                                             &_context->plan);
