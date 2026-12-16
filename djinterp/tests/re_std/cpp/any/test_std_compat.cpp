@@ -21,7 +21,7 @@
 * path:      /tests/re_std/cpp/any/test_std_compat.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
@@ -126,7 +126,8 @@ restd_any_std_compat_move_construct_parity()
     any      r2(std::move(r1));
     std::any s2(std::move(s1));
 
-    EXPECT_EQ(r1.has_value(), s1.has_value());
+    // a moved-from any is valid but its state unspecified ([any.cons]), so
+    // r1 and s1 are not compared: Microsoft's std::any and re_std's differ
     EXPECT_TRUE(r2.has_value());
     EXPECT_TRUE(s2.has_value());
 
@@ -332,7 +333,7 @@ restd_any_std_compat_any_cast_ref_mismatch_throws_parity()
 
     try
     {
-        re_std::any_cast<double>(static_cast<const any&>(r));
+        (void)re_std::any_cast<double>(static_cast<const any&>(r));
     }
     catch (const re_std::bad_any_cast&)
     {
@@ -341,7 +342,7 @@ restd_any_std_compat_any_cast_ref_mismatch_throws_parity()
 
     try
     {
-        std::any_cast<double>(static_cast<const std::any&>(s));
+        (void)std::any_cast<double>(static_cast<const std::any&>(s));
     }
     catch (const std::bad_any_cast&)
     {
@@ -364,10 +365,10 @@ restd_any_std_compat_any_cast_empty_throws_parity()
     bool r_threw = false;
     bool s_threw = false;
 
-    try { re_std::any_cast<int>(static_cast<const any&>(r)); }
+    try { (void)re_std::any_cast<int>(static_cast<const any&>(r)); }
     catch (const re_std::bad_any_cast&) { r_threw = true; }
 
-    try { std::any_cast<int>(static_cast<const std::any&>(s)); }
+    try { (void)std::any_cast<int>(static_cast<const std::any&>(s)); }
     catch (const std::bad_any_cast&) { s_threw = true; }
 
     EXPECT_TRUE(r_threw);
