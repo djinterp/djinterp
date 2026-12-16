@@ -5,13 +5,14 @@
 * locks and once-only initialization of dmutex.h, for the backend dmutex.h
 * chose: C11's <threads.h>, POSIX threads, or the Windows API, with a fallback
 * where a backend lacks a part (read-write locks built from a mutex and two
-* condition variables; condition variables from an event, before Vista).
+* condition variables, before Windows 7; condition variables from a queue of
+* waiters with an event each, before Vista).
 *
 *
 * path:      /src/djinterp/c/sync/dmutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/sync/dmutex.h"  // corresponding header
 
@@ -276,9 +277,293 @@ d_mutex_timedlock(
 
 #elif D_MUTEX_HAS_WINDOWS_THREADS
 
+// D_INTERNAL_MUTEX_FILETIME_UNIX
+//   constant: the Unix epoch on Windows' FILETIME clock, in its 100 ns ticks
+// since 1601-01-01.
+#define D_INTERNAL_MUTEX_FILETIME_UNIX  116444736000000000LL
+
+// D_INTERNAL_MUTEX_LONGEST_SECONDS
+//   constant: the furthest absolute time, in seconds, a deadline's ticks can
+// say in a signed 64-bit count; a later deadline waits as long as a wait can.
+#define D_INTERNAL_MUTEX_LONGEST_SECONDS  900000000000LL
+
+/**
+ * @brief Gives the milliseconds from now until an absolute time by the
+ *        realtime clock, rounded up so a wait does not end early.
+ *
+ * @param[in] _deadline  the time: seconds and nanoseconds since the Unix
+ *                       epoch, as TIME_UTC gives them.
+ * @return the milliseconds; 0 once the time has come; INFINITE - 1 at most,
+ *         so a wait that long ends and works out the rest again.
+ */
+static
+DWORD
+d_internal_mutex_ms_until(
+    const struct timespec* _deadline
+)
+{
+    FILETIME           now_ft = {0};
+    ULARGE_INTEGER     now    = {0};
+    long long          ticks  = 0;
+    unsigned long long ms     = 0u;
+
+    // before the epoch
+    if (_deadline->tv_sec < 0)
+    {
+        return 0u;
+    }
+
+    // past what the ticks can say
+    if ((long long)_deadline->tv_sec >= D_INTERNAL_MUTEX_LONGEST_SECONDS)
+    {
+        return INFINITE - 1u;
+    }
+
+    GetSystemTimeAsFileTime(&now_ft);
+    now.LowPart  = now_ft.dwLowDateTime;
+    now.HighPart = now_ft.dwHighDateTime;
+    ticks        = ((long long)_deadline->tv_sec * 10000000LL)               +
+                   ((long long)_deadline->tv_nsec / 100LL)                    +
+                   D_INTERNAL_MUTEX_FILETIME_UNIX                             -
+                   (long long)now.QuadPart;
+
+    // the time has come
+    if (ticks <= 0)
+    {
+        return 0u;
+    }
+
+    ms = ((unsigned long long)ticks + 9999u) / 10000u;
+
+    return (ms >= (unsigned long long)INFINITE) ? (INFINITE - 1u)
+                                                : (DWORD)ms;
+}
+
+#if D_MUTEX_HAS_WINDOWS_CONDITION_VARIABLE
+
+// from Vista on: a monitor. The slim lock guards the owner's id; a locker
+// waits on `released` while another thread owns the mutex.
+
+/**
+ * @brief Takes ownership of a monitor's mutex, its guard held, waiting on
+ *        `released` while another thread owns it, until a deadline if one
+ *        is given.
+ *
+ * @param[in,out] _mutex     the mutex, its guard held; still held on return.
+ * @param[in]     _self      the calling thread's id.
+ * @param[in]     _deadline  the absolute time to give up at; `NULL` for
+ *                           none.
+ * @return `D_MUTEX_SUCCESS`; `D_MUTEX_TIMEDOUT` when the deadline passes
+ *         first; or `D_MUTEX_ERROR`.
+ */
+static
+int
+d_internal_mutex_take_locked(
+    dj_mutex_t*            _mutex,
+    DWORD                  _self,
+    const struct timespec* _deadline
+)
+{
+    DWORD wait_ms = INFINITE;
+
+    // another thread owns it
+    while (_mutex->owner != 0u)
+    {
+        if (_deadline != NULL)
+        {
+            wait_ms = d_internal_mutex_ms_until(_deadline);
+
+            // the time has come
+            if (wait_ms == 0u)
+            {
+                return D_MUTEX_TIMEDOUT;
+            }
+        }
+
+        // a wait that failed, other than by running out
+        if ( (!SleepConditionVariableSRW(&_mutex->released,
+                                         &_mutex->guard,
+                                         wait_ms,
+                                         0)) &&
+             (GetLastError() != ERROR_TIMEOUT) )
+        {
+            return D_MUTEX_ERROR;
+        }
+    }
+
+    _mutex->owner = _self;
+
+    return D_MUTEX_SUCCESS;
+}
+
+/**
+ * @brief Locks a monitor's mutex, waiting until a deadline if one is given.
+ *
+ * @param[in,out] _mutex     the mutex.
+ * @param[in]     _deadline  the absolute time to give up at; `NULL` for
+ *                           none.
+ * @return `D_MUTEX_SUCCESS`; `D_MUTEX_TIMEDOUT`; or `D_MUTEX_ERROR`, also when
+ *         the calling thread holds it already.
+ */
+static
+int
+d_internal_mutex_lock_until(
+    dj_mutex_t*            _mutex,
+    const struct timespec* _deadline
+)
+{
+    const DWORD self   = GetCurrentThreadId();
+    int         result = D_MUTEX_ERROR;
+
+    AcquireSRWLockExclusive(&_mutex->guard);
+
+    // not the holder already: the mutex is not recursive
+    if (_mutex->owner != self)
+    {
+        result = d_internal_mutex_take_locked(_mutex,
+                                              self,
+                                              _deadline);
+    }
+
+    ReleaseSRWLockExclusive(&_mutex->guard);
+
+    return result;
+}
+
 /*
 d_mutex_init
-  Windows: CreateMutex.
+  Windows from Vista on: InitializeSRWLock, InitializeConditionVariable.
+*/
+int
+d_mutex_init(
+    dj_mutex_t* _mutex
+)
+{
+    InitializeSRWLock(&_mutex->guard);
+    InitializeConditionVariable(&_mutex->released);
+    _mutex->owner = 0u;
+
+    return D_MUTEX_SUCCESS;
+}
+
+/*
+d_mutex_destroy
+  Windows from Vista on: works on its own state, with no call to the platform;
+a slim lock and a condition variable hold nothing to give back.
+*/
+int
+d_mutex_destroy(
+    dj_mutex_t* _mutex
+)
+{
+    return (_mutex->owner == 0u) ? D_MUTEX_SUCCESS
+                                 : D_MUTEX_ERROR;
+}
+
+/*
+d_mutex_lock
+  Windows from Vista on: d_internal_mutex_lock_until, with no deadline.
+*/
+int
+d_mutex_lock(
+    dj_mutex_t* _mutex
+)
+{
+    return d_internal_mutex_lock_until(_mutex,
+                                       NULL);
+}
+
+/*
+d_mutex_trylock
+  Windows from Vista on: AcquireSRWLockExclusive, ReleaseSRWLockExclusive.
+*/
+int
+d_mutex_trylock(
+    dj_mutex_t* _mutex
+)
+{
+    int result = D_MUTEX_BUSY;
+
+    AcquireSRWLockExclusive(&_mutex->guard);
+
+    // no thread owns it
+    if (_mutex->owner == 0u)
+    {
+        _mutex->owner = GetCurrentThreadId();
+        result        = D_MUTEX_SUCCESS;
+    }
+
+    ReleaseSRWLockExclusive(&_mutex->guard);
+
+    return result;
+}
+
+/*
+d_mutex_unlock
+  Windows from Vista on: AcquireSRWLockExclusive, WakeConditionVariable,
+ReleaseSRWLockExclusive.
+*/
+int
+d_mutex_unlock(
+    dj_mutex_t* _mutex
+)
+{
+    int result = D_MUTEX_ERROR;
+
+    AcquireSRWLockExclusive(&_mutex->guard);
+
+    // the calling thread owns it: one locker may take it now
+    if (_mutex->owner == GetCurrentThreadId())
+    {
+        _mutex->owner = 0u;
+        result        = D_MUTEX_SUCCESS;
+        WakeConditionVariable(&_mutex->released);
+    }
+
+    ReleaseSRWLockExclusive(&_mutex->guard);
+
+    return result;
+}
+
+/*
+d_mutex_timedlock
+  Windows from Vista on: d_internal_mutex_lock_until.
+*/
+int
+d_mutex_timedlock(
+    dj_mutex_t*            _mutex,
+    const struct timespec* _timeout
+)
+{
+    return d_internal_mutex_lock_until(_mutex,
+                                       _timeout);
+}
+
+#else
+
+// before Vista: a Win32 mutex, and its holder's id, which only the holder
+// tests, so locking it twice is an error rather than a second hold.
+
+/**
+ * @brief Says whether a wait on a Win32 mutex took it: it was released, or
+ *        abandoned by a thread that ended holding it.
+ *
+ * @param[in] _result  what the wait returned.
+ * @return `true` when the caller holds the mutex now.
+ */
+static
+bool
+d_internal_mutex_took(
+    DWORD _result
+)
+{
+    return ( (_result == WAIT_OBJECT_0) ||
+             (_result == WAIT_ABANDONED) );
+}
+
+/*
+d_mutex_init
+  Windows before Vista: CreateMutex.
 */
 int
 d_mutex_init(
@@ -288,82 +573,117 @@ d_mutex_init(
     _mutex->handle = CreateMutex(NULL,
                                  FALSE,
                                  NULL);
-    _mutex->is_recursive = false;
+    _mutex->owner  = 0u;
 
-    return (_mutex->handle != NULL) ? D_MUTEX_SUCCESS : D_MUTEX_ERROR;
+    return (_mutex->handle != NULL) ? D_MUTEX_SUCCESS
+                                    : D_MUTEX_ERROR;
 }
 
 /*
 d_mutex_destroy
-  Windows: CloseHandle.
+  Windows before Vista: CloseHandle.
 */
 int
 d_mutex_destroy(
     dj_mutex_t* _mutex
 )
 {
-    BOOL result = CloseHandle(_mutex->handle);
-
-    return result ? D_MUTEX_SUCCESS : D_MUTEX_ERROR;
+    return CloseHandle(_mutex->handle) ? D_MUTEX_SUCCESS
+                                       : D_MUTEX_ERROR;
 }
 
 /*
 d_mutex_lock
-  Windows: WaitForSingleObject.
+  Windows before Vista: WaitForSingleObject.
 */
 int
 d_mutex_lock(
     dj_mutex_t* _mutex
 )
 {
-    DWORD result = WaitForSingleObject(_mutex->handle,
-                                       INFINITE);
+    const DWORD self = GetCurrentThreadId();
 
-    return (result == WAIT_OBJECT_0) ? D_MUTEX_SUCCESS : D_MUTEX_ERROR;
+    // the holder already: the mutex is not recursive
+    if (_mutex->owner == self)
+    {
+        return D_MUTEX_ERROR;
+    }
+
+    // not taken
+    if (!d_internal_mutex_took(WaitForSingleObject(_mutex->handle,
+                                                   INFINITE)))
+    {
+        return D_MUTEX_ERROR;
+    }
+
+    _mutex->owner = self;
+
+    return D_MUTEX_SUCCESS;
 }
 
 /*
 d_mutex_trylock
-  Windows: WaitForSingleObject.
+  Windows before Vista: WaitForSingleObject, with no wait.
 */
 int
 d_mutex_trylock(
     dj_mutex_t* _mutex
 )
 {
-    DWORD result = WaitForSingleObject(_mutex->handle,
-                                       0);
-    if (result == WAIT_OBJECT_0)
-    {
-        return D_MUTEX_SUCCESS;
-    }
-    else if (result == WAIT_TIMEOUT)
+    const DWORD self   = GetCurrentThreadId();
+    DWORD       result = 0u;
+
+    // the holder already: as busy as for another thread
+    if (_mutex->owner == self)
     {
         return D_MUTEX_BUSY;
     }
-    else
+
+    result = WaitForSingleObject(_mutex->handle,
+                                 0u);
+
+    // another thread holds it
+    if (result == WAIT_TIMEOUT)
+    {
+        return D_MUTEX_BUSY;
+    }
+
+    // not taken
+    if (!d_internal_mutex_took(result))
     {
         return D_MUTEX_ERROR;
     }
+
+    _mutex->owner = self;
+
+    return D_MUTEX_SUCCESS;
 }
 
 /*
 d_mutex_unlock
-  Windows: ReleaseMutex.
+  Windows before Vista: ReleaseMutex.
 */
 int
 d_mutex_unlock(
     dj_mutex_t* _mutex
 )
 {
-    BOOL result = ReleaseMutex(_mutex->handle);
+    // not the holder
+    if (_mutex->owner != GetCurrentThreadId())
+    {
+        return D_MUTEX_ERROR;
+    }
 
-    return result ? D_MUTEX_SUCCESS : D_MUTEX_ERROR;
+    _mutex->owner = 0u;
+
+    return ReleaseMutex(_mutex->handle) ? D_MUTEX_SUCCESS
+                                        : D_MUTEX_ERROR;
 }
 
 /*
 d_mutex_timedlock
-  Windows: WaitForSingleObject.
+  Windows before Vista: WaitForSingleObject, for what is left of the time,
+again whenever a wait ends with time left.
 */
 int
 d_mutex_timedlock(
@@ -371,26 +691,45 @@ d_mutex_timedlock(
     const struct timespec* _timeout
 )
 {
-    // a known bug: _timeout is an absolute TIME_UTC time, read here as a
-    // duration in milliseconds (see the contract)
-    DWORD timeout_ms = (DWORD)(_timeout->tv_sec * 1000 +
-                                _timeout->tv_nsec / 1000000);
+    const DWORD self    = GetCurrentThreadId();
+    DWORD       wait_ms = 0u;
+    DWORD       result  = 0u;
 
-    DWORD result = WaitForSingleObject(_mutex->handle,
-                                       timeout_ms);
-    if (result == WAIT_OBJECT_0)
-    {
-        return D_MUTEX_SUCCESS;
-    }
-    else if (result == WAIT_TIMEOUT)
-    {
-        return D_MUTEX_TIMEDOUT;
-    }
-    else
+    // the holder already: the mutex is not recursive
+    if (_mutex->owner == self)
     {
         return D_MUTEX_ERROR;
     }
+
+    for (;;)
+    {
+        wait_ms = d_internal_mutex_ms_until(_timeout);
+        result  = WaitForSingleObject(_mutex->handle,
+                                      wait_ms);
+
+        // taken
+        if (d_internal_mutex_took(result))
+        {
+            _mutex->owner = self;
+
+            return D_MUTEX_SUCCESS;
+        }
+
+        // a failed wait
+        if (result != WAIT_TIMEOUT)
+        {
+            return D_MUTEX_ERROR;
+        }
+
+        // the time has come
+        if (wait_ms == 0u)
+        {
+            return D_MUTEX_TIMEDOUT;
+        }
+    }
 }
+
+#endif  // D_MUTEX_HAS_WINDOWS_CONDITION_VARIABLE
 
 #endif
 
@@ -1255,11 +1594,74 @@ d_tss_set(
     return (result == 0) ? D_MUTEX_SUCCESS : D_MUTEX_ERROR;
 }
 
-#elif D_MUTEX_HAS_WINDOWS_THREADS
+#elif D_MUTEX_HAS_WINDOWS_THREADS && D_MUTEX_HAS_WINDOWS_FLS
+
+// from Vista on: fiber-local storage, whose callback runs when a thread
+// ends. Each thread's slot holds a small record of its value and its key, as
+// the callback is given only the slot's value; d_tss_delete marks the key
+// first, so the callbacks FlsFree runs give the records back without the
+// destructor.
+
+// dj_tss_key
+//   struct: a key's record.
+struct dj_tss_key
+{
+    DWORD         index;     // the fiber-local index
+    dj_tss_dtor_t dtor;      // run on a thread's value when it ends
+    volatile LONG deleting;  // 1 while d_tss_delete frees the index
+};
+
+// dj_internal_tss_slot
+//   struct: what a thread's slot holds: its value, and the key's record.
+struct dj_internal_tss_slot
+{
+    struct dj_tss_key* key;    // the key
+    void*              value;  // the thread's value
+};
+
+/**
+ * @brief The fiber-local callback: runs the key's destructor on a value a
+ *        thread ends with, unless the key is being deleted, and gives back
+ *        the slot's record.
+ *
+ * @param[in] _slot  the slot's struct dj_internal_tss_slot; `NULL` for none.
+ */
+static
+VOID WINAPI
+d_internal_tss_ended(
+    PVOID _slot
+)
+{
+    struct dj_internal_tss_slot* slot  = (struct dj_internal_tss_slot*)_slot;
+    void*                        value = NULL;
+
+    // nothing held
+    if (slot == NULL)
+    {
+        return;
+    }
+
+    value       = slot->value;
+    slot->value = NULL;
+
+    // a value to destroy, and a key not being deleted
+    if ( (value != NULL)                                            &&
+         (slot->key->dtor != NULL)                                  &&
+         (InterlockedCompareExchange(&slot->key->deleting,
+                                     0,
+                                     0) == 0) )
+    {
+        slot->key->dtor(value);
+    }
+
+    free(slot);
+
+    return;
+}
 
 /*
 d_tss_create
-  Windows: TlsAlloc.
+  Windows from Vista on: FlsAlloc, with the key's record.
 */
 int
 d_tss_create(
@@ -1267,32 +1669,157 @@ d_tss_create(
     dj_tss_dtor_t _dtor
 )
 {
-    // a known bug: TlsAlloc's slots run nothing when a thread ends, so
-    // _dtor is dropped and a value that owns memory leaks (see the
-    // contract); FlsAlloc takes a callback
-    (void)_dtor;
-    *_key = TlsAlloc();
+    struct dj_tss_key* key = (struct dj_tss_key*)malloc(sizeof(*key));
 
-    return (*_key != TLS_OUT_OF_INDEXES) ? D_MUTEX_SUCCESS : D_MUTEX_ERROR;
+    // no record
+    if (key == NULL)
+    {
+        return D_MUTEX_NOMEM;
+    }
+
+    key->index    = FlsAlloc(&d_internal_tss_ended);
+    key->dtor     = _dtor;
+    key->deleting = 0;
+
+    // no index left
+    if (key->index == FLS_OUT_OF_INDEXES)
+    {
+        free(key);
+
+        return D_MUTEX_ERROR;
+    }
+
+    *_key = key;
+
+    return D_MUTEX_SUCCESS;
 }
 
 /*
 d_tss_delete
-  Windows: TlsFree.
+  Windows from Vista on: the key marked, then FlsFree, whose callbacks give
+back each thread's record without the destructor.
 */
 int
 d_tss_delete(
     dj_tss_t _key
 )
 {
-    BOOL result = TlsFree(_key);
+    BOOL freed = FALSE;
 
-    return result ? D_MUTEX_SUCCESS : D_MUTEX_ERROR;
+    (void)InterlockedExchange(&_key->deleting,
+                              1);
+    freed = FlsFree(_key->index);
+    free(_key);
+
+    return freed ? D_MUTEX_SUCCESS
+                 : D_MUTEX_ERROR;
 }
 
 /*
 d_tss_get
-  Windows: TlsGetValue.
+  Windows from Vista on: FlsGetValue.
+*/
+void*
+d_tss_get(
+    dj_tss_t _key
+)
+{
+    const struct dj_internal_tss_slot* slot =
+        (const struct dj_internal_tss_slot*)FlsGetValue(_key->index);
+
+    return (slot != NULL) ? slot->value
+                          : NULL;
+}
+
+/*
+d_tss_set
+  Windows from Vista on: FlsGetValue, and FlsSetValue with a new record when
+the thread has none.
+*/
+int
+d_tss_set(
+    dj_tss_t _key,
+    void*    _value
+)
+{
+    struct dj_internal_tss_slot* slot =
+        (struct dj_internal_tss_slot*)FlsGetValue(_key->index);
+
+    // the thread's record already
+    if (slot != NULL)
+    {
+        slot->value = _value;
+
+        return D_MUTEX_SUCCESS;
+    }
+
+    // nothing to hold
+    if (_value == NULL)
+    {
+        return D_MUTEX_SUCCESS;
+    }
+
+    slot = (struct dj_internal_tss_slot*)malloc(sizeof(*slot));
+
+    // no record
+    if (slot == NULL)
+    {
+        return D_MUTEX_NOMEM;
+    }
+
+    slot->key   = _key;
+    slot->value = _value;
+
+    // not stored
+    if (!FlsSetValue(_key->index,
+                     slot))
+    {
+        free(slot);
+
+        return D_MUTEX_ERROR;
+    }
+
+    return D_MUTEX_SUCCESS;
+}
+
+#elif D_MUTEX_HAS_WINDOWS_THREADS
+
+// before Vista: thread-local storage, which runs nothing when a thread ends,
+// so the destructor is not kept (see the contract)
+
+/*
+d_tss_create
+  Windows before Vista: TlsAlloc.
+*/
+int
+d_tss_create(
+    dj_tss_t*     _key,
+    dj_tss_dtor_t _dtor
+)
+{
+    (void)_dtor;  // no callback before Vista: see the contract
+    *_key = TlsAlloc();
+
+    return (*_key != TLS_OUT_OF_INDEXES) ? D_MUTEX_SUCCESS
+                                         : D_MUTEX_ERROR;
+}
+
+/*
+d_tss_delete
+  Windows before Vista: TlsFree.
+*/
+int
+d_tss_delete(
+    dj_tss_t _key
+)
+{
+    return TlsFree(_key) ? D_MUTEX_SUCCESS
+                         : D_MUTEX_ERROR;
+}
+
+/*
+d_tss_get
+  Windows before Vista: TlsGetValue.
 */
 void*
 d_tss_get(
@@ -1304,7 +1831,7 @@ d_tss_get(
 
 /*
 d_tss_set
-  Windows: TlsSetValue.
+  Windows before Vista: TlsSetValue.
 */
 int
 d_tss_set(
@@ -1312,10 +1839,9 @@ d_tss_set(
     void*    _value
 )
 {
-    BOOL result = TlsSetValue(_key,
-                              _value);
-
-    return result ? D_MUTEX_SUCCESS : D_MUTEX_ERROR;
+    return TlsSetValue(_key,
+                       _value) ? D_MUTEX_SUCCESS
+                               : D_MUTEX_ERROR;
 }
 
 #endif
@@ -1532,9 +2058,95 @@ d_cond_timedwait(
 
 #elif D_MUTEX_HAS_WINDOWS_THREADS && D_MUTEX_HAS_WINDOWS_CONDITION_VARIABLE
 
+// from Vista on: Windows' condition variables, slept on with the mutex's
+// slim lock, so giving the mutex up and sleeping are one step.
+
+/**
+ * @brief Gives up a monitor's mutex and sleeps on a condition variable, until
+ *        a deadline if one is given, then takes the mutex again.
+ *
+ * @param[in,out] _cond      the condition variable.
+ * @param[in,out] _mutex     the mutex the calling thread holds.
+ * @param[in]     _deadline  the absolute time to give up at; `NULL` for
+ *                           none.
+ * @return `D_MUTEX_SUCCESS`, also for a wake before the deadline with no
+ *         signal; `D_MUTEX_TIMEDOUT`; or `D_MUTEX_ERROR`, also when the
+ *         calling thread does not hold the mutex.
+ */
+static
+int
+d_internal_cond_wait_until(
+    dj_cond_t*             _cond,
+    dj_mutex_t*            _mutex,
+    const struct timespec* _deadline
+)
+{
+    const DWORD self    = GetCurrentThreadId();
+    DWORD       wait_ms = INFINITE;
+    int         result  = D_MUTEX_SUCCESS;
+    int         retaken = D_MUTEX_SUCCESS;
+
+    AcquireSRWLockExclusive(&_mutex->guard);
+
+    // not the holder
+    if (_mutex->owner != self)
+    {
+        ReleaseSRWLockExclusive(&_mutex->guard);
+
+        return D_MUTEX_ERROR;
+    }
+
+    if (_deadline != NULL)
+    {
+        wait_ms = d_internal_mutex_ms_until(_deadline);
+    }
+
+    // the time has come already: the mutex is kept
+    if (wait_ms == 0u)
+    {
+        ReleaseSRWLockExclusive(&_mutex->guard);
+
+        return D_MUTEX_TIMEDOUT;
+    }
+
+    // give it up, so one locker may take it, and sleep: the guard is let go
+    // as the sleep begins, so no signal falls between
+    _mutex->owner = 0u;
+    WakeConditionVariable(&_mutex->released);
+
+    if (!SleepConditionVariableSRW(_cond,
+                                   &_mutex->guard,
+                                   wait_ms,
+                                   0))
+    {
+        // ran out: timed out only once the deadline has passed
+        if (GetLastError() == ERROR_TIMEOUT)
+        {
+            result = ( (_deadline != NULL) &&
+                       (d_internal_mutex_ms_until(_deadline) == 0u) )
+                         ? D_MUTEX_TIMEDOUT
+                         : D_MUTEX_SUCCESS;
+        }
+        else
+        {
+            result = D_MUTEX_ERROR;
+        }
+    }
+
+    // the mutex again, however the sleep ended
+    retaken = d_internal_mutex_take_locked(_mutex,
+                                           self,
+                                           NULL);
+
+    ReleaseSRWLockExclusive(&_mutex->guard);
+
+    return (retaken == D_MUTEX_SUCCESS) ? result
+                                        : retaken;
+}
+
 /*
 d_cond_init
-  Windows' condition variables (Vista and later): InitializeConditionVariable.
+  Windows from Vista on: InitializeConditionVariable.
 */
 int
 d_cond_init(
@@ -1548,22 +2160,21 @@ d_cond_init(
 
 /*
 d_cond_destroy
-  Windows' condition variables (Vista and later): works on its own state, with
-no call to the platform.
+  Windows from Vista on: works on its own state, with no call to the platform.
 */
 int
 d_cond_destroy(
     dj_cond_t* _cond
 )
 {
-    (void)_cond;  // Windows condition variables don't need cleanup
+    (void)_cond;  // a condition variable holds nothing to give back
 
     return D_MUTEX_SUCCESS;
 }
 
 /*
 d_cond_signal
-  Windows' condition variables (Vista and later): WakeConditionVariable.
+  Windows from Vista on: WakeConditionVariable.
 */
 int
 d_cond_signal(
@@ -1577,7 +2188,7 @@ d_cond_signal(
 
 /*
 d_cond_broadcast
-  Windows' condition variables (Vista and later): WakeAllConditionVariable.
+  Windows from Vista on: WakeAllConditionVariable.
 */
 int
 d_cond_broadcast(
@@ -1591,7 +2202,7 @@ d_cond_broadcast(
 
 /*
 d_cond_wait
-  Windows' condition variables (Vista and later): SleepConditionVariableCS.
+  Windows from Vista on: d_internal_cond_wait_until, with no deadline.
 */
 int
 d_cond_wait(
@@ -1599,18 +2210,14 @@ d_cond_wait(
     dj_mutex_t* _mutex
 )
 {
-    // a known bug: here dj_mutex_t holds a Win32 mutex handle, not a
-    // critical section, so this call is given the wrong object; reported
-    BOOL result = SleepConditionVariableCS(_cond,
-                                           (CRITICAL_SECTION*)_mutex,
-                                           INFINITE);
-
-    return result ? D_MUTEX_SUCCESS : D_MUTEX_ERROR;
+    return d_internal_cond_wait_until(_cond,
+                                      _mutex,
+                                      NULL);
 }
 
 /*
 d_cond_timedwait
-  Windows' condition variables (Vista and later): SleepConditionVariableCS.
+  Windows from Vista on: d_internal_cond_wait_until.
 */
 int
 d_cond_timedwait(
@@ -1619,106 +2226,276 @@ d_cond_timedwait(
     const struct timespec* _timeout
 )
 {
-    // a known bug: the absolute _timeout is read as a duration, as in
-    // d_mutex_timedlock, and the mutex is handed over as d_cond_wait hands
-    // it (see the contract)
-    DWORD timeout_ms = (DWORD)(_timeout->tv_sec * 1000 +
-                                _timeout->tv_nsec / 1000000);
-
-    BOOL result = SleepConditionVariableCS(_cond,
-                                           (CRITICAL_SECTION*)_mutex,
-                                           timeout_ms);
-    if (result)
-    {
-        return D_MUTEX_SUCCESS;
-    }
-    else if (GetLastError() == ERROR_TIMEOUT)
-    {
-        return D_MUTEX_TIMEDOUT;
-    }
-    else
-    {
-        return D_MUTEX_ERROR;
-    }
+    return d_internal_cond_wait_until(_cond,
+                                      _mutex,
+                                      _timeout);
 }
 
 #elif D_MUTEX_HAS_WINDOWS_THREADS
 
-// before Vista: a condition variable from an auto-reset event and a count
-// of waiters
+// before Vista: a queue of waiters, each on its own stack with an event of
+// its own. A waiter joins the queue before it lets the mutex go, so a signal
+// sent once the mutex is free finds it there; a signal takes the first
+// waiter off the queue and sets its event.
+
+// dj_cond_waiter
+//   struct: one waiter of a condition variable before Vista.
+struct dj_cond_waiter
+{
+    HANDLE                 event;  // set when it is woken
+    struct dj_cond_waiter* next;   // the waiter after it
+};
+
+/**
+ * @brief Takes a waiter off a condition variable's queue, if it is on it.
+ *
+ * @param[in,out] _cond    the condition variable, its lock held.
+ * @param[in]     _waiter  the waiter.
+ * @return `true` when it was on the queue.
+ */
+static
+bool
+d_internal_cond_leave_locked(
+    dj_cond_t*             _cond,
+    struct dj_cond_waiter* _waiter
+)
+{
+    struct dj_cond_waiter* before = NULL;
+    struct dj_cond_waiter* at     = _cond->head;
+
+    // to the waiter, or the end
+    while ( (at != NULL) &&
+            (at != _waiter) )
+    {
+        before = at;
+        at     = at->next;
+    }
+
+    // not on the queue: a signal took it off
+    if (at == NULL)
+    {
+        return false;
+    }
+
+    if (before == NULL)
+    {
+        _cond->head = at->next;
+    }
+    else
+    {
+        before->next = at->next;
+    }
+
+    if (_cond->tail == at)
+    {
+        _cond->tail = before;
+    }
+
+    return true;
+}
+
+/**
+ * @brief Joins a condition variable's queue, lets the mutex go and waits for
+ *        a signal, until a deadline if one is given, then locks the mutex
+ *        again.
+ *
+ * @param[in,out] _cond      the condition variable.
+ * @param[in,out] _mutex     the mutex the calling thread holds.
+ * @param[in]     _deadline  the absolute time to give up at; `NULL` for
+ *                           none.
+ * @return `D_MUTEX_SUCCESS`; `D_MUTEX_TIMEDOUT`; or `D_MUTEX_ERROR`, also when
+ *         the calling thread does not hold the mutex or no event could be
+ *         made.
+ */
+static
+int
+d_internal_cond_wait_until(
+    dj_cond_t*             _cond,
+    dj_mutex_t*            _mutex,
+    const struct timespec* _deadline
+)
+{
+    struct dj_cond_waiter self    = { NULL, NULL };
+    DWORD                 wait_ms = INFINITE;
+    DWORD                 woke    = 0u;
+    int                   result  = D_MUTEX_SUCCESS;
+
+    // not the holder
+    if (_mutex->owner != GetCurrentThreadId())
+    {
+        return D_MUTEX_ERROR;
+    }
+
+    self.event = CreateEvent(NULL,
+                             TRUE,
+                             FALSE,
+                             NULL);
+
+    // no event to wait on
+    if (self.event == NULL)
+    {
+        return D_MUTEX_ERROR;
+    }
+
+    // on the queue first, then the mutex goes
+    EnterCriticalSection(&_cond->lock);
+
+    if (_cond->tail == NULL)
+    {
+        _cond->head = &self;
+    }
+    else
+    {
+        _cond->tail->next = &self;
+    }
+
+    _cond->tail = &self;
+    LeaveCriticalSection(&_cond->lock);
+    (void)d_mutex_unlock(_mutex);
+
+    for (;;)
+    {
+        if (_deadline != NULL)
+        {
+            wait_ms = d_internal_mutex_ms_until(_deadline);
+        }
+
+        woke = WaitForSingleObject(self.event,
+                                   wait_ms);
+
+        // signalled
+        if (woke == WAIT_OBJECT_0)
+        {
+            break;
+        }
+
+        // ran out with time left: wait for the rest
+        if ( (woke == WAIT_TIMEOUT) &&
+             (wait_ms != 0u) )
+        {
+            continue;
+        }
+
+        // ran out, or the wait failed: off the queue, unless a signal took
+        // it off meanwhile, which then counts
+        EnterCriticalSection(&_cond->lock);
+
+        if (d_internal_cond_leave_locked(_cond,
+                                         &self))
+        {
+            result = (woke == WAIT_TIMEOUT) ? D_MUTEX_TIMEDOUT
+                                            : D_MUTEX_ERROR;
+        }
+
+        LeaveCriticalSection(&_cond->lock);
+
+        break;
+    }
+
+    (void)CloseHandle(self.event);
+
+    // the mutex again, however the wait ended
+    return (d_mutex_lock(_mutex) == D_MUTEX_SUCCESS) ? result
+                                                     : D_MUTEX_ERROR;
+}
+
 /*
 d_cond_init
-  Windows: CreateEvent, InitializeCriticalSection.
+  Windows before Vista: InitializeCriticalSection, and an empty queue.
 */
 int
 d_cond_init(
     dj_cond_t* _cond
 )
 {
-    // a known bug: a manual-reset event that nothing resets, so after the
-    // first signal every wait returns at once (see the contract)
-    _cond->event = CreateEvent(NULL,
-                               TRUE,
-                               FALSE,
-                               NULL);
-    _cond->waiters_count = 0;
-    InitializeCriticalSection(&_cond->waiters_count_lock);
+    InitializeCriticalSection(&_cond->lock);
+    _cond->head = NULL;
+    _cond->tail = NULL;
 
-    return (_cond->event != NULL) ? D_MUTEX_SUCCESS : D_MUTEX_ERROR;
+    return D_MUTEX_SUCCESS;
 }
 
 /*
 d_cond_destroy
-  Windows: CloseHandle, DeleteCriticalSection.
+  Windows before Vista: DeleteCriticalSection.
 */
 int
 d_cond_destroy(
     dj_cond_t* _cond
 )
 {
-    CloseHandle(_cond->event);
-    DeleteCriticalSection(&_cond->waiters_count_lock);
+    DeleteCriticalSection(&_cond->lock);
 
     return D_MUTEX_SUCCESS;
 }
 
 /*
 d_cond_signal
-  Windows: EnterCriticalSection, LeaveCriticalSection, SetEvent.
+  Windows before Vista: the first waiter off the queue, and SetEvent.
 */
 int
 d_cond_signal(
     dj_cond_t* _cond
 )
 {
-    EnterCriticalSection(&_cond->waiters_count_lock);
-    int have_waiters = (_cond->waiters_count > 0);
-    LeaveCriticalSection(&_cond->waiters_count_lock);
+    struct dj_cond_waiter* first = NULL;
 
-    if (have_waiters)
+    EnterCriticalSection(&_cond->lock);
+    first = _cond->head;
+
+    // a waiter to wake: its event is set while the lock is held, before it
+    // can leave and close it
+    if (first != NULL)
     {
-        SetEvent(_cond->event);
+        _cond->head = first->next;
+
+        if (_cond->head == NULL)
+        {
+            _cond->tail = NULL;
+        }
+
+        (void)SetEvent(first->event);
     }
+
+    LeaveCriticalSection(&_cond->lock);
 
     return D_MUTEX_SUCCESS;
 }
 
 /*
 d_cond_broadcast
-  Windows: d_cond_signal.
+  Windows before Vista: every waiter off the queue, and SetEvent for each.
 */
 int
 d_cond_broadcast(
     dj_cond_t* _cond
 )
 {
-    return d_cond_signal(_cond);
+    struct dj_cond_waiter* at   = NULL;
+    struct dj_cond_waiter* next = NULL;
+
+    EnterCriticalSection(&_cond->lock);
+    at          = _cond->head;
+    _cond->head = NULL;
+    _cond->tail = NULL;
+
+    // each waiter: the next is read before the event is set, as a woken
+    // waiter's record goes with its stack
+    while (at != NULL)
+    {
+        next = at->next;
+        (void)SetEvent(at->event);
+        at   = next;
+    }
+
+    LeaveCriticalSection(&_cond->lock);
+
+    return D_MUTEX_SUCCESS;
 }
 
 /*
 d_cond_wait
-  Windows: EnterCriticalSection, LeaveCriticalSection, d_mutex_unlock,
-WaitForSingleObject, d_mutex_lock.
+  Windows before Vista: d_internal_cond_wait_until, with no deadline.
 */
 int
 d_cond_wait(
@@ -1726,27 +2503,14 @@ d_cond_wait(
     dj_mutex_t* _mutex
 )
 {
-    EnterCriticalSection(&_cond->waiters_count_lock);
-    _cond->waiters_count++;
-    LeaveCriticalSection(&_cond->waiters_count_lock);
-
-    d_mutex_unlock(_mutex);
-    WaitForSingleObject(_cond->event,
-                        INFINITE);
-
-    EnterCriticalSection(&_cond->waiters_count_lock);
-    _cond->waiters_count--;
-    LeaveCriticalSection(&_cond->waiters_count_lock);
-
-    d_mutex_lock(_mutex);
-
-    return D_MUTEX_SUCCESS;
+    return d_internal_cond_wait_until(_cond,
+                                      _mutex,
+                                      NULL);
 }
 
 /*
 d_cond_timedwait
-  Windows: EnterCriticalSection, LeaveCriticalSection, d_mutex_unlock,
-WaitForSingleObject, d_mutex_lock.
+  Windows before Vista: d_internal_cond_wait_until.
 */
 int
 d_cond_timedwait(
@@ -1755,37 +2519,9 @@ d_cond_timedwait(
     const struct timespec* _timeout
 )
 {
-    // a known bug: the absolute _timeout is read as a duration, as in
-    // d_mutex_timedlock (see the contract)
-    DWORD timeout_ms = (DWORD)(_timeout->tv_sec * 1000 +
-                                _timeout->tv_nsec / 1000000);
-
-    EnterCriticalSection(&_cond->waiters_count_lock);
-    _cond->waiters_count++;
-    LeaveCriticalSection(&_cond->waiters_count_lock);
-
-    d_mutex_unlock(_mutex);
-    DWORD result = WaitForSingleObject(_cond->event,
-                                       timeout_ms);
-
-    EnterCriticalSection(&_cond->waiters_count_lock);
-    _cond->waiters_count--;
-    LeaveCriticalSection(&_cond->waiters_count_lock);
-
-    d_mutex_lock(_mutex);
-
-    if (result == WAIT_OBJECT_0)
-    {
-        return D_MUTEX_SUCCESS;
-    }
-    else if (result == WAIT_TIMEOUT)
-    {
-        return D_MUTEX_TIMEDOUT;
-    }
-    else
-    {
-        return D_MUTEX_ERROR;
-    }
+    return d_internal_cond_wait_until(_cond,
+                                      _mutex,
+                                      _timeout);
 }
 
 #endif
@@ -1985,9 +2721,13 @@ d_rwlock_timedwrlock(
 #elif ( D_MUTEX_HAS_WINDOWS_THREADS &&  \
         D_MUTEX_HAS_WINDOWS_SRWLOCK )
 
+// from Windows 7 on: slim read-write locks, with their try forms. A writer
+// marks the lock while it holds it, so d_rwlock_unlock gives it back in the
+// mode it was taken in; a reader cannot see the mark set.
+
 /*
 d_rwlock_init
-  Windows' slim read-write locks (Vista and later): InitializeSRWLock.
+  Windows' slim read-write locks: InitializeSRWLock.
 */
 int
 d_rwlock_init(
@@ -1995,14 +2735,15 @@ d_rwlock_init(
 )
 {
     InitializeSRWLock(&_rwlock->srwlock);
+    _rwlock->exclusive = false;
 
     return D_MUTEX_SUCCESS;
 }
 
 /*
 d_rwlock_destroy
-  Windows' slim read-write locks (Vista and later): works on its own state, with
-no call to the platform.
+  Windows' slim read-write locks: works on its own state, with no call to the
+platform.
 */
 int
 d_rwlock_destroy(
@@ -2016,7 +2757,7 @@ d_rwlock_destroy(
 
 /*
 d_rwlock_rdlock
-  Windows' slim read-write locks (Vista and later): AcquireSRWLockShared.
+  Windows' slim read-write locks: AcquireSRWLockShared.
 */
 int
 d_rwlock_rdlock(
@@ -2030,7 +2771,7 @@ d_rwlock_rdlock(
 
 /*
 d_rwlock_tryrdlock
-  Windows' slim read-write locks (Vista and later): TryAcquireSRWLockShared.
+  Windows' slim read-write locks: TryAcquireSRWLockShared.
 */
 int
 d_rwlock_tryrdlock(
@@ -2046,7 +2787,8 @@ d_rwlock_tryrdlock(
 
 /*
 d_rwlock_wrlock
-  Windows' slim read-write locks (Vista and later): AcquireSRWLockExclusive.
+  Windows' slim read-write locks: AcquireSRWLockExclusive, and the writer's
+mark.
 */
 int
 d_rwlock_wrlock(
@@ -2054,46 +2796,59 @@ d_rwlock_wrlock(
 )
 {
     AcquireSRWLockExclusive(&_rwlock->srwlock);
+    _rwlock->exclusive = true;
 
     return D_MUTEX_SUCCESS;
 }
 
 /*
 d_rwlock_trywrlock
-  Windows' slim read-write locks (Vista and later): TryAcquireSRWLockExclusive.
+  Windows' slim read-write locks: TryAcquireSRWLockExclusive, and the
+writer's mark when it took the lock.
 */
 int
 d_rwlock_trywrlock(
     struct dj_rwlock_t* _rwlock
 )
 {
-    BOOLEAN result = TryAcquireSRWLockExclusive(&_rwlock->srwlock);
+    // held by someone
+    if (!TryAcquireSRWLockExclusive(&_rwlock->srwlock))
+    {
+        return D_MUTEX_BUSY;
+    }
 
-    return result
-        ? D_MUTEX_SUCCESS
-        : D_MUTEX_BUSY;
+    _rwlock->exclusive = true;
+
+    return D_MUTEX_SUCCESS;
 }
 
 /*
 d_rwlock_unlock
-  Windows' slim read-write locks (Vista and later): ReleaseSRWLockExclusive.
+  Windows' slim read-write locks: ReleaseSRWLockExclusive for the writer,
+whose mark only it can see set, and ReleaseSRWLockShared for a reader.
 */
 int
 d_rwlock_unlock(
     struct dj_rwlock_t* _rwlock
 )
 {
-    // a known bug: the lock does not record whether it is held for reading
-    // or for writing, so this always releases it exclusively, which is
-    // undefined for a lock held for reading; reported
-    ReleaseSRWLockExclusive(&_rwlock->srwlock);
+    // the writer: its mark goes before the lock does
+    if (_rwlock->exclusive)
+    {
+        _rwlock->exclusive = false;
+        ReleaseSRWLockExclusive(&_rwlock->srwlock);
+
+        return D_MUTEX_SUCCESS;
+    }
+
+    ReleaseSRWLockShared(&_rwlock->srwlock);
 
     return D_MUTEX_SUCCESS;
 }
 
 /*
 d_rwlock_timedrdlock
-  Windows' slim read-write locks (Vista and later): d_rwlock_rdlock.
+  Windows' slim read-write locks: d_rwlock_rdlock.
 */
 int
 d_rwlock_timedrdlock(
@@ -2108,7 +2863,7 @@ d_rwlock_timedrdlock(
 
 /*
 d_rwlock_timedwrlock
-  Windows' slim read-write locks (Vista and later): d_rwlock_wrlock.
+  Windows' slim read-write locks: d_rwlock_wrlock.
 */
 int
 d_rwlock_timedwrlock(
@@ -2384,7 +3139,7 @@ d_call_once(
     return;
 }
 
-#elif D_MUTEX_HAS_WINDOWS_THREADS
+#elif D_MUTEX_HAS_WINDOWS_THREADS && D_MUTEX_HAS_WINDOWS_INIT_ONCE
 
 /**
  * @brief The callback InitOnceExecuteOnce runs: it calls the caller's
@@ -2404,8 +3159,10 @@ d_once_wrapper(
 )
 {
     void (*func)(void) = (void (*)(void))_parameter;
+
     (void)_init_once;
     (void)_context;
+
     func();
 
     return TRUE;
@@ -2413,7 +3170,7 @@ d_once_wrapper(
 
 /*
 d_call_once
-  Windows: InitOnceExecuteOnce.
+  Windows from Vista on: InitOnceExecuteOnce.
 */
 void
 d_call_once(
@@ -2421,12 +3178,47 @@ d_call_once(
     dj_once_func_t  _func
 )
 {
-    // a known bug: InitOnceExecuteOnce is Vista's, so before Vista
-    // (_WIN32_WINNT below 0x0600) this does not build (see the contract)
     InitOnceExecuteOnce(_flag,
                         d_once_wrapper,
-                        _func,
+                        (PVOID)_func,
                         NULL);
+
+    return;
+}
+
+#elif D_MUTEX_HAS_WINDOWS_THREADS
+
+/*
+d_call_once
+  Windows before Vista: InterlockedCompareExchange on the flag's state. The
+first caller moves it from 0 to 1, runs the function and sets 2; the others
+yield until they see 2.
+*/
+void
+d_call_once(
+    dj_once_flag_t* _flag,
+    dj_once_func_t  _func
+)
+{
+    // the first caller runs it
+    if (InterlockedCompareExchange(&_flag->state,
+                                   1,
+                                   0) == 0)
+    {
+        _func();
+        (void)InterlockedExchange(&_flag->state,
+                                  2);
+
+        return;
+    }
+
+    // the others wait until it has run
+    while (InterlockedCompareExchange(&_flag->state,
+                                      2,
+                                      2) != 2)
+    {
+        Sleep(1);
+    }
 
     return;
 }

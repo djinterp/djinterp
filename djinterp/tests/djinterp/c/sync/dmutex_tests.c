@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 // djinterp
 #include "dmutex_tests.h"
@@ -41,6 +41,7 @@ bool d_tests_dmutex_run_all(
     result = d_tests_rwlock_all(_suite) && result;
     result = d_tests_sync_all(_suite) && result;
     result = d_tests_utility_all(_suite) && result;
+    result = d_tests_backend_all(_suite) && result;
 
     return result;
 }

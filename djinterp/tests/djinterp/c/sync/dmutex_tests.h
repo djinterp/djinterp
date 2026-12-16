@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_SYNC_DMUTEX_TESTS_H
@@ -245,6 +245,37 @@ bool d_tests_backend(
 
 // IX.  aggregation function
 bool d_tests_utility_all(
+    struct dj_test_suite* _suite
+);
+
+/******************************************************************************
+ * X. ONE FACE ON EVERY BACKEND (dmutex_tests_backend.c)
+ *****************************************************************************/
+bool d_tests_backend_timedlock_absolute(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_backend_cond_timedwait_absolute(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_backend_cond_handover(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_backend_broadcast_all(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_backend_rwlock_modes(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_backend_tss_destructor(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_backend_all(
     struct dj_test_suite* _suite
 );
 
