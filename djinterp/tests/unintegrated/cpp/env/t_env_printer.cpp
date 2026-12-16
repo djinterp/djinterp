@@ -18,7 +18,7 @@
 * path:      /tests/unintegrated/cpp/env/t_env_printer.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf, std::fclose, std::fread, std::rewind
@@ -62,6 +62,7 @@ check(
 {
     ++g_checks;
 
+    // a failed check is counted and named by its line
     if (!_ok)
     {
         ++g_failures;
@@ -86,6 +87,7 @@ lines(
 {
     std::size_t count = 0;
 
+    // a line is counted by its newline
     for (std::size_t i = 0; i < _text.size(); ++i)
     {
         count += (_text[i] == '\n') ? 1u : 0u;
@@ -105,6 +107,7 @@ features_section()
 {
     const struct dj_env_report& report = djinterp::env_report();
 
+    // the report's section of C++ features, if it has one
     for (std::size_t i = 0; i < report.count; ++i)
     {
         if (report.sections[i].id == D_ENV_SECTION_CPP_FEATURES)
@@ -154,6 +157,7 @@ struct Shout
         struct dj_ostream_value&  _value
     ) const
     {
+        // every entry's label is replaced
         if ( (_field == D_ENV_FIELD_LABEL) &&
              (_item.entry != D_NULLPTR) )
         {
@@ -217,6 +221,7 @@ features()
 
     std::printf("  features\n");
 
+    // a build without the feature table has nothing here to test
     if ( (section == D_NULLPTR) ||
          (section->feature_count == 0u) )
     {
@@ -225,6 +230,7 @@ features()
         return;
     }
 
+    // the features this compiler supports
     for (std::size_t i = 0; i < section->feature_count; ++i)
     {
         supported += (section->features[i].value != 0L) ? 1u : 0u;
@@ -254,6 +260,7 @@ features()
     // value this unit's compiler gives, 0 below C++11
     long lambdas = 0L;
 
+    // the value the table gives __cpp_lambdas
     for (std::size_t i = 0; i < section->feature_count; ++i)
     {
         if (std::strcmp(section->features[i].name,
@@ -349,6 +356,7 @@ destinations()
 
     D_TESTS_ENV_PRINTER_CHECK(file != D_NULLPTR);
 
+    // the file's text, read back where it opened
     if (file != D_NULLPTR)
     {
         std::string back;
@@ -359,6 +367,7 @@ destinations()
                                                       file));
         std::rewind(file);
 
+        // read to the end, a chunk at a time
         while ((got = std::fread(chunk,
                                  1,
                                  sizeof(chunk),
@@ -433,6 +442,7 @@ hooks()
     const struct dj_env_section* const section = features_section();
     std::size_t                        supported = 0;
 
+    // the features this compiler supports, where the table is compiled in
     for (std::size_t i = 0;
          ( (section != D_NULLPTR) &&
            (i < section->feature_count) );
@@ -443,6 +453,7 @@ hooks()
 
     std::size_t pluses = 0;
 
+    // a supported feature is marked by a '+'
     for (std::size_t i = 0; i < text.size(); ++i)
     {
         pluses += (text[i] == '+') ? 1u : 0u;
@@ -608,6 +619,7 @@ files(
     if ( (json == D_NULLPTR) ||
          (csv == D_NULLPTR) )
     {
+        // close whichever file did open
         if (json != D_NULLPTR)
         {
             (void)std::fclose(json);

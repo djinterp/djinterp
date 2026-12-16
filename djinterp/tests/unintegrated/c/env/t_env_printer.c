@@ -22,7 +22,7 @@
 * path:      /tests/unintegrated/c/env/t_env_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -140,6 +140,7 @@ d_tests_env_printer_check(
 {
     ++d_tests_env_printer_checks;
 
+    // a failed check is counted and named by its line
     if (_ok == 0)
     {
         ++d_tests_env_printer_failures;
@@ -209,6 +210,7 @@ d_tests_env_printer_paths(
                              "entry=\"{path}\\n\"; note=\"{path}\\n\"",
                              NULL);
 
+    // a script that fails to load, or to run, shows as "(failed)"
     if ( (!d_env_printer_load(&printer,
                               _script,
                               NULL).is_ok) ||
@@ -236,6 +238,7 @@ d_tests_env_printer_shows(
 {
     const char* const got = d_tests_env_printer_paths(_script);
 
+    // a listing that differs is shown beside the one expected
     if (strcmp(got,
                _expected) != 0)
     {
@@ -275,6 +278,7 @@ d_tests_env_printer_report(void)
     D_TESTS_ENV_PRINTER_CHECK(report->count == 8u);
     D_TESTS_ENV_PRINTER_CHECK(report->sections[7].entry_count == 53u);
 
+    // each section's slug, in order, and its entries
     for (size_t s = 0u; s < report->count; ++s)
     {
         const struct dj_env_section* const section = &report->sections[s];
@@ -282,6 +286,7 @@ d_tests_env_printer_report(void)
         D_TESTS_ENV_PRINTER_CHECK(strcmp(section->slug,
                                          SLUGS[s]) == 0);
 
+        // each entry has a name fit for a key, and a label
         for (size_t i = 0u; i < section->entry_count; ++i)
         {
             const char* const name = section->entries[i].name;
@@ -293,6 +298,7 @@ d_tests_env_printer_report(void)
                        (section->entries[i].label != NULL)         &&
                        (section->entries[i].label[0] != '\0') );
 
+            // and no name is used twice in a section
             for (size_t j = 0u; j < i; ++j)
             {
                 names &= (strcmp(section->entries[j].name,
@@ -436,12 +442,10 @@ d_tests_env_printer_selection(void)
     D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows(
                                   "sections=core; select=nothing.here",
                                   ""));
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows(
-                                  "sections=none",
-                                  ""));
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows(
-                                  "sections=cpp",
-                                  ""));
+    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows("sections=none",
+                                                        ""));
+    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows("sections=cpp",
+                                                        ""));
 
     return;
 }
@@ -759,6 +763,7 @@ d_tests_env_printer_rename(
 {
     (void)_context;
 
+    // the compiler's name is labelled Toolchain
     if ( (_field == D_ENV_FIELD_LABEL)            &&
          (_item->entry != NULL)                   &&
          (strcmp(_item->section->slug,
@@ -771,6 +776,7 @@ d_tests_env_printer_rename(
         return 1;
     }
 
+    // the os section stops the print
     if ( (_field == D_ENV_FIELD_FIRST) &&
          (_item->section != NULL)      &&
          (strcmp(_item->section->slug,
@@ -1141,35 +1147,31 @@ d_tests_env_printer_djin_sources(void)
                                                shared,
                                                D_ENV_PRINTER_TITLE)),
                                        "line") == 0) &&
-                               (d_option_env_source(
-                                    d_env_printer_env(shared),
-                                    D_OPTION_ENV_GLOBAL,
-                                    d_env_printer_var_id(
-                                        shared,
-                                        D_ENV_PRINTER_TITLE)) ==
+                               (d_option_env_source(d_env_printer_env(shared),
+                                                    D_OPTION_ENV_GLOBAL,
+                                                    d_env_printer_var_id(
+                                                        shared,
+                                                        D_ENV_PRINTER_TITLE)) ==
                                 D_OPTION_ENV_SOURCE_COMMAND_LINE) );
 
     // the command line, a misspelling suggested; the environment
-    D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_take_option(
-                                  registry,
-                                  5,
-                                  ARGV,
-                                  &at,
-                                  NULL) == 1);
+    D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_take_option(registry,
+                                                                5,
+                                                                ARGV,
+                                                                &at,
+                                                                NULL) == 1);
     ++at;
-    D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_take_option(
-                                  registry,
-                                  5,
-                                  ARGV,
-                                  &at,
-                                  NULL) == 1);
+    D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_take_option(registry,
+                                                                5,
+                                                                ARGV,
+                                                                &at,
+                                                                NULL) == 1);
     ++at;
-    D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_take_option(
-                                  registry,
-                                  5,
-                                  ARGV,
-                                  &at,
-                                  &result) == -1);
+    D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_take_option(registry,
+                                                                5,
+                                                                ARGV,
+                                                                &at,
+                                                                &result) == -1);
     D_TESTS_ENV_PRINTER_CHECK( (d_option_env_registry_suggest(
                                     registry,
                                     "env_printer.styel",
@@ -1179,12 +1181,11 @@ d_tests_env_printer_djin_sources(void)
                                (strcmp(suggestion,
                                        "env_printer.style") == 0) );
     ++at;
-    D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_take_option(
-                                  registry,
-                                  5,
-                                  ARGV,
-                                  &at,
-                                  NULL) == 0);
+    D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_take_option(registry,
+                                                                5,
+                                                                ARGV,
+                                                                &at,
+                                                                NULL) == 0);
     D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(shared) == 1) &&
                                (strncmp(d_tests_env_printer_text,
                                         "section,name,label,",
@@ -1363,6 +1364,7 @@ d_tests_env_printer_marked(
 {
     (void)_item;
 
+    // the field asked for is marked
     if (_field == *(const uint32_t*)_context)
     {
         *_value = d_ostream_value_text("@@");
@@ -1499,6 +1501,7 @@ d_tests_env_printer_files(
     if ( (json == NULL) ||
          (csv == NULL) )
     {
+        // close whichever file did open
         if (json != NULL)
         {
             (void)fclose(json);
