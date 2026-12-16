@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -191,7 +191,7 @@ NS_INTERNAL
 
         // tree
         std::vector<std::unique_ptr<DMarkdownDefaultNode>> children;
-        DMarkdownDefaultNode*                              parent = nullptr;
+        DMarkdownDefaultNode*                              parent = D_NULLPTR;
     };
 
     // DMarkdownDefaultDocument
@@ -233,7 +233,7 @@ public:
      * @brief Constructs an empty facade, over no block.
      */
     DMarkdownBlock()
-    :   m_node(nullptr)
+    :   m_node(D_NULLPTR)
     {}
 
     /**
@@ -257,7 +257,7 @@ public:
      */
     bool valid() const
     {
-        return (m_node != nullptr);
+        return (m_node != D_NULLPTR);
     }
 
     /**
@@ -279,8 +279,8 @@ public:
      */
     DMarkdownBlockKind block_kind() const
     {
-        return (m_node != nullptr) ? m_node->block_kind
-                                   : DMarkdownBlockKind::unknown;
+        return (m_node != D_NULLPTR) ? m_node->block_kind
+                                     : DMarkdownBlockKind::unknown;
     }
 
     /**
@@ -363,7 +363,7 @@ public:
      */
     const DMarkdownString& text() const
     {
-        return (m_node != nullptr) ? m_node->text : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->text : s_empty();
     }
 
     /**
@@ -385,7 +385,7 @@ public:
         const DMarkdownString& _text
     )
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->text = _text;
         }
@@ -402,7 +402,7 @@ public:
      */
     int heading_level() const
     {
-        return (m_node != nullptr) ? m_node->heading_level : 0;
+        return (m_node != D_NULLPTR) ? m_node->heading_level : 0;
     }
 
     /**
@@ -424,7 +424,7 @@ public:
      */
     const DMarkdownString& language() const
     {
-        return (m_node != nullptr) ? m_node->language : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->language : s_empty();
     }
 
     /**
@@ -445,7 +445,7 @@ public:
      */
     const DMarkdownString& info_string() const
     {
-        return (m_node != nullptr) ? m_node->info_string : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->info_string : s_empty();
     }
 
     /// lists
@@ -457,7 +457,7 @@ public:
      */
     bool is_ordered() const
     {
-        return (m_node != nullptr) ? m_node->list_ordered : false;
+        return (m_node != D_NULLPTR) ? m_node->list_ordered : false;
     }
 
     /**
@@ -467,7 +467,7 @@ public:
      */
     int list_start() const
     {
-        return (m_node != nullptr) ? m_node->list_start : 1;
+        return (m_node != D_NULLPTR) ? m_node->list_start : 1;
     }
 
     /**
@@ -477,7 +477,7 @@ public:
      */
     bool is_loose() const
     {
-        return (m_node != nullptr) ? m_node->list_loose : false;
+        return (m_node != D_NULLPTR) ? m_node->list_loose : false;
     }
 
     /**
@@ -490,7 +490,7 @@ public:
         bool _loose
     )
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->list_loose = _loose;
         }
@@ -507,7 +507,7 @@ public:
      */
     bool is_task() const
     {
-        return (m_node != nullptr) ? m_node->is_task : false;
+        return (m_node != D_NULLPTR) ? m_node->is_task : false;
     }
 
     /**
@@ -517,7 +517,7 @@ public:
      */
     bool is_checked() const
     {
-        return (m_node != nullptr) ? m_node->task_checked : false;
+        return (m_node != D_NULLPTR) ? m_node->task_checked : false;
     }
 
     /**
@@ -529,7 +529,7 @@ public:
         bool _checked
     )
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->is_task      = true;
             m_node->task_checked = _checked;
@@ -544,7 +544,7 @@ public:
      */
     void clear_task()
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->is_task      = false;
             m_node->task_checked = false;
@@ -562,8 +562,8 @@ public:
      */
     const std::vector<DMarkdownTableAlignment>& column_alignments() const
     {
-        return (m_node != nullptr) ? m_node->column_alignments
-                                   : s_empty_alignments();
+        return (m_node != D_NULLPTR) ? m_node->column_alignments
+                                     : s_empty_alignments();
     }
 
     /**
@@ -576,7 +576,7 @@ public:
         const std::vector<DMarkdownTableAlignment>& _alignments
     )
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->column_alignments = _alignments;
         }
@@ -596,7 +596,7 @@ public:
         DMarkdownTableAlignment _alignment
     )
     {
-        if (m_node == nullptr)
+        if (m_node == D_NULLPTR)
         {
             return;
         }
@@ -621,7 +621,7 @@ public:
      */
     std::size_t child_count() const
     {
-        return (m_node != nullptr) ? m_node->children.size() : 0;
+        return (m_node != D_NULLPTR) ? m_node->children.size() : 0;
     }
 
     /**
@@ -635,7 +635,7 @@ public:
         std::size_t _index
     ) const
     {
-        if ( (m_node == nullptr) ||
+        if ( (m_node == D_NULLPTR) ||
              (_index >= m_node->children.size()) )
         {
             return DMarkdownBlock<Backend>();
@@ -677,7 +677,7 @@ public:
         std::size_t _index
     ) const
     {
-        if ( (m_node == nullptr) ||
+        if ( (m_node == D_NULLPTR) ||
              (_index >= m_node->children.size()) )
         {
             return DMarkdownInline<Backend>();
@@ -701,10 +701,10 @@ public:
         DDetached<DMarkdownInline<Backend>>&& _child
     )
     {
-        static_assert(std::is_same<typename Backend::inline_type,
-                                   typename Backend::block_type>::value,
-                      "add_inline needs a backend whose blocks and "
-                      "inlines share one node type");
+        D_STATIC_ASSERT((std::is_same<typename Backend::inline_type,
+                                      typename Backend::block_type>::value),
+                        "add_inline needs a backend whose blocks and "
+                        "inlines share one node type");
 
         return DMarkdownInline<Backend>(
             ::djinterp::internal::detached_access::adopt(m_node,
@@ -765,7 +765,7 @@ public:
      * @brief Constructs an empty facade, over no inline.
      */
     DMarkdownInline()
-    :   m_node(nullptr)
+    :   m_node(D_NULLPTR)
     {}
 
     /**
@@ -789,7 +789,7 @@ public:
      */
     bool valid() const
     {
-        return (m_node != nullptr);
+        return (m_node != D_NULLPTR);
     }
 
     /**
@@ -811,8 +811,8 @@ public:
      */
     DMarkdownInlineKind inline_kind() const
     {
-        return (m_node != nullptr) ? m_node->inline_kind
-                                   : DMarkdownInlineKind::unknown;
+        return (m_node != D_NULLPTR) ? m_node->inline_kind
+                                     : DMarkdownInlineKind::unknown;
     }
 
     /**
@@ -894,7 +894,7 @@ public:
      */
     const DMarkdownString& text() const
     {
-        return (m_node != nullptr) ? m_node->text : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->text : s_empty();
     }
 
     /**
@@ -916,7 +916,7 @@ public:
         const DMarkdownString& _text
     )
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->text = _text;
         }
@@ -933,7 +933,7 @@ public:
      */
     const DMarkdownString& url() const
     {
-        return (m_node != nullptr) ? m_node->url : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->url : s_empty();
     }
 
     /**
@@ -953,7 +953,7 @@ public:
      */
     const DMarkdownString& title() const
     {
-        return (m_node != nullptr) ? m_node->title : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->title : s_empty();
     }
 
     /**
@@ -973,7 +973,7 @@ public:
      */
     const DMarkdownString& alt_text() const
     {
-        return (m_node != nullptr) ? m_node->alt_text : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->alt_text : s_empty();
     }
 
     /**
@@ -1048,7 +1048,7 @@ public:
      */
     std::size_t child_count() const
     {
-        return (m_node != nullptr) ? m_node->children.size() : 0;
+        return (m_node != D_NULLPTR) ? m_node->children.size() : 0;
     }
 
     /**
@@ -1062,7 +1062,7 @@ public:
         std::size_t _index
     ) const
     {
-        if ( (m_node == nullptr) ||
+        if ( (m_node == D_NULLPTR) ||
              (_index >= m_node->children.size()) )
         {
             return DMarkdownInline<Backend>();
@@ -1255,7 +1255,7 @@ NS_INTERNAL
                  (std::isalnum(c)) ||
                  ( (c != 0) &&
                    (std::strchr(keep,
-                                c) != nullptr) ) )
+                                c) != D_NULLPTR) ) )
             {
                 encoded += static_cast<char>(c);
                 continue;
@@ -1373,7 +1373,7 @@ NS_INTERNAL
             bool                              any  = false;
 
             for (std::size_t j = 0;
-                 ( (item != nullptr) &&
+                 ( (item != D_NULLPTR) &&
                    (j < item->children.size()) );
                  ++j)
             {
@@ -1420,7 +1420,7 @@ NS_INTERNAL
              : (_kind == K::subscript)     ? "sub"
              : (_kind == K::superscript)   ? "sup"
              : (_kind == K::underline)     ? "u"
-             :                               nullptr;
+             :                               D_NULLPTR;
     }
 
     /**
@@ -1541,7 +1541,7 @@ NS_INTERNAL
 
         const char* const tag = markdown_inline_tag_helper(_node.inline_kind);
 
-        if (tag != nullptr)
+        if (tag != D_NULLPTR)
         {
             _out << '<' << tag << '>';
             markdown_emit_inlines_html_helper(_out,
@@ -1671,7 +1671,7 @@ NS_INTERNAL
         {
             const DMarkdownDefaultNode* const child = _item.children[i].get();
 
-            if (child == nullptr)
+            if (child == D_NULLPTR)
             {
                 continue;
             }
@@ -1729,7 +1729,7 @@ NS_INTERNAL
         {
             const DMarkdownDefaultNode* const child = _list.children[i].get();
 
-            if (child == nullptr)
+            if (child == D_NULLPTR)
             {
                 continue;
             }
@@ -1867,7 +1867,7 @@ NS_INTERNAL
         {
             const DMarkdownDefaultNode* const part = _table.children[i].get();
 
-            if (part == nullptr)
+            if (part == D_NULLPTR)
             {
                 continue;
             }
@@ -2135,9 +2135,9 @@ NS_INTERNAL
                                : (_node.inline_kind == K::strikethrough)
                                                                     ? "~~"
                                : (_node.inline_kind == K::link)     ? "["
-                               :                                      nullptr;
+                               :                                      D_NULLPTR;
 
-        if (mark != nullptr)
+        if (mark != D_NULLPTR)
         {
             _out << mark;
             for (std::size_t i = 0; i < _node.children.size(); ++i)
@@ -2410,7 +2410,7 @@ NS_INTERNAL
         using K = ::djinterp::markdown::DMarkdownBlockKind;
 
         std::vector<std::string>    out;
-        const DMarkdownDefaultNode* previous = nullptr;
+        const DMarkdownDefaultNode* previous = D_NULLPTR;
         char                        bullet   = 0;
         char                        delim    = 0;
 
@@ -2419,12 +2419,12 @@ NS_INTERNAL
             const DMarkdownDefaultNode* const child = _node.children[i].get();
             std::ostringstream                one;
 
-            if (child == nullptr)
+            if (child == D_NULLPTR)
             {
                 continue;
             }
 
-            const bool after = ( (previous != nullptr) &&
+            const bool after = ( (previous != D_NULLPTR) &&
                                  (previous->block_kind == child->block_kind) );
             if (child->block_kind == K::unordered_list)
             {
@@ -2449,7 +2449,7 @@ NS_INTERNAL
             else
             {
                 if ( (child->block_kind == K::indented_code_block) &&
-                     (previous != nullptr)                         &&
+                     (previous != D_NULLPTR)                         &&
                      (is_list_block_kind(previous->block_kind)) )
                 {
                     out.push_back("<!-- end list -->\n\n");
@@ -2555,7 +2555,7 @@ NS_INTERNAL
         {
             const DMarkdownDefaultNode* const item = _list.children[i].get();
 
-            if (item == nullptr)
+            if (item == D_NULLPTR)
             {
                 continue;
             }
@@ -2608,7 +2608,7 @@ NS_INTERNAL
             const DMarkdownDefaultNode* const part = _table.children[i].get();
             const std::size_t                 had  = _rows.size();
 
-            if (part == nullptr)
+            if (part == D_NULLPTR)
             {
                 continue;
             }
@@ -3205,7 +3205,7 @@ NS_INTERNAL
             return ((markdown_category_for_block_kind(_node.block_kind) & raw)
                     != 0u)
                        ? &_node.text
-                       : nullptr;
+                       : D_NULLPTR;
         }
 
         const I k = _node.inline_kind;
@@ -3217,7 +3217,7 @@ NS_INTERNAL
 
         return ( (k == I::image)               ||
                  (is_container_inline_kind(k)) ||
-                 (is_break_inline_kind(k)) ) ? nullptr : &_node.text;
+                 (is_break_inline_kind(k)) ) ? D_NULLPTR : &_node.text;
     }
 
     /**
@@ -3256,7 +3256,7 @@ NS_INTERNAL
         _out << indent << '<' << name;
         markdown_emit_xml_attributes_helper(_out,
                                             _node);
-        if ( (literal != nullptr) &&
+        if ( (literal != D_NULLPTR) &&
              (!auto_) )
         {
             _out << " xml:space=\"preserve\">";

@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/text/html/html.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -219,7 +219,7 @@ html_doctype_string(
  * @param[in] _v  the version.
  * @return true if it is.
  */
-D_CONSTEXPR_INLINE
+D_CONSTEXPR_REQ
 bool
 is_xhtml_version(
     DHtmlVersion _v
@@ -1425,7 +1425,7 @@ NS_INTERNAL
              typename = void>
     struct has_html_backend_tag_helper
     {
-        D_STATIC_CONSTEXPR bool value = false;
+        static D_CONSTEXPR_VAR bool value = false;
     };
 
     // has_html_backend_tag_helper (specialization)
@@ -1436,7 +1436,7 @@ NS_INTERNAL
         void_t<typename Type::html_backend_tag>
     >
     {
-        D_STATIC_CONSTEXPR bool value = true;
+        static D_CONSTEXPR_VAR bool value = true;
     };
 
 NS_END  // internal
@@ -1448,7 +1448,7 @@ namespace html {
 template<typename Type>
 struct is_html_backend
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         internal::has_html_backend_tag_helper<clean_t<Type>>::value;
 };
 
@@ -1457,7 +1457,7 @@ struct is_html_backend
 // is_html_backend<Type>::value.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    D_STATIC_CONSTEXPR bool is_html_backend_v =
+    static D_CONSTEXPR_VAR bool is_html_backend_v =
         is_html_backend<Type>::value;
 #endif
 
@@ -1501,8 +1501,9 @@ struct has_get_html_kind_method<Type, void_t<
 template<typename Type>
 struct has_html_kind_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_html_kind_method<Type>::value) ||
-                                      (has_get_html_kind_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_html_kind_method<Type>::value) ||
+          (has_get_html_kind_method<Type>::value) );
 };
 
 
@@ -1602,9 +1603,10 @@ struct has_set_id_method<Type, void_t<
 template<typename Type>
 struct has_class_support
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_has_class_method<Type>::value) &&
-                                      (has_add_class_method<Type>::value) &&
-                                      (has_remove_class_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_has_class_method<Type>::value) &&
+          (has_add_class_method<Type>::value) &&
+          (has_remove_class_method<Type>::value) );
 };
 
 
@@ -1644,8 +1646,9 @@ struct has_get_doctype_method<Type, void_t<
 template<typename Type>
 struct has_doctype_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_doctype_method<Type>::value) ||
-                                      (has_get_doctype_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_doctype_method<Type>::value) ||
+          (has_get_doctype_method<Type>::value) );
 };
 
 // has_set_doctype_method
@@ -1742,8 +1745,9 @@ struct has_set_title_method<Type, void_t<
 template<typename Type>
 struct has_html_dom_shortcuts
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_head_element_method<Type>::value) &&
-                                      (has_body_element_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_head_element_method<Type>::value) &&
+          (has_body_element_method<Type>::value) );
 };
 
 
@@ -1762,8 +1766,8 @@ struct has_html_dom_shortcuts
 template<typename Type>
 struct is_html_element
 {
-    D_STATIC_CONSTEXPR bool value = ( (xml::is_xml_element<Type>::value) &&
-                                      (has_html_kind_access<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (xml::is_xml_element<Type>::value) &&
+                                          (has_html_kind_access<Type>::value) );
 };
 
 // is_html_element_loose
@@ -1773,7 +1777,7 @@ struct is_html_element
 template<typename Type>
 struct is_html_element_loose
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         xml::is_xml_element<Type>::value;
 };
 
@@ -1784,33 +1788,33 @@ template<typename Type>
 struct DHtmlElementClass
 {
     // identity
-    D_STATIC_CONSTEXPR bool is_html_elem      =
+    static D_CONSTEXPR_VAR bool is_html_elem      =
         is_html_element<Type>::value;
-    D_STATIC_CONSTEXPR bool is_xml_node       =
+    static D_CONSTEXPR_VAR bool is_xml_node       =
         ::djinterp::xml::is_xml_node<Type>::value;
-    D_STATIC_CONSTEXPR bool is_xml_element    =
+    static D_CONSTEXPR_VAR bool is_xml_element    =
         ::djinterp::xml::is_xml_element<Type>::value;
 
     // HTML semantic accessors
-    D_STATIC_CONSTEXPR bool has_html_kind     =
+    static D_CONSTEXPR_VAR bool has_html_kind     =
         has_html_kind_access<Type>::value;
 
     // class list
-    D_STATIC_CONSTEXPR bool has_class_list    =
+    static D_CONSTEXPR_VAR bool has_class_list    =
         has_class_list_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_add_class     =
+    static D_CONSTEXPR_VAR bool has_add_class     =
         has_add_class_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_remove_class  =
+    static D_CONSTEXPR_VAR bool has_remove_class  =
         has_remove_class_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_has_class     =
+    static D_CONSTEXPR_VAR bool has_has_class     =
         has_has_class_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_full_classes  =
+    static D_CONSTEXPR_VAR bool has_full_classes  =
         has_class_support<Type>::value;
 
     // id
-    D_STATIC_CONSTEXPR bool has_id            =
+    static D_CONSTEXPR_VAR bool has_id            =
         has_id_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_set_id        =
+    static D_CONSTEXPR_VAR bool has_set_id        =
         has_set_id_method<Type>::value;
 };
 
@@ -1825,10 +1829,10 @@ struct DHtmlElementClass
 template<typename Type>
 struct is_html_document
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (xml::is_xml_document<Type>::value) &&
-          ( (has_doctype_access<Type>::value) ||
-            (has_html_version_method<Type>::value) ) );
+              ( (has_doctype_access<Type>::value) ||
+                (has_html_version_method<Type>::value) ) );
 };
 
 // is_html_document_loose
@@ -1837,7 +1841,7 @@ struct is_html_document
 template<typename Type>
 struct is_html_document_loose
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         xml::is_xml_document<Type>::value;
 };
 
@@ -1848,31 +1852,31 @@ template<typename Type>
 struct DHtmlDocumentClass
 {
     // identity
-    D_STATIC_CONSTEXPR bool is_html_doc       =
+    static D_CONSTEXPR_VAR bool is_html_doc       =
         is_html_document<Type>::value;
-    D_STATIC_CONSTEXPR bool is_xml_doc        =
+    static D_CONSTEXPR_VAR bool is_xml_doc        =
         ::djinterp::xml::is_xml_document<Type>::value;
 
     // doctype
-    D_STATIC_CONSTEXPR bool has_doctype       =
+    static D_CONSTEXPR_VAR bool has_doctype       =
         has_doctype_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_set_doctype   =
+    static D_CONSTEXPR_VAR bool has_set_doctype   =
         has_set_doctype_method<Type>::value;
 
     // version
-    D_STATIC_CONSTEXPR bool has_version       =
+    static D_CONSTEXPR_VAR bool has_version       =
         has_html_version_method<Type>::value;
 
     // shortcuts
-    D_STATIC_CONSTEXPR bool has_head          =
+    static D_CONSTEXPR_VAR bool has_head          =
         has_head_element_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_body          =
+    static D_CONSTEXPR_VAR bool has_body          =
         has_body_element_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_dom_shortcuts =
+    static D_CONSTEXPR_VAR bool has_dom_shortcuts =
         has_html_dom_shortcuts<Type>::value;
-    D_STATIC_CONSTEXPR bool has_title         =
+    static D_CONSTEXPR_VAR bool has_title         =
         has_title_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_set_title     =
+    static D_CONSTEXPR_VAR bool has_set_title     =
         has_set_title_method<Type>::value;
 };
 
@@ -1932,9 +1936,9 @@ struct has_make_html_document_method<Type, void_t<
 template<typename Type>
 struct is_html_backend_complete
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_html_element_type_alias<Type>::value) &&
-          (has_html_document_type_alias<Type>::value) );
+              (has_html_document_type_alias<Type>::value) );
 };
 
 
@@ -1945,43 +1949,43 @@ struct is_html_backend_complete
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     template<typename Type>
-    D_CONSTEXPR bool has_html_kind_access_v =
+    D_CONSTEXPR_VAR bool has_html_kind_access_v =
         has_html_kind_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_class_support_v =
+    D_CONSTEXPR_VAR bool has_class_support_v =
         has_class_support<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_doctype_access_v =
+    D_CONSTEXPR_VAR bool has_doctype_access_v =
         has_doctype_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_html_version_method_v =
+    D_CONSTEXPR_VAR bool has_html_version_method_v =
         has_html_version_method<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_html_dom_shortcuts_v =
+    D_CONSTEXPR_VAR bool has_html_dom_shortcuts_v =
         has_html_dom_shortcuts<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_html_element_v =
+    D_CONSTEXPR_VAR bool is_html_element_v =
         is_html_element<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_html_element_loose_v =
+    D_CONSTEXPR_VAR bool is_html_element_loose_v =
         is_html_element_loose<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_html_document_v =
+    D_CONSTEXPR_VAR bool is_html_document_v =
         is_html_document<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_html_document_loose_v =
+    D_CONSTEXPR_VAR bool is_html_document_loose_v =
         is_html_document_loose<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_html_backend_complete_v =
+    D_CONSTEXPR_VAR bool is_html_backend_complete_v =
         is_html_backend_complete<Type>::value;
 
 #endif  // variable templates

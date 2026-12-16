@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/text/css/less/less.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -651,7 +651,7 @@ is_less_variable_name(
     const char* _name
 )
 {
-    return ( (_name != nullptr) &&
+    return ( (_name != D_NULLPTR) &&
              (_name[0] == '@')  &&
              (_name[1] != '\0') );
 }
@@ -669,7 +669,7 @@ is_less_property_variable_name(
     const char* _name
 )
 {
-    return ( (_name != nullptr) &&
+    return ( (_name != D_NULLPTR) &&
              (_name[0] == '$')  &&
              (_name[1] != '\0') );
 }
@@ -681,8 +681,7 @@ is_less_property_variable_name(
  * @param[in] _text  the string.
  * @return true if it does.
  */
-D_CONSTEXPR
-inline
+D_CONSTEXPR_CPP14_INLINE
 bool
 less_internal_has_paren(
     const char* _text
@@ -715,7 +714,7 @@ is_less_mixin_selector(
     const char* _selector
 )
 {
-    return ( (_selector != nullptr)    &&
+    return ( (_selector != D_NULLPTR)    &&
              ( (_selector[0] == '.') ||
                (_selector[0] == '#') ) &&
              (less_internal_has_paren(_selector)) );
@@ -762,7 +761,7 @@ NS_INTERNAL
              typename = void>
     struct has_less_backend_tag_helper
     {
-        D_STATIC_CONSTEXPR bool value = false;
+        static D_CONSTEXPR_VAR bool value = false;
     };
 
     // has_less_backend_tag_helper (specialization)
@@ -772,7 +771,7 @@ NS_INTERNAL
         void_t<typename Type::less_backend_tag>
     >
     {
-        D_STATIC_CONSTEXPR bool value = true;
+        static D_CONSTEXPR_VAR bool value = true;
     };
 
 NS_END  // internal
@@ -784,15 +783,15 @@ namespace less {
 template<typename    Type>
 struct is_less_backend
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ::djinterp::internal::has_less_backend_tag_helper<
-            clean_t<Type>>::value;
+                clean_t<Type>>::value;
 };
 
 // is_less_backend_v
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    D_STATIC_CONSTEXPR bool is_less_backend_v =
+    static D_CONSTEXPR_VAR bool is_less_backend_v =
         is_less_backend<Type>::value;
 #endif
 

@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/text/css/less/less_template_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -139,9 +139,9 @@ struct has_get_less_rule_kind_method<Type, void_t<
 template<typename Type>
 struct has_less_rule_kind_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_less_rule_kind_method<Type>::value) ||
-          (has_get_less_rule_kind_method<Type>::value) );
+              (has_get_less_rule_kind_method<Type>::value) );
 };
 
 
@@ -175,9 +175,9 @@ struct has_get_variable_name_method<Type, void_t<
 template<typename Type>
 struct has_variable_name_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_variable_name_method<Type>::value) ||
-          (has_get_variable_name_method<Type>::value) );
+              (has_get_variable_name_method<Type>::value) );
 };
 
 // has_is_detached_ruleset_method
@@ -225,9 +225,9 @@ struct has_get_mixin_selector_method<Type, void_t<
 template<typename Type>
 struct has_mixin_selector_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_mixin_selector_method<Type>::value) ||
-          (has_get_mixin_selector_method<Type>::value) );
+              (has_get_mixin_selector_method<Type>::value) );
 };
 
 // has_parameters_method / has_get_parameters_method
@@ -256,9 +256,9 @@ struct has_get_parameters_method<Type, void_t<
 template<typename Type>
 struct has_parameters_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_parameters_method<Type>::value) ||
-          (has_get_parameters_method<Type>::value) );
+              (has_get_parameters_method<Type>::value) );
 };
 
 // has_arguments_method
@@ -330,9 +330,9 @@ struct has_get_guard_clause_method<Type, void_t<
 template<typename Type>
 struct has_guard_clause_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_guard_clause_method<Type>::value) ||
-          (has_get_guard_clause_method<Type>::value) );
+              (has_get_guard_clause_method<Type>::value) );
 };
 
 // has_is_guarded_method
@@ -486,9 +486,9 @@ struct has_get_less_dialect_method<Type, void_t<
 template<typename Type>
 struct has_less_dialect_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_less_dialect_method<Type>::value) ||
-          (has_get_less_dialect_method<Type>::value) );
+              (has_get_less_dialect_method<Type>::value) );
 };
 
 
@@ -528,9 +528,9 @@ struct has_compile_less_to_css_method<Type, void_t<
 template<typename Type>
 struct has_any_less_render_method
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_render_to_less_source_method<Type>::value) ||
-          (has_compile_less_to_css_method<Type>::value) );
+              (has_compile_less_to_css_method<Type>::value) );
 };
 
 
@@ -544,9 +544,9 @@ struct has_any_less_render_method
 template<typename Type>
 struct is_less_rule
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (::djinterp::css::is_css_rule<Type>::value) &&
-          (has_less_rule_kind_access<Type>::value) );
+              (has_less_rule_kind_access<Type>::value) );
 };
 
 // is_less_rule_loose
@@ -554,7 +554,7 @@ struct is_less_rule
 template<typename Type>
 struct is_less_rule_loose
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ::djinterp::css::is_css_rule<Type>::value;
 };
 
@@ -564,9 +564,9 @@ struct is_less_rule_loose
 template<typename Type>
 struct is_less_variable_declaration
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_variable_name_access<Type>::value) &&
-          (::djinterp::css::has_value_access<Type>::value) );
+              (::djinterp::css::has_value_access<Type>::value) );
 };
 
 // is_less_mixin
@@ -574,7 +574,7 @@ struct is_less_variable_declaration
 template<typename Type>
 struct is_less_mixin
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_mixin_selector_access<Type>::value;
 };
 
@@ -583,7 +583,7 @@ struct is_less_mixin
 template<typename Type>
 struct is_less_guarded_rule
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_guard_clause_access<Type>::value;
 };
 
@@ -592,7 +592,7 @@ struct is_less_guarded_rule
 template<typename Type>
 struct is_less_extend_statement
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_extend_target_method<Type>::value;
 };
 
@@ -601,7 +601,7 @@ struct is_less_extend_statement
 template<typename Type>
 struct is_less_import_rule
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_import_url_method<Type>::value;
 };
 
@@ -611,9 +611,9 @@ struct is_less_import_rule
 template<typename Type>
 struct is_less_stylesheet
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (::djinterp::css::is_css_stylesheet<Type>::value) &&
-          (has_less_dialect_access<Type>::value) );
+              (has_less_dialect_access<Type>::value) );
 };
 
 // is_less_stylesheet_loose
@@ -621,7 +621,7 @@ struct is_less_stylesheet
 template<typename Type>
 struct is_less_stylesheet_loose
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ::djinterp::css::is_css_stylesheet<Type>::value;
 };
 
@@ -636,35 +636,35 @@ struct is_less_stylesheet_loose
 template<typename Type>
 struct DLessRuleClass
 {
-    D_STATIC_CONSTEXPR bool is_less_rule_  = is_less_rule<Type>::value;
-    D_STATIC_CONSTEXPR bool is_css_rule_   =
+    static D_CONSTEXPR_VAR bool is_less_rule_  = is_less_rule<Type>::value;
+    static D_CONSTEXPR_VAR bool is_css_rule_   =
         ::djinterp::css::is_css_rule<Type>::value;
 
-    D_STATIC_CONSTEXPR bool has_kind        =
+    static D_CONSTEXPR_VAR bool has_kind        =
         has_less_rule_kind_access<Type>::value;
 
-    D_STATIC_CONSTEXPR bool is_variable     =
+    static D_CONSTEXPR_VAR bool is_variable     =
         is_less_variable_declaration<Type>::value;
-    D_STATIC_CONSTEXPR bool is_mixin        =
+    static D_CONSTEXPR_VAR bool is_mixin        =
         is_less_mixin<Type>::value;
-    D_STATIC_CONSTEXPR bool is_guarded      =
+    static D_CONSTEXPR_VAR bool is_guarded      =
         is_less_guarded_rule<Type>::value;
-    D_STATIC_CONSTEXPR bool is_extend       =
+    static D_CONSTEXPR_VAR bool is_extend       =
         is_less_extend_statement<Type>::value;
-    D_STATIC_CONSTEXPR bool is_import       =
+    static D_CONSTEXPR_VAR bool is_import       =
         is_less_import_rule<Type>::value;
 
-    D_STATIC_CONSTEXPR bool has_params      =
+    static D_CONSTEXPR_VAR bool has_params      =
         has_parameters_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_arguments   =
+    static D_CONSTEXPR_VAR bool has_arguments   =
         has_arguments_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_guard       =
+    static D_CONSTEXPR_VAR bool has_guard       =
         has_guard_clause_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_namespace_  =
+    static D_CONSTEXPR_VAR bool has_namespace_  =
         has_namespace_path_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_detached    =
+    static D_CONSTEXPR_VAR bool has_detached    =
         has_detached_ruleset_body_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_plugin_url  =
+    static D_CONSTEXPR_VAR bool has_plugin_url  =
         has_plugin_url_method<Type>::value;
 };
 
@@ -674,14 +674,15 @@ struct DLessRuleClass
 template<typename Type>
 struct DLessStylesheetClass
 {
-    D_STATIC_CONSTEXPR bool is_less_sheet  = is_less_stylesheet<Type>::value;
-    D_STATIC_CONSTEXPR bool is_css_sheet   =
+    static D_CONSTEXPR_VAR bool is_less_sheet  =
+        is_less_stylesheet<Type>::value;
+    static D_CONSTEXPR_VAR bool is_css_sheet   =
         ::djinterp::css::is_css_stylesheet<Type>::value;
-    D_STATIC_CONSTEXPR bool has_dialect    =
+    static D_CONSTEXPR_VAR bool has_dialect    =
         has_less_dialect_access<Type>::value;
-    D_STATIC_CONSTEXPR bool can_render_less =
+    static D_CONSTEXPR_VAR bool can_render_less =
         has_render_to_less_source_method<Type>::value;
-    D_STATIC_CONSTEXPR bool can_compile    =
+    static D_CONSTEXPR_VAR bool can_compile    =
         has_compile_less_to_css_method<Type>::value;
 };
 
@@ -727,10 +728,10 @@ struct has_make_less_stylesheet_method<Type, void_t<
 template<typename Type>
 struct is_less_backend_complete
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_less_rule_type_alias<Type>::value) &&
-          (has_less_stylesheet_type_alias<Type>::value) &&
-          (has_make_less_stylesheet_method<Type>::value) );
+              (has_less_stylesheet_type_alias<Type>::value) &&
+              (has_make_less_stylesheet_method<Type>::value) );
 };
 
 
@@ -741,67 +742,67 @@ struct is_less_backend_complete
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     template<typename Type>
-    D_CONSTEXPR bool has_less_rule_kind_access_v =
+    D_CONSTEXPR_VAR bool has_less_rule_kind_access_v =
         has_less_rule_kind_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_variable_name_access_v =
+    D_CONSTEXPR_VAR bool has_variable_name_access_v =
         has_variable_name_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_mixin_selector_access_v =
+    D_CONSTEXPR_VAR bool has_mixin_selector_access_v =
         has_mixin_selector_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_parameters_access_v =
+    D_CONSTEXPR_VAR bool has_parameters_access_v =
         has_parameters_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_guard_clause_access_v =
+    D_CONSTEXPR_VAR bool has_guard_clause_access_v =
         has_guard_clause_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_import_url_method_v =
+    D_CONSTEXPR_VAR bool has_import_url_method_v =
         has_import_url_method<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_less_rule_v =
+    D_CONSTEXPR_VAR bool is_less_rule_v =
         is_less_rule<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_less_rule_loose_v =
+    D_CONSTEXPR_VAR bool is_less_rule_loose_v =
         is_less_rule_loose<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_less_variable_declaration_v =
+    D_CONSTEXPR_VAR bool is_less_variable_declaration_v =
         is_less_variable_declaration<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_less_mixin_v =
+    D_CONSTEXPR_VAR bool is_less_mixin_v =
         is_less_mixin<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_less_guarded_rule_v =
+    D_CONSTEXPR_VAR bool is_less_guarded_rule_v =
         is_less_guarded_rule<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_less_extend_statement_v =
+    D_CONSTEXPR_VAR bool is_less_extend_statement_v =
         is_less_extend_statement<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_less_import_rule_v =
+    D_CONSTEXPR_VAR bool is_less_import_rule_v =
         is_less_import_rule<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_less_stylesheet_v =
+    D_CONSTEXPR_VAR bool is_less_stylesheet_v =
         is_less_stylesheet<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_less_stylesheet_loose_v =
+    D_CONSTEXPR_VAR bool is_less_stylesheet_loose_v =
         is_less_stylesheet_loose<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_less_backend_complete_v =
+    D_CONSTEXPR_VAR bool is_less_backend_complete_v =
         is_less_backend_complete<Type>::value;
 
 #endif  // variable templates

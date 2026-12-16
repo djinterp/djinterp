@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/text/css/sass/sass.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -766,7 +766,7 @@ is_sass_variable_name(
     const char* _name
 )
 {
-    return ( (_name != nullptr) &&
+    return ( (_name != D_NULLPTR) &&
              (_name[0] == '$')  &&
              (_name[1] != '\0') );
 }
@@ -783,7 +783,7 @@ is_sass_placeholder_name(
     const char* _name
 )
 {
-    return ( (_name != nullptr) &&
+    return ( (_name != D_NULLPTR) &&
              (_name[0] == '%')  &&
              (_name[1] != '\0') );
 }
@@ -828,7 +828,7 @@ NS_INTERNAL
              typename = void>
     struct has_sass_backend_tag_helper
     {
-        D_STATIC_CONSTEXPR bool value = false;
+        static D_CONSTEXPR_VAR bool value = false;
     };
 
     // has_sass_backend_tag_helper (specialization)
@@ -838,7 +838,7 @@ NS_INTERNAL
         void_t<typename Type::sass_backend_tag>
     >
     {
-        D_STATIC_CONSTEXPR bool value = true;
+        static D_CONSTEXPR_VAR bool value = true;
     };
 
 NS_END  // internal
@@ -850,16 +850,16 @@ namespace sass {
 template<typename    Type>
 struct is_sass_backend
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ::djinterp::internal::has_sass_backend_tag_helper<
-            clean_t<Type>>::value;
+                clean_t<Type>>::value;
 };
 
 // is_sass_backend_v
 //   constant: convenience accessor.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    D_STATIC_CONSTEXPR bool is_sass_backend_v =
+    static D_CONSTEXPR_VAR bool is_sass_backend_v =
         is_sass_backend<Type>::value;
 #endif
 
@@ -911,9 +911,9 @@ struct has_get_sass_rule_kind_method<Type, void_t<
 template<typename Type>
 struct has_sass_rule_kind_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_sass_rule_kind_method<Type>::value) ||
-          (has_get_sass_rule_kind_method<Type>::value) );
+              (has_get_sass_rule_kind_method<Type>::value) );
 };
 
 // has_sass_at_rule_kind_method
@@ -955,9 +955,9 @@ struct has_get_variable_name_method<Type, void_t<
 template<typename Type>
 struct has_variable_name_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_variable_name_method<Type>::value) ||
-          (has_get_variable_name_method<Type>::value) );
+              (has_get_variable_name_method<Type>::value) );
 };
 
 // has_is_default_method
@@ -1014,9 +1014,9 @@ struct has_get_mixin_name_method<Type, void_t<
 template<typename Type>
 struct has_mixin_name_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_mixin_name_method<Type>::value) ||
-          (has_get_mixin_name_method<Type>::value) );
+              (has_get_mixin_name_method<Type>::value) );
 };
 
 // has_function_name_method / has_get_function_name_method
@@ -1045,9 +1045,9 @@ struct has_get_function_name_method<Type, void_t<
 template<typename Type>
 struct has_function_name_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_function_name_method<Type>::value) ||
-          (has_get_function_name_method<Type>::value) );
+              (has_get_function_name_method<Type>::value) );
 };
 
 // has_parameters_method
@@ -1077,9 +1077,9 @@ struct has_get_parameters_method<Type, void_t<
 template<typename Type>
 struct has_parameters_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_parameters_method<Type>::value) ||
-          (has_get_parameters_method<Type>::value) );
+              (has_get_parameters_method<Type>::value) );
 };
 
 // has_accepts_content_block_method
@@ -1176,8 +1176,9 @@ struct has_get_condition_method<Type, void_t<
 template<typename Type>
 struct has_condition_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_condition_method<Type>::value) ||
-                                      (has_get_condition_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_condition_method<Type>::value) ||
+          (has_get_condition_method<Type>::value) );
 };
 
 // has_loop_variable_method
@@ -1310,9 +1311,9 @@ struct has_get_sass_syntax_method<Type, void_t<
 template<typename Type>
 struct has_sass_syntax_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_sass_syntax_method<Type>::value) ||
-          (has_get_sass_syntax_method<Type>::value) );
+              (has_get_sass_syntax_method<Type>::value) );
 };
 
 // has_sass_dialect_method
@@ -1376,10 +1377,10 @@ struct has_compile_to_css_method<Type, void_t<
 template<typename Type>
 struct has_any_sass_render_method
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_render_to_scss_source_method<Type>::value) ||
-          (has_render_to_sass_source_method<Type>::value) ||
-          (has_compile_to_css_method<Type>::value) );
+              (has_render_to_sass_source_method<Type>::value) ||
+              (has_compile_to_css_method<Type>::value) );
 };
 
 // 11.9   Composite classifiers
@@ -1392,9 +1393,9 @@ struct has_any_sass_render_method
 template<typename Type>
 struct is_sass_rule
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (::djinterp::css::is_css_rule<Type>::value) &&
-          (has_sass_rule_kind_access<Type>::value) );
+              (has_sass_rule_kind_access<Type>::value) );
 };
 
 // is_sass_rule_loose
@@ -1403,7 +1404,7 @@ struct is_sass_rule
 template<typename Type>
 struct is_sass_rule_loose
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ::djinterp::css::is_css_rule<Type>::value;
 };
 
@@ -1413,9 +1414,9 @@ struct is_sass_rule_loose
 template<typename Type>
 struct is_sass_variable_declaration
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_variable_name_access<Type>::value) &&
-          (::djinterp::css::has_value_access<Type>::value) );
+              (::djinterp::css::has_value_access<Type>::value) );
 };
 
 // is_sass_mixin_declaration
@@ -1424,8 +1425,9 @@ struct is_sass_variable_declaration
 template<typename Type>
 struct is_sass_mixin_declaration
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_mixin_name_access<Type>::value) &&
-                                      (has_parameters_access<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_mixin_name_access<Type>::value) &&
+          (has_parameters_access<Type>::value) );
 };
 
 // is_sass_function_declaration
@@ -1434,8 +1436,9 @@ struct is_sass_mixin_declaration
 template<typename Type>
 struct is_sass_function_declaration
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_function_name_access<Type>::value) &&
-                                      (has_parameters_access<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_function_name_access<Type>::value) &&
+          (has_parameters_access<Type>::value) );
 };
 
 // is_sass_include_statement
@@ -1443,7 +1446,7 @@ struct is_sass_function_declaration
 template<typename Type>
 struct is_sass_include_statement
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_include_target_method<Type>::value;
 };
 
@@ -1452,7 +1455,7 @@ struct is_sass_include_statement
 template<typename Type>
 struct is_sass_extend_statement
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_extend_target_method<Type>::value;
 };
 
@@ -1461,7 +1464,7 @@ struct is_sass_extend_statement
 template<typename Type>
 struct is_sass_module_rule
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_module_url_method<Type>::value;
 };
 
@@ -1471,9 +1474,9 @@ struct is_sass_module_rule
 template<typename Type>
 struct is_sass_stylesheet
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (::djinterp::css::is_css_stylesheet<Type>::value) &&
-          (has_sass_syntax_access<Type>::value) );
+              (has_sass_syntax_access<Type>::value) );
 };
 
 // is_sass_stylesheet_loose
@@ -1481,7 +1484,7 @@ struct is_sass_stylesheet
 template<typename Type>
 struct is_sass_stylesheet_loose
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ::djinterp::css::is_css_stylesheet<Type>::value;
 };
 
@@ -1494,39 +1497,39 @@ struct is_sass_stylesheet_loose
 template<typename Type>
 struct DSassRuleClass
 {
-    D_STATIC_CONSTEXPR bool is_sass_rule_  = is_sass_rule<Type>::value;
-    D_STATIC_CONSTEXPR bool is_css_rule_   =
+    static D_CONSTEXPR_VAR bool is_sass_rule_  = is_sass_rule<Type>::value;
+    static D_CONSTEXPR_VAR bool is_css_rule_   =
         ::djinterp::css::is_css_rule<Type>::value;
 
     // Sass-specific surface
-    D_STATIC_CONSTEXPR bool has_kind       =
+    static D_CONSTEXPR_VAR bool has_kind       =
         has_sass_rule_kind_access<Type>::value;
 
-    D_STATIC_CONSTEXPR bool is_variable    =
+    static D_CONSTEXPR_VAR bool is_variable    =
         is_sass_variable_declaration<Type>::value;
-    D_STATIC_CONSTEXPR bool is_mixin       =
+    static D_CONSTEXPR_VAR bool is_mixin       =
         is_sass_mixin_declaration<Type>::value;
-    D_STATIC_CONSTEXPR bool is_function    =
+    static D_CONSTEXPR_VAR bool is_function    =
         is_sass_function_declaration<Type>::value;
-    D_STATIC_CONSTEXPR bool is_include     =
+    static D_CONSTEXPR_VAR bool is_include     =
         is_sass_include_statement<Type>::value;
-    D_STATIC_CONSTEXPR bool is_extend      =
+    static D_CONSTEXPR_VAR bool is_extend      =
         is_sass_extend_statement<Type>::value;
-    D_STATIC_CONSTEXPR bool is_module      =
+    static D_CONSTEXPR_VAR bool is_module      =
         is_sass_module_rule<Type>::value;
 
     // capability flags
-    D_STATIC_CONSTEXPR bool has_default    =
+    static D_CONSTEXPR_VAR bool has_default    =
         has_is_default_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_global     =
+    static D_CONSTEXPR_VAR bool has_global     =
         has_is_global_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_content    =
+    static D_CONSTEXPR_VAR bool has_content    =
         has_accepts_content_block_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_condition  =
+    static D_CONSTEXPR_VAR bool has_condition  =
         has_condition_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_loop_var   =
+    static D_CONSTEXPR_VAR bool has_loop_var   =
         has_loop_variable_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_namespace_ =
+    static D_CONSTEXPR_VAR bool has_namespace_ =
         has_module_namespace_method<Type>::value;
 };
 
@@ -1536,18 +1539,19 @@ struct DSassRuleClass
 template<typename Type>
 struct DSassStylesheetClass
 {
-    D_STATIC_CONSTEXPR bool is_sass_sheet  = is_sass_stylesheet<Type>::value;
-    D_STATIC_CONSTEXPR bool is_css_sheet   =
+    static D_CONSTEXPR_VAR bool is_sass_sheet  =
+        is_sass_stylesheet<Type>::value;
+    static D_CONSTEXPR_VAR bool is_css_sheet   =
         ::djinterp::css::is_css_stylesheet<Type>::value;
-    D_STATIC_CONSTEXPR bool has_syntax     =
+    static D_CONSTEXPR_VAR bool has_syntax     =
         has_sass_syntax_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_dialect    =
+    static D_CONSTEXPR_VAR bool has_dialect    =
         has_sass_dialect_method<Type>::value;
-    D_STATIC_CONSTEXPR bool can_render_scss =
+    static D_CONSTEXPR_VAR bool can_render_scss =
         has_render_to_scss_source_method<Type>::value;
-    D_STATIC_CONSTEXPR bool can_render_sass =
+    static D_CONSTEXPR_VAR bool can_render_sass =
         has_render_to_sass_source_method<Type>::value;
-    D_STATIC_CONSTEXPR bool can_compile    =
+    static D_CONSTEXPR_VAR bool can_compile    =
         has_compile_to_css_method<Type>::value;
 };
 
@@ -1596,10 +1600,10 @@ struct has_make_sass_stylesheet_method<Type, void_t<
 template<typename Type>
 struct is_sass_backend_complete
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_sass_rule_type_alias<Type>::value) &&
-          (has_sass_stylesheet_type_alias<Type>::value) &&
-          (has_make_sass_stylesheet_method<Type>::value) );
+              (has_sass_stylesheet_type_alias<Type>::value) &&
+              (has_make_sass_stylesheet_method<Type>::value) );
 };
 
 
@@ -1610,71 +1614,71 @@ struct is_sass_backend_complete
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     template<typename Type>
-    D_CONSTEXPR bool has_sass_rule_kind_access_v =
+    D_CONSTEXPR_VAR bool has_sass_rule_kind_access_v =
         has_sass_rule_kind_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_variable_name_access_v =
+    D_CONSTEXPR_VAR bool has_variable_name_access_v =
         has_variable_name_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_mixin_name_access_v =
+    D_CONSTEXPR_VAR bool has_mixin_name_access_v =
         has_mixin_name_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_parameters_access_v =
+    D_CONSTEXPR_VAR bool has_parameters_access_v =
         has_parameters_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_condition_access_v =
+    D_CONSTEXPR_VAR bool has_condition_access_v =
         has_condition_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_module_url_method_v =
+    D_CONSTEXPR_VAR bool has_module_url_method_v =
         has_module_url_method<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_sass_rule_v =
+    D_CONSTEXPR_VAR bool is_sass_rule_v =
         is_sass_rule<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_sass_rule_loose_v =
+    D_CONSTEXPR_VAR bool is_sass_rule_loose_v =
         is_sass_rule_loose<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_sass_variable_declaration_v =
+    D_CONSTEXPR_VAR bool is_sass_variable_declaration_v =
         is_sass_variable_declaration<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_sass_mixin_declaration_v =
+    D_CONSTEXPR_VAR bool is_sass_mixin_declaration_v =
         is_sass_mixin_declaration<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_sass_function_declaration_v =
+    D_CONSTEXPR_VAR bool is_sass_function_declaration_v =
         is_sass_function_declaration<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_sass_include_statement_v =
+    D_CONSTEXPR_VAR bool is_sass_include_statement_v =
         is_sass_include_statement<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_sass_extend_statement_v =
+    D_CONSTEXPR_VAR bool is_sass_extend_statement_v =
         is_sass_extend_statement<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_sass_module_rule_v =
+    D_CONSTEXPR_VAR bool is_sass_module_rule_v =
         is_sass_module_rule<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_sass_stylesheet_v =
+    D_CONSTEXPR_VAR bool is_sass_stylesheet_v =
         is_sass_stylesheet<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_sass_stylesheet_loose_v =
+    D_CONSTEXPR_VAR bool is_sass_stylesheet_loose_v =
         is_sass_stylesheet_loose<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_sass_backend_complete_v =
+    D_CONSTEXPR_VAR bool is_sass_backend_complete_v =
         is_sass_backend_complete<Type>::value;
 
 #endif  // variable templates

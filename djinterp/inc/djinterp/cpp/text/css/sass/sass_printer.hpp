@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/text/css/sass/sass_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -182,7 +182,7 @@ public:
         const Sheet& _sheet
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             has_render_to_scss_source_method<clean_t<Sheet>>::value,
             "DSassPrinter::print requires a stylesheet exposing "
             "render_to_scss_source().");
@@ -266,7 +266,7 @@ sass_to_string(
     DSassRenderMode _mode = DSassRenderMode::scss
 )
 {
-    static_assert(
+    D_STATIC_ASSERT(
         has_render_to_scss_source_method<clean_t<Sheet>>::value,
         "sass_to_string requires a stylesheet exposing "
         "render_to_scss_source().");
@@ -292,7 +292,7 @@ sass_to_stream(
     DSassRenderMode _mode = DSassRenderMode::scss
 )
 {
-    static_assert(
+    D_STATIC_ASSERT(
         has_render_to_scss_source_method<clean_t<Sheet>>::value,
         "sass_to_stream requires a stylesheet exposing "
         "render_to_scss_source().");
@@ -362,7 +362,7 @@ public:
         const Sheet& _sheet
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             has_render_to_scss_source_method<clean_t<Sheet>>::value,
             "DSassFilePrinter::print requires render_to_scss_source().");
 

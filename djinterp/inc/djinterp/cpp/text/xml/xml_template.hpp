@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -240,7 +240,7 @@ NS_INTERNAL
               text(),
               attributes(),
               children(),
-              parent(nullptr)
+              parent(D_NULLPTR)
         {}
 
         /**
@@ -258,7 +258,7 @@ NS_INTERNAL
               text(),
               attributes(),
               children(),
-              parent(nullptr)
+              parent(D_NULLPTR)
         {}
     };
 
@@ -335,7 +335,7 @@ public:
      * @brief Constructs an empty facade, over no node.
      */
     DXmlNode()
-        : m_node(nullptr)
+        : m_node(D_NULLPTR)
     {}
 
     /**
@@ -369,7 +369,7 @@ public:
      */
     bool valid() const
     {
-        return (m_node != nullptr);
+        return (m_node != D_NULLPTR);
     }
 
     // accessors
@@ -466,7 +466,7 @@ public:
             }
         }
 
-        return nullptr;
+        return D_NULLPTR;
     }
 
     /**

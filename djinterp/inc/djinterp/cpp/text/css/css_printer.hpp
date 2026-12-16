@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/text/css/css_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -170,7 +170,7 @@ public:
         const Sheet& _sheet
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             has_render_to_css_method<clean_t<Sheet>>::value,
             "DCssPrinter::print requires a stylesheet exposing "
             "render_to_css().");
@@ -254,7 +254,7 @@ css_to_string(
     DCssRenderMode _mode = DCssRenderMode::pretty
 )
 {
-    static_assert(
+    D_STATIC_ASSERT(
         has_render_to_css_method<clean_t<Sheet>>::value,
         "css_to_string requires a stylesheet exposing render_to_css().");
 
@@ -279,7 +279,7 @@ css_to_stream(
     DCssRenderMode _mode = DCssRenderMode::pretty
 )
 {
-    static_assert(
+    D_STATIC_ASSERT(
         has_render_to_css_method<clean_t<Sheet>>::value,
         "css_to_stream requires a stylesheet exposing render_to_css().");
 
@@ -348,7 +348,7 @@ public:
         const Sheet& _sheet
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             has_render_to_css_method<clean_t<Sheet>>::value,
             "DCssFilePrinter::print requires render_to_css().");
 

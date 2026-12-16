@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/text/html/html_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -331,7 +331,7 @@ public:
     {
         const attribute_type* a = this->find_attribute(attrs::id);
 
-        return (a != nullptr) ? a->value : DXmlString();
+        return (a != D_NULLPTR) ? a->value : DXmlString();
     }
 
     /**
@@ -360,7 +360,7 @@ public:
     {
         std::vector<DXmlString>     out;
         const attribute_type*       a = this->find_attribute(attrs::class_);
-        if (a == nullptr)
+        if (a == D_NULLPTR)
         {
             return out;
         }
@@ -438,8 +438,8 @@ public:
         }
 
         const attribute_type*   a = this->find_attribute(attrs::class_);
-        DXmlString              joined = (a != nullptr) ? a->value
-                                                        : DXmlString();
+        DXmlString              joined = (a != D_NULLPTR) ? a->value
+                                                          : DXmlString();
         if (!joined.empty())
         {
             joined += ' ';
@@ -750,7 +750,7 @@ NS_INTERNAL
 
         for (std::size_t i = 0; i < _node.children.size(); ++i)
         {
-            if (_node.children[i] != nullptr)
+            if (_node.children[i] != D_NULLPTR)
             {
                 html_emit_node_helper(_out,
                                       *_node.children[i],
@@ -924,7 +924,7 @@ public:
     {
         node_type* root = const_cast<node_type*>(
             this->root_element_node());
-        if (root == nullptr)
+        if (root == D_NULLPTR)
         {
             return element_facade();
         }
@@ -932,7 +932,7 @@ public:
         for (std::size_t i = 0; i < root->children.size(); ++i)
         {
             node_type* c = root->children[i].get();
-            if ( (c != nullptr) &&
+            if ( (c != D_NULLPTR) &&
                  (c->name == tags::head) )
             {
                 return element_facade(c);
@@ -951,7 +951,7 @@ public:
     {
         node_type* root = const_cast<node_type*>(
             this->root_element_node());
-        if (root == nullptr)
+        if (root == D_NULLPTR)
         {
             return element_facade();
         }
@@ -959,7 +959,7 @@ public:
         for (std::size_t i = 0; i < root->children.size(); ++i)
         {
             node_type* c = root->children[i].get();
-            if ( (c != nullptr) &&
+            if ( (c != D_NULLPTR) &&
                  (c->name == tags::body) )
             {
                 return element_facade(c);
@@ -986,7 +986,7 @@ public:
         for (std::size_t i = 0; i < head_node->children.size(); ++i)
         {
             node_type*  c = head_node->children[i].get();
-            if ( (c != nullptr) &&
+            if ( (c != D_NULLPTR) &&
                  (c->name == tags::title) )
             {
                 return c->text;
@@ -1008,24 +1008,24 @@ public:
     {
         node_type*  root = const_cast<node_type*>(
             this->root_element_node());
-        if (root == nullptr)
+        if (root == D_NULLPTR)
         {
             return;
         }
 
         // locate or create <head>.
-        node_type*  head_node = nullptr;
+        node_type*  head_node = D_NULLPTR;
         for (std::size_t i = 0; i < root->children.size(); ++i)
         {
             node_type* c = root->children[i].get();
-            if ( (c != nullptr) &&
+            if ( (c != D_NULLPTR) &&
                  (c->name == tags::head) )
             {
                 head_node = c;
                 break;
             }
         }
-        if (head_node == nullptr)
+        if (head_node == D_NULLPTR)
         {
             std::unique_ptr<node_type> nh(new node_type);
             nh->kind   = ::djinterp::DXmlNodeKind::element;
@@ -1037,18 +1037,18 @@ public:
         }
 
         // locate or create <title>.
-        node_type*  title_node = nullptr;
+        node_type*  title_node = D_NULLPTR;
         for (std::size_t i = 0; i < head_node->children.size(); ++i)
         {
             node_type* c = head_node->children[i].get();
-            if ( (c != nullptr) &&
+            if ( (c != D_NULLPTR) &&
                  (c->name == tags::title) )
             {
                 title_node = c;
                 break;
             }
         }
-        if (title_node == nullptr)
+        if (title_node == D_NULLPTR)
         {
             std::unique_ptr<node_type> nt(new node_type);
             nt->kind   = ::djinterp::DXmlNodeKind::element;
@@ -1085,7 +1085,7 @@ public:
         }
 
         const node_type*    root = this->root_element_node();
-        if (root != nullptr)
+        if (root != D_NULLPTR)
         {
             internal::html_emit_node_helper(_out,
                                             *root,
