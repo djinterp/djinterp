@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/test/c/output/test_report_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_runner.h"  // corresponding header
@@ -41,7 +41,9 @@
 //------------------------------------------------------------------------------
 
 /**
- * @brief Opens a file with the C library, as every platform allows it.
+ * @brief Opens a file with the C library, as every platform allows it, in
+ *        binary mode, so each line ends "\n" on Windows too, byte for byte
+ *        as the C++ builder writes it.
  *
  * @param[in] _path  the file.
  * @return the stream, or `NULL` with errno set.
@@ -59,7 +61,7 @@ d_internal_test_report_builder_fopen(
     FILE*         file   = NULL;
     const errno_t opened = fopen_s(&file,
                                    _path,
-                                   "w");
+                                   "wb");
 
     // fopen_s answers with the reason, which errno is given
     if (opened != 0)
@@ -72,7 +74,7 @@ d_internal_test_report_builder_fopen(
     return file;
 #else
     return fopen(_path,
-                 "w");
+                 "wb");
 #endif  // D_ENV_COMPILER_MSVC_FAMILY
 }
 

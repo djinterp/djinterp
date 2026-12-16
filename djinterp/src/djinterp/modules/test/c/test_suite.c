@@ -31,7 +31,7 @@
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
@@ -2167,7 +2167,8 @@ d_internal_test_suite_out_open(
     _out->time_unit = _options->time_unit;
     _out->now_ns    = 0;
 
-    // an output by name: nowhere, or a file the run opens
+    // an output by name: nowhere, or a file the run opens, in binary mode,
+    // so each line ends "\n" on Windows too
     if (_options->output)
     {
         // no report at all
@@ -2178,7 +2179,7 @@ d_internal_test_suite_out_open(
         }
 
         _out->opened = d_internal_test_suite_fopen(_options->output,
-                                                   "w");
+                                                   "wb");
         _out->file   = _out->opened;
         _out->color  = ( (_out->opened) &&
                          (d_test_suite_color_on(_options->color,
@@ -6938,7 +6939,7 @@ d_internal_test_suite_junit_finish(
     FILE*      file      = (to_stdout)
                                ? stdout
                                : d_internal_test_suite_fopen(_junit->path,
-                                                             "w");
+                                                             "wb");
 
     // the file could not be opened
     if (!file)
