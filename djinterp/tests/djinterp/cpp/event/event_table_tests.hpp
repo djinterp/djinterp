@@ -37,23 +37,23 @@
 * path:      /tests/djinterp/cpp/event/event_table_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_TABLE_TESTS_
 #define DJINTERP_EVENT_TABLE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <functional>
-#include <vector>
+#include <cstddef>     // std::size_t
+#include <cstdio>      // std::printf
+#include <functional>  // std::function
+#include <vector>      // std::vector, for the sections
 // djinterp
 // djinterp  - framework header FIRST (event_table.hpp requires it), then the
 // header under test.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/event/event_table.hpp>
+#include <djinterp/cpp/event/event_table.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"   // spec mode: enriched authoring surface + run_module / run_suite
@@ -62,7 +62,8 @@
 NS_DJINTERP
 NS_TESTING
 
-#ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
+// fixtures + check helper: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 // =========================================================================
 //  shared check helper
@@ -80,6 +81,7 @@ bool event_table_check(
     int         _line
 )
 {
+    // a failed check names its file, line and expression
     if (!_condition)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
@@ -153,6 +155,7 @@ struct DVisitCounter
         const internal::DHandlerEntry&
     ) const
     {
+        // count the visit, where there is a counter
         if (n)
         {
             ++*n;
@@ -171,6 +174,7 @@ struct DEnabledVisitCounter
         const internal::DHandlerEntry& _e
     ) const
     {
+        // count only the enabled entries, where there is a counter
         if (n && _e.m_enabled)
         {
             ++*n;
@@ -188,6 +192,7 @@ struct DBucketVisitCounter
         const internal::DHandlerEntry&
     ) const
     {
+        // count the visit, where there is a counter
         if (n)
         {
             ++*n;

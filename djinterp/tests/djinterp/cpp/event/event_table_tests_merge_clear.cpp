@@ -16,11 +16,11 @@
 * path:      /tests/djinterp/cpp/event/event_table_tests_merge_clear.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "event_table_tests.hpp"
+#include "event_table_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -51,6 +51,7 @@ bool tests_merge_into_empty()
     // the copied callables are intact and in source order within the key.
     const std::vector<internal::DHandlerEntry>* la = dst.entries_for(KEY_A);
     ok = D_ET_CHECK(la != nullptr && la->size() == 2u) && ok;
+    // the entries, only where both are there to read.
     if (la != nullptr && la->size() == 2u)
     {
         ok = D_ET_CHECK((*la)[0].m_invoke(nullptr) == DVerdict::pass) && ok;
@@ -79,6 +80,7 @@ bool tests_merge_order_and_fresh_ids()
 
     const std::vector<internal::DHandlerEntry>* la = dst.entries_for(KEY_A);
     ok = D_ET_CHECK(la != nullptr && la->size() == 2u) && ok;
+    // the entries, only where both are there to read.
     if (la != nullptr && la->size() == 2u)
     {
         // this table's existing entry stays first...
@@ -120,6 +122,7 @@ bool tests_merge_preserves_enabled()
 
     const std::vector<internal::DHandlerEntry>* la = dst.entries_for(KEY_A);
     ok = D_ET_CHECK(la != nullptr && la->size() == 2u) && ok;
+    // the entries, only where both are there to read.
     if (la != nullptr && la->size() == 2u)
     {
         ok = D_ET_CHECK((*la)[0].m_enabled) && ok;

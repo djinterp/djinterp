@@ -22,11 +22,11 @@
 * path:      /tests/djinterp/cpp/event/event_dispatcher_tests_queue.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "event_dispatcher_tests.hpp"
+#include "event_dispatcher_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -195,7 +195,8 @@ bool tests_queue_payload_captured_by_value()
     DEventQueue q;
     int x = 5;
     q.enqueue<DEvInt>(x);                          // captures 5
-    x = 99;                                        // mutate source after enqueue
+    // mutate source after enqueue
+    x = 99;
     q.process(reg);
 
     ok = D_ED_CHECK(sink == 5) && ok;

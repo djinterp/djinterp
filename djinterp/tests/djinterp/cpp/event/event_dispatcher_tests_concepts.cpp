@@ -7,9 +7,9 @@
 * refinements processing_/draining_event_dispatcher_type.  Typed capability:
 * event_dispatcher_bindable_to (which additionally requires handler_for, so a
 * non-handler such as int is rejected even though the bare structural has_bind
-* would accept it), event_dispatcher_fireable_for, event_dispatcher_queueable_for.
-* Composite: firing_/queueing_/full_event_dispatcher_for, conjunctions of the
-* above.
+* would accept it), event_dispatcher_fireable_for,
+* event_dispatcher_queueable_for. Composite:
+* firing_/queueing_/full_event_dispatcher_for, conjunctions of the above.
 *
 *   Each test body is gated on D_ENV_CPP_FEATURE_LANG_CONCEPTS.  When concepts
 * are unavailable (pre-C++20) the bodies compile to a trivial pass so the suite
@@ -20,11 +20,11 @@
 * path:      /tests/djinterp/cpp/event/event_dispatcher_tests_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "event_dispatcher_tests.hpp"
+#include "event_dispatcher_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -65,19 +65,30 @@ bool tests_concepts_typed_capability()
     bool ok = true;
 
     // bindable_to: a compatible handler for the event binds...
-    ok = D_ED_CHECK((event_dispatcher_bindable_to<DEventDispatcher, DSumming, DEvInt>)) && ok;
+    ok = D_ED_CHECK((event_dispatcher_bindable_to<DEventDispatcher, DSumming,
+                                                  DEvInt>))
+         && ok;
     // ...but bindable_to also requires handler_for, so a non-handler (int) is
     // rejected even though the bare structural has_bind would accept it.
-    ok = D_ED_CHECK((!event_dispatcher_bindable_to<DEventDispatcher, int, DEvInt>)) && ok;
+    ok = D_ED_CHECK((!event_dispatcher_bindable_to<DEventDispatcher, int,
+                                                   DEvInt>))
+         && ok;
 
     // fireable / queueable for the event with matching args.
-    ok = D_ED_CHECK((event_dispatcher_fireable_for<DEventDispatcher, DEvInt, int>)) && ok;
-    ok = D_ED_CHECK((event_dispatcher_queueable_for<DEventDispatcher, DEvInt, int>)) && ok;
+    ok = D_ED_CHECK((event_dispatcher_fireable_for<DEventDispatcher, DEvInt,
+                                                   int>))
+         && ok;
+    ok = D_ED_CHECK((event_dispatcher_queueable_for<DEventDispatcher, DEvInt,
+                                                    int>))
+         && ok;
 
     // none of these hold for a non-dispatcher.
-    ok = D_ED_CHECK((!event_dispatcher_bindable_to<DNotDisp, DSumming, DEvInt>)) && ok;
-    ok = D_ED_CHECK((!event_dispatcher_fireable_for<DNotDisp, DEvInt, int>)) && ok;
-    ok = D_ED_CHECK((!event_dispatcher_queueable_for<DNotDisp, DEvInt, int>)) && ok;
+    ok = D_ED_CHECK((!event_dispatcher_bindable_to<DNotDisp, DSumming, DEvInt>))
+         && ok;
+    ok = D_ED_CHECK((!event_dispatcher_fireable_for<DNotDisp, DEvInt, int>))
+         && ok;
+    ok = D_ED_CHECK((!event_dispatcher_queueable_for<DNotDisp, DEvInt, int>))
+         && ok;
 
     return ok;
 #else
@@ -92,15 +103,27 @@ bool tests_concepts_composite()
     bool ok = true;
 
     // the facade can bind a handler for DEvInt and both fire and queue it.
-    ok = D_ED_CHECK((firing_event_dispatcher_for<DEventDispatcher, DSumming, DEvInt, int>)) && ok;
-    ok = D_ED_CHECK((queueing_event_dispatcher_for<DEventDispatcher, DSumming, DEvInt, int>)) && ok;
-    ok = D_ED_CHECK((full_event_dispatcher_for<DEventDispatcher, DSumming, DEvInt, int>)) && ok;
+    ok = D_ED_CHECK((firing_event_dispatcher_for<DEventDispatcher, DSumming,
+                                                 DEvInt, int>))
+         && ok;
+    ok = D_ED_CHECK((queueing_event_dispatcher_for<DEventDispatcher, DSumming,
+                                                   DEvInt, int>))
+         && ok;
+    ok = D_ED_CHECK((full_event_dispatcher_for<DEventDispatcher, DSumming,
+                                               DEvInt, int>))
+         && ok;
 
     // if the callable is not a handler for the event, the bindable conjunct
     // fails and so do all three composites.
-    ok = D_ED_CHECK((!firing_event_dispatcher_for<DEventDispatcher, int, DEvInt, int>)) && ok;
-    ok = D_ED_CHECK((!queueing_event_dispatcher_for<DEventDispatcher, int, DEvInt, int>)) && ok;
-    ok = D_ED_CHECK((!full_event_dispatcher_for<DEventDispatcher, int, DEvInt, int>)) && ok;
+    ok = D_ED_CHECK((!firing_event_dispatcher_for<DEventDispatcher, int, DEvInt,
+                                                  int>))
+         && ok;
+    ok = D_ED_CHECK((!queueing_event_dispatcher_for<DEventDispatcher, int,
+                                                    DEvInt, int>))
+         && ok;
+    ok = D_ED_CHECK((!full_event_dispatcher_for<DEventDispatcher, int, DEvInt,
+                                                int>))
+         && ok;
 
     return ok;
 #else

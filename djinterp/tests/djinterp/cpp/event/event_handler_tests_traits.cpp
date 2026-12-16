@@ -15,11 +15,11 @@
 * path:      /tests/djinterp/cpp/event/event_handler_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "event_handler_tests.hpp"
+#include "event_handler_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -31,25 +31,20 @@ bool tests_handler_traits_is_invocable()
     bool ok = true;
 
     // a callable accepting exactly the payload's value domains is invocable.
-    ok = D_EH_CHECK(
-        (handler_traits<DHVoidUnary, DEvUnary>::is_invocable)
-    ) && ok;
-    ok = D_EH_CHECK(
-        (handler_traits<DHVoidBinary, DEvBinary>::is_invocable)
-    ) && ok;
-    ok = D_EH_CHECK(
-        (handler_traits<DHVoidNullary, DEvEmpty>::is_invocable)
-    ) && ok;
+    ok = D_EH_CHECK((handler_traits<DHVoidUnary, DEvUnary>::is_invocable)
+                ) && ok;
+    ok = D_EH_CHECK((handler_traits<DHVoidBinary, DEvBinary>::is_invocable)
+                ) && ok;
+    ok = D_EH_CHECK((handler_traits<DHVoidNullary, DEvEmpty>::is_invocable)
+                ) && ok;
 
     // too many parameters for the payload: not invocable.
-    ok = D_EH_CHECK(
-        (!handler_traits<DHVoidBinary, DEvUnary>::is_invocable)
-    ) && ok;
+    ok = D_EH_CHECK((!handler_traits<DHVoidBinary, DEvUnary>::is_invocable)
+                ) && ok;
 
     // too few parameters for the payload: not invocable.
-    ok = D_EH_CHECK(
-        (!handler_traits<DHVoidNullary, DEvUnary>::is_invocable)
-    ) && ok;
+    ok = D_EH_CHECK((!handler_traits<DHVoidNullary, DEvUnary>::is_invocable)
+                ) && ok;
 
     return ok;
 }
@@ -60,21 +55,19 @@ bool tests_handler_traits_return_type()
     bool ok = true;
 
     // the callable's return type is extracted when invocable...
-    ok = D_EH_CHECK(
-        (std::is_same<
-            handler_traits<DHVoidUnary, DEvUnary>::return_type, void
-        >::value)
-    ) && ok;
+    ok = D_EH_CHECK((std::is_same<
+                        handler_traits<DHVoidUnary, DEvUnary>::return_type, void
+                    >::value)
+                ) && ok;
     ok = D_EH_CHECK(
         (std::is_same<
             handler_traits<DHPassUnary, DEvUnary>::return_type, DVerdict
         >::value)
     ) && ok;
-    ok = D_EH_CHECK(
-        (std::is_same<
-            handler_traits<DHIntUnary, DEvUnary>::return_type, int
-        >::value)
-    ) && ok;
+    ok = D_EH_CHECK((std::is_same<
+                        handler_traits<DHIntUnary, DEvUnary>::return_type, int
+                    >::value)
+                ) && ok;
 
     // ...and defaults to void when the callable is not invocable.
     ok = D_EH_CHECK(
@@ -92,28 +85,22 @@ bool tests_handler_traits_returns_void_verdict()
     bool ok = true;
 
     // a void handler reports returns_void and not returns_verdict.
-    ok = D_EH_CHECK(
-        (handler_traits<DHVoidUnary, DEvUnary>::returns_void)
-    ) && ok;
-    ok = D_EH_CHECK(
-        (!handler_traits<DHVoidUnary, DEvUnary>::returns_verdict)
-    ) && ok;
+    ok = D_EH_CHECK((handler_traits<DHVoidUnary, DEvUnary>::returns_void)
+                ) && ok;
+    ok = D_EH_CHECK((!handler_traits<DHVoidUnary, DEvUnary>::returns_verdict)
+                ) && ok;
 
     // a verdict handler reports the opposite.
-    ok = D_EH_CHECK(
-        (handler_traits<DHPassUnary, DEvUnary>::returns_verdict)
-    ) && ok;
-    ok = D_EH_CHECK(
-        (!handler_traits<DHPassUnary, DEvUnary>::returns_void)
-    ) && ok;
+    ok = D_EH_CHECK((handler_traits<DHPassUnary, DEvUnary>::returns_verdict)
+                ) && ok;
+    ok = D_EH_CHECK((!handler_traits<DHPassUnary, DEvUnary>::returns_void)
+                ) && ok;
 
     // a foreign return type reports neither.
-    ok = D_EH_CHECK(
-        (!handler_traits<DHIntUnary, DEvUnary>::returns_void)
-    ) && ok;
-    ok = D_EH_CHECK(
-        (!handler_traits<DHIntUnary, DEvUnary>::returns_verdict)
-    ) && ok;
+    ok = D_EH_CHECK((!handler_traits<DHIntUnary, DEvUnary>::returns_void)
+                ) && ok;
+    ok = D_EH_CHECK((!handler_traits<DHIntUnary, DEvUnary>::returns_verdict)
+                ) && ok;
 
     return ok;
 }
@@ -124,25 +111,20 @@ bool tests_handler_traits_is_compatible()
     bool ok = true;
 
     // compatible == invocable and result is void or verdict.
-    ok = D_EH_CHECK(
-        (handler_traits<DHVoidUnary, DEvUnary>::is_compatible)
-    ) && ok;
-    ok = D_EH_CHECK(
-        (handler_traits<DHPassUnary, DEvUnary>::is_compatible)
-    ) && ok;
-    ok = D_EH_CHECK(
-        (handler_traits<DHVoidNullary, DEvEmpty>::is_compatible)
-    ) && ok;
+    ok = D_EH_CHECK((handler_traits<DHVoidUnary, DEvUnary>::is_compatible)
+                ) && ok;
+    ok = D_EH_CHECK((handler_traits<DHPassUnary, DEvUnary>::is_compatible)
+                ) && ok;
+    ok = D_EH_CHECK((handler_traits<DHVoidNullary, DEvEmpty>::is_compatible)
+                ) && ok;
 
     // invocable but the wrong return type is not compatible.
-    ok = D_EH_CHECK(
-        (!handler_traits<DHIntUnary, DEvUnary>::is_compatible)
-    ) && ok;
+    ok = D_EH_CHECK((!handler_traits<DHIntUnary, DEvUnary>::is_compatible)
+                ) && ok;
 
     // not invocable is not compatible.
-    ok = D_EH_CHECK(
-        (!handler_traits<DHVoidBinary, DEvUnary>::is_compatible)
-    ) && ok;
+    ok = D_EH_CHECK((!handler_traits<DHVoidBinary, DEvUnary>::is_compatible)
+                ) && ok;
 
     return ok;
 }
@@ -153,19 +135,16 @@ bool tests_handler_traits_is_nothrow()
     bool ok = true;
 
     // a noexcept invocation is detected...
-    ok = D_EH_CHECK(
-        (handler_traits<DHNoexceptUnary, DEvUnary>::is_nothrow)
-    ) && ok;
+    ok = D_EH_CHECK((handler_traits<DHNoexceptUnary, DEvUnary>::is_nothrow)
+                ) && ok;
 
     // ...a potentially-throwing invocation is not...
-    ok = D_EH_CHECK(
-        (!handler_traits<DHThrowingUnary, DEvUnary>::is_nothrow)
-    ) && ok;
+    ok = D_EH_CHECK((!handler_traits<DHThrowingUnary, DEvUnary>::is_nothrow)
+                ) && ok;
 
     // ...and a non-invocable pairing is not nothrow either.
-    ok = D_EH_CHECK(
-        (!handler_traits<DHVoidBinary, DEvUnary>::is_nothrow)
-    ) && ok;
+    ok = D_EH_CHECK((!handler_traits<DHVoidBinary, DEvUnary>::is_nothrow)
+                ) && ok;
 
     return ok;
 }
@@ -205,9 +184,8 @@ bool tests_handler_traits_cvref()
     ok = D_EH_CHECK(
         (handler_traits<const DHVoidUnary&, const DEvUnary&>::is_compatible)
     ) && ok;
-    ok = D_EH_CHECK(
-        (handler_traits<DHPassUnary&&, DEvUnary>::returns_verdict)
-    ) && ok;
+    ok = D_EH_CHECK((handler_traits<DHPassUnary&&, DEvUnary>::returns_verdict)
+                ) && ok;
     ok = D_EH_CHECK(
         (handler_traits<DHVoidUnary, const DEvBinary&>::expected_arity == 2u)
     ) && ok;

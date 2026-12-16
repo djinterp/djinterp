@@ -14,11 +14,11 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests_compile.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "event_registry_tests.hpp"
+#include "event_registry_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -59,6 +59,7 @@ bool tests_compile_size_and_fold()
     DVerdict v = fs(0);
     ok = D_ER_CHECK(v == DVerdict::pass) && ok;
     ok = D_ER_CHECK(log.size() == 3u) && ok;
+    // the order, only where all three ran, so the log is not read past its end.
     if (log.size() == 3u)
     {
         ok = D_ER_CHECK(log[0] == 1 && log[1] == 2 && log[2] == 3) && ok;
@@ -97,6 +98,7 @@ bool tests_compile_masks_disabled()
     log.clear();
     fs(0);
     ok = D_ER_CHECK(log.size() == 2u) && ok;
+    // the order, only where both ran, so the log is not read past its end.
     if (log.size() == 2u)
     {
         ok = D_ER_CHECK(log[0] == 1 && log[1] == 3) && ok;

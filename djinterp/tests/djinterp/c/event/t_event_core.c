@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/c/event/t_event_core.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool, true, false
@@ -681,17 +681,175 @@ d_tests_event_callback(
 
 #endif  // D_INTERNAL_EVENT_HANDLER_ADAPTER
 
+#if (D_INTERNAL_EVENT_HANDLER_SEQ == 1)
+
 /*
-d_tests_event_monoid
-  The monoid of steps: unit, left zero, associativity, the fold and the
-  callback adapter.
+d_tests_event_monoid_seq
+  The monoid's sequence of two steps, compiled with
+  D_INTERNAL_EVENT_HANDLER_SEQ.
   Tests the following:
-  - the unit passes without a call, and a NULL step is the unit
   - left zero: seq(consume, b) is consume and b is not invoked
   - both stages run, in order, when the first passes
   - skip is a unit on both sides, for either verdict
   - associativity, over all eight verdict combinations
   - a NULL node degrades to the unit
+*/
+static
+void
+d_tests_event_monoid_seq(void)
+{
+    struct dj_tests_event_tag  a = { 0 };
+    struct dj_tests_event_tag  b = { 0 };
+    struct dj_tests_event_tag  c = { 0 };
+    const struct dj_event_step skip = d_event_step_skip();
+    struct dj_event_seq_state  n1 = { 0 };
+    struct dj_event_seq_state  n2 = { 0 };
+    struct dj_event_seq_state  n3 = { 0 };
+    struct dj_event_seq_state  n4 = { 0 };
+    char                       alone[8] = { 0 };
+
+    // left zero: seq(consume, b) is consume and b is NOT invoked
+    d_tests_event_tag_init(&a,
+                           'a',
+                           (int32_t)D_VERDICT_CONSUME);
+    d_tests_event_tag_init(&b,
+                           'b',
+                           (int32_t)D_VERDICT_PASS);
+    d_tests_event_log_reset();
+    struct dj_event_step s = d_event_step_seq(&n1,
+                                              d_tests_event_tagged(&a),
+                                              d_tests_event_tagged(&b));
+    D_TESTS_EVENT_CHECK(d_event_step_invoke(&s,
+                                            NULL) ==
+                        (int32_t)D_VERDICT_CONSUME);
+    D_TESTS_EVENT_CHECK(b.calls == 0);
+    D_TESTS_EVENT_CHECK(d_tests_event_logged("a"));
+
+    // both stages run, in order, when the first passes
+    d_tests_event_tag_init(&a,
+                           'a',
+                           (int32_t)D_VERDICT_PASS);
+    d_tests_event_tag_init(&b,
+                           'b',
+                           (int32_t)D_VERDICT_CONSUME);
+    d_tests_event_log_reset();
+    s = d_event_step_seq(&n1,
+                         d_tests_event_tagged(&a),
+                         d_tests_event_tagged(&b));
+    D_TESTS_EVENT_CHECK(d_event_step_invoke(&s,
+                                            NULL) ==
+                        (int32_t)D_VERDICT_CONSUME);
+    D_TESTS_EVENT_CHECK(d_tests_event_logged("ab"));
+
+    // skip is a unit on both sides, for either verdict
+    for (int32_t v = 0; v <= 1; ++v)
+    {
+        const struct dj_event_step ta = d_event_step_make(
+                                            &d_tests_event_step_tag,
+                                            &a);
+
+        d_tests_event_tag_init(&a,
+                               'a',
+                               v);
+        d_tests_event_log_reset();
+        int32_t verdict = d_event_step_invoke(&ta,
+                                              NULL);
+        memcpy(alone,
+               g_log,
+               sizeof(alone) - 1u);
+        alone[sizeof(alone) - 1u] = '\0';
+
+        d_tests_event_log_reset();
+        s = d_event_step_seq(&n1,
+                             skip,
+                             ta);
+        D_TESTS_EVENT_CHECK( (d_event_step_invoke(&s,
+                                                  NULL) == verdict) &&
+                             (d_tests_event_logged(alone)) );
+
+        d_tests_event_log_reset();
+        s = d_event_step_seq(&n1,
+                             ta,
+                             skip);
+        D_TESTS_EVENT_CHECK( (d_event_step_invoke(&s,
+                                                  NULL) == verdict) &&
+                             (d_tests_event_logged(alone)) );
+    }
+
+    // associativity, over all eight verdict combinations
+    for (int m = 0; m < 8; ++m)
+    {
+        char                left_log[8] = { 0 };
+
+        d_tests_event_tag_init(&a,
+                               'a',
+                               (int32_t)(m & 1));
+        d_tests_event_tag_init(&b,
+                               'b',
+                               (int32_t)((m >> 1) & 1));
+        d_tests_event_tag_init(&c,
+                               'c',
+                               (int32_t)((m >> 2) & 1));
+
+        d_tests_event_log_reset();
+        struct dj_event_step left = d_event_step_seq(
+            &n2,
+            d_event_step_seq(&n1,
+                             d_tests_event_tagged(&a),
+                             d_tests_event_tagged(&b)),
+            d_tests_event_tagged(&c));
+        int32_t left_verdict = d_event_step_invoke(&left,
+                                                   NULL);
+        memcpy(left_log,
+               g_log,
+               sizeof(left_log) - 1u);
+        left_log[sizeof(left_log) - 1u] = '\0';
+
+        d_tests_event_log_reset();
+        struct dj_event_step right = d_event_step_seq(&n3,
+                                                      d_tests_event_tagged(&b),
+                                                      d_tests_event_tagged(&c));
+        right = d_event_step_seq(&n4,
+                                 d_tests_event_tagged(&a),
+                                 right);
+        int32_t right_verdict = d_event_step_invoke(&right,
+                                                    NULL);
+
+        D_TESTS_EVENT_CHECK( (left_verdict == right_verdict) &&
+                             (d_tests_event_logged(left_log)) );
+    }
+
+    // a NULL node degrades to the unit
+    s = d_event_step_seq(NULL,
+                         d_tests_event_tagged(&a),
+                         d_tests_event_tagged(&b));
+    D_TESTS_EVENT_CHECK(d_event_step_is_skip(&s));
+
+    return;
+}
+
+#else
+
+/*
+d_tests_event_monoid_seq
+  Without D_INTERNAL_EVENT_HANDLER_SEQ there is no sequence to test.
+*/
+static
+void
+d_tests_event_monoid_seq(void)
+{
+    return;
+}
+
+#endif  // D_INTERNAL_EVENT_HANDLER_SEQ
+
+/*
+d_tests_event_monoid
+  The monoid of steps: the unit, the sequence's laws, the fold and the
+  callback adapter.
+  Tests the following:
+  - the unit passes without a call, and a NULL step is the unit
+  - the sequence's laws, by d_tests_event_monoid_seq
   - fold: stops at the first consume; the unit is neither called nor counted
   - inserting the unit changes neither the verdict nor the count
   - a missing array folds as the empty word, and the count is written
@@ -714,133 +872,7 @@ d_tests_event_monoid(void)
                                             NULL) ==
                         (int32_t)D_VERDICT_PASS);
 
-#if (D_INTERNAL_EVENT_HANDLER_SEQ == 1)
-    {
-        struct dj_event_seq_state n1 = { 0 };
-        struct dj_event_seq_state n2 = { 0 };
-        struct dj_event_seq_state n3 = { 0 };
-        struct dj_event_seq_state n4 = { 0 };
-        char                      alone[8] = { 0 };
-
-        // left zero: seq(consume, b) is consume and b is NOT invoked
-        d_tests_event_tag_init(&a,
-                               'a',
-                               (int32_t)D_VERDICT_CONSUME);
-        d_tests_event_tag_init(&b,
-                               'b',
-                               (int32_t)D_VERDICT_PASS);
-        d_tests_event_log_reset();
-        struct dj_event_step s = d_event_step_seq(&n1,
-                                                  d_tests_event_tagged(&a),
-                                                  d_tests_event_tagged(&b));
-        D_TESTS_EVENT_CHECK(d_event_step_invoke(&s,
-                                                NULL) ==
-                            (int32_t)D_VERDICT_CONSUME);
-        D_TESTS_EVENT_CHECK(b.calls == 0);
-        D_TESTS_EVENT_CHECK(d_tests_event_logged("a"));
-
-        // both stages run, in order, when the first passes
-        d_tests_event_tag_init(&a,
-                               'a',
-                               (int32_t)D_VERDICT_PASS);
-        d_tests_event_tag_init(&b,
-                               'b',
-                               (int32_t)D_VERDICT_CONSUME);
-        d_tests_event_log_reset();
-        s = d_event_step_seq(&n1,
-                             d_tests_event_tagged(&a),
-                             d_tests_event_tagged(&b));
-        D_TESTS_EVENT_CHECK(d_event_step_invoke(&s,
-                                                NULL) ==
-                            (int32_t)D_VERDICT_CONSUME);
-        D_TESTS_EVENT_CHECK(d_tests_event_logged("ab"));
-
-        // skip is a unit on both sides, for either verdict
-        for (int32_t v = 0; v <= 1; ++v)
-        {
-            const struct dj_event_step ta = d_event_step_make(
-                                                &d_tests_event_step_tag,
-                                                &a);
-
-            d_tests_event_tag_init(&a,
-                                   'a',
-                                   v);
-            d_tests_event_log_reset();
-            int32_t verdict = d_event_step_invoke(&ta,
-                                                  NULL);
-            memcpy(alone,
-                   g_log,
-                   sizeof(alone) - 1u);
-            alone[sizeof(alone) - 1u] = '\0';
-
-            d_tests_event_log_reset();
-            s = d_event_step_seq(&n1,
-                                 skip,
-                                 ta);
-            D_TESTS_EVENT_CHECK( (d_event_step_invoke(&s,
-                                                      NULL) == verdict) &&
-                                 (d_tests_event_logged(alone)) );
-
-            d_tests_event_log_reset();
-            s = d_event_step_seq(&n1,
-                                 ta,
-                                 skip);
-            D_TESTS_EVENT_CHECK( (d_event_step_invoke(&s,
-                                                      NULL) == verdict) &&
-                                 (d_tests_event_logged(alone)) );
-        }
-
-        // associativity, over all eight verdict combinations
-        for (int m = 0; m < 8; ++m)
-        {
-            char                left_log[8] = { 0 };
-
-            d_tests_event_tag_init(&a,
-                                   'a',
-                                   (int32_t)(m & 1));
-            d_tests_event_tag_init(&b,
-                                   'b',
-                                   (int32_t)((m >> 1) & 1));
-            d_tests_event_tag_init(&c,
-                                   'c',
-                                   (int32_t)((m >> 2) & 1));
-
-            d_tests_event_log_reset();
-            struct dj_event_step left = d_event_step_seq(
-                &n2,
-                d_event_step_seq(&n1,
-                                 d_tests_event_tagged(&a),
-                                 d_tests_event_tagged(&b)),
-                d_tests_event_tagged(&c));
-            int32_t left_verdict = d_event_step_invoke(&left,
-                                                       NULL);
-            memcpy(left_log,
-                   g_log,
-                   sizeof(left_log) - 1u);
-            left_log[sizeof(left_log) - 1u] = '\0';
-
-            d_tests_event_log_reset();
-            struct dj_event_step right = d_event_step_seq(
-                                             &n3,
-                                             d_tests_event_tagged(&b),
-                                             d_tests_event_tagged(&c));
-            right = d_event_step_seq(&n4,
-                                     d_tests_event_tagged(&a),
-                                     right);
-            int32_t right_verdict = d_event_step_invoke(&right,
-                                                        NULL);
-
-            D_TESTS_EVENT_CHECK( (left_verdict == right_verdict) &&
-                                 (d_tests_event_logged(left_log)) );
-        }
-
-        // a NULL node degrades to the unit
-        s = d_event_step_seq(NULL,
-                             d_tests_event_tagged(&a),
-                             d_tests_event_tagged(&b));
-        D_TESTS_EVENT_CHECK(d_event_step_is_skip(&s));
-    }
-#endif  // D_INTERNAL_EVENT_HANDLER_SEQ
+    d_tests_event_monoid_seq();
 
     // fold: stops at the first consume; the unit is neither called nor counted
     {
@@ -883,15 +915,14 @@ d_tests_event_monoid(void)
         padded[2] = skip;
         padded[3] = d_tests_event_tagged(&c);
         padded[4] = skip;
-        D_TESTS_EVENT_CHECK(
-            d_event_step_fold(plain,
-                              2u,
-                              NULL,
-                              &invoked_plain) ==
-            d_event_step_fold(padded,
-                              5u,
-                              NULL,
-                              &invoked_padded));
+        D_TESTS_EVENT_CHECK(d_event_step_fold(plain,
+                                              2u,
+                                              NULL,
+                                              &invoked_plain) ==
+                            d_event_step_fold(padded,
+                                              5u,
+                                              NULL,
+                                              &invoked_padded));
         D_TESTS_EVENT_CHECK( (invoked_plain == 2u) &&
                              (invoked_padded == 2u) );
 
@@ -1242,6 +1273,81 @@ d_tests_event_table_fixed(void)
 
 #if (D_INTERNAL_EVENT_TABLE_ALLOC == 1)
 
+#if (D_INTERNAL_EVENT_TABLE_STATS == 1)
+
+/*
+d_tests_event_table_alloc_stats
+  The stats of an allocating table, compiled with
+  D_INTERNAL_EVENT_TABLE_STATS.
+  Tests the following:
+  - the stats agree with the table: its buckets, entries, keys, longest
+    word, average and load factor
+  - a zeroed table yields the zero record
+*/
+static
+void
+d_tests_event_table_alloc_stats(
+    const struct dj_event_table* _table,
+    dj_event_key                 _base
+)
+{
+    const struct dj_event_table_stats stats =
+        d_event_table_get_stats(_table);
+    struct dj_event_table             zeroed = { 0 };
+    struct dj_event_table_stats       none = { 0 };
+    size_t                            longest = 0u;
+
+    for (unsigned k = 0u; k < 7u; ++k)
+    {
+        const size_t length = d_event_table_count_for(
+                                  _table,
+                                  _base + (dj_event_key)k);
+
+        longest = (length > longest) ? length : longest;
+    }
+
+    D_TESTS_EVENT_CHECK( (stats.total_buckets == 53u)            &&
+                         (stats.total_entries == 200u)           &&
+                         (stats.enabled_entries == 200u)         &&
+                         (stats.key_count == 7u)                 &&
+                         (stats.max_entries_per_key == longest)  &&
+                         (stats.used_buckets >= 1u)              &&
+                         (stats.used_buckets <= 7u) );
+    D_TESTS_EVENT_CHECK(stats.average_entries_per_key ==
+                        ((double)200u / (double)7u));
+    D_TESTS_EVENT_CHECK(stats.load_factor ==
+                        d_event_table_load_factor(_table));
+
+    // a zeroed table yields the zero record
+    none = d_event_table_get_stats(&zeroed);
+    D_TESTS_EVENT_CHECK( (none.total_buckets == 0u) &&
+                         (none.key_count == 0u)     &&
+                         (none.load_factor == 0.0) );
+
+    return;
+}
+
+#else
+
+/*
+d_tests_event_table_alloc_stats
+  Without D_INTERNAL_EVENT_TABLE_STATS there are no stats to test.
+*/
+static
+void
+d_tests_event_table_alloc_stats(
+    const struct dj_event_table* _table,
+    dj_event_key                 _base
+)
+{
+    (void)_table;
+    (void)_base;
+
+    return;
+}
+
+#endif  // D_INTERNAL_EVENT_TABLE_STATS
+
 /*
 d_tests_event_table_alloc
   An allocating table: growth, rehash and reserve.
@@ -1252,7 +1358,7 @@ d_tests_event_table_alloc
   - churn: free every third letter, bind as many again, order holds
   - an explicit rehash rounds up to a prime and keeps every word
   - reserve grows and never shrinks
-  - a zeroed table yields the zero record
+  - the table's stats, by d_tests_event_table_alloc_stats
   - a fixed table has nothing of its own to rehash or grow
 */
 static
@@ -1314,10 +1420,9 @@ d_tests_event_table_alloc(void)
     // every word is still in bind order
     for (unsigned k = 0u; k < 7u; ++k)
     {
-        D_TESTS_EVENT_CHECK(d_tests_event_word_ordered(
-                                &table,
-                                base + (dj_event_key)k,
-                                (k < 4u) ? 29u : 28u));
+        D_TESTS_EVENT_CHECK(d_tests_event_word_ordered(&table,
+                                                       base + (dj_event_key)k,
+                                                       (k < 4u) ? 29u : 28u));
     }
 
     // churn: free every third letter, bind as many again, order holds
@@ -1368,43 +1473,8 @@ d_tests_event_table_alloc(void)
                           (1000u * sizeof(struct dj_event_entry)) +
                           (2u * 53u * sizeof(uint32_t)) ));
 
-#if (D_INTERNAL_EVENT_TABLE_STATS == 1)
-    {
-        const struct dj_event_table_stats stats =
-            d_event_table_get_stats(&table);
-        size_t                           longest = 0u;
-
-        for (unsigned k = 0u; k < 7u; ++k)
-        {
-            const size_t length = d_event_table_count_for(
-                                      &table,
-                                      base + (dj_event_key)k);
-
-            longest = (length > longest) ? length : longest;
-        }
-
-        D_TESTS_EVENT_CHECK( (stats.total_buckets == 53u)            &&
-                             (stats.total_entries == 200u)           &&
-                             (stats.enabled_entries == 200u)         &&
-                             (stats.key_count == 7u)                 &&
-                             (stats.max_entries_per_key == longest)  &&
-                             (stats.used_buckets >= 1u)              &&
-                             (stats.used_buckets <= 7u) );
-        D_TESTS_EVENT_CHECK(stats.average_entries_per_key ==
-                            ((double)200u / (double)7u));
-        D_TESTS_EVENT_CHECK(stats.load_factor ==
-                            d_event_table_load_factor(&table));
-
-        // a zeroed table yields the zero record
-        memset(&other,
-               0,
-               sizeof(other));
-        struct dj_event_table_stats none = d_event_table_get_stats(&other);
-        D_TESTS_EVENT_CHECK( (none.total_buckets == 0u) &&
-                             (none.key_count == 0u)     &&
-                             (none.load_factor == 0.0) );
-    }
-#endif  // D_INTERNAL_EVENT_TABLE_STATS
+    d_tests_event_table_alloc_stats(&table,
+                                    base);
 
     d_event_table_dispose(&table);
 
@@ -2682,13 +2752,16 @@ d_tests_event_queue(void)
                                 D_EVENT_OK);
         }
 
-#if (D_INTERNAL_EVENT_QUEUE_OVERFLOW == D_EVENT_QUEUE_OVERFLOW_REJECT)
-        D_TESTS_EVENT_CHECK( (d_event_dispatcher_queue(&d,
-                                                       k,
-                                                       empty) ==
-                              D_EVENT_ERR_CAPACITY) &&
-                             (d_event_dispatcher_pending(&d) == 4u) );
-#endif  // D_INTERNAL_EVENT_QUEUE_OVERFLOW
+        // where the policy rejects, a fifth is refused and the four stay
+        if (D_INTERNAL_EVENT_QUEUE_OVERFLOW == D_EVENT_QUEUE_OVERFLOW_REJECT)
+        {
+            D_TESTS_EVENT_CHECK( (d_event_dispatcher_queue(&d,
+                                                           k,
+                                                           empty) ==
+                                  D_EVENT_ERR_CAPACITY) &&
+                                 (d_event_dispatcher_pending(&d) == 4u) );
+        }
+
         d_event_queue_clear(&d.queue);
     }
 
@@ -2696,37 +2769,39 @@ d_tests_event_queue(void)
     memset(big,
            0,
            sizeof(big));
-    D_TESTS_EVENT_CHECK(d_event_dispatcher_queue(
-                            &d,
-                            k,
-                            d_event_payload_make(big,
-                                                 48u,
-                                                 1u)) ==
+    D_TESTS_EVENT_CHECK(d_event_dispatcher_queue(&d,
+                                                 k,
+                                                 d_event_payload_make(big,
+                                                                      48u,
+                                                                      1u)) ==
                         D_EVENT_OK);
-#if (D_INTERNAL_EVENT_QUEUE_OVERFLOW == D_EVENT_QUEUE_OVERFLOW_REJECT)
-    D_TESTS_EVENT_CHECK( (d_event_dispatcher_queue(
-                              &d,
-                              k,
-                              d_event_payload_make(big,
-                                                   32u,
-                                                   1u)) ==
-                          D_EVENT_ERR_CAPACITY) &&
-                         (d_event_dispatcher_pending(&d) == 1u) );
-#endif  // D_INTERNAL_EVENT_QUEUE_OVERFLOW
+
+    // where the policy rejects, a payload past the bytes left is refused,
+    // and the one queued stays
+    if (D_INTERNAL_EVENT_QUEUE_OVERFLOW == D_EVENT_QUEUE_OVERFLOW_REJECT)
+    {
+        D_TESTS_EVENT_CHECK( (d_event_dispatcher_queue(&d,
+                                                       k,
+                                                       d_event_payload_make(
+                                                           big,
+                                                           32u,
+                                                           1u)) ==
+                              D_EVENT_ERR_CAPACITY) &&
+                             (d_event_dispatcher_pending(&d) == 1u) );
+    }
+
     d_event_queue_clear(&d.queue);
-    D_TESTS_EVENT_CHECK(d_event_dispatcher_queue(
-                            &d,
-                            k,
-                            d_event_payload_make(big,
-                                                 100u,
-                                                 1u)) ==
+    D_TESTS_EVENT_CHECK(d_event_dispatcher_queue(&d,
+                                                 k,
+                                                 d_event_payload_make(big,
+                                                                      100u,
+                                                                      1u)) ==
                         D_EVENT_ERR_CAPACITY);
-    D_TESTS_EVENT_CHECK(d_event_dispatcher_queue(
-                            &d,
-                            k,
-                            d_event_payload_make(NULL,
-                                                 4u,
-                                                 1u)) ==
+    D_TESTS_EVENT_CHECK(d_event_dispatcher_queue(&d,
+                                                 k,
+                                                 d_event_payload_make(NULL,
+                                                                      4u,
+                                                                      1u)) ==
                         D_EVENT_ERR_NULL);
 
     // peek and the payload view
@@ -2773,11 +2848,13 @@ d_tests_event_queue(void)
             item[4u + j] = (unsigned char)((n * 7u + j) & 0xFFu);
         }
 
-#if (D_INTERNAL_EVENT_QUEUE_OVERFLOW == D_EVENT_QUEUE_OVERFLOW_DROP_OLDEST)
         // drop-oldest never refuses: drain first so that nothing is dropped
-        (void)d_event_dispatcher_process_all(&d,
-                                             NULL);
-#endif  // D_INTERNAL_EVENT_QUEUE_OVERFLOW
+        if (D_INTERNAL_EVENT_QUEUE_OVERFLOW ==
+            D_EVENT_QUEUE_OVERFLOW_DROP_OLDEST)
+        {
+            (void)d_event_dispatcher_process_all(&d,
+                                                 NULL);
+        }
 
         // make room by processing the oldest until the item fits
         while (d_event_dispatcher_queue(&d,
@@ -2940,8 +3017,8 @@ d_tests_event_queue(void)
 
     d_event_dispatcher_dispose(&d);
 
-#if (D_INTERNAL_EVENT_QUEUE_OVERFLOW == D_EVENT_QUEUE_OVERFLOW_DROP_OLDEST)
     // drop-oldest: a full queue releases its oldest occurrence to make room
+    if (D_INTERNAL_EVENT_QUEUE_OVERFLOW == D_EVENT_QUEUE_OVERFLOW_DROP_OLDEST)
     {
         (void)d_event_dispatcher_init_fixed(&d,
                                             entries,
@@ -2976,7 +3053,6 @@ d_tests_event_queue(void)
         D_TESTS_EVENT_CHECK(d_tests_event_logged("q2q3q4q5"));
         d_event_dispatcher_dispose(&d);
     }
-#endif  // D_INTERNAL_EVENT_QUEUE_OVERFLOW
 
 #if ( (D_INTERNAL_EVENT_TABLE_ALLOC == 1) &&                                  \
       (D_INTERNAL_EVENT_QUEUE_ALLOC == 1) )

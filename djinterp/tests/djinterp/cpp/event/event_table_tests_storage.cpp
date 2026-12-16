@@ -11,11 +11,11 @@
 * path:      /tests/djinterp/cpp/event/event_table_tests_storage.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "event_table_tests.hpp"
+#include "event_table_tests.hpp"  // suite header
 
 
 NS_DJINTERP

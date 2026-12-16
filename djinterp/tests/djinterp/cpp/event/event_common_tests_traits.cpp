@@ -10,11 +10,11 @@
 * path:      /tests/djinterp/cpp/event/event_common_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "event_common_tests.hpp"
+#include "event_common_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -26,20 +26,18 @@ bool tests_event_traits_payload_type()
     bool ok = true;
 
     // payload_type is the event's declared payload tuple A_e.
-    ok = D_EC_CHECK(
-        (std::is_same<
-            event_traits<DEvBinary>::payload_type,
-            std::tuple<int, double>
-        >::value)
-    ) && ok;
+    ok = D_EC_CHECK((std::is_same<
+                        event_traits<DEvBinary>::payload_type,
+                        std::tuple<int, double>
+                    >::value)
+                ) && ok;
 
     // an empty payload remains the empty tuple.
-    ok = D_EC_CHECK(
-        (std::is_same<
-            event_traits<DEvEmpty>::payload_type,
-            std::tuple<>
-        >::value)
-    ) && ok;
+    ok = D_EC_CHECK((std::is_same<
+                        event_traits<DEvEmpty>::payload_type,
+                        std::tuple<>
+                    >::value)
+                ) && ok;
 
     return ok;
 }
@@ -95,12 +93,11 @@ bool tests_event_traits_both()
 
     // a tag with an args_type beside its payload_type: the payload_type is
     // the payload.
-    ok = D_EC_CHECK(
-        (std::is_same<
-            event_traits<DEvBoth>::payload_type,
-            std::tuple<int>
-        >::value)
-    ) && ok;
+    ok = D_EC_CHECK((std::is_same<
+                        event_traits<DEvBoth>::payload_type,
+                        std::tuple<int>
+                    >::value)
+                ) && ok;
     ok = D_EC_CHECK(event_traits<DEvBoth>::arity == 1u) && ok;
 
     return ok;

@@ -16,11 +16,11 @@
 * path:      /tests/djinterp/cpp/event/event_common_tests_index_apply.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "event_common_tests.hpp"
+#include "event_common_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -32,15 +32,12 @@ bool tests_index_sequence()
     bool ok = true;
 
     // a literal index_sequence carries exactly the indices written into it.
-    ok = D_EC_CHECK(
-        (seq_size< internal::index_sequence<> >::value == 0u)
-    ) && ok;
-    ok = D_EC_CHECK(
-        (seq_size< internal::index_sequence<0> >::value == 1u)
-    ) && ok;
-    ok = D_EC_CHECK(
-        (seq_size< internal::index_sequence<9, 8, 7> >::value == 3u)
-    ) && ok;
+    ok = D_EC_CHECK((seq_size< internal::index_sequence<> >::value == 0u)
+                ) && ok;
+    ok = D_EC_CHECK((seq_size< internal::index_sequence<0> >::value == 1u)
+                ) && ok;
+    ok = D_EC_CHECK((seq_size< internal::index_sequence<9, 8, 7> >::value == 3u)
+                ) && ok;
 
     return ok;
 }
@@ -51,15 +48,12 @@ bool tests_make_index_sequence()
     bool ok = true;
 
     // make_index_sequence<N> builds a sequence of exactly N indices.
-    ok = D_EC_CHECK(
-        (seq_size< internal::make_index_sequence<0> >::value == 0u)
-    ) && ok;
-    ok = D_EC_CHECK(
-        (seq_size< internal::make_index_sequence<1> >::value == 1u)
-    ) && ok;
-    ok = D_EC_CHECK(
-        (seq_size< internal::make_index_sequence<5> >::value == 5u)
-    ) && ok;
+    ok = D_EC_CHECK((seq_size< internal::make_index_sequence<0> >::value == 0u)
+                ) && ok;
+    ok = D_EC_CHECK((seq_size< internal::make_index_sequence<1> >::value == 1u)
+                ) && ok;
+    ok = D_EC_CHECK((seq_size< internal::make_index_sequence<5> >::value == 5u)
+                ) && ok;
 
     return ok;
 }
