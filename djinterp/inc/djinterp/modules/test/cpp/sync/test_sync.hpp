@@ -17,10 +17,12 @@
 *     DTestRendezvous     where two threads meet, and pass a payload
 *     DSimultaneousStart  a gate for "every thread goes on my mark"
 *
-*   They need C++11, and are built on DPortableCondvar (condvar.hpp). Below
-* C++11, DTestLatch, DTestBarrier and DTestGate shrink to stubs on one
-* thread: the counters still advance, but nothing blocks, as there is no
-* other thread to wait for.
+*   They need C++11, and are built on c/sync's meeting points (dcoord.h):
+* each class holds one of its structs, and its calls are dcoord's, so the
+* two tiers count, wait and let go alike. They link djinterp_c_sync, which
+* djinterp_c_test_sync links. Below C++11, DTestLatch, DTestBarrier and
+* DTestGate shrink to stubs on one thread: the counters still advance, but
+* nothing blocks, as there is no other thread to wait for.
 *
 * HOW TO USE
 * ----------
@@ -39,7 +41,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_sync.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -71,14 +73,14 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // std::size_t, std::nullptr_t
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include <chrono>      // std::chrono::duration
-    #include <functional>  // std::function
-    #include <mutex>       // std::mutex, std::unique_lock, std::lock_guard
+    #include <chrono>        // std::chrono::duration, system_clock
+    #include <ctime>         // struct timespec, time_t
+    #include <functional>    // std::function
+    #include <system_error>  // std::system_error, std::make_error_code
 #endif
 // djinterp
-#include "../../../../cpp/djinterp.hpp"       // framework root
-#include "../../../../cpp/sync/condvar.hpp"  // DPortableCondvar
-#include "../../../../cpp/sync/lock_policy.hpp"  // DExclusiveLockPolicy
+#include "../../../../cpp/djinterp.hpp"   // framework root
+#include "../../../../c/sync/dcoord.h"   // dj_latch, dj_barrier, dj_gate
 
 
 NS_DJINTERP
@@ -86,10 +88,80 @@ NS_TEST
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// the foundation's primitives this module waits with, named in this
-// namespace
-using djinterp::DPortableCondvar;
-using djinterp::DExclusiveLockPolicy;
+NS_INTERNAL
+
+    /**
+     * @brief Turns a wait of `_timeout` into the absolute time by the
+     *        realtime clock that c/sync's timed waits take. A change to that
+     *        clock while a wait waits moves its end with it.
+     *
+     * @tparam     Rep        the duration's representation.
+     * @tparam     Period     its period.
+     * @param[in]  _timeout   the wait; one of none or less means now.
+     * @param[out] _deadline  the deadline.
+     * @return `false` when the wait is too long for a deadline (a century or
+     *         more), which the caller waits out with no deadline.
+     */
+    template<typename Rep,
+             typename Period>
+    bool
+    sync_deadline(
+        const std::chrono::duration<Rep, Period>& _timeout,
+        struct timespec*                          _deadline
+    )
+    {
+        using std::chrono::duration_cast;
+        using std::chrono::nanoseconds;
+        using std::chrono::seconds;
+        using std::chrono::system_clock;
+
+        // a century: longer is no deadline at all
+        const std::chrono::duration<double> longest(3155760000.0);
+        const std::chrono::duration<double> wait =
+            duration_cast<std::chrono::duration<double>>(_timeout);
+        nanoseconds                         at   =
+            duration_cast<nanoseconds>(system_clock::now().time_since_epoch());
+
+        // too long to say as a time
+        if (wait >= longest)
+        {
+            return false;
+        }
+
+        // a wait of none or less is a deadline already passed
+        if (wait.count() > 0.0)
+        {
+            at += duration_cast<nanoseconds>(_timeout);
+        }
+
+        const seconds whole = duration_cast<seconds>(at);
+
+        _deadline->tv_sec  = static_cast<time_t>(whole.count());
+        _deadline->tv_nsec = static_cast<long>((at - whole).count());
+
+        return true;
+    }
+
+    /**
+     * @brief Throws for a meeting point whose mutex or condition variable
+     *        could not be made: the platform's error for a resource it could
+     *        not give.
+     *
+     * @param[in] _what  what could not be made.
+     */
+    D_NORETURN
+    inline
+    void
+    sync_cannot_make(
+        const char* _what
+    )
+    {
+        throw std::system_error(
+            std::make_error_code(std::errc::resource_unavailable_try_again),
+            _what);
+    }
+
+NS_END  // internal
 
 
 //==============================================================================
@@ -101,7 +173,8 @@ using djinterp::DExclusiveLockPolicy;
 // the counter; threads in wait are let go when it reaches zero. Once it does,
 // the latch stays open, and every later wait returns at once. It is the
 // starting gun turned round: instead of starting threads, it lets a
-// coordinator wait for N workers to finish a step of setup.
+// coordinator wait for N workers to finish a step of setup. It runs on
+// c/sync's struct dj_latch.
 //
 //     DTestLatch latch(4);
 //     for (int i = 0; i < 4; ++i) {
@@ -121,24 +194,39 @@ public:
      * @brief Makes a latch that opens after `_count` counts down.
      *
      * @param[in] _count  the count.
+     * @throws std::system_error when its mutex or condition variable could
+     *        not be made.
      */
     explicit
     DTestLatch(
         size_type _count
     )
-        : m_initial(_count),
-          m_remaining(_count),
-          m_arrival_count(0),
-          m_mutex(),
-          m_cv()
-    {}
+        : m_latch()
+    {
+        // its mutex and condition variable, or nothing
+        if (!d_latch_init(&m_latch,
+                          _count))
+        {
+            internal::sync_cannot_make("DTestLatch");
+        }
+    }
 
     DTestLatch(
         const DTestLatch&
     ) = delete;
+
     DTestLatch& operator=(
         const DTestLatch&
     ) = delete;
+
+    /**
+     * @brief Gives back the latch's mutex and condition variable; no thread
+     *        may be waiting on it.
+     */
+    ~DTestLatch()
+    {
+        d_latch_destroy(&m_latch);
+    }
 
     /**
      * @brief Lowers the counter by `_amount`, letting every waiter go when
@@ -150,23 +238,8 @@ public:
         size_type _amount = 1
     )
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
-
-        // no lower than zero
-        if (_amount > m_remaining)
-        {
-            _amount = m_remaining;
-        }
-
-        m_remaining     -= _amount;
-        m_arrival_count += _amount;
-
-        // it opened
-        if (m_remaining == 0)
-        {
-            lock.unlock();
-            m_cv.notify_all();
-        }
+        d_latch_count_down(&m_latch,
+                           _amount);
 
         return;
     }
@@ -177,29 +250,7 @@ public:
      */
     void arrive_and_wait()
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
-
-        // not open yet: this arrival counts
-        if (m_remaining > 0)
-        {
-            --m_remaining;
-            ++m_arrival_count;
-
-            // this arrival opened it
-            if (m_remaining == 0)
-            {
-                lock.unlock();
-                m_cv.notify_all();
-
-                return;
-            }
-        }
-
-        m_cv.wait(lock,
-                  [this]()
-                  {
-                      return (m_remaining == 0);
-                  });
+        d_latch_arrive_and_wait(&m_latch);
 
         return;
     }
@@ -209,13 +260,7 @@ public:
      */
     void wait() const
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
-
-        m_cv.wait(lock,
-                  [this]()
-                  {
-                      return (m_remaining == 0);
-                  });
+        d_latch_wait(&m_latch);
 
         return;
     }
@@ -234,14 +279,19 @@ public:
         const std::chrono::duration<Rep, Period>& _timeout
     ) const
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
+        struct timespec deadline = {};
 
-        return m_cv.wait_for(lock,
-                             _timeout,
-                             [this]()
-                             {
-                                 return (m_remaining == 0);
-                             });
+        // too long a wait for a deadline: no deadline
+        if (!internal::sync_deadline(_timeout,
+                                          &deadline))
+        {
+            d_latch_wait(&m_latch);
+
+            return true;
+        }
+
+        return d_latch_timedwait(&m_latch,
+                                 &deadline);
     }
 
     /**
@@ -251,9 +301,7 @@ public:
      */
     bool try_wait() const
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
-
-        return (m_remaining == 0);
+        return d_latch_try_wait(&m_latch);
     }
 
     /**
@@ -263,9 +311,7 @@ public:
      */
     size_type remaining() const
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
-
-        return m_remaining;
+        return d_latch_remaining(&m_latch);
     }
 
     /**
@@ -275,9 +321,7 @@ public:
      */
     size_type arrival_count() const
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
-
-        return m_arrival_count;
+        return d_latch_arrival_count(&m_latch);
     }
 
     /**
@@ -287,7 +331,7 @@ public:
      */
     size_type initial_count() const D_NOEXCEPT
     {
-        return m_initial;
+        return m_latch.initial;
     }
 
     /**
@@ -301,11 +345,7 @@ public:
     }
 
 private:
-    size_type          m_initial;        // the count it was made with
-    size_type          m_remaining;      // what is left to count down
-    size_type          m_arrival_count;  // what has been counted down
-    mutable std::mutex m_mutex;          // guards the counts
-    mutable DPortableCondvar<DExclusiveLockPolicy> m_cv;  // the waiters
+    mutable struct dj_latch m_latch;  // the latch, c/sync's
 };
 
 
@@ -318,7 +358,8 @@ private:
 // arrives calls arrive_and_wait; when N have arrived, all are let go and the
 // barrier resets for the next phase. A completion callable, if given, is run
 // by the last thread to arrive before any is let go: the classic place to
-// reset shared state between phases.
+// reset shared state between phases. It runs on c/sync's struct dj_barrier,
+// whose completion calls this one's.
 //
 //     DTestBarrier barrier(4, []() { /* the phase's end */ });
 //     for (int i = 0; i < 4; ++i) {
@@ -342,26 +383,43 @@ public:
      *
      * @param[in] _count       how many threads a phase waits for.
      * @param[in] _completion  what the last to arrive runs; none by default.
+     * @throws std::system_error when its mutex or condition variable could
+     *        not be made.
      */
     explicit
     DTestBarrier(
         size_type     _count,
         completion_fn _completion = completion_fn()
     )
-        : m_count(_count),
-          m_arrived(0),
-          m_phase(0),
-          m_completion(static_cast<completion_fn&&>(_completion)),
-          m_mutex(),
-          m_cv()
-    {}
+        : m_completion(static_cast<completion_fn&&>(_completion)),
+          m_barrier()
+    {
+        // its mutex and condition variable, or nothing
+        if (!d_barrier_init(&m_barrier,
+                            _count,
+                            &DTestBarrier::m_run_completion,
+                            this))
+        {
+            internal::sync_cannot_make("DTestBarrier");
+        }
+    }
 
     DTestBarrier(
         const DTestBarrier&
     ) = delete;
+
     DTestBarrier& operator=(
         const DTestBarrier&
     ) = delete;
+
+    /**
+     * @brief Gives back the barrier's mutex and condition variable; no
+     *        thread may be waiting on it.
+     */
+    ~DTestBarrier()
+    {
+        d_barrier_destroy(&m_barrier);
+    }
 
     /**
      * @brief Waits until the barrier's count of threads has arrived; the
@@ -372,26 +430,7 @@ public:
      */
     size_type arrive_and_wait()
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
-        const size_type              my_phase = m_phase;
-
-        ++m_arrived;
-
-        // the last to arrive completes the phase and lets the rest go
-        if (m_arrived == m_count)
-        {
-            m_complete_phase(lock);
-
-            return my_phase;
-        }
-
-        m_cv.wait(lock,
-                  [this, my_phase]()
-                  {
-                      return (m_phase != my_phase);
-                  });
-
-        return my_phase;
+        return d_barrier_arrive_and_wait(&m_barrier);
     }
 
     /**
@@ -401,20 +440,7 @@ public:
      */
     void arrive_and_drop()
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
-
-        // one fewer to wait for
-        if (m_count > 0)
-        {
-            --m_count;
-        }
-
-        // leaving completes the phase: the others are let go
-        if ( (m_arrived >= m_count) &&
-             (m_count > 0) )
-        {
-            m_complete_phase(lock);
-        }
+        d_barrier_arrive_and_drop(&m_barrier);
 
         return;
     }
@@ -426,9 +452,14 @@ public:
      */
     size_type expected() const
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
+        size_type count = 0;
 
-        return m_count;
+        d_barrier_state(&m_barrier,
+                        &count,
+                        NULL,
+                        NULL);
+
+        return count;
     }
 
     /**
@@ -438,9 +469,14 @@ public:
      */
     size_type arrived() const
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
+        size_type arrived = 0;
 
-        return m_arrived;
+        d_barrier_state(&m_barrier,
+                        NULL,
+                        &arrived,
+                        NULL);
+
+        return arrived;
     }
 
     /**
@@ -450,30 +486,38 @@ public:
      */
     size_type phase() const
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
+        size_type phase = 0;
 
-        return m_phase;
+        d_barrier_state(&m_barrier,
+                        NULL,
+                        NULL,
+                        &phase);
+
+        return phase;
     }
 
 private:
     /**
-     * @brief Completes the phase: runs the completion, if any, swallowing
-     *        what it throws (a throw would strand the others), resets the
-     *        count of arrivals, moves to the next phase and lets every
-     *        waiter go.
+     * @brief The C barrier's completion: runs this one's, if any,
+     *        swallowing what it throws (a throw would strand the others).
+     *        The C barrier then resets the count of arrivals, moves to the
+     *        next phase and lets every waiter go.
      *
-     * @param[in,out] _lock  the barrier's lock, held; unlocked on return.
+     * @param[in] _self  the barrier.
      */
-    void m_complete_phase(
-        std::unique_lock<std::mutex>& _lock
+    static
+    void m_run_completion(
+        void* _self
     )
     {
+        DTestBarrier* const self = static_cast<DTestBarrier*>(_self);
+
         // the completion, when there is one
-        if (m_completion)
+        if (self->m_completion)
         {
             try
             {
-                m_completion();
+                self->m_completion();
             }
             catch (...)
             {
@@ -481,21 +525,11 @@ private:
             }
         }
 
-        m_arrived = 0;
-        ++m_phase;
-
-        _lock.unlock();
-        m_cv.notify_all();
-
         return;
     }
 
-    size_type          m_count;       // how many a phase waits for
-    size_type          m_arrived;     // how many have arrived
-    size_type          m_phase;       // the current phase
-    completion_fn      m_completion;  // run by the last to arrive
-    mutable std::mutex m_mutex;       // guards the counts
-    mutable DPortableCondvar<DExclusiveLockPolicy> m_cv;  // the waiters
+    completion_fn             m_completion;  // run by the last to arrive
+    mutable struct dj_barrier m_barrier;     // the barrier, c/sync's
 };
 
 
@@ -507,7 +541,7 @@ private:
 //   class: a gate reset by hand. Threads in wait are held until another
 // thread calls open; once open, the gate stays open for every later wait
 // until close is called. Unlike DTestLatch, it has two states and can be used
-// again.
+// again. It runs on c/sync's struct dj_gate.
 //
 //     DTestGate gate;
 //     for (int i = 0; i < 4; ++i) {
@@ -523,34 +557,43 @@ class DTestGate
 public:
     /**
      * @brief Makes a closed gate.
+     *
+     * @throws std::system_error when its mutex or condition variable could
+     *        not be made.
      */
     DTestGate()
-        : m_open(false),
-          m_pass_count(0),
-          m_mutex(),
-          m_cv()
-    {}
+        : m_gate()
+    {
+        // its mutex and condition variable, or nothing
+        if (!d_gate_init(&m_gate))
+        {
+            internal::sync_cannot_make("DTestGate");
+        }
+    }
 
     DTestGate(
         const DTestGate&
     ) = delete;
+
     DTestGate& operator=(
         const DTestGate&
     ) = delete;
+
+    /**
+     * @brief Gives back the gate's mutex and condition variable; no thread
+     *        may be waiting on it.
+     */
+    ~DTestGate()
+    {
+        d_gate_destroy(&m_gate);
+    }
 
     /**
      * @brief Opens the gate and lets every waiter go.
      */
     void open()
     {
-        // opened under the lock
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-
-            m_open = true;
-        }
-
-        m_cv.notify_all();
+        d_gate_open(&m_gate);
 
         return;
     }
@@ -560,9 +603,7 @@ public:
      */
     void close()
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
-
-        m_open = false;
+        d_gate_close(&m_gate);
 
         return;
     }
@@ -573,15 +614,7 @@ public:
      */
     void wait()
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
-
-        m_cv.wait(lock,
-                  [this]()
-                  {
-                      return m_open;
-                  });
-
-        ++m_pass_count;
+        d_gate_wait(&m_gate);
 
         return;
     }
@@ -600,21 +633,19 @@ public:
         const std::chrono::duration<Rep, Period>& _timeout
     )
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
-        const bool                   opened = m_cv.wait_for(lock,
-                                                            _timeout,
-                                                            [this]()
-                                                            {
-                                                                return m_open;
-                                                            });
+        struct timespec deadline = {};
 
-        // it passed
-        if (opened)
+        // too long a wait for a deadline: no deadline
+        if (!internal::sync_deadline(_timeout,
+                                          &deadline))
         {
-            ++m_pass_count;
+            d_gate_wait(&m_gate);
+
+            return true;
         }
 
-        return opened;
+        return d_gate_timedwait(&m_gate,
+                                &deadline);
     }
 
     /**
@@ -624,9 +655,8 @@ public:
      */
     bool is_open() const
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
-
-        return m_open;
+        return d_gate_is_open(&m_gate,
+                              NULL);
     }
 
     /**
@@ -636,16 +666,16 @@ public:
      */
     std::size_t pass_count() const
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
+        std::size_t passes = 0;
 
-        return m_pass_count;
+        (void)d_gate_is_open(&m_gate,
+                             &passes);
+
+        return passes;
     }
 
 private:
-    bool               m_open;        // whether it is open
-    std::size_t        m_pass_count;  // the threads that passed
-    mutable std::mutex m_mutex;       // guards the state
-    mutable DPortableCondvar<DExclusiveLockPolicy> m_cv;  // the waiters
+    mutable struct dj_gate m_gate;  // the gate, c/sync's
 };
 
 
@@ -659,6 +689,10 @@ private:
 // channel of no capacity, for testing handoffs, signals and protocols in the
 // manner of CSP. Payload is the value passed; std::nullptr_t by default, for
 // a rendezvous that only signals.
+//   It runs on c/sync's struct dj_rendezvous, which hands a pointer. A send
+// moves its value to the heap and hands that, and the receiver takes it
+// from there: the sender may return as soon as it is taken, so the value
+// must not live in the sender's frame.
 template<typename Payload = std::nullptr_t>
 class DTestRendezvous
 {
@@ -667,25 +701,41 @@ public:
 
     /**
      * @brief Makes an empty rendezvous.
+     *
+     * @throws std::system_error when its mutex or condition variables could
+     *        not be made.
      */
     DTestRendezvous()
-        : m_value(),
-          m_has_value(false),
-          m_value_consumed(false),
-          m_mutex(),
-          m_cv_send(),
-          m_cv_recv()
-    {}
+        : m_rendezvous()
+    {
+        // its mutex and condition variables, or nothing
+        if (!d_rendezvous_init(&m_rendezvous))
+        {
+            internal::sync_cannot_make("DTestRendezvous");
+        }
+    }
 
     DTestRendezvous(
         const DTestRendezvous&
     ) = delete;
+
     DTestRendezvous& operator=(
         const DTestRendezvous&
     ) = delete;
 
     /**
+     * @brief Gives back the rendezvous's mutex and condition variables; no
+     *        thread may be waiting on it.
+     */
+    ~DTestRendezvous()
+    {
+        d_rendezvous_destroy(&m_rendezvous);
+    }
+
+    /**
      * @brief Hands `_value` to a receiver, waiting until one takes it.
+     *
+     * @warning Allocates.
      *
      * @param[in] _value  the value, moved in.
      */
@@ -693,28 +743,11 @@ public:
         payload_type _value
     )
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
+        payload_type* held =
+            new payload_type(static_cast<payload_type&&>(_value));
 
-        // until the last value, if any, was taken
-        m_cv_send.wait(lock,
-                       [this]()
-                       {
-                           return !m_has_value;
-                       });
-
-        m_value          = static_cast<payload_type&&>(_value);
-        m_has_value      = true;
-        m_value_consumed = false;
-
-        // wake one receiver
-        m_cv_recv.notify_one();
-
-        // until the receiver takes it
-        m_cv_send.wait(lock,
-                       [this]()
-                       {
-                           return m_value_consumed;
-                       });
+        d_rendezvous_send(&m_rendezvous,
+                          held);
 
         return;
     }
@@ -726,23 +759,7 @@ public:
      */
     payload_type receive()
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
-
-        m_cv_recv.wait(lock,
-                       [this]()
-                       {
-                           return m_has_value;
-                       });
-
-        payload_type value = static_cast<payload_type&&>(m_value);
-
-        m_has_value      = false;
-        m_value_consumed = true;
-
-        // wake the sender, and any other senders queued
-        m_cv_send.notify_all();
-
-        return value;
+        return m_take(d_rendezvous_receive(&m_rendezvous));
     }
 
     /**
@@ -755,10 +772,11 @@ public:
         payload_type* _out
     )
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
+        void* held = NULL;
 
         // nothing was sent
-        if (!m_has_value)
+        if (!d_rendezvous_try_receive(&m_rendezvous,
+                                      &held))
         {
             return false;
         }
@@ -766,24 +784,37 @@ public:
         // the caller wants the value
         if (_out != nullptr)
         {
-            *_out = static_cast<payload_type&&>(m_value);
+            *_out = m_take(held);
         }
-
-        m_has_value      = false;
-        m_value_consumed = true;
-
-        m_cv_send.notify_all();
+        else
+        {
+            delete static_cast<payload_type*>(held);
+        }
 
         return true;
     }
 
 private:
-    payload_type       m_value;           // the value in hand
-    bool               m_has_value;       // whether one is in hand
-    bool               m_value_consumed;  // whether it was taken
-    mutable std::mutex m_mutex;           // guards the state
-    DPortableCondvar<DExclusiveLockPolicy> m_cv_send;  // senders wait here
-    DPortableCondvar<DExclusiveLockPolicy> m_cv_recv;  // receivers here
+    /**
+     * @brief Moves a sent value out of the heap, and frees its place.
+     *
+     * @param[in] _held  the value a send made.
+     * @return the value.
+     */
+    static
+    payload_type m_take(
+        void* _held
+    )
+    {
+        payload_type* const held  = static_cast<payload_type*>(_held);
+        payload_type        value = static_cast<payload_type&&>(*held);
+
+        delete held;
+
+        return value;
+    }
+
+    struct dj_rendezvous m_rendezvous;  // the meeting point, c/sync's
 };
 
 
@@ -795,6 +826,7 @@ private:
 //   class: a gate shaped for the pattern that rules concurrent setups: every
 // thread stands at the line and goes on the signal. It also counts the
 // workers at the line, so the coordinator can fire as soon as all are ready.
+// It runs on c/sync's struct dj_start_line.
 //
 //     DSimultaneousStart start(4);
 //     for (int i = 0; i < 4; ++i) {
@@ -816,39 +848,46 @@ public:
      * @brief Makes a start for `_expected` workers.
      *
      * @param[in] _expected  how many.
+     * @throws std::system_error when its mutex or condition variables could
+     *        not be made.
      */
     explicit
     DSimultaneousStart(
         size_type _expected
     )
-        : m_expected(_expected),
-          m_ready_count(0),
-          m_signaled(false),
-          m_mutex(),
-          m_cv_ready(),
-          m_cv_go()
-    {}
+        : m_line()
+    {
+        // its mutex and condition variables, or nothing
+        if (!d_start_line_init(&m_line,
+                               _expected))
+        {
+            internal::sync_cannot_make("DSimultaneousStart");
+        }
+    }
 
     DSimultaneousStart(
         const DSimultaneousStart&
     ) = delete;
+
     DSimultaneousStart& operator=(
         const DSimultaneousStart&
     ) = delete;
+
+    /**
+     * @brief Gives back the line's mutex and condition variables; no thread
+     *        may be waiting on it.
+     */
+    ~DSimultaneousStart()
+    {
+        d_start_line_destroy(&m_line);
+    }
 
     /**
      * @brief Says, from a worker, that it has reached the line.
      */
     void ready()
     {
-        // counted under the lock
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-
-            ++m_ready_count;
-        }
-
-        m_cv_ready.notify_all();
+        d_start_line_ready(&m_line);
 
         return;
     }
@@ -858,13 +897,7 @@ public:
      */
     void go()
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
-
-        m_cv_go.wait(lock,
-                     [this]()
-                     {
-                         return m_signaled;
-                     });
+        d_start_line_go(&m_line);
 
         return;
     }
@@ -874,17 +907,7 @@ public:
      */
     void ready_and_go()
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
-
-        ++m_ready_count;
-
-        m_cv_ready.notify_all();
-
-        m_cv_go.wait(lock,
-                     [this]()
-                     {
-                         return m_signaled;
-                     });
+        d_start_line_ready_and_go(&m_line);
 
         return;
     }
@@ -894,13 +917,7 @@ public:
      */
     void wait_until_ready()
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
-
-        m_cv_ready.wait(lock,
-                        [this]()
-                        {
-                            return (m_ready_count >= m_expected);
-                        });
+        d_start_line_wait_until_ready(&m_line);
 
         return;
     }
@@ -919,14 +936,19 @@ public:
         const std::chrono::duration<Rep, Period>& _timeout
     )
     {
-        std::unique_lock<std::mutex> lock(m_mutex);
+        struct timespec deadline = {};
 
-        return m_cv_ready.wait_for(lock,
-                                   _timeout,
-                                   [this]()
-                                   {
-                                       return (m_ready_count >= m_expected);
-                                   });
+        // too long a wait for a deadline: no deadline
+        if (!internal::sync_deadline(_timeout,
+                                          &deadline))
+        {
+            d_start_line_wait_until_ready(&m_line);
+
+            return true;
+        }
+
+        return d_start_line_timedwait_until_ready(&m_line,
+                                                  &deadline);
     }
 
     /**
@@ -934,14 +956,7 @@ public:
      */
     void signal()
     {
-        // fired under the lock
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-
-            m_signaled = true;
-        }
-
-        m_cv_go.notify_all();
+        d_start_line_signal(&m_line);
 
         return;
     }
@@ -951,8 +966,7 @@ public:
      */
     void wait_then_signal()
     {
-        wait_until_ready();
-        signal();
+        d_start_line_wait_then_signal(&m_line);
 
         return;
     }
@@ -964,7 +978,7 @@ public:
      */
     size_type expected() const D_NOEXCEPT
     {
-        return m_expected;
+        return m_line.expected;
     }
 
     /**
@@ -974,9 +988,8 @@ public:
      */
     size_type ready_count() const
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
-
-        return m_ready_count;
+        return d_start_line_ready_count(&m_line,
+                                        NULL);
     }
 
     /**
@@ -986,18 +999,16 @@ public:
      */
     bool fired() const
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
+        bool fired = false;
 
-        return m_signaled;
+        (void)d_start_line_ready_count(&m_line,
+                                       &fired);
+
+        return fired;
     }
 
 private:
-    size_type          m_expected;     // the workers it waits for
-    size_type          m_ready_count;  // those at the line
-    bool               m_signaled;     // whether it fired
-    mutable std::mutex m_mutex;        // guards the state
-    DPortableCondvar<DExclusiveLockPolicy> m_cv_ready;  // the coordinator
-    DPortableCondvar<DExclusiveLockPolicy> m_cv_go;     // the workers
+    mutable struct dj_start_line m_line;  // the line, c/sync's
 };
 
 #else  // !D_ENV_LANG_IS_CPP11_OR_HIGHER

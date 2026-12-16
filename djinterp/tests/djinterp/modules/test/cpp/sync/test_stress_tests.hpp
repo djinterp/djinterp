@@ -13,6 +13,7 @@
 *     op       - DStressOp descriptor
 *     chaos    - DChaosRunner (weighted op mix)
 *     factory  - make_stress / make_timed_stress  (see the gate below)
+*     parity   - the three runners beside test_stress.h
 *
 *   ------------------------------------------------------------------------
 *   BUILD PREREQUISITE - make_stress / make_timed_stress do not compile
@@ -61,7 +62,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_stress_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_STRESS_TESTS_
@@ -312,6 +313,15 @@ bool tests_sfactory_make_timed_stress();
 
 #endif  // D_HS_FACTORY_RETURNABLE
 
+// VII. PARITY WITH THE C FACE          (test_stress_tests_parity.cpp)
+bool tests_sparity_fixed();
+
+bool tests_sparity_chaos();
+
+bool tests_sparity_timed();
+
+bool tests_sparity_weights_refused();
+
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
@@ -493,6 +503,27 @@ dt::DModuleSpec stress_spec()
                     { "tests_schaos_seed_changes_mix",
                       "the seed is actually consumed by the selection draw.",
                       &hs_run<&tests_schaos_seed_changes_mix> },
+                }
+            },
+            dt::DBlockSpec{
+                "parity",
+                "The three runners beside their C face, test_stress.h, over "
+                "the same random runs.",
+                {
+                    { "tests_sparity_fixed",
+                      "a fixed run counts as d_test_stress_run does, a throw "
+                      "for a failure.",
+                      &hs_run<&tests_sparity_fixed> },
+                    { "tests_sparity_chaos",
+                      "a mix draws the same kinds in the same order as the "
+                      "C's.",
+                      &hs_run<&tests_sparity_chaos> },
+                    { "tests_sparity_timed",
+                      "a timed run counts as d_test_stress_run_timed does.",
+                      &hs_run<&tests_sparity_timed> },
+                    { "tests_sparity_weights_refused",
+                      "weights past UINT_MAX are refused by both.",
+                      &hs_run<&tests_sparity_weights_refused> },
                 }
             },
 #if D_HS_FACTORY_RETURNABLE

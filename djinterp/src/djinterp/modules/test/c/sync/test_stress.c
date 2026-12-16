@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_stress.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_stress.h"  // corresponding header
@@ -53,11 +53,14 @@ struct dj_test_stress_block
     struct dj_test_stress_op* ops;           // mix: the kinds
     unsigned*                 running;       // mix: the running weights
     size_t                    op_count;      // mix: how many kinds
+    dj_test_release_fn        release;       // owns `owned`
+    void*                     owned;         // given back last
 };
 
 /**
  * @brief Lets go of one reference to a stress block, freeing it with the
- *        last; the concurrent run calls it as its release.
+ *        last, and giving back what it owns; the concurrent run calls it as
+ *        its release.
  *
  * @param[in,out] _block  the struct dj_test_stress_block.
  */
@@ -73,6 +76,11 @@ d_internal_stress_release(
                                1) != 1)
     {
         return;
+    }
+
+    if (b->release != NULL)
+    {
+        b->release(b->owned);
     }
 
     free(b);
@@ -130,6 +138,8 @@ d_internal_stress_make(
                                                          _kinds);
     b->running      = (unsigned*)(void*)(b->ops + _kinds);
     b->op_count     = _kinds;
+    b->release      = NULL;
+    b->owned        = NULL;
 
     for (i = 0; i < (_threads + _kinds); ++i)
     {
@@ -316,6 +326,27 @@ d_internal_stress_chaos(
 }
 
 /**
+ * @brief Gives back an owned context of a run that will not start.
+ *
+ * @param[in] _release  the release; `NULL` for nothing owned.
+ * @param[in] _owned    what it owns.
+ * @return `false`, for the run's return.
+ */
+static bool
+d_internal_stress_refuse(
+    dj_test_release_fn _release,
+    void*              _owned
+)
+{
+    if (_release != NULL)
+    {
+        _release(_owned);
+    }
+
+    return false;
+}
+
+/**
  * @brief Clears a report to a run not started, its arrays none.
  *
  * @param[out] _report  the report.
@@ -494,35 +525,50 @@ d_test_stress_run(
 {
     struct dj_test_stress_block* b = NULL;
 
-    // nowhere to report
+    // no options
+    if (_options == NULL)
+    {
+        if (_report != NULL)
+        {
+            d_internal_stress_clear(_report);
+        }
+
+        return false;
+    }
+
+    // nowhere to report: an owned context goes back
     if (_report == NULL)
     {
-        return false;
+        return d_internal_stress_refuse(_options->release,
+                                        _options->context);
     }
 
     d_internal_stress_clear(_report);
 
-    // nothing to run
-    if ( (_options == NULL)              ||
-         (_options->operation == NULL)   ||
+    // nothing to run: an owned context goes back
+    if ( (_options->operation == NULL)   ||
          (_options->thread_count == 0u)  ||
          (_options->iterations == 0u) )
     {
-        return false;
+        return d_internal_stress_refuse(_options->release,
+                                        _options->context);
     }
 
     b = d_internal_stress_make(_options->thread_count,
                                0u);
 
-    // the memory was not there
+    // the memory was not there: an owned context goes back
     if (b == NULL)
     {
-        return false;
+        return d_internal_stress_refuse(_options->release,
+                                        _options->context);
     }
 
     b->iterations = _options->iterations;
     b->operation  = _options->operation;
     b->context    = _options->context;
+    b->release    = _options->release;
+    b->owned      = _options->context;
 
     return d_internal_stress_go(b,
                                 d_internal_stress_fixed,
@@ -544,34 +590,49 @@ d_test_stress_run_timed(
     struct dj_test_stress_block* b       = NULL;
     uint64_t                     timeout = 0u;
 
-    // nowhere to report
+    // no options
+    if (_options == NULL)
+    {
+        if (_report != NULL)
+        {
+            d_internal_stress_clear(_report);
+        }
+
+        return false;
+    }
+
+    // nowhere to report: an owned context goes back
     if (_report == NULL)
     {
-        return false;
+        return d_internal_stress_refuse(_options->release,
+                                        _options->context);
     }
 
     d_internal_stress_clear(_report);
 
-    // nothing to run
-    if ( (_options == NULL)             ||
-         (_options->operation == NULL)  ||
+    // nothing to run: an owned context goes back
+    if ( (_options->operation == NULL)  ||
          (_options->thread_count == 0u) )
     {
-        return false;
+        return d_internal_stress_refuse(_options->release,
+                                        _options->context);
     }
 
     b = d_internal_stress_make(_options->thread_count,
                                0u);
 
-    // the memory was not there
+    // the memory was not there: an owned context goes back
     if (b == NULL)
     {
-        return false;
+        return d_internal_stress_refuse(_options->release,
+                                        _options->context);
     }
 
     b->duration_ns = _options->duration_ns;
     b->operation   = _options->operation;
     b->context     = _options->context;
+    b->release     = _options->release;
+    b->owned       = _options->context;
 
     // the duration and the grace, no further than the clock goes
     if (_options->join_grace_ns != 0u)
@@ -603,32 +664,48 @@ d_test_stress_run_chaos(
     unsigned                     running = 0u;
     size_t                       i       = 0;
 
-    // nowhere to report
+    // no options
+    if (_options == NULL)
+    {
+        if (_report != NULL)
+        {
+            d_internal_stress_clear(_report);
+        }
+
+        return false;
+    }
+
+    // nowhere to report: what is owned goes back
     if (_report == NULL)
     {
-        return false;
+        return d_internal_stress_refuse(_options->release,
+                                        _options->owned);
     }
 
     d_internal_stress_clear(_report);
 
-    // nothing to run
-    if ( (_options == NULL)             ||
-         (_options->ops == NULL)        ||
+    // nothing to run: what is owned goes back
+    if ( (_options->ops == NULL)        ||
          (_options->op_count == 0u)     ||
          (_options->thread_count == 0u) ||
          (_options->iterations == 0u) )
     {
-        return false;
+        return d_internal_stress_refuse(_options->release,
+                                        _options->owned);
     }
 
     b = d_internal_stress_make(_options->thread_count,
                                _options->op_count);
 
-    // the memory was not there
+    // the memory was not there: what is owned goes back
     if (b == NULL)
     {
-        return false;
+        return d_internal_stress_refuse(_options->release,
+                                        _options->owned);
     }
+
+    b->release = _options->release;
+    b->owned   = _options->owned;
 
     memcpy(b->ops,
            _options->ops,
@@ -639,11 +716,13 @@ d_test_stress_run_chaos(
         unsigned weight = (b->ops[i].weight == 0u) ? 1u
                                                    : b->ops[i].weight;
 
-        // a kind with no action, or weights past counting
+        // a kind with no action, or weights past counting: both
+        // references go, and what is owned with them
         if ( (b->ops[i].action == NULL) ||
              (weight > (UINT_MAX - running)) )
         {
-            free(b);
+            d_internal_stress_release(b);
+            d_internal_stress_release(b);
 
             return false;
         }

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_stress.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -289,6 +289,21 @@ d_tests_test_sync_stress_chaos(void)
 }
 
 /*
+d_tests_sync_stress_release
+  Counts a release of an owned context: a dj_atomic_int.
+*/
+static void
+d_tests_sync_stress_release(
+    void* _releases
+)
+{
+    (void)d_atomic_fetch_add_int((dj_atomic_int*)_releases,
+                                 1);
+
+    return;
+}
+
+/*
 d_tests_test_sync_stress_refused
   Tests the following:
   - no operation, no thread or no iteration is refused, the report cleared
@@ -330,6 +345,84 @@ d_tests_test_sync_stress_refused(void)
     D_TEST_EXPECT(!d_test_stress_run_chaos(&c,
                                            &r));
     D_TEST_EXPECT(r.ops_per_kind == NULL);
+
+    return true;
+}
+
+/*
+d_tests_test_sync_stress_owned
+  Tests the following:
+  - a fixed run, a timed run and a mix each give an owned context back
+    once: at once when refused, and once their threads are done when they
+    ran, by the time the run returns
+*/
+bool
+d_tests_test_sync_stress_owned(void)
+{
+    struct dj_test_stress_options       o      = D_TEST_STRESS_OPTIONS_INIT;
+    struct dj_test_timed_stress_options t      =
+        D_TEST_TIMED_STRESS_OPTIONS_INIT;
+    struct dj_test_chaos_options        c      = D_TEST_CHAOS_OPTIONS_INIT;
+    struct dj_test_stress_report        r      = D_TEST_STRESS_REPORT_INIT;
+    struct dj_test_stress_op            ops[2] =
+        { { "fine", 1u, d_tests_sync_stress_nothing, NULL },
+          { "none", 1u, NULL, NULL } };
+    dj_atomic_int                       releases;
+
+    d_atomic_init_int(&releases,
+                      0);
+
+    // the fixed run: refused, then run
+    o.thread_count = 0u;
+    o.operation    = d_tests_sync_stress_nothing;
+    o.context      = &releases;
+    o.release      = d_tests_sync_stress_release;
+    D_TEST_EXPECT(!d_test_stress_run(&o,
+                                     &r));
+    D_TEST_EXPECT(d_atomic_load_int(&releases) == 1);
+
+    o.thread_count = 2u;
+    o.iterations   = 10u;
+    D_TEST_REQUIRE(d_test_stress_run(&o,
+                                     &r));
+    D_TEST_EXPECT(d_atomic_load_int(&releases) == 2);
+    d_test_stress_report_free(&r);
+
+    // the timed run: refused, then run
+    t.thread_count = 2u;
+    t.duration_ns  = 1000000u;
+    t.context      = &releases;
+    t.release      = d_tests_sync_stress_release;
+    D_TEST_EXPECT(!d_test_stress_run_timed(&t,
+                                           &r));
+    D_TEST_EXPECT(d_atomic_load_int(&releases) == 3);
+
+    t.operation = d_tests_sync_stress_nothing;
+    D_TEST_REQUIRE(d_test_stress_run_timed(&t,
+                                           &r));
+    D_TEST_EXPECT(d_atomic_load_int(&releases) == 4);
+    d_test_stress_report_free(&r);
+
+    // the mix: a kind with no action, then a whole one
+    c.ops      = ops;
+    c.op_count = 2u;
+    c.owned    = &releases;
+    c.release  = d_tests_sync_stress_release;
+    D_TEST_EXPECT(!d_test_stress_run_chaos(&c,
+                                           &r));
+    D_TEST_EXPECT(d_atomic_load_int(&releases) == 5);
+
+    c.op_count   = 1u;
+    c.iterations = 10u;
+    D_TEST_REQUIRE(d_test_stress_run_chaos(&c,
+                                           &r));
+    D_TEST_EXPECT(d_atomic_load_int(&releases) == 6);
+    d_test_stress_report_free(&r);
+
+    // no report: given back at once
+    D_TEST_EXPECT(!d_test_stress_run(&o,
+                                     NULL));
+    D_TEST_EXPECT(d_atomic_load_int(&releases) == 7);
 
     return true;
 }

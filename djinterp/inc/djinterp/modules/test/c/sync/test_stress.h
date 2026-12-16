@@ -13,8 +13,11 @@
 *   The counts live in a block the run owns, so a thread that outlives the
 * join counts into memory that is still there; the report copies them out.
 * A mix is drawn per thread from the seed and the thread's id, so a run is
-* the same run every time; the draws are not the C++ face's (which uses
-* std::mt19937_64), only as fixed.
+* the same run every time; the C++ face draws through it, so a seed picks
+* the same operations on both.
+*   With `release` set, a run owns its context, as a concurrent run does
+* (test_concurrent.h): it gives it back once every thread it started is done
+* with it, so a context on the heap is safe however the run ends.
 *
 * HOW TO USE
 * ----------
@@ -44,7 +47,7 @@
 * path:      /inc/djinterp/modules/test/c/sync/test_stress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -157,11 +160,13 @@ struct dj_test_stress_options
     dj_test_stress_op_fn operation;        // what each runs
     void*                context;          // its context
     uint64_t             join_timeout_ns;  // 0 waits for ever
+    dj_test_release_fn   release;          // owns `context`
 };
 
 // D_TEST_STRESS_OPTIONS_INIT
-//   constant: one thread, 1000 iterations, no operation, no timeout.
-#define D_TEST_STRESS_OPTIONS_INIT  { 1u, 1000u, NULL, NULL, 0u }
+//   constant: one thread, 1000 iterations, no operation, no timeout, no
+// context owned.
+#define D_TEST_STRESS_OPTIONS_INIT  { 1u, 1000u, NULL, NULL, 0u, NULL }
 
 /**
  * @brief Runs an operation a fixed number of times on every thread.
@@ -172,7 +177,8 @@ struct dj_test_stress_options
  * @param[out] _report   the report, which the caller frees with
  *                       d_test_stress_report_free.
  * @return as d_test_concurrent_run; `false` too for no operation, no thread
- *         or no iteration.
+ *         or no iteration. An owned context is given back either way, at
+ *         once when no thread started.
  */
 bool
 d_test_stress_run(
@@ -194,11 +200,14 @@ struct dj_test_timed_stress_options
     dj_test_stress_op_fn operation;      // what each runs
     void*                context;        // its context
     uint64_t             join_grace_ns;  // the wait past the duration
+    dj_test_release_fn   release;        // owns `context`
 };
 
 // D_TEST_TIMED_STRESS_OPTIONS_INIT
-//   constant: one thread, one second, no operation, no grace.
-#define D_TEST_TIMED_STRESS_OPTIONS_INIT  { 1u, 1000000000u, NULL, NULL, 0u }
+//   constant: one thread, one second, no operation, no grace, no context
+// owned.
+#define D_TEST_TIMED_STRESS_OPTIONS_INIT                                      \
+    { 1u, 1000000000u, NULL, NULL, 0u, NULL }
 
 /**
  * @brief Runs an operation for a time on every thread.
@@ -231,7 +240,9 @@ struct dj_test_stress_op
 // dj_test_chaos_options
 //   struct: every one of `thread_count` threads draws `iterations`
 // operations from `ops` by weight, from a generator seeded with `seed` and
-// the thread's id.
+// the thread's id. With `release` set, the run owns `owned`, which the
+// kinds' contexts may point into, and gives it back as a run gives back its
+// context.
 struct dj_test_chaos_options
 {
     size_t                          thread_count;     // how many threads
@@ -240,11 +251,15 @@ struct dj_test_chaos_options
     const struct dj_test_stress_op* ops;              // the kinds
     size_t                          op_count;         // how many
     uint64_t                        join_timeout_ns;  // 0 waits for ever
+    void*                           owned;            // the kinds' home
+    dj_test_release_fn              release;          // owns `owned`
 };
 
 // D_TEST_CHAOS_OPTIONS_INIT
-//   constant: one thread, 1000 draws, seed 0xC0FFEE, no kinds, no timeout.
-#define D_TEST_CHAOS_OPTIONS_INIT  { 1u, 1000u, 0xC0FFEEu, NULL, 0u, 0u }
+//   constant: one thread, 1000 draws, seed 0xC0FFEE, no kinds, no timeout,
+// nothing owned.
+#define D_TEST_CHAOS_OPTIONS_INIT                                             \
+    { 1u, 1000u, 0xC0FFEEu, NULL, 0u, 0u, NULL, NULL }
 
 /**
  * @brief Runs a weighted mix of operations on every thread.

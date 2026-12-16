@@ -12,6 +12,7 @@
 *     DConcurrentRunner - the runner class: configuration and run()
 *     patterns  - run_simultaneous / _with_timeout / run_reader_writer
 *     pipeline  - DPipelineRunner phase execution
+*     parity    - the runner and the pipeline beside test_concurrent.h
 *     factory   - make_concurrent_runner  (see the gate below)
 *
 *   ------------------------------------------------------------------------
@@ -57,7 +58,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_concurrent_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_CONCURRENT_TESTS_
@@ -313,6 +314,15 @@ bool tests_cfactory_make_and_run();
 
 #endif  // D_HC_FACTORY_RETURNABLE
 
+// VI.  PARITY WITH THE C FACE          (test_concurrent_tests_parity.cpp)
+bool tests_cparity_run();
+
+bool tests_cparity_reader_writer();
+
+bool tests_cparity_pipeline();
+
+bool tests_cparity_timeout_returns();
+
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
@@ -492,6 +502,28 @@ dt::DModuleSpec concurrent_spec()
                       "no thread enters a phase before every thread has left "
                       "the previous one.",
                       &hc_run<&tests_cpipeline_barrier_ordering> },
+                }
+            },
+            dt::DBlockSpec{
+                "parity",
+                "The runner and the pipeline beside their C face, "
+                "test_concurrent.h, over the same random runs.",
+                {
+                    { "tests_cparity_run",
+                      "a run reports as d_test_concurrent_run does, a throw "
+                      "for a failure.",
+                      &hc_run<&tests_cparity_run> },
+                    { "tests_cparity_reader_writer",
+                      "readers and writers take the same ids as in the C.",
+                      &hc_run<&tests_cparity_reader_writer> },
+                    { "tests_cparity_pipeline",
+                      "a pipeline runs as d_test_pipeline_run does; a throw "
+                      "leaves the barrier.",
+                      &hc_run<&tests_cparity_pipeline> },
+                    { "tests_cparity_timeout_returns",
+                      "a run returns at its timeout; its living thread ends "
+                      "on its own.",
+                      &hc_run<&tests_cparity_timeout_returns> },
                 }
             },
 #if D_HC_FACTORY_RETURNABLE

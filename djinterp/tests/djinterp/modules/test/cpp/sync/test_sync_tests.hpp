@@ -12,12 +12,13 @@
 *     gate          - DTestGate (manual open/close)
 *     rendezvous    - DTestRendezvous<T> (two-thread payload exchange)
 *     simultaneous  - DSimultaneousStart ("all go on my mark")
+*     parity        - the five beside c/sync's dcoord.h, which they run on
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/sync/test_sync_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_SYNC_TESTS_
@@ -205,6 +206,14 @@ bool tests_simultaneous_ready_and_go_after_signal();
 bool tests_simultaneous_full_cycle_mt();
 
 bool tests_simultaneous_wait_then_signal_mt();
+
+// VI.  PARITY WITH THE C FACE          (test_sync_tests_parity.cpp)
+bool tests_sync_parity_latch();
+bool tests_sync_parity_gate();
+bool tests_sync_parity_barrier();
+bool tests_sync_parity_rendezvous();
+bool tests_sync_parity_start();
+bool tests_sync_parity_wait_bounds();
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -409,6 +418,36 @@ dt::DModuleSpec sync_spec()
                       "wait_then_signal blocks for the quorum before releasing "
                       "the workers.",
                       &hy_run<&tests_simultaneous_wait_then_signal_mt> },
+                }
+            },
+            dt::DBlockSpec{
+                "parity",
+                "The five primitives beside c/sync's meeting points "
+                "(dcoord.h), driven by one random script.",
+                {
+                    { "tests_sync_parity_latch",
+                      "a latch's counts, clamping and opening agree with "
+                      "dj_latch's.",
+                      &hy_run<&tests_sync_parity_latch> },
+                    { "tests_sync_parity_gate",
+                      "a gate's state and passes agree with dj_gate's.",
+                      &hy_run<&tests_sync_parity_gate> },
+                    { "tests_sync_parity_barrier",
+                      "a barrier's phases and completions agree with "
+                      "dj_barrier's, on threads.",
+                      &hy_run<&tests_sync_parity_barrier> },
+                    { "tests_sync_parity_rendezvous",
+                      "a rendezvous hands the same values in order as "
+                      "dj_rendezvous.",
+                      &hy_run<&tests_sync_parity_rendezvous> },
+                    { "tests_sync_parity_start",
+                      "a start's ready count and signal agree with "
+                      "dj_start_line's.",
+                      &hy_run<&tests_sync_parity_start> },
+                    { "tests_sync_parity_wait_bounds",
+                      "timeouts of none, below none, and past a deadline's "
+                      "reach.",
+                      &hy_run<&tests_sync_parity_wait_bounds> },
                 }
             },
         }
