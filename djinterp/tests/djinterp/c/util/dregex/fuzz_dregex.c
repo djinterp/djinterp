@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/util/dregex/fuzz_dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/dregex.h"  // the engine under test
 // std
@@ -28,7 +28,7 @@
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
 
-static uint64_t g_state = 0x2545F4914F6CDD1DULL;
+static uint64_t dj_internal_state = 0x2545F4914F6CDD1DULL;
 
 /**
  * @brief Produces the next value of the xorshift generator driving the test.
@@ -37,13 +37,13 @@ static uint64_t g_state = 0x2545F4914F6CDD1DULL;
  */
 static
 uint64_t
-d_fuzz_next(void)
+d_internal_next(void)
 {
-    g_state ^= (g_state << 13);
-    g_state ^= (g_state >> 7);
-    g_state ^= (g_state << 17);
+    dj_internal_state ^= (dj_internal_state << 13);
+    dj_internal_state ^= (dj_internal_state >> 7);
+    dj_internal_state ^= (dj_internal_state << 17);
 
-    return g_state;
+    return dj_internal_state;
 }
 
 /**
@@ -54,11 +54,11 @@ d_fuzz_next(void)
  */
 static
 unsigned
-d_fuzz_below(
+d_internal_below(
     unsigned _bound
 )
 {
-    return (unsigned)(d_fuzz_next() % _bound);
+    return (unsigned)(d_internal_next() % _bound);
 }
 
 /**
@@ -71,7 +71,7 @@ d_fuzz_below(
  */
 static
 void
-d_fuzz_atom(
+d_internal_atom(
     char*   _buffer,
     size_t* _used,
     size_t  _limit,
@@ -88,24 +88,24 @@ d_fuzz_atom(
  */
 static
 void
-d_fuzz_branch(
+d_internal_branch(
     char*   _buffer,
     size_t* _used,
     size_t  _limit,
     int     _depth
 )
 {
-    const unsigned pieces = 1u + d_fuzz_below(3u);
+    const unsigned pieces = 1u + d_internal_below(3u);
 
     // each piece is an atom optionally followed by a quantifier
     for (unsigned piece = 0; piece < pieces; ++piece)
     {
         const size_t before = *_used;
 
-        d_fuzz_atom(_buffer,
-                    _used,
-                    _limit,
-                    _depth);
+        d_internal_atom(_buffer,
+                        _used,
+                        _limit,
+                        _depth);
 
         // an atom that did not fit ends the branch
         if (*_used == before)
@@ -113,7 +113,7 @@ d_fuzz_branch(
             return;
         }
 
-        const unsigned choice = d_fuzz_below(8u);
+        const unsigned choice = d_internal_below(8u);
 
         // leave most atoms unquantified so subjects still match often
         if ( (choice >= 4u)            ||
@@ -144,8 +144,8 @@ d_fuzz_branch(
         }
         else
         {
-            const unsigned low  = d_fuzz_below(3u);
-            const unsigned high = low + d_fuzz_below(3u);
+            const unsigned low  = d_internal_below(3u);
+            const unsigned high = low + d_internal_below(3u);
 
             *_used += (size_t)snprintf(&_buffer[*_used],
                                        _limit - *_used,
@@ -168,14 +168,14 @@ d_fuzz_branch(
  */
 static
 void
-d_fuzz_alternation(
+d_internal_alternation(
     char*   _buffer,
     size_t* _used,
     size_t  _limit,
     int     _depth
 )
 {
-    const unsigned branches = 1u + d_fuzz_below(3u);
+    const unsigned branches = 1u + d_internal_below(3u);
 
     // branches are separated by the alternation operator
     for (unsigned branch = 0; branch < branches; ++branch)
@@ -187,23 +187,23 @@ d_fuzz_alternation(
             _buffer[(*_used)++] = '|';
         }
 
-        d_fuzz_branch(_buffer,
-                      _used,
-                      _limit,
-                      _depth);
+        d_internal_branch(_buffer,
+                          _used,
+                          _limit,
+                          _depth);
     }
 
     return;
 }
 
 /*
-d_fuzz_atom
+d_internal_atom
   Leaves room for a quantifier and the terminator, and below that appends
 nothing; a group is chosen only while the nesting budget lasts.
 */
 static
 void
-d_fuzz_atom(
+d_internal_atom(
     char*   _buffer,
     size_t* _used,
     size_t  _limit,
@@ -216,17 +216,17 @@ d_fuzz_atom(
         return;
     }
 
-    const unsigned choice = d_fuzz_below(10u);
+    const unsigned choice = d_internal_below(10u);
 
     // a group recurses while the nesting budget allows
     if ( (choice == 0u) &&
          (_depth > 0) )
     {
         _buffer[(*_used)++] = '(';
-        d_fuzz_alternation(_buffer,
-                           _used,
-                           _limit - 2u,
-                           _depth - 1);
+        d_internal_alternation(_buffer,
+                               _used,
+                               _limit - 2u,
+                               _depth - 1);
         _buffer[(*_used)++] = ')';
 
         return;
@@ -238,17 +238,17 @@ d_fuzz_atom(
         _buffer[(*_used)++] = '[';
 
         // half of the bracket expressions exclude rather than include
-        if (d_fuzz_below(2u) == 0u)
+        if (d_internal_below(2u) == 0u)
         {
             _buffer[(*_used)++] = '^';
         }
 
-        const unsigned members = 1u + d_fuzz_below(3u);
+        const unsigned members = 1u + d_internal_below(3u);
 
         // members are drawn from the same alphabet as the subjects
         for (unsigned member = 0; member < members; ++member)
         {
-            _buffer[(*_used)++] = (char)('a' + d_fuzz_below(3u));
+            _buffer[(*_used)++] = (char)('a' + d_internal_below(3u));
         }
 
         _buffer[(*_used)++] = ']';
@@ -267,12 +267,12 @@ d_fuzz_atom(
     // anchors are never emitted here; see the note in main
     if (choice == 3u)
     {
-        _buffer[(*_used)++] = (char)('a' + d_fuzz_below(3u));
+        _buffer[(*_used)++] = (char)('a' + d_internal_below(3u));
 
         return;
     }
 
-    _buffer[(*_used)++] = (char)('a' + d_fuzz_below(3u));
+    _buffer[(*_used)++] = (char)('a' + d_internal_below(3u));
 
     return;
 }
@@ -423,18 +423,18 @@ main(
         size_t used         = 0;
 
         // anchor the pattern only at its ends, where every engine agrees
-        const bool anchor_start = (d_fuzz_below(8u) == 0u);
-        const bool anchor_end   = (d_fuzz_below(8u) == 0u);
+        const bool anchor_start = (d_internal_below(8u) == 0u);
+        const bool anchor_end   = (d_internal_below(8u) == 0u);
 
         if (anchor_start)
         {
             pattern[used++] = '^';
         }
 
-        d_fuzz_alternation(pattern,
-                           &used,
-                           sizeof(pattern) - 2u,
-                           2);
+        d_internal_alternation(pattern,
+                               &used,
+                               sizeof(pattern) - 2u,
+                               2);
 
         if (anchor_end)
         {
@@ -450,12 +450,12 @@ main(
         }
 
         char         subject[17]    = {0};
-        const size_t subject_length = (size_t)d_fuzz_below(16u);
+        const size_t subject_length = (size_t)d_internal_below(16u);
 
         // subjects are drawn from the same three-letter alphabet
         for (size_t index = 0; index < subject_length; ++index)
         {
-            subject[index] = (char)('a' + d_fuzz_below(3u));
+            subject[index] = (char)('a' + d_internal_below(3u));
         }
 
         subject[subject_length] = '\0';
