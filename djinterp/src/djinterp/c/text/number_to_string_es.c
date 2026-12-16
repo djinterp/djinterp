@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/number_to_string_es.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_es.h"  // corresponding header
 // std
@@ -519,9 +519,6 @@ nts_es_parse_sub100_cardinal(
     int      _apocope
 )
 {
-    unsigned tens;
-    unsigned ones;
-
     if (_value <= 29u)
     {
         nts_es_put_word(
@@ -534,8 +531,8 @@ nts_es_parse_sub100_cardinal(
         return;
     }
 
-    tens = _value / 10u;
-    ones = _value % 10u;
+    unsigned tens = _value / 10u;
+    unsigned ones = _value % 10u;
 
     nts_es_put_word(_dst,
                     _dst_cap,
@@ -592,9 +589,6 @@ nts_es_parse_triplet_cardinal(
     int      _apocope
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-
     if (_value == 0u)
     {
         return;
@@ -611,8 +605,8 @@ nts_es_parse_triplet_cardinal(
         return;
     }
 
-    hundreds = _value / 100u;
-    rem      = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
     if (hundreds != 0u)
     {
@@ -658,9 +652,6 @@ nts_es_parse_sub100_ordinal(
     unsigned _value
 )
 {
-    unsigned tens;
-    unsigned ones;
-
     if (_value <= 29u)
     {
         nts_es_put_word(_dst,
@@ -671,8 +662,8 @@ nts_es_parse_sub100_ordinal(
         return;
     }
 
-    tens = _value / 10u;
-    ones = _value % 10u;
+    unsigned tens = _value / 10u;
+    unsigned ones = _value % 10u;
 
     nts_es_put_word(_dst,
                     _dst_cap,
@@ -712,9 +703,6 @@ nts_es_parse_triplet_ordinal(
     unsigned _value
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-
     if (_value == 0u)
     {
         return;
@@ -730,8 +718,8 @@ nts_es_parse_triplet_ordinal(
         return;
     }
 
-    hundreds = _value / 100u;
-    rem      = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
     nts_es_put_word(_dst,
                     _dst_cap,
@@ -900,12 +888,8 @@ nts_es_cardinal_i64_raw(
     unsigned _flags
 )
 {
-    unsigned groups[7];
-    unsigned count;
-    unsigned i;
     size_t total = 0u;
-    int first = 1;
-    uint64_t mag;
+    int    first = 1;
 
     (void)_flags;
 
@@ -918,7 +902,7 @@ nts_es_cardinal_i64_raw(
                        6u);
     }
 
-    mag = nts_es_abs_i64(_value);
+    uint64_t mag = nts_es_abs_i64(_value);
     if (mag == 0u)
     {
         nts_es_put_word(_dst,
@@ -932,9 +916,10 @@ nts_es_cardinal_i64_raw(
         return total;
     }
 
-    count = nts_es_split_groups(mag,
-                                groups);
-    for (i = count; i-- > 0u;)
+    unsigned groups[7];  // filled before it is read
+    unsigned count = nts_es_split_groups(mag,
+                                         groups);
+    for (unsigned i = count; i-- > 0u;)
     {
         unsigned group = groups[i];
 
@@ -1045,12 +1030,8 @@ nts_es_ordinal_i64_raw(
     unsigned _flags
 )
 {
-    unsigned groups[7];
-    unsigned count;
-    unsigned i;
     size_t total = 0u;
-    int first = 1;
-    uint64_t mag;
+    int    first = 1;
 
     (void)_flags;
 
@@ -1063,7 +1044,7 @@ nts_es_ordinal_i64_raw(
                        6u);
     }
 
-    mag = nts_es_abs_i64(_value);
+    uint64_t mag = nts_es_abs_i64(_value);
     if (mag == 0u)
     {
         nts_es_put_word(_dst,
@@ -1077,9 +1058,10 @@ nts_es_ordinal_i64_raw(
         return total;
     }
 
-    count = nts_es_split_groups(mag,
-                                groups);
-    for (i = count; i-- > 0u;)
+    unsigned groups[7];  // filled before it is read
+    unsigned count = nts_es_split_groups(mag,
+                                         groups);
+    for (unsigned i = count; i-- > 0u;)
     {
         unsigned group = groups[i];
 
@@ -1131,10 +1113,9 @@ nts_es_ordinal_abbrev_i64_raw(
     unsigned _flags
 )
 {
-    char digits[32];
-    size_t n = 0u;
-    size_t total = 0u;
-    uint64_t mag = nts_es_abs_i64(_value);
+    size_t   n     = 0u;
+    size_t   total = 0u;
+    uint64_t mag   = nts_es_abs_i64(_value);
 
     if (_value < 0)
     {
@@ -1145,6 +1126,7 @@ nts_es_ordinal_abbrev_i64_raw(
                        6u);
     }
 
+    char digits[32] = { 0 };
     do
     {
         digits[n++] = (char)('0' + (unsigned)(mag % 10u));

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/number_to_string_la.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_la.h"  // corresponding header
 // std
@@ -571,11 +571,6 @@ nts_la_format_cardinal_lt1000(
     unsigned _flags
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-    unsigned tens;
-    unsigned ones;
-
     // 0 to 9, "nihil" for 0
     if (_value < 10u)
     {
@@ -600,8 +595,8 @@ nts_la_format_cardinal_lt1000(
 
     if (_value < 100u)
     {
-        tens = _value / 10u;
-        ones = _value % 10u;
+        unsigned tens = _value / 10u;
+        unsigned ones = _value % 10u;
 
         nts_la_put_word(_dst,
                         _dst_cap,
@@ -634,8 +629,8 @@ nts_la_format_cardinal_lt1000(
         return;
     }
 
-    hundreds = _value / 100u;
-    rem = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
     nts_la_put_word(_dst,
                     _dst_cap,
@@ -697,9 +692,6 @@ nts_la_format_cardinal_recursive(
     unsigned _flags
 )
 {
-    uint64_t high;
-    unsigned low;
-
     if (_value < 1000u)
     {
         nts_la_format_cardinal_lt1000(_dst,
@@ -712,8 +704,8 @@ nts_la_format_cardinal_recursive(
         return;
     }
 
-    high = _value / 1000u;
-    low = (unsigned)(_value % 1000u);
+    uint64_t high = _value / 1000u;
+    unsigned low  = (unsigned)(_value % 1000u);
 
     if (high == 1u)
     {
@@ -787,11 +779,6 @@ nts_la_format_adverb_lt1000(
     unsigned _value
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-    unsigned tens;
-    unsigned ones;
-
     if (_value == 0u)
     {
         return;
@@ -819,8 +806,8 @@ nts_la_format_adverb_lt1000(
 
     if (_value < 100u)
     {
-        tens = _value / 10u;
-        ones = _value % 10u;
+        unsigned tens = _value / 10u;
+        unsigned ones = _value % 10u;
 
         nts_la_put_word(_dst,
                         _dst_cap,
@@ -840,8 +827,8 @@ nts_la_format_adverb_lt1000(
         return;
     }
 
-    hundreds = _value / 100u;
-    rem = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
     nts_la_put_word(_dst,
                     _dst_cap,
@@ -882,9 +869,6 @@ nts_la_format_adverb_recursive(
     uint64_t _value
 )
 {
-    uint64_t high;
-    unsigned low;
-
     if (_value == 0u)
     {
         return;
@@ -900,8 +884,8 @@ nts_la_format_adverb_recursive(
         return;
     }
 
-    high = _value / 1000u;
-    low = (unsigned)(_value % 1000u);
+    uint64_t high = _value / 1000u;
+    unsigned low  = (unsigned)(_value % 1000u);
 
     if (high == 1u)
     {
@@ -957,11 +941,6 @@ nts_la_format_ordinal_lt1000(
     unsigned _value
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-    unsigned tens;
-    unsigned ones;
-
     if (_value == 0u)
     {
         nts_la_put_word(_dst,
@@ -994,8 +973,8 @@ nts_la_format_ordinal_lt1000(
 
     if (_value < 100u)
     {
-        tens = _value / 10u;
-        ones = _value % 10u;
+        unsigned tens = _value / 10u;
+        unsigned ones = _value % 10u;
 
         nts_la_put_word(_dst,
                         _dst_cap,
@@ -1015,8 +994,8 @@ nts_la_format_ordinal_lt1000(
         return;
     }
 
-    hundreds = _value / 100u;
-    rem = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
     nts_la_put_word(_dst,
                     _dst_cap,
@@ -1057,9 +1036,6 @@ nts_la_format_ordinal_recursive(
     uint64_t _value
 )
 {
-    uint64_t thousands;
-    unsigned rem;
-
     if (_value < 1000u)
     {
         nts_la_format_ordinal_lt1000(_dst,
@@ -1070,8 +1046,8 @@ nts_la_format_ordinal_recursive(
         return;
     }
 
-    thousands = _value / 1000u;
-    rem = (unsigned)(_value % 1000u);
+    uint64_t thousands = _value / 1000u;
+    unsigned rem       = (unsigned)(_value % 1000u);
 
     if (thousands == 1u)
     {
@@ -1462,9 +1438,7 @@ nts_la_put_roman(
     int      _overline
 )
 {
-    unsigned i;
-
-    for (i = 0u;
+    for (unsigned i = 0u;
          i < (unsigned)(sizeof(ROMAN) / sizeof(ROMAN[0]));
          ++i)
     {
@@ -1519,8 +1493,6 @@ nts_la_put_thousands(
     int      _form
 )
 {
-    unsigned i;
-
     if (_form == D_NTS_LA_LARGE_VINCULUM)
     {
         nts_la_put_roman(_dst,
@@ -1534,7 +1506,7 @@ nts_la_put_thousands(
 
     if (_form == D_NTS_LA_LARGE_APOSTROPHUS)
     {
-        for (i = 0u;
+        for (unsigned i = 0u;
              i < (unsigned)(sizeof(APOSTROPHUS) / sizeof(APOSTROPHUS[0]));
              ++i)
         {
@@ -1581,9 +1553,9 @@ nts_la_put_digits(
     uint64_t _mag
 )
 {
-    char     digits[20];
     unsigned count = 0u;
 
+    char digits[20] = { 0 };
     do
     {
         digits[count++] = (char)('0' + (int)(_mag % 10u));
@@ -1617,12 +1589,12 @@ nts_la_ordinal_abbrev_i64_with(
     const struct dj_nts_la_large* _large
 )
 {
-    struct dj_nts_la_large how;
-    size_t                 total     = 0u;
-    const uint64_t         mag       = nts_la_abs_i64(_value);
-    const uint64_t         thousands = mag / 1000u;
-    int                    form      = 0;  // 0: the standard numerals
+    size_t         total     = 0u;
+    const uint64_t mag       = nts_la_abs_i64(_value);
+    const uint64_t thousands = mag / 1000u;
+    int            form      = 0;  // 0: the standard numerals
 
+    struct dj_nts_la_large how;  // filled before it is read
     nts_la_resolve(nts_la_flags(_flags),
                    _large,
                    &how);

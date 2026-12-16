@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/text_edit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_edit.h"  // corresponding header
 // std
@@ -112,15 +112,13 @@ d_text_edit_clear(
     struct dj_text_edit* _edit
 )
 {
-    size_t at;
-
     // clearing nothing is allowed
     if (!_edit)
     {
         return;
     }
 
-    for (at = 0u; at < _edit->count; ++at)
+    for (size_t at = 0u; at < _edit->count; ++at)
     {
         free(_edit->items[at].text);
     }
@@ -186,9 +184,8 @@ d_internal_text_edit_overlaps(
 )
 {
     const bool replaces = (_end > _start);
-    size_t     at;
 
-    for (at = 0u; at < _edit->count; ++at)
+    for (size_t at = 0u; at < _edit->count; ++at)
     {
         const struct dj_internal_text_edit_change* const made =
             &_edit->items[at];
@@ -226,10 +223,10 @@ d_internal_text_edit_grow(
     struct dj_text_edit* _edit
 )
 {
-    size_t                               wanted = 8u;
-    size_t                               bytes;
-    struct dj_internal_text_edit_change* grown;
+    size_t wanted = 8u;
 
+    size_t                               bytes;  // filled before it is read
+    struct dj_internal_text_edit_change* grown = NULL;
     if ( ( (_edit->capacity != 0u) &&
            (d_ckd_mul(&wanted,
                       _edit->capacity,
@@ -270,10 +267,6 @@ d_text_edit_add(
     size_t               _length
 )
 {
-    struct dj_internal_text_edit_change* change;
-    char*                                copy;
-    size_t                               bytes;
-
     // parameter validation first: an insertion of no bytes changes nothing
     if ( (!_edit)           ||
          (_end < _start)    ||
@@ -300,6 +293,7 @@ d_text_edit_add(
         return D_TEXT_EDIT_NO_MEMORY;
     }
 
+    size_t bytes;  // filled before it is read
     if (d_ckd_add(&bytes,
                   _length,
                   1u))
@@ -307,7 +301,7 @@ d_text_edit_add(
         return D_TEXT_EDIT_NO_MEMORY;
     }
 
-    copy = (char*)malloc(bytes);
+    char* copy = (char*)malloc(bytes);
 
     if (!copy)
     {
@@ -324,12 +318,12 @@ d_text_edit_add(
 
     copy[_length] = '\0';
 
-    change         = &_edit->items[_edit->count++];
-    change->start  = _start;
-    change->end    = _end;
-    change->text   = copy;
-    change->length = _length;
-    change->order  = _edit->made++;
+    struct dj_internal_text_edit_change* change = &_edit->items[_edit->count++];
+    change->start                               = _start;
+    change->end                                 = _end;
+    change->text                                = copy;
+    change->length                              = _length;
+    change->order                               = _edit->made++;
 
     return D_TEXT_EDIT_ADDED;
 }
@@ -358,9 +352,8 @@ d_internal_text_edit_measure(
 )
 {
     size_t total = _length;
-    size_t at;
 
-    for (at = 0u; at < _count; ++at)
+    for (size_t at = 0u; at < _count; ++at)
     {
         const struct dj_internal_text_edit_change* const change =
             &_edit->items[at];
@@ -521,17 +514,15 @@ d_text_edit_apply(
 )
 {
     const size_t count = (_edit) ? _edit->count : 0u;
-    size_t       total;
-    size_t       from = 0u;
-    size_t       used = 0u;
-    size_t       at;
-    char*        out;
+    size_t       from  = 0u;
+    size_t       used  = 0u;
 
     if (_out_length)
     {
         *_out_length = 0u;
     }
 
+    size_t total;  // filled before it is read
     // parameter validation first
     if ( ( (!_text) &&
            (_length > 0u) ) ||
@@ -543,7 +534,7 @@ d_text_edit_apply(
         return NULL;
     }
 
-    out = (char*)malloc(total);
+    char* out = (char*)malloc(total);
 
     // the new text needs room of its own
     if (!out)
@@ -560,7 +551,7 @@ d_text_edit_apply(
               d_internal_text_edit_compare);
     }
 
-    for (at = 0u; at < count; ++at)
+    for (size_t at = 0u; at < count; ++at)
     {
         d_internal_text_edit_put(&_edit->items[at],
                                  _text,

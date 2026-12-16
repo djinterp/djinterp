@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/number_to_string_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_djin.h"  // corresponding header
 
@@ -314,9 +314,8 @@ d_nts_register(
         (_registry != NULL) ? _registry : d_option_env_registry();
     struct dj_option_result result = d_option_fail(
                                          D_OPTION_STATUS_INVALID_ARGUMENT);
-    int                     id;
 
-    for (id = 0; id < (int)D_NTS_DJINS; ++id)
+    for (int id = 0; id < (int)D_NTS_DJINS; ++id)
     {
         result = d_option_env_registry_add(registry,
                                            d_nts_djin(id));
@@ -384,8 +383,6 @@ accepted is always in range, so the call cannot refuse.
 void
 d_nts_apply(void)
 {
-    struct dj_nts_la_large large;
-
     nts_set_program_flags(
         (d_internal_nts_bool(D_NTS_DJIN_EN,
                              0u) * (unsigned)D_NTS_FLAG_HYPHENS) |
@@ -416,12 +413,13 @@ d_nts_apply(void)
         (d_internal_nts_bool(D_NTS_DJIN_LA,
                              1u) * (unsigned)D_NTS_LA_FLAG_ET));
 
-    large.form     = (int)d_internal_nts_int(D_NTS_DJIN_LA,
-                                             2u);
-    large.fallback = (int)d_internal_nts_int(D_NTS_DJIN_LA,
-                                             3u);
-    large.m_limit  = (unsigned)d_internal_nts_int(D_NTS_DJIN_LA,
-                                                  4u);
+    struct dj_nts_la_large large = { 0 };
+    large.form                   = (int)d_internal_nts_int(D_NTS_DJIN_LA,
+                                                           2u);
+    large.fallback               = (int)d_internal_nts_int(D_NTS_DJIN_LA,
+                                                           3u);
+    large.m_limit                = (unsigned)d_internal_nts_int(D_NTS_DJIN_LA,
+                                                                4u);
     (void)nts_la_set_program_large(&large);
 
     return;

@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/str_interp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/str_interp.h"  // corresponding header
 // std
@@ -30,8 +30,7 @@ if the table cannot be had.
 struct dj_str_interp_context*
 d_str_interp_context_new(void)
 {
-    struct dj_str_interp_context* context;
-    size_t                        bytes = 0;
+    size_t bytes = 0;
 
     // the table's size, checked before anything is allocated
     if (d_ckd_mul(&bytes,
@@ -41,7 +40,8 @@ d_str_interp_context_new(void)
         return NULL;
     }
 
-    context = malloc(sizeof(struct dj_str_interp_context));
+    struct dj_str_interp_context* context =
+        malloc(sizeof(struct dj_str_interp_context));
 
     // check if allocation succeeded
     if (!context)
@@ -77,12 +77,10 @@ d_str_interp_context_free(
     struct dj_str_interp_context* _context
 )
 {
-    size_t i;
-
     if (_context)
     {
         // free all specifier names and values
-        for (i = 0; i < _context->specifier_count; i++)
+        for (size_t i = 0; i < _context->specifier_count; i++)
         {
             if (_context->specifiers[i].name)
             {
@@ -112,12 +110,10 @@ d_str_interp_context_clear(
     struct dj_str_interp_context* _context
 )
 {
-    size_t i;
-
     if (_context)
     {
         // free all specifier names and values
-        for (i = 0; i < _context->specifier_count; i++)
+        for (size_t i = 0; i < _context->specifier_count; i++)
         {
             if (_context->specifiers[i].name)
             {
@@ -155,13 +151,10 @@ d_internal_interp_find_specifier(
     const char*                         _name
 )
 {
-    size_t i;
-    size_t name_len;
-
-    name_len = strlen(_name);
+    size_t name_len = strlen(_name);
 
     // search through all specifiers
-    for (i = 0; i < _context->specifier_count; i++)
+    for (size_t i = 0; i < _context->specifier_count; i++)
     {
         if ( (_context->specifiers[i].name_length == name_len) &&
              (memcmp(_context->specifiers[i].name,
@@ -191,10 +184,8 @@ d_internal_interp_find_specifier_n(
     size_t                              _name_length
 )
 {
-    size_t i;
-
     // search through all specifiers
-    for (i = 0; i < _context->specifier_count; i++)
+    for (size_t i = 0; i < _context->specifier_count; i++)
     {
         if ( (_context->specifiers[i].name_length == _name_length) &&
              (memcmp(_context->specifiers[i].name,
@@ -219,9 +210,6 @@ d_str_interp_add_specifier(
     const char*                   _value
 )
 {
-    size_t name_len;
-    size_t value_len;
-
     // validate parameters
     if ( (!_context) ||
          (!_name)    ||
@@ -230,8 +218,8 @@ d_str_interp_add_specifier(
         return D_STR_INTERP_ERROR_NULL_PARAM;
     }
 
-    name_len  = strlen(_name);
-    value_len = strlen(_value);
+    size_t name_len  = strlen(_name);
+    size_t value_len = strlen(_value);
 
     return d_str_interp_add_specifier_n(_context,
                                         _name,
@@ -257,9 +245,8 @@ d_internal_interp_ensure_capacity(
     struct dj_str_interp_context* _context
 )
 {
-    size_t                          new_capacity = 0;
-    size_t                          bytes        = 0;
-    struct dj_str_interp_specifier* table;
+    size_t new_capacity = 0;
+    size_t bytes        = 0;
 
     // check if there is room
     if (_context->specifier_count < _context->specifier_capacity)
@@ -278,7 +265,7 @@ d_internal_interp_ensure_capacity(
         return D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS;
     }
 
-    table = malloc(bytes);
+    struct dj_str_interp_specifier* table = malloc(bytes);
     if (!table)
     {
         return D_STR_INTERP_ERROR_ALLOCATION_FAILED;
@@ -316,12 +303,6 @@ d_str_interp_add_specifier_n(
     size_t                        _value_length
 )
 {
-    struct dj_str_interp_specifier* spec;
-    char*                           name_copy;
-    char*                           value_copy;
-    int                             existing;
-    enum dj_str_interp_error        room;
-
     // validate parameters
     if ( (!_context) ||
          (!_name)    ||
@@ -331,9 +312,9 @@ d_str_interp_add_specifier_n(
     }
 
     // check if specifier already exists
-    existing = d_internal_interp_find_specifier_n(_context,
-                                                  _name,
-                                                  _name_length);
+    int existing = d_internal_interp_find_specifier_n(_context,
+                                                      _name,
+                                                      _name_length);
     if (existing >= 0)
     {
         return d_str_interp_update_specifier(
@@ -343,14 +324,14 @@ d_str_interp_add_specifier_n(
     }
 
     // grow the table if it is full
-    room = d_internal_interp_ensure_capacity(_context);
+    enum dj_str_interp_error room = d_internal_interp_ensure_capacity(_context);
     if (room != D_STR_INTERP_SUCCESS)
     {
         return room;
     }
 
     // allocate and copy name
-    name_copy = malloc(_name_length + 1);
+    char* name_copy = malloc(_name_length + 1);
 
     // check allocation
     if (!name_copy)
@@ -364,7 +345,7 @@ d_str_interp_add_specifier_n(
     name_copy[_name_length] = '\0';
 
     // allocate and copy value
-    value_copy = malloc(_value_length + 1);
+    char* value_copy = malloc(_value_length + 1);
 
     // check allocation
     if (!value_copy)
@@ -380,7 +361,8 @@ d_str_interp_add_specifier_n(
     value_copy[_value_length] = '\0';
 
     // add the specifier
-    spec               = &_context->specifiers[_context->specifier_count];
+    struct dj_str_interp_specifier* spec =
+        &_context->specifiers[_context->specifier_count];
     spec->name         = name_copy;
     spec->name_length  = _name_length;
     spec->value        = value_copy;
@@ -402,9 +384,6 @@ d_str_interp_remove_specifier(
     const char*                   _name
 )
 {
-    int    index;
-    size_t i;
-
     // validate parameters
     if ( (!_context) ||
          (!_name) )
@@ -413,8 +392,8 @@ d_str_interp_remove_specifier(
     }
 
     // find the specifier
-    index = d_internal_interp_find_specifier(_context,
-                                             _name);
+    int index = d_internal_interp_find_specifier(_context,
+                                                 _name);
     if (index < 0)
     {
         return D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND;
@@ -432,7 +411,7 @@ d_str_interp_remove_specifier(
     }
 
     // shift remaining specifiers down
-    for (i = (size_t)index; i < _context->specifier_count - 1; i++)
+    for (size_t i = (size_t)index; i < _context->specifier_count - 1; i++)
     {
         _context->specifiers[i] = _context->specifiers[i + 1];
     }
@@ -458,11 +437,6 @@ d_str_interp_update_specifier(
     const char*                   _value
 )
 {
-    int                             index;
-    size_t                          value_len;
-    char*                           value_copy;
-    struct dj_str_interp_specifier* spec;
-
     // validate parameters
     if ( (!_context) ||
          (!_name)    ||
@@ -472,16 +446,16 @@ d_str_interp_update_specifier(
     }
 
     // find the specifier
-    index = d_internal_interp_find_specifier(_context,
-                                             _name);
+    int index = d_internal_interp_find_specifier(_context,
+                                                 _name);
     if (index < 0)
     {
         return D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND;
     }
 
     // allocate and copy new value
-    value_len  = strlen(_value);
-    value_copy = malloc(value_len + 1);
+    size_t value_len  = strlen(_value);
+    char*  value_copy = malloc(value_len + 1);
 
     // check allocation
     if (!value_copy)
@@ -495,7 +469,7 @@ d_str_interp_update_specifier(
            value_len + 1);
 
     // free old value and update
-    spec = &_context->specifiers[index];
+    struct dj_str_interp_specifier* spec = &_context->specifiers[index];
     if (spec->value)
     {
         free(spec->value);
@@ -517,8 +491,6 @@ d_str_interp_get_specifier(
     const char*                         _name
 )
 {
-    int index;
-
     // validate parameters
     if ( (!_context) ||
          (!_name) )
@@ -527,8 +499,8 @@ d_str_interp_get_specifier(
     }
 
     // find and return the specifier value
-    index = d_internal_interp_find_specifier(_context,
-                                             _name);
+    int index = d_internal_interp_find_specifier(_context,
+                                                 _name);
     if (index < 0)
     {
         return NULL;
@@ -579,17 +551,12 @@ d_internal_interp_match_at(
     size_t                              _input_len
 )
 {
-    size_t remaining;
-    int    best_index;
-    size_t best_len;
-    size_t i;
-
-    remaining  = _input_len - _pos;
-    best_index = -1;
-    best_len   = 0;
+    size_t remaining  = _input_len - _pos;
+    int    best_index = -1;
+    size_t best_len   = 0;
 
     // check all specifiers for a match at this position
-    for (i = 0; i < _context->specifier_count; i++)
+    for (size_t i = 0; i < _context->specifier_count; i++)
     {
         // skip specifiers longer than remaining input
         if (_context->specifiers[i].name_length > remaining)
@@ -628,11 +595,6 @@ d_str_interp_length(
     size_t*                             _length
 )
 {
-    size_t pos;
-    size_t len;
-    size_t input_len;
-    int    spec_index;
-
     // validate parameters
     if ( (!_context) ||
          (!_input)   ||
@@ -642,18 +604,18 @@ d_str_interp_length(
     }
 
     // initialize
-    pos       = 0;
-    len       = 0;
-    input_len = strlen(_input);
+    size_t pos       = 0;
+    size_t len       = 0;
+    size_t input_len = strlen(_input);
 
     // process input string
     while (pos < input_len)
     {
         // check for a specifier match at this position
-        spec_index = d_internal_interp_match_at(_context,
-                                                _input,
-                                                pos,
-                                                input_len);
+        int spec_index = d_internal_interp_match_at(_context,
+                                                    _input,
+                                                    pos,
+                                                    input_len);
         if (spec_index >= 0)
         {
             len += _context->specifiers[spec_index].value_length;
@@ -686,13 +648,6 @@ d_str_interp(
     const char*                         _input
 )
 {
-    size_t              pos;
-    size_t              out_pos;
-    size_t              input_len;
-    size_t              required_len;
-    int                 spec_index;
-    enum dj_str_interp_error err;
-
     // validate parameters
     if ( (!_context) ||
          (!_buffer)  ||
@@ -707,10 +662,11 @@ d_str_interp(
         return D_STR_INTERP_ERROR_BUFFER_TOO_SMALL;
     }
 
+    size_t required_len;  // filled before it is read
     // calculate required length
-    err = d_str_interp_length(_context,
-                              _input,
-                              &required_len);
+    enum dj_str_interp_error err = d_str_interp_length(_context,
+                                                       _input,
+                                                       &required_len);
     if (err != D_STR_INTERP_SUCCESS)
     {
         return err;
@@ -723,18 +679,18 @@ d_str_interp(
     }
 
     // initialize
-    pos       = 0;
-    out_pos   = 0;
-    input_len = strlen(_input);
+    size_t pos       = 0;
+    size_t out_pos   = 0;
+    size_t input_len = strlen(_input);
 
     // process input string
     while (pos < input_len)
     {
         // check for a specifier match at this position
-        spec_index = d_internal_interp_match_at(_context,
-                                                _input,
-                                                pos,
-                                                input_len);
+        int spec_index = d_internal_interp_match_at(_context,
+                                                    _input,
+                                                    pos,
+                                                    input_len);
         if (spec_index >= 0)
         {
             // copy specifier value
@@ -769,10 +725,6 @@ d_str_interp_alloc(
     char**                              _result
 )
 {
-    size_t              len;
-    char*               buffer;
-    enum dj_str_interp_error err;
-
     // validate parameters
     if ( (!_context) ||
          (!_input)   ||
@@ -781,17 +733,18 @@ d_str_interp_alloc(
         return D_STR_INTERP_ERROR_NULL_PARAM;
     }
 
+    size_t len;  // filled before it is read
     // calculate required length
-    err = d_str_interp_length(_context,
-                              _input,
-                              &len);
+    enum dj_str_interp_error err = d_str_interp_length(_context,
+                                                       _input,
+                                                       &len);
     if (err != D_STR_INTERP_SUCCESS)
     {
         return err;
     }
 
     // allocate buffer
-    buffer = malloc(len + 1);
+    char* buffer = malloc(len + 1);
 
     // check allocation
     if (!buffer)
@@ -832,10 +785,6 @@ d_str_interp_quick(
     const char** _values
 )
 {
-    struct dj_str_interp_context* context;
-    size_t                      i;
-    enum dj_str_interp_error     err;
-
     // validate parameters
     if ( (!_buffer) ||
          (!_input)  ||
@@ -846,14 +795,15 @@ d_str_interp_quick(
     }
 
     // create context
-    context = d_str_interp_context_new();
+    struct dj_str_interp_context* context = d_str_interp_context_new();
     if (!context)
     {
         return D_STR_INTERP_ERROR_ALLOCATION_FAILED;
     }
 
+    enum dj_str_interp_error err = D_STR_INTERP_SUCCESS;
     // add all specifiers
-    for (i = 0;
+    for (size_t i = 0;
          ( (_names[i] != NULL) &&
            (_values[i] != NULL) );
          i++)

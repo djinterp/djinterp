@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/text/number_to_string_en.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.03
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // corresponding header
 // std
@@ -436,18 +436,13 @@ nts_parse_triplet_cardinal(
     unsigned _flags
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-    unsigned tens;
-    unsigned ones;
-
     if (_value == 0u)
     {
         return;
     }
 
-    hundreds = _value / 100u;
-    rem      = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
     if (hundreds != 0u)
     {
@@ -503,8 +498,8 @@ nts_parse_triplet_cardinal(
         return;
     }
 
-    tens = rem / 10u;
-    ones = rem % 10u;
+    unsigned tens = rem / 10u;
+    unsigned ones = rem % 10u;
 
     nts_put_word(_dst,
                  _dst_cap,
@@ -550,11 +545,6 @@ nts_parse_triplet_ordinal(
     unsigned _flags
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-    unsigned tens;
-    unsigned ones;
-
     if (_value < 10u)
     {
         nts_put_word(_dst,
@@ -577,8 +567,8 @@ nts_parse_triplet_ordinal(
 
     if (_value < 100u)
     {
-        tens = _value / 10u;
-        ones = _value % 10u;
+        unsigned tens = _value / 10u;
+        unsigned ones = _value % 10u;
 
         if (ones == 0u)
         {
@@ -606,8 +596,8 @@ nts_parse_triplet_ordinal(
         return;
     }
 
-    hundreds = _value / 100u;
-    rem      = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
     nts_put_word(_dst,
                  _dst_cap,
@@ -819,12 +809,8 @@ nts_cardinal_i64_raw(
 )
 {
     size_t total = 0u;
-    uint64_t mag;
-    unsigned triplets[7];
-    int hi = 0;
-    int i;
-    int wrote = 0;
-    uint64_t remaining;
+    int    hi    = 0;
+    int    wrote = 0;
 
     if (_value == 0)
     {
@@ -839,7 +825,7 @@ nts_cardinal_i64_raw(
         return total;
     }
 
-    mag = nts_abs_i64(_value);
+    uint64_t mag = nts_abs_i64(_value);
     if (_value < 0)
     {
         nts_put_mem(_dst,
@@ -849,12 +835,13 @@ nts_cardinal_i64_raw(
                     9u);
     }
 
+    unsigned triplets[7];  // filled before it is read
     hi = nts_split_triplets(mag,
                             triplets);
 
-    remaining = mag;
+    uint64_t remaining = mag;
 
-    for (i = hi; i >= 0; --i)
+    for (int i = hi; i >= 0; --i)
     {
         unsigned part = triplets[i];
         if (part == 0u)
@@ -917,14 +904,10 @@ nts_ordinal_i64_raw(
     unsigned _flags
 )
 {
-    size_t total = 0u;
-    uint64_t mag;
-    unsigned triplets[7];
-    int hi = 0;
-    int target = 0;
-    int i;
-    int wrote = 0;
-    uint64_t remaining;
+    size_t total  = 0u;
+    int    hi     = 0;
+    int    target = 0;
+    int    wrote  = 0;
 
     if (_value == 0)
     {
@@ -939,7 +922,7 @@ nts_ordinal_i64_raw(
         return total;
     }
 
-    mag = nts_abs_i64(_value);
+    uint64_t mag = nts_abs_i64(_value);
     if (_value < 0)
     {
         nts_put_mem(_dst,
@@ -949,6 +932,7 @@ nts_ordinal_i64_raw(
                     9u);
     }
 
+    unsigned triplets[7];  // filled before it is read
     hi = nts_split_triplets(mag,
                             triplets);
 
@@ -959,9 +943,9 @@ nts_ordinal_i64_raw(
     {
     }
 
-    remaining = mag;
+    uint64_t remaining = mag;
 
-    for (i = hi; i >= 0; --i)
+    for (int i = hi; i >= 0; --i)
     {
         unsigned part = triplets[i];
         if (part == 0u)
@@ -1048,12 +1032,9 @@ nts_ordinal_abbrev_i64_raw(
     unsigned _flags
 )
 {
-    size_t total = 0u;
-    uint64_t mag = nts_abs_i64(_value);
-    char tmp[32];
+    size_t   total  = 0u;
+    uint64_t mag    = nts_abs_i64(_value);
     unsigned digits = 0u;
-    unsigned suffix;
-    unsigned i;
 
     if (_value < 0)
     {
@@ -1063,13 +1044,14 @@ nts_ordinal_abbrev_i64_raw(
                      '-');
     }
 
+    char tmp[32] = { 0 };
     do
     {
         tmp[digits++] = (char)('0' + (mag % 10u));
         mag /= 10u;
     } while (mag != 0u);
 
-    for (i = digits; i-- > 0u;)
+    for (unsigned i = digits; i-- > 0u;)
     {
         if ( (_flags & D_NTS_FLAG_COMMAS) &&
              (i != (digits - 1u))       &&
@@ -1087,8 +1069,8 @@ nts_ordinal_abbrev_i64_raw(
                      tmp[i]);
     }
 
-    mag = nts_abs_i64(_value);
-    suffix = nts_ordinal_suffix(mag);
+    mag             = nts_abs_i64(_value);
+    unsigned suffix = nts_ordinal_suffix(mag);
     switch (suffix)
     {
         case 1u:

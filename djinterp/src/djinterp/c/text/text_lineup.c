@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/text/text_lineup.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_lineup.h"  // corresponding header
 // std
@@ -112,10 +112,6 @@ d_string_array_reserve(
     size_t                  _min_capacity
 )
 {
-    size_t capacity;
-    size_t bytes;
-    char** grown;
-
     if (!_array)
     {
         return false;
@@ -126,7 +122,7 @@ d_string_array_reserve(
         return true;
     }
 
-    capacity = (_array->capacity != 0u) ? _array->capacity : 8u;
+    size_t capacity = (_array->capacity != 0u) ? _array->capacity : 8u;
 
     while (capacity < _min_capacity)
     {
@@ -140,6 +136,7 @@ d_string_array_reserve(
         }
     }
 
+    size_t bytes;  // filled before it is read
     if (d_ckd_mul(&bytes,
                   capacity,
                   sizeof(char*)))
@@ -147,8 +144,8 @@ d_string_array_reserve(
         return false;
     }
 
-    grown = (char**)realloc(_array->elements,
-                            bytes);
+    char** grown = (char**)realloc(_array->elements,
+                                   bytes);
 
     if (!grown)
     {
@@ -176,8 +173,6 @@ d_string_array_append(
     const char*             _string
 )
 {
-    char* copy;
-
     if ( (!_array) ||
          (!_string) )
     {
@@ -190,7 +185,7 @@ d_string_array_append(
         return false;
     }
 
-    copy = d_strdup(_string);
+    char* copy = d_strdup(_string);
 
     if (!copy)
     {
@@ -255,7 +250,6 @@ d_internal_series_entry(
     const int    width  = (_zero_padding > (size_t)INT_MAX)
                               ? INT_MAX
                               : (int)_zero_padding;
-    int          length;
 
     if (!entry)
     {
@@ -266,15 +260,15 @@ d_internal_series_entry(
            _prefix ? _prefix : "",
            before);
 
-    length = ( (_zero_padding > 0u) &&
-               (_value >= 0) ) ? snprintf(entry + before,
-                                          _size - before,
-                                          "%0*ld",
-                                          width,
-                                          _value) : snprintf(entry + before,
-                                                             _size - before,
-                                                             "%ld",
-                                                             _value);
+    int length = ( (_zero_padding > 0u) &&
+                   (_value >= 0) ) ? snprintf(entry + before,
+                                              _size - before,
+                                              "%0*ld",
+                                              width,
+                                              _value) : snprintf(entry + before,
+                                                                 _size - before,
+                                                                 "%ld",
+                                                                 _value);
 
     if ( (length < 0) ||
          ((size_t)length >= (_size - before)) )
@@ -313,17 +307,11 @@ d_string_array_generate_series_capacity(
     size_t      _additional_capacity
 )
 {
-    struct dj_string_array* array;
-    size_t                  count;
-    size_t                  capacity;
-    size_t                  size;
-    size_t                  digits;
-    long                    value;
-    const long              span  = (long)_end - (long)_start;
-    const unsigned long     a     = (_start < 0) ? (0ul - (unsigned long)_start)
-                                                 : (unsigned long)_start;
-    const unsigned long     b     = (_end < 0) ? (0ul - (unsigned long)_end)
-                                               : (unsigned long)_end;
+    const long          span = (long)_end - (long)_start;
+    const unsigned long a    = (_start < 0) ? (0ul - (unsigned long)_start)
+                                            : (unsigned long)_start;
+    const unsigned long b    = (_end < 0) ? (0ul - (unsigned long)_end)
+                                          : (unsigned long)_end;
 
     if ( (_step == 0)        ||
          ( (_step > 0) &&
@@ -334,8 +322,9 @@ d_string_array_generate_series_capacity(
         return NULL;
     }
 
-    count = (size_t)(span / (long)_step) + 1u;
+    size_t count = (size_t)(span / (long)_step) + 1u;
 
+    size_t capacity;  // filled before it is read
     if (d_ckd_add(&capacity,
                   count,
                   _additional_capacity))
@@ -343,11 +332,12 @@ d_string_array_generate_series_capacity(
         return NULL;
     }
 
-    digits = d_internal_digits_u((a > b) ? a : b);
-    digits = (_zero_padding > digits) ? _zero_padding : digits;
-    digits += ( (_start < 0) ||
-                (_end < 0) ) ? 1u : 0u;
+    size_t digits = d_internal_digits_u((a > b) ? a : b);
+    digits        = (_zero_padding > digits) ? _zero_padding : digits;
+    digits       += ( (_start < 0) ||
+                      (_end < 0) ) ? 1u : 0u;
 
+    size_t size;  // filled before it is read
     if ( (d_ckd_add(&size,
                     digits,
                     (size_t)1u))                     ||
@@ -361,14 +351,14 @@ d_string_array_generate_series_capacity(
         return NULL;
     }
 
-    array = d_string_array_new(capacity);
+    struct dj_string_array* array = d_string_array_new(capacity);
 
     if (!array)
     {
         return NULL;
     }
 
-    value = (long)_start;
+    long value = (long)_start;
 
     for (size_t i = 0u; i < count; ++i)
     {
@@ -504,7 +494,6 @@ d_internal_lineup_token(
                                   : (_l->slot - _l->lengths[_index]);
     const bool        early = ( (D_TEXT_LINEUP_PADS_AFTER_SEPARATOR(flags)) &&
                                 (*_separator) );
-    size_t            before;
 
     if (pad == 0u)
     {
@@ -521,7 +510,7 @@ d_internal_lineup_token(
                                         token)) );
     }
 
-    before = D_TEXT_LINEUP_ALIGNS_TOKEN_LEFT(flags) ? 0u : (pad / 2u);
+    size_t before = D_TEXT_LINEUP_ALIGNS_TOKEN_LEFT(flags) ? 0u : (pad / 2u);
 
     if ( (!d_internal_lineup_spaces(_l->out,
                                     before)) ||
@@ -572,7 +561,6 @@ d_internal_lineup_row(
                                 (_l->tmpl->separator_after) );
         const size_t space  = _l->slot +
                               (trails ? _l->separator_length : 0u);
-        bool         separator;
 
         if ( (used > 0u) &&
              ((used + space) > _width) )
@@ -580,8 +568,8 @@ d_internal_lineup_row(
             break;
         }
 
-        separator = ( (_l->tmpl->separator != NULL) &&
-                      (trails) );
+        bool separator = ( (_l->tmpl->separator != NULL) &&
+                           (trails) );
 
         if (!d_internal_lineup_token(_l,
                                      *_index,
@@ -963,14 +951,7 @@ d_text_lineup(
     bool                                  _outdent_suffix
 )
 {
-    struct dj_internal_lineup l;
-    size_t*                   lengths;
-    size_t                    bytes;
-    size_t                    content_width;
-    size_t                    index = 0u;
-    size_t                    start;
-    size_t                    line_prefix_length;
-    bool                      ok;
+    size_t index = 0u;
 
     if ( (!_template)                     ||
          (!_template->tokens)             ||
@@ -980,8 +961,9 @@ d_text_lineup(
         return false;
     }
 
-    start = d_text_buffer_length(_text_buffer);
+    size_t start = d_text_buffer_length(_text_buffer);
 
+    bool ok = false;
     if (_line_width == 0u)
     {
         ok = d_internal_lineup_unwrapped(_template,
@@ -999,6 +981,7 @@ d_text_lineup(
         return ok;
     }
 
+    size_t bytes;  // filled before it is read
     if ( ( (_prefix)                       &&
            (strlen(_prefix) > _line_width) &&
            (!D_TEXT_LINEUP_ALLOWS_OVERSIZE_PREFIX(_template->flags)) ) ||
@@ -1012,26 +995,27 @@ d_text_lineup(
         return false;
     }
 
-    lengths = (size_t*)malloc(bytes);
+    size_t* lengths = (size_t*)malloc(bytes);
 
     if (!lengths)
     {
         return false;
     }
 
-    line_prefix_length   = _template->line_prefix
-                               ? strlen(_template->line_prefix) : 0u;
-    l.tmpl               = _template;
-    l.out                = _text_buffer;
-    l.lengths            = lengths;
-    l.count              = _template->tokens->count;
-    l.separator_length   = _template->separator
-                               ? strlen(_template->separator) : 0u;
-    l.line_suffix_length = _template->line_suffix
-                               ? strlen(_template->line_suffix) : 0u;
-    l.line_width         = _line_width;
-    l.outdent_suffix     = _outdent_suffix;
+    size_t line_prefix_length = _template->line_prefix
+                                    ? strlen(_template->line_prefix) : 0u;
+    struct dj_internal_lineup l = { .tmpl    = _template,
+                                    .out     = _text_buffer,
+                                    .lengths = lengths,
+                                    .count   = _template->tokens->count };
+    l.separator_length          = _template->separator
+                                      ? strlen(_template->separator) : 0u;
+    l.line_suffix_length        = _template->line_suffix
+                                      ? strlen(_template->line_suffix) : 0u;
+    l.line_width                = _line_width;
+    l.outdent_suffix            = _outdent_suffix;
 
+    size_t content_width;  // filled before it is read
     d_internal_lineup_measure(&l,
                               lengths,
                               line_prefix_length,

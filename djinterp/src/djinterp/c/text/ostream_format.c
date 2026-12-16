@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/text/ostream_format.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_format.h"  // corresponding header
 // std
@@ -791,12 +791,12 @@ d_ostream_write_double_l(
                                                 3u);
     }
 
-    char      text[D_INTERNAL_FORMAT_DOUBLE_MAX];
     const int precision = (_precision < 0)
                               ? 6
                               : ( (_precision > D_INTERNAL_FORMAT_PRECISION_MAX)
                                       ? D_INTERNAL_FORMAT_PRECISION_MAX
                                       : (int)_precision );
+    char      text[D_INTERNAL_FORMAT_DOUBLE_MAX];  // filled before it is read
     const int length    = ( (_locale == NULL) ||
                             (_locale->is_c != 0) )
                               ? d_internal_format_c_form(
@@ -974,10 +974,10 @@ d_ostream_vprintf(
 
     const size_t room     = (size_t)(_os->end - _os->cur);
     const int    in_place = (room >= D_INTERNAL_FORMAT_WINDOW_MIN) ? 1 : 0;
-    char         stack[D_INTERNAL_FORMAT_STACK];
+    char         stack[D_INTERNAL_FORMAT_STACK];  // filled before it is read
     char* const  target   = (in_place != 0) ? (char*)_os->cur : stack;
     const size_t capacity = (in_place != 0) ? room : sizeof(stack);
-    va_list      copy;
+    va_list      copy;  // filled before it is read
 
     va_copy(copy,
             _args);
@@ -1024,7 +1024,7 @@ d_ostream_printf(
     ...
 )
 {
-    va_list args;
+    va_list args;  // filled before it is read
 
     va_start(args,
              _format);
@@ -1345,8 +1345,6 @@ d_ostream_grouping_set(
     const char*                 _sizes
 )
 {
-    struct dj_ostream_grouping made;
-
     if ( (_grouping == NULL)  ||
          (_point == NULL)     ||
          (_separator == NULL) ||
@@ -1366,6 +1364,7 @@ d_ostream_grouping_set(
         return EINVAL;
     }
 
+    struct dj_ostream_grouping made;  // filled before it is read
     memset(&made,
            0,
            sizeof(made));
@@ -1404,8 +1403,7 @@ d_internal_grouping_take(
     const char* point     = ".";
     const char* separator = "";
     const char* sizes     = "";
-    char        copied[D_OSTREAM_GROUPING_TEXT];
-    size_t      count = 0u;
+    size_t      count     = 0u;
 
     if (_conv != NULL)
     {
@@ -1417,6 +1415,7 @@ d_internal_grouping_take(
         sizes     = (_conv->grouping != NULL) ? _conv->grouping : "";
     }
 
+    char copied[D_OSTREAM_GROUPING_TEXT] = { 0 };
     // the sizes to the first that stops grouping
     while ( (sizes[count] != '\0') &&
             (count < (D_OSTREAM_GROUPING_TEXT - 1u)) )
@@ -1476,7 +1475,6 @@ d_internal_grouping_named(
     const locale_t made = newlocale(LC_NUMERIC_MASK,
                                     _name,
                                     (locale_t)0);
-    int32_t        status;
 
     if (made == (locale_t)0)
     {
@@ -1484,12 +1482,9 @@ d_internal_grouping_named(
     }
 
     const locale_t previous = uselocale(made);
+    int32_t        status   = EINVAL;
 
-    if (previous == (locale_t)0)
-    {
-        status = EINVAL;
-    }
-    else
+    if (previous != (locale_t)0)
     {
         status = d_internal_grouping_take(_grouping,
                                           localeconv());
@@ -1594,14 +1589,13 @@ d_ostream_grouping_from_locale(
     const char*                 _name
 )
 {
-    struct dj_ostream_grouping made;
-    int32_t                    status;
-
     if (_grouping == NULL)
     {
         return EINVAL;
     }
 
+    struct dj_ostream_grouping made;  // filled before it is read
+    int32_t                    status = 0;
     if (_name == NULL)
     {
         status = d_internal_grouping_take(&made,

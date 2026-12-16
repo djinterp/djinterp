@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/number_to_string_it.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_it.h"  // corresponding header
 // std
@@ -445,10 +445,6 @@ nts_it_write_sub100_cardinal(
     int      _tre
 )
 {
-    unsigned tens;
-    unsigned ones;
-    struct dj_nts_it_word t;
-
     if (_value < 20u)
     {
         if (_tre)
@@ -469,9 +465,9 @@ nts_it_write_sub100_cardinal(
         return;
     }
 
-    tens = _value / 10u;
-    ones = _value % 10u;
-    t    = TENS[tens];
+    unsigned              tens = _value / 10u;
+    unsigned              ones = _value % 10u;
+    struct dj_nts_it_word t    = TENS[tens];
 
     if ( (ones == 1u) ||
          (ones == 8u) )
@@ -535,9 +531,6 @@ nts_it_write_triplet_cardinal(
     int      _at_end
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-
     if (_value == 0u)
     {
         return;
@@ -559,8 +552,8 @@ nts_it_write_triplet_cardinal(
         return;
     }
 
-    hundreds = _value / 100u;
-    rem      = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
     if (hundreds == 1u)
     {
@@ -644,9 +637,6 @@ nts_it_write_under_million_cardinal(
     int      _at_end
 )
 {
-    unsigned thousands;
-    unsigned rem;
-
     if (_value == 0u)
     {
         return;
@@ -664,8 +654,8 @@ nts_it_write_under_million_cardinal(
         return;
     }
 
-    thousands = _value / 1000u;
-    rem       = _value % 1000u;
+    unsigned thousands = _value / 1000u;
+    unsigned rem       = _value % 1000u;
 
     if (thousands == 1u)
     {
@@ -797,7 +787,6 @@ nts_it_make_simple_ordinal_from_cardinal(
 )
 {
     size_t total = 0u;
-    size_t base_len;
 
     if (_cardinal_len == 0u)
     {
@@ -808,6 +797,7 @@ nts_it_make_simple_ordinal_from_cardinal(
         return total;
     }
 
+    size_t base_len = 0u;
     if ( (_cardinal_len >= 2u)                                   &&
          ((unsigned char)_cardinal[_cardinal_len - 2u] == 0xC3u) &&
          ((unsigned char)_cardinal[_cardinal_len - 1u] == 0xA9u) )
@@ -891,9 +881,6 @@ nts_it_build_under_million_ordinal(
     unsigned _value
 )
 {
-    char cardinal[512];
-    size_t n;
-
     if (_value <= 10u)
     {
         size_t total = 0u;
@@ -908,6 +895,8 @@ nts_it_build_under_million_ordinal(
         return total;
     }
 
+    char   cardinal[512];  // filled before it is read
+    size_t n = 0u;
     if ((_value % 1000u) == 0u)
     {
         unsigned q = _value / 1000u;
@@ -1030,9 +1019,6 @@ nts_it_write_positive_cardinal(
     uint64_t _mag
 )
 {
-    unsigned groups[7];
-    unsigned count;
-    unsigned i;
     int first = 1;
 
     if (_mag == 0u)
@@ -1045,10 +1031,11 @@ nts_it_write_positive_cardinal(
         return;
     }
 
-    count = nts_it_split_groups(_mag,
-                                groups);
+    unsigned groups[7];  // filled before it is read
+    unsigned count = nts_it_split_groups(_mag,
+                                         groups);
 
-    for (i = count; i-- > 2u;)
+    for (unsigned i = count; i-- > 2u;)
     {
         unsigned group = groups[i];
 
@@ -1154,7 +1141,6 @@ nts_it_put_big_count(
     unsigned _index
 )
 {
-    char   tmp[512];
     size_t n = 0u;
 
     if (_count == 1u)
@@ -1172,6 +1158,7 @@ nts_it_put_big_count(
         return;
     }
 
+    char tmp[512];  // filled before it is read
     n = nts_it_build_under_million_cardinal(tmp,
                                             sizeof(tmp),
                                             _count,
@@ -1215,15 +1202,7 @@ nts_it_write_positive_ordinal_rec(
     uint64_t _mag
 )
 {
-    unsigned groups[7];
-    unsigned count;
-    unsigned top;
-    unsigned k;
     uint64_t base = 1u;
-    uint64_t high_value;
-    uint64_t low_value;
-    char tmp[512];
-    size_t n;
 
     if (_mag == 0u)
     {
@@ -1235,6 +1214,8 @@ nts_it_write_positive_ordinal_rec(
         return;
     }
 
+    char   tmp[512];  // filled before it is read
+    size_t n = 0u;
     if (_mag < UINT64_C(1000000))
     {
         n = nts_it_build_under_million_ordinal(tmp,
@@ -1249,11 +1230,12 @@ nts_it_write_positive_ordinal_rec(
         return;
     }
 
+    unsigned groups[7];  // filled before it is read
     // a million or more: the highest group that is not 0, at least the
     // millions', with its big word, then the rest
-    count = nts_it_split_groups(_mag,
-                                groups);
-    top   = count - 1u;
+    unsigned count = nts_it_split_groups(_mag,
+                                         groups);
+    unsigned top   = count - 1u;
 
     while ( (top > 0u) &&
             (groups[top] == 0u) )
@@ -1261,13 +1243,13 @@ nts_it_write_positive_ordinal_rec(
         --top;
     }
 
-    for (k = 0u; k < top; ++k)
+    for (unsigned k = 0u; k < top; ++k)
     {
         base *= UINT64_C(1000);
     }
 
-    high_value = _mag / base;
-    low_value  = _mag % base;
+    uint64_t high_value = _mag / base;
+    uint64_t low_value  = _mag % base;
 
     // nothing below it: the big word is the ordinal, "duemilionesimo"
     if (low_value == 0u)
@@ -1329,7 +1311,6 @@ nts_it_cardinal_i64_raw(
 )
 {
     size_t total = 0u;
-    uint64_t mag;
 
     (void)_flags;
 
@@ -1342,7 +1323,7 @@ nts_it_cardinal_i64_raw(
                        5u);
     }
 
-    mag = nts_it_abs_i64(_value);
+    uint64_t mag = nts_it_abs_i64(_value);
     nts_it_write_positive_cardinal(_dst,
                                    _dst_cap,
                                    &total,
@@ -1375,7 +1356,6 @@ nts_it_ordinal_i64_raw(
 )
 {
     size_t total = 0u;
-    uint64_t mag;
 
     (void)_flags;
 
@@ -1388,7 +1368,7 @@ nts_it_ordinal_i64_raw(
                        5u);
     }
 
-    mag = nts_it_abs_i64(_value);
+    uint64_t mag = nts_it_abs_i64(_value);
     nts_it_write_positive_ordinal_rec(_dst,
                                       _dst_cap,
                                       &total,
@@ -1421,10 +1401,9 @@ nts_it_ordinal_abbrev_i64_raw(
     unsigned _flags
 )
 {
-    char digits[32];
-    size_t n = 0u;
-    size_t total = 0u;
-    uint64_t mag = nts_it_abs_i64(_value);
+    size_t   n     = 0u;
+    size_t   total = 0u;
+    uint64_t mag   = nts_it_abs_i64(_value);
 
     if (_value < 0)
     {
@@ -1435,6 +1414,7 @@ nts_it_ordinal_abbrev_i64_raw(
                        5u);
     }
 
+    char digits[32] = { 0 };
     do
     {
         digits[n++] = (char)('0' + (unsigned)(mag % 10u));

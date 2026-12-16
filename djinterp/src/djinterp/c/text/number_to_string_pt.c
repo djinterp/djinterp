@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/number_to_string_pt.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_pt.h"  // corresponding header
 // std
@@ -452,9 +452,6 @@ nts_pt_write_sub100_cardinal(
     unsigned _value
 )
 {
-    unsigned tens;
-    unsigned ones;
-
     if (_value < 20u)
     {
         nts_pt_put_word(_dst,
@@ -465,8 +462,8 @@ nts_pt_write_sub100_cardinal(
         return;
     }
 
-    tens = _value / 10u;
-    ones = _value % 10u;
+    unsigned tens = _value / 10u;
+    unsigned ones = _value % 10u;
 
     nts_pt_put_word(_dst,
                     _dst_cap,
@@ -510,9 +507,6 @@ nts_pt_write_triplet_cardinal(
     unsigned _value
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-
     if (_value == 0u)
     {
         return;
@@ -539,8 +533,8 @@ nts_pt_write_triplet_cardinal(
         return;
     }
 
-    hundreds = _value / 100u;
-    rem      = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
     nts_pt_put_word(_dst,
                     _dst_cap,
@@ -580,9 +574,6 @@ nts_pt_write_sub100_ordinal(
     unsigned _value
 )
 {
-    unsigned tens;
-    unsigned ones;
-
     if (_value < 20u)
     {
         nts_pt_put_word(_dst,
@@ -593,8 +584,8 @@ nts_pt_write_sub100_ordinal(
         return;
     }
 
-    tens = _value / 10u;
-    ones = _value % 10u;
+    unsigned tens = _value / 10u;
+    unsigned ones = _value % 10u;
 
     nts_pt_put_word(_dst,
                     _dst_cap,
@@ -633,9 +624,6 @@ nts_pt_write_triplet_ordinal(
     unsigned _value
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-
     if (_value == 0u)
     {
         return;
@@ -651,8 +639,8 @@ nts_pt_write_triplet_ordinal(
         return;
     }
 
-    hundreds = _value / 100u;
-    rem      = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
     nts_pt_put_word(_dst,
                     _dst_cap,
@@ -686,9 +674,7 @@ nts_pt_has_lower_nonzero(
     unsigned       _idx
 )
 {
-    unsigned i;
-
-    for (i = 0u; i < _idx; ++i)
+    for (unsigned i = 0u; i < _idx; ++i)
     {
         if (_groups[i] != 0u)
         {
@@ -961,9 +947,8 @@ nts_pt_write_grouped_uint(
     int      _group_dots
 )
 {
-    char rev[32];
-    size_t n = 0u;
-    size_t total = 0u;
+    size_t   n               = 0u;
+    size_t   total           = 0u;
     unsigned digits_in_group = 0u;
 
     if (_value == 0u)
@@ -981,6 +966,7 @@ nts_pt_write_grouped_uint(
         return 1u;
     }
 
+    char rev[32] = { 0 };
     while (_value != 0u)
     {
         if ( (_group_dots) &&
@@ -1030,10 +1016,8 @@ nts_pt_cardinal_i64_raw(
 )
 {
     unsigned groups[7] = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
-    unsigned count;
-    unsigned idx;
-    size_t total = 0u;
-    int first = 1;
+    size_t   total     = 0u;
+    int      first     = 1;
 
     (void)_flags;
 
@@ -1046,8 +1030,8 @@ nts_pt_cardinal_i64_raw(
                        6u);
     }
 
-    count = nts_pt_split_groups(nts_pt_abs_i64(_value),
-                                groups);
+    unsigned count = nts_pt_split_groups(nts_pt_abs_i64(_value),
+                                         groups);
 
     if ( (count == 1u) &&
          (groups[0] == 0u) )
@@ -1063,7 +1047,7 @@ nts_pt_cardinal_i64_raw(
         return total;
     }
 
-    for (idx = count; idx-- != 0u;)
+    for (unsigned idx = count; idx-- != 0u;)
     {
         if (groups[idx] == 0u)
         {
@@ -1125,12 +1109,10 @@ nts_pt_ordinal_i64_raw(
 )
 {
     unsigned groups[7] = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
-    unsigned count;
-    unsigned idx;
-    unsigned nonzero = 0u;
-    unsigned top_idx = 0u;
-    size_t total = 0u;
-    int first = 1;
+    unsigned nonzero   = 0u;
+    unsigned top_idx   = 0u;
+    size_t   total     = 0u;
+    int      first     = 1;
 
     (void)_flags;
 
@@ -1143,8 +1125,8 @@ nts_pt_ordinal_i64_raw(
                        6u);
     }
 
-    count = nts_pt_split_groups(nts_pt_abs_i64(_value),
-                                groups);
+    unsigned count = nts_pt_split_groups(nts_pt_abs_i64(_value),
+                                         groups);
 
     if ( (count == 1u) &&
          (groups[0] == 0u) )
@@ -1160,7 +1142,7 @@ nts_pt_ordinal_i64_raw(
         return total;
     }
 
-    for (idx = count; idx-- != 0u;)
+    for (unsigned idx = count; idx-- != 0u;)
     {
         if (groups[idx] != 0u)
         {
@@ -1186,7 +1168,7 @@ nts_pt_ordinal_i64_raw(
         return total;
     }
 
-    for (idx = top_idx + 1u; idx-- != 0u;)
+    for (unsigned idx = top_idx + 1u; idx-- != 0u;)
     {
         if (groups[idx] == 0u)
         {

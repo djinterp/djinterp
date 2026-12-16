@@ -23,7 +23,7 @@
 * path:      /src/djinterp/c/text/ostream_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_template.h"  // corresponding header
 // std
@@ -778,9 +778,8 @@ d_ostream_spec_parse(
     size_t                  _size
 )
 {
-    struct dj_ostream_spec spec;
-    size_t                 at = 0u;
-    size_t                 stop = 0u;
+    size_t at   = 0u;
+    size_t stop = 0u;
 
     if ( (_spec == NULL) ||
          ( (_text == NULL) &&
@@ -790,6 +789,7 @@ d_ostream_spec_parse(
     }
 
     d_ostream_spec_init(_spec);
+    struct dj_ostream_spec spec;  // filled before it is read
     d_ostream_spec_init(&spec);
 
     // !conv and its UTF-8 choice, up to ':' or the end
@@ -1006,7 +1006,6 @@ d_internal_template_utf8_length(
     unsigned char       low  = 0x80u;
     unsigned char       high = 0xBFu;
     size_t              need = 0u;
-    size_t              i;
 
     if (lead < 0x80u)
     {
@@ -1040,6 +1039,7 @@ d_internal_template_utf8_length(
         return 0u;
     }
 
+    size_t i = 0u;
     for (i = 1u;
          ( (i <= need) &&
            (i < _size) );
@@ -1164,9 +1164,8 @@ d_internal_template_convert_text(
                              : 0;
     const int32_t utf8   = ( (_convert == D_OSTREAM_CONVERT_JSON) ||
                              (_convert == D_OSTREAM_CONVERT_XML) ) ? 1 : 0;
-    char          buffer[8];
-    size_t        run = 0u;
-    size_t        i   = 0u;
+    size_t        run    = 0u;
+    size_t        i      = 0u;
 
     // raw text is one run
     if (_convert == D_OSTREAM_CONVERT_RAW)
@@ -1185,6 +1184,7 @@ d_internal_template_convert_text(
                                  1u);
     }
 
+    char buffer[8];  // filled before it is read
     while (i < _size)
     {
         const unsigned char c           = (unsigned char)_text[i];
@@ -1309,7 +1309,6 @@ d_internal_template_pad(
     const size_t pad = (_spec->width > _width)
                            ? ((size_t)_spec->width - _width)
                            : 0u;
-    size_t       count;
 
     // left: all of it before; right: all of it after; center: split
     if (pad == 0u)
@@ -1317,6 +1316,7 @@ d_internal_template_pad(
         return;
     }
 
+    size_t count = 0u;
     switch (_align)
     {
         case D_OSTREAM_ALIGN_RIGHT:
@@ -1439,8 +1439,7 @@ d_internal_template_digits(
 )
 {
     const char* const digits = (_upper != 0) ? DIGITS_UPPER : DIGITS_LOWER;
-    uint32_t          limbs[4];
-    size_t            count = 0u;
+    size_t            count  = 0u;
 
     // a magnitude that fits 32 bits, the usual one, divides directly
     if (_high == 0u)
@@ -1457,10 +1456,11 @@ d_internal_template_digits(
         return count;
     }
 
-    limbs[0] = _high >> 16;
-    limbs[1] = _high & 0xFFFFu;
-    limbs[2] = _low >> 16;
-    limbs[3] = _low & 0xFFFFu;
+    uint32_t limbs[4] = { 0 };
+    limbs[0]          = _high >> 16;
+    limbs[1]          = _high & 0xFFFFu;
+    limbs[2]          = _low >> 16;
+    limbs[3]          = _low & 0xFFFFu;
 
     // one digit per pass, until every limb is zero
     do
@@ -1780,9 +1780,8 @@ d_internal_template_zeros(
     size_t                                    _width
 )
 {
-    struct dj_internal_template_emitter counter;
-    size_t                              width = _width;
-    size_t                              zeros = 0u;
+    size_t width = _width;
+    size_t zeros = 0u;
 
     if ( ((_spec->flags & D_OSTREAM_SPEC_ZERO) == 0u) ||
          (_spec->align != D_OSTREAM_ALIGN_DEFAULT) )
@@ -1790,6 +1789,7 @@ d_internal_template_zeros(
         return 0u;
     }
 
+    struct dj_internal_template_emitter counter = { 0 };
     // a separator's own width, a quote in it doubled
     counter.os    = NULL;
     counter.count = 0u;
@@ -1832,14 +1832,13 @@ d_internal_template_write_number(
     struct dj_internal_template_number* _number
 )
 {
-    struct dj_internal_template_emitter emitter;
-    struct dj_internal_template_emitter counter;
-    size_t                              zeros = 0u;
-    const int32_t                       align = (_spec->align ==
-                                                 D_OSTREAM_ALIGN_DEFAULT)
-                                                    ? D_OSTREAM_ALIGN_RIGHT
-                                                    : (int32_t)_spec->align;
+    size_t        zeros = 0u;
+    const int32_t align = (_spec->align ==
+                           D_OSTREAM_ALIGN_DEFAULT)
+                              ? D_OSTREAM_ALIGN_RIGHT
+                              : (int32_t)_spec->align;
 
+    struct dj_internal_template_emitter counter = { 0 };
     // measured, zero-padded; measured again if the zeros made it quoted
     for (int32_t pass = 0; pass < 2; ++pass)
     {
@@ -1865,8 +1864,8 @@ d_internal_template_write_number(
         _number->quote = 1;
     }
 
-    emitter.os    = _os;
-    emitter.count = 0u;
+    struct dj_internal_template_emitter emitter = { .os    = _os,
+                                                    .count = 0u };
 
     // zeros fill the width; else the fill pads around it
     if (zeros != 0u)
@@ -2026,21 +2025,18 @@ d_internal_template_write_integer(
     const struct dj_ostream_grouping* _grouping
 )
 {
-    char                               buffer[
-                                           D_INTERNAL_TEMPLATE_NUMBER_BUFFER];
-    char* const                        end    = buffer + sizeof(buffer);
-    const int32_t                      json   = (_spec->convert ==
-                                                 D_OSTREAM_CONVERT_JSON);
-    const int32_t                      type   = (json != 0)
-                                                    ? 'd'
-                                                    : (int32_t)_spec->type;
-    const char*                        prefix = "";
-    const uint32_t                     base   =
+    char buffer[D_INTERNAL_TEMPLATE_NUMBER_BUFFER] = { 0 };
+    char* const            end    = buffer + sizeof(buffer);
+    const int32_t          json   = (_spec->convert ==
+                                     D_OSTREAM_CONVERT_JSON);
+    const int32_t          type   = (json != 0)
+                                        ? 'd'
+                                        : (int32_t)_spec->type;
+    const char*            prefix = "";
+    const uint32_t         base   =
         d_internal_template_base_of(type,
                                     &prefix);
-    struct dj_ostream_spec             spec   = *_spec;
-    struct dj_internal_template_number number;
-    struct dj_ostream_grouping         scratch;
+    struct dj_ostream_spec spec   = *_spec;
 
     const size_t count = d_internal_template_digits(
                              end,
@@ -2086,15 +2082,19 @@ d_internal_template_write_integer(
         *--start = ' ';
     }
 
-    number.head       = start;
-    number.head_size  = (size_t)(end - start) - count;
-    number.digits     = end - count;
-    number.count      = count;
-    number.point      = NULL;
-    number.point_size = 0u;
-    number.tail       = "";
-    number.tail_size  = 0u;
+    struct dj_internal_template_number number =
+        {
+            .head       = start,
+            .head_size  = (size_t)(end - start) - count,
+            .digits     = end - count,
+            .count      = count,
+            .point      = NULL,
+            .point_size = 0u,
+            .tail       = "",
+            .tail_size  = 0u
+        };
 
+    struct dj_ostream_grouping scratch;  // filled before it is read
     if (d_internal_template_grouped(&spec,
                                     _grouping,
                                     &scratch,
@@ -2139,8 +2139,8 @@ d_internal_template_real_text(
     size_t  _capacity
 )
 {
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
+    struct dj_ostream       os;     // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
 
     (void)d_ostream_init_fixed(&os,
                                &fixed,
@@ -2179,7 +2179,6 @@ d_internal_template_reads_back(
     double      _value
 )
 {
-    char                      local[64];
     const struct lconv* const conv  = localeconv();
     const char* const         point = ( (conv != NULL)                &&
                                         (conv->decimal_point != NULL) &&
@@ -2191,6 +2190,7 @@ d_internal_template_reads_back(
     size_t                    out   = 0u;
     char*                     end   = NULL;
 
+    char local[64] = { 0 };
     for (size_t i = 0u; i < _size; ++i)
     {
         const size_t take = (_text[i] == '.') ? width : 1u;
@@ -2325,11 +2325,11 @@ d_internal_template_real_in_full(
     size_t _capacity
 )
 {
-    char              wide[40];
     const char* const exponent = (const char*)memchr(_text,
                                                      'e',
                                                      _size);
 
+    char wide[40] = { 0 };
     if ( (exponent != NULL)                         &&
          ((size_t)(exponent - _text) + 4u == _size) &&
          (exponent[1] == '+') )
@@ -2499,12 +2499,10 @@ d_internal_template_real_body(
     size_t                        _capacity
 )
 {
-    struct dj_ostream       local;
-    struct dj_ostream_fixed fixed;
-    const int32_t           json      = (_spec->convert ==
-                                         D_OSTREAM_CONVERT_JSON);
-    char                    style     = 'g';
-    int32_t                 precision = -1;
+    const int32_t json      = (_spec->convert ==
+                               D_OSTREAM_CONVERT_JSON);
+    char          style     = 'g';
+    int32_t       precision = -1;
 
     // printf's style, and the precision; JSON's default is below
     if ( (_spec->type == 'f') ||
@@ -2535,6 +2533,8 @@ d_internal_template_real_body(
                                              _capacity);
     }
 
+    struct dj_ostream       local;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
     (void)d_ostream_init_fixed(&local,
                                &fixed,
                                _text,
@@ -2574,9 +2574,7 @@ d_internal_template_real_grouped(
     size_t                            _lead
 )
 {
-    struct dj_internal_template_number number;
-    struct dj_ostream_grouping         scratch;
-    size_t                             at = _lead;
+    size_t at = _lead;
 
     // the integer digits, then a point and what follows it, or an exponent
     while ( (at < _size)       &&
@@ -2586,14 +2584,14 @@ d_internal_template_real_grouped(
         ++at;
     }
 
-    number.head       = _body;
-    number.head_size  = _lead;
-    number.digits     = _body + _lead;
-    number.count      = at - _lead;
-    number.point      = NULL;
-    number.point_size = 0u;
-    number.tail       = _body + at;
-    number.tail_size  = _size - at;
+    struct dj_internal_template_number number = { .head       = _body,
+                                                  .head_size  = _lead,
+                                                  .digits     = _body + _lead,
+                                                  .count      = at - _lead,
+                                                  .point      = NULL,
+                                                  .point_size = 0u,
+                                                  .tail       = _body + at,
+                                                  .tail_size  = _size - at };
 
     if ( (at < _size) &&
          (_body[at] == '.') )
@@ -2604,6 +2602,7 @@ d_internal_template_real_grouped(
         number.tail_size  = _size - at - 1u;
     }
 
+    struct dj_ostream_grouping scratch;  // filled before it is read
     if ( (number.count == 0u) ||
          (d_internal_template_grouped(_spec,
                                       _grouping,
@@ -2639,11 +2638,11 @@ d_internal_template_write_real(
     const struct dj_ostream_grouping* _grouping
 )
 {
-    char                   buffer[D_INTERNAL_TEMPLATE_REAL_BUFFER];
     struct dj_ostream_spec spec = *_spec;
     const int32_t          json = (_spec->convert == D_OSTREAM_CONVERT_JSON);
     size_t                 lead = 0u;
 
+    char buffer[D_INTERNAL_TEMPLATE_REAL_BUFFER];  // filled before it is read
     // one byte kept in front for a '+' or ' ' sign
     size_t      size = d_internal_template_real_body(_value,
                                                      _spec,
@@ -2778,13 +2777,12 @@ d_internal_template_write_text(
     const struct dj_ostream_spec* _spec
 )
 {
-    struct dj_internal_template_emitter emitter;
-    const int32_t                       align = (_spec->align ==
-                                                 D_OSTREAM_ALIGN_DEFAULT)
-                                                   ? D_OSTREAM_ALIGN_LEFT
-                                                   : (int32_t)_spec->align;
-    size_t                              size  = _size;
-    size_t                              width = 0u;
+    const int32_t align = (_spec->align ==
+                           D_OSTREAM_ALIGN_DEFAULT)
+                             ? D_OSTREAM_ALIGN_LEFT
+                             : (int32_t)_spec->align;
+    size_t        size  = _size;
+    size_t        width = 0u;
 
     // precision cuts the text itself, before it is converted
     if (_spec->precision != D_OSTREAM_SPEC_NO_PRECISION)
@@ -2821,8 +2819,8 @@ d_internal_template_write_text(
         return;
     }
 
-    emitter.os    = _os;
-    emitter.count = 0u;
+    struct dj_internal_template_emitter emitter = { .os    = _os,
+                                                    .count = 0u };
 
     // no width: one pass, straight onto the stream
     if (_spec->width == 0u)
@@ -2844,10 +2842,8 @@ d_internal_template_write_text(
     }
     else
     {
-        struct dj_internal_template_emitter counter;
-
-        counter.os    = NULL;
-        counter.count = 0u;
+        struct dj_internal_template_emitter counter = { .os    = NULL,
+                                                        .count = 0u };
         d_internal_template_convert_text(&counter,
                                          (int32_t)_spec->convert,
                                          _text,
@@ -2990,7 +2986,6 @@ d_ostream_write_value_l(
     const struct dj_ostream_grouping* _grouping
 )
 {
-    struct dj_ostream_spec        defaults;
     const struct dj_ostream_value none = d_ostream_value_none();
 
     if (_os == NULL)
@@ -2998,6 +2993,7 @@ d_ostream_write_value_l(
         return 0;
     }
 
+    struct dj_ostream_spec defaults;  // filled before it is read
     d_ostream_spec_init(&defaults);
     d_internal_template_write(_os,
                               (_value != NULL) ? _value : &none,
@@ -3100,10 +3096,8 @@ d_internal_template_op(
     int32_t _code
 )
 {
-    struct dj_ostream_template_op op;
-
-    op.operand         = 0u;
-    op.extent          = 0u;
+    struct dj_ostream_template_op op = { .operand = 0u,
+                                         .extent  = 0u };
     d_ostream_spec_init(&op.spec);
     op.width_field     = (uint16_t)D_OSTREAM_TEMPLATE_NO_FIELD;
     op.precision_field = (uint16_t)D_OSTREAM_TEMPLATE_NO_FIELD;
@@ -3617,8 +3611,6 @@ d_ostream_template_compile(
     struct dj_ostream_template_error* _error
 )
 {
-    struct dj_internal_template_compiler compiler;
-
     if (_error != NULL)
     {
         _error->offset = 0u;
@@ -3660,14 +3652,14 @@ d_ostream_template_compile(
         return D_OSTREAM_TEMPLATE_INVALID;
     }
 
-    compiler.source   = _source;
-    compiler.ops      = _ops;
-    compiler.capacity = _capacity;
-    compiler.count    = 0u;
-    compiler.lookup   = _lookup;
-    compiler.context  = _context;
-    compiler.error    = _error;
-    compiler.depth    = 0u;
+    struct dj_internal_template_compiler compiler = { .source   = _source,
+                                                      .ops      = _ops,
+                                                      .capacity = _capacity,
+                                                      .count    = 0u,
+                                                      .lookup   = _lookup,
+                                                      .context  = _context,
+                                                      .error    = _error,
+                                                      .depth    = 0u };
 
     int32_t status = d_internal_template_scan(&compiler);
 
@@ -3755,7 +3747,7 @@ d_internal_template_run_field(
     const struct dj_ostream_grouping*    _grouping
 )
 {
-    struct dj_ostream_value value;
+    struct dj_ostream_value value = { 0 };
 
     // a resolver that writes nothing leaves NONE, the only member read then
     value.kind = D_OSTREAM_VALUE_NONE;
@@ -3857,10 +3849,10 @@ d_ostream_template_render_l(
 
     while (pc < _template->count)
     {
-        const struct dj_ostream_template_op* const op = &_template->ops[pc];
-        struct dj_ostream_value                    value;
+        const struct dj_ostream_template_op* const op   = &_template->ops[pc];
         uint32_t                                   next = pc + 1u;
 
+        struct dj_ostream_value value = { 0 };
         switch (op->code)
         {
             case D_OSTREAM_TEMPLATE_LITERAL:
