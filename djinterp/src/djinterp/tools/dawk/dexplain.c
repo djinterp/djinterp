@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/dawk/dexplain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dexplain.h"  // corresponding header
 // std
@@ -4715,10 +4715,10 @@ d_internal_most_given(
 
     for (size_t at = 0u; at < (4u + _node->count); ++at)
     {
-        const size_t below = d_internal_most_given(
-                                 (at < 4u) ? fixed[at]
-                                           : _node->list[at - 4u],
-                                 _name);
+        const size_t below =
+            d_internal_most_given((at < 4u) ? fixed[at]
+                                            : _node->list[at - 4u],
+                                  _name);
 
         most = (below > most) ? below : most;
     }

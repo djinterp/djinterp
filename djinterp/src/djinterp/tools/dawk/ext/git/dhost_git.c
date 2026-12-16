@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dhost_git.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dhost_git.h"  // corresponding header
 // std
@@ -1595,12 +1595,12 @@ d_internal_git_problem(
     static const char* const  fields[] = { "line", "what" };
     struct dj_host_git* const host     = _user;
     size_t                    index    = 0u;
-    const struct dj_git_doc*  doc      = d_internal_record(
-                                             host,
-                                             _args[0],
-                                             _args[1],
-                                             d_internal_problems_of,
-                                             &index);
+    const struct dj_git_doc*  doc      =
+        d_internal_record(host,
+                          _args[0],
+                          _args[1],
+                          d_internal_problems_of,
+                          &index);
 
     (void)_count;
     (void)_problem;
@@ -1844,9 +1844,9 @@ d_internal_change_line(
                                                         index - 1u));
     }
 
-    char* const text = d_internal_copy(
-                           _args[(_change == D_INTERNAL_LINE_ADD) ? 1 : 2],
-                           NULL);
+    char* const text =
+        d_internal_copy(_args[(_change == D_INTERNAL_LINE_ADD) ? 1 : 2],
+                        NULL);
     size_t      made = D_GIT_TEXT_NONE;
 
     // a line made, or replaced
@@ -2104,12 +2104,12 @@ d_internal_git_pattern(
                                            "states" };
     struct dj_host_git* const host     = _user;
     size_t                    index    = 0u;
-    const struct dj_git_doc*  doc      = d_internal_record(
-                                             host,
-                                             _args[0],
-                                             _args[1],
-                                             d_internal_patterns_of,
-                                             &index);
+    const struct dj_git_doc*  doc      =
+        d_internal_record(host,
+                          _args[0],
+                          _args[1],
+                          d_internal_patterns_of,
+                          &index);
 
     (void)_count;
     (void)_problem;
@@ -2213,12 +2213,12 @@ d_internal_git_state(
     static const char* const  fields[] = { "name", "state", "value", "text" };
     struct dj_host_git* const host     = _user;
     size_t                    index    = 0u;
-    const struct dj_git_doc*  doc      = d_internal_record(
-                                             host,
-                                             _args[0],
-                                             _args[1],
-                                             d_internal_patterns_of,
-                                             &index);
+    const struct dj_git_doc*  doc      =
+        d_internal_record(host,
+                          _args[0],
+                          _args[1],
+                          d_internal_patterns_of,
+                          &index);
     const size_t              nth      = d_internal_index(_args[2]);
 
     (void)_count;
@@ -2654,12 +2654,12 @@ d_internal_git_section(
                                            "first" };
     struct dj_host_git* const host     = _user;
     size_t                    index    = 0u;
-    const struct dj_git_doc*  doc      = d_internal_record(
-                                             host,
-                                             _args[0],
-                                             _args[1],
-                                             d_internal_sections_of,
-                                             &index);
+    const struct dj_git_doc*  doc      =
+        d_internal_record(host,
+                          _args[0],
+                          _args[1],
+                          d_internal_sections_of,
+                          &index);
 
     (void)_count;
     (void)_problem;
@@ -2781,12 +2781,12 @@ d_internal_git_entry(
                                            "last_line", "section", "text" };
     struct dj_host_git* const host     = _user;
     size_t                    index    = 0u;
-    const struct dj_git_doc*  doc      = d_internal_record(
-                                             host,
-                                             _args[0],
-                                             _args[1],
-                                             d_internal_entries_of,
-                                             &index);
+    const struct dj_git_doc*  doc      =
+        d_internal_record(host,
+                          _args[0],
+                          _args[1],
+                          d_internal_entries_of,
+                          &index);
 
     (void)_count;
     (void)_problem;
@@ -7649,8 +7649,8 @@ d_host_git_install(
 )
 {
     size_t                                   count     = 0;
-    const struct dj_awk_host_function* const functions = d_internal_functions(
-                                                             &count);
+    const struct dj_awk_host_function* const functions =
+        d_internal_functions(&count);
 
     // parameter validation first
     if ( (!_host) ||

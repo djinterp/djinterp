@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_doc.h"  // corresponding header
 // std
@@ -2462,9 +2462,9 @@ d_internal_add_place(
 )
 {
     const struct dj_git_text* const text    = &_doc->records;
-    const size_t                    section = d_internal_last_section(
-                                                  text,
-                                                  _key->prefix.text);
+    const size_t                    section =
+        d_internal_last_section(text,
+                                _key->prefix.text);
 
     // the end of the file for a new section; else after the section's last
     if (section == D_GIT_TEXT_NONE)

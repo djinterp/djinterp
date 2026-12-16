@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_doc.h"  // corresponding header
 // std
@@ -1445,11 +1445,11 @@ d_internal_raw_is(
     }
 
     const struct dj_ninja_value* const value = &_ninja->values[_value];
-    const bool                         same  = d_internal_same_text(
-        &_ninja->text[value->start],
-        value->end - value->start,
-        text.text,
-        text.length);
+    const bool                         same  =
+        d_internal_same_text(&_ninja->text[value->start],
+                             value->end - value->start,
+                             text.text,
+                             text.length);
 
     d_internal_buffer_free(&text);
 

@@ -3546,10 +3546,10 @@ d_tests_try(
         const size_t      cut     = d_tests_random(6u);
         const size_t      end     = (start + cut < wiki->length)
                                         ? start + cut : wiki->length;
-        const char* const snippet = d_tests_pick(
-                                        dj_internal_snippets,
-                                        sizeof(dj_internal_snippets) /
-                                        sizeof(dj_internal_snippets[0]));
+        const char* const snippet =
+            d_tests_pick(dj_internal_snippets,
+                         sizeof(dj_internal_snippets) /
+                         sizeof(dj_internal_snippets[0]));
 
         return d_wiki_doc_splice(_doc,
                                  start,

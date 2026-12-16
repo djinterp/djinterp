@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dmsvs_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h"  // corresponding header
 // std
@@ -990,11 +990,11 @@ d_msvs_doc_set_attribute(
     }
 
     struct dj_internal_attribute attribute = {0};
-    const bool                   held      = d_internal_find_attribute(
-        _doc,
-        element,
-        _name,
-        &attribute);
+    const bool                   held      =
+        d_internal_find_attribute(_doc,
+                                  element,
+                                  _name,
+                                  &attribute);
     size_t                       length    = 0;
     char* const                  escaped   =
         d_internal_escaped(_value,

@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dhost_sln.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_sln.h"  // corresponding header
 // std
@@ -1385,9 +1385,9 @@ d_internal_sln_ensure(
                                     "SolutionConfigurationPlatforms") == 0);
     const bool   project  = (strcmp(_name,
                                     "ProjectConfigurationPlatforms") == 0);
-    const size_t configs  = d_internal_sln_section(
-        records,
-        "SolutionConfigurationPlatforms");
+    const size_t configs  =
+        d_internal_sln_section(records,
+                               "SolutionConfigurationPlatforms");
     const size_t extended = d_internal_sln_section(records,
                                                    "ExtensibilityGlobals");
     size_t       at       = records->global_close;
@@ -2003,9 +2003,9 @@ d_internal_lines_tidy(
     {
         const struct dj_msvs* const records = d_msvs_doc_records(_doc);
         struct dj_internal_span     span    = { 0u, 0u };
-        const size_t                nests   = d_internal_sln_section(
-            records,
-            "NestedProjects");
+        const size_t                nests   =
+            d_internal_sln_section(records,
+                                   "NestedProjects");
 
         // a section of dependencies with no line left in it
         for (size_t at = 0;
@@ -2087,9 +2087,9 @@ d_internal_lines_remove_project(
     spans[0].end   = records->projects[_project].end;
 
     size_t       count   = 1u;
-    const size_t configs = d_internal_sln_section(
-        records,
-        "ProjectConfigurationPlatforms");
+    const size_t configs =
+        d_internal_sln_section(records,
+                               "ProjectConfigurationPlatforms");
     const size_t nests   = d_internal_sln_section(records,
                                                   "NestedProjects");
 
@@ -2316,12 +2316,12 @@ d_internal_sln_remove_config(
     const size_t                capacity = (records->length / 2u) + 2u;
     struct dj_internal_span*    spans    = malloc(capacity * sizeof(*spans));
     size_t                      count    = 0;
-    const size_t                solution = d_internal_sln_section(
-        records,
-        "SolutionConfigurationPlatforms");
-    const size_t                projects = d_internal_sln_section(
-                                               records,
-                                               "ProjectConfigurationPlatforms");
+    const size_t                solution =
+        d_internal_sln_section(records,
+                               "SolutionConfigurationPlatforms");
+    const size_t                projects =
+        d_internal_sln_section(records,
+                               "ProjectConfigurationPlatforms");
 
     // the spans need room of their own
     if (!spans)
@@ -3099,12 +3099,12 @@ d_internal_sln_project(
     size_t                _capacity
 )
 {
-    const struct dj_msvs_doc* const     doc       = d_internal_solution(
-                                                        _user,
-                                                        _args[0]);
-    const struct dj_msvs_project* const project   = d_internal_project_of(
-                                                        doc,
-                                                        _args[1]);
+    const struct dj_msvs_doc* const     doc       =
+        d_internal_solution(_user,
+                            _args[0]);
+    const struct dj_msvs_project* const project   =
+        d_internal_project_of(doc,
+                              _args[1]);
     char                                field[16] = {0};
 
     (void)_count;
@@ -3269,9 +3269,9 @@ d_internal_sln_dependency(
 {
     const struct dj_msvs_doc* const     doc     = d_internal_solution(_user,
                                                                       _args[0]);
-    const struct dj_msvs_project* const project = d_internal_project_of(
-        doc,
-        _args[1]);
+    const struct dj_msvs_project* const project =
+        d_internal_project_of(doc,
+                              _args[1]);
     const size_t                        which   = d_internal_number(_args[2]);
 
     (void)_count;
@@ -3468,9 +3468,9 @@ d_internal_sln_add_project(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc                     = d_internal_solution(
-                                                            _user,
-                                                            _args[0]);
+    struct dj_msvs_doc* const doc                     =
+        d_internal_solution(_user,
+                            _args[0]);
     char                      path[D_INTERNAL_PATH]   = {0};
     char                      folder[D_INTERNAL_PATH] = {0};
     char                      id[64]                  = "";
@@ -3570,9 +3570,9 @@ d_internal_sln_remove_project(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc                   = d_internal_solution(
-                                                          _user,
-                                                          _args[0]);
+    struct dj_msvs_doc* const doc                   =
+        d_internal_solution(_user,
+                            _args[0]);
     char                      path[D_INTERNAL_PATH] = {0};
 
     (void)_count;
@@ -3652,9 +3652,9 @@ d_internal_sln_add_folder_fn(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc                     = d_internal_solution(
-                                                            _user,
-                                                            _args[0]);
+    struct dj_msvs_doc* const doc                     =
+        d_internal_solution(_user,
+                            _args[0]);
     char                      folder[D_INTERNAL_PATH] = {0};
     char                      id[37]                  = {0};
 
@@ -3984,9 +3984,9 @@ d_internal_sln_add_config_fn(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc                     = d_internal_solution(
-                                                            _user,
-                                                            _args[0]);
+    struct dj_msvs_doc* const doc                     =
+        d_internal_solution(_user,
+                            _args[0]);
     char                      config[D_INTERNAL_PATH] = {0};
 
     (void)_count;
@@ -4121,9 +4121,9 @@ d_internal_sln_remove_config_fn(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc                     = d_internal_solution(
-                                                            _user,
-                                                            _args[0]);
+    struct dj_msvs_doc* const doc                     =
+        d_internal_solution(_user,
+                            _args[0]);
     char                      config[D_INTERNAL_PATH] = {0};
 
     (void)_count;

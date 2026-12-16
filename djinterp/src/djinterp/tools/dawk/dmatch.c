@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dmatch.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
@@ -1276,9 +1276,9 @@ d_match_index_new(
 
             for (uint32_t which = 0u; which < rule->selector_count; ++which)
             {
-                const uint32_t type = d_internal_subject_type(
-                    _sheet,
-                    rule->first_selector + which);
+                const uint32_t type =
+                    d_internal_subject_type(_sheet,
+                                            rule->first_selector + which);
                 bool           seen = false;
 
                 // a type two selectors share is one bucket entry

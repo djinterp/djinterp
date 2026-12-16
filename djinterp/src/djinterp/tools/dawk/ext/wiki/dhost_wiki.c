@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dhost_wiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dhost_wiki.h"  // corresponding header
 // std
@@ -670,13 +670,13 @@ d_internal_wiki_save(
                                host->error);
     }
 
-    const enum dj_wiki_saved saved = d_wiki_doc_save(
-        doc,
-        (_count > 1u)
-            ? d_internal_text(_args[1])
-            : NULL,
-        why,
-        sizeof(why));
+    const enum dj_wiki_saved saved =
+        d_wiki_doc_save(doc,
+                        (_count > 1u)
+                            ? d_internal_text(_args[1])
+                            : NULL,
+                        why,
+                        sizeof(why));
 
     // why it could not be written
     if (saved == D_WIKI_SAVE_FAILED)
@@ -5785,8 +5785,8 @@ d_host_wiki_install(
 )
 {
     size_t                                   count     = 0;
-    const struct dj_awk_host_function* const functions = d_internal_functions(
-                                                             &count);
+    const struct dj_awk_host_function* const functions =
+        d_internal_functions(&count);
 
     // parameter validation first
     if ( (!_host) ||

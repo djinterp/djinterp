@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake_doc.h"  // corresponding header
 // std
@@ -1559,20 +1559,20 @@ d_internal_words_back(
 {
     struct dj_make_span old_words[D_INTERNAL_WORDS] = {0};
     struct dj_make_span new_words[D_INTERNAL_WORDS] = {0};
-    const size_t        old_count                   = d_make_words(
-        &_doc->records,
-        d_internal_part_of(&_doc->records
-                                .statements[_statement],
-                           _change->part),
-        old_words,
-        D_INTERNAL_WORDS);
-    const size_t        new_count                   = d_make_words(
-        &_candidate->records,
-        d_internal_part_of(&_candidate->records
-                                .statements[_statement],
-                           _change->part),
-        new_words,
-        D_INTERNAL_WORDS);
+    const size_t        old_count                   =
+        d_make_words(&_doc->records,
+                     d_internal_part_of(&_doc->records
+                                             .statements[_statement],
+                                        _change->part),
+                     old_words,
+                     D_INTERNAL_WORDS);
+    const size_t        new_count                   =
+        d_make_words(&_candidate->records,
+                     d_internal_part_of(&_candidate->records
+                                             .statements[_statement],
+                                        _change->part),
+                     new_words,
+                     D_INTERNAL_WORDS);
     const size_t        length                      = strlen(_change->written);
 
     // as many words as asked, all of them seen
@@ -1927,11 +1927,11 @@ d_make_doc_remove_word(
 
     const struct dj_make_statement* const rule  =
         &_doc->records.statements[_statement];
-    const size_t                          count = d_make_words(
-                                                      &_doc->records,
-                                                      part,
-                                                      words,
-                                                      D_INTERNAL_WORDS);
+    const size_t                          count =
+        d_make_words(&_doc->records,
+                     part,
+                     words,
+                     D_INTERNAL_WORDS);
 
     // a table of the refusals: a word the part has not, the last target
     if ( (_word >= count) ||

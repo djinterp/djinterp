@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_story.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_story.h"  // corresponding header
 // std
@@ -3272,10 +3272,10 @@ d_internal_story_layer_name(
         return false;
     }
 
-    const char* const name = d_story_layer_name(
-                                 host->story,
-                                 d_internal_index(_args[0]),
-                                 d_internal_layer_index(_args[1]));
+    const char* const name =
+        d_story_layer_name(host->story,
+                           d_internal_index(_args[0]),
+                           d_internal_layer_index(_args[1]));
 
     return d_awk_value_set_input(_out,
                                  name,

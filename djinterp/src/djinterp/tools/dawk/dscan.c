@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/dawk/dscan.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dscan.h"  // corresponding header
 // djinterp
@@ -172,10 +172,10 @@ d_internal_scan_report(
     {
         report.span.line   = d_internal_scan_u32((size_t)base.line +
                                                  _end->line - 1u);
-        report.span.column = d_internal_scan_u32(
-                                 (_end->line == 1u)
-                                 ? ((size_t)base.column + _end->column - 1u)
-                                 : _end->column);
+        report.span.column =
+            d_internal_scan_u32((_end->line == 1u)
+                                ? ((size_t)base.column + _end->column - 1u)
+                                : _end->column);
     }
 
     (void)d_parse_diag_report(_diag,

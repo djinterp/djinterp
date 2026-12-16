@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/dtokens.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"  // corresponding header
 // std
@@ -2253,9 +2253,9 @@ d_internal_moved_step(
     size_t                    _c
 )
 {
-    const struct dj_token* const    token = d_internal_moved_token(
-        &_moved->before,
-        _c);
+    const struct dj_token* const    token =
+        d_internal_moved_token(&_moved->before,
+                               _c);
     struct dj_internal_frame* const top   = &_stack[*_depth - 1u];
     const char                      opens = d_internal_moved_opens(token);
 
@@ -2599,8 +2599,8 @@ d_internal_moved_expect_bracket(
 )
 {
     const size_t first = _opener + 1u;
-    const bool   round = d_internal_tokens_is(
-                             d_internal_moved_token(&_moved->before,
+    const bool   round =
+        d_internal_tokens_is(d_internal_moved_token(&_moved->before,
                                                     _opener),
                              "(");
 

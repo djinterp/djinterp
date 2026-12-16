@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/drenumber.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/drenumber.h"  // corresponding header
 // std
@@ -1385,9 +1385,9 @@ d_internal_sub_values(
         {
             if (_doc->subs[k].section == s)
             {
-                _doc->subs[k].value = d_internal_roman(
-                                          _doc->subs[k].marker,
-                                          _doc->subs[k].marker_length);
+                _doc->subs[k].value =
+                    d_internal_roman(_doc->subs[k].marker,
+                                     _doc->subs[k].marker_length);
             }
         }
     }

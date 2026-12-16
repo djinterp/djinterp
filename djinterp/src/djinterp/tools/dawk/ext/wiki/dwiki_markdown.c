@@ -23,7 +23,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_markdown.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stdlib.h>  // malloc, realloc, free
@@ -6476,10 +6476,10 @@ d_internal_link_after(
     {
         _parts->label_from = _at + 2u;
         _parts->label_to   = _at + label;
-        _parts->reference  = d_internal_find_reference(
-            _line->md,
-            &text[_parts->label_from],
-            _parts->label_to - _parts->label_from);
+        _parts->reference  =
+            d_internal_find_reference(_line->md,
+                                      &text[_parts->label_from],
+                                      _parts->label_to - _parts->label_from);
         _parts->end        = _at + 1u + label;
     }
     else if (!_opener->after)

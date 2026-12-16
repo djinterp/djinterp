@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dmsvs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // corresponding header
 // std
@@ -1449,11 +1449,11 @@ d_internal_read_xml(
             // content must be sound
             if (problem)
             {
-                const size_t line = d_internal_line_at(
-                    _reader,
-                    (size_t)(token.text - msvs->text)
-                    + where,
-                    &column);
+                const size_t line =
+                    d_internal_line_at(_reader,
+                                       (size_t)(token.text - msvs->text)
+                                       + where,
+                                       &column);
 
                 ok = d_internal_fail(_reader,
                                      line,
@@ -1544,11 +1544,11 @@ d_internal_read_xml(
 
             if (problem)
             {
-                const size_t line = d_internal_line_at(
-                                        _reader,
-                                        (size_t)(token.attributes
-                                                 - msvs->text) + where,
-                                        &column);
+                const size_t line =
+                    d_internal_line_at(_reader,
+                                       (size_t)(token.attributes
+                                                - msvs->text) + where,
+                                       &column);
 
                 ok = d_internal_fail(_reader,
                                      line,
@@ -2167,10 +2167,10 @@ d_internal_read_slnx(
                 continue;
             }
 
-            char* const depends = d_internal_decoded_attribute(
-                msvs,
-                &msvs->elements[child],
-                "Project");
+            char* const depends =
+                d_internal_decoded_attribute(msvs,
+                                             &msvs->elements[child],
+                                             "Project");
 
             ok = ( (depends != NULL)                      &&
                    (d_internal_add_text(&msvs->dependencies,

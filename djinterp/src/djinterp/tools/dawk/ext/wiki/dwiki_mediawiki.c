@@ -33,7 +33,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_mediawiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stdio.h>   // snprintf
@@ -5923,10 +5923,10 @@ d_internal_is_comment_line(
     size_t*                      _out_end
 )
 {
-    const size_t                           at     = d_internal_first_non_space(
-        _mw->wiki,
-        _start,
-        _end);
+    const size_t                           at     =
+        d_internal_first_non_space(_mw->wiki,
+                                   _start,
+                                   _end);
     const struct dj_internal_hidden* const hidden = d_internal_hidden_at(_mw,
                                                                          at);
 
@@ -6621,18 +6621,18 @@ d_internal_read_blocks(
         }
 
         // a block begins at its line, but for what may stand after space
-        const size_t block = d_internal_begin_block(
-            _mw,
-            kind,
-            ( (kind == D_WIKI_PARAGRAPH) ||
-              (kind == D_WIKI_PREFORMATTED) )
-                ? start
-                : d_internal_first_non_space(wiki,
-                                             start,
-                                             end),
-            line,
-            last,
-            (kind == D_WIKI_PREFORMATTED) ? 1u : 0u);
+        const size_t block =
+            d_internal_begin_block(_mw,
+                                   kind,
+                                   ( (kind == D_WIKI_PARAGRAPH) ||
+                                     (kind == D_WIKI_PREFORMATTED) )
+                                       ? start
+                                       : d_internal_first_non_space(wiki,
+                                                                    start,
+                                                                    end),
+                                   line,
+                                   last,
+                                   (kind == D_WIKI_PREFORMATTED) ? 1u : 0u);
 
         // memory that ran out
         if (block == D_WIKI_NONE)
@@ -6788,10 +6788,10 @@ d_internal_row_cells(
     const char* const text  = _mw->text;
     const size_t      end   = d_internal_line_end(_mw->wiki,
                                                   _line);
-    const size_t      start = d_internal_first_non_space(
-        _mw->wiki,
-        _mw->wiki->line_starts[_line],
-        end);
+    const size_t      start =
+        d_internal_first_non_space(_mw->wiki,
+                                   _mw->wiki->line_starts[_line],
+                                   end);
     const char        first = (start < end) ? text[start] : '\0';
     size_t            cell  = start + 1u;
 
@@ -7130,12 +7130,12 @@ d_internal_gallery(
 {
     size_t                    at          = _gallery->content;
     size_t                    caption_end = 0;
-    const size_t              caption     = d_internal_attribute(
-                                                _mw->text,
-                                                _gallery->attributes,
-                                                _gallery->attributes_end,
-                                                "caption",
-                                                &caption_end);
+    const size_t              caption     =
+        d_internal_attribute(_mw->text,
+                             _gallery->attributes,
+                             _gallery->attributes_end,
+                             "caption",
+                             &caption_end);
     struct dj_internal_stream stream      = {0};
 
     // its caption, wikitext read on its own
@@ -7564,12 +7564,12 @@ d_internal_titles(
     {
         struct dj_wiki_heading* const heading = &wiki->headings[index];
         struct dj_wiki_buffer         title   = { NULL, 0u, 0u, false };
-        const bool                    ok      = d_internal_plain_span(
-            _mw,
-            heading->title_start,
-            heading->title_end,
-            false,
-            &title);
+        const bool                    ok      =
+            d_internal_plain_span(_mw,
+                                  heading->title_start,
+                                  heading->title_end,
+                                  false,
+                                  &title);
         size_t                        start   = 0;
         size_t                        end     = title.length;
 
@@ -8236,10 +8236,10 @@ d_internal_number(
     {
         struct dj_wiki_heading* const heading = &_wiki->headings[index];
         struct dj_wiki_buffer         legacy  = { NULL, 0u, 0u, false };
-        const size_t                  number  = d_internal_keep_key(
-            keys,
-            &count,
-            heading->anchor);
+        const size_t                  number  =
+            d_internal_keep_key(keys,
+                                &count,
+                                heading->anchor);
 
         ok = ( (number != D_WIKI_NONE)        &&
                (d_internal_anchor_form(&legacy,

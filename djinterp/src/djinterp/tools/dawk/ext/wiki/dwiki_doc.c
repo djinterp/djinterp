@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki_doc.h"  // corresponding header
 // std
@@ -2626,8 +2626,8 @@ d_internal_body_text(
 {
     const struct dj_wiki_section* const section = &_doc->records.sections[
                                                      _section];
-    const size_t                        length  = d_internal_trimmed_length(
-                                                      _text);
+    const size_t                        length  =
+        d_internal_trimmed_length(_text);
     const bool                          follows = (section->own_end <
                                                    _doc->length);
     const bool                          empty   = (section->own_end ==
@@ -2990,9 +2990,9 @@ d_wiki_doc_set_section(
     }
 
     const struct dj_wiki_section section = _doc->records.sections[_section];
-    const size_t                 held    = d_internal_subsections(
-        &_doc->records,
-        _section);
+    const size_t                 held    =
+        d_internal_subsections(&_doc->records,
+                               _section);
     const char* const            text    = (_text) ? _text : "";
 
     // nothing is the section removed
@@ -3236,9 +3236,9 @@ d_wiki_doc_remove_section(
     }
 
     const struct dj_wiki_section section = _doc->records.sections[_section];
-    const size_t                 held    = d_internal_subsections(
-        &_doc->records,
-        _section);
+    const size_t                 held    =
+        d_internal_subsections(&_doc->records,
+                               _section);
     const size_t                 count   = _doc->records.section_count;
     bool                         ok      = d_internal_try(_doc,
                                                           section.start,
@@ -3817,10 +3817,10 @@ d_wiki_doc_set_argument(
 
     const struct dj_wiki_template tmpl     = _doc->records.templates[_template];
     const char* const             value    = (_value) ? _value : "";
-    const size_t                  argument = d_internal_find_argument(
-                                                 &_doc->records,
-                                                 _template,
-                                                 _key);
+    const size_t                  argument =
+        d_internal_find_argument(&_doc->records,
+                                 _template,
+                                 _key);
 
     // an argument there: its value, the space about a named one kept
     if (argument != D_WIKI_NONE)
@@ -3967,10 +3967,10 @@ d_wiki_doc_remove_argument(
     }
 
     const struct dj_wiki_template tmpl     = _doc->records.templates[_template];
-    const size_t                  argument = d_internal_find_argument(
-                                                 &_doc->records,
-                                                 _template,
-                                                 _key);
+    const size_t                  argument =
+        d_internal_find_argument(&_doc->records,
+                                 _template,
+                                 _key);
 
     // no argument of the key
     if (argument == D_WIKI_NONE)

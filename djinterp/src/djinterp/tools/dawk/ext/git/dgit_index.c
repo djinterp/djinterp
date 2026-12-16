@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_index.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std
@@ -1673,10 +1673,10 @@ d_internal_attribute_scopes(
                               &skip);
     }
 
-    char* const                 user  = d_internal_user_file(
-                                            _repo,
-                                            "core.attributesfile",
-                                            "git/attributes");
+    char* const                 user  =
+        d_internal_user_file(_repo,
+                             "core.attributesfile",
+                             "git/attributes");
     char* const                 info  = d_git_path_join(_repo->common_dir,
                                                         "info/attributes");
     const enum dj_git_text_kind kind  = D_GIT_TEXT_ATTRIBUTES;
@@ -2026,12 +2026,12 @@ d_internal_crlf_action(
 )
 {
     char                  value[16] = {0};
-    enum dj_internal_crlf action    = d_internal_crlf_of(
-                                          d_internal_state_of(_values,
-                                                              "text",
-                                                              value,
-                                                              sizeof(value)),
-                                          value);
+    enum dj_internal_crlf action    =
+        d_internal_crlf_of(d_internal_state_of(_values,
+                                               "text",
+                                               value,
+                                               sizeof(value)),
+                           value);
 
     // the old crlf attribute, when text says nothing
     if (action == D_INTERNAL_CRLF_UNDEFINED)
@@ -3112,12 +3112,12 @@ d_internal_module_ignore(
     for (size_t at = 0u; at < _records->entry_count; ++at)
     {
         const struct dj_git_text_entry* const entry = &_records->entries[at];
-        const char* const                     key   = d_git_text_string(
-            _records,
-            entry->key);
-        const char* const                     value = d_git_text_string(
-            _records,
-            entry->value);
+        const char* const                     key   =
+            d_git_text_string(_records,
+                              entry->key);
+        const char* const                     value =
+            d_git_text_string(_records,
+                              entry->value);
         const size_t                          size  = strlen(key);
 
         // submodule.<name>.path, of this path
@@ -3314,10 +3314,10 @@ d_internal_submodule_changed(
     }
 
     bool                            set      = false;
-    const char* const               value    = d_git_repo_config(
-                                                   _repo,
-                                                   "diff.ignoresubmodules",
-                                                   &set);
+    const char* const               value    =
+        d_git_repo_config(_repo,
+                          "diff.ignoresubmodules",
+                          &set);
     enum dj_internal_ignoring       ignoring = (set)
                                              ? d_internal_ignoring_of(value)
                                              : D_INTERNAL_IGNORE_NONE;

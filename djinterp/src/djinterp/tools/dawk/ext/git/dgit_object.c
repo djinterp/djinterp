@@ -21,7 +21,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std
@@ -2343,10 +2343,10 @@ d_git_repo_has(
     // each store, loose then packed
     for (size_t store = 0u; store < _repo->store_count; ++store)
     {
-        char* const             path  = d_internal_loose_path(
-                                            _repo,
-                                            _repo->stores[store].path,
-                                            _oid);
+        char* const             path  =
+            d_internal_loose_path(_repo,
+                                  _repo->stores[store].path,
+                                  _oid);
         struct dj_git_file_info info  = {0};
         const bool              loose = ( (path)                   &&
                                           (d_git_file_info(path,

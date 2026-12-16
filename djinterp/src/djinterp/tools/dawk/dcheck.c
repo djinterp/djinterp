@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/dawk/dcheck.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
@@ -2603,12 +2603,12 @@ main(
 
         for (uint32_t node = 0; node < (uint32_t)node_count; ++node)
         {
-            const size_t candidate_count = d_match_index_candidates(
-                index,
-                d_node_at(tree,
-                          node)->type,
-                candidates,
-                rule_count);
+            const size_t candidate_count =
+                d_match_index_candidates(index,
+                                         d_node_at(tree,
+                                                   node)->type,
+                                         candidates,
+                                         rule_count);
 
             for (size_t which_rule = 0;
                  which_rule < candidate_count;

@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_articulate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_articulate.h"  // corresponding header
 // std
@@ -4594,10 +4594,10 @@ d_internal_write_slide(
                                        timed->duration_length,
                                        change->facts.milliseconds);
 
-                const long need = d_internal_grid(
-                                      ((timed->start >= 0L) ? timed->start
-                                                            : 0L) +
-                                      (long)change->facts.milliseconds);
+                const long need =
+                    d_internal_grid(((timed->start >= 0L) ? timed->start
+                                                          : 0L) +
+                                    (long)change->facts.milliseconds);
 
                 end  = (need > end) ? need : end;
                 grew = true;
@@ -4620,12 +4620,12 @@ d_internal_write_slide(
                 continue;
             }
 
-            char* const sound = d_internal_sound_text(
-                _state,
-                addition,
-                ++z,
-                (map.width > 0L) ? map.width : 1280L,
-                (map.height > 0L) ? map.height : 720L);
+            char* const sound =
+                d_internal_sound_text(_state,
+                                      addition,
+                                      ++z,
+                                      (map.width > 0L) ? map.width : 1280L,
+                                      (map.height > 0L) ? map.height : 720L);
             char* const grown = (sound) ? realloc(added,
                                                   size + strlen(sound) +
                                                   1u)
@@ -4772,9 +4772,9 @@ d_internal_write_relationships(
         }
 
         char*       directory = NULL;
-        char* const rels      = d_internal_rels_of(
-                                    _state->slide_parts[addition->slide],
-                                    &directory);
+        char* const rels      =
+            d_internal_rels_of(_state->slide_parts[addition->slide],
+                               &directory);
 
         free(directory);
 
@@ -5712,10 +5712,10 @@ d_internal_apply_checksums(
             // a change applied by an earlier save is not applied again
             if (!_state->changes[which].applied)
             {
-                const size_t count = d_internal_rewrite(
-                                         (char*)bytes,
-                                         length,
-                                         &_state->changes[which]);
+                const size_t count =
+                    d_internal_rewrite((char*)bytes,
+                                       length,
+                                       &_state->changes[which]);
 
                 found[which] += count;
                 changed      += count;

@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dzip.h"  // corresponding header
 // std
@@ -1046,8 +1046,8 @@ d_internal_find_end(
         return false;
     }
 
-    const bool found = d_internal_read_at(
-                           _zip,
+    const bool found =
+        d_internal_read_at(_zip,
                            (unsigned long)(_zip->file_size - window),
                            tail,
                            (size_t)window);
@@ -1189,9 +1189,9 @@ d_internal_read_directory(
         entry->internal_attributes = d_internal_le16(&record[36]);
         entry->external_attributes = d_internal_le32(&record[38]);
         entry->offset              = d_internal_le32(&record[42]);
-        entry->name                = d_internal_copy_text(
-            (const char*)&record[46],
-            name_len);
+        entry->name                =
+            d_internal_copy_text((const char*)&record[46],
+                                 name_len);
 
         // a name that cannot be held is an entry that cannot be kept
         if (!entry->name)

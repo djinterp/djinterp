@@ -1148,11 +1148,11 @@ d_tests_ignoring(void)
             decision->path, strlen(decision->path), decision->directory,
             false };
         struct dj_git_text_match              match    = {0};
-        const bool                            decided  = d_git_text_ignored(
-            scopes,
-            3u,
-            &query,
-            &match);
+        const bool                            decided  =
+            d_git_text_ignored(scopes,
+                               3u,
+                               &query,
+                               &match);
 
         const size_t line = (decided)
                           ? texts[match.scope].patterns[match.pattern].line
@@ -1230,17 +1230,17 @@ d_tests_attribute_values(
         for (size_t at = 0u; at < values.count; ++at)
         {
             const struct dj_git_text_value* const value   = &values.items[at];
-            const int                             written = snprintf(
-                &_out[used],
-                _capacity - used,
-                "%.*s: %.*s\n",
-                (int)value->name_length,
-                value->name,
-                (int)((value->state == D_GIT_TEXT_VALUE)
-                      ? value->value_length
-                      : (value->state == D_GIT_TEXT_SET) ? 3u : 5u),
-                (value->state == D_GIT_TEXT_VALUE) ? value->value
-                : (value->state == D_GIT_TEXT_SET) ? "set" : "unset");
+            const int                             written =
+                snprintf(&_out[used],
+                         _capacity - used,
+                         "%.*s: %.*s\n",
+                         (int)value->name_length,
+                         value->name,
+                         (int)((value->state == D_GIT_TEXT_VALUE)
+                               ? value->value_length
+                               : (value->state == D_GIT_TEXT_SET) ? 3u : 5u),
+                         (value->state == D_GIT_TEXT_VALUE) ? value->value
+                         : (value->state == D_GIT_TEXT_SET) ? "set" : "unset");
 
             used += ( (written > 0) &&
                       ((size_t)written < (_capacity - used)) )
@@ -2102,11 +2102,11 @@ d_tests_saving(
 {
     char                     path[1024] = {0};
     char                     why[256]   = {0};
-    struct dj_git_doc* const doc        = d_tests_make(
-                                              "",
-                                              D_GIT_TEXT_CONFIG,
-                                              "\xef\xbb\xbf[a]\n\tb = 1\n",
-                                              "a marked file is made");
+    struct dj_git_doc* const doc        =
+        d_tests_make("",
+                     D_GIT_TEXT_CONFIG,
+                     "\xef\xbb\xbf[a]\n\tb = 1\n",
+                     "a marked file is made");
 
     (void)snprintf(path,
                    sizeof(path),
@@ -3133,10 +3133,10 @@ d_tests_inflating(
     d_git_object_release(&object);
 
     size_t               size     = 0u;
-    unsigned char* const deflated = d_tests_stored(
-        (const unsigned char*)"blob 6\0HELLO\n",
-        13u,
-        &size);
+    unsigned char* const deflated =
+        d_tests_stored((const unsigned char*)"blob 6\0HELLO\n",
+                       13u,
+                       &size);
 
     (void)d_tests_put(path,
                       deflated,

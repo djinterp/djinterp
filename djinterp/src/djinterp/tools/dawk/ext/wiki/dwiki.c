@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -687,10 +687,10 @@ d_wiki_entity(
     while (low < high)
     {
         const size_t middle = low + ((high - low) / 2u);
-        const int    order  = d_internal_compare_entity(
-            dj_internal_dwiki_entities[middle].name,
-            &_text[1],
-            at - 1u);
+        const int    order  =
+            d_internal_compare_entity(dj_internal_dwiki_entities[middle].name,
+                                      &_text[1],
+                                      at - 1u);
 
         // the names after it, or those to its middle
         if (order < 0)
@@ -733,10 +733,10 @@ d_wiki_emoji(
             (low < high) )
     {
         const size_t middle = low + ((high - low) / 2u);
-        const int    order  = d_internal_compare_entity(
-            dj_internal_dwiki_emoji[middle].name,
-            _name,
-            _length);
+        const int    order  =
+            d_internal_compare_entity(dj_internal_dwiki_emoji[middle].name,
+                                      _name,
+                                      _length);
 
         // the names after it, or those to its middle
         if (order < 0)

@@ -30,7 +30,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_repo.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // corresponding header
 // std
@@ -2287,12 +2287,12 @@ d_internal_load_text(
          ++at)
     {
         const struct dj_git_text_entry* const entry = &records.entries[at];
-        const char* const                     key   = d_git_text_string(
-            &records,
-            entry->key);
-        const char* const                     value = d_git_text_string(
-            &records,
-            entry->value);
+        const char* const                     key   =
+            d_git_text_string(&records,
+                              entry->key);
+        const char* const                     value =
+            d_git_text_string(&records,
+                              entry->value);
 
         loaded = ( (d_internal_add_setting(_loader,
                                            _source,
@@ -7554,11 +7554,11 @@ d_internal_walk_path(
         return NULL;
     }
 
-    char* const path   = d_internal_dup_text(
-                             (strncmp(_path,
-                                      "./",
-                                      2u) == 0) ? &_path[2]
-                                                             : _path);
+    char* const path   =
+        d_internal_dup_text((strncmp(_path,
+                                     "./",
+                                     2u) == 0) ? &_path[2]
+                                                            : _path);
     size_t      length = (path) ? strlen(path) : 0u;
 
     // the trailing slashes off

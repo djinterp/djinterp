@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dhost_ninja.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dhost_ninja.h"  // corresponding header
 // std
@@ -730,13 +730,13 @@ d_internal_ninja_save(
                                host->error);
     }
 
-    const enum dj_ninja_saved saved = d_ninja_doc_save(
-        doc,
-        (_count > 1u)
-            ? d_internal_text(_args[1])
-            : NULL,
-        why,
-        sizeof(why));
+    const enum dj_ninja_saved saved =
+        d_ninja_doc_save(doc,
+                         (_count > 1u)
+                             ? d_internal_text(_args[1])
+                             : NULL,
+                         why,
+                         sizeof(why));
 
     // why it could not be written
     if (saved == D_NINJA_SAVE_FAILED)

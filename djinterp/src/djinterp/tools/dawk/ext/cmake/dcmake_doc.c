@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/cmake/dcmake_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dcmake_doc.h"  // corresponding header
 // std
@@ -2450,12 +2450,12 @@ d_internal_removal(
                                                     _argument->start);
     const bool   first      = d_internal_starts_line(_doc,
                                                      _argument->start);
-    const size_t after      = d_internal_skip_blanks(
-                                  _doc,
-                                  d_internal_comment_after(_doc,
-                                                           _n,
-                                                           _argument->end_line,
-                                                           _argument->end));
+    const size_t after      =
+        d_internal_skip_blanks(_doc,
+                               d_internal_comment_after(_doc,
+                                                        _n,
+                                                        _argument->end_line,
+                                                        _argument->end));
     const size_t closing    = (first) ? d_internal_closes_up(_doc,
                                                              _n,
                                                              _argument,

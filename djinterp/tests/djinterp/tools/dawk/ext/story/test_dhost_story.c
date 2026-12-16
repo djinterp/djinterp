@@ -1857,10 +1857,10 @@ d_tests_make_course(
          ++at)
     {
         size_t               length = 0;
-        unsigned char* const bytes  = d_tests_silence(
-                                          dj_internal_clips[at].frames,
-                                          dj_internal_clips[at].name,
-                                          &length);
+        unsigned char* const bytes  =
+            d_tests_silence(dj_internal_clips[at].frames,
+                            dj_internal_clips[at].name,
+                            &length);
 
         (void)snprintf(name,
                        sizeof(name),

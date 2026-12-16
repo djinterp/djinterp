@@ -27,7 +27,7 @@
 * path:      /src/djinterp/tools/dawk/dinterp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // corresponding header
 // djinterp
@@ -2648,12 +2648,12 @@ d_internal_format(
 
             default:
             {
-                const char* const text = d_awk_value_text(
-                    cell,
-                    d_internal_special(_in,
-                                       "CONVFMT",
-                                       "%.6g"),
-                    NULL);
+                const char* const text =
+                    d_awk_value_text(cell,
+                                     d_internal_special(_in,
+                                                        "CONVFMT",
+                                                        "%.6g"),
+                                     NULL);
 
                 spec[spec_length++] = 's';
                 spec[spec_length]   = '\0';
@@ -3373,12 +3373,12 @@ d_internal_builtin(
                     "substr") == 0)
     {
         size_t            length = 0;
-        const char* const text   = d_awk_value_text(
-                                       args[0],
-                                       d_internal_special(_in,
-                                                          "CONVFMT",
-                                                          "%.6g"),
-                                       &length);
+        const char* const text   =
+            d_awk_value_text(args[0],
+                             d_internal_special(_in,
+                                                "CONVFMT",
+                                                "%.6g"),
+                             &length);
 
         // POSIX counts the characters at positions m through m+n-1, so a
         // start before the string shortens the result.  mawk instead keeps
@@ -3925,10 +3925,10 @@ d_internal_call(
         if (argument->kind == D_AWK_N_VAR)
         {
             size_t                    outer_at = 0;
-            struct dj_internal_frame* outer    = d_internal_local(
-                                                     _in,
-                                                     argument->text,
-                                                     &outer_at);
+            struct dj_internal_frame* outer    =
+                d_internal_local(_in,
+                                 argument->text,
+                                 &outer_at);
 
             if ( (outer)                   &&
                  (outer->arrays[outer_at]) )
@@ -4368,10 +4368,10 @@ d_internal_eval(
                            left_text,
                            left_length);
 
-                    const char* const right_text = d_awk_value_text(
-                                                       right,
-                                                       convfmt,
-                                                       &right_length);
+                    const char* const right_text =
+                        d_awk_value_text(right,
+                                         convfmt,
+                                         &right_length);
 
                     char* grown = realloc(joined,
                                           left_length + right_length + 1u);
@@ -4425,12 +4425,12 @@ d_internal_eval(
             if (regex)
             {
                 size_t            length = 0;
-                const char* const text   = d_awk_value_text(
-                                               subject,
-                                               d_internal_special(_in,
-                                                                  "CONVFMT",
-                                                                  "%.6g"),
-                                               &length);
+                const char* const text   =
+                    d_awk_value_text(subject,
+                                     d_internal_special(_in,
+                                                        "CONVFMT",
+                                                        "%.6g"),
+                                     &length);
                 const bool        hit    = d_regex_test(regex,
                                                         text,
                                                         length);
@@ -4596,12 +4596,12 @@ d_internal_eval(
                     case D_AWK_TOK_EQ:
                     case D_AWK_TOK_NE:
                     {
-                        const int order = d_awk_value_compare(
-                            left,
-                            right,
-                            d_internal_special(_in,
-                                               "CONVFMT",
-                                               "%.6g"));
+                        const int order =
+                            d_awk_value_compare(left,
+                                                right,
+                                                d_internal_special(_in,
+                                                                   "CONVFMT",
+                                                                   "%.6g"));
                         bool      truth = false;
 
                         switch (_node->op)
@@ -6456,9 +6456,9 @@ d_internal_next_stream(
 
     struct dj_awk_array* const argv = d_internal_array(_in,
                                                        "ARGV");
-    const double               argc = d_awk_value_number(
-                                          d_internal_cell(_in,
-                                                          "ARGC"));
+    const double               argc =
+        d_awk_value_number(d_internal_cell(_in,
+                                           "ARGC"));
 
     while ( (argv)                        &&
             ((double)_in->argv_at < argc) )
@@ -7668,9 +7668,9 @@ d_awk_interp_add_text(
         return false;
     }
 
-    const double                   argc = d_awk_value_number(
-                                              d_internal_cell(_interp,
-                                                              "ARGC"));
+    const double                   argc =
+        d_awk_value_number(d_internal_cell(_interp,
+                                           "ARGC"));
     struct dj_internal_text* const text =
         &_interp->texts[_interp->text_count++];
 
@@ -7976,10 +7976,10 @@ d_awk_interp_set_environ(
             continue;
         }
 
-        struct dj_awk_value* const slot = d_awk_array_lookup(
-                                              array,
-                                              _vars[at],
-                                              (size_t)(split - _vars[at]));
+        struct dj_awk_value* const slot =
+            d_awk_array_lookup(array,
+                               _vars[at],
+                               (size_t)(split - _vars[at]));
 
         // an entry that cannot be stored is skipped rather than fatal
         if (slot)
