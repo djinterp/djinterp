@@ -23,7 +23,7 @@
 * path:      /src/djinterp/c/text/ostream_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_template.h"  // corresponding header
 // std
@@ -58,19 +58,20 @@
 //   constant: an open block with no {:} yet.
 #define D_INTERNAL_TEMPLATE_NONE           0xFFFFFFFFu
 
-// SPACES
+// dj_internal_spaces
 //   constant: a run of spaces, so the usual padding is a memcpy.
-static const char SPACES[] =
+static const char dj_internal_spaces[] =
     "                                                                ";
 
-// DIGITS_LOWER / DIGITS_UPPER
+// dj_internal_digits_lower / dj_internal_digits_upper
 //   constant: the digits of every base up to 16.
-static const char DIGITS_LOWER[17] = "0123456789abcdef";
-static const char DIGITS_UPPER[17] = "0123456789ABCDEF";
+static const char dj_internal_digits_lower[17] = "0123456789abcdef";
+static const char dj_internal_digits_upper[17] = "0123456789ABCDEF";
 
-// STATUS_NAMES
+// dj_internal_status_names
 //   constant: the template statuses' names, by value.
-static const char* const STATUS_NAMES[D_OSTREAM_TEMPLATE_STATUS_COUNT] =
+static const char* const
+dj_internal_status_names[D_OSTREAM_TEMPLATE_STATUS_COUNT] =
 {
     "D_OSTREAM_TEMPLATE_OK",
     "D_OSTREAM_TEMPLATE_INVALID",
@@ -319,7 +320,7 @@ d_internal_template_convert_of(
         const char* name;
         size_t      size;
         int32_t     convert;
-    } CONVERSIONS[] =
+    } conversions[] =
     {
         { "raw",  3u, D_OSTREAM_CONVERT_RAW      },
         { "json", 4u, D_OSTREAM_CONVERT_JSON     },
@@ -328,14 +329,14 @@ d_internal_template_convert_of(
         { "xml",  3u, D_OSTREAM_CONVERT_XML      }
     };
     // a handful of names: a linear search is the fastest there is
-    for (size_t i = 0u; i < sizeof(CONVERSIONS) / sizeof(CONVERSIONS[0]); ++i)
+    for (size_t i = 0u; i < sizeof(conversions) / sizeof(conversions[0]); ++i)
     {
-        if ( (CONVERSIONS[i].size == _size) &&
-             (memcmp(CONVERSIONS[i].name,
+        if ( (conversions[i].size == _size) &&
+             (memcmp(conversions[i].name,
                      _name,
                      _size) == 0) )
         {
-            return CONVERSIONS[i].convert;
+            return conversions[i].convert;
         }
     }
 
@@ -910,8 +911,8 @@ d_internal_template_replacement(
                         _buffer[1] = 'u';
                         _buffer[2] = '0';
                         _buffer[3] = '0';
-                        _buffer[4] = DIGITS_LOWER[_c >> 4];
-                        _buffer[5] = DIGITS_LOWER[_c & 0x0Fu];
+                        _buffer[4] = dj_internal_digits_lower[_c >> 4];
+                        _buffer[5] = dj_internal_digits_lower[_c & 0x0Fu];
                         *_size     = 6u;
 
                         return _buffer;
@@ -1332,10 +1333,10 @@ d_internal_template_pad(
 
     // spaces from the table; any other fill, or a long run, by fill
     if ( (_spec->fill == ' ') &&
-         (count < sizeof(SPACES)) )
+         (count < sizeof(dj_internal_spaces)) )
     {
         (void)d_ostream_write(_os,
-                              SPACES,
+                              dj_internal_spaces,
                               count);
     }
     else if (count > 0u)
@@ -1438,7 +1439,8 @@ d_internal_template_digits(
     int32_t  _upper
 )
 {
-    const char* const digits = (_upper != 0) ? DIGITS_UPPER : DIGITS_LOWER;
+    const char* const digits = (_upper != 0) ? dj_internal_digits_upper
+                                             : dj_internal_digits_lower;
     size_t            count  = 0u;
 
     // a magnitude that fits 32 bits, the usual one, divides directly
@@ -3933,5 +3935,5 @@ d_ostream_template_status_name(
         return "unknown";
     }
 
-    return STATUS_NAMES[_status];
+    return dj_internal_status_names[_status];
 }

@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/number_to_string_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_djin.h"  // corresponding header
 
@@ -65,7 +65,7 @@
                      #knob,                                                    \
                      help)
 
-static const struct dj_option_env_var SCHEMA_EN[3] =
+static const struct dj_option_env_var dj_internal_schema_en[3] =
 {
     D_INTERNAL_NTS_FLAG_ROW("hyphens",
                             D_CFG_NTS_EN_FLAGS,
@@ -81,7 +81,7 @@ static const struct dj_option_env_var SCHEMA_EN[3] =
                             "\"and\" after hundreds: one hundred and one")
 };
 
-static const struct dj_option_env_var SCHEMA_ES[1] =
+static const struct dj_option_env_var dj_internal_schema_es[1] =
 {
     D_INTERNAL_NTS_FLAG_ROW("group_dots",
                             D_CFG_NTS_ES_FLAGS,
@@ -89,7 +89,7 @@ static const struct dj_option_env_var SCHEMA_ES[1] =
                             "dots between thousands in abbreviations")
 };
 
-static const struct dj_option_env_var SCHEMA_FR[2] =
+static const struct dj_option_env_var dj_internal_schema_fr[2] =
 {
     D_INTERNAL_NTS_FLAG_ROW("hyphens",
                             D_CFG_NTS_FR_FLAGS,
@@ -101,7 +101,7 @@ static const struct dj_option_env_var SCHEMA_FR[2] =
                             "commas between groups of thousands")
 };
 
-static const struct dj_option_env_var SCHEMA_IT[1] =
+static const struct dj_option_env_var dj_internal_schema_it[1] =
 {
     D_INTERNAL_NTS_FLAG_ROW("group_dots",
                             D_CFG_NTS_IT_FLAGS,
@@ -109,7 +109,7 @@ static const struct dj_option_env_var SCHEMA_IT[1] =
                             "dots between thousands in abbreviations")
 };
 
-static const struct dj_option_env_var SCHEMA_PT[1] =
+static const struct dj_option_env_var dj_internal_schema_pt[1] =
 {
     D_INTERNAL_NTS_FLAG_ROW("group_dots",
                             D_CFG_NTS_PT_FLAGS,
@@ -117,9 +117,9 @@ static const struct dj_option_env_var SCHEMA_PT[1] =
                             "dots between thousands in abbreviations")
 };
 
-// LARGE_NAMES, FALLBACK_NAMES
+// dj_internal_large_names, dj_internal_fallback_names
 //   constants: nts_la.large's forms, and the two its fallback may be.
-static const struct dj_option_env_name LARGE_NAMES[] =
+static const struct dj_option_env_name dj_internal_large_names[] =
 {
     { "digits",      (int64_t)D_NTS_LA_LARGE_DIGITS      },
     { "vinculum",    (int64_t)D_NTS_LA_LARGE_VINCULUM    },
@@ -128,13 +128,13 @@ static const struct dj_option_env_name LARGE_NAMES[] =
     { "refuse",      (int64_t)D_NTS_LA_LARGE_REFUSE      }
 };
 
-static const struct dj_option_env_name FALLBACK_NAMES[] =
+static const struct dj_option_env_name dj_internal_fallback_names[] =
 {
     { "digits", (int64_t)D_NTS_LA_LARGE_DIGITS },
     { "refuse", (int64_t)D_NTS_LA_LARGE_REFUSE }
 };
 
-static const struct dj_option_env_var SCHEMA_LA[5] =
+static const struct dj_option_env_var dj_internal_schema_la[5] =
 {
     D_INTERNAL_NTS_FLAG_ROW("commas",
                             D_CFG_NTS_LA_FLAGS,
@@ -146,12 +146,12 @@ static const struct dj_option_env_var SCHEMA_LA[5] =
                             "et in two-part compounds: viginti et unus"),
     D_OPTION_ENV_CHOICE_KNOB(
         "large",
-        LARGE_NAMES,
+        dj_internal_large_names,
         D_CFG_NTS_LA_LARGE,
         "an abbreviation past 3999: digits, vinculum, "
         "apostrophus, repeat or refuse"),
     D_OPTION_ENV_CHOICE_KNOB("large_fallback",
-                             FALLBACK_NAMES,
+                             dj_internal_fallback_names,
                              D_CFG_NTS_LA_LARGE_FALLBACK,
                              "past a numeral form's reach: digits or refuse"),
     D_OPTION_ENV_INT_RANGE_KNOB("m_limit",
@@ -228,8 +228,9 @@ static struct dj_internal_nts_djin_3 dj_internal_nts_en =
     .frame   = D_INTERNAL_NTS_FRAME(dj_internal_nts_en,
                                     "nts_en",
                                     3u),
-    .storage = { .var_block = { &SCHEMA_EN[0], &SCHEMA_EN[1],
-                                &SCHEMA_EN[2] } }
+    .storage = { .var_block = { &dj_internal_schema_en[0],
+                                &dj_internal_schema_en[1],
+                                &dj_internal_schema_en[2] } }
 };
 
 static struct dj_internal_nts_djin_1 dj_internal_nts_es =
@@ -237,7 +238,7 @@ static struct dj_internal_nts_djin_1 dj_internal_nts_es =
     .frame   = D_INTERNAL_NTS_FRAME(dj_internal_nts_es,
                                     "nts_es",
                                     1u),
-    .storage = { .var_block = { &SCHEMA_ES[0] } }
+    .storage = { .var_block = { &dj_internal_schema_es[0] } }
 };
 
 static struct dj_internal_nts_djin_2 dj_internal_nts_fr =
@@ -245,7 +246,8 @@ static struct dj_internal_nts_djin_2 dj_internal_nts_fr =
     .frame   = D_INTERNAL_NTS_FRAME(dj_internal_nts_fr,
                                     "nts_fr",
                                     2u),
-    .storage = { .var_block = { &SCHEMA_FR[0], &SCHEMA_FR[1] } }
+    .storage = { .var_block = { &dj_internal_schema_fr[0],
+                                &dj_internal_schema_fr[1] } }
 };
 
 static struct dj_internal_nts_djin_1 dj_internal_nts_it =
@@ -253,7 +255,7 @@ static struct dj_internal_nts_djin_1 dj_internal_nts_it =
     .frame   = D_INTERNAL_NTS_FRAME(dj_internal_nts_it,
                                     "nts_it",
                                     1u),
-    .storage = { .var_block = { &SCHEMA_IT[0] } }
+    .storage = { .var_block = { &dj_internal_schema_it[0] } }
 };
 
 static struct dj_internal_nts_djin_1 dj_internal_nts_pt =
@@ -261,7 +263,7 @@ static struct dj_internal_nts_djin_1 dj_internal_nts_pt =
     .frame   = D_INTERNAL_NTS_FRAME(dj_internal_nts_pt,
                                     "nts_pt",
                                     1u),
-    .storage = { .var_block = { &SCHEMA_PT[0] } }
+    .storage = { .var_block = { &dj_internal_schema_pt[0] } }
 };
 
 static struct dj_internal_nts_djin_5 dj_internal_nts_la =
@@ -269,8 +271,11 @@ static struct dj_internal_nts_djin_5 dj_internal_nts_la =
     .frame   = D_INTERNAL_NTS_FRAME(dj_internal_nts_la,
                                     "nts_la",
                                     5u),
-    .storage = { .var_block = { &SCHEMA_LA[0], &SCHEMA_LA[1], &SCHEMA_LA[2],
-                                &SCHEMA_LA[3], &SCHEMA_LA[4] } }
+    .storage = { .var_block = { &dj_internal_schema_la[0],
+                                &dj_internal_schema_la[1],
+                                &dj_internal_schema_la[2],
+                                &dj_internal_schema_la[3],
+                                &dj_internal_schema_la[4] } }
 };
 
 

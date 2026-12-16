@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/text_region.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_region.h"  // corresponding header
 // std
@@ -92,7 +92,7 @@ d_text_region_name_ok(
  */
 static
 size_t
-d_text_region_internal_marker(
+d_internal_marker(
     const char* _word,
     const char* _name,
     size_t      _length,
@@ -100,11 +100,11 @@ d_text_region_internal_marker(
     size_t      _capacity
 )
 {
-    static const char OPEN[]  = "<!-- ";
-    static const char CLOSE[] = " -->\n";
-    const size_t      word    = strlen(_word);
-    size_t            total   = 0u;
-    size_t            at      = 0u;
+    static const char opener[] = "<!-- ";
+    static const char closer[] = " -->\n";
+    const size_t      word     = strlen(_word);
+    size_t            total    = 0u;
+    size_t            at       = 0u;
 
     // a name the rule refuses makes no marker
     if (!d_text_region_name_ok(_name,
@@ -113,7 +113,7 @@ d_text_region_internal_marker(
         return 0u;
     }
 
-    total = (sizeof(OPEN) - 1u) + word + 1u + _length + (sizeof(CLOSE) - 1u);
+    total = (sizeof(opener) - 1u) + word + 1u + _length + (sizeof(closer) - 1u);
 
     // too small, or no buffer: measured, not written
     if ( (!_out) ||
@@ -123,9 +123,9 @@ d_text_region_internal_marker(
     }
 
     memcpy(_out + at,
-           OPEN,
-           sizeof(OPEN) - 1u);
-    at += sizeof(OPEN) - 1u;
+           opener,
+           sizeof(opener) - 1u);
+    at += sizeof(opener) - 1u;
     memcpy(_out + at,
            _word,
            word);
@@ -136,9 +136,9 @@ d_text_region_internal_marker(
            _length);
     at += _length;
     memcpy(_out + at,
-           CLOSE,
-           sizeof(CLOSE) - 1u);
-    at += sizeof(CLOSE) - 1u;
+           closer,
+           sizeof(closer) - 1u);
+    at += sizeof(closer) - 1u;
     _out[at] = '\0';
 
     return total;
@@ -156,11 +156,11 @@ d_text_region_begin(
     size_t      _capacity
 )
 {
-    return d_text_region_internal_marker(D_TEXT_REGION_BEGIN,
-                                         _name,
-                                         _length,
-                                         _out,
-                                         _capacity);
+    return d_internal_marker(D_TEXT_REGION_BEGIN,
+                             _name,
+                             _length,
+                             _out,
+                             _capacity);
 }
 
 /*
@@ -175,11 +175,11 @@ d_text_region_end(
     size_t      _capacity
 )
 {
-    return d_text_region_internal_marker(D_TEXT_REGION_END,
-                                         _name,
-                                         _length,
-                                         _out,
-                                         _capacity);
+    return d_internal_marker(D_TEXT_REGION_END,
+                             _name,
+                             _length,
+                             _out,
+                             _capacity);
 }
 
 

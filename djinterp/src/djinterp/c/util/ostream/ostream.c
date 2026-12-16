@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // corresponding header
 // std
@@ -71,9 +71,9 @@ D_STATIC_ASSERT(sizeof(size_t) <= sizeof(uint64_t),
 D_STATIC_ASSERT((sizeof(size_t) * CHAR_BIT) % 2 == 0,
                 "d_ostream_written64 shifts by half of size_t's width twice");
 
-// DIGIT_PAIRS
+// dj_internal_digit_pairs
 //   constant: "00" to "99", so two digits are converted per division.
-static const char DIGIT_PAIRS[201] =
+static const char dj_internal_digit_pairs[201] =
     "00010203040506070809"
     "10111213141516171819"
     "20212223242526272829"
@@ -85,9 +85,9 @@ static const char DIGIT_PAIRS[201] =
     "80818283848586878889"
     "90919293949596979899";
 
-// HEX_DIGITS
+// dj_internal_hex_digits
 //   constant: the lower-case hexadecimal digits.
-static const char HEX_DIGITS[17] = "0123456789abcdef";
+static const char dj_internal_hex_digits[17] = "0123456789abcdef";
 
 // dj_internal_ostream_none
 //   the storage every empty window points at, so the window's pointer
@@ -661,7 +661,7 @@ d_internal_ostream_decimal_fill(
 
         at -= 2;
         memcpy(at,
-               DIGIT_PAIRS + (2u * pair),
+               dj_internal_digit_pairs + (2u * pair),
                2u);
         wide = quotient;
     }
@@ -675,7 +675,7 @@ d_internal_ostream_decimal_fill(
 
         at -= 2;
         memcpy(at,
-               DIGIT_PAIRS + (2u * pair),
+               dj_internal_digit_pairs + (2u * pair),
                2u);
         narrow = quotient;
     }
@@ -684,7 +684,7 @@ d_internal_ostream_decimal_fill(
     {
         at -= 2;
         memcpy(at,
-               DIGIT_PAIRS + (2u * (size_t)narrow),
+               dj_internal_digit_pairs + (2u * (size_t)narrow),
                2u);
     }
     else
@@ -1330,7 +1330,7 @@ d_ostream_write_hex(
     do
     {
         --at;
-        text[at] = HEX_DIGITS[value & 0xFu];
+        text[at] = dj_internal_hex_digits[value & 0xFu];
         value  >>= 4;
     } while (value != 0u);
 

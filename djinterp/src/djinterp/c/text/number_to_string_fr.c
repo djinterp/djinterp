@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/number_to_string_fr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_fr.h"  // corresponding header
 // std
@@ -39,7 +39,7 @@ struct dj_nts_fr_word
 // "s": "deux cent mille", "quatre-vingt mille".
 #define D_INTERNAL_NTS_FR_INVARIABLE 0x40000000u
 
-static const struct dj_nts_fr_word UNITS[] =
+static const struct dj_nts_fr_word dj_internal_units[] =
 {
     D_INTERNAL_NTS_FR_WORD("zéro"),
     D_INTERNAL_NTS_FR_WORD("un"),
@@ -53,7 +53,7 @@ static const struct dj_nts_fr_word UNITS[] =
     D_INTERNAL_NTS_FR_WORD("neuf")
 };
 
-static const struct dj_nts_fr_word CARDINAL_0_16[] =
+static const struct dj_nts_fr_word dj_internal_cardinal_0_16[] =
 {
     D_INTERNAL_NTS_FR_WORD("zéro"),
     D_INTERNAL_NTS_FR_WORD("un"),
@@ -74,7 +74,7 @@ static const struct dj_nts_fr_word CARDINAL_0_16[] =
     D_INTERNAL_NTS_FR_WORD("seize")
 };
 
-static const struct dj_nts_fr_word ORDINAL_0_16[] =
+static const struct dj_nts_fr_word dj_internal_ordinal_0_16[] =
 {
     D_INTERNAL_NTS_FR_WORD("zéroième"),
     D_INTERNAL_NTS_FR_WORD("unième"),
@@ -95,7 +95,7 @@ static const struct dj_nts_fr_word ORDINAL_0_16[] =
     D_INTERNAL_NTS_FR_WORD("seizième")
 };
 
-static const struct dj_nts_fr_word TENS[] =
+static const struct dj_nts_fr_word dj_internal_tens[] =
 {
     D_INTERNAL_NTS_FR_WORD(""),
     D_INTERNAL_NTS_FR_WORD(""),
@@ -106,7 +106,7 @@ static const struct dj_nts_fr_word TENS[] =
     D_INTERNAL_NTS_FR_WORD("soixante")
 };
 
-static const struct dj_nts_fr_word TENS_ORDINALS[] =
+static const struct dj_nts_fr_word dj_internal_tens_ordinals[] =
 {
     D_INTERNAL_NTS_FR_WORD(""),
     D_INTERNAL_NTS_FR_WORD(""),
@@ -117,7 +117,7 @@ static const struct dj_nts_fr_word TENS_ORDINALS[] =
     D_INTERNAL_NTS_FR_WORD("soixantième")
 };
 
-static const struct dj_nts_fr_word MAGNITUDES[] =
+static const struct dj_nts_fr_word dj_internal_magnitudes[] =
 {
     D_INTERNAL_NTS_FR_WORD(""),
     D_INTERNAL_NTS_FR_WORD("mille"),
@@ -128,7 +128,7 @@ static const struct dj_nts_fr_word MAGNITUDES[] =
     D_INTERNAL_NTS_FR_WORD("trillion")
 };
 
-static const struct dj_nts_fr_word MAGNITUDE_ORDINALS[] =
+static const struct dj_nts_fr_word dj_internal_magnitude_ordinals[] =
 {
     D_INTERNAL_NTS_FR_WORD(""),
     D_INTERNAL_NTS_FR_WORD("millième"),
@@ -148,7 +148,7 @@ static const struct dj_nts_fr_word MAGNITUDE_ORDINALS[] =
  */
 static
 size_t
-nts_fr_whole_utf8(
+d_internal_whole_utf8(
     const char* _s,
     size_t      _len
 )
@@ -203,7 +203,7 @@ nts_fr_whole_utf8(
  */
 static
 void
-nts_fr_term(
+d_internal_term(
     char*  _dst,
     size_t _dst_cap,
     size_t _total
@@ -221,8 +221,8 @@ nts_fr_term(
     }
     else
     {
-        size_t end = nts_fr_whole_utf8(_dst,
-                                       _dst_cap - 1u);
+        size_t end = d_internal_whole_utf8(_dst,
+                                           _dst_cap - 1u);
 
         _dst[end] = '\0';
     }
@@ -245,7 +245,7 @@ nts_fr_term(
  */
 static
 void
-nts_fr_put_mem(
+d_internal_put_mem(
     char*       _dst,
     size_t      _dst_cap,
     size_t*     _total,
@@ -284,18 +284,18 @@ nts_fr_put_mem(
  */
 static
 void
-nts_fr_put_word(
+d_internal_put_word(
     char*                 _dst,
     size_t                _dst_cap,
     size_t*               _total,
     struct dj_nts_fr_word _w
 )
 {
-    nts_fr_put_mem(_dst,
-                   _dst_cap,
-                   _total,
-                   _w.s,
-                   _w.len);
+    d_internal_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       _w.s,
+                       _w.len);
 
     return;
 }
@@ -311,7 +311,7 @@ nts_fr_put_word(
  */
 static
 void
-nts_fr_put_char(
+d_internal_put_char(
     char*   _dst,
     size_t  _dst_cap,
     size_t* _total,
@@ -341,16 +341,16 @@ nts_fr_put_char(
  */
 static
 void
-nts_fr_put_space(
+d_internal_put_space(
     char*   _dst,
     size_t  _dst_cap,
     size_t* _total
 )
 {
-    nts_fr_put_char(_dst,
-                    _dst_cap,
-                    _total,
-                    ' ');
+    d_internal_put_char(_dst,
+                        _dst_cap,
+                        _total,
+                        ' ');
 
     return;
 }
@@ -367,17 +367,17 @@ nts_fr_put_space(
  */
 static
 void
-nts_fr_put_joiner(
+d_internal_put_joiner(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
     unsigned _flags
 )
 {
-    nts_fr_put_char(_dst,
-                    _dst_cap,
-                    _total,
-                    (_flags & D_NTS_FR_FLAG_HYPHENS) ? '-' : ' ');
+    d_internal_put_char(_dst,
+                        _dst_cap,
+                        _total,
+                        (_flags & D_NTS_FR_FLAG_HYPHENS) ? '-' : ' ');
 
     return;
 }
@@ -392,17 +392,17 @@ nts_fr_put_joiner(
  */
 static
 void
-nts_fr_put_et(
+d_internal_put_et(
     char*   _dst,
     size_t  _dst_cap,
     size_t* _total
 )
 {
-    nts_fr_put_mem(_dst,
-                   _dst_cap,
-                   _total,
-                   " et ",
-                   4u);
+    d_internal_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       " et ",
+                       4u);
 
     return;
 }
@@ -419,7 +419,7 @@ nts_fr_put_et(
  */
 static
 void
-nts_fr_put_group_connector(
+d_internal_put_group_connector(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -428,18 +428,18 @@ nts_fr_put_group_connector(
 {
     if (_flags & D_NTS_FR_FLAG_COMMAS)
     {
-        nts_fr_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       ", ",
-                       2u);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           ", ",
+                           2u);
 
         return;
     }
 
-    nts_fr_put_space(_dst,
-                     _dst_cap,
-                     _total);
+    d_internal_put_space(_dst,
+                         _dst_cap,
+                         _total);
 
     return;
 }
@@ -455,26 +455,26 @@ nts_fr_put_group_connector(
  */
 static
 void
-nts_fr_put_quatre_vingt_base(
+d_internal_put_quatre_vingt_base(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
     unsigned _flags
 )
 {
-    nts_fr_put_word(_dst,
-                    _dst_cap,
-                    _total,
-                    UNITS[4]);
-    nts_fr_put_joiner(_dst,
-                      _dst_cap,
-                      _total,
-                      _flags);
-    nts_fr_put_mem(_dst,
-                   _dst_cap,
-                   _total,
-                   "vingt",
-                   5u);
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        dj_internal_units[4]);
+    d_internal_put_joiner(_dst,
+                          _dst_cap,
+                          _total,
+                          _flags);
+    d_internal_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       "vingt",
+                       5u);
 
     return;
 }
@@ -490,7 +490,7 @@ nts_fr_put_quatre_vingt_base(
  */
 static
 uint64_t
-nts_fr_abs_i64(
+d_internal_abs_i64(
     int64_t _value
 )
 {
@@ -515,7 +515,7 @@ nts_fr_abs_i64(
  */
 static
 void
-nts_fr_put_tens_cardinal(
+d_internal_put_tens_cardinal(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -528,26 +528,26 @@ nts_fr_put_tens_cardinal(
     // 17 to 19: dix, then the unit
     if (_value < 20u)
     {
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        CARDINAL_0_16[10u]);
-        nts_fr_put_joiner(_dst,
-                          _dst_cap,
-                          _total,
-                          _flags);
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        UNITS[_value - 10u]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_cardinal_0_16[10u]);
+        d_internal_put_joiner(_dst,
+                              _dst_cap,
+                              _total,
+                              _flags);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_units[_value - 10u]);
 
         return;
     }
 
-    nts_fr_put_word(_dst,
-                    _dst_cap,
-                    _total,
-                    TENS[_value / 10u]);
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        dj_internal_tens[_value / 10u]);
 
     if (ones == 0u)
     {
@@ -556,25 +556,25 @@ nts_fr_put_tens_cardinal(
 
     if (ones == 1u)
     {
-        nts_fr_put_et(_dst,
-                      _dst_cap,
-                      _total);
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        UNITS[1]);
+        d_internal_put_et(_dst,
+                          _dst_cap,
+                          _total);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_units[1]);
 
         return;
     }
 
-    nts_fr_put_joiner(_dst,
-                      _dst_cap,
-                      _total,
-                      _flags);
-    nts_fr_put_word(_dst,
-                    _dst_cap,
-                    _total,
-                    UNITS[ones]);
+    d_internal_put_joiner(_dst,
+                          _dst_cap,
+                          _total,
+                          _flags);
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        dj_internal_units[ones]);
 
     return;
 }
@@ -596,7 +596,7 @@ nts_fr_put_tens_cardinal(
  */
 static
 void
-nts_fr_parse_sub100_cardinal(
+d_internal_parse_sub100_cardinal(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -606,83 +606,83 @@ nts_fr_parse_sub100_cardinal(
 {
     if (_value <= 16u)
     {
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        CARDINAL_0_16[_value]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_cardinal_0_16[_value]);
 
         return;
     }
 
     if (_value < 70u)
     {
-        nts_fr_put_tens_cardinal(_dst,
-                                 _dst_cap,
-                                 _total,
-                                 _value,
-                                 _flags);
+        d_internal_put_tens_cardinal(_dst,
+                                     _dst_cap,
+                                     _total,
+                                     _value,
+                                     _flags);
 
         return;
     }
 
     if (_value < 80u)
     {
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        TENS[6]);
-        if (_value == 71u)
-        {
-            nts_fr_put_et(_dst,
-                          _dst_cap,
-                          _total);
-            nts_fr_put_word(_dst,
+        d_internal_put_word(_dst,
                             _dst_cap,
                             _total,
-                            CARDINAL_0_16[11]);
+                            dj_internal_tens[6]);
+        if (_value == 71u)
+        {
+            d_internal_put_et(_dst,
+                              _dst_cap,
+                              _total);
+            d_internal_put_word(_dst,
+                                _dst_cap,
+                                _total,
+                                dj_internal_cardinal_0_16[11]);
 
             return;
         }
 
-        nts_fr_put_joiner(_dst,
-                          _dst_cap,
-                          _total,
-                          _flags);
-        nts_fr_parse_sub100_cardinal(_dst,
-                                     _dst_cap,
-                                     _total,
-                                     _value - 60u,
-                                     _flags);
+        d_internal_put_joiner(_dst,
+                              _dst_cap,
+                              _total,
+                              _flags);
+        d_internal_parse_sub100_cardinal(_dst,
+                                         _dst_cap,
+                                         _total,
+                                         _value - 60u,
+                                         _flags);
 
         return;
     }
 
-    nts_fr_put_quatre_vingt_base(_dst,
-                                 _dst_cap,
-                                 _total,
-                                 _flags);
+    d_internal_put_quatre_vingt_base(_dst,
+                                     _dst_cap,
+                                     _total,
+                                     _flags);
     if (_value == 80u)
     {
         if (!(_flags & D_INTERNAL_NTS_FR_INVARIABLE))
         {
-            nts_fr_put_char(_dst,
-                            _dst_cap,
-                            _total,
-                            's');
+            d_internal_put_char(_dst,
+                                _dst_cap,
+                                _total,
+                                's');
         }
 
         return;
     }
 
-    nts_fr_put_joiner(_dst,
-                      _dst_cap,
-                      _total,
-                      _flags);
-    nts_fr_parse_sub100_cardinal(_dst,
-                                 _dst_cap,
-                                 _total,
-                                 _value - 80u,
-                                 _flags);
+    d_internal_put_joiner(_dst,
+                          _dst_cap,
+                          _total,
+                          _flags);
+    d_internal_parse_sub100_cardinal(_dst,
+                                     _dst_cap,
+                                     _total,
+                                     _value - 80u,
+                                     _flags);
 
     return;
 }
@@ -703,7 +703,7 @@ nts_fr_parse_sub100_cardinal(
  */
 static
 void
-nts_fr_put_tens_ordinal(
+d_internal_put_tens_ordinal(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -717,58 +717,58 @@ nts_fr_put_tens_ordinal(
     // 17 to 19: dix, then the unit
     if (_value < 20u)
     {
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        CARDINAL_0_16[10u]);
-        nts_fr_put_joiner(_dst,
-                          _dst_cap,
-                          _total,
-                          _flags);
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        ORDINAL_0_16[_value - 10u]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_cardinal_0_16[10u]);
+        d_internal_put_joiner(_dst,
+                              _dst_cap,
+                              _total,
+                              _flags);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_ordinal_0_16[_value - 10u]);
 
         return;
     }
 
     if (ones == 0u)
     {
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        TENS_ORDINALS[tens]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_tens_ordinals[tens]);
 
         return;
     }
 
-    nts_fr_put_word(_dst,
-                    _dst_cap,
-                    _total,
-                    TENS[tens]);
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        dj_internal_tens[tens]);
 
     if (ones == 1u)
     {
-        nts_fr_put_et(_dst,
-                      _dst_cap,
-                      _total);
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        ORDINAL_0_16[1]);
+        d_internal_put_et(_dst,
+                          _dst_cap,
+                          _total);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_ordinal_0_16[1]);
 
         return;
     }
 
-    nts_fr_put_joiner(_dst,
-                      _dst_cap,
-                      _total,
-                      _flags);
-    nts_fr_put_word(_dst,
-                    _dst_cap,
-                    _total,
-                    ORDINAL_0_16[ones]);
+    d_internal_put_joiner(_dst,
+                          _dst_cap,
+                          _total,
+                          _flags);
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        dj_internal_ordinal_0_16[ones]);
 
     return;
 }
@@ -789,7 +789,7 @@ nts_fr_put_tens_ordinal(
  */
 static
 void
-nts_fr_parse_sub100_ordinal(
+d_internal_parse_sub100_ordinal(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -799,21 +799,21 @@ nts_fr_parse_sub100_ordinal(
 {
     if (_value <= 16u)
     {
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        ORDINAL_0_16[_value]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_ordinal_0_16[_value]);
 
         return;
     }
 
     if (_value < 70u)
     {
-        nts_fr_put_tens_ordinal(_dst,
-                                _dst_cap,
-                                _total,
-                                _value,
-                                _flags);
+        d_internal_put_tens_ordinal(_dst,
+                                    _dst_cap,
+                                    _total,
+                                    _value,
+                                    _flags);
 
         return;
     }
@@ -821,68 +821,68 @@ nts_fr_parse_sub100_ordinal(
     // 70 to 79: soixante, then 10 to 19's ordinal, "et onzième" for 71
     if (_value < 80u)
     {
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        TENS[6]);
-        if (_value == 71u)
-        {
-            nts_fr_put_et(_dst,
-                          _dst_cap,
-                          _total);
-            nts_fr_put_word(_dst,
+        d_internal_put_word(_dst,
                             _dst_cap,
                             _total,
-                            ORDINAL_0_16[11]);
+                            dj_internal_tens[6]);
+        if (_value == 71u)
+        {
+            d_internal_put_et(_dst,
+                              _dst_cap,
+                              _total);
+            d_internal_put_word(_dst,
+                                _dst_cap,
+                                _total,
+                                dj_internal_ordinal_0_16[11]);
 
             return;
         }
 
-        nts_fr_put_joiner(_dst,
-                          _dst_cap,
-                          _total,
-                          _flags);
-        nts_fr_parse_sub100_ordinal(_dst,
-                                    _dst_cap,
-                                    _total,
-                                    _value - 60u,
-                                    _flags);
+        d_internal_put_joiner(_dst,
+                              _dst_cap,
+                              _total,
+                              _flags);
+        d_internal_parse_sub100_ordinal(_dst,
+                                        _dst_cap,
+                                        _total,
+                                        _value - 60u,
+                                        _flags);
 
         return;
     }
 
     if (_value == 80u)
     {
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        UNITS[4]);
-        nts_fr_put_joiner(_dst,
-                          _dst_cap,
-                          _total,
-                          _flags);
-        nts_fr_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       "vingtième",
-                       10u);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_units[4]);
+        d_internal_put_joiner(_dst,
+                              _dst_cap,
+                              _total,
+                              _flags);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "vingtième",
+                           10u);
 
         return;
     }
 
-    nts_fr_put_quatre_vingt_base(_dst,
-                                 _dst_cap,
-                                 _total,
-                                 _flags);
-    nts_fr_put_joiner(_dst,
-                      _dst_cap,
-                      _total,
-                      _flags);
-    nts_fr_parse_sub100_ordinal(_dst,
-                                _dst_cap,
-                                _total,
-                                _value - 80u,
-                                _flags);
+    d_internal_put_quatre_vingt_base(_dst,
+                                     _dst_cap,
+                                     _total,
+                                     _flags);
+    d_internal_put_joiner(_dst,
+                          _dst_cap,
+                          _total,
+                          _flags);
+    d_internal_parse_sub100_ordinal(_dst,
+                                    _dst_cap,
+                                    _total,
+                                    _value - 80u,
+                                    _flags);
 
     return;
 }
@@ -904,7 +904,7 @@ nts_fr_parse_sub100_ordinal(
  */
 static
 void
-nts_fr_parse_triplet_cardinal(
+d_internal_parse_triplet_cardinal(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -919,11 +919,11 @@ nts_fr_parse_triplet_cardinal(
 
     if (_value < 100u)
     {
-        nts_fr_parse_sub100_cardinal(_dst,
-                                     _dst_cap,
-                                     _total,
-                                     _value,
-                                     _flags);
+        d_internal_parse_sub100_cardinal(_dst,
+                                         _dst_cap,
+                                         _total,
+                                         _value,
+                                         _flags);
 
         return;
     }
@@ -933,26 +933,26 @@ nts_fr_parse_triplet_cardinal(
 
     if (hundreds == 1u)
     {
-        nts_fr_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       "cent",
-                       4u);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "cent",
+                           4u);
     }
     else
     {
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        UNITS[hundreds]);
-        nts_fr_put_space(_dst,
-                         _dst_cap,
-                         _total);
-        nts_fr_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       "cent",
-                       4u);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_units[hundreds]);
+        d_internal_put_space(_dst,
+                             _dst_cap,
+                             _total);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "cent",
+                           4u);
     }
 
     if (rem == 0u)
@@ -960,23 +960,23 @@ nts_fr_parse_triplet_cardinal(
         if ( (hundreds > 1u) &&
              !(_flags & D_INTERNAL_NTS_FR_INVARIABLE) )
         {
-            nts_fr_put_char(_dst,
-                            _dst_cap,
-                            _total,
-                            's');
+            d_internal_put_char(_dst,
+                                _dst_cap,
+                                _total,
+                                's');
         }
 
         return;
     }
 
-    nts_fr_put_space(_dst,
-                     _dst_cap,
-                     _total);
-    nts_fr_parse_sub100_cardinal(_dst,
-                                 _dst_cap,
-                                 _total,
-                                 rem,
-                                 _flags);
+    d_internal_put_space(_dst,
+                         _dst_cap,
+                         _total);
+    d_internal_parse_sub100_cardinal(_dst,
+                                     _dst_cap,
+                                     _total,
+                                     rem,
+                                     _flags);
 
     return;
 }
@@ -997,7 +997,7 @@ nts_fr_parse_triplet_cardinal(
  */
 static
 void
-nts_fr_parse_triplet_ordinal(
+d_internal_parse_triplet_ordinal(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -1007,11 +1007,11 @@ nts_fr_parse_triplet_ordinal(
 {
     if (_value < 100u)
     {
-        nts_fr_parse_sub100_ordinal(_dst,
-                                    _dst_cap,
-                                    _total,
-                                    _value,
-                                    _flags);
+        d_internal_parse_sub100_ordinal(_dst,
+                                        _dst_cap,
+                                        _total,
+                                        _value,
+                                        _flags);
 
         return;
     }
@@ -1023,26 +1023,26 @@ nts_fr_parse_triplet_ordinal(
     {
         if (hundreds == 1u)
         {
-            nts_fr_put_mem(_dst,
-                           _dst_cap,
-                           _total,
-                           "centième",
-                           9u);
+            d_internal_put_mem(_dst,
+                               _dst_cap,
+                               _total,
+                               "centième",
+                               9u);
         }
         else
         {
-            nts_fr_put_word(_dst,
-                            _dst_cap,
-                            _total,
-                            UNITS[hundreds]);
-            nts_fr_put_space(_dst,
-                             _dst_cap,
-                             _total);
-            nts_fr_put_mem(_dst,
-                           _dst_cap,
-                           _total,
-                           "centième",
-                           9u);
+            d_internal_put_word(_dst,
+                                _dst_cap,
+                                _total,
+                                dj_internal_units[hundreds]);
+            d_internal_put_space(_dst,
+                                 _dst_cap,
+                                 _total);
+            d_internal_put_mem(_dst,
+                               _dst_cap,
+                               _total,
+                               "centième",
+                               9u);
         }
 
         return;
@@ -1050,36 +1050,36 @@ nts_fr_parse_triplet_ordinal(
 
     if (hundreds == 1u)
     {
-        nts_fr_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       "cent",
-                       4u);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "cent",
+                           4u);
     }
     else
     {
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        UNITS[hundreds]);
-        nts_fr_put_space(_dst,
-                         _dst_cap,
-                         _total);
-        nts_fr_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       "cent",
-                       4u);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_units[hundreds]);
+        d_internal_put_space(_dst,
+                             _dst_cap,
+                             _total);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "cent",
+                           4u);
     }
 
-    nts_fr_put_space(_dst,
-                     _dst_cap,
-                     _total);
-    nts_fr_parse_sub100_ordinal(_dst,
-                                _dst_cap,
-                                _total,
-                                rem,
-                                _flags);
+    d_internal_put_space(_dst,
+                         _dst_cap,
+                         _total);
+    d_internal_parse_sub100_ordinal(_dst,
+                                    _dst_cap,
+                                    _total,
+                                    rem,
+                                    _flags);
 
     return;
 }
@@ -1093,7 +1093,7 @@ nts_fr_parse_triplet_ordinal(
  */
 static
 int
-nts_fr_split_triplets(
+d_internal_split_triplets(
     uint64_t _mag,
     unsigned _triplets[7]
 )
@@ -1137,7 +1137,7 @@ nts_fr_split_triplets(
  */
 static
 void
-nts_fr_put_cardinal_group(
+d_internal_put_cardinal_group(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -1148,11 +1148,11 @@ nts_fr_put_cardinal_group(
 {
     if (_index == 0)
     {
-        nts_fr_parse_triplet_cardinal(_dst,
-                                      _dst_cap,
-                                      _total,
-                                      _part,
-                                      _flags);
+        d_internal_parse_triplet_cardinal(_dst,
+                                          _dst_cap,
+                                          _total,
+                                          _part,
+                                          _flags);
 
         return;
     }
@@ -1162,45 +1162,45 @@ nts_fr_put_cardinal_group(
     {
         if (_index != 1)
         {
-            nts_fr_put_word(_dst,
-                            _dst_cap,
-                            _total,
-                            UNITS[1]);
-            nts_fr_put_space(_dst,
-                             _dst_cap,
-                             _total);
+            d_internal_put_word(_dst,
+                                _dst_cap,
+                                _total,
+                                dj_internal_units[1]);
+            d_internal_put_space(_dst,
+                                 _dst_cap,
+                                 _total);
         }
 
-        nts_fr_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        MAGNITUDES[_index]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_magnitudes[_index]);
 
         return;
     }
 
-    nts_fr_parse_triplet_cardinal(_dst,
-                                  _dst_cap,
-                                  _total,
-                                  _part,
-                                  (_index == 1)
+    d_internal_parse_triplet_cardinal(_dst,
+                                      _dst_cap,
+                                      _total,
+                                      _part,
+                                      (_index == 1)
                                     ? (_flags | D_INTERNAL_NTS_FR_INVARIABLE)
                                     : _flags);
-    nts_fr_put_space(_dst,
-                     _dst_cap,
-                     _total);
-    nts_fr_put_word(_dst,
-                    _dst_cap,
-                    _total,
-                    MAGNITUDES[_index]);
+    d_internal_put_space(_dst,
+                         _dst_cap,
+                         _total);
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        dj_internal_magnitudes[_index]);
 
     // "mille" never takes the plural; "millions" and up do
     if (_index != 1)
     {
-        nts_fr_put_char(_dst,
-                        _dst_cap,
-                        _total,
-                        's');
+        d_internal_put_char(_dst,
+                            _dst_cap,
+                            _total,
+                            's');
     }
 
     return;
@@ -1224,7 +1224,7 @@ nts_fr_put_cardinal_group(
  */
 static
 void
-nts_fr_put_ordinal_group(
+d_internal_put_ordinal_group(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -1235,11 +1235,11 @@ nts_fr_put_ordinal_group(
 {
     if (_index == 0)
     {
-        nts_fr_parse_triplet_ordinal(_dst,
-                                     _dst_cap,
-                                     _total,
-                                     _part,
-                                     _flags);
+        d_internal_parse_triplet_ordinal(_dst,
+                                         _dst_cap,
+                                         _total,
+                                         _part,
+                                         _flags);
 
         return;
     }
@@ -1247,23 +1247,23 @@ nts_fr_put_ordinal_group(
     // before "millième" as before "mille", no plural's "s"
     if (_part != 1u)
     {
-        nts_fr_parse_triplet_cardinal(_dst,
-                                      _dst_cap,
-                                      _total,
-                                      _part,
-                                      (_index == 1)
+        d_internal_parse_triplet_cardinal(_dst,
+                                          _dst_cap,
+                                          _total,
+                                          _part,
+                                          (_index == 1)
                                         ? (_flags |
                                            D_INTERNAL_NTS_FR_INVARIABLE)
                                         : _flags);
-        nts_fr_put_space(_dst,
-                         _dst_cap,
-                         _total);
+        d_internal_put_space(_dst,
+                             _dst_cap,
+                             _total);
     }
 
-    nts_fr_put_word(_dst,
-                    _dst_cap,
-                    _total,
-                    MAGNITUDE_ORDINALS[_index]);
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        dj_internal_magnitude_ordinals[_index]);
 
     return;
 }
@@ -1280,7 +1280,7 @@ nts_fr_put_ordinal_group(
  */
 static
 size_t
-nts_fr_cardinal_i64_raw(
+d_internal_cardinal_i64_raw(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -1293,30 +1293,30 @@ nts_fr_cardinal_i64_raw(
 
     if (_value == 0)
     {
-        nts_fr_put_word(_dst,
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            &total,
+                            dj_internal_units[0]);
+        d_internal_term(_dst,
                         _dst_cap,
-                        &total,
-                        UNITS[0]);
-        nts_fr_term(_dst,
-                    _dst_cap,
-                    total);
+                        total);
 
         return total;
     }
 
-    uint64_t mag = nts_fr_abs_i64(_value);
+    uint64_t mag = d_internal_abs_i64(_value);
     if (_value < 0)
     {
-        nts_fr_put_mem(_dst,
-                       _dst_cap,
-                       &total,
-                       "moins ",
-                       6u);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           &total,
+                           "moins ",
+                           6u);
     }
 
     unsigned triplets[7];  // filled before it is read
-    hi = nts_fr_split_triplets(mag,
-                               triplets);
+    hi = d_internal_split_triplets(mag,
+                                   triplets);
 
     for (int i = hi; i >= 0; --i)
     {
@@ -1328,25 +1328,25 @@ nts_fr_cardinal_i64_raw(
 
         if (wrote)
         {
-            nts_fr_put_group_connector(_dst,
-                                       _dst_cap,
-                                       &total,
-                                       _flags);
+            d_internal_put_group_connector(_dst,
+                                           _dst_cap,
+                                           &total,
+                                           _flags);
         }
 
-        nts_fr_put_cardinal_group(_dst,
-                                  _dst_cap,
-                                  &total,
-                                  part,
-                                  i,
-                                  _flags);
+        d_internal_put_cardinal_group(_dst,
+                                      _dst_cap,
+                                      &total,
+                                      part,
+                                      i,
+                                      _flags);
 
         wrote = 1;
     }
 
-    nts_fr_term(_dst,
-                _dst_cap,
-                total);
+    d_internal_term(_dst,
+                    _dst_cap,
+                    total);
 
     return total;
 }
@@ -1363,7 +1363,7 @@ nts_fr_cardinal_i64_raw(
  */
 static
 size_t
-nts_fr_ordinal_i64_raw(
+d_internal_ordinal_i64_raw(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -1377,45 +1377,45 @@ nts_fr_ordinal_i64_raw(
 
     if (_value == 0)
     {
-        nts_fr_put_word(_dst,
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            &total,
+                            dj_internal_ordinal_0_16[0]);
+        d_internal_term(_dst,
                         _dst_cap,
-                        &total,
-                        ORDINAL_0_16[0]);
-        nts_fr_term(_dst,
-                    _dst_cap,
-                    total);
+                        total);
 
         return total;
     }
 
-    uint64_t mag = nts_fr_abs_i64(_value);
+    uint64_t mag = d_internal_abs_i64(_value);
     if (_value < 0)
     {
-        nts_fr_put_mem(_dst,
-                       _dst_cap,
-                       &total,
-                       "moins ",
-                       6u);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           &total,
+                           "moins ",
+                           6u);
     }
 
     // 1 alone is "premier"; in a compound it is "unième"
     if (mag == 1u)
     {
-        nts_fr_put_mem(_dst,
-                       _dst_cap,
-                       &total,
-                       "premier",
-                       7u);
-        nts_fr_term(_dst,
-                    _dst_cap,
-                    total);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           &total,
+                           "premier",
+                           7u);
+        d_internal_term(_dst,
+                        _dst_cap,
+                        total);
 
         return total;
     }
 
     unsigned triplets[7];  // filled before it is read
-    hi = nts_fr_split_triplets(mag,
-                               triplets);
+    hi = d_internal_split_triplets(mag,
+                                   triplets);
 
     for (target = 0;
          ( (target < 7) &&
@@ -1434,37 +1434,37 @@ nts_fr_ordinal_i64_raw(
 
         if (wrote)
         {
-            nts_fr_put_group_connector(_dst,
-                                       _dst_cap,
-                                       &total,
-                                       _flags);
+            d_internal_put_group_connector(_dst,
+                                           _dst_cap,
+                                           &total,
+                                           _flags);
         }
 
         if (i == target)
         {
-            nts_fr_put_ordinal_group(_dst,
-                                     _dst_cap,
-                                     &total,
-                                     part,
-                                     i,
-                                     _flags);
+            d_internal_put_ordinal_group(_dst,
+                                         _dst_cap,
+                                         &total,
+                                         part,
+                                         i,
+                                         _flags);
         }
         else
         {
-            nts_fr_put_cardinal_group(_dst,
-                                      _dst_cap,
-                                      &total,
-                                      part,
-                                      i,
-                                      _flags);
+            d_internal_put_cardinal_group(_dst,
+                                          _dst_cap,
+                                          &total,
+                                          part,
+                                          i,
+                                          _flags);
         }
 
         wrote = 1;
     }
 
-    nts_fr_term(_dst,
-                _dst_cap,
-                total);
+    d_internal_term(_dst,
+                    _dst_cap,
+                    total);
 
     return total;
 }
@@ -1482,7 +1482,7 @@ nts_fr_ordinal_i64_raw(
  */
 static
 size_t
-nts_fr_ordinal_abbrev_i64_raw(
+d_internal_ordinal_abbrev_i64_raw(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -1490,15 +1490,15 @@ nts_fr_ordinal_abbrev_i64_raw(
 )
 {
     size_t   total  = 0u;
-    uint64_t mag    = nts_fr_abs_i64(_value);
+    uint64_t mag    = d_internal_abs_i64(_value);
     unsigned digits = 0u;
 
     if (_value < 0)
     {
-        nts_fr_put_char(_dst,
-                        _dst_cap,
-                        &total,
-                        '-');
+        d_internal_put_char(_dst,
+                            _dst_cap,
+                            &total,
+                            '-');
     }
 
     char tmp[32] = { 0 };
@@ -1514,44 +1514,44 @@ nts_fr_ordinal_abbrev_i64_raw(
              (i != (digits - 1u))          &&
              (((i + 1u) % 3u) == 0u) )
         {
-            nts_fr_put_char(_dst,
-                            _dst_cap,
-                            &total,
-                            ',');
+            d_internal_put_char(_dst,
+                                _dst_cap,
+                                &total,
+                                ',');
         }
 
-        nts_fr_put_char(_dst,
-                        _dst_cap,
-                        &total,
-                        tmp[i]);
+        d_internal_put_char(_dst,
+                            _dst_cap,
+                            &total,
+                            tmp[i]);
     }
 
-    if (nts_fr_abs_i64(_value) == 1u)
+    if (d_internal_abs_i64(_value) == 1u)
     {
-        nts_fr_put_mem(_dst,
-                       _dst_cap,
-                       &total,
-                       "er",
-                       2u);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           &total,
+                           "er",
+                           2u);
     }
     else
     {
-        nts_fr_put_char(_dst,
-                        _dst_cap,
-                        &total,
-                        'e');
+        d_internal_put_char(_dst,
+                            _dst_cap,
+                            &total,
+                            'e');
     }
 
-    nts_fr_term(_dst,
-                _dst_cap,
-                total);
+    d_internal_term(_dst,
+                    _dst_cap,
+                    total);
 
     return total;
 }
 
-// nts_fr_program
+// dj_internal_program
 //   the program's flags, D_NTS_FR_FLAGS_PROGRAM's: the knob's until set.
-static unsigned nts_fr_program = (unsigned)D_CFG_NTS_FR_FLAGS;
+static unsigned dj_internal_program = (unsigned)D_CFG_NTS_FR_FLAGS;
 
 // D_INTERNAL_NTS_FR_FLAGS_OWN
 //   constant: the module's own flags, the ones the program's flags keep.
@@ -1567,11 +1567,11 @@ static unsigned nts_fr_program = (unsigned)D_CFG_NTS_FR_FLAGS;
  */
 static
 unsigned
-nts_fr_flags(
+d_internal_flags(
     unsigned _flags
 )
 {
-    unsigned flags = (_flags & D_NTS_FR_FLAGS_PROGRAM) ? nts_fr_program
+    unsigned flags = (_flags & D_NTS_FR_FLAGS_PROGRAM) ? dj_internal_program
                                                        : _flags;
 
     // the file's own flag is never a caller's
@@ -1580,33 +1580,34 @@ nts_fr_flags(
 
 /*
 nts_fr_program_flags
-  Reads nts_fr_program, the file's one copy of them; nothing locks it, as the
-header warns.
+  Reads dj_internal_program, the file's one copy of them; nothing locks it, as
+the header warns.
 */
 unsigned
 nts_fr_program_flags(void)
 {
-    return nts_fr_program;
+    return dj_internal_program;
 }
 
 /*
 nts_fr_set_program_flags
   Keeps only the module's own flags, D_INTERNAL_NTS_FR_FLAGS_OWN, so a flag of
-another module, or D_NTS_FR_FLAGS_PROGRAM itself, never reaches nts_fr_program.
+another module, or D_NTS_FR_FLAGS_PROGRAM itself, never reaches
+dj_internal_program.
 */
 void
 nts_fr_set_program_flags(
     unsigned _flags
 )
 {
-    nts_fr_program = _flags & D_INTERNAL_NTS_FR_FLAGS_OWN;
+    dj_internal_program = _flags & D_INTERNAL_NTS_FR_FLAGS_OWN;
 
     return;
 }
 
 /*
 nts_fr_cardinal_i64
-  Resolves D_NTS_FR_FLAGS_PROGRAM, then writes with nts_fr_cardinal_i64_raw.
+  Resolves D_NTS_FR_FLAGS_PROGRAM, then writes with d_internal_cardinal_i64_raw.
 */
 size_t
 nts_fr_cardinal_i64(
@@ -1616,15 +1617,15 @@ nts_fr_cardinal_i64(
     unsigned _flags
 )
 {
-    return nts_fr_cardinal_i64_raw(_dst,
-                                   _dst_cap,
-                                   _value,
-                                   nts_fr_flags(_flags));
+    return d_internal_cardinal_i64_raw(_dst,
+                                       _dst_cap,
+                                       _value,
+                                       d_internal_flags(_flags));
 }
 
 /*
 nts_fr_ordinal_i64
-  Resolves D_NTS_FR_FLAGS_PROGRAM, then writes with nts_fr_ordinal_i64_raw.
+  Resolves D_NTS_FR_FLAGS_PROGRAM, then writes with d_internal_ordinal_i64_raw.
 */
 size_t
 nts_fr_ordinal_i64(
@@ -1634,16 +1635,16 @@ nts_fr_ordinal_i64(
     unsigned _flags
 )
 {
-    return nts_fr_ordinal_i64_raw(_dst,
-                                  _dst_cap,
-                                  _value,
-                                  nts_fr_flags(_flags));
+    return d_internal_ordinal_i64_raw(_dst,
+                                      _dst_cap,
+                                      _value,
+                                      d_internal_flags(_flags));
 }
 
 /*
 nts_fr_ordinal_abbrev_i64
   Resolves D_NTS_FR_FLAGS_PROGRAM, then writes with
-nts_fr_ordinal_abbrev_i64_raw.
+d_internal_ordinal_abbrev_i64_raw.
 */
 size_t
 nts_fr_ordinal_abbrev_i64(
@@ -1653,8 +1654,8 @@ nts_fr_ordinal_abbrev_i64(
     unsigned _flags
 )
 {
-    return nts_fr_ordinal_abbrev_i64_raw(_dst,
-                                         _dst_cap,
-                                         _value,
-                                         nts_fr_flags(_flags));
+    return d_internal_ordinal_abbrev_i64_raw(_dst,
+                                             _dst_cap,
+                                             _value,
+                                             d_internal_flags(_flags));
 }
