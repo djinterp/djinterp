@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/util/timer/timer_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"  // corresponding header
@@ -73,14 +73,13 @@ d_internal_timer_mutex_take(
 #define D_INTERNAL_TIMER_MUTEX_CALL(RESULT_TYPE, TIMER, CALL, NONE)           \
     {                                                                         \
         dj_mutex_t* lock = D_INTERNAL_TIMER_MUTEX_TAKE(TIMER);                \
-        RESULT_TYPE result;                                                   \
                                                                               \
         if (!lock)                                                            \
         {                                                                     \
             return NONE;                                                      \
         }                                                                     \
                                                                               \
-        result = CALL;                                                        \
+        RESULT_TYPE result = CALL;                                            \
         (void)d_mutex_unlock(lock);                                           \
                                                                               \
         return result;                                                        \

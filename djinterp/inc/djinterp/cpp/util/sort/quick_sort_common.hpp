@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/util/sort/quick_sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -192,11 +192,8 @@ NS_INTERNAL
         Comparator     _comparator
     )
     {
-        RandomIterator low;
-        RandomIterator high;
-
-        low  = _first + 1;
-        high = _last - 1;
+        RandomIterator low  = _first + 1;
+        RandomIterator high = _last - 1;
 
         for (;;)
         {

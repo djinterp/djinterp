@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/util/sort/heap_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -122,10 +122,7 @@ NS_INTERNAL
         typedef typename std::iterator_traits<RandomIterator>::difference_type
             difference_type;
 
-        difference_type size;
-        difference_type index;
-
-        size = _last - _first;
+        difference_type size = _last - _first;
 
         // a range of 0 or 1 elements is already sorted
         if (size < 2)
@@ -134,7 +131,7 @@ NS_INTERNAL
         }
 
         // heapify: the last parent first, the root last
-        index = heap_parent(size - 1);
+        difference_type index = heap_parent(size - 1);
 
         for (;;)
         {

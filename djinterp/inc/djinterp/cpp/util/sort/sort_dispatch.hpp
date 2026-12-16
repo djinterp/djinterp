@@ -557,11 +557,7 @@ properties_of(
     DSortAlgorithm _algorithm
 )
 {
-    sort_traits result;
-
-    result.is_stable   = false;
-    result.is_in_place = false;
-    result.is_adaptive = false;
+    sort_traits result = { false, false, false };
 
     internal::DSortTraitsVisitor visitor(result);
 

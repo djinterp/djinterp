@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/util/sort/bubble_sort_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/bubble_sort_common.h"  // corresponding header
 // std
@@ -39,11 +39,6 @@ d_bubble_pass(
     enum dj_sort_order               _order
 )
 {
-    size_t last_exchange;
-    size_t index;
-    void*  earlier;
-    void*  later;
-
     // an empty or degenerate run has no pairs to sweep
     if ( (_begin == 0) ||
          (_end <= _begin) )
@@ -51,12 +46,12 @@ d_bubble_pass(
         return 0;
     }
 
-    last_exchange = 0;
-    earlier       = NULL;
-    later         = NULL;
+    size_t last_exchange = 0;
+    void*  earlier       = NULL;
+    void*  later         = NULL;
 
     // walk the run, carrying each out-of-order element one place to the right
-    for (index = _begin; index < _end; ++index)
+    for (size_t index = _begin; index < _end; ++index)
     {
         earlier = d_sort_at(_base,
                             index - 1,

@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/util/sort/selection_sort_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/selection_sort_common.h"  // corresponding header
 // djinterp
@@ -43,29 +43,24 @@ d_selection_min_index(
     enum dj_sort_order               _order
 )
 {
-    size_t      winner;
-    size_t      index;
-    const void* candidate;
-    const void* incumbent;
-
     // an empty run has no minimum to report
     if (_end <= _begin)
     {
         return _begin;
     }
 
-    winner = _begin;
+    size_t winner = _begin;
 
     // scan forward; only a STRICT precedence displaces the incumbent, so the
     // earliest of several equal elements is the one that wins
-    for (index = _begin + 1; index < _end; ++index)
+    for (size_t index = _begin + 1; index < _end; ++index)
     {
-        candidate = d_sort_at_const(_base,
-                                    index,
-                                    _elem_size);
-        incumbent = d_sort_at_const(_base,
-                                    winner,
-                                    _elem_size);
+        const void* candidate = d_sort_at_const(_base,
+                                                index,
+                                                _elem_size);
+        const void* incumbent = d_sort_at_const(_base,
+                                                winner,
+                                                _elem_size);
 
         if (d_sort_precedes(_comparator,
                             _order,
@@ -103,9 +98,6 @@ d_selection_pass(
     enum dj_sort_order               _order
 )
 {
-    size_t position;
-    size_t winner;
-
     // a run of 0 or 1 elements is already sorted
     if ( (_end <= _begin) ||
          ((_end - _begin) < 2) )
@@ -114,14 +106,14 @@ d_selection_pass(
     }
 
     // the last position takes whatever is left, so it needs no scan
-    for (position = _begin; position < (_end - 1); ++position)
+    for (size_t position = _begin; position < (_end - 1); ++position)
     {
-        winner = d_selection_min_index(_base,
-                                       position,
-                                       _end,
-                                       _elem_size,
-                                       _comparator,
-                                       _order);
+        size_t winner = d_selection_min_index(_base,
+                                              position,
+                                              _end,
+                                              _elem_size,
+                                              _comparator,
+                                              _order);
 
         // skipping a self-exchange is what keeps the count at n-1
         if (winner != position)

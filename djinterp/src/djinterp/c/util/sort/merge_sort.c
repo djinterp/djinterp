@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/util/sort/merge_sort.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/merge_sort.h"  // corresponding header
 // std
@@ -77,17 +77,10 @@ d_merge_sort(
     size_t                           _scratch_size
 )
 {
-    enum dj_sort_status status;
-    size_t              required;
-    size_t              width;
-    void*               source;
-    void*               target;
-    void*               exchange;
-
-    status = d_sort_verify(_base,
-                           _count,
-                           _elem_size,
-                           _comparator);
+    enum dj_sort_status status = d_sort_verify(_base,
+                                               _count,
+                                               _elem_size,
+                                               _comparator);
 
     // a malformed request leaves the range untouched
     if (status != D_SORT_STATUS_OK)
@@ -102,8 +95,8 @@ d_merge_sort(
         return D_SORT_STATUS_OK;
     }
 
-    required = d_merge_sort_scratch_size(_count,
-                                         _elem_size);
+    size_t required = d_merge_sort_scratch_size(_count,
+                                                _elem_size);
 
     // the one failure a caller can act on: supply more and retry
     if ( (!_scratch) ||
@@ -112,12 +105,12 @@ d_merge_sort(
         return D_SORT_STATUS_BUFFER_TOO_SMALL;
     }
 
-    source = _base;
-    target = _scratch;
+    void* source = _base;
+    void* target = _scratch;
 
     // runs of width 1 are ordered by definition; each pass doubles the width
     // until one run covers the range
-    for (width = 1; width < _count; width *= 2)
+    for (size_t width = 1; width < _count; width *= 2)
     {
         d_merge_pass(source,
                      target,
@@ -128,9 +121,9 @@ d_merge_sort(
                      _order);
 
         // the pass's output is the next pass's input
-        exchange = source;
-        source   = target;
-        target   = exchange;
+        void* exchange = source;
+        source         = target;
+        target         = exchange;
     }
 
     // the result is wherever the last pass wrote it; bring it home only if

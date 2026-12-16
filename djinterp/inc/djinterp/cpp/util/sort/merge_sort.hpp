@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/util/sort/merge_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -148,12 +148,7 @@ NS_INTERNAL
         typedef typename std::iterator_traits<RandomIterator>::difference_type
             difference_type;
 
-        difference_type count;
-        difference_type width;
-        difference_type index;
-        bool            in_buffer;
-
-        count = _last - _first;
+        difference_type count = _last - _first;
 
         // a range of 0 or 1 elements is already sorted
         if (count < 2)
@@ -161,11 +156,11 @@ NS_INTERNAL
             return;
         }
 
-        in_buffer = false;
+        bool in_buffer = false;
 
         // runs of width 1 are ordered by definition; each pass doubles the
         // width until one run covers the range
-        for (width = 1; width < count; width *= 2)
+        for (difference_type width = 1; width < count; width *= 2)
         {
             if (!in_buffer)
             {
@@ -190,7 +185,7 @@ NS_INTERNAL
         // bring the result home only if the last pass left it in the scratch
         if (in_buffer)
         {
-            for (index = 0; index < count; ++index)
+            for (difference_type index = 0; index < count; ++index)
             {
                 _first[index] = _buffer[index];
             }

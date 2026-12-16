@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/util/sort/bubble_sort.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/bubble_sort.h"  // corresponding header
 // djinterp
@@ -35,13 +35,10 @@ d_bubble_sort(
     enum dj_sort_order               _order
 )
 {
-    enum dj_sort_status status;
-    size_t              end;
-
-    status = d_sort_verify(_base,
-                           _count,
-                           _elem_size,
-                           _comparator);
+    enum dj_sort_status status = d_sort_verify(_base,
+                                               _count,
+                                               _elem_size,
+                                               _comparator);
 
     // a malformed request leaves the range untouched
     if (status != D_SORT_STATUS_OK)
@@ -49,7 +46,7 @@ d_bubble_sort(
         return status;
     }
 
-    end = _count;
+    size_t end = _count;
 
     // a range of 0 or 1 elements is already sorted; otherwise sweep, then
     // shrink the unsorted region to wherever the sweep last had to exchange

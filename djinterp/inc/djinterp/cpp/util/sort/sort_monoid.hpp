@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/util/sort/sort_monoid.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -245,13 +245,11 @@ NS_INTERNAL
         typedef typename std::vector<Type>::size_type size_type;
 
         std::vector<Type> result;
-        size_type         i;
-        size_type         j;
 
         result.reserve(_a.size() + _b.size());
 
-        i = 0;
-        j = 0;
+        size_type i = 0;
+        size_type j = 0;
 
         // interleave while both have elements left
         while ( (i < _a.size()) &&
@@ -502,11 +500,10 @@ to_singleton_runs(
 )
 {
     std::vector<DSortedRun<Type, Compare> > runs;
-    std::size_t                             index;
 
     runs.reserve(_values.size());
 
-    for (index = 0; index < _values.size(); ++index)
+    for (std::size_t index = 0; index < _values.size(); ++index)
     {
         runs.push_back(singleton_run(_values[index],
                                      _compare));

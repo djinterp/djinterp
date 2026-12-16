@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/util/sort/merge_sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -140,10 +140,6 @@ NS_INTERNAL
         Comparator  _comparator
     )
     {
-        Difference left;
-        Difference right;
-        Difference out;
-
         // an empty span has nothing to merge
         if (_end <= _begin)
         {
@@ -158,7 +154,7 @@ NS_INTERNAL
              (!_comparator(_src[_mid],
                            _src[_mid - 1])) )
         {
-            for (out = _begin; out < _end; ++out)
+            for (Difference out = _begin; out < _end; ++out)
             {
                 _dst[out] = _src[out];
             }
@@ -166,11 +162,11 @@ NS_INTERNAL
             return;
         }
 
-        left  = _begin;
-        right = _mid;
+        Difference left  = _begin;
+        Difference right = _mid;
 
         // interleave while both runs have elements left
-        for (out = _begin; out < _end; ++out)
+        for (Difference out = _begin; out < _end; ++out)
         {
             // the left run is spent, or the right element strictly precedes
             // - the strictness is what keeps equivalents in input order
@@ -230,10 +226,6 @@ NS_INTERNAL
         Comparator  _comparator
     )
     {
-        Difference begin;
-        Difference mid;
-        Difference end;
-
         // a zero width would not advance, and an empty range has no runs
         if ( (_width < 1) ||
              (_count < 1) )
@@ -242,10 +234,10 @@ NS_INTERNAL
         }
 
         // each iteration is independent of every other one
-        for (begin = 0; begin < _count; begin += (2 * _width))
+        for (Difference begin = 0; begin < _count; begin += (2 * _width))
         {
-            mid = begin + _width;
-            end = begin + (2 * _width);
+            Difference mid = begin + _width;
+            Difference end = begin + (2 * _width);
 
             // a short or absent partner run clamps to the end of the range
             if (mid > _count)

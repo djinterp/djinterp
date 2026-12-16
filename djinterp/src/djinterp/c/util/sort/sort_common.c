@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/util/sort/sort_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/sort_common.h"  // corresponding header
 // std
@@ -27,10 +27,8 @@ d_sort_comparator_make(
     void*              _context
 )
 {
-    struct dj_sort_comparator comparator;
-
-    comparator.compare = _compare;
-    comparator.context = _context;
+    struct dj_sort_comparator comparator = { .compare = _compare,
+                                             .context = _context };
 
     return comparator;
 }
@@ -97,10 +95,6 @@ d_sort_is_sorted(
     enum dj_sort_order               _order
 )
 {
-    size_t      index;
-    const void* earlier;
-    const void* later;
-
     // a range that cannot be sorted cannot be out of order either
     if (d_sort_verify(_base,
                       _count,
@@ -111,9 +105,9 @@ d_sort_is_sorted(
         return true;
     }
 
-    index   = 1;
-    earlier = NULL;
-    later   = NULL;
+    size_t      index   = 1;
+    const void* earlier = NULL;
+    const void* later   = NULL;
 
     // walk the adjacent pairs, looking for one that is out of order
     for (; index < _count; ++index)

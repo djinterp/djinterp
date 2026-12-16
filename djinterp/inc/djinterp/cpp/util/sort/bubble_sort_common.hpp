@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/util/sort/bubble_sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -184,9 +184,6 @@ NS_INTERNAL
         typedef typename std::iterator_traits<RandomIterator>::value_type
             value_type;
 
-        Difference last_exchange;
-        Difference index;
-
         // an empty or degenerate run has no pairs to sweep
         if ( (_begin < 1) ||
              (_end <= _begin) )
@@ -194,13 +191,13 @@ NS_INTERNAL
             return 0;
         }
 
-        last_exchange = 0;
+        Difference last_exchange = 0;
 
         // the element being carried right.  Copy-initialised here rather than
         // declared above, so the element type needs no default constructor.
         value_type carried = _first[_begin - 1];
 
-        for (index = _begin; index < _end; ++index)
+        for (Difference index = _begin; index < _end; ++index)
         {
             // out of order: the smaller element drops back one place and the
             // carried element takes the slot it vacated, still in hand
