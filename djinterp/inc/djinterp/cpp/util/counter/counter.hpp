@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/util/counter/counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -94,9 +94,10 @@ NS_DJINTERP
 template<typename ValueType = re_std::int64_t>
 class DCounter
 {
-    static_assert( (std::is_integral_v<ValueType>) &&
-                   (!std::is_same_v<ValueType, bool>),
-                  "`ValueType` must be an integer type, as C's counters' are.");
+    D_STATIC_ASSERT(( (std::is_integral_v<ValueType>) &&
+                      (!std::is_same_v<ValueType, bool>) ),
+                    "`ValueType` must be an integer type, as C's "
+                    "counters' are.");
 
 private:
     using self_type     = DCounter<ValueType>;
@@ -115,7 +116,9 @@ public:
     /**
      * @brief Makes a counter at zero with no bounds but its type's.
      */
-    constexpr
+#if D_ENV_CPP_FEATURE_STL_CONSTEXPR_VECTOR
+    D_CONSTEXPR_CPP20
+#endif  // D_ENV_CPP_FEATURE_STL_CONSTEXPR_VECTOR
     DCounter() D_NOEXCEPT
         : m_value(value_type{0}),
           m_initial(value_type{0}),
@@ -132,7 +135,9 @@ public:
      * @param[in] _min      the lower bound; the type's lowest by default.
      * @param[in] _max      the upper bound; the type's max by default.
      */
-    constexpr
+#if D_ENV_CPP_FEATURE_STL_CONSTEXPR_VECTOR
+    D_CONSTEXPR_CPP20
+#endif  // D_ENV_CPP_FEATURE_STL_CONSTEXPR_VECTOR
     DCounter(
         value_type _initial,
         value_type _min = std::numeric_limits<value_type>::lowest(),
@@ -276,7 +281,7 @@ public:
      * @return -1, 0 or 1 as this counter is below, equal to or above
      *         `_other`. Initial values and bounds play no part.
      */
-    constexpr
+    D_CONSTEXPR
     int compare(
         const self_type& _other
     ) const D_NOEXCEPT
@@ -329,7 +334,7 @@ public:
      * Exact for any two values: unsigned arithmetic wraps, and the true
      * distance is below 2^N.
      */
-    static constexpr
+    static D_CONSTEXPR
     unsigned_type movement(
         value_type _initial,
         value_type _value
@@ -394,7 +399,7 @@ public:
      * @return the distance, or the type's max when a signed distance does
      *         not fit.
      */
-    static constexpr
+    static D_CONSTEXPR_CPP14
     value_type distance(
         value_type _from,
         value_type _to
@@ -421,7 +426,7 @@ public:
      *
      * Only a signed integer difference can overflow.
      */
-    static constexpr
+    static D_CONSTEXPR_CPP17
     bool distance_fits(
         value_type _from,
         value_type _to
@@ -450,7 +455,7 @@ public:
      * lowest() - _amount cannot overflow while `_amount` is negative, so the
      * sum is formed only once it is known to fit.
      */
-    static constexpr
+    static D_CONSTEXPR
     bool falls_below(
         value_type _value,
         value_type _amount,
@@ -474,7 +479,7 @@ public:
      * max() + _amount cannot overflow while `_amount` is negative, so the
      * difference is formed only once it is known to fit.
      */
-    static constexpr
+    static D_CONSTEXPR
     bool rises_above(
         value_type _value,
         value_type _amount,
@@ -494,7 +499,7 @@ public:
      *
      * @return the value.
      */
-    constexpr
+    D_CONSTEXPR
     value_type value() const D_NOEXCEPT
     {
         return m_value;
@@ -505,7 +510,7 @@ public:
      *
      * @return the initial value.
      */
-    constexpr
+    D_CONSTEXPR
     value_type initial() const D_NOEXCEPT
     {
         return m_initial;
@@ -516,7 +521,7 @@ public:
      *
      * @return the lower bound.
      */
-    constexpr
+    D_CONSTEXPR
     value_type min() const D_NOEXCEPT
     {
         return m_min;
@@ -527,7 +532,7 @@ public:
      *
      * @return the upper bound.
      */
-    constexpr
+    D_CONSTEXPR
     value_type max() const D_NOEXCEPT
     {
         return m_max;
@@ -538,7 +543,7 @@ public:
      *
      * @return `true` when it does, or lies below it.
      */
-    constexpr
+    D_CONSTEXPR
     bool at_min() const D_NOEXCEPT
     {
         return (m_value <= m_min);
@@ -549,7 +554,7 @@ public:
      *
      * @return `true` when it does, or lies above it.
      */
-    constexpr
+    D_CONSTEXPR
     bool at_max() const D_NOEXCEPT
     {
         return (m_value >= m_max);
@@ -650,7 +655,7 @@ public:
     {
         if (_index >= m_observed.size())
         {
-            return nullptr;
+            return D_NULLPTR;
         }
 
         return m_observed[_index];

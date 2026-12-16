@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/util/counter/atomic_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -100,8 +100,8 @@ NS_DJINTERP
 template<typename ValueType = re_std::int64_t>
 class DAtomicCounter
 {
-    static_assert(std::is_integral_v<ValueType>,
-                  "`ValueType` must be an integral type.");
+    D_STATIC_ASSERT(std::is_integral_v<ValueType>,
+                    "`ValueType` must be an integral type.");
 
 private:
     using self_type = DAtomicCounter<ValueType>;
@@ -112,7 +112,7 @@ public:
 
     // is_threadsafe
     //   constant: `true`, for the traits that ask.
-    static constexpr bool is_threadsafe = true;
+    static D_CONSTEXPR_VAR bool is_threadsafe = true;
 
     // 1.1.1
     // Construction
@@ -120,7 +120,7 @@ public:
     /**
      * @brief Makes a counter at zero with no bounds but its type's.
      */
-    DAtomicCounter() noexcept
+    DAtomicCounter() D_NOEXCEPT
         : m_value(value_type{0}),
           m_initial(value_type{0}),
           m_min(std::numeric_limits<value_type>::lowest()),
@@ -138,21 +138,12 @@ public:
         value_type _initial,
         value_type _min = std::numeric_limits<value_type>::lowest(),
         value_type _max = std::numeric_limits<value_type>::max()
-    ) noexcept
+    ) D_NOEXCEPT
         : m_value(_initial),
           m_initial(_initial),
           m_min(_min),
           m_max(_max)
     {}
-
-    // not copyable: its atomic is not
-    DAtomicCounter(
-        const DAtomicCounter&
-    ) = delete;
-
-    DAtomicCounter& operator=(
-        const DAtomicCounter&
-    ) = delete;
 
     // 1.1.2
     // Operations
@@ -175,7 +166,7 @@ public:
         value_type        _amount  = value_type{1},
         std::memory_order _success = std::memory_order_acq_rel,
         std::memory_order _failure = std::memory_order_acquire
-    ) noexcept
+    ) D_NOEXCEPT
     {
         value_type current = m_value.load(std::memory_order_relaxed);
 
@@ -263,7 +254,7 @@ public:
         value_type        _amount  = value_type{1},
         std::memory_order _success = std::memory_order_acq_rel,
         std::memory_order _failure = std::memory_order_acquire
-    ) noexcept
+    ) D_NOEXCEPT
     {
         value_type current = m_value.load(std::memory_order_relaxed);
 
@@ -347,7 +338,7 @@ public:
         value_type        _amount  = value_type{1},
         std::memory_order _success = std::memory_order_acq_rel,
         std::memory_order _failure = std::memory_order_acquire
-    ) noexcept
+    ) D_NOEXCEPT
     {
         value_type current = m_value.load(std::memory_order_relaxed);
 
@@ -441,7 +432,7 @@ public:
         value_type        _amount  = value_type{1},
         std::memory_order _success = std::memory_order_acq_rel,
         std::memory_order _failure = std::memory_order_acquire
-    ) noexcept
+    ) D_NOEXCEPT
     {
         value_type current = m_value.load(std::memory_order_relaxed);
 
@@ -527,7 +518,7 @@ public:
      */
     void reset(
         std::memory_order _order = std::memory_order_release
-    ) noexcept
+    ) D_NOEXCEPT
     {
         m_value.store(m_initial,
                       _order);
@@ -549,7 +540,7 @@ public:
     int compare(
         const self_type&  _other,
         std::memory_order _order = std::memory_order_acquire
-    ) const noexcept
+    ) const D_NOEXCEPT
     {
         const value_type mine   = m_value.load(_order);
         const value_type theirs = _other.m_value.load(_order);
@@ -569,7 +560,7 @@ public:
     bool merge(
         const self_type&  _other,
         std::memory_order _order = std::memory_order_acquire
-    ) noexcept
+    ) D_NOEXCEPT
     {
         return m_add_movement(_other.m_initial,
                               _other.m_value.load(_order));
@@ -588,7 +579,7 @@ public:
      */
     bool merge(
         const base_type& _other
-    ) noexcept
+    ) D_NOEXCEPT
     {
         return m_add_movement(_other.initial(),
                               _other.value());
@@ -605,7 +596,7 @@ public:
      */
     value_type load(
         std::memory_order _order = std::memory_order_acquire
-    ) const noexcept
+    ) const D_NOEXCEPT
     {
         return m_value.load(_order);
     }
@@ -615,7 +606,7 @@ public:
      *
      * @return the value.
      */
-    value_type value() const noexcept
+    value_type value() const D_NOEXCEPT
     {
         return m_value.load(std::memory_order_acquire);
     }
@@ -626,8 +617,8 @@ public:
      * @return the initial value; fixed at construction, so read without
      *         synchronization.
      */
-    constexpr
-    value_type initial() const noexcept
+    D_CONSTEXPR
+    value_type initial() const D_NOEXCEPT
     {
         return m_initial;
     }
@@ -638,8 +629,8 @@ public:
      * @return the lower bound; fixed at construction, so read without
      *         synchronization.
      */
-    constexpr
-    value_type min() const noexcept
+    D_CONSTEXPR
+    value_type min() const D_NOEXCEPT
     {
         return m_min;
     }
@@ -650,8 +641,8 @@ public:
      * @return the upper bound; fixed at construction, so read without
      *         synchronization.
      */
-    constexpr
-    value_type max() const noexcept
+    D_CONSTEXPR
+    value_type max() const D_NOEXCEPT
     {
         return m_max;
     }
@@ -664,7 +655,7 @@ public:
      */
     bool at_min(
         std::memory_order _order = std::memory_order_acquire
-    ) const noexcept
+    ) const D_NOEXCEPT
     {
         return (m_value.load(_order) <= m_min);
     }
@@ -677,7 +668,7 @@ public:
      */
     bool at_max(
         std::memory_order _order = std::memory_order_acquire
-    ) const noexcept
+    ) const D_NOEXCEPT
     {
         return (m_value.load(_order) >= m_max);
     }
@@ -703,7 +694,7 @@ public:
         value_type        _desired,
         std::memory_order _success = std::memory_order_acq_rel,
         std::memory_order _failure = std::memory_order_acquire
-    ) noexcept
+    ) D_NOEXCEPT
     {
         return m_value.compare_exchange_weak(_expected,
                                              _desired,
@@ -728,7 +719,7 @@ public:
         value_type        _desired,
         std::memory_order _success = std::memory_order_acq_rel,
         std::memory_order _failure = std::memory_order_acquire
-    ) noexcept
+    ) D_NOEXCEPT
     {
         return m_value.compare_exchange_strong(_expected,
                                                _desired,
@@ -744,7 +735,7 @@ public:
      *
      * @return the value.
      */
-    operator value_type() const noexcept
+    operator value_type() const D_NOEXCEPT
     {
         return m_value.load(std::memory_order_acquire);
     }
@@ -763,7 +754,7 @@ public:
     void wait(
         value_type        _old,
         std::memory_order _order = std::memory_order_acquire
-    ) const noexcept
+    ) const D_NOEXCEPT
     {
         m_value.wait(_old,
                      _order);
@@ -774,7 +765,7 @@ public:
     /**
      * @brief Wakes one thread waiting on this counter.
      */
-    void notify_one() noexcept
+    void notify_one() D_NOEXCEPT
     {
         m_value.notify_one();
 
@@ -784,7 +775,7 @@ public:
     /**
      * @brief Wakes every thread waiting on this counter.
      */
-    void notify_all() noexcept
+    void notify_all() D_NOEXCEPT
     {
         m_value.notify_all();
 
@@ -794,6 +785,11 @@ public:
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 private:
+    // not copyable: its atomic is not
+    D_DELETED_FN(DAtomicCounter(const DAtomicCounter&))
+
+    D_DELETED_FN(DAtomicCounter& operator=(const DAtomicCounter&))
+
     // 1.1.7
     // Movement
 
@@ -812,7 +808,7 @@ private:
     bool m_add_movement(
         value_type _initial,
         value_type _value
-    ) noexcept
+    ) D_NOEXCEPT
     {
         return base_type::apply_movement(*this,
                                          !(_value < _initial),

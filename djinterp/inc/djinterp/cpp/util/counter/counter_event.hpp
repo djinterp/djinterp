@@ -115,9 +115,9 @@ NS_INTERNAL
      * @return `ValueType{0}`.
      */
     template<typename ValueType>
-    constexpr
+    D_CONSTEXPR
     ValueType
-    counter_event_payload_amount() noexcept
+    counter_event_payload_amount() D_NOEXCEPT
     {
         return ValueType{0};
     }
@@ -135,12 +135,12 @@ NS_INTERNAL
     template<typename    ValueType,
              typename    First,
              typename... Rest>
-    constexpr
+    D_CONSTEXPR_CPP17
     ValueType
     counter_event_payload_amount(
         const First& _first,
         const Rest&...
-    ) noexcept
+    ) D_NOEXCEPT
     {
         // only a value that converts can be added
         if constexpr (std::is_convertible_v<const First&, ValueType>)
@@ -262,7 +262,7 @@ public:
         Counter&        _counter,
         DCounterEventOp _op     = DCounterEventOp::increment,
         value_type      _amount = value_type{1}
-    ) noexcept
+    ) D_NOEXCEPT
         : m_counter(&_counter),
           m_op(_op),
           m_amount(_amount)
@@ -293,7 +293,7 @@ public:
      *
      * @return the counter.
      */
-    Counter& target() const noexcept
+    Counter& target() const D_NOEXCEPT
     {
         return *m_counter;
     }
@@ -303,7 +303,7 @@ public:
      *
      * @return the operation.
      */
-    DCounterEventOp op() const noexcept
+    DCounterEventOp op() const D_NOEXCEPT
     {
         return m_op;
     }
@@ -313,7 +313,7 @@ public:
      *
      * @return the amount.
      */
-    value_type amount() const noexcept
+    value_type amount() const D_NOEXCEPT
     {
         return m_amount;
     }
@@ -342,7 +342,7 @@ make_counter_handler(
     Counter&                     _counter,
     DCounterEventOp              _op     = DCounterEventOp::increment,
     typename Counter::value_type _amount = typename Counter::value_type{1}
-) noexcept
+) D_NOEXCEPT
 {
     return DCounterHandler<Counter>(_counter,
                                     _op,

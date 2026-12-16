@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/util/timer/timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -495,7 +495,7 @@ public:
     {
         if (_index >= m_observed.size())
         {
-            return nullptr;
+            return D_NULLPTR;
         }
 
         return m_observed[_index];

@@ -113,9 +113,9 @@ NS_INTERNAL
      * @return `Duration::zero()`.
      */
     template<typename Duration>
-    constexpr
+    D_CONSTEXPR
     Duration
-    timer_event_payload_amount() noexcept
+    timer_event_payload_amount() D_NOEXCEPT
     {
         return Duration::zero();
     }
@@ -133,12 +133,12 @@ NS_INTERNAL
     template<typename    Duration,
              typename    First,
              typename... Rest>
-    constexpr
+    D_CONSTEXPR_CPP17
     Duration
     timer_event_payload_amount(
         const First& _first,
         const Rest&...
-    ) noexcept
+    ) D_NOEXCEPT
     {
         // only a value that converts can be added
         if constexpr (std::is_convertible_v<const First&, Duration>)
@@ -265,7 +265,7 @@ public:
         Timer&        _timer,
         DTimerEventOp _op,
         duration_type _amount = duration_type::zero()
-    ) noexcept
+    ) D_NOEXCEPT
         : m_timer(&_timer),
           m_op(_op),
           m_amount(_amount)
@@ -296,7 +296,7 @@ public:
      *
      * @return the timer.
      */
-    Timer& target() const noexcept
+    Timer& target() const D_NOEXCEPT
     {
         return *m_timer;
     }
@@ -306,7 +306,7 @@ public:
      *
      * @return the operation.
      */
-    DTimerEventOp op() const noexcept
+    DTimerEventOp op() const D_NOEXCEPT
     {
         return m_op;
     }
@@ -316,7 +316,7 @@ public:
      *
      * @return the amount.
      */
-    duration_type amount() const noexcept
+    duration_type amount() const D_NOEXCEPT
     {
         return m_amount;
     }
@@ -346,7 +346,7 @@ make_timer_handler(
     Timer&                        _timer,
     DTimerEventOp                 _op,
     typename Timer::duration_type _amount = Timer::duration_type::zero()
-) noexcept
+) D_NOEXCEPT
 {
     return DTimerHandler<Timer>(_timer,
                                 _op,
