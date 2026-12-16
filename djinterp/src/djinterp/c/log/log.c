@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/log/log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -1075,10 +1075,19 @@ d_internal_log_scope_of(
     return D_OPTION_ENV_GLOBAL;
 }
 
+// forward declarations
+/**
+ * @brief Takes the lock around the writer and its stream, where the log is
+ *        built thread-safe; where it is not, takes none.
+ */
 static
 void
 d_internal_log_lock(void);
 
+/**
+ * @brief Lets go of the lock d_internal_log_lock took; where the log is not
+ *        built thread-safe, of none.
+ */
 static
 void
 d_internal_log_unlock(void);
@@ -1616,12 +1625,11 @@ d_internal_log_lock_make(void)
 
 #if D_CFG_LOG_THREADSAFE
 
-/**
- * @brief Takes the lock around the writer and its stream, where it is built.
- *
- * The lock is made on first use; where it could not be made, records are
- * written without it.
- */
+/*
+d_internal_log_lock
+  The lock is made on first use; where it could not be made, records are
+written without it.
+*/
 static
 void
 d_internal_log_lock(void)
@@ -1640,9 +1648,10 @@ d_internal_log_lock(void)
 
 #else
 
-/**
- * @brief Takes no lock: the log is not built thread-safe.
- */
+/*
+d_internal_log_lock
+  The log is not built thread-safe: there is no lock to take.
+*/
 static
 void
 d_internal_log_lock(void)
@@ -1654,9 +1663,10 @@ d_internal_log_lock(void)
 
 #if D_CFG_LOG_THREADSAFE
 
-/**
- * @brief Lets go of the lock d_internal_log_lock took.
- */
+/*
+d_internal_log_unlock
+  Only a lock that could be made is let go.
+*/
 static
 void
 d_internal_log_unlock(void)
@@ -1672,9 +1682,10 @@ d_internal_log_unlock(void)
 
 #else
 
-/**
- * @brief Lets go of no lock: the log is not built thread-safe.
- */
+/*
+d_internal_log_unlock
+  The log is not built thread-safe: there is no lock to let go.
+*/
 static
 void
 d_internal_log_unlock(void)

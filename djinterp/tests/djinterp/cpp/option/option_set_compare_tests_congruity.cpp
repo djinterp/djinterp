@@ -19,11 +19,11 @@
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests_congruity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "option_set_compare_tests.hpp"  // suite header
+#include "option_set_compare_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

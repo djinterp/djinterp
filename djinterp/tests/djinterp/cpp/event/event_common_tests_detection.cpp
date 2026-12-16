@@ -13,11 +13,11 @@
 * path:      /tests/djinterp/cpp/event/event_common_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "event_common_tests.hpp"  // suite header
+#include "event_common_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

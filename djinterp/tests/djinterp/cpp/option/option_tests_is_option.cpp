@@ -20,14 +20,14 @@
 * path:      /tests/djinterp/cpp/option/option_tests_is_option.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
 #include <tuple>        // std::tuple
 #include <type_traits>  // std::is_base_of, std::true_type, std::false_type
 // djinterp
-#include "option_tests.hpp"  // suite header
+#include "option_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/option/option_tests_sentinels.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
@@ -25,7 +25,7 @@
 #include <limits>       // std::numeric_limits
 #include <type_traits>  // std::is_class, std::is_empty, std::is_same
 // djinterp
-#include "option_tests.hpp"  // suite header
+#include "option_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

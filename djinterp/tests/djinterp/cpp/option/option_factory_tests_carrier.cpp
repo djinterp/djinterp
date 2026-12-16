@@ -12,11 +12,11 @@
 * path:      /tests/djinterp/cpp/option/option_factory_tests_carrier.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "./option_factory_tests.hpp"  // suite header
+#include "./option_factory_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

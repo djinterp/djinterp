@@ -14,11 +14,11 @@
 * path:      /tests/djinterp/cpp/option/optionator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "./optionator_tests.hpp"  // suite header
+#include "./optionator_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

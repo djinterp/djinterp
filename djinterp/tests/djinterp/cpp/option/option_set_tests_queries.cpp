@@ -23,13 +23,13 @@
 * path:      /tests/djinterp/cpp/option/option_set_tests_queries.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 // djinterp
-#include "./option_set_tests.hpp"  // suite header
+#include "./option_set_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

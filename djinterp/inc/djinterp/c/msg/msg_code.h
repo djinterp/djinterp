@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/msg/msg_code.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -230,6 +230,8 @@ enum dj_msg_grade
 // null, and it is written "module:number". A number is the value the
 // module's own enum gives the code, sign and all (the log's decision 76):
 // "db:-6".
+
+// forward declarations
 struct dj_msg_module;
 
 // dj_msg_code

@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/option/optionator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -152,7 +152,7 @@ NS_DJINTERP
 // 1.1    Configuration detection
 //------------------------------------------------------------------------------
 // 1.1.1
-// configures
+// DConfigures
 //   trait: the option-configuration adapter for a stage tag.  Pattern-C
 // opt-in - a stage becomes option-configurable by specializing this for
 // its tag.  The primary is left UNDEFINED so an unconfigured tag is a
