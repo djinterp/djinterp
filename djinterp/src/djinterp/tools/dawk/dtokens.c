@@ -947,6 +947,68 @@ d_internal_clang_lead(
 }
 
 /**
+ * @brief Whether two spellings of a comment agree, carriage returns aside.
+ *
+ * @param[in] _a         one spelling.
+ * @param[in] _a_length  its length.
+ * @param[in] _b         the other.
+ * @param[in] _b_length  its length.
+ * @return true when the two hold the same bytes once every carriage return is
+ *         left out of each; false otherwise.
+ *
+ * A file checked out on Windows ends its lines CR LF. Parse's lexer keeps a
+ * comment's carriage returns, as the file holds them; Clang's dump, as the
+ * Windows runner writes and reads it, does not. Where a comment ends is the
+ * same either way, and so is every line and column after it, so the two are
+ * held to the same text without them.
+ */
+static
+bool
+d_internal_clang_same_comment(
+    const char* _a,
+    size_t      _a_length,
+    const char* _b,
+    size_t      _b_length
+)
+{
+    size_t at_a = 0u;
+    size_t at_b = 0u;
+
+    // byte for byte, each side's carriage returns passed over
+    for (;;)
+    {
+        while ( (at_a < _a_length)  &&
+                (_a[at_a] == '\r') )
+        {
+            ++at_a;
+        }
+
+        while ( (at_b < _b_length)  &&
+                (_b[at_b] == '\r') )
+        {
+            ++at_b;
+        }
+
+        // one or both at its end: the same only if both are
+        if ( (at_a == _a_length) ||
+             (at_b == _b_length) )
+        {
+            return ( (at_a == _a_length) &&
+                     (at_b == _b_length) );
+        }
+
+        // a byte that differs
+        if (_a[at_a] != _b[at_b])
+        {
+            return false;
+        }
+
+        ++at_a;
+        ++at_b;
+    }
+}
+
+/**
  * @brief Whether a token and a record agree: name, spelling, line and column
  *        (the token's, in bytes, `_column`).
  *
@@ -958,7 +1020,8 @@ d_internal_clang_lead(
  *
  * Clang spells a token without its line splices, as the compiler reads it, but
  * a comment as it is written, from its first character: the splices before that
- * are left out, those inside kept. Line and column are where the token begins,
+ * are left out, those inside kept, and its carriage returns aside (see
+ * d_internal_clang_same_comment). Line and column are where the token begins,
  * at its first splice.
  */
 static
@@ -982,12 +1045,12 @@ d_internal_clang_matches(
                      _clang->name,
                      _clang->name_length) == 0)     &&
              ( (_token->kind == D_TOKEN_COMMENT)
-                 ? ( ((_token->span.length - lead) ==
-                      _clang->spelling_length)                        &&
-                     (memcmp(_file->source.text + _token->span.offset
-                                 + lead,
-                             _clang->spelling,
-                             _clang->spelling_length) == 0) )
+                 ? d_internal_clang_same_comment(_file->source.text
+                                                     + _token->span.offset
+                                                     + lead,
+                                                 _token->span.length - lead,
+                                                 _clang->spelling,
+                                                 _clang->spelling_length)
                  : d_internal_tokens_text_is(_file,
                                              _token,
                                              _clang->spelling,

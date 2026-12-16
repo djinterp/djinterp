@@ -40,6 +40,12 @@
 #include <stdlib.h>  // malloc, realloc, free, qsort, strtoul
 #include <string.h>  // memcmp, memcpy, memset, strchr, strcmp, strlen
 #include <time.h>    // clock
+// platform
+#if defined(_WIN32)
+// windows
+    #include <fcntl.h>  // _O_BINARY
+    #include <io.h>     // _setmode, _fileno
+#endif  // _WIN32
 // djinterp
 #include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_doc.h"  // dj_git_doc
@@ -6323,6 +6329,38 @@ d_tests_oracle_config(
     return (doc) ? 0 : 1;
 }
 
+#if defined(_WIN32)
+
+/**
+ * @brief Has standard output write its bytes as they are, as git's commands
+ *        do: on Windows the C runtime would write each "\n" as "\r\n".
+ */
+static
+void
+d_internal_stdout_bytes(void)
+{
+    (void)fflush(stdout);
+    (void)_setmode(_fileno(stdout),
+                   _O_BINARY);
+
+    return;
+}
+
+#else
+
+/**
+ * @brief Has standard output write its bytes as they are, as git's commands
+ *        do; off Windows it already does.
+ */
+static
+void
+d_internal_stdout_bytes(void)
+{
+    return;
+}
+
+#endif  // _WIN32
+
 /**
  * @brief As git's command answers, of the repository a path is in: rev, short,
  *        cat-check, cat, log, merge-base, ls-tree [-r], ls-files, check-ignore,
@@ -6623,6 +6661,8 @@ main(
          (strcmp(_argv[1],
                  "--oracle") == 0) )
     {
+        d_internal_stdout_bytes();
+
         return d_tests_oracle(_argv[2],
                               _argv[3],
                               &_argv[4],
