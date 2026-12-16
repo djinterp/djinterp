@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/text_template_tests_lifecycle.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -31,7 +31,7 @@
  */
 static
 enum dj_text_template_error
-d_test_internal_lifecycle_fn(
+d_internal_lifecycle_fn(
     void*  _context,
     char** _out_result
 )
@@ -61,7 +61,7 @@ d_test_internal_lifecycle_fn(
  */
 static
 bool
-d_test_internal_lifecycle_list_fn(
+d_internal_lifecycle_list_fn(
     size_t                   _index,
     size_t                   _count,
     struct dj_text_template* _item_template,
@@ -521,7 +521,7 @@ d_tests_text_template_free(
         d_text_template_bind_function(
             tmpl,
             "fn_key",
-            d_test_internal_lifecycle_fn,
+            d_internal_lifecycle_fn,
             &dummy_ctx);
         test_with_function = (tmpl->binding_count == 1);
         d_text_template_free(tmpl);
@@ -547,7 +547,7 @@ d_tests_text_template_free(
             "list_key",
             item_tmpl,
             3,
-            d_test_internal_lifecycle_list_fn,
+            d_internal_lifecycle_list_fn,
             NULL,
             &opts);
         test_with_list = (tmpl->binding_count == 1);

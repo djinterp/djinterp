@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./ostream_template_tests.h"  // corresponding header
 // std
@@ -46,7 +46,7 @@
 // dj_tests_template_suite
 //   the suite being built, for the checks; set by d_tests_template_all.
 struct dj_test_suite* dj_tests_template_suite = NULL;
-static uint64_t dj_tests_template_state = 0x9E3779B97F4A7C15u;
+static uint64_t dj_internal_tests_template_state = 0x9E3779B97F4A7C15u;
 
 /*
 d_tests_template_check
@@ -93,11 +93,11 @@ d_tests_template_next
 uint64_t
 d_tests_template_next(void)
 {
-    dj_tests_template_state ^= dj_tests_template_state >> 12;
-    dj_tests_template_state ^= dj_tests_template_state << 25;
-    dj_tests_template_state ^= dj_tests_template_state >> 27;
+    dj_internal_tests_template_state ^= dj_internal_tests_template_state >> 12;
+    dj_internal_tests_template_state ^= dj_internal_tests_template_state << 25;
+    dj_internal_tests_template_state ^= dj_internal_tests_template_state >> 27;
 
-    return dj_tests_template_state * 0x2545F4914F6CDD1Du;
+    return dj_internal_tests_template_state * 0x2545F4914F6CDD1Du;
 }
 
 /*
@@ -560,7 +560,7 @@ static
 void
 d_tests_template_random_integers(void)
 {
-    static const char TYPES[] = "dxXo";
+    static const char types[] = "dxXo";
     size_t            failed  = 0u;
 
     d_tests_template_open("random integers against snprintf",
@@ -570,7 +570,7 @@ d_tests_template_random_integers(void)
     {
         const uint64_t bits  = d_tests_template_next();
         const unsigned shift = (unsigned)(d_tests_template_next() % 64u);
-        const char     type  = TYPES[d_tests_template_next() % 4u];
+        const char     type  = types[d_tests_template_next() % 4u];
         const unsigned width = (unsigned)(d_tests_template_next() % 24u);
         const unsigned flags = (unsigned)(d_tests_template_next() % 16u);
         const int      sign  = ( (type == 'd') &&
@@ -674,7 +674,7 @@ static
 void
 d_tests_template_random_reals(void)
 {
-    static const char STYLES[] = "feg";
+    static const char styles[] = "feg";
     size_t            failed   = 0u;
 
     d_tests_template_open("random reals against snprintf",
@@ -683,7 +683,7 @@ d_tests_template_random_reals(void)
     for (size_t i = 0u; i < 100000u; ++i)
     {
         const uint64_t bits      = d_tests_template_next();
-        const char     style     = STYLES[d_tests_template_next() % 3u];
+        const char     style     = styles[d_tests_template_next() % 3u];
         const unsigned precision = (unsigned)(d_tests_template_next() % 12u);
         const unsigned width     = (unsigned)(d_tests_template_next() % 30u);
         const unsigned flags     = (unsigned)(d_tests_template_next() % 8u);
@@ -747,7 +747,7 @@ d_tests_template_random_reals(void)
 }
 
 // the harness's fields: a, b, flag, none, width, prec, n
-static const char* const D_TESTS_TEMPLATE_FIELDS[] =
+static const char* const dj_internal_tests_template_fields[] =
 {
     "a", "b", "flag", "none", "width", "prec", "n"
 };
@@ -770,13 +770,13 @@ d_tests_template_lookup(
 {
     (void)_context;
 
-    const size_t count = sizeof(D_TESTS_TEMPLATE_FIELDS) /
-                         sizeof(D_TESTS_TEMPLATE_FIELDS[0]);
+    const size_t count = sizeof(dj_internal_tests_template_fields) /
+                         sizeof(dj_internal_tests_template_fields[0]);
 
     for (size_t i = 0u; i < count; ++i)
     {
-        if ( (strlen(D_TESTS_TEMPLATE_FIELDS[i]) == _size) &&
-             (memcmp(D_TESTS_TEMPLATE_FIELDS[i],
+        if ( (strlen(dj_internal_tests_template_fields[i]) == _size) &&
+             (memcmp(dj_internal_tests_template_fields[i],
                      _name,
                      _size) == 0) )
         {
