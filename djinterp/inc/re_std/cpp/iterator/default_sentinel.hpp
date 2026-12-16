@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/iterator/default_sentinel.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_DEFAULT_SENTINEL_HPP
@@ -53,8 +53,11 @@ namespace re_std
 struct default_sentinel_t {};
 
 // default_sentinel
-//   constant: the default_sentinel_t instance.
-RE_STD_INLINE_VAR RE_STD_CONSTEXPR default_sentinel_t default_sentinel = default_sentinel_t();
+//   constant: the default_sentinel_t instance. const gives it each unit's
+// own copy where RE_STD_INLINE_VAR and RE_STD_CONSTEXPR are empty (C++98),
+// as constexpr does from C++11, so two units that include this header link.
+RE_STD_INLINE_VAR RE_STD_CONSTEXPR const default_sentinel_t default_sentinel =
+    default_sentinel_t();
 
 }
 
