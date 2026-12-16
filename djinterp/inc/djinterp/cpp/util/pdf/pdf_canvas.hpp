@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_canvas.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -309,7 +309,7 @@ public:
         const DPdfPageSize& _page = DPdfPageSize::letter()
     )
         : m_owned(new DPdfDocument()),
-          m_doc(nullptr),
+          m_doc(D_NULLPTR),
           m_page(_page),
           m_margin_left(54.0),
           m_margin_right(54.0),

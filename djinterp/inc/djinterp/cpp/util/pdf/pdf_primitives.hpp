@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_primitives.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -122,7 +122,7 @@ typedef double DPdfUnit;
  * @param[in] _in  the measure, in inches.
  * @return the measure, in points.
  */
-D_CONSTEXPR
+D_CONSTEXPR_INLINE
 DPdfUnit
 inches(
     DPdfUnit _in
@@ -137,7 +137,7 @@ inches(
  * @param[in] _mm  the measure, in millimetres.
  * @return the measure, in points.
  */
-D_CONSTEXPR
+D_CONSTEXPR_INLINE
 DPdfUnit
 millimetres(
     DPdfUnit _mm

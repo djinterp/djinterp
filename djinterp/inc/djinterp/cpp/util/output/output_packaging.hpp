@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_packaging.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -399,7 +399,7 @@ public:
     bool write_item(
         const std::string& _name,
         const byte_blob&   _bytes
-    ) override
+    ) D_OVERRIDE
     {
         const std::string _dest = m_path ? m_path(_name) : _name;
 
@@ -459,7 +459,7 @@ public:
     bool write_item(
         const std::string& _name,
         const byte_blob&   _bytes
-    ) override
+    ) D_OVERRIDE
     {
         (void)_name;
 

@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_writer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -105,7 +105,7 @@ NS_DJINTERP
 // k_none
 //   constant: the sentinel `dj_index` meaning "no node" (no parent, no child,
 // no sibling). `dj_index` is the framework's signed index type.
-constexpr dj_index k_none = -1;
+D_CONSTEXPR_VAR dj_index k_none = -1;
 
 // DDocAttribute
 //   type: a single attribute as a (name, value) pair.

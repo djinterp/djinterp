@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout_interpret.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -231,7 +231,7 @@ struct DLayoutDescriptor
           in_outline     (false),
           numbered       (false),
           spelling       (""),
-          lower          (nullptr)
+          lower          (D_NULLPTR)
     {}
 
     /**
@@ -438,8 +438,8 @@ emit(
 
                     // a described construct lowers itself; otherwise emit the
                     // children in order (the default container behaviour)
-                    if ( (_descriptor       != nullptr) &&
-                         (_descriptor->lower != nullptr) )
+                    if ( (_descriptor       != D_NULLPTR) &&
+                         (_descriptor->lower != D_NULLPTR) )
                     {
                         _descriptor->lower(_b,
                                            _children,
@@ -505,7 +505,7 @@ outline(
                 _signature.describe(_layer.op());
 
             // an in-outline node contributes its own row from its bag
-            if ( (_descriptor != nullptr) &&
+            if ( (_descriptor != D_NULLPTR) &&
                  (_descriptor->in_outline) )
             {
                 DOutlineEntry _entry;
@@ -620,7 +620,7 @@ NS_INTERNAL
             const DLayoutDescriptor* _descriptor =
                 _signature.describe(_clayer.op());
 
-            const bool _is_numbered = ( (_descriptor != nullptr) &&
+            const bool _is_numbered = ( (_descriptor != D_NULLPTR) &&
                                         (_descriptor->numbered) );
 
             // a numbered section: assign its ordinal, decorate, recurse deeper

@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_builtin_backend.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -233,7 +233,7 @@ NS_INTERNAL
     {
         const std::tm* const local = std::localtime(&_time);
 
-        if (local == nullptr)
+        if (local == D_NULLPTR)
         {
             return false;
         }
@@ -256,7 +256,7 @@ NS_INTERNAL
     std::string
     pdf_creation_date()
     {
-        const std::time_t now   = std::time(nullptr);
+        const std::time_t now   = std::time(D_NULLPTR);
         std::tm           parts = std::tm();
         char              buf[32];  // filled before it is read
 
@@ -288,13 +288,13 @@ NS_INTERNAL
         const char* _path
     )
     {
-        std::FILE* fp = nullptr;
+        std::FILE* fp = D_NULLPTR;
 
         if (::fopen_s(&fp,
                       _path,
                       "wb") != 0)
         {
-            return nullptr;
+            return D_NULLPTR;
         }
 
         return fp;

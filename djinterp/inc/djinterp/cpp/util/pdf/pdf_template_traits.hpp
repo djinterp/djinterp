@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_template_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -257,7 +257,7 @@ struct has_save_method<Type, void_t<
 template<typename Type>
 struct has_document_lifecycle
 {
-    static constexpr bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_begin_document_method<clean_t<Type>>::value) &&
           (has_end_document_method<clean_t<Type>>::value) );
 };
@@ -267,7 +267,7 @@ struct has_document_lifecycle
 template<typename Type>
 struct has_page_lifecycle
 {
-    static constexpr bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_begin_page_method<clean_t<Type>>::value) &&
           (has_end_page_method<clean_t<Type>>::value) );
 };
@@ -278,7 +278,7 @@ struct has_page_lifecycle
 template<typename Type>
 struct has_drawing_protocol
 {
-    static constexpr bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_draw_text_method<clean_t<Type>>::value) &&
           (has_draw_line_method<clean_t<Type>>::value) &&
           (has_draw_rect_method<clean_t<Type>>::value) );
@@ -289,7 +289,7 @@ struct has_drawing_protocol
 template<typename Type>
 struct has_output_protocol
 {
-    static constexpr bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_serialize_method<clean_t<Type>>::value) &&
           (has_save_method<clean_t<Type>>::value) );
 };
@@ -303,7 +303,7 @@ struct has_output_protocol
 template<typename Type>
 struct is_pdf_backend
 {
-    static constexpr bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (pdf::has_document_lifecycle<clean_t<Type>>::value) &&
           (pdf::has_page_lifecycle<clean_t<Type>>::value) &&
           (pdf::has_drawing_protocol<clean_t<Type>>::value) &&
@@ -401,7 +401,7 @@ struct has_to_bytes_method<Type, void_t<
 template<typename Type>
 struct is_pdf_document
 {
-    static constexpr bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (pdf::has_open_method<clean_t<Type>>::value) &&
           (pdf::has_close_method<clean_t<Type>>::value) &&
           (pdf::has_add_page_method<clean_t<Type>>::value) &&
@@ -421,27 +421,27 @@ template<typename Type>
 struct pdf_class
 {
     // backend protocol
-    static constexpr bool has_doc_lifecycle =
+    static D_CONSTEXPR_VAR bool has_doc_lifecycle =
         pdf::has_document_lifecycle<clean_t<Type>>::value;
-    static constexpr bool has_page_lifecycle =
+    static D_CONSTEXPR_VAR bool has_page_lifecycle =
         ::djinterp::pdf::has_page_lifecycle<clean_t<Type>>::value;
-    static constexpr bool has_drawing =
+    static D_CONSTEXPR_VAR bool has_drawing =
         pdf::has_drawing_protocol<clean_t<Type>>::value;
-    static constexpr bool has_metadata =
+    static D_CONSTEXPR_VAR bool has_metadata =
         pdf::has_set_metadata_method<clean_t<Type>>::value;
-    static constexpr bool has_caps =
+    static D_CONSTEXPR_VAR bool has_caps =
         pdf::has_capabilities_method<clean_t<Type>>::value;
-    static constexpr bool has_output =
+    static D_CONSTEXPR_VAR bool has_output =
         pdf::has_output_protocol<clean_t<Type>>::value;
-    static constexpr bool is_backend =
+    static D_CONSTEXPR_VAR bool is_backend =
         is_pdf_backend<clean_t<Type>>::value;
 
     // document façade
-    static constexpr bool has_paging =
+    static D_CONSTEXPR_VAR bool has_paging =
         pdf::has_add_page_method<clean_t<Type>>::value;
-    static constexpr bool has_text =
+    static D_CONSTEXPR_VAR bool has_text =
         pdf::has_text_method<clean_t<Type>>::value;
-    static constexpr bool is_document =
+    static D_CONSTEXPR_VAR bool is_document =
         is_pdf_document<clean_t<Type>>::value;
 };
 
@@ -456,33 +456,33 @@ namespace pdf
 {
 
     template<typename Type>
-    D_CONSTEXPR bool has_draw_text_method_v =
+    D_CONSTEXPR_VAR bool has_draw_text_method_v =
         has_draw_text_method<clean_t<Type>>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_draw_line_method_v =
+    D_CONSTEXPR_VAR bool has_draw_line_method_v =
         has_draw_line_method<clean_t<Type>>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_draw_rect_method_v =
+    D_CONSTEXPR_VAR bool has_draw_rect_method_v =
         has_draw_rect_method<clean_t<Type>>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_drawing_protocol_v =
+    D_CONSTEXPR_VAR bool has_drawing_protocol_v =
         has_drawing_protocol<clean_t<Type>>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_output_protocol_v =
+    D_CONSTEXPR_VAR bool has_output_protocol_v =
         has_output_protocol<clean_t<Type>>::value;
 
 }  // namespace pdf
 
     template<typename Type>
-    D_CONSTEXPR bool is_pdf_backend_v =
+    D_CONSTEXPR_VAR bool is_pdf_backend_v =
         is_pdf_backend<clean_t<Type>>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_pdf_document_v =
+    D_CONSTEXPR_VAR bool is_pdf_document_v =
         is_pdf_document<clean_t<Type>>::value;
 
 #endif  // variable templates

@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/util/document/report_dialect.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -509,7 +509,7 @@ make_report_signature()
                                   false,
                                   false,
                                   "body",
-                                  nullptr));
+                                  D_NULLPTR));
     _sig.define(DReportOp::cover,
                 DLayoutDescriptor(0,
                                   false,

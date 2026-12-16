@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/markup_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -247,15 +247,7 @@ struct DMarkupProfile
 // the profile spells presentation as CSS.  Private to the markup renderer -
 // no other renderer reads it, which is exactly the open-vocabulary rule the
 // hint bag is built on.  Follows document_attributes.hpp's linkage pattern.
-#if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
-
-    inline constexpr const char* markup_attr_height = "markup_height";
-
-#else
-
-    static constexpr const char* markup_attr_height = "markup_height";
-
-#endif  // D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
+D_CONSTEXPR_INLINE_VAR const char* markup_attr_height = "markup_height";
 
 /**
  * @brief Makes the generic XML profile: a declaration, a `document` root,

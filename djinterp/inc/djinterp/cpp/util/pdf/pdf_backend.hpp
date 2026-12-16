@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_backend.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -149,28 +149,28 @@ enum class DPdfBackendKind : unsigned
 namespace pdf_env
 {
     // generation libraries
-    D_STATIC_CONSTEXPR bool has_libharu   = ( D_ENV_PDF_HAS_LIBHARU   != 0 );
-    D_STATIC_CONSTEXPR bool has_pdfhummus = ( D_ENV_PDF_HAS_PDFHUMMUS != 0 );
-    D_STATIC_CONSTEXPR bool has_podofo    = ( D_ENV_PDF_HAS_PODOFO    != 0 );
-    D_STATIC_CONSTEXPR bool has_cairo_pdf = ( D_ENV_PDF_HAS_CAIRO_PDF != 0 );
+    static D_CONSTEXPR_VAR bool has_libharu   = (D_ENV_PDF_HAS_LIBHARU   != 0);
+    static D_CONSTEXPR_VAR bool has_pdfhummus = (D_ENV_PDF_HAS_PDFHUMMUS != 0);
+    static D_CONSTEXPR_VAR bool has_podofo    = (D_ENV_PDF_HAS_PODOFO    != 0);
+    static D_CONSTEXPR_VAR bool has_cairo_pdf = (D_ENV_PDF_HAS_CAIRO_PDF != 0);
 
     // render / parse libraries
-    D_STATIC_CONSTEXPR bool has_poppler   = ( D_ENV_PDF_HAS_POPPLER   != 0 );
-    D_STATIC_CONSTEXPR bool has_mupdf     = ( D_ENV_PDF_HAS_MUPDF     != 0 );
-    D_STATIC_CONSTEXPR bool has_pdfium    = ( D_ENV_PDF_HAS_PDFIUM    != 0 );
+    static D_CONSTEXPR_VAR bool has_poppler   = (D_ENV_PDF_HAS_POPPLER   != 0);
+    static D_CONSTEXPR_VAR bool has_mupdf     = (D_ENV_PDF_HAS_MUPDF     != 0);
+    static D_CONSTEXPR_VAR bool has_pdfium    = (D_ENV_PDF_HAS_PDFIUM    != 0);
 
     // aggregates
-    D_STATIC_CONSTEXPR bool has_generation_lib =
+    static D_CONSTEXPR_VAR bool has_generation_lib =
         ( D_ENV_PDF_HAS_GENERATION_LIB != 0 );
-    D_STATIC_CONSTEXPR bool has_render_lib =
+    static D_CONSTEXPR_VAR bool has_render_lib =
         ( D_ENV_PDF_HAS_RENDER_LIB != 0 );
-    D_STATIC_CONSTEXPR bool has_any_lib =
+    static D_CONSTEXPR_VAR bool has_any_lib =
         ( D_ENV_PDF_HAS_ANY_LIB != 0 );
-    D_STATIC_CONSTEXPR int  generation_lib_count =
+    static D_CONSTEXPR_VAR int  generation_lib_count =
         D_ENV_PDF_GENERATION_LIB_COUNT;
 
     // preferred generation backend (a hint); `builtin` when none detected
-    D_STATIC_CONSTEXPR DPdfBackendKind preferred =
+    static D_CONSTEXPR_VAR DPdfBackendKind preferred =
         static_cast<DPdfBackendKind>(D_ENV_PDF_PREFERRED_BACKEND);
 
     /**

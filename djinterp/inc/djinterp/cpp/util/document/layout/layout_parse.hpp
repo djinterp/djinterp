@@ -160,7 +160,7 @@ struct DLayoutGrammar
             }
         }
 
-        return nullptr;
+        return D_NULLPTR;
     }
 
     /**
@@ -830,7 +830,7 @@ NS_INTERNAL
 
         // a block construct?
         const OpId* _op = _grammar.op_for(_keyword);
-        if (_op == nullptr)
+        if (_op == D_NULLPTR)
         {
             return out_type::make_error(parse::DParseStatusFailure,
                                         _word.offset,
