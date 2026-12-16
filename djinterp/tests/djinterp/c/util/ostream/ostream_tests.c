@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/c/util/ostream/ostream_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./ostream_tests.h"  // corresponding header
 // std
@@ -1838,10 +1838,14 @@ d_tests_ostream_written64(void)
     (void)d_ostream_flush(&os);
     D_TESTS_OSTREAM_CHECK(os.wraps == 1u);
     D_TESTS_OSTREAM_CHECK(d_ostream_written(&os) == 290u);
+
+    // a size_t's range, 2^N, as two shifts of N/2: one shift of N is out of
+    // range where size_t is 64 bits wide, though that branch never runs there
+    const unsigned half  = (unsigned)(sizeof(size_t) * CHAR_BIT / 2u);
+    const uint64_t range = ((uint64_t)1 << half) << half;
+
     D_TESTS_OSTREAM_CHECK( (sizeof(size_t) >= sizeof(uint64_t)) ||
-                           (d_ostream_written64(&os) ==
-                            (((uint64_t)1 << (sizeof(size_t) * CHAR_BIT)) +
-                             290u)) );
+                           (d_ostream_written64(&os) == (range + 290u)) );
 
     return true;
 }
