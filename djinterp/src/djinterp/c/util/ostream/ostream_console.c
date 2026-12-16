@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream_console.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // corresponding header
 // std
@@ -565,7 +565,7 @@ d_internal_console_emit(
     size_t                           _size
 )
 {
-    WCHAR     wide[D_INTERNAL_CONSOLE_WIDE];
+    WCHAR     wide[D_INTERNAL_CONSOLE_WIDE];  // filled before it is read
     const int units = MultiByteToWideChar(CP_UTF8,
                                           0,
                                           (LPCSTR)_data,
@@ -1066,10 +1066,8 @@ d_ostream_init_console(
     const int           reason = errno;
     int32_t             flags  = _flags & (D_OSTREAM_BINARY |
                                            D_OSTREAM_LINE_BUFFERED);
-    struct dj_pack_sink sink;
-
-    sink.write   = NULL;
-    sink.context = NULL;
+    struct dj_pack_sink sink   = { .write   = NULL,
+                                   .context = NULL };
 
     if (opened == D_OSTREAM_OK)
     {

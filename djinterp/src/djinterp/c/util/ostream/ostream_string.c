@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream_string.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream
 // std
@@ -149,10 +149,8 @@ d_ostream_init_string(
     struct dj_string*  _string
 )
 {
-    struct dj_pack_sink sink;
-
-    sink.write   = NULL;
-    sink.context = _string;
+    struct dj_pack_sink sink = { .write   = NULL,
+                                 .context = _string };
 
     return d_ostream_init(_os,
                           sink,

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream_file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // corresponding header
 // std
@@ -201,10 +201,8 @@ d_internal_ostream_open_failed(
     int                _reason
 )
 {
-    struct dj_pack_sink none;
-
-    none.write   = NULL;
-    none.context = NULL;
+    struct dj_pack_sink none = { .write   = NULL,
+                                 .context = NULL };
 
     (void)d_ostream_init(_os,
                          none,
@@ -359,9 +357,7 @@ d_internal_ostream_open_append(
     const char*        _path
 )
 {
-    struct dj_internal_ostream_append* append;
-    struct dj_pack_sink                sink;
-    const int                          fd =
+    const int fd =
         d_file_open(_path,
                     O_WRONLY | O_CREAT | O_APPEND,
                     (int)D_CFG_FILE_WRITE_CREATE_MODE);
@@ -371,6 +367,7 @@ d_internal_ostream_open_append(
         return 0;
     }
 
+    struct dj_internal_ostream_append* append = NULL;
     append = (struct dj_internal_ostream_append*)malloc(sizeof(*append));
 
     if (append == NULL)
@@ -381,9 +378,9 @@ d_internal_ostream_open_append(
         return 0;
     }
 
-    append->fd   = fd;
-    sink.write   = &d_internal_ostream_append_write;
-    sink.context = append;
+    append->fd               = fd;
+    struct dj_pack_sink sink = { .write   = &d_internal_ostream_append_write,
+                                 .context = append };
 
     return d_ostream_init(_os,
                           sink,
@@ -429,10 +426,11 @@ d_ostream_init_file(
     int32_t            _flags
 )
 {
-    struct dj_pack_sink sink;
-
-    sink.write   = (_file != NULL) ? &d_internal_ostream_file_write : NULL;
-    sink.context = _file;
+    struct dj_pack_sink sink =
+        {
+            .write   = (_file != NULL) ? &d_internal_ostream_file_write : NULL,
+            .context = _file
+        };
 
     return d_ostream_init(_os,
                           sink,
@@ -491,10 +489,8 @@ d_ostream_open_file(
                                               errno);
     }
 
-    struct dj_pack_sink sink;
-
-    sink.write   = &d_internal_ostream_file_write;
-    sink.context = file;
+    struct dj_pack_sink sink = { .write   = &d_internal_ostream_file_write,
+                                 .context = file };
 
     return d_ostream_init(_os,
                           sink,

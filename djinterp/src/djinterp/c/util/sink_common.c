@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/util/sink_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/sink_common.h"  // corresponding header
 // std
@@ -30,10 +30,11 @@ d_pack_text_from_cstr(
     const char* _cstr
 )
 {
-    struct dj_pack_text t;
-
-    t.data   = _cstr;
-    t.length = (_cstr != NULL) ? strlen(_cstr) : (size_t)0;
+    struct dj_pack_text t =
+        {
+            .data   = _cstr,
+            .length = (_cstr != NULL) ? strlen(_cstr) : (size_t)0
+        };
 
     return t;
 }
@@ -48,10 +49,8 @@ d_pack_text_from_span(
     size_t      _length
 )
 {
-    struct dj_pack_text t;
-
-    t.data   = _data;
-    t.length = (_data != NULL) ? _length : (size_t)0;
+    struct dj_pack_text t = { .data   = _data,
+                              .length = (_data != NULL) ? _length : (size_t)0 };
 
     return t;
 }
@@ -66,10 +65,8 @@ d_pack_bytes_from_span(
     size_t      _size
 )
 {
-    struct dj_pack_bytes b;
-
-    b.data = _data;
-    b.size = (_data != NULL) ? _size : (size_t)0;
+    struct dj_pack_bytes b = { .data = _data,
+                               .size = (_data != NULL) ? _size : (size_t)0 };
 
     return b;
 }
@@ -298,10 +295,8 @@ d_pack_sink_from_counter(
     struct dj_pack_counting_sink* _counter
 )
 {
-    struct dj_pack_sink s;
-
-    s.write   = &d_internal_count_write;
-    s.context = _counter;
+    struct dj_pack_sink s = { .write   = &d_internal_count_write,
+                              .context = _counter };
 
     return s;
 }
@@ -315,10 +310,8 @@ d_pack_sink_from_buffer(
     struct dj_pack_buffer_sink* _buffer
 )
 {
-    struct dj_pack_sink s;
-
-    s.write   = &d_internal_buffer_write;
-    s.context = _buffer;
+    struct dj_pack_sink s = { .write   = &d_internal_buffer_write,
+                              .context = _buffer };
 
     return s;
 }

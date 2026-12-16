@@ -803,11 +803,10 @@ d_ostream_cursor_take(
     struct dj_ostream* _os
 )
 {
-    struct dj_ostream_cursor cursor;
-
-    cursor.cur = _os->cur;
-    cursor.end = ( ((_os->flags & D_OSTREAM_LINE_BUFFERED) != 0) &&
-                   (_os->status == D_OSTREAM_OK) ) ? _os->limit : _os->end;
+    unsigned char*           end    =
+        ( ((_os->flags & D_OSTREAM_LINE_BUFFERED) != 0) &&
+          (_os->status == D_OSTREAM_OK) ) ? _os->limit : _os->end;
+    struct dj_ostream_cursor cursor = { _os->cur, end };
 
     return cursor;
 }

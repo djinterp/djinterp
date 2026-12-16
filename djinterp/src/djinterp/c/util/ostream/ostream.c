@@ -730,7 +730,7 @@ d_internal_ostream_write_decimal(
                                 length);
     }
 
-    char local[D_INTERNAL_OSTREAM_DIGITS];
+    char local[D_INTERNAL_OSTREAM_DIGITS] = { 0 };
 
     local[0] = '-';
     d_internal_ostream_decimal_fill(local + length,
@@ -1179,9 +1179,10 @@ d_ostream_fill(
         return 0;
     }
 
-    unsigned char block[D_INTERNAL_OSTREAM_FILL_BLOCK];
-    size_t        left = _count;
+    size_t left = _count;
 
+    // filled before it is read
+    unsigned char block[D_INTERNAL_OSTREAM_FILL_BLOCK];
     memset(block,
            (unsigned char)_c,
            (left < sizeof(block)) ? left : sizeof(block));
@@ -1321,10 +1322,10 @@ d_ostream_write_hex(
     int32_t            _digits
 )
 {
-    char         text[2u * sizeof(size_t)];
-    const size_t most  = sizeof(text);
-    size_t       at    = most;
-    size_t       value = _value;
+    char         text[2u * sizeof(size_t)] = { 0 };
+    const size_t most                      = sizeof(text);
+    size_t       at                        = most;
+    size_t       value                     = _value;
 
     do
     {
@@ -1599,10 +1600,8 @@ d_ostream_as_sink(
     struct dj_ostream* _os
 )
 {
-    struct dj_pack_sink sink;
-
-    sink.write   = &d_internal_ostream_sink_write;
-    sink.context = _os;
+    struct dj_pack_sink sink = { .write   = &d_internal_ostream_sink_write,
+                                 .context = _os };
 
     return sink;
 }
@@ -1746,10 +1745,8 @@ d_ostream_init_fixed(
     int32_t                  _terminate
 )
 {
-    struct dj_pack_sink sink;
-
-    sink.write   = NULL;
-    sink.context = _fixed;
+    struct dj_pack_sink sink = { .write   = NULL,
+                                 .context = _fixed };
 
     if (_fixed == NULL)
     {
@@ -1922,7 +1919,7 @@ d_internal_ostream_fanout_query(
 
     for (size_t i = 0u; i < fanout->count; ++i)
     {
-        struct dj_ostream_info each;
+        struct dj_ostream_info each;  // filled before it is read
 
         (void)d_ostream_query(fanout->targets[i],
                               &each);
@@ -1993,10 +1990,8 @@ d_ostream_init_fanout(
     struct dj_ostream_fanout* _fanout
 )
 {
-    struct dj_pack_sink sink;
-
-    sink.write   = NULL;
-    sink.context = NULL;
+    struct dj_pack_sink sink = { .write   = NULL,
+                                 .context = NULL };
 
     if (d_internal_ostream_fanout_is_valid(_os,
                                            _fanout) != 0)

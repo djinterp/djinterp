@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/util/dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dvalue.h"  // corresponding header
 // std
@@ -994,7 +994,6 @@ d_value_copy(
     const struct dj_value* _value
 )
 {
-    struct dj_value               copy;
     struct dj_value_internal_box* pending = NULL;
     bool                          made    = true;
 
@@ -1004,6 +1003,7 @@ d_value_copy(
         return false;
     }
 
+    struct dj_value copy;  // filled before it is read
     d_value_init(&copy);
     made = d_value_internal_copy_one(&copy,
                                      _value,
@@ -1045,8 +1045,6 @@ d_value_move(
     struct dj_value* _value
 )
 {
-    struct dj_value moved;
-
     if ( (!_out)   ||
          (!_value) ||
          (_out == _value) )
@@ -1054,7 +1052,7 @@ d_value_move(
         return;
     }
 
-    moved = *_value;
+    struct dj_value moved = *_value;
     d_value_init(_value);
     d_value_clear(_out);
     *_out = moved;
@@ -2317,10 +2315,9 @@ d_value_equal_with(
     unsigned int           _flags
 )
 {
-    struct dj_value_internal_stack stack;
-    const bool                     ordered =
+    const bool ordered =
         ((_flags & D_VALUE_EQUAL_RECORD_ORDERED) != 0u);
-    int                            result  = 1;
+    int        result  = 1;
 
     if ( (!_a) ||
          (!_b) )
@@ -2328,9 +2325,10 @@ d_value_equal_with(
         return -1;
     }
 
-    stack.frames   = stack.inline_frames;
-    stack.count    = 0u;
-    stack.capacity = D_VALUE_INTERNAL_FRAMES;
+    struct dj_value_internal_stack stack = { 0 };
+    stack.frames                         = stack.inline_frames;
+    stack.count                          = 0u;
+    stack.capacity                       = D_VALUE_INTERNAL_FRAMES;
 
     result = d_value_internal_pair(&stack,
                                    _a,
