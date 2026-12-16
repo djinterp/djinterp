@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/log/log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./log_tests.h"  // corresponding header
 
@@ -152,7 +152,7 @@ D_LOG_CODES_DEFINE_NAMED(tnamed,
  */
 static
 uint64_t
-d_tests_log_clock(
+d_internal_log_clock(
     void* _context
 )
 {
@@ -169,7 +169,7 @@ d_tests_log_clock(
  */
 static
 uint64_t
-d_tests_log_step(
+d_internal_log_step(
     void* _context
 )
 {
@@ -189,7 +189,7 @@ struct dj_tests_log_out
     struct dj_ostream_fixed fixed;
 };
 
-static struct dj_tests_log_out d_tests_log_out;
+static struct dj_tests_log_out dj_internal_log_out;
 
 /**
  * @brief Puts the log back to its defaults: every setting unbound, the fixed
@@ -197,7 +197,7 @@ static struct dj_tests_log_out d_tests_log_out;
  */
 static
 void
-d_tests_log_reset(void)
+d_internal_log_reset(void)
 {
     // the log's djin, where it is built, back to its defaults
     if (d_log_djin() != NULL)
@@ -205,15 +205,15 @@ d_tests_log_reset(void)
         d_option_env_clear(d_log_djin());
     }
 
-    (void)d_ostream_init_fixed(&d_tests_log_out.os,
-                               &d_tests_log_out.fixed,
-                               d_tests_log_out.text,
-                               sizeof(d_tests_log_out.text),
+    (void)d_ostream_init_fixed(&dj_internal_log_out.os,
+                               &dj_internal_log_out.fixed,
+                               dj_internal_log_out.text,
+                               sizeof(dj_internal_log_out.text),
                                1);
-    d_log_set_stream(&d_tests_log_out.os);
+    d_log_set_stream(&dj_internal_log_out.os);
     d_log_set_writer(NULL,
                      NULL);
-    d_log_set_clock(d_tests_log_clock,
+    d_log_set_clock(d_internal_log_clock,
                     NULL);
 
     return;
@@ -227,7 +227,7 @@ d_tests_log_reset(void)
  */
 static
 int
-d_tests_log_put(
+d_internal_log_put(
     const char* _statement
 )
 {
@@ -245,21 +245,21 @@ d_tests_log_put(
  */
 static
 int
-d_tests_log_is(
+d_internal_log_is(
     const char* _expected
 )
 {
-    (void)d_ostream_flush(&d_tests_log_out.os);
+    (void)d_ostream_flush(&dj_internal_log_out.os);
 
     // the text written so far, against the text expected
-    if (strcmp(d_tests_log_out.text,
+    if (strcmp(dj_internal_log_out.text,
                _expected) == 0)
     {
         return 1;
     }
 
     printf("      wrote:    [%s]\n      expected: [%s]\n",
-           d_tests_log_out.text,
+           dj_internal_log_out.text,
            _expected);
 
     return 0;
@@ -274,7 +274,7 @@ d_tests_log_is(
  */
 static
 int
-d_tests_log_nested(
+d_internal_log_nested(
     const void*          _object,
     struct dj_desc_sink* _sink
 )
@@ -315,7 +315,7 @@ d_tests_log_nested(
  */
 static
 void
-d_tests_log_peer_of(
+d_internal_log_peer_of(
     const struct dj_msg_code* _code
 )
 {
@@ -339,8 +339,8 @@ d_tests_log_peer_of(
                           D_DESC_LAYER_STATE,
                           0u,
                           D_DESC_TRUTH_OBSERVED);
-        (void)d_tests_log_nested(NULL,
-                                 d_log_sink(&record));
+        (void)d_internal_log_nested(NULL,
+                                    d_log_sink(&record));
         (void)d_log_close(&record);
     }
 
@@ -348,13 +348,13 @@ d_tests_log_peer_of(
 }
 
 /**
- * @brief Writes t.net's connect_timeout, as d_tests_log_peer_of writes it.
+ * @brief Writes t.net's connect_timeout, as d_internal_log_peer_of writes it.
  */
 static
 void
-d_tests_log_peer_record(void)
+d_internal_log_peer_record(void)
 {
-    d_tests_log_peer_of(&dj_log_code_tnet_connect_timeout);
+    d_internal_log_peer_of(&dj_log_code_tnet_connect_timeout);
 
     return;
 }
@@ -368,20 +368,20 @@ d_tests_log_peer_record(void)
  */
 static
 int
-d_tests_log_has(
+d_internal_log_has(
     const char* _part
 )
 {
-    (void)d_ostream_flush(&d_tests_log_out.os);
+    (void)d_ostream_flush(&dj_internal_log_out.os);
 
-    if (strstr(d_tests_log_out.text,
+    if (strstr(dj_internal_log_out.text,
                _part) != NULL)
     {
         return 1;
     }
 
     printf("      wrote:   [%s]\n      lacking: [%s]\n",
-           d_tests_log_out.text,
+           dj_internal_log_out.text,
            _part);
 
     return 0;
@@ -397,7 +397,7 @@ d_tests_log_has(
  */
 static
 int
-d_tests_log_named_is(
+d_internal_log_named_is(
     const struct dj_msg_module* _module,
     const char*                 _key,
     const char*                 _expected
@@ -472,16 +472,16 @@ d_tests_log_any_build(
 
     (void)d_test_suite_test(_suite,
                             "a record wanted is written, any build");
-    d_tests_log_reset();
+    d_internal_log_reset();
     (void)d_log_module_add(&dj_log_module_tnet);
     D_TEST_CHECK(_suite,
                  d_log_wants(&dj_log_code_tnet_connect_timeout,
                              0u) ==
                  wanted);
-    d_tests_log_peer_record();
-    (void)d_ostream_flush(&d_tests_log_out.os);
+    d_internal_log_peer_record();
+    (void)d_ostream_flush(&dj_internal_log_out.os);
     D_TEST_CHECK(_suite,
-                 (d_tests_log_out.text[0] != '\0') == (wanted != 0));
+                 (dj_internal_log_out.text[0] != '\0') == (wanted != 0));
     D_TEST_CHECK(_suite,
                  (d_log_djin() != NULL) == (D_CFG_LOG_OPTIONS != 0));
 
@@ -490,9 +490,9 @@ d_tests_log_any_build(
     if ( (wanted == 0) ||
          (d_log_djin() == NULL) )
     {
-        (void)d_tests_log_is;
-        (void)d_tests_log_has;
-        (void)d_tests_log_put;
+        (void)d_internal_log_is;
+        (void)d_internal_log_has;
+        (void)d_internal_log_put;
     }
 
     return;
@@ -662,7 +662,7 @@ d_tests_log_threshold(
 {
     (void)d_test_suite_test(_suite,
                             "the threshold and the grades");
-    d_tests_log_reset();
+    d_internal_log_reset();
     (void)d_log_module_add(&dj_log_module_tnet);
 
 #if !D_TESTS_LOG_DEFAULTS
@@ -684,31 +684,31 @@ d_tests_log_threshold(
           D_LOG_FACT_TEXT("host",
                           "x"));
     D_TEST_CHECK(_suite,
-                 d_tests_log_is(""));
+                 d_internal_log_is(""));
 
     D_TEST_CHECK(_suite,
-                 d_tests_log_put("t_net.level=debug"));
+                 d_internal_log_put("t_net.level=debug"));
     D_TEST_CHECK(_suite,
                  d_log_wants(&dj_log_code_tnet_not_found,
                              0u) == 1);
     D_TEST_CHECK(_suite,
-                 d_tests_log_put("-t_net.level"));
+                 d_internal_log_put("-t_net.level"));
     D_TEST_CHECK(_suite,
-                 d_tests_log_put("level=5"));
+                 d_internal_log_put("level=5"));
     D_TEST_CHECK(_suite,
                  d_log_wants(&dj_log_code_tnet_not_found,
                              0u) == 1);
     D_TEST_CHECK(_suite,
-                 d_tests_log_put("level=error"));
+                 d_internal_log_put("level=error"));
     D_TEST_CHECK(_suite,
                  ( (d_log_wants(&dj_log_code_tnet_bad_port,
                                 0u) == 0) &&
-                   (d_tests_log_put("grade_rejected=fatal")) &&
+                   (d_internal_log_put("grade_rejected=fatal")) &&
                    (d_log_wants(&dj_log_code_tnet_bad_port,
                                 0u) == 1) ));
     D_TEST_CHECK(_suite,
-                 ( (!d_tests_log_put("level=loud")) &&
-                   (!d_tests_log_put("level=25")) ));
+                 ( (!d_internal_log_put("level=loud")) &&
+                   (!d_internal_log_put("level=25")) ));
 #endif
 
     return;
@@ -730,7 +730,7 @@ d_tests_log_text(
 {
     (void)d_test_suite_test(_suite,
                             "the text writer");
-    d_tests_log_reset();
+    d_internal_log_reset();
 
 #if !D_TESTS_LOG_DEFAULTS
     (void)d_test_suite_skip(_suite,
@@ -743,9 +743,9 @@ d_tests_log_text(
           D_LOG_FACT_INT("timeout_ms",
                          500));
     D_TEST_CHECK(_suite,
-                 d_tests_log_is(D_TESTS_LOG_TEXT));
+                 d_internal_log_is(D_TESTS_LOG_TEXT));
 
-    d_tests_log_reset();
+    d_internal_log_reset();
     D_LOG(tnet,
           bad_port,
           D_LOG_FACT_INT("port",
@@ -758,23 +758,23 @@ d_tests_log_text(
                          0));
     D_TEST_CHECK(
         _suite,
-        d_tests_log_is(
+        d_internal_log_is(
             "2025-11-13T15:04:05.123Z warning t.net.bad_port: port 70000 is "
             "not one: too big port=70000 why=\"too big\"\n"
             "2025-11-13T15:04:05.123Z warning t.net.bad_port: port 0 is not "
             "one port=0\n"));
 
-    d_tests_log_reset();
-    d_tests_log_peer_record();
-    (void)d_tests_log_put("code_style=both");
+    d_internal_log_reset();
+    d_internal_log_peer_record();
+    (void)d_internal_log_put("code_style=both");
     D_LOG(tnet,
           connect_timeout);
-    (void)d_tests_log_put("code_style=number");
+    (void)d_internal_log_put("code_style=number");
     D_LOG(tnet,
           connect_timeout);
     D_TEST_CHECK(
         _suite,
-        d_tests_log_is(
+        d_internal_log_is(
             "2025-11-13T15:04:05.123Z error t.net.connect_timeout: connecting "
             "to h took over 500 ms host=h timeout_ms=500 peer.addr=10.0.0.1 "
             "peer.rtt=1.5\n"
@@ -873,7 +873,7 @@ d_tests_log_signed(
 {
     (void)d_test_suite_test(_suite,
                             "signed numbers, new classes, real digits");
-    d_tests_log_reset();
+    d_internal_log_reset();
 
     D_TEST_CHECK(_suite,
                  d_log_module_add(&dj_log_module_tdb) == 0);
@@ -906,22 +906,22 @@ d_tests_log_signed(
     (void)d_test_suite_skip(_suite,
                             "its output is the default knobs'");
 #else
-    (void)d_tests_log_put("code_style=number");
+    (void)d_internal_log_put("code_style=number");
     D_LOG(tdb,
           wait,
           D_LOG_FACT_TEXT("table",
                           "jobs"));
-    (void)d_ostream_flush(&d_tests_log_out.os);
+    (void)d_ostream_flush(&dj_internal_log_out.os);
     D_TEST_CHECK(_suite,
-                 strstr(d_tests_log_out.text,
+                 strstr(dj_internal_log_out.text,
                         "t.db:-6") != NULL);
 
-    d_tests_log_reset();
-    (void)d_tests_log_put("format=json");
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=json");
     D_TEST_CHECK(_suite,
-                 d_tests_log_put("real_digits=3"));
+                 d_internal_log_put("real_digits=3"));
     D_TEST_CHECK(_suite,
-                 !d_tests_log_put("real_digits=18"));
+                 !d_internal_log_put("real_digits=18"));
     {
         const double zero = 0.0;
 
@@ -936,7 +936,7 @@ d_tests_log_signed(
     }
     D_TEST_CHECK(
         _suite,
-        d_tests_log_is(
+        d_internal_log_is(
             "{\"timestamp\":\"2025-11-13T15:04:05.123Z\",\"severityText\":"
             "\"warning\",\"severityNumber\":13,\"body\":\"port 1 is not one\","
             "\"attributes\":{\"code\":\"t.net.bad_port\",\"module\":"
@@ -965,24 +965,24 @@ d_tests_log_json(
 {
     (void)d_test_suite_test(_suite,
                             "the JSON lines writer");
-    d_tests_log_reset();
+    d_internal_log_reset();
 
 #if !D_TESTS_LOG_DEFAULTS
     (void)d_test_suite_skip(_suite,
                             "its output is the default knobs'");
 #else
     D_TEST_CHECK(_suite,
-                 d_tests_log_put("format=json"));
+                 d_internal_log_put("format=json"));
     D_LOG(tnet,
           connect_timeout,
           D_LOG_FACT_TEXT("host",
                           "db\"1"),
           D_LOG_FACT_INT("timeout_ms",
                          500));
-    d_tests_log_peer_record();
+    d_internal_log_peer_record();
     D_TEST_CHECK(
         _suite,
-        d_tests_log_is(
+        d_internal_log_is(
             "{\"timestamp\":\"2025-11-13T15:04:05.123Z\",\"severityText\":"
             "\"error\",\"severityNumber\":17,\"body\":\"connecting to db\\\"1 "
             "took over 500 ms\",\"attributes\":{\"code\":"
@@ -995,13 +995,13 @@ d_tests_log_json(
             "{\"addr\":\"10.0.0.1\",\"rtt\":1.5}},\"scope\":{\"name\":"
             "\"t.net\"}}\n"));
 
-    d_tests_log_reset();
-    (void)d_tests_log_put("format=json");
-    (void)d_tests_log_put("nesting=dotted");
-    (void)d_tests_log_put("json_integers=string");
-    (void)d_tests_log_put("json_nonfinite=string");
-    (void)d_tests_log_put("scope=false");
-    (void)d_tests_log_put("severity_number=false");
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=json");
+    (void)d_internal_log_put("nesting=dotted");
+    (void)d_internal_log_put("json_integers=string");
+    (void)d_internal_log_put("json_nonfinite=string");
+    (void)d_internal_log_put("scope=false");
+    (void)d_internal_log_put("severity_number=false");
     {
         const double zero = 0.0;
 
@@ -1012,10 +1012,10 @@ d_tests_log_json(
               D_LOG_FACT_REAL("load",
                               zero / zero));
     }
-    d_tests_log_peer_record();
+    d_internal_log_peer_record();
     D_TEST_CHECK(
         _suite,
-        d_tests_log_is(
+        d_internal_log_is(
             "{\"timestamp\":\"2025-11-13T15:04:05.123Z\",\"severityText\":"
             "\"warning\",\"body\":\"port 1 is not one\",\"attributes\":"
             "{\"code\":\"t.net.bad_port\",\"module\":\"t.net\",\"port\":\"1\","
@@ -1027,15 +1027,15 @@ d_tests_log_json(
             "\"10.0.0.1\",\"peer.rtt\":1.5}}\n"));
 
     // the resource: the service, and the process where there is one
-    d_tests_log_reset();
-    (void)d_tests_log_put("format=json");
-    (void)d_tests_log_put("resource=true");
-    (void)d_tests_log_put("service=probe");
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=json");
+    (void)d_internal_log_put("resource=true");
+    (void)d_internal_log_put("service=probe");
     D_LOG(tnet,
           connect_timeout);
-    (void)d_ostream_flush(&d_tests_log_out.os);
+    (void)d_ostream_flush(&dj_internal_log_out.os);
     D_TEST_CHECK(_suite,
-                 strstr(d_tests_log_out.text,
+                 strstr(dj_internal_log_out.text,
                         ",\"resource\":{\"service.name\":\"probe\"")
                  != NULL);
 #endif
@@ -1062,7 +1062,7 @@ d_tests_log_json_utf8(
 {
     (void)d_test_suite_test(_suite,
                             "invalid UTF-8 in JSON: log.json_utf8");
-    d_tests_log_reset();
+    d_internal_log_reset();
 
 #if !D_TESTS_LOG_DEFAULTS
     (void)d_test_suite_skip(_suite,
@@ -1070,105 +1070,105 @@ d_tests_log_json_utf8(
 #else
     // replace: U+FFFD, in the fact and the body
     D_TEST_CHECK(_suite,
-                 ( (d_tests_log_put("format=json")) &&
-                   (d_tests_log_put("json_utf8=replace")) &&
-                   (!d_tests_log_put("json_utf8=escape")) ));
+                 ( (d_internal_log_put("format=json")) &&
+                   (d_internal_log_put("json_utf8=replace")) &&
+                   (!d_internal_log_put("json_utf8=escape")) ));
     D_LOG(tnet,
           connect_timeout,
           D_LOG_FACT_TEXT("host",
                           "x\xFF\xC3y"));
     D_TEST_CHECK(
         _suite,
-        ( (d_tests_log_has("\"host\":\"x\xEF\xBF\xBD\xEF\xBF\xBDy\"")) &&
-          (strstr(d_tests_log_out.text,
+        ( (d_internal_log_has("\"host\":\"x\xEF\xBF\xBD\xEF\xBF\xBDy\"")) &&
+          (strstr(dj_internal_log_out.text,
                   "x\xFF") == NULL) ));
 
     // text lines keep the bytes
-    d_tests_log_reset();
-    (void)d_tests_log_put("json_utf8=refuse");
+    d_internal_log_reset();
+    (void)d_internal_log_put("json_utf8=refuse");
     D_LOG(tnet,
           connect_timeout,
           D_LOG_FACT_TEXT("host",
                           "x\xFF\xC3y"));
     D_TEST_CHECK(_suite,
-                 d_tests_log_has("x\xFF\xC3y"));
+                 d_internal_log_has("x\xFF\xC3y"));
 
     // refuse: nothing written, a failure counted, the next record written
-    d_tests_log_reset();
-    (void)d_tests_log_put("format=json");
-    (void)d_tests_log_put("json_utf8=refuse");
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=json");
+    (void)d_internal_log_put("json_utf8=refuse");
     uint64_t failures = d_log_failures();
     D_LOG(tnet,
           connect_timeout,
           D_LOG_FACT_TEXT("host",
                           "x\xFF\xC3y"));
-    (void)d_ostream_flush(&d_tests_log_out.os);
+    (void)d_ostream_flush(&dj_internal_log_out.os);
     D_TEST_CHECK(_suite,
-                 ( (d_tests_log_out.text[0] == '\0') &&
+                 ( (dj_internal_log_out.text[0] == '\0') &&
                    (d_log_failures() == failures + 1u) &&
-                   (d_ostream_is_ok(&d_tests_log_out.os)) ));
+                   (d_ostream_is_ok(&dj_internal_log_out.os)) ));
     D_LOG(tnet,
           connect_timeout,
           D_LOG_FACT_TEXT("host",
                           "fine"));
     D_TEST_CHECK(_suite,
-                 ( (d_tests_log_has("\"host\":\"fine\"")) &&
+                 ( (d_internal_log_has("\"host\":\"fine\"")) &&
                    (d_log_failures() == failures + 1u) ));
 
     // OTLP refuses the same way
-    d_tests_log_reset();
-    (void)d_tests_log_put("format=otlp");
-    (void)d_tests_log_put("json_utf8=refuse");
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=otlp");
+    (void)d_internal_log_put("json_utf8=refuse");
     failures = d_log_failures();
     D_LOG(tnet,
           connect_timeout,
           D_LOG_FACT_TEXT("host",
                           "x\xFF"));
-    (void)d_ostream_flush(&d_tests_log_out.os);
+    (void)d_ostream_flush(&dj_internal_log_out.os);
     D_TEST_CHECK(_suite,
-                 ( (d_tests_log_out.text[0] == '\0') &&
+                 ( (dj_internal_log_out.text[0] == '\0') &&
                    (d_log_failures() == failures + 1u) &&
-                   (d_ostream_is_ok(&d_tests_log_out.os)) ));
+                   (d_ostream_is_ok(&dj_internal_log_out.os)) ));
 
     // stream, the default: the stream's choice
-    d_tests_log_reset();
-    (void)d_tests_log_put("format=json");
-    (void)d_ostream_set_utf8(&d_tests_log_out.os,
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=json");
+    (void)d_ostream_set_utf8(&dj_internal_log_out.os,
                              D_OSTREAM_UTF8_REFUSE);
     failures = d_log_failures();
     D_LOG(tnet,
           connect_timeout,
           D_LOG_FACT_TEXT("host",
                           "x\xFF"));
-    (void)d_ostream_flush(&d_tests_log_out.os);
+    (void)d_ostream_flush(&dj_internal_log_out.os);
     D_TEST_CHECK(_suite,
-                 ( (d_tests_log_out.text[0] == '\0') &&
+                 ( (dj_internal_log_out.text[0] == '\0') &&
                    (d_log_failures() == failures + 1u) &&
-                   (d_ostream_is_ok(&d_tests_log_out.os)) &&
-                   (d_ostream_utf8(&d_tests_log_out.os) ==
+                   (d_ostream_is_ok(&dj_internal_log_out.os)) &&
+                   (d_ostream_utf8(&dj_internal_log_out.os) ==
                     D_OSTREAM_UTF8_REFUSE) ));
-    (void)d_ostream_set_utf8(&d_tests_log_out.os,
+    (void)d_ostream_set_utf8(&dj_internal_log_out.os,
                              D_OSTREAM_UTF8_REPLACE);
     D_LOG(tnet,
           connect_timeout,
           D_LOG_FACT_TEXT("host",
                           "x\xFF"));
     D_TEST_CHECK(_suite,
-                 d_tests_log_has("\"host\":\"x\xEF\xBF\xBD\""));
+                 d_internal_log_has("\"host\":\"x\xEF\xBF\xBD\""));
 
     // the setting's own choice wins for the record; the stream's comes back
-    d_tests_log_reset();
-    (void)d_tests_log_put("format=json");
-    (void)d_tests_log_put("json_utf8=replace");
-    (void)d_ostream_set_utf8(&d_tests_log_out.os,
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=json");
+    (void)d_internal_log_put("json_utf8=replace");
+    (void)d_ostream_set_utf8(&dj_internal_log_out.os,
                              D_OSTREAM_UTF8_REFUSE);
     D_LOG(tnet,
           connect_timeout,
           D_LOG_FACT_TEXT("host",
                           "x\xFF"));
     D_TEST_CHECK(_suite,
-                 ( (d_tests_log_has("\"host\":\"x\xEF\xBF\xBD\"")) &&
-                   (d_ostream_utf8(&d_tests_log_out.os) ==
+                 ( (d_internal_log_has("\"host\":\"x\xEF\xBF\xBD\"")) &&
+                   (d_ostream_utf8(&dj_internal_log_out.os) ==
                     D_OSTREAM_UTF8_REFUSE) ));
 #endif
 
@@ -1194,7 +1194,7 @@ d_tests_log_otlp(
 {
     (void)d_test_suite_test(_suite,
                             "the OTLP/JSON writer");
-    d_tests_log_reset();
+    d_internal_log_reset();
 
 #if !D_TESTS_LOG_DEFAULTS || !(defined(__unix__) || defined(__APPLE__))
     (void)d_test_suite_skip(_suite,
@@ -1222,11 +1222,11 @@ d_tests_log_otlp(
             "{\"key\":\"addr\",\"value\":{\"stringValue\":\"10.0.0.1\"}},"
             "{\"key\":\"rtt\",\"value\":{\"doubleValue\":1.5}}]}}}]}]}]}]}\n",
             D_TESTS_LOG_PID());
-        (void)d_tests_log_put("format=otlp");
-        (void)d_tests_log_put("service=probe");
-        d_tests_log_peer_record();
+        (void)d_internal_log_put("format=otlp");
+        (void)d_internal_log_put("service=probe");
+        d_internal_log_peer_record();
         D_TEST_CHECK(_suite,
-                     d_tests_log_is(expected));
+                     d_internal_log_is(expected));
     }
 #endif
 
@@ -1277,30 +1277,30 @@ d_tests_log_otlp_names(
 
     (void)d_test_suite_test(_suite,
                             "OpenTelemetry's names for facts");
-    d_tests_log_reset();
+    d_internal_log_reset();
 
     D_TEST_CHECK(_suite,
-                 ( (d_tests_log_named_is(&dj_log_module_tnamed,
-                                         "host",
-                                         "server.address")) &&
-                   (d_tests_log_named_is(&dj_log_module_tnamed,
-                                         "peer",
-                                         "test.peer")) &&
-                   (d_tests_log_named_is(&dj_log_module_tnamed,
-                                         "timeout_ms",
-                                         NULL)) &&
-                   (d_tests_log_named_is(&dj_log_module_tnamed,
-                                         "hos",
-                                         NULL)) &&
-                   (d_tests_log_named_is(&dj_log_module_tnet,
-                                         "host",
-                                         NULL)) &&
-                   (d_tests_log_named_is(NULL,
-                                         "host",
-                                         NULL)) &&
-                   (d_tests_log_named_is(&dj_log_module_tnamed,
-                                         NULL,
-                                         NULL)) ));
+                 ( (d_internal_log_named_is(&dj_log_module_tnamed,
+                                            "host",
+                                            "server.address")) &&
+                   (d_internal_log_named_is(&dj_log_module_tnamed,
+                                            "peer",
+                                            "test.peer")) &&
+                   (d_internal_log_named_is(&dj_log_module_tnamed,
+                                            "timeout_ms",
+                                            NULL)) &&
+                   (d_internal_log_named_is(&dj_log_module_tnamed,
+                                            "hos",
+                                            NULL)) &&
+                   (d_internal_log_named_is(&dj_log_module_tnet,
+                                            "host",
+                                            NULL)) &&
+                   (d_internal_log_named_is(NULL,
+                                            "host",
+                                            NULL)) &&
+                   (d_internal_log_named_is(&dj_log_module_tnamed,
+                                            NULL,
+                                            NULL)) ));
     D_TEST_CHECK(_suite,
                  d_log_fact_otel_name(&dj_log_module_tnamed,
                                       "hostname",
@@ -1350,64 +1350,65 @@ d_tests_log_otlp_names(
                             "its output is the default knobs'");
 #else
     // scoped, the default: the names, and t.named's other key under it
-    (void)d_tests_log_put("format=otlp");
-    d_tests_log_peer_of(&dj_log_code_tnamed_connect_timeout);
+    (void)d_internal_log_put("format=otlp");
+    d_internal_log_peer_of(&dj_log_code_tnamed_connect_timeout);
     D_TEST_CHECK(
         _suite,
-        d_tests_log_has("{\"key\":\"module\",\"value\":{\"stringValue\":"
-                        "\"t.named\"}},{\"key\":\"server.address\","
-                        "\"value\":{\"stringValue\":\"h\"}},{\"key\":"
-                        "\"t.named.timeout_ms\",\"value\":{\"intValue\":"
-                        "\"500\"}},{\"key\":\"test.peer\",\"value\":"
-                        "{\"kvlistValue\":{\"values\":[{\"key\":\"addr\","));
+        d_internal_log_has("{\"key\":\"module\",\"value\":{\"stringValue\":"
+                           "\"t.named\"}},{\"key\":\"server.address\","
+                           "\"value\":{\"stringValue\":\"h\"}},{\"key\":"
+                           "\"t.named.timeout_ms\",\"value\":{\"intValue\":"
+                           "\"500\"}},{\"key\":\"test.peer\",\"value\":"
+                           "{\"kvlistValue\":{\"values\":[{\"key\":\"addr\","));
 
     // otel: the names, and the other key as it is
-    d_tests_log_reset();
-    (void)d_tests_log_put("format=otlp");
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=otlp");
     D_TEST_CHECK(_suite,
-                 d_tests_log_put("otlp_names=otel"));
-    d_tests_log_peer_of(&dj_log_code_tnamed_connect_timeout);
+                 d_internal_log_put("otlp_names=otel"));
+    d_internal_log_peer_of(&dj_log_code_tnamed_connect_timeout);
     D_TEST_CHECK(
         _suite,
-        d_tests_log_has("{\"key\":\"server.address\",\"value\":"
-                        "{\"stringValue\":\"h\"}},{\"key\":\"timeout_ms\","
-                        "\"value\":{\"intValue\":\"500\"}},{\"key\":"
-                        "\"test.peer\","));
+        d_internal_log_has("{\"key\":\"server.address\",\"value\":"
+                           "{\"stringValue\":\"h\"}},{\"key\":\"timeout_ms\","
+                           "\"value\":{\"intValue\":\"500\"}},{\"key\":"
+                           "\"test.peer\","));
 
     // keys: every key as it is
-    d_tests_log_reset();
-    (void)d_tests_log_put("format=otlp");
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=otlp");
     D_TEST_CHECK(_suite,
-                 ( (d_tests_log_put("otlp_names=keys")) &&
-                   (!d_tests_log_put("otlp_names=dotted")) ));
-    d_tests_log_peer_of(&dj_log_code_tnamed_connect_timeout);
+                 ( (d_internal_log_put("otlp_names=keys")) &&
+                   (!d_internal_log_put("otlp_names=dotted")) ));
+    d_internal_log_peer_of(&dj_log_code_tnamed_connect_timeout);
     D_TEST_CHECK(_suite,
-                 d_tests_log_has("{\"key\":\"host\",\"value\":{\"stringValue\":"
-                                 "\"h\"}},{\"key\":\"timeout_ms\",\"value\":"
-                                 "{\"intValue\":\"500\"}},{\"key\":\"peer\","));
+                 d_internal_log_has(
+                     "{\"key\":\"host\",\"value\":{\"stringValue\":"
+                     "\"h\"}},{\"key\":\"timeout_ms\",\"value\":"
+                     "{\"intValue\":\"500\"}},{\"key\":\"peer\","));
 
     // per module: t.named's keys, t.net's still scoped
-    d_tests_log_reset();
-    (void)d_tests_log_put("format=otlp");
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=otlp");
     D_TEST_CHECK(_suite,
-                 d_tests_log_put("t_named.otlp_names=keys"));
-    d_tests_log_peer_of(&dj_log_code_tnamed_connect_timeout);
-    d_tests_log_peer_record();
+                 d_internal_log_put("t_named.otlp_names=keys"));
+    d_internal_log_peer_of(&dj_log_code_tnamed_connect_timeout);
+    d_internal_log_peer_record();
     D_TEST_CHECK(
         _suite,
-        ( (d_tests_log_has("{\"key\":\"host\",\"value\":{\"stringValue\":"
+        ( (d_internal_log_has("{\"key\":\"host\",\"value\":{\"stringValue\":"
                           "\"h\"}}")) &&
-          (d_tests_log_has("{\"key\":\"t.net.host\",\"value\":"
-                           "{\"stringValue\":\"h\"}}")) ));
+          (d_internal_log_has("{\"key\":\"t.net.host\",\"value\":"
+                              "{\"stringValue\":\"h\"}}")) ));
 
     // JSON lines: the keys
-    d_tests_log_reset();
-    (void)d_tests_log_put("format=json");
-    d_tests_log_peer_of(&dj_log_code_tnamed_connect_timeout);
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=json");
+    d_internal_log_peer_of(&dj_log_code_tnamed_connect_timeout);
     D_TEST_CHECK(_suite,
-                 ( (d_tests_log_has("\"host\":\"h\",\"timeout_ms\":500,"
+                 ( (d_internal_log_has("\"host\":\"h\",\"timeout_ms\":500,"
                                    "\"peer\":{\"addr\":")) &&
-                   (strstr(d_tests_log_out.text,
+                   (strstr(dj_internal_log_out.text,
                            "server.address")
                     == NULL) ));
 #endif
@@ -1433,7 +1434,7 @@ d_tests_log_caps_cut(
     char   host[D_CFG_LOG_BODY_MAX + 8] = { 0 };
     size_t at = 0u;
 
-    d_tests_log_reset();
+    d_internal_log_reset();
 
     // two-byte characters past the cap, so that the cut falls inside one
     for (at = 0u; at + 2u < sizeof(host); at += 2u)
@@ -1447,16 +1448,16 @@ d_tests_log_caps_cut(
           not_found,
           D_LOG_FACT_TEXT("host",
                           host));
-    (void)d_tests_log_put("level=debug");
+    (void)d_internal_log_put("level=debug");
     D_LOG(tnet,
           not_found,
           D_LOG_FACT_TEXT("host",
                           host));
-    (void)d_ostream_flush(&d_tests_log_out.os);
+    (void)d_ostream_flush(&dj_internal_log_out.os);
     D_TEST_CHECK(_suite,
-                 ( (strstr(d_tests_log_out.text,
+                 ( (strstr(dj_internal_log_out.text,
                            "no route to \xC3\xA9") != NULL) &&
-                   (strstr(d_tests_log_out.text,
+                   (strstr(dj_internal_log_out.text,
                            "\xC3\xA9 host=") != NULL) ));
 
     return;
@@ -1481,13 +1482,13 @@ d_tests_log_caps(
 {
     (void)d_test_suite_test(_suite,
                             "the caps");
-    d_tests_log_reset();
+    d_internal_log_reset();
 
 #if !D_TESTS_LOG_DEFAULTS
     (void)d_test_suite_skip(_suite,
                             "its output is the default knobs'");
 #else
-    (void)d_tests_log_put("facts_max=1");
+    (void)d_internal_log_put("facts_max=1");
     D_LOG(tnet,
           connect_timeout,
           D_LOG_FACT_TEXT("host",
@@ -1496,18 +1497,18 @@ d_tests_log_caps(
                          1),
           D_LOG_FACT_BOOL("retry",
                           1));
-    (void)d_tests_log_put("facts_max=8");
-    (void)d_tests_log_put("depth_max=0");
-    d_tests_log_peer_record();
+    (void)d_internal_log_put("facts_max=8");
+    (void)d_internal_log_put("depth_max=0");
+    d_internal_log_peer_record();
     D_TEST_CHECK(
         _suite,
-        d_tests_log_is(
+        d_internal_log_is(
             "2025-11-13T15:04:05.123Z error t.net.connect_timeout: connecting "
             "to a took over  ms host=a truncated=2\n"
             "2025-11-13T15:04:05.123Z error t.net.connect_timeout: connecting "
             "to h took over 500 ms host=h timeout_ms=500\n"));
     D_TEST_CHECK(_suite,
-                 !d_tests_log_put("facts_max=100000"));
+                 !d_internal_log_put("facts_max=100000"));
     d_tests_log_caps_cut(_suite);
 #endif
 
@@ -1536,7 +1537,7 @@ struct dj_tests_log_seen
  */
 static
 int
-d_tests_log_writer_record(
+d_internal_log_writer_record(
     void*                      _context,
     struct dj_ostream*         _os,
     const struct dj_log_entry* _entry
@@ -1585,12 +1586,12 @@ d_tests_log_programs_destinations(
         d_log_set_stream(NULL);
         (void)remove(path);
         D_TEST_CHECK(_suite,
-                     ( (d_tests_log_put("destination=none")) &&
+                     ( (d_internal_log_put("destination=none")) &&
                        (d_log_init() == 0) ));
         D_LOG(tnet,
               connect_timeout);
         D_TEST_CHECK(_suite,
-                     ( (d_tests_log_put("destination="
+                     ( (d_internal_log_put("destination="
                                        "log_tests_destination.log")) &&
                        (d_log_init() == 0) ));
         D_LOG(tnet,
@@ -1625,19 +1626,19 @@ d_tests_log_programs_destinations(
                             D_TESTS_LOG_TEXT D_TESTS_LOG_TEXT)
                      == 0);
         (void)remove(path);
-        d_tests_log_reset();
+        d_internal_log_reset();
     }
 
     // a stream that failed
     {
         const uint64_t before = d_log_failures();
 
-        (void)d_ostream_close(&d_tests_log_out.os);
+        (void)d_ostream_close(&dj_internal_log_out.os);
         D_LOG(tnet,
               connect_timeout);
         D_TEST_CHECK(_suite,
                      d_log_failures() == before + 1u);
-        d_tests_log_reset();
+        d_internal_log_reset();
     }
 
     return;
@@ -1679,7 +1680,7 @@ d_tests_log_programs(
 )
 {
     static const struct dj_log_writer WRITER =
-        { NULL, d_tests_log_writer_record, NULL, NULL };
+        { NULL, d_internal_log_writer_record, NULL, NULL };
     struct dj_tests_log_seen seen = { 0 };
     const struct dj_desc_fact facts[] =
     {
@@ -1691,7 +1692,7 @@ d_tests_log_programs(
 
     (void)d_test_suite_test(_suite,
                             "programs' writers and destinations");
-    d_tests_log_reset();
+    d_internal_log_reset();
     memset(&seen,
            0,
            sizeof(seen));
@@ -1740,7 +1741,7 @@ d_tests_log_programs(
  */
 static
 int
-d_tests_log_time_is(
+d_internal_log_time_is(
     uint64_t    _time,
     uint32_t    _how,
     const char* _expected
@@ -1798,17 +1799,17 @@ d_tests_log_times_zone(
                      1);
         tzset();
         D_TEST_CHECK(_suite,
-                     d_tests_log_time_is(D_TESTS_TIME,
-                                         5u,
-                                         "2025-11-13T10:04:05.123-05:00"));
+                     d_internal_log_time_is(D_TESTS_TIME,
+                                            5u,
+                                            "2025-11-13T10:04:05.123-05:00"));
         (void)setenv("TZ",
                      "UTC-5:30",
                      1);
         tzset();
         D_TEST_CHECK(_suite,
-                     d_tests_log_time_is(D_TESTS_TIME,
-                                         4u,
-                                         "2025-11-13T20:34:05+05:30"));
+                     d_internal_log_time_is(D_TESTS_TIME,
+                                            4u,
+                                            "2025-11-13T20:34:05+05:30"));
 
         // the zone put back: as it was where it was set, unset where not
         if (zone == 1)
@@ -1867,30 +1868,30 @@ d_tests_log_times(
                             "times");
 
     D_TEST_CHECK(_suite,
-                 d_tests_log_time_is(0u,
-                                     0u,
-                                     "1970-01-01T00:00:00Z"));
+                 d_internal_log_time_is(0u,
+                                        0u,
+                                        "1970-01-01T00:00:00Z"));
     D_TEST_CHECK(_suite,
-                 d_tests_log_time_is(D_TESTS_TIME,
-                                     1u,
-                                     "2025-11-13T15:04:05.123Z"));
+                 d_internal_log_time_is(D_TESTS_TIME,
+                                        1u,
+                                        "2025-11-13T15:04:05.123Z"));
     D_TEST_CHECK(_suite,
-                 d_tests_log_time_is(D_TESTS_TIME,
-                                     2u,
-                                     "2025-11-13T15:04:05.123456Z"));
+                 d_internal_log_time_is(D_TESTS_TIME,
+                                        2u,
+                                        "2025-11-13T15:04:05.123456Z"));
     D_TEST_CHECK(_suite,
-                 d_tests_log_time_is(D_TESTS_TIME,
-                                     3u,
-                                     "2025-11-13T15:04:05.123456789Z"));
+                 d_internal_log_time_is(D_TESTS_TIME,
+                                        3u,
+                                        "2025-11-13T15:04:05.123456789Z"));
     D_TEST_CHECK(_suite,
-                 d_tests_log_time_is(leap,
-                                     3u,
-                                     "2024-02-29T12:00:00.000000005Z"));
+                 d_internal_log_time_is(leap,
+                                        3u,
+                                        "2024-02-29T12:00:00.000000005Z"));
     D_TEST_CHECK(_suite,
-                 d_tests_log_time_is((uint64_t)4102444799u *
-                                     1000000000u,
-                                     0u,
-                                     "2099-12-31T23:59:59Z"));
+                 d_internal_log_time_is((uint64_t)4102444799u *
+                                        1000000000u,
+                                        0u,
+                                        "2099-12-31T23:59:59Z"));
 
     d_tests_log_times_zone(_suite);
 
@@ -1912,7 +1913,7 @@ d_tests_log_held(
 )
 {
     static const struct dj_log_writer WRITER =
-        { NULL, d_tests_log_writer_record, NULL, NULL };
+        { NULL, d_internal_log_writer_record, NULL, NULL };
     struct dj_tests_log_seen seen = { 0 };
     struct dj_log_record     held = { 0 };
     struct dj_log_settings   settings = { 0 };
@@ -1920,15 +1921,15 @@ d_tests_log_held(
 
     (void)d_test_suite_test(_suite,
                             "a record held open: its times");
-    d_tests_log_reset();
-    (void)d_tests_log_put("observed_time=1");
+    d_internal_log_reset();
+    (void)d_internal_log_put("observed_time=1");
     memset(&seen,
            0,
            sizeof(seen));
     (void)d_log_module_add(&dj_log_module_tnet);
     d_log_set_writer(&WRITER,
                      &seen);
-    d_log_set_clock(d_tests_log_step,
+    d_log_set_clock(d_internal_log_step,
                     &readings);
     d_log_settings(&settings,
                    &dj_log_module_tnet);
@@ -1961,7 +1962,7 @@ d_tests_log_held(
 
     d_log_set_writer(NULL,
                      NULL);
-    d_log_set_clock(d_tests_log_clock,
+    d_log_set_clock(d_internal_log_clock,
                     NULL);
 
     return;
@@ -2038,7 +2039,7 @@ d_tests_log_checked(
  */
 static
 int
-d_tests_log_below_compiles(
+d_internal_log_below_compiles(
     const struct dj_msg_module* _module
 )
 {
@@ -2094,9 +2095,9 @@ d_tests_log_below(
     D_TEST_CHECK(_suite,
                  bad == NULL);
     D_TEST_CHECK(_suite,
-                 ( (d_tests_log_below_compiles(&dj_log_module_ostream)) &&
-                   (d_tests_log_below_compiles(&dj_log_module_compress)) &&
-                   (d_tests_log_below_compiles(&dj_log_module_archive)) ));
+                 ( (d_internal_log_below_compiles(&dj_log_module_ostream)) &&
+                   (d_internal_log_below_compiles(&dj_log_module_compress)) &&
+                   (d_internal_log_below_compiles(&dj_log_module_archive)) ));
     D_TEST_CHECK(_suite,
                  d_log_code_find("container",
                                  9u,

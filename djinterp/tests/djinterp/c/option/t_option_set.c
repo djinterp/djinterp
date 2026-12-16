@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/option/t_option_set.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -26,8 +26,8 @@
 #include "../../../../inc/djinterp/c/option/option_set.h"  // unit under test
 
 
-static int g_checks   = 0;
-static int g_failures = 0;
+static int dj_internal_option_checks   = 0;
+static int dj_internal_option_failures = 0;
 
 /**
  * @brief Counts one check, and reports it when it failed.
@@ -37,17 +37,17 @@ static int g_failures = 0;
  */
 static
 void
-d_tests_option_expect(
+d_internal_option_expect(
     bool        _ok,
     const char* _what
 )
 {
-    ++g_checks;
+    ++dj_internal_option_checks;
 
     // report a failure with what was being checked
     if (!_ok)
     {
-        ++g_failures;
+        ++dj_internal_option_failures;
         printf("  FAIL: %s\n",
                _what);
     }
@@ -77,27 +77,27 @@ main(void)
     set.capacity = 4u;
 
     // a missing set, and a fresh one, are pristine
-    d_tests_option_expect(d_option_set_is_pristine(NULL),
-                          "NULL is pristine");
-    d_tests_option_expect(d_option_set_is_pristine(&set),
-                          "fresh is pristine");
+    d_internal_option_expect(d_option_set_is_pristine(NULL),
+                             "NULL is pristine");
+    d_internal_option_expect(d_option_set_is_pristine(&set),
+                             "fresh is pristine");
 
     // one assigned cell is enough to end it
     cells[2].flags = D_OPTION_FLAG_ASSIGNED;
-    d_tests_option_expect(!d_option_set_is_pristine(&set),
-                          "one assigned");
+    d_internal_option_expect(!d_option_set_is_pristine(&set),
+                             "one assigned");
 
     // the mark lowers ASSIGNED everywhere and leaves every other flag
     cells[0].flags = D_OPTION_FLAG_ASSIGNED | 0x10u;
     cells[3].flags = D_OPTION_FLAG_ASSIGNED;
     d_option_set_mark_pristine(&set);
-    d_tests_option_expect(d_option_set_is_pristine(&set),
-                          "marked pristine");
-    d_tests_option_expect(( (cells[0].flags == 0x10u) &&
+    d_internal_option_expect(d_option_set_is_pristine(&set),
+                             "marked pristine");
+    d_internal_option_expect(( (cells[0].flags == 0x10u) &&
                             (cells[2].flags == 0u) ),
-                          "only ASSIGNED lowered");
-    d_tests_option_expect(cells[3].flags == D_OPTION_FLAG_ASSIGNED,
-                          "cells past count untouched");
+                             "only ASSIGNED lowered");
+    d_internal_option_expect(cells[3].flags == D_OPTION_FLAG_ASSIGNED,
+                             "cells past count untouched");
     d_option_set_mark_pristine(NULL);
 
     // the by-value status agrees with the pointer form in both arms
@@ -106,7 +106,7 @@ main(void)
         const struct dj_option_result fail =
             d_option_fail((int32_t)D_OPTION_STATUS_BUFFER_TOO_SMALL);
 
-        d_tests_option_expect(
+        d_internal_option_expect(
             ( (d_option_result_status_of(ok) == (int32_t)D_OPTION_STATUS_OK) &&
               (d_option_result_status_of(fail) ==
                (int32_t)D_OPTION_STATUS_BUFFER_TOO_SMALL) &&
@@ -116,8 +116,8 @@ main(void)
     }
 
     printf("t_option_set: %d checks, %d failed\n",
-           g_checks,
-           g_failures);
+           dj_internal_option_checks,
+           dj_internal_option_failures);
 
-    return (g_failures == 0) ? 0 : 1;
+    return (dj_internal_option_failures == 0) ? 0 : 1;
 }

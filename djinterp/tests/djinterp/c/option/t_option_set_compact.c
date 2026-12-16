@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/c/option/t_option_set_compact.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -38,9 +38,9 @@
 //   macro: one check: counts it, and prints the expression and line when it
 // fails.
 #define D_TESTS_OPTION_SET_CHECK(expr)                                         \
-    d_tests_option_set_check(((expr) ? 1 : 0),                                 \
-                             #expr,                                            \
-                             __LINE__)
+    d_internal_option_set_check(((expr) ? 1 : 0),                              \
+                                #expr,                                         \
+                                __LINE__)
 
 // D_TESTS_OPTION_SET_CELLS
 //   constant: the cells the random set holds at most.
@@ -51,9 +51,9 @@
 // the holes removal leaves can fill it.
 #define D_TESTS_OPTION_SET_BYTES  512u
 
-static unsigned long d_tests_option_set_checks;
-static unsigned long d_tests_option_set_failures;
-static uint64_t      d_tests_option_set_state = 0x9E3779B97F4A7C15u;
+static unsigned long dj_internal_option_set_checks;
+static unsigned long dj_internal_option_set_failures;
+static uint64_t      dj_internal_option_set_state = 0x9E3779B97F4A7C15u;
 
 D_OPTION_SET_DECLARE(d_tests_option_set_storage,
                      D_TESTS_OPTION_SET_CELLS,
@@ -69,18 +69,18 @@ D_OPTION_SET_DECLARE(d_tests_option_set_storage,
  */
 static
 bool
-d_tests_option_set_check(
+d_internal_option_set_check(
     int         _ok,
     const char* _expression,
     int         _line
 )
 {
-    ++d_tests_option_set_checks;
+    ++dj_internal_option_set_checks;
 
     // a failure says what and where
     if (_ok == 0)
     {
-        ++d_tests_option_set_failures;
+        ++dj_internal_option_set_failures;
         printf("    FAILED line %d: %s\n",
                _line,
                _expression);
@@ -98,13 +98,13 @@ d_tests_option_set_check(
  */
 static
 uint64_t
-d_tests_option_set_next(void)
+d_internal_option_set_next(void)
 {
-    d_tests_option_set_state ^= d_tests_option_set_state << 13;
-    d_tests_option_set_state ^= d_tests_option_set_state >> 7;
-    d_tests_option_set_state ^= d_tests_option_set_state << 17;
+    dj_internal_option_set_state ^= dj_internal_option_set_state << 13;
+    dj_internal_option_set_state ^= dj_internal_option_set_state >> 7;
+    dj_internal_option_set_state ^= dj_internal_option_set_state << 17;
 
-    return d_tests_option_set_state;
+    return dj_internal_option_set_state;
 }
 
 /**
@@ -118,7 +118,7 @@ d_tests_option_set_next(void)
  */
 static
 int
-d_tests_option_set_add(
+d_internal_option_set_add(
     struct dj_option_set* _set,
     uint64_t              _key,
     uint32_t              _size
@@ -166,7 +166,7 @@ d_tests_option_set_add(
  */
 static
 int
-d_tests_option_set_holds(
+d_internal_option_set_holds(
     const struct dj_option_set* _set,
     uint64_t                    _key,
     uint32_t                    _size
@@ -199,7 +199,7 @@ d_tests_option_set_holds(
  */
 static
 int
-d_tests_option_set_disjoint(
+d_internal_option_set_disjoint(
     const struct dj_option_set* _set
 )
 {
@@ -259,9 +259,9 @@ d_tests_option_set_removal(void)
     // five options of four bytes each
     for (uint64_t key = 1u; key <= 5u; ++key)
     {
-        (void)d_tests_option_set_add(&set,
-                                     key,
-                                     4u);
+        (void)d_internal_option_set_add(&set,
+                                        key,
+                                        4u);
     }
 
     const uint32_t                offset  = set.options[3].value_offset;
@@ -280,9 +280,9 @@ d_tests_option_set_removal(void)
     D_TESTS_OPTION_SET_CHECK(set.value_used == used);
     D_TESTS_OPTION_SET_CHECK(!d_option_set_contains(&set,
                                                     2u));
-    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_holds(&set,
-                                                      4u,
-                                                      4u) != 0);
+    D_TESTS_OPTION_SET_CHECK(d_internal_option_set_holds(&set,
+                                                         4u,
+                                                         4u) != 0);
     D_TESTS_OPTION_SET_CHECK(d_option_set_is_valid(&set));
 
     // what is refused
@@ -345,21 +345,21 @@ d_tests_option_set_compaction(void)
     printf("  compaction\n");
 
     // 1, 8, 2, 8, 4: packed at 0, 8, 16, 24, 32; value_used 36
-    (void)d_tests_option_set_add(&set,
-                                 10u,
-                                 1u);
-    (void)d_tests_option_set_add(&set,
-                                 11u,
-                                 8u);
-    (void)d_tests_option_set_add(&set,
-                                 12u,
-                                 2u);
-    (void)d_tests_option_set_add(&set,
-                                 13u,
-                                 8u);
-    (void)d_tests_option_set_add(&set,
-                                 14u,
-                                 4u);
+    (void)d_internal_option_set_add(&set,
+                                    10u,
+                                    1u);
+    (void)d_internal_option_set_add(&set,
+                                    11u,
+                                    8u);
+    (void)d_internal_option_set_add(&set,
+                                    12u,
+                                    2u);
+    (void)d_internal_option_set_add(&set,
+                                    13u,
+                                    8u);
+    (void)d_internal_option_set_add(&set,
+                                    14u,
+                                    4u);
     D_TESTS_OPTION_SET_CHECK(set.value_used == 36u);
 
     (void)d_option_set_remove(&set,
@@ -375,19 +375,19 @@ d_tests_option_set_compaction(void)
                               (set.options[1].key == 12u) &&
                               (set.options[2].key == 13u) &&
                               (set.options[3].key == 14u) );
-    D_TESTS_OPTION_SET_CHECK( (d_tests_option_set_holds(&set,
-                                                        10u,
-                                                        1u) != 0) &&
-                              (d_tests_option_set_holds(&set,
-                                                        12u,
-                                                        2u) != 0) &&
-                              (d_tests_option_set_holds(&set,
-                                                        13u,
-                                                        8u) != 0) &&
-                              (d_tests_option_set_holds(&set,
-                                                        14u,
-                                                        4u) != 0) );
-    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_disjoint(&set) != 0);
+    D_TESTS_OPTION_SET_CHECK( (d_internal_option_set_holds(&set,
+                                                           10u,
+                                                           1u) != 0) &&
+                              (d_internal_option_set_holds(&set,
+                                                           12u,
+                                                           2u) != 0) &&
+                              (d_internal_option_set_holds(&set,
+                                                           13u,
+                                                           8u) != 0) &&
+                              (d_internal_option_set_holds(&set,
+                                                           14u,
+                                                           4u) != 0) );
+    D_TESTS_OPTION_SET_CHECK(d_internal_option_set_disjoint(&set) != 0);
     D_TESTS_OPTION_SET_CHECK(d_option_set_compact(&set).payload.value == 0u);
 
     // out of order: canon puts 14 (at 16) before... it is last already, so
@@ -395,27 +395,27 @@ d_tests_option_set_compaction(void)
     (void)d_option_set_canon(&set);
     (void)d_option_set_remove(&set,
                               12u);
-    (void)d_tests_option_set_add(&set,
-                                 5u,
-                                 8u);
+    (void)d_internal_option_set_add(&set,
+                                    5u,
+                                    8u);
     (void)d_option_set_canon(&set);
     D_TESTS_OPTION_SET_CHECK(set.options[0].key == 5u);
     D_TESTS_OPTION_SET_CHECK(set.options[0].value_offset >
                              set.options[1].value_offset);
     (void)d_option_set_compact(&set);
-    D_TESTS_OPTION_SET_CHECK( (d_tests_option_set_holds(&set,
-                                                        5u,
-                                                        8u) != 0)  &&
-                              (d_tests_option_set_holds(&set,
-                                                        10u,
-                                                        1u) != 0) &&
-                              (d_tests_option_set_holds(&set,
-                                                        13u,
-                                                        8u) != 0) &&
-                              (d_tests_option_set_holds(&set,
-                                                        14u,
-                                                        4u) != 0) );
-    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_disjoint(&set) != 0);
+    D_TESTS_OPTION_SET_CHECK( (d_internal_option_set_holds(&set,
+                                                           5u,
+                                                           8u) != 0)  &&
+                              (d_internal_option_set_holds(&set,
+                                                           10u,
+                                                           1u) != 0) &&
+                              (d_internal_option_set_holds(&set,
+                                                           13u,
+                                                           8u) != 0) &&
+                              (d_internal_option_set_holds(&set,
+                                                           14u,
+                                                           4u) != 0) );
+    D_TESTS_OPTION_SET_CHECK(d_internal_option_set_disjoint(&set) != 0);
     D_TESTS_OPTION_SET_CHECK(set.value_used == 32u);
 
     // a unary cell, a null set, an empty one
@@ -455,36 +455,36 @@ d_tests_option_set_full_block(void)
 
     printf("  a full value block\n");
 
-    (void)d_tests_option_set_add(&set,
-                                 1u,
-                                 8u);
-    (void)d_tests_option_set_add(&set,
-                                 2u,
-                                 8u);
-    (void)d_tests_option_set_add(&set,
-                                 3u,
-                                 8u);
-    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_add(&set,
-                                                    4u,
-                                                    8u) < 0);
+    (void)d_internal_option_set_add(&set,
+                                    1u,
+                                    8u);
+    (void)d_internal_option_set_add(&set,
+                                    2u,
+                                    8u);
+    (void)d_internal_option_set_add(&set,
+                                    3u,
+                                    8u);
+    D_TESTS_OPTION_SET_CHECK(d_internal_option_set_add(&set,
+                                                       4u,
+                                                       8u) < 0);
     (void)d_option_set_remove(&set,
                               1u);
-    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_add(&set,
-                                                    4u,
-                                                    8u) < 0);
+    D_TESTS_OPTION_SET_CHECK(d_internal_option_set_add(&set,
+                                                       4u,
+                                                       8u) < 0);
     (void)d_option_set_compact(&set);
-    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_add(&set,
-                                                    4u,
-                                                    8u) == 2);
-    D_TESTS_OPTION_SET_CHECK( (d_tests_option_set_holds(&set,
-                                                        2u,
-                                                        8u) != 0) &&
-                              (d_tests_option_set_holds(&set,
-                                                        3u,
-                                                        8u) != 0) &&
-                              (d_tests_option_set_holds(&set,
-                                                        4u,
-                                                        8u) != 0) );
+    D_TESTS_OPTION_SET_CHECK(d_internal_option_set_add(&set,
+                                                       4u,
+                                                       8u) == 2);
+    D_TESTS_OPTION_SET_CHECK( (d_internal_option_set_holds(&set,
+                                                           2u,
+                                                           8u) != 0) &&
+                              (d_internal_option_set_holds(&set,
+                                                           3u,
+                                                           8u) != 0) &&
+                              (d_internal_option_set_holds(&set,
+                                                           4u,
+                                                           8u) != 0) );
 
     return;
 }
@@ -518,7 +518,7 @@ d_tests_option_set_random(void)
     // random steps, each read back whole against the model
     for (unsigned long step = 0u; step < 20000u; ++step)
     {
-        const uint64_t roll = d_tests_option_set_next();
+        const uint64_t roll = d_internal_option_set_next();
         const uint64_t key  = (roll >> 8) % 64u;
 
         // half adds, a third removals, the rest canon or compaction
@@ -528,9 +528,9 @@ d_tests_option_set_random(void)
 
             // a new key the set takes, the model takes too
             if ( (model[key] == 0u) &&
-                 (d_tests_option_set_add(&set,
-                                         key,
-                                         size) >= 0) )
+                 (d_internal_option_set_add(&set,
+                                            key,
+                                            size) >= 0) )
             {
                 model[key] = size;
             }
@@ -581,14 +581,14 @@ d_tests_option_set_random(void)
 
             wrong += ( (present != (model[k] != 0u)) ||
                        ( (model[k] != 0u) &&
-                         (d_tests_option_set_holds(&set,
-                                                   k,
-                                                   model[k]) == 0) ) )
+                         (d_internal_option_set_holds(&set,
+                                                      k,
+                                                      model[k]) == 0) ) )
                          ? 1u
                          : 0u;
         }
 
-        wrong += (d_tests_option_set_disjoint(&set) == 0) ? 1u : 0u;
+        wrong += (d_internal_option_set_disjoint(&set) == 0) ? 1u : 0u;
     }
 
     // wrong reads are shown before they are checked
@@ -619,8 +619,8 @@ main(void)
     d_tests_option_set_random();
 
     printf("%lu checks, %lu failed\n",
-           d_tests_option_set_checks,
-           d_tests_option_set_failures);
+           dj_internal_option_set_checks,
+           dj_internal_option_set_failures);
 
-    return (d_tests_option_set_failures == 0u) ? 0 : 1;
+    return (dj_internal_option_set_failures == 0u) ? 0 : 1;
 }

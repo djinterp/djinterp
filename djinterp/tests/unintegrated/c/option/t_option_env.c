@@ -22,7 +22,7 @@
 * path:      /tests/unintegrated/c/option/t_option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <locale.h>   // setlocale, LC_NUMERIC
@@ -42,18 +42,18 @@
 //   macro: one check: counts it, and prints the expression and line on
 // failure.
 #define D_TESTS_OPTION_ENV_CHECK(expr)                                         \
-    d_tests_option_env_check(((expr) ? 1 : 0),                                 \
-                             #expr,                                            \
-                             __LINE__)
+    d_internal_option_env_check(((expr) ? 1 : 0),                              \
+                                #expr,                                         \
+                                __LINE__)
 
 // D_TESTS_OPTION_ENV_STATUS
 //   macro: a result's status.
 #define D_TESTS_OPTION_ENV_STATUS(result)                                      \
-    d_tests_option_env_status(result)
+    d_internal_option_env_status(result)
 
-static size_t   d_tests_option_env_checks;
-static size_t   d_tests_option_env_failures;
-static uint64_t d_tests_option_env_state = 0x2545F4914F6CDD1Du;
+static size_t   dj_internal_option_env_checks;
+static size_t   dj_internal_option_env_failures;
+static uint64_t dj_internal_option_env_state = 0x2545F4914F6CDD1Du;
 
 /**
  * @brief Counts one check, and reports it when it failed.
@@ -65,18 +65,18 @@ static uint64_t d_tests_option_env_state = 0x2545F4914F6CDD1Du;
  */
 static
 bool
-d_tests_option_env_check(
+d_internal_option_env_check(
     int         _ok,
     const char* _expression,
     int         _line
 )
 {
-    ++d_tests_option_env_checks;
+    ++dj_internal_option_env_checks;
 
     // a failed check is counted and named by its line
     if (_ok == 0)
     {
-        ++d_tests_option_env_failures;
+        ++dj_internal_option_env_failures;
         printf("    FAILED line %d: %s\n",
                _line,
                _expression);
@@ -93,7 +93,7 @@ d_tests_option_env_check(
  */
 static
 int32_t
-d_tests_option_env_status(
+d_internal_option_env_status(
     struct dj_option_result _result
 )
 {
@@ -109,24 +109,24 @@ d_tests_option_env_status(
  */
 static
 uint64_t
-d_tests_option_env_next(void)
+d_internal_option_env_next(void)
 {
-    d_tests_option_env_state ^= d_tests_option_env_state >> 12;
-    d_tests_option_env_state ^= d_tests_option_env_state << 25;
-    d_tests_option_env_state ^= d_tests_option_env_state >> 27;
+    dj_internal_option_env_state ^= dj_internal_option_env_state >> 12;
+    dj_internal_option_env_state ^= dj_internal_option_env_state << 25;
+    dj_internal_option_env_state ^= dj_internal_option_env_state >> 27;
 
-    return d_tests_option_env_state * 0x2545F4914F6CDD1Du;
+    return dj_internal_option_env_state * 0x2545F4914F6CDD1Du;
 }
 
 // the harness's schema: one variable of each kind, and a second text
-static const struct dj_option_env_name D_TESTS_STYLES[] =
+static const struct dj_option_env_name dj_internal_styles[] =
 {
     { "text",     0 },
     { "json",     1 },
     { "markdown", 2 }
 };
 
-static const struct dj_option_env_name D_TESTS_PARTS[] =
+static const struct dj_option_env_name dj_internal_parts[] =
 {
     { "none",     0x00 },
     { "language", 0x01 },
@@ -137,7 +137,7 @@ static const struct dj_option_env_name D_TESTS_PARTS[] =
     { "all",      0x0F }
 };
 
-static const struct dj_option_env_var D_TESTS_SCHEMA[] =
+static const struct dj_option_env_var dj_internal_schema[] =
 {
     D_OPTION_ENV_BOOL("show_title",
                       1,
@@ -152,11 +152,11 @@ static const struct dj_option_env_var D_TESTS_SCHEMA[] =
                       "machine",
                       "the title"),
     D_OPTION_ENV_CHOICE("style",
-                        D_TESTS_STYLES,
+                        dj_internal_styles,
                         0,
                         "the style"),
     D_OPTION_ENV_FLAGS("sections",
-                       D_TESTS_PARTS,
+                       dj_internal_parts,
                        0x07,
                        "sections shown"),
     D_OPTION_ENV_TEXT("entry",
@@ -176,7 +176,7 @@ enum
     D_TESTS_VARS       = 7
 };
 
-static const char* const D_TESTS_SCOPES[] = { "language", "compiler" };
+static const char* const dj_internal_scopes[] = { "language", "compiler" };
 
 D_OPTION_ENV_DECLARE(dj_tests_root_storage,
                      32,
@@ -195,7 +195,7 @@ D_OPTION_ENV_DECLARE(dj_tests_child_storage,
  */
 static
 void
-d_tests_option_env_root(
+d_internal_option_env_root(
     struct dj_option_env*         _env,
     struct dj_tests_root_storage* _storage
 )
@@ -203,11 +203,11 @@ d_tests_option_env_root(
     (void)D_OPTION_ENV_VIEW(_env,
                             *_storage);
     (void)d_option_env_declare_all(_env,
-                                   D_TESTS_SCHEMA,
-                                   (uint32_t)(sizeof(D_TESTS_SCHEMA) /
-                                              sizeof(D_TESTS_SCHEMA[0])));
+                                   dj_internal_schema,
+                                   (uint32_t)(sizeof(dj_internal_schema) /
+                                              sizeof(dj_internal_schema[0])));
     (void)d_option_env_set_scopes(_env,
-                                  D_TESTS_SCOPES,
+                                  dj_internal_scopes,
                                   2u);
 
     return;
@@ -224,7 +224,7 @@ d_tests_option_env_root(
  */
 static
 int
-d_tests_option_env_text_is(
+d_internal_option_env_text_is(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var,
@@ -386,8 +386,8 @@ d_tests_option_env_declarations(void)
 
     printf("  declarations and defaults\n");
 
-    d_tests_option_env_root(&env,
-                            &storage);
+    d_internal_option_env_root(&env,
+                               &storage);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_var_count(&env) == D_TESTS_VARS);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_find(&env,
                                                "style",
@@ -486,8 +486,8 @@ d_tests_option_env_values(void)
 
     printf("  binding by value\n");
 
-    d_tests_option_env_root(&env,
-                            &storage);
+    d_internal_option_env_root(&env,
+                               &storage);
 
     const uint32_t generation = d_option_env_generation(&env);
 
@@ -631,8 +631,8 @@ d_tests_option_env_scopes_and_frames(void)
 
     printf("  scopes and frames\n");
 
-    d_tests_option_env_root(&root,
-                            &root_storage);
+    d_internal_option_env_root(&root,
+                               &root_storage);
     (void)D_OPTION_ENV_VIEW(&child,
                             child_storage);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_set_parent(&child,
@@ -706,11 +706,12 @@ d_tests_option_env_scopes_and_frames(void)
                                  d_option_env_set_parent(&child,
                                                          &child))
         == (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
-    D_TESTS_OPTION_ENV_CHECK(d_option_env_declare(&child,
-                                                  &D_TESTS_SCHEMA[0]).is_ok);
+    D_TESTS_OPTION_ENV_CHECK(
+        d_option_env_declare(&child,
+                             &dj_internal_schema[0]).is_ok);
     D_TESTS_OPTION_ENV_CHECK(D_TESTS_OPTION_ENV_STATUS(
                                  d_option_env_declare(&child,
-                                                      &D_TESTS_SCHEMA[1]))
+                                                      &dj_internal_schema[1]))
         == (int32_t)D_OPTION_STATUS_CAPACITY);
     d_option_env_detach(&child);
     D_TESTS_OPTION_ENV_CHECK( (root.child_count == 0u) &&
@@ -730,7 +731,7 @@ d_tests_option_env_scopes_and_frames(void)
  */
 static
 void
-d_tests_option_env_text_more(
+d_internal_option_env_text_more(
     struct dj_option_env* _env
 )
 {
@@ -843,16 +844,16 @@ d_tests_option_env_text_more(
         (void)d_option_env_declare_all(&flags,
                                        MASKED,
                                        1u);
-        D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_text_is(&flags,
-                                                            0u,
-                                                            0u,
-                                                            "low|0x4"));
+        D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_text_is(&flags,
+                                                               0u,
+                                                               0u,
+                                                               "low|0x4"));
         (void)d_option_env_put(&flags,
                                "masked=");
-        D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_text_is(&flags,
-                                                            0u,
-                                                            0u,
-                                                            "0"));
+        D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_text_is(&flags,
+                                                               0u,
+                                                               0u,
+                                                               "0"));
     }
 
     // a buffer too small: truncated, terminated, the whole length returned
@@ -897,16 +898,16 @@ d_tests_option_env_text(void)
 
     printf("  binding by text and writing as text\n");
 
-    d_tests_option_env_root(&env,
-                            &storage);
+    d_internal_option_env_root(&env,
+                               &storage);
 
     // bools
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(&env,
                                               "show_title = OFF").is_ok);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_text_is(&env,
-                                                        0u,
-                                                        D_TESTS_SHOW_TITLE,
-                                                        "false"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_text_is(&env,
+                                                           0u,
+                                                           D_TESTS_SHOW_TITLE,
+                                                           "false"));
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(&env,
                                               "show_title=Yes").is_ok);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_bool(&env,
@@ -944,7 +945,7 @@ d_tests_option_env_text(void)
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(
                                  &env,
                                  "key_width=-9223372036854775808").is_ok);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_text_is(
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_text_is(
                                  &env,
                                  0u,
                                  D_TESTS_KEY_WIDTH,
@@ -966,16 +967,16 @@ d_tests_option_env_text(void)
                                                0u,
                                                D_TESTS_RATIO)
                              == 150.0);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_text_is(&env,
-                                                        0u,
-                                                        D_TESTS_RATIO,
-                                                        "150"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_text_is(&env,
+                                                           0u,
+                                                           D_TESTS_RATIO,
+                                                           "150"));
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(&env,
                                               "ratio=0.1").is_ok);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_text_is(&env,
-                                                        0u,
-                                                        D_TESTS_RATIO,
-                                                        "0.1"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_text_is(&env,
+                                                           0u,
+                                                           D_TESTS_RATIO,
+                                                           "0.1"));
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(&env,
                                               "ratio=-inf").is_ok);
     D_TESTS_OPTION_ENV_CHECK(!d_option_env_put(&env,
@@ -988,16 +989,16 @@ d_tests_option_env_text(void)
     // choices
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(&env,
                                               "style=JSON").is_ok);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_text_is(&env,
-                                                        0u,
-                                                        D_TESTS_STYLE,
-                                                        "json"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_text_is(&env,
+                                                           0u,
+                                                           D_TESTS_STYLE,
+                                                           "json"));
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(&env,
                                               "style=2").is_ok);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_text_is(&env,
-                                                        0u,
-                                                        D_TESTS_STYLE,
-                                                        "markdown"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_text_is(&env,
+                                                           0u,
+                                                           D_TESTS_STYLE,
+                                                           "markdown"));
     D_TESTS_OPTION_ENV_CHECK(!d_option_env_put(&env,
                                                "style=yaml").is_ok);
     D_TESTS_OPTION_ENV_CHECK(!d_option_env_put(&env,
@@ -1012,7 +1013,7 @@ d_tests_option_env_text(void)
                              == 0x03);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(&env,
                                               "sections=+posix").is_ok);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_text_is(
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_text_is(
                                  &env,
                                  0u,
                                  D_TESTS_SECTIONS,
@@ -1025,16 +1026,16 @@ d_tests_option_env_text(void)
                              == 0x0D);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(&env,
                                               "sections=0x0F").is_ok);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_text_is(&env,
-                                                        0u,
-                                                        D_TESTS_SECTIONS,
-                                                        "all"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_text_is(&env,
+                                                           0u,
+                                                           D_TESTS_SECTIONS,
+                                                           "all"));
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(&env,
                                               "sections=").is_ok);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_text_is(&env,
-                                                        0u,
-                                                        D_TESTS_SECTIONS,
-                                                        "none"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_text_is(&env,
+                                                           0u,
+                                                           D_TESTS_SECTIONS,
+                                                           "none"));
     D_TESTS_OPTION_ENV_CHECK(!d_option_env_put(&env,
                                                "sections=core,bogus")
                              .is_ok);
@@ -1043,7 +1044,7 @@ d_tests_option_env_text(void)
     D_TESTS_OPTION_ENV_CHECK(!d_option_env_put(&env,
                                                "sections=core,+").is_ok);
 
-    d_tests_option_env_text_more(&env);
+    d_internal_option_env_text_more(&env);
 
     return;
 }
@@ -1067,8 +1068,8 @@ d_tests_option_env_scripts(void)
 
     printf("  scripts\n");
 
-    d_tests_option_env_root(&env,
-                            &storage);
+    d_internal_option_env_root(&env,
+                               &storage);
 
     const struct dj_option_result done = d_option_env_load(
         &env,
@@ -1133,8 +1134,8 @@ d_tests_option_env_environment(void)
 
     printf("  the process environment\n");
 
-    d_tests_option_env_root(&env,
-                            &storage);
+    d_internal_option_env_root(&env,
+                               &storage);
 
     (void)d_setenv("DJTEST_KEY_WIDTH",
                    "33");
@@ -1193,18 +1194,18 @@ d_tests_option_env_locale(void)
         return;
     }
 
-    d_tests_option_env_root(&env,
-                            &storage);
+    d_internal_option_env_root(&env,
+                               &storage);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(&env,
                                               "ratio=2.75").is_ok);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_real(&env,
                                                0u,
                                                D_TESTS_RATIO)
                              == 2.75);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_text_is(&env,
-                                                        0u,
-                                                        D_TESTS_RATIO,
-                                                        "2.75"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_text_is(&env,
+                                                           0u,
+                                                           D_TESTS_RATIO,
+                                                           "2.75"));
     D_TESTS_OPTION_ENV_CHECK(!d_option_env_put(&env,
                                                "ratio=2,75").is_ok);
     (void)setlocale(LC_NUMERIC,
@@ -1236,8 +1237,8 @@ d_tests_option_env_arena(void)
 
     printf("  the text arena\n");
 
-    d_tests_option_env_root(&root,
-                            &root_storage);
+    d_internal_option_env_root(&root,
+                               &root_storage);
     (void)D_OPTION_ENV_VIEW(&child,
                             child_storage);
     (void)d_option_env_set_parent(&child,
@@ -1398,7 +1399,7 @@ D_OPTION_ENV_DECLARE(dj_tests_random_child_storage,
  */
 static
 const struct dj_tests_option_env_slot*
-d_tests_option_env_expect(
+d_internal_option_env_expect(
     struct dj_tests_option_env_slot _model[2][3][D_TESTS_VARS][D_TESTS_SOURCES],
     uint32_t                        _scope,
     uint32_t                        _var,
@@ -1450,7 +1451,7 @@ d_tests_option_env_expect(
  */
 static
 struct dj_option_result
-d_tests_option_env_random_bind(
+d_internal_option_env_random_bind(
     struct dj_option_env*            _frame,
     uint32_t                         _scope,
     uint32_t                         _var,
@@ -1463,13 +1464,13 @@ d_tests_option_env_random_bind(
     char                       statement[96] = { 0 };
     const char* const          scope = (_scope == 0u)
                                            ? ""
-                                           : D_TESTS_SCOPES[_scope - 1u];
+                                           : dj_internal_scopes[_scope - 1u];
     const char* const          dot   = (_scope == 0u) ? "" : ".";
 
     memset(&value,
            0,
            sizeof(value));
-    value.kind = D_TESTS_SCHEMA[_var].kind;
+    value.kind = dj_internal_schema[_var].kind;
 
     switch (_var)
     {
@@ -1500,7 +1501,7 @@ d_tests_option_env_random_bind(
                      "%s%s%s",
                      scope,
                      dot,
-                     D_TESTS_SCHEMA[_var].name);
+                     dj_internal_schema[_var].name);
 
             return d_option_env_assign_from(_frame,
                                             statement,
@@ -1547,20 +1548,20 @@ d_tests_option_env_random_bind(
  */
 static
 size_t
-d_tests_option_env_random_step(
+d_internal_option_env_random_step(
     struct dj_option_env*           _frames[2],
     struct dj_tests_option_env_slot _model[2][3][D_TESTS_VARS][D_TESTS_SOURCES]
 )
 {
-    const int      frame  = (int)(d_tests_option_env_next() % 2u);
-    const uint32_t scope  = (uint32_t)(d_tests_option_env_next() % 3u);
-    const uint32_t var    = (uint32_t)(d_tests_option_env_next() %
+    const int      frame  = (int)(d_internal_option_env_next() % 2u);
+    const uint32_t scope  = (uint32_t)(d_internal_option_env_next() % 3u);
+    const uint32_t var    = (uint32_t)(d_internal_option_env_next() %
                                        D_TESTS_VARS);
-    const int32_t  source = 1 + (int32_t)(d_tests_option_env_next() %
+    const int32_t  source = 1 + (int32_t)(d_internal_option_env_next() %
                                           (D_TESTS_SOURCES - 1u));
     struct dj_tests_option_env_slot* const slot =
         &_model[frame][scope][var][source];
-    const uint64_t                         roll = d_tests_option_env_next();
+    const uint64_t                         roll = d_internal_option_env_next();
     struct dj_tests_option_env_slot        next = *slot;
 
     // a quarter of the time, unbind this source; now and then, every one
@@ -1592,12 +1593,12 @@ d_tests_option_env_random_step(
     }
 
     const struct dj_option_result result =
-        d_tests_option_env_random_bind(_frames[frame],
-                                       scope,
-                                       var,
-                                       source,
-                                       roll,
-                                       &next);
+        d_internal_option_env_random_bind(_frames[frame],
+                                          scope,
+                                          var,
+                                          source,
+                                          roll,
+                                          &next);
 
     // a binding the frame took, the model takes too
     if (result.is_ok)
@@ -1626,7 +1627,7 @@ d_tests_option_env_random_step(
  */
 static
 size_t
-d_tests_option_env_random_verify(
+d_internal_option_env_random_verify(
     const struct dj_option_env*     _child,
     struct dj_tests_option_env_slot _model[2][3][D_TESTS_VARS][D_TESTS_SOURCES]
 )
@@ -1640,12 +1641,12 @@ d_tests_option_env_random_verify(
         {
             int                                          source   = 0;
             const struct dj_tests_option_env_slot* const expected =
-                d_tests_option_env_expect(_model,
-                                          scope,
-                                          var,
-                                          &source);
+                d_internal_option_env_expect(_model,
+                                             scope,
+                                             var,
+                                             &source);
             const struct dj_option_env_var* const        decl =
-                &D_TESTS_SCHEMA[var];
+                &dj_internal_schema[var];
             struct dj_option_env_value                   value = { 0 };
             int                                          ok = 0;
 
@@ -1726,11 +1727,11 @@ d_tests_option_env_random(void)
     (void)D_OPTION_ENV_VIEW(&root,
                             root_storage);
     (void)d_option_env_declare_all(&root,
-                                   D_TESTS_SCHEMA,
-                                   (uint32_t)(sizeof(D_TESTS_SCHEMA) /
-                                              sizeof(D_TESTS_SCHEMA[0])));
+                                   dj_internal_schema,
+                                   (uint32_t)(sizeof(dj_internal_schema) /
+                                              sizeof(dj_internal_schema[0])));
     (void)d_option_env_set_scopes(&root,
-                                  D_TESTS_SCOPES,
+                                  dj_internal_scopes,
                                   2u);
     (void)D_OPTION_ENV_VIEW(&child,
                             child_storage);
@@ -1745,11 +1746,11 @@ d_tests_option_env_random(void)
     // random changes, each followed by a read of everything
     for (size_t i = 0u; i < 20000u; ++i)
     {
-        refused += d_tests_option_env_random_step(frames,
-                                                  model);
+        refused += d_internal_option_env_random_step(frames,
+                                                     model);
 
-        const size_t errors = d_tests_option_env_random_verify(&child,
-                                                               model);
+        const size_t errors = d_internal_option_env_random_verify(&child,
+                                                                  model);
 
         // the first step that went wrong is kept, to report
         if ( (errors != 0u) &&
@@ -1791,7 +1792,7 @@ d_tests_option_env_random(void)
  */
 static
 void
-d_tests_option_env_sources_unset(
+d_internal_option_env_sources_unset(
     struct dj_option_env*       _root,
     struct dj_option_env*       _child,
     struct dj_option_env_value* _value
@@ -1892,8 +1893,8 @@ d_tests_option_env_sources(void)
 
     printf("  sources and standing\n");
 
-    d_tests_option_env_root(&root,
-                            &root_storage);
+    d_internal_option_env_root(&root,
+                               &root_storage);
     (void)D_OPTION_ENV_VIEW(&child,
                             child_storage);
     (void)d_option_env_set_parent(&child,
@@ -2007,9 +2008,9 @@ d_tests_option_env_sources(void)
                                               D_TESTS_KEY_WIDTH)
                              == 20);
 
-    d_tests_option_env_sources_unset(&root,
-                                     &child,
-                                     &value);
+    d_internal_option_env_sources_unset(&root,
+                                        &child,
+                                        &value);
 
     return;
 }
@@ -2096,8 +2097,8 @@ d_tests_option_env_layered(void)
 
     printf("  frames that declare\n");
 
-    d_tests_option_env_root(&root,
-                            &root_storage);
+    d_internal_option_env_root(&root,
+                               &root_storage);
     (void)D_OPTION_ENV_VIEW(&mine,
                             mine_storage);
     (void)d_option_env_set_parent(&mine,
@@ -2207,25 +2208,25 @@ d_tests_option_env_layered(void)
     return;
 }
 
-// FORMATS
+// dj_internal_formats
 //   constant: the rows test's choice's names.
-static const struct dj_option_env_name FORMATS[] =
+static const struct dj_option_env_name dj_internal_formats[] =
 {
     { "text", 0 },
     { "json", 1 }
 };
 
-// LATER
+// dj_internal_later
 //   constant: the rows test's values ruled but not built.
-static const struct dj_option_env_name LATER[] =
+static const struct dj_option_env_name dj_internal_later[] =
 {
     { "yaml", 2 },
     { "toml", 8 }
 };
 
-// BITS
+// dj_internal_bits
 //   constant: the rows test's flag's names.
-static const struct dj_option_env_name BITS[] =
+static const struct dj_option_env_name dj_internal_bits[] =
 {
     { "a", 1 },
     { "b", 2 }
@@ -2273,9 +2274,9 @@ d_tests_option_env_rows(void)
                          "renamed from width"),
         D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE,
                          "format",
-                         FORMATS,
+                         dj_internal_formats,
                          2u,
-                         LATER,
+                         dj_internal_later,
                          1u,
                          NULL,
                          0,
@@ -2287,9 +2288,9 @@ d_tests_option_env_rows(void)
                          "yaml is ruled, not built"),
         D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_FLAGS,
                          "bits",
-                         BITS,
+                         dj_internal_bits,
                          2u,
-                         LATER,
+                         dj_internal_later,
                          2u,
                          NULL,
                          1,
@@ -2417,17 +2418,17 @@ d_tests_option_env_rows(void)
     return;
 }
 
-// DEPTHS
+// dj_internal_depths
 //   constant: an int's named value, outside its range, as parse's depth
 // guard has it.
-static const struct dj_option_env_name DEPTHS[] =
+static const struct dj_option_env_name dj_internal_depths[] =
 {
     { "unbounded", (int64_t)0xFFFFFFFFu }
 };
 
-// NEVER
+// dj_internal_never
 //   constant: an int's value ruled but not built.
-static const struct dj_option_env_name NEVER[] =
+static const struct dj_option_env_name dj_internal_never[] =
 {
     { "auto", -1 }
 };
@@ -2440,29 +2441,29 @@ static const struct dj_option_env_name NEVER[] =
 //   constant: a knob for a value with no bound.
 #define D_TESTS_KNOB_UNBOUNDED 0xFFFFFFFFu
 
-// NAMED_ROWS, NAMED_BAD
+// dj_internal_named_rows, dj_internal_named_bad
 //   constants: the rows the named-value tests declare - parse's depth
 // guard, one whose knob is the name, one with an unbuilt name - and two rows
 // that cannot be declared.
-static const struct dj_option_env_var NAMED_ROWS[] =
+static const struct dj_option_env_var dj_internal_named_rows[] =
 {
     D_OPTION_ENV_INT_RANGE_KNOB_NAMED("max_depth",
                                       D_TESTS_KNOB_DEPTH,
                                       1,
                                       65535,
-                                      DEPTHS,
+                                      dj_internal_depths,
                                       "or unbounded"),
     D_OPTION_ENV_INT_RANGE_KNOB_NAMED("open_depth",
                                       D_TESTS_KNOB_UNBOUNDED,
                                       1,
                                       65535,
-                                      DEPTHS,
+                                      dj_internal_depths,
                                       "a knob that is a name"),
     D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT,
                      "ruled_depth",
-                     DEPTHS,
+                     dj_internal_depths,
                      1u,
-                     NEVER,
+                     dj_internal_never,
                      1u,
                      NULL,
                      5,
@@ -2476,7 +2477,7 @@ static const struct dj_option_env_var NAMED_ROWS[] =
 #undef D_TESTS_KNOB_DEPTH
 #undef D_TESTS_KNOB_UNBOUNDED
 
-static const struct dj_option_env_var NAMED_BAD[] =
+static const struct dj_option_env_var dj_internal_named_bad[] =
 {
     D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT,
                      "no_names",
@@ -2496,7 +2497,7 @@ static const struct dj_option_env_var NAMED_BAD[] =
                                  0,
                                  1,
                                  9,
-                                 DEPTHS,
+                                 dj_internal_depths,
                                  NULL)
 };
 
@@ -2524,7 +2525,7 @@ d_tests_option_env_named_ints(void)
     (void)D_OPTION_ENV_VIEW(&env,
                             storage);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_declare_all(&env,
-                                                      NAMED_ROWS,
+                                                      dj_internal_named_rows,
                                                       3u).is_ok);
 
     // the default, then the name, in any case, written back by name
@@ -2635,7 +2636,7 @@ d_tests_option_env_named_rules(void)
     (void)D_OPTION_ENV_VIEW(&env,
                             storage);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_declare_all(&env,
-                                                      NAMED_ROWS,
+                                                      dj_internal_named_rows,
                                                       3u).is_ok);
 
     // from the environment, over the program's binding
@@ -2702,18 +2703,18 @@ d_tests_option_env_named_rules(void)
 
     // rows that cannot be declared
     D_TESTS_OPTION_ENV_CHECK(!d_option_env_declare(&env,
-                                                   &NAMED_BAD[0])
+                                                   &dj_internal_named_bad[0])
                              .is_ok);
     D_TESTS_OPTION_ENV_CHECK(!d_option_env_declare(&env,
-                                                   &NAMED_BAD[1])
+                                                   &dj_internal_named_bad[1])
                              .is_ok);
 
     return;
 }
 
-// D_TESTS_TRIP_ROWS
+// dj_internal_trip_rows
 //   constant: a row of every kind, for writing what loads back.
-static const struct dj_option_env_var D_TESTS_TRIP_ROWS[] =
+static const struct dj_option_env_var dj_internal_trip_rows[] =
 {
     D_OPTION_ENV_BOOL("flag",
                       0,
@@ -2725,7 +2726,7 @@ static const struct dj_option_env_var D_TESTS_TRIP_ROWS[] =
                                  1,
                                  1,
                                  9,
-                                 DEPTHS,
+                                 dj_internal_depths,
                                  NULL),
     D_OPTION_ENV_REAL("ratio",
                       0.0,
@@ -2734,11 +2735,11 @@ static const struct dj_option_env_var D_TESTS_TRIP_ROWS[] =
                       NULL,
                       NULL),
     D_OPTION_ENV_CHOICE("format",
-                        FORMATS,
+                        dj_internal_formats,
                         0,
                         NULL),
     D_OPTION_ENV_FLAGS("bits",
-                       BITS,
+                       dj_internal_bits,
                        0,
                        NULL)
 };
@@ -2756,7 +2757,7 @@ static const struct dj_option_env_var D_TESTS_TRIP_ROWS[] =
  */
 static
 bool
-d_tests_option_env_trip(
+d_internal_option_env_trip(
     const struct dj_option_env* _from,
     struct dj_option_env*       _to,
     uint32_t                    _var
@@ -2837,45 +2838,45 @@ d_tests_option_env_round_trip(void)
     (void)D_OPTION_ENV_VIEW(&to,
                             to_storage);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_declare_all(&from,
-                                                      D_TESTS_TRIP_ROWS,
+                                                      dj_internal_trip_rows,
                                                       7u).is_ok);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_declare_all(&to,
-                                                      D_TESTS_TRIP_ROWS,
+                                                      dj_internal_trip_rows,
                                                       7u).is_ok);
 
     (void)d_option_env_set_bool(&from,
                                 0u,
                                 0u,
                                 true);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_trip(&from,
-                                                     &to,
-                                                     0u));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_trip(&from,
+                                                        &to,
+                                                        0u));
     (void)d_option_env_set_int(&from,
                                0u,
                                1u,
                                INT64_MIN);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_trip(&from,
-                                                     &to,
-                                                     1u));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_trip(&from,
+                                                        &to,
+                                                        1u));
     (void)d_option_env_set_int(&from,
                                0u,
                                1u,
                                INT64_MAX);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_trip(&from,
-                                                     &to,
-                                                     1u));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_trip(&from,
+                                                        &to,
+                                                        1u));
     (void)d_option_env_put(&from,
                            "depth=unbounded");
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_trip(&from,
-                                                     &to,
-                                                     2u));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_trip(&from,
+                                                        &to,
+                                                        2u));
     (void)d_option_env_set_int(&from,
                                0u,
                                2u,
                                7);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_trip(&from,
-                                                     &to,
-                                                     2u));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_trip(&from,
+                                                        &to,
+                                                        2u));
 
     // each real goes out and comes back with its bits
     for (size_t i = 0u; i < sizeof(REALS) / sizeof(REALS[0]); ++i)
@@ -2884,28 +2885,28 @@ d_tests_option_env_round_trip(void)
                                     0u,
                                     3u,
                                     REALS[i]);
-        D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_trip(&from,
-                                                         &to,
-                                                         3u));
+        D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_trip(&from,
+                                                            &to,
+                                                            3u));
     }
 
     (void)d_option_env_put(&from,
                            "format=json");
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_trip(&from,
-                                                     &to,
-                                                     5u));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_trip(&from,
+                                                        &to,
+                                                        5u));
     (void)d_option_env_put(&from,
                            "bits=a|b");
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_trip(&from,
-                                                     &to,
-                                                     6u));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_trip(&from,
+                                                        &to,
+                                                        6u));
     (void)d_option_env_set_int(&from,
                                0u,
                                6u,
                                0);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_trip(&from,
-                                                     &to,
-                                                     6u));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_trip(&from,
+                                                        &to,
+                                                        6u));
 
     return;
 }
@@ -2945,10 +2946,10 @@ d_tests_option_env_round_trip_text(void)
     (void)D_OPTION_ENV_VIEW(&to,
                             to_storage);
     (void)d_option_env_declare_all(&from,
-                                   D_TESTS_TRIP_ROWS,
+                                   dj_internal_trip_rows,
                                    7u);
     (void)d_option_env_declare_all(&to,
-                                   D_TESTS_TRIP_ROWS,
+                                   dj_internal_trip_rows,
                                    7u);
 
     // each text goes out quoted and comes back with its bytes
@@ -2958,9 +2959,9 @@ d_tests_option_env_round_trip_text(void)
                                     0u,
                                     4u,
                                     TEXTS[i]);
-        D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_trip(&from,
-                                                         &to,
-                                                         4u));
+        D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_trip(&from,
+                                                            &to,
+                                                            4u));
     }
 
     // quotes only where they are needed
@@ -3023,11 +3024,11 @@ d_tests_option_env_round_trip_text(void)
     return;
 }
 
-// D_TESTS_REFUSING_ROWS, D_TESTS_REFUSING_BAD
+// dj_internal_refusing_rows, dj_internal_refusing_bad
 //   constants: a row that refuses the environment, as the kit's plugin search
 // does when D_CFG_CLI_PLUGIN_VARIABLE is 0; one that refuses a file and the
 // command line; and two rows that refuse what no row may.
-static const struct dj_option_env_var D_TESTS_REFUSING_ROWS[] =
+static const struct dj_option_env_var dj_internal_refusing_rows[] =
 {
     D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_TEXT,
                               "plugin_search",
@@ -3064,7 +3065,7 @@ static const struct dj_option_env_var D_TESTS_REFUSING_ROWS[] =
                                   D_OPTION_ENV_SOURCE_COMMAND_LINE))
 };
 
-static const struct dj_option_env_var D_TESTS_REFUSING_BAD[] =
+static const struct dj_option_env_var dj_internal_refusing_bad[] =
 {
     D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_INT,
                               "no_default",
@@ -3122,7 +3123,7 @@ d_tests_option_env_refused(void)
     (void)D_OPTION_ENV_VIEW(&env,
                             storage);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_declare_all(&env,
-                                                      D_TESTS_REFUSING_ROWS,
+                                                      dj_internal_refusing_rows,
                                                       2u).is_ok);
 
     // the environment is refused, and import says so, reading the rest
@@ -3196,10 +3197,10 @@ d_tests_option_env_refused(void)
 
     // what no row may refuse
     D_TESTS_OPTION_ENV_CHECK(!d_option_env_declare(&env,
-                                                   &D_TESTS_REFUSING_BAD[0])
+                                                   &dj_internal_refusing_bad[0])
                              .is_ok);
     D_TESTS_OPTION_ENV_CHECK(!d_option_env_declare(&env,
-                                                   &D_TESTS_REFUSING_BAD[1])
+                                                   &dj_internal_refusing_bad[1])
                              .is_ok);
 
     return;
@@ -3222,8 +3223,8 @@ d_tests_option_env_suggestions(void)
 
     printf("  did you mean\n");
 
-    d_tests_option_env_root(&env,
-                            &storage);
+    d_internal_option_env_root(&env,
+                               &storage);
 
     const char* hint = d_option_env_suggest(&env,
                                             "stlye",
@@ -3296,8 +3297,8 @@ d_tests_option_env_hot_path(void)
 
     printf("  reading on a hot path\n");
 
-    d_tests_option_env_root(&root,
-                            &root_storage);
+    d_internal_option_env_root(&root,
+                               &root_storage);
     (void)D_OPTION_ENV_VIEW(&child,
                             child_storage);
     (void)d_option_env_set_parent(&child,
@@ -3371,7 +3372,7 @@ d_tests_option_env_default_layer(void)
                               D_TESTS_LAYER_KNOB,
                               "from a knob"),
         D_OPTION_ENV_CHOICE("format",
-                            FORMATS,
+                            dj_internal_formats,
                             1,
                             "a choice")
     };
@@ -3482,7 +3483,7 @@ struct dj_tests_reports
  */
 static
 void
-d_tests_option_env_report(
+d_internal_option_env_report(
     void*                              _context,
     const struct dj_option_env_report* _report
 )
@@ -3547,7 +3548,7 @@ d_tests_option_env_import_each(void)
                          NULL,
                          "renamed from width"),
         D_OPTION_ENV_CHOICE("format",
-                            FORMATS,
+                            dj_internal_formats,
                             0,
                             "a choice")
     };
@@ -3576,7 +3577,7 @@ d_tests_option_env_import_each(void)
     struct dj_option_result result = d_option_env_import_each(
                                          &env,
                                          "DJEACH_",
-                                         d_tests_option_env_report,
+                                         d_internal_option_env_report,
                                          &heard);
     D_TESTS_OPTION_ENV_CHECK(D_TESTS_OPTION_ENV_STATUS(result)
                              == (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -3628,7 +3629,7 @@ d_tests_option_env_import_each(void)
            sizeof(heard));
     result = d_option_env_import_each(&env,
                                       "DJEACH_",
-                                      d_tests_option_env_report,
+                                      d_internal_option_env_report,
                                       &heard);
     D_TESTS_OPTION_ENV_CHECK( (result.is_ok)                 &&
                               (result.payload.value == 0u)   &&
@@ -3653,7 +3654,7 @@ d_tests_option_env_import_each(void)
  */
 static
 int
-d_tests_option_env_check_case(
+d_internal_option_env_check_case(
     struct dj_option_env* _checked,
     struct dj_option_env* _bound,
     const char*           _name,
@@ -3728,7 +3729,7 @@ d_tests_option_env_check_case(
  */
 static
 void
-d_tests_option_env_checking_more(
+d_internal_option_env_checking_more(
     struct dj_option_env* _checked
 )
 {
@@ -3935,7 +3936,7 @@ d_tests_option_env_scoped_import(void)
     struct dj_option_result result = d_option_env_import_each(
                                          &env,
                                          "DJSCOPED_",
-                                         d_tests_option_env_report,
+                                         d_internal_option_env_report,
                                          &heard);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_int(&env,
                                               D_OPTION_ENV_GLOBAL,
@@ -4081,7 +4082,7 @@ struct dj_tests_fake_env
  */
 static
 int32_t
-d_tests_option_env_fake(
+d_internal_option_env_fake(
     void*       _context,
     const char* _name,
     char*       _value,
@@ -4198,7 +4199,7 @@ d_tests_option_env_reader(void)
                                                       ROWS,
                                                       2u).is_ok);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_set_getenv(&env,
-                                                     d_tests_option_env_fake,
+                                                     d_internal_option_env_fake,
                                                      &fake).is_ok);
     struct dj_option_result result = d_option_env_import(&env,
                                                          "DJFAKE_");
@@ -4242,7 +4243,7 @@ d_tests_option_env_reader(void)
            sizeof(heard));
     result = d_option_env_import_each(&env,
                                       "DJLONG_",
-                                      d_tests_option_env_report,
+                                      d_internal_option_env_report,
                                       &heard);
     (void)snprintf(expected,
                    sizeof(expected),
@@ -4276,7 +4277,7 @@ d_tests_option_env_reader(void)
     D_TESTS_OPTION_ENV_CHECK(D_TESTS_OPTION_ENV_STATUS(
                                  d_option_env_set_getenv(
                                      NULL,
-                                     d_tests_option_env_fake,
+                                     d_internal_option_env_fake,
                                      &fake))
         == (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
 
@@ -4379,9 +4380,9 @@ d_tests_option_env_checking(void)
                                "between 1 and 9"),
         D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE,
                          "format",
-                         FORMATS,
+                         dj_internal_formats,
                          2u,
-                         LATER,
+                         dj_internal_later,
                          1u,
                          NULL,
                          0,
@@ -4392,7 +4393,7 @@ d_tests_option_env_checking(void)
                          NULL,
                          "yaml is ruled, not built"),
         D_OPTION_ENV_FLAGS("bits",
-                           BITS,
+                           dj_internal_bits,
                            1,
                            "two bits"),
         D_OPTION_ENV_TEXT("title",
@@ -4443,122 +4444,122 @@ d_tests_option_env_checking(void)
                              .is_ok);
 
     // each answer, and what is written
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "depth",
-                                                           " 7 ",
-                                                           file,
-                                                           "7"));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "depth",
-                                                           "10",
-                                                           file,
-                                                           NULL));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "depth",
-                                                           "seven",
-                                                           file,
-                                                           NULL));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "format",
-                                                           "json",
-                                                           file,
-                                                           "json"));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "format",
-                                                           "1",
-                                                           file,
-                                                           "json"));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "format",
-                                                           "yaml",
-                                                           file,
-                                                           NULL));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "format",
-                                                           "xml",
-                                                           file,
-                                                           NULL));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "bits",
-                                                           "a|b",
-                                                           file,
-                                                           "a|b"));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "bits",
-                                                           "+b",
-                                                           file,
-                                                           "a|b"));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "bits",
-                                                           "toml",
-                                                           file,
-                                                           NULL));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "title",
-                                                           "a; b ",
-                                                           file,
-                                                           "\"a; b \""));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "title",
-                                                           "plain",
-                                                           file,
-                                                           "plain"));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "title",
-                                                           "",
-                                                           file,
-                                                           "\"\""));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "ratio",
-                                                           "0.25",
-                                                           file,
-                                                           "0.25"));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "ratio",
-                                                           "half",
-                                                           file,
-                                                           NULL));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "strict",
-                                                           "no",
-                                                           file,
-                                                           "false"));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "plugin_search",
-                                                           "/opt",
-                                                           file,
-                                                           NULL));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "depth",
+                                                              " 7 ",
+                                                              file,
+                                                              "7"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "depth",
+                                                              "10",
+                                                              file,
+                                                              NULL));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "depth",
+                                                              "seven",
+                                                              file,
+                                                              NULL));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "format",
+                                                              "json",
+                                                              file,
+                                                              "json"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "format",
+                                                              "1",
+                                                              file,
+                                                              "json"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "format",
+                                                              "yaml",
+                                                              file,
+                                                              NULL));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "format",
+                                                              "xml",
+                                                              file,
+                                                              NULL));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "bits",
+                                                              "a|b",
+                                                              file,
+                                                              "a|b"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "bits",
+                                                              "+b",
+                                                              file,
+                                                              "a|b"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "bits",
+                                                              "toml",
+                                                              file,
+                                                              NULL));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "title",
+                                                              "a; b ",
+                                                              file,
+                                                              "\"a; b \""));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "title",
+                                                              "plain",
+                                                              file,
+                                                              "plain"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "title",
+                                                              "",
+                                                              file,
+                                                              "\"\""));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "ratio",
+                                                              "0.25",
+                                                              file,
+                                                              "0.25"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "ratio",
+                                                              "half",
+                                                              file,
+                                                              NULL));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "strict",
+                                                              "no",
+                                                              file,
+                                                              "false"));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "plugin_search",
+                                                              "/opt",
+                                                              file,
+                                                              NULL));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(
                                  &checked,
                                  &bound,
                                  "plugin_search",
                                  "/opt",
                                  D_OPTION_ENV_SOURCE_COMMAND_LINE,
                                  "/opt"));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(&checked,
-                                                           &bound,
-                                                           "nothing",
-                                                           "1",
-                                                           file,
-                                                           NULL));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_check_case(
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(&checked,
+                                                              &bound,
+                                                              "nothing",
+                                                              "1",
+                                                              file,
+                                                              NULL));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_check_case(
                                  &checked,
                                  &bound,
                                  "depth",
@@ -4566,7 +4567,7 @@ d_tests_option_env_checking(void)
                                  D_OPTION_ENV_SOURCE_DEFAULT,
                                  NULL));
 
-    d_tests_option_env_checking_more(&checked);
+    d_internal_option_env_checking_more(&checked);
 
     return;
 }
@@ -4582,7 +4583,7 @@ d_tests_option_env_checking(void)
  */
 static
 int
-d_tests_option_env_report_line(
+d_internal_option_env_report_line(
     const struct dj_option_env_report* _report,
     char*                              _line,
     size_t                             _capacity,
@@ -4637,9 +4638,9 @@ d_tests_option_env_reasons(void)
                                "between 1 and 9"),
         D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE,
                          "format",
-                         FORMATS,
+                         dj_internal_formats,
                          2u,
-                         LATER,
+                         dj_internal_later,
                          1u,
                          NULL,
                          0,
@@ -4755,10 +4756,11 @@ d_tests_option_env_reasons(void)
         report.var      = record.var;
         report.result   = result;
         report.reason   = record.reason;
-        D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_report_line(&report,
-                                                                line,
-                                                                sizeof(line),
-                                                                CASES[i].line));
+        D_TESTS_OPTION_ENV_CHECK(
+            d_internal_option_env_report_line(&report,
+                                              line,
+                                              sizeof(line),
+                                              CASES[i].line));
 
         // a line that differs is shown beside the one expected
         if (strcmp(line,
@@ -4774,11 +4776,11 @@ d_tests_option_env_reasons(void)
     report.value  = "a\x1B]0;owned\x07";
     report.reason = (int32_t)D_OPTION_ENV_REASON_ROOM;
     D_TESTS_OPTION_ENV_CHECK(
-        d_tests_option_env_report_line(&report,
-                                       line,
-                                       sizeof(line),
-                                       "X=a\\x1B]0;owned\\x07: no room to "
-                                       "bind it\n"));
+        d_internal_option_env_report_line(&report,
+                                          line,
+                                          sizeof(line),
+                                          "X=a\\x1B]0;owned\\x07: no room to "
+                                          "bind it\n"));
 
     // a frame refused: the djin the setting's first part asked for
     report.value   = "5";
@@ -4787,27 +4789,27 @@ d_tests_option_env_reasons(void)
     report.var     = D_OPTION_ENV_NONE;
     report.reason  = (int32_t)D_OPTION_ENV_REASON_FRAME;
     D_TESTS_OPTION_ENV_CHECK(
-        d_tests_option_env_report_line(&report,
-                                       line,
-                                       sizeof(line),
-                                       "X=5: no djin named net\n"));
+        d_internal_option_env_report_line(&report,
+                                          line,
+                                          sizeof(line),
+                                          "X=5: no djin named net\n"));
     report.setting = "timeout";
     D_TESTS_OPTION_ENV_CHECK(
-        d_tests_option_env_report_line(&report,
-                                       line,
-                                       sizeof(line),
-                                       "X=5: no such djin\n"));
+        d_internal_option_env_report_line(&report,
+                                          line,
+                                          sizeof(line),
+                                          "X=5: no such djin\n"));
 
     // a record too old to carry its reason writes nothing; nor does null
     report.size = (uint32_t)(sizeof(report) - 1u);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_report_line(&report,
-                                                            line,
-                                                            sizeof(line),
-                                                            ""));
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_report_line(NULL,
-                                                            line,
-                                                            sizeof(line),
-                                                            ""));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_report_line(&report,
+                                                               line,
+                                                               sizeof(line),
+                                                               ""));
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_report_line(NULL,
+                                                               line,
+                                                               sizeof(line),
+                                                               ""));
     report.size = (uint32_t)sizeof(report);
 
     // a reason read for a good status, and every reason's words
@@ -4986,7 +4988,7 @@ D_OPTION_ENV_DECLARE(dj_tests_djin_root, 4u, 1u, 16u);
  */
 static
 size_t
-d_tests_option_env_djin_room(
+d_internal_option_env_djin_room(
     struct dj_option_env* _env
 )
 {
@@ -5134,7 +5136,7 @@ d_tests_option_env_djins(void)
 
     // the room the tables count: every setting, source and scope at once
     d_option_env_clear(env);
-    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_djin_room(env) == 75u);
+    D_TESTS_OPTION_ENV_CHECK(d_internal_option_env_djin_room(env) == 75u);
     D_TESTS_OPTION_ENV_CHECK(env->set.count == env->set.capacity);
 
     // a bool the build leaves out: false taken, true refused as not built,
@@ -5248,8 +5250,8 @@ main(void)
     d_tests_option_env_random();
 
     printf("%lu checks, %lu failed\n",
-           (unsigned long)d_tests_option_env_checks,
-           (unsigned long)d_tests_option_env_failures);
+           (unsigned long)dj_internal_option_env_checks,
+           (unsigned long)dj_internal_option_env_failures);
 
-    return (d_tests_option_env_failures == 0u) ? 0 : 1;
+    return (dj_internal_option_env_failures == 0u) ? 0 : 1;
 }

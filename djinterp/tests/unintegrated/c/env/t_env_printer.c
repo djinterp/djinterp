@@ -22,7 +22,7 @@
 * path:      /tests/unintegrated/c/env/t_env_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -39,21 +39,21 @@
 //   macro: one check: counts it, and prints the expression and line on
 // failure.
 #define D_TESTS_ENV_PRINTER_CHECK(expr)                                        \
-    d_tests_env_printer_check(((expr) ? 1 : 0),                                \
-                              #expr,                                           \
-                              __LINE__)
+    d_internal_env_printer_check(((expr) ? 1 : 0),                             \
+                                 #expr,                                        \
+                                 __LINE__)
 
 // D_TESTS_ENV_PRINTER_TEXT
 //   constant: the bytes a report is printed into.
 #define D_TESTS_ENV_PRINTER_TEXT  32768u
 
-static unsigned long d_tests_env_printer_checks;
-static unsigned long d_tests_env_printer_failures;
-static char          d_tests_env_printer_text[D_TESTS_ENV_PRINTER_TEXT];
+static unsigned long dj_internal_env_printer_checks;
+static unsigned long dj_internal_env_printer_failures;
+static char          dj_internal_env_printer_text[D_TESTS_ENV_PRINTER_TEXT];
 
 // a report of fixed values, for checks of exact text: the C unit's own
 // differs with the compiler, the target and the build
-static const struct dj_env_entry D_TESTS_COMPILER[] =
+static const struct dj_env_entry dj_internal_compiler[] =
 {
     D_INTERNAL_ENV_PRINTER_TEXT("name",
                                 "Compiler",
@@ -63,7 +63,7 @@ static const struct dj_env_entry D_TESTS_COMPILER[] =
                                 "GNU Compiler Collection")
 };
 
-static const struct dj_env_entry D_TESTS_OS[] =
+static const struct dj_env_entry dj_internal_os[] =
 {
     D_INTERNAL_ENV_PRINTER_TEXT("name",
                                 "OS",
@@ -79,7 +79,7 @@ static const struct dj_env_entry D_TESTS_OS[] =
                                 0)
 };
 
-static const struct dj_env_entry D_TESTS_ARCH[] =
+static const struct dj_env_entry dj_internal_arch[] =
 {
     D_INTERNAL_ENV_PRINTER_TEXT("name",
                                 "Architecture",
@@ -89,7 +89,7 @@ static const struct dj_env_entry D_TESTS_ARCH[] =
                                64)
 };
 
-static const struct dj_env_entry D_TESTS_BUILD[] =
+static const struct dj_env_entry dj_internal_build[] =
 {
     D_INTERNAL_ENV_PRINTER_TEXT("type",
                                 "Build Type",
@@ -99,28 +99,28 @@ static const struct dj_env_entry D_TESTS_BUILD[] =
                                 1)
 };
 
-static const struct dj_env_section D_TESTS_SECTIONS[] =
+static const struct dj_env_section dj_internal_sections[] =
 {
     { "compiler", "Compiler", NULL,
-      D_TESTS_COMPILER, 2u, NULL, 0u, D_ENV_SECTION_COMPILER, 0 },
+      dj_internal_compiler, 2u, NULL, 0u, D_ENV_SECTION_COMPILER, 0 },
     { "os", "Operating System", NULL,
-      D_TESTS_OS, 4u, NULL, 0u, D_ENV_SECTION_OS, 0 },
+      dj_internal_os, 4u, NULL, 0u, D_ENV_SECTION_OS, 0 },
     { "architecture", "Architecture", NULL,
-      D_TESTS_ARCH, 2u, NULL, 0u, D_ENV_SECTION_ARCH, 0 },
+      dj_internal_arch, 2u, NULL, 0u, D_ENV_SECTION_ARCH, 0 },
     { "build", "Build", NULL,
-      D_TESTS_BUILD, 2u, NULL, 0u, D_ENV_SECTION_BUILD, 0 },
+      dj_internal_build, 2u, NULL, 0u, D_ENV_SECTION_BUILD, 0 },
     { "cpp_features", "C++ Features", "not compiled in",
       NULL, 0u, NULL, 0u, D_ENV_SECTION_CPP_FEATURES, 0 }
 };
 
-static const struct dj_env_report D_TESTS_REPORT =
+static const struct dj_env_report dj_internal_report =
 {
-    D_TESTS_SECTIONS,
+    dj_internal_sections,
     5u
 };
 
-// the report d_tests_env_printer_run prints: the fixed one, or the unit's
-static const struct dj_env_report* d_tests_env_printer_source;
+// the report d_internal_env_printer_run prints: the fixed one, or the unit's
+static const struct dj_env_report* dj_internal_env_printer_source;
 
 /**
  * @brief Counts one check, and reports it when it failed.
@@ -132,18 +132,18 @@ static const struct dj_env_report* d_tests_env_printer_source;
  */
 static
 bool
-d_tests_env_printer_check(
+d_internal_env_printer_check(
     int         _ok,
     const char* _expression,
     int         _line
 )
 {
-    ++d_tests_env_printer_checks;
+    ++dj_internal_env_printer_checks;
 
     // a failed check is counted and named by its line
     if (_ok == 0)
     {
-        ++d_tests_env_printer_failures;
+        ++dj_internal_env_printer_failures;
         printf("    FAILED line %d: %s\n",
                _line,
                _expression);
@@ -161,7 +161,7 @@ d_tests_env_printer_check(
  */
 static
 int
-d_tests_env_printer_run(
+d_internal_env_printer_run(
     struct dj_env_printer* _printer
 )
 {
@@ -170,15 +170,15 @@ d_tests_env_printer_run(
 
     (void)d_ostream_init_fixed(&os,
                                &fixed,
-                               d_tests_env_printer_text,
-                               sizeof(d_tests_env_printer_text),
+                               dj_internal_env_printer_text,
+                               sizeof(dj_internal_env_printer_text),
                                1);
 
     const int32_t printed = d_env_printer_print(
                                 _printer,
                                 &os,
-                                (d_tests_env_printer_source != NULL)
-                                    ? d_tests_env_printer_source
+                                (dj_internal_env_printer_source != NULL)
+                                    ? dj_internal_env_printer_source
                                     : d_env_report_here());
 
     return ( (d_ostream_close(&os) != 0) &&
@@ -197,7 +197,7 @@ d_tests_env_printer_run(
  */
 static
 const char*
-d_tests_env_printer_paths(
+d_internal_env_printer_paths(
     const char* _script
 )
 {
@@ -214,12 +214,12 @@ d_tests_env_printer_paths(
     if ( (!d_env_printer_load(&printer,
                               _script,
                               NULL).is_ok) ||
-         (d_tests_env_printer_run(&printer) == 0) )
+         (d_internal_env_printer_run(&printer) == 0) )
     {
         return "(failed)";
     }
 
-    return d_tests_env_printer_text;
+    return dj_internal_env_printer_text;
 }
 
 /**
@@ -231,12 +231,12 @@ d_tests_env_printer_paths(
  */
 static
 int
-d_tests_env_printer_shows(
+d_internal_env_printer_shows(
     const char* _script,
     const char* _expected
 )
 {
-    const char* const got = d_tests_env_printer_paths(_script);
+    const char* const got = d_internal_env_printer_paths(_script);
 
     // a listing that differs is shown beside the one expected
     if (strcmp(got,
@@ -333,21 +333,21 @@ d_tests_env_printer_defaults(void)
     printf("  the defaults\n");
 
     D_TESTS_ENV_PRINTER_CHECK(d_env_printer_init(&printer) == 1);
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_run(&printer) == 1);
-    D_TESTS_ENV_PRINTER_CHECK(strncmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_run(&printer) == 1);
+    D_TESTS_ENV_PRINTER_CHECK(strncmp(dj_internal_env_printer_text,
                                       "djinterp environment\n\nLanguage\n",
                                       31u) == 0);
-    D_TESTS_ENV_PRINTER_CHECK(strstr(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK(strstr(dj_internal_env_printer_text,
                                      "\n  Using C           yes\n") != NULL);
-    D_TESTS_ENV_PRINTER_CHECK(strstr(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK(strstr(dj_internal_env_printer_text,
                                      "\n  __STDC_VERSION__  ") != NULL);
-    D_TESTS_ENV_PRINTER_CHECK(strstr(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK(strstr(dj_internal_env_printer_text,
                                      "C Runtime") == NULL);
-    D_TESTS_ENV_PRINTER_CHECK(strstr(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK(strstr(dj_internal_env_printer_text,
                                      "\nBuild\n  Build Type  ") != NULL);
 
     // measured, and cut
-    const size_t length = strlen(d_tests_env_printer_text);
+    const size_t length = strlen(dj_internal_env_printer_text);
 
     (void)d_ostream_init_fixed(&os,
                                &fixed,
@@ -367,7 +367,7 @@ d_tests_env_printer_defaults(void)
                       NULL);
     (void)d_ostream_close(&os);
     D_TESTS_ENV_PRINTER_CHECK( (strncmp(small,
-                                        d_tests_env_printer_text,
+                                        dj_internal_env_printer_text,
                                         31u)
                                 == 0) &&
                                (d_ostream_fixed_truncated(&fixed) != 0) );
@@ -419,33 +419,33 @@ d_tests_env_printer_selection(void)
 {
     printf("  sections and select\n");
 
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows(
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_shows(
         "sections=build",
         "build.type\nbuild.debug\nbuild.ndebug\nbuild.detected\n"));
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows(
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_shows(
         "sections=core; select=build",
         "build.type\nbuild.debug\nbuild.ndebug\nbuild.detected\n"));
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows(
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_shows(
         "sections=build,architecture; select=-build.type",
         "architecture.name\narchitecture.bits\narchitecture.pointer_bits\n"
         "architecture.endianness\narchitecture.detected\n"
         "build.debug\nbuild.ndebug\nbuild.detected\n"));
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows(
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_shows(
         "sections=all; select=-*, +*.name, -os.*, +os.hosted",
         "compiler.name\nos.hosted\narchitecture.name\n"));
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows(
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_shows(
                                   "sections=all; select=c_runtime.s?e*",
                                   "c_runtime.sse\nc_runtime.sse2\n"));
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows(
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_shows(
         "sections=core; select=compiler.m*,-compiler.minor",
         "compiler.major\n"));
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows(
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_shows(
                                   "sections=core; select=nothing.here",
                                   ""));
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows("sections=none",
-                                                        ""));
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_shows("sections=cpp",
-                                                        ""));
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_shows("sections=none",
+                                                           ""));
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_shows("sections=cpp",
+                                                           ""));
 
     return;
 }
@@ -466,14 +466,14 @@ d_tests_env_printer_styles(void)
 
     printf("  styles and variables\n");
 
-    d_tests_env_printer_source = &D_TESTS_REPORT;
+    dj_internal_env_printer_source = &dj_internal_report;
 
     (void)d_env_printer_init(&printer);
     (void)d_env_printer_load(&printer,
                              "style=json; sections=build",
                              NULL);
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_run(&printer) == 1);
-    D_TESTS_ENV_PRINTER_CHECK(strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_run(&printer) == 1);
+    D_TESTS_ENV_PRINTER_CHECK(strcmp(dj_internal_env_printer_text,
                                      "{\n"
                                      "  \"title\": \"djinterp environment\",\n"
                                      "  \"build\": {\n"
@@ -486,14 +486,14 @@ d_tests_env_printer_styles(void)
                             "show_title=0");
     (void)d_env_printer_put(&printer,
                             "sections=none");
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "{\n}\n")
                                 == 0) );
     (void)d_env_printer_put(&printer,
                             "show_title=1");
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "{\n  \"title\": "
                                        "\"djinterp environment\"\n}\n")
                                 == 0) );
@@ -502,15 +502,15 @@ d_tests_env_printer_styles(void)
     (void)d_env_printer_load(&printer,
                              "style=text",
                              NULL);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "djinterp environment\n") == 0) );
     (void)d_env_printer_load(&printer,
                              "sections=build; prefix=\"// \";"
                              "true_text=on; false_text=off; title=Env",
                              NULL);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "// Env\n// \n// Build\n"
                                        "//   Build Type  Debug\n"
                                        "//   Debug       on\n") == 0) );
@@ -521,13 +521,13 @@ d_tests_env_printer_styles(void)
                              "sections=build,architecture; key_width=14;"
                              "build.key_width=11",
                              NULL);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strstr(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strstr(dj_internal_env_printer_text,
                                        "  Bit Width       64\n") != NULL) &&
-                               (strstr(d_tests_env_printer_text,
+                               (strstr(dj_internal_env_printer_text,
                                        "  Build Type   Debug\n") != NULL) );
 
-    d_tests_env_printer_source = NULL;
+    dj_internal_env_printer_source = NULL;
 
     return;
 }
@@ -546,28 +546,28 @@ d_tests_env_printer_presets(void)
 {
     struct dj_env_printer printer = { 0 };
 
-    d_tests_env_printer_source = &D_TESTS_REPORT;
+    dj_internal_env_printer_source = &dj_internal_report;
 
     // a section with a note and nothing else: the note is its item
     (void)d_env_printer_init(&printer);
     (void)d_env_printer_load(&printer,
                              "sections=cpp_features; show_title=0",
                              NULL);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "C++ Features\n"
                                        "  (not compiled in)\n") == 0) );
     (void)d_env_printer_put(&printer,
                             "style=json");
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "{\n  \"cpp_features\": {\n"
                                        "    \"note\": \"not compiled in\"\n"
                                        "  }\n}\n") == 0) );
     (void)d_env_printer_put(&printer,
                             "select=-cpp_features.note");
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "{\n}\n")
                                 == 0) );
 
@@ -576,8 +576,8 @@ d_tests_env_printer_presets(void)
     (void)d_env_printer_load(&printer,
                              "style=markdown; sections=build",
                              NULL);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "# djinterp environment\n\n"
                                        "## Build\n\n"
                                        "| Key | Value |\n"
@@ -587,8 +587,8 @@ d_tests_env_printer_presets(void)
     (void)d_env_printer_load(&printer,
                              "style=csv",
                              NULL);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "section,name,label,kind,value,"
                                        "supported,standard,description\n"
                                        "build,type,Build Type,text,Debug,,,\n"
@@ -597,11 +597,11 @@ d_tests_env_printer_presets(void)
     (void)d_env_printer_load(&printer,
                              "style=keyvalue; show_title=0",
                              NULL);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "build.type=Debug\n"
                                        "build.debug=true\n") == 0) );
-    d_tests_env_printer_source = NULL;
+    dj_internal_env_printer_source = NULL;
 
     return;
 }
@@ -634,15 +634,15 @@ d_tests_env_printer_templates(void)
 
     printf("  templates\n");
 
-    d_tests_env_printer_source = &D_TESTS_REPORT;
+    dj_internal_env_printer_source = &dj_internal_report;
 
     (void)d_env_printer_init(&printer);
     (void)d_env_printer_load(&printer,
                              "sections=build; show_title=0;"
                              "entry=\"{name}={value!json};\"",
                              NULL);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "Build\ntype=\"Debug\";debug=true;")
                                 == 0) );
 
@@ -661,8 +661,8 @@ d_tests_env_printer_templates(void)
         (d_env_printer_last_error(&printer)->status ==
          D_OSTREAM_TEMPLATE_UNKNOWN_FIELD)                            &&
         (d_env_printer_last_error(&printer)->offset == 2u) );
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "[build:2]type=\"Debug\";debug=true;")
                                 == 0) );
     D_TESTS_ENV_PRINTER_CHECK(!d_env_printer_set_template(&printer,
@@ -678,13 +678,13 @@ d_tests_env_printer_templates(void)
         (d_env_printer_last_error(&printer)->part == D_ENV_TEMPLATE_ENTRY) &&
         (d_env_printer_last_error(&printer)->status ==
          D_OSTREAM_TEMPLATE_UNKNOWN_FIELD) );
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_run(&printer) == 0);
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_run(&printer) == 0);
     D_TESTS_ENV_PRINTER_CHECK(d_env_printer_put(&printer,
                                                 "-entry").is_ok);
     D_TESTS_ENV_PRINTER_CHECK(
         d_env_printer_last_error(&printer)->status == D_OSTREAM_TEMPLATE_OK);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strstr(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strstr(dj_internal_env_printer_text,
                                        "  Debug       yes\n") != NULL) );
 
     // a program's own variable, set by text, and used
@@ -702,8 +702,8 @@ d_tests_env_printer_templates(void)
                              "-section_begin; entry=\"{marker} {label}\\n\";"
                              "build.marker=\"->\"",
                              NULL);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "Build\n-> Build Type\n-> Debug\n")
                                 == 0) );
 
@@ -716,7 +716,7 @@ d_tests_env_printer_templates(void)
                                                    0) == NULL);
     D_TESTS_ENV_PRINTER_CHECK(d_env_style_template(0,
                                                    9) == NULL);
-    d_tests_env_printer_source = NULL;
+    dj_internal_env_printer_source = NULL;
 
     return;
 }
@@ -730,7 +730,7 @@ d_tests_env_printer_templates(void)
  */
 static
 int32_t
-d_tests_env_printer_hide_false(
+d_internal_env_printer_hide_false(
     void*                     _context,
     const struct dj_env_item* _item
 )
@@ -754,7 +754,7 @@ d_tests_env_printer_hide_false(
  */
 static
 int32_t
-d_tests_env_printer_rename(
+d_internal_env_printer_rename(
     void*                     _context,
     const struct dj_env_item* _item,
     uint32_t                  _field,
@@ -805,20 +805,20 @@ d_tests_env_printer_hooks(void)
 
     printf("  hooks\n");
 
-    d_tests_env_printer_source = &D_TESTS_REPORT;
+    dj_internal_env_printer_source = &dj_internal_report;
 
     (void)d_env_printer_init(&printer);
     (void)d_env_printer_load(&printer,
                              "sections=os; show_title=0",
                              NULL);
     d_env_printer_set_filter(&printer,
-                             d_tests_env_printer_hide_false,
+                             d_internal_env_printer_hide_false,
                              &asked);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (asked > 0)                              &&
-                               (strstr(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (asked > 0)                                 &&
+                               (strstr(dj_internal_env_printer_text,
                                        "Windows") == NULL)              &&
-                               (strstr(d_tests_env_printer_text,
+                               (strstr(dj_internal_env_printer_text,
                                        "Platform") != NULL) );
     d_env_printer_set_filter(&printer,
                              NULL,
@@ -826,17 +826,17 @@ d_tests_env_printer_hooks(void)
 
     // a hook that renames, then one that stops
     d_env_printer_set_field(&printer,
-                            d_tests_env_printer_rename,
+                            d_internal_env_printer_rename,
                             NULL);
     (void)d_env_printer_put(&printer,
                             "sections=compiler");
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strstr(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strstr(dj_internal_env_printer_text,
                                        "  Toolchain  GCC\n") != NULL) );
     (void)d_env_printer_load(&printer,
                              "sections=os; entry=\"{?first}*{/}{label}\"",
                              NULL);
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_run(&printer) == 0);
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_run(&printer) == 0);
     d_env_printer_set_field(&printer,
                             NULL,
                             NULL);
@@ -849,9 +849,9 @@ d_tests_env_printer_hooks(void)
                                D_ENV_STYLE_JSON);
     (void)d_env_printer_put(&printer,
                             "-entry");
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (d_tests_env_printer_text[0] == '{') );
-    d_tests_env_printer_source = NULL;
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (dj_internal_env_printer_text[0] == '{') );
+    dj_internal_env_printer_source = NULL;
 
     return;
 }
@@ -885,9 +885,9 @@ d_tests_env_printer_dump(void)
                              "select=\"-*.has_*, -os.id\";"
                              "item_separator=\"\"",
                              NULL);
-    (void)d_tests_env_printer_run(&printer);
+    (void)d_internal_env_printer_run(&printer);
     memcpy(first,
-           d_tests_env_printer_text,
+           dj_internal_env_printer_text,
            sizeof(first));
 
     (void)d_ostream_init_fixed(&os,
@@ -914,9 +914,9 @@ d_tests_env_printer_dump(void)
     D_TESTS_ENV_PRINTER_CHECK(d_env_printer_load(&again,
                                                  script,
                                                  NULL).is_ok);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&again) == 1) &&
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&again) == 1) &&
                                (strcmp(first,
-                                       d_tests_env_printer_text)
+                                       dj_internal_env_printer_text)
                                 == 0) );
 
     // with the defaults: every variable, the unbound commented out
@@ -941,9 +941,9 @@ d_tests_env_printer_dump(void)
     D_TESTS_ENV_PRINTER_CHECK(d_env_printer_load(&again,
                                                  script,
                                                  NULL).is_ok);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&again) == 1) &&
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&again) == 1) &&
                                (strcmp(first,
-                                       d_tests_env_printer_text)
+                                       dj_internal_env_printer_text)
                                 == 0) );
 
     return;
@@ -959,7 +959,7 @@ d_tests_env_printer_dump(void)
  */
 static
 int
-d_tests_env_printer_dump_into(
+d_internal_env_printer_dump_into(
     const struct dj_env_printer* _printer,
     char*                        _buffer,
     size_t                       _capacity
@@ -984,13 +984,13 @@ d_tests_env_printer_dump_into(
 
 // the djin's groups: a registry of the harness's own, a printer made in the
 // djin and one standing alone
-static struct dj_option_env_registry d_tests_env_printer_registry;
-static struct dj_env_printer         d_tests_env_printer_shared;
-static struct dj_env_printer         d_tests_env_printer_alone;
+static struct dj_option_env_registry dj_internal_env_printer_registry;
+static struct dj_env_printer         dj_internal_env_printer_shared;
+static struct dj_env_printer         dj_internal_env_printer_alone;
 
 // ROOT
 //   constant: a variable the registry's root declares.
-static const struct dj_option_env_var D_TESTS_ROOT[] =
+static const struct dj_option_env_var dj_internal_root[] =
 {
     D_OPTION_ENV_TEXT("company",
                       "Acme",
@@ -1014,9 +1014,11 @@ d_tests_env_printer_djin_reads(void)
 {
     struct dj_option_env* const          djin     = d_env_printer_djin();
     struct dj_option_env_registry* const registry =
-        &d_tests_env_printer_registry;
-    struct dj_env_printer* const         shared   = &d_tests_env_printer_shared;
-    struct dj_env_printer* const         alone    = &d_tests_env_printer_alone;
+        &dj_internal_env_printer_registry;
+    struct dj_env_printer* const         shared   =
+        &dj_internal_env_printer_shared;
+    struct dj_env_printer* const         alone    =
+        &dj_internal_env_printer_alone;
     int                                  same     = 1;
 
     // its declarations are the printer's own, in order, ready from the start
@@ -1052,7 +1054,7 @@ d_tests_env_printer_djin_reads(void)
                                                          "djintest").is_ok);
     D_TESTS_ENV_PRINTER_CHECK(d_option_env_declare(
                                   d_option_env_registry_frame(registry),
-                                  &D_TESTS_ROOT[0]).is_ok);
+                                  &dj_internal_root[0]).is_ok);
     D_TESTS_ENV_PRINTER_CHECK(d_env_printer_register(registry).is_ok);
     D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_find(registry,
                                                          "env_printer",
@@ -1071,13 +1073,13 @@ d_tests_env_printer_djin_reads(void)
                                                    D_ENV_PRINTER_STYLE) ==
                               D_OPTION_ENV_ID(1u,
                                               D_ENV_PRINTER_STYLE));
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(shared) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(shared) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "> Build\n"
                                        ">   Build Type  Debug\n"
                                        ">   Debug  yes\n") == 0) );
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(alone) == 1) &&
-                               (strncmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(alone) == 1) &&
+                               (strncmp(dj_internal_env_printer_text,
                                         "djinterp environment\n",
                                         21u) == 0) );
 
@@ -1089,14 +1091,14 @@ d_tests_env_printer_djin_reads(void)
                               .is_ok);
     D_TESTS_ENV_PRINTER_CHECK(d_env_printer_put(shared,
                                                 "show_title").is_ok);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(shared) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(shared) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "> Build\n"
                                        ">   Build Type  Debug\n"
                                        ">   Debug       yes\n") == 0) );
     d_env_printer_reset(shared);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(shared) == 1) &&
-                               (strstr(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(shared) == 1) &&
+                               (strstr(dj_internal_env_printer_text,
                                        ">   Debug  yes\n") != NULL) );
 
     return;
@@ -1124,8 +1126,9 @@ d_tests_env_printer_djin_sources(void)
     };
     struct dj_option_env* const          djin     = d_env_printer_djin();
     struct dj_option_env_registry* const registry =
-        &d_tests_env_printer_registry;
-    struct dj_env_printer* const         shared   = &d_tests_env_printer_shared;
+        &dj_internal_env_printer_registry;
+    struct dj_env_printer* const         shared   =
+        &dj_internal_env_printer_shared;
     struct dj_option_result              result = { 0 };
     int                                  at       = 1;
     char                                 suggestion[64] = { 0 };
@@ -1186,8 +1189,8 @@ d_tests_env_printer_djin_sources(void)
                                                                 ARGV,
                                                                 &at,
                                                                 NULL) == 0);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(shared) == 1) &&
-                               (strncmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(shared) == 1) &&
+                               (strncmp(dj_internal_env_printer_text,
                                         "section,name,label,",
                                         19u) == 0) );
     (void)d_option_env_unset_from(djin,
@@ -1199,8 +1202,8 @@ d_tests_env_printer_djin_sources(void)
                    "Y");
     D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_import(registry,
                                                            "DJINTEST_").is_ok);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(shared) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(shared) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "> Build\n"
                                        ">   Build Type  Debug\n"
                                        ">   Debug  Y\n") == 0) );
@@ -1249,18 +1252,18 @@ d_tests_env_printer_djin_last(void)
     static char                           first[D_TESTS_ENV_PRINTER_TEXT];
     struct dj_option_env* const           djin     = d_env_printer_djin();
     struct dj_option_env_registry* const  registry =
-        &d_tests_env_printer_registry;
+        &dj_internal_env_printer_registry;
     struct dj_env_printer* const          shared   =
-        &d_tests_env_printer_shared;
+        &dj_internal_env_printer_shared;
     struct dj_env_printer                 again = { 0 };
 
     // its dump, loaded into a printer standing alone, prints the same
     memcpy(first,
-           d_tests_env_printer_text,
+           dj_internal_env_printer_text,
            sizeof(first));
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_dump_into(shared,
-                                                            script,
-                                                            sizeof(script))
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_dump_into(shared,
+                                                               script,
+                                                               sizeof(script))
                               == 1);
     D_TESTS_ENV_PRINTER_CHECK(strstr(script,
                                      "build.prefix = \"> \"\n")
@@ -1269,9 +1272,9 @@ d_tests_env_printer_djin_last(void)
     D_TESTS_ENV_PRINTER_CHECK(d_env_printer_load(&again,
                                                  script,
                                                  NULL).is_ok);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&again) == 1) &&
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&again) == 1) &&
                                (strcmp(first,
-                                       d_tests_env_printer_text)
+                                       dj_internal_env_printer_text)
                                 == 0) );
 
     // a program's own variable, a name a frame above has, the root's own
@@ -1295,15 +1298,15 @@ d_tests_env_printer_djin_last(void)
         shared,
         "section_begin=\"\"; entry=\"{marker}{company}:{name}\\n\"",
         NULL).is_ok);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(shared) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(shared) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "=>Acme:type\n=>Acme:debug\n")
                                 == 0) );
 
     // released: the djin leaves the registry, its bindings with it
     d_env_printer_release(shared);
     d_env_printer_release(shared);
-    D_TESTS_ENV_PRINTER_CHECK(d_tests_env_printer_run(shared) == 0);
+    D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_run(shared) == 0);
     D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_remove(registry,
                                                            djin).is_ok);
     D_TESTS_ENV_PRINTER_CHECK( (d_option_env_registry_count(registry) == 0u) &&
@@ -1311,8 +1314,8 @@ d_tests_env_printer_djin_last(void)
                                (djin->set.count == 0u) );
     D_TESTS_ENV_PRINTER_CHECK(d_env_printer_init_in(shared,
                                                     djin) == 1);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(shared) == 1) &&
-                               (strncmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(shared) == 1) &&
+                               (strncmp(dj_internal_env_printer_text,
                                         "djinterp environment\n",
                                         21u) == 0) );
     d_env_printer_release(shared);
@@ -1335,11 +1338,11 @@ d_tests_env_printer_djin(void)
 {
     printf("  the djin\n");
 
-    d_tests_env_printer_source = &D_TESTS_REPORT;
+    dj_internal_env_printer_source = &dj_internal_report;
     d_tests_env_printer_djin_reads();
     d_tests_env_printer_djin_sources();
     d_tests_env_printer_djin_last();
-    d_tests_env_printer_source = NULL;
+    dj_internal_env_printer_source = NULL;
 
     return;
 }
@@ -1355,7 +1358,7 @@ d_tests_env_printer_djin(void)
  */
 static
 int32_t
-d_tests_env_printer_marked(
+d_internal_env_printer_marked(
     void*                     _context,
     const struct dj_env_item* _item,
     uint32_t                  _field,
@@ -1397,7 +1400,7 @@ d_tests_env_printer_moved(void)
 
     printf("  a frame moved\n");
 
-    d_tests_env_printer_source = &D_TESTS_REPORT;
+    dj_internal_env_printer_source = &dj_internal_report;
 
     (void)d_env_printer_init(&host);
     (void)d_env_printer_init(&moved);
@@ -1415,8 +1418,8 @@ d_tests_env_printer_moved(void)
         "sections=build; show_title=0; section_begin=\"\";"
         "entry=\"{marker}{name}\\n\"",
         NULL).is_ok);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&moved) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&moved) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "=>type\n=>debug\n") == 0) );
     D_TESTS_ENV_PRINTER_CHECK( (field.is_ok) &&
                                (d_env_printer_declare(&moved,
@@ -1425,13 +1428,13 @@ d_tests_env_printer_moved(void)
 
     // the declared field's number is the one the template uses
     d_env_printer_set_field(&moved,
-                            d_tests_env_printer_marked,
+                            d_internal_env_printer_marked,
                             &field.payload.value);
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&moved) == 1) &&
-                               (strcmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&moved) == 1) &&
+                               (strcmp(dj_internal_env_printer_text,
                                        "@@type\n@@debug\n") == 0) );
     d_env_printer_release(&moved);
-    d_tests_env_printer_source = NULL;
+    dj_internal_env_printer_source = NULL;
 
     return;
 }
@@ -1465,8 +1468,8 @@ d_tests_env_printer_environment(void)
 
     D_TESTS_ENV_PRINTER_CHECK( (imported.is_ok) &&
                                (imported.payload.value == 3u) );
-    D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(&printer) == 1) &&
-                               (strncmp(d_tests_env_printer_text,
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+                               (strncmp(dj_internal_env_printer_text,
                                         "build.type=",
                                         11u) == 0) );
 
@@ -1482,7 +1485,7 @@ d_tests_env_printer_environment(void)
  */
 static
 void
-d_tests_env_printer_files(
+d_internal_env_printer_files(
     const char* _json,
     const char* _csv
 )
@@ -1552,12 +1555,12 @@ main(
     d_tests_env_printer_djin();
     d_tests_env_printer_moved();
     d_tests_env_printer_environment();
-    d_tests_env_printer_files((_argc > 1) ? _argv[1] : "t_env_printer.json",
-                              (_argc > 2) ? _argv[2] : "t_env_printer.csv");
+    d_internal_env_printer_files((_argc > 1) ? _argv[1] : "t_env_printer.json",
+                                 (_argc > 2) ? _argv[2] : "t_env_printer.csv");
 
     printf("%lu checks, %lu failed\n",
-           d_tests_env_printer_checks,
-           d_tests_env_printer_failures);
+           dj_internal_env_printer_checks,
+           dj_internal_env_printer_failures);
 
-    return (d_tests_env_printer_failures == 0u) ? 0 : 1;
+    return (dj_internal_env_printer_failures == 0u) ? 0 : 1;
 }
