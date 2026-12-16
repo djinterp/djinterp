@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -338,6 +338,11 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // constant".  Pair it with a D_TEST_EXPR_PROBE over the same expression when
 // the difference matters - EXPR detected + CONSTEXPR not detected is
 // precisely "compiles, but is not constexpr".
+//
+//   On MSVC itself (cl, not clang-cl), an expression that is well-formed but
+// not constant is an error there (C2975), not false: cl does not take a
+// template argument that is not constant as a substitution failure. Probe
+// such an expression only where D_ENV_COMPILER_MSVC is not defined.
 //
 // Usage:
 //   D_TEST_CONSTEXPR_PROBE(p_make_ce, make_test_kind(1, "k", 0, true))
