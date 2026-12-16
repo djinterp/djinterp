@@ -119,9 +119,9 @@ d_internal_test_report_content_place(
     return true;
 }
 
-// d_internal_test_report_content_kind
+// dj_internal_test_report_content_kind
 //   enum: what a key names, once read.
-enum d_internal_test_report_content_kind
+enum dj_internal_test_report_content_kind
 {
     D_INTERNAL_TEST_REPORT_CONTENT_NONE   = 0,
     D_INTERNAL_TEST_REPORT_CONTENT_RUN    = 1,

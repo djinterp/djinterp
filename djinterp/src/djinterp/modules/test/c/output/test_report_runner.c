@@ -661,10 +661,10 @@ d_internal_test_report_builder_ensure(
     return &_builder->report.modules[_builder->module_index];
 }
 
-// d_internal_test_report_builder_target
+// dj_internal_test_report_builder_target
 //   enum: where a check goes: nowhere, as no unit is open; lost, as the unit
 // or module last asked for could not be had; or into the open unit.
-enum d_internal_test_report_builder_target
+enum dj_internal_test_report_builder_target
 {
     D_INTERNAL_TEST_REPORT_BUILDER_NO_UNIT = 0,
     D_INTERNAL_TEST_REPORT_BUILDER_LOST    = 1,
