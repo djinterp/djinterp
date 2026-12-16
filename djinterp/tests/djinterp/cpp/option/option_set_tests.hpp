@@ -36,7 +36,8 @@
 *         option_set_tests_checks.cpp    (III.   construction checks)
 *         option_set_tests_core.cpp      (IV.    DOptionSet pack surface)
 *         option_set_tests_values.cpp    (V.     field marker + value face)
-*         option_set_tests_queries.cpp   (VI.    is_option_set / contains / find)
+*         option_set_tests_queries.cpp   (VI.    is_option_set / contains /
+*                                                find)
 *         option_set_tests_concepts.cpp  (VII.   C++20 concepts)
 *     - one runner (option_set_tests_runner.cpp) with main().
 *
@@ -49,7 +50,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -69,13 +70,13 @@ III.  BLOCK PROVIDERS        (one DBlockSpec per section group)
 #define DJINTERP_OPTION_SET_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same, for the sections
 // djinterp
-#include <djinterp/modules/test/cpp/test_defaults.hpp>      // DModuleSpec / DBlockSpec / DTestSpec, run_module
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DTest's specs and runners
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/option/option_set.hpp>  // DOptionSet<>, expand_option, field, queries, concepts
+#include <djinterp/cpp/option/option_set.hpp>  // DOptionSet<>, expand_option,
+                                               // field, queries, concepts
 #endif  // !DTEST_SPEC_MODE
 
 
@@ -93,7 +94,8 @@ NS_TESTING
 // non-option used for the strict all-options check.
 
 enum class os_key  { a, b, c, d, e };
-enum class DOsKey2 { z };                 // a DIFFERENT key_type (uniformity check)
+// a DIFFERENT key_type (uniformity check)
+enum class DOsKey2 { z };
 
 // a type that is NOT an option (no ::key / ::key_type) - fails is_option_v
 struct DOsNotOption {};

@@ -12,11 +12,11 @@
 * path:      /tests/djinterp/cpp/option/option_factory_tests_make_type.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "./option_factory_tests.hpp"
+#include "./option_factory_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -26,7 +26,8 @@ NS_TESTING
 {
     ::djinterp::test::DBlockSpec block;
     block.name       = "II.  make_option_t";
-    block.descriptor = "compile-time factory: option<_Key, _Args...> forwarding";
+    block.descriptor =
+        "compile-time factory: option<_Key, _Args...> forwarding";
 
     // ---- forwarding to DOption<>, by arity --------------------------------
 
@@ -101,8 +102,10 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok =
-                ( ::djinterp::make_option_t<DFkey::alpha>::key == DFkey::alpha ) &&
-                same_v< ::djinterp::make_option_t<DFkey::alpha>::key_type, DFkey >;
+                ( ::djinterp::make_option_t<DFkey::alpha>::key
+                  == DFkey::alpha ) &&
+                same_v< ::djinterp::make_option_t<DFkey::alpha>::key_type,
+                       DFkey >;
             static_assert(ok, "::key / ::key_type");
             return ok;
         } });
@@ -113,7 +116,8 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok =
-                ( ::djinterp::make_option_t<DFkey::alpha>::has_args == false ) &&
+                ( ::djinterp::make_option_t<DFkey::alpha>::has_args
+                  == false ) &&
                 ( ::djinterp::make_option_t<DFkey::alpha>::arg_count == 0u );
             static_assert(ok, "unary: has_args=false, arg_count=0");
             return ok;
@@ -125,8 +129,10 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok =
-                ( ::djinterp::make_option_t<DFkey::alpha, DArgA, DArgB>::has_args == true ) &&
-                ( ::djinterp::make_option_t<DFkey::alpha, DArgA, DArgB>::arg_count == 2u );
+                ( ::djinterp::make_option_t<DFkey::alpha, DArgA,
+                                            DArgB>::has_args == true ) &&
+                ( ::djinterp::make_option_t<DFkey::alpha, DArgA,
+                                            DArgB>::arg_count == 2u );
             static_assert(ok, "args: has_args=true, arg_count=2");
             return ok;
         } });
@@ -137,7 +143,8 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok = same_v<
-                ::djinterp::make_option_t<DFkey::alpha, DArgA, DArgB>::args_type,
+                ::djinterp::make_option_t<DFkey::alpha, DArgA,
+                                          DArgB>::args_type,
                 std::tuple<DArgA, DArgB> >;
             static_assert(ok, "args_type == tuple<arg_a, arg_b>");
             return ok;
@@ -151,8 +158,10 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok = same_v<
-                ::djinterp::make_option_t<DFkey::alpha, ::djinterp::key_carrier<DFkey::beta>>,
-                ::djinterp::DOption<DFkey::alpha, ::djinterp::key_carrier<DFkey::beta>> >;
+                ::djinterp::make_option_t<DFkey::alpha,
+                                          ::djinterp::key_carrier<DFkey::beta>>,
+                ::djinterp::DOption<DFkey::alpha,
+                                    ::djinterp::key_carrier<DFkey::beta>> >;
             static_assert(ok, "arbitrary types pass through untouched");
             return ok;
         } });

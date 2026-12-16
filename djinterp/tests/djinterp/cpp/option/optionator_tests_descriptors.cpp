@@ -4,20 +4,20 @@
 *   Sections II + III - the unconfigured descriptor + factory layer.  stage()
 * builds a DPendingStage carrying a tag and decayed call-site args; into() /
 * collect() name concrete sink terminals; terminal() builds a DPendingTerminal
-* whose configures<> adapter reads the environment.  These tests pin the
-* factory return types, the decayed argument capture, the tag_type surface, and
-* the build() step that turns a descriptor into its materialized stage/consumer
-* by invoking configures<_Tag>::apply against a carried option_set.  C++17-gated.
+* whose configures<> adapter reads the environment.  These tests pin the factory
+* return types, the decayed argument capture, the tag_type surface, and the
+* build() step that turns a descriptor into its materialized stage/consumer by
+* invoking configures<_Tag>::apply against a carried option_set.  C++17-gated.
 *
 *
 * path:      /tests/djinterp/cpp/option/optionator_tests_descriptors.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "./optionator_tests.hpp"
+#include "./optionator_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -42,9 +42,11 @@ std::vector<int> drain(
 )
 {
     std::vector<int> out;
+    // every step the producer gives, until it gives none
     while (true)
     {
         auto step = _p();
+        // no step: the producer is spent
         if (!step.has_value)
         {
             break;
@@ -60,7 +62,8 @@ std::vector<int> drain(
 {
     ::djinterp::test::DBlockSpec block;
     block.name       = "II+III.  descriptors + factories";
-    block.descriptor = "stage / into / collect / terminal return types + build()";
+    block.descriptor =
+        "stage / into / collect / terminal return types + build()";
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -189,7 +192,8 @@ std::vector<int> drain(
         []() -> bool
         {
             constexpr bool ok = same_v<
-                decltype(terminal<DSinkTag>(static_cast<std::vector<int>*>(nullptr))),
+                decltype(terminal<DSinkTag>(
+                    static_cast<std::vector<int>*>(nullptr))),
                 osi::DPendingTerminal<DSinkTag, std::vector<int>*> >;
             static_assert(ok, "terminal() type");
             return ok;

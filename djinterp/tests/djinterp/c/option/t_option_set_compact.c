@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/c/option/t_option_set_compact.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -142,6 +142,7 @@ d_tests_option_set_add(
         return -1;
     }
 
+    // a value's bytes follow from its key, so that values can be told apart
     for (uint32_t i = 0u; i < _size; ++i)
     {
         bytes[i] = (unsigned char)((_key * 31u) + i);
@@ -174,6 +175,7 @@ d_tests_option_set_holds(
     unsigned char expected[16] = { 0 };
     unsigned char read[16] = { 0 };
 
+    // the bytes the key's value was written with
     for (uint32_t i = 0u; i < _size; ++i)
     {
         expected[i] = (unsigned char)((_key * 31u) + i);
@@ -201,6 +203,7 @@ d_tests_option_set_disjoint(
     const struct dj_option_set* _set
 )
 {
+    // each option's value, against the arena and every later value
     for (uint32_t i = 0u; i < _set->count; ++i)
     {
         const struct dj_option* const a      = &_set->options[i];
@@ -208,6 +211,7 @@ d_tests_option_set_disjoint(
                                                (~a->value_size + 1u);
         const uint32_t                align  = (lowbit < 8u) ? lowbit : 8u;
 
+        // a value past the arena's use, or misaligned for its size
         if ( (a->value_size != 0u) &&
              ( (a->value_offset + a->value_size > _set->value_used) ||
                ((a->value_offset % align) != 0u) ) )
@@ -215,10 +219,12 @@ d_tests_option_set_disjoint(
             return 0;
         }
 
+        // no two values overlap
         for (uint32_t j = i + 1u; j < _set->count; ++j)
         {
             const struct dj_option* const b = &_set->options[j];
 
+            // two values that overlap
             if ( (a->value_size != 0u)                          &&
                  (b->value_size != 0u)                          &&
                  (a->value_offset < b->value_offset + b->value_size) &&
@@ -250,6 +256,7 @@ d_tests_option_set_removal(void)
 
     printf("  removal\n");
 
+    // five options of four bytes each
     for (uint64_t key = 1u; key <= 5u; ++key)
     {
         (void)d_tests_option_set_add(&set,
@@ -508,6 +515,7 @@ d_tests_option_set_random(void)
            0,
            sizeof(model));
 
+    // random steps, each read back whole against the model
     for (unsigned long step = 0u; step < 20000u; ++step)
     {
         const uint64_t roll = d_tests_option_set_next();
@@ -518,6 +526,7 @@ d_tests_option_set_random(void)
         {
             const uint32_t size = SIZES[(roll >> 16) % 8u];
 
+            // a new key the set takes, the model takes too
             if ( (model[key] == 0u) &&
                  (d_tests_option_set_add(&set,
                                          key,
@@ -525,11 +534,14 @@ d_tests_option_set_random(void)
             {
                 model[key] = size;
             }
+            // a new key refused for want of room: compact, so that the next may
+            // fit
             else if (model[key] == 0u)
             {
                 (void)d_option_set_compact(&set);
             }
         }
+        // a removal answers as the model says
         else if ((roll % 6u) < 5u)
         {
             const struct dj_option_result removed =
@@ -539,6 +551,7 @@ d_tests_option_set_random(void)
             wrong += (removed.is_ok != (model[key] != 0u)) ? 1u : 0u;
             model[key] = 0u;
         }
+        // the rest: canon or compaction, half each
         else if (((roll >> 4) % 2u) == 0u)
         {
             (void)d_option_set_canon(&set);
@@ -550,6 +563,7 @@ d_tests_option_set_random(void)
 
             (void)d_option_set_compact(&set);
 
+            // the model's slots and bytes, which bound the arena once compacted
             for (uint32_t k = 0u; k < 64u; ++k)
             {
                 slots += (model[k] != 0u) ? 1u : 0u;
@@ -559,6 +573,7 @@ d_tests_option_set_random(void)
             wrong += (set.value_used > bytes + (7u * slots)) ? 1u : 0u;
         }
 
+        // every key reads as the model says
         for (uint32_t k = 0u; k < 64u; ++k)
         {
             const int present = d_option_set_contains(&set,
@@ -576,6 +591,7 @@ d_tests_option_set_random(void)
         wrong += (d_tests_option_set_disjoint(&set) == 0) ? 1u : 0u;
     }
 
+    // wrong reads are shown before they are checked
     if (wrong != 0u)
     {
         printf("    %lu wrong reads\n",

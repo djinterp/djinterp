@@ -16,11 +16,11 @@
 * path:      /tests/djinterp/cpp/option/option_diff_tests_rt_merge.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "./option_diff_tests.hpp"
+#include "./option_diff_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -33,7 +33,8 @@ using DDk   = diff_key;
 {
     ::djinterp::test::DBlockSpec block;
     block.name       = "B.III  runtime merge";
-    block.descriptor = "option_merge across overwrite / add_new_only / keep_existing";
+    block.descriptor =
+        "option_merge across overwrite / add_new_only / keep_existing";
 
     // ---- overwrite : upsert every source entry ---------------------------
 
@@ -74,7 +75,8 @@ using DDk   = diff_key;
             DImap source; source.with(DDk::beta, 99).with(DDk::gamma, 3);
             // b already present, only c is absent
             std::size_t n =
-                ::djinterp::option_merge(target, source, DMergeMode::add_new_only);
+                ::djinterp::option_merge(target, source,
+                                         DMergeMode::add_new_only);
             return (n == 1u);
         } });
 
@@ -88,7 +90,8 @@ using DDk   = diff_key;
             ::djinterp::option_merge(target, source, DMergeMode::add_new_only);
             return ( target.size() == 3u                    &&
                      target.find(DDk::alpha)->value == 1     &&   // untouched
-                     target.find(DDk::beta)->value  == 2     &&   // NOT overwritten
+                     // NOT overwritten
+                     target.find(DDk::beta)->value  == 2     &&
                      target.find(DDk::gamma)->value == 3 );       // inserted
         } });
 
@@ -102,7 +105,8 @@ using DDk   = diff_key;
             DImap target; target.with(DDk::alpha, 1).with(DDk::beta, 2);
             DImap source; source.with(DDk::beta, 99).with(DDk::gamma, 3);
             std::size_t n =
-                ::djinterp::option_merge(target, source, DMergeMode::keep_existing);
+                ::djinterp::option_merge(target, source,
+                                         DMergeMode::keep_existing);
             return ( n == 1u                              &&
                      target.find(DDk::beta)->value  == 2   &&     // kept
                      target.find(DDk::gamma)->value == 3 );        // inserted
@@ -147,12 +151,14 @@ using DDk   = diff_key;
             DImap ov_target;
             DImap ov_source; ov_source.with(DDk::beta, 99).with(DDk::gamma, 3);
             std::size_t ov_n =
-                ::djinterp::option_merge(ov_target, ov_source, DMergeMode::overwrite);
+                ::djinterp::option_merge(ov_target, ov_source,
+                                         DMergeMode::overwrite);
 
             DImap an_target;
             DImap an_source; an_source.with(DDk::beta, 99).with(DDk::gamma, 3);
             std::size_t an_n =
-                ::djinterp::option_merge(an_target, an_source, DMergeMode::add_new_only);
+                ::djinterp::option_merge(an_target, an_source,
+                                         DMergeMode::add_new_only);
 
             return ( ov_n == 2u && ov_target.size() == 2u &&
                      an_n == 2u && an_target.size() == 2u &&
@@ -168,12 +174,14 @@ using DDk   = diff_key;
             DImap ov_target; ov_target.with(DDk::alpha, 1);
             DImap ov_source; ov_source.with(DDk::beta, 2).with(DDk::gamma, 3);
             std::size_t ov_n =
-                ::djinterp::option_merge(ov_target, ov_source, DMergeMode::overwrite);
+                ::djinterp::option_merge(ov_target, ov_source,
+                                         DMergeMode::overwrite);
 
             DImap an_target; an_target.with(DDk::alpha, 1);
             DImap an_source; an_source.with(DDk::beta, 2).with(DDk::gamma, 3);
             std::size_t an_n =
-                ::djinterp::option_merge(an_target, an_source, DMergeMode::add_new_only);
+                ::djinterp::option_merge(an_target, an_source,
+                                         DMergeMode::add_new_only);
 
             // no conflicts, so both modes agree: 2 inserted, target grows to 3
             return ( ov_n == 2u && ov_target.size() == 3u &&
@@ -188,18 +196,23 @@ using DDk   = diff_key;
             DImap ov_target; ov_target.with(DDk::alpha, 1).with(DDk::beta, 2);
             DImap ov_source; ov_source.with(DDk::alpha, 9).with(DDk::beta, 8);
             std::size_t ov_n =
-                ::djinterp::option_merge(ov_target, ov_source, DMergeMode::overwrite);
+                ::djinterp::option_merge(ov_target, ov_source,
+                                         DMergeMode::overwrite);
 
             DImap an_target; an_target.with(DDk::alpha, 1).with(DDk::beta, 2);
             DImap an_source; an_source.with(DDk::alpha, 9).with(DDk::beta, 8);
             std::size_t an_n =
-                ::djinterp::option_merge(an_target, an_source, DMergeMode::add_new_only);
+                ::djinterp::option_merge(an_target, an_source,
+                                         DMergeMode::add_new_only);
 
-            return ( ov_n == 2u                           &&   // both reassigned
+            // both reassigned
+            return ( ov_n == 2u                           &&
                      ov_target.find(DDk::alpha)->value == 9 &&
                      ov_target.find(DDk::beta)->value  == 8 &&
-                     an_n == 0u                           &&   // nothing inserted
-                     an_target.find(DDk::alpha)->value == 1 &&  // originals kept
+                     // nothing inserted
+                     an_n == 0u                           &&
+                     // originals kept
+                     an_target.find(DDk::alpha)->value == 1 &&
                      an_target.find(DDk::beta)->value  == 2 );
         } });
 

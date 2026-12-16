@@ -17,7 +17,7 @@
 * path:      /tests/unintegrated/c/option/t_option_env_registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -618,14 +618,13 @@ d_tests_registry_environment(void)
                                                               "level",
                                                               5u)
                                                 .payload.value) == 5);
-    D_TESTS_REGISTRY_CHECK(strcmp(
-                               d_option_env_text(
-                                   &printer,
-                                   0u,
-                                   d_option_env_find(&printer,
-                                                     "style",
-                                                     5u).payload.value),
-                               "json") == 0);
+    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(
+                                      &printer,
+                                      0u,
+                                      d_option_env_find(&printer,
+                                                        "style",
+                                                        5u).payload.value),
+                                  "json") == 0);
 
     return;
 }
@@ -730,6 +729,7 @@ d_tests_registry_bare_forms(
                           "title",
                           5u).payload.value;
 
+    // each bare form, at 12 and 13, is refused and binds nothing
     for (int at = 12; at <= 13; ++at)
     {
         const int start = at;
@@ -1103,8 +1103,10 @@ d_tests_registry_reader(
 
     ++env->asked;
 
+    // the environment's pairs, a name then its value
     for (unsigned i = 0u; i < env->count; ++i)
     {
+        // the name asked for
         if (strcmp(env->pairs[2u * i],
                    _name) == 0)
         {
@@ -1112,6 +1114,8 @@ d_tests_registry_reader(
 
             *_length = size;
 
+            // a value too long for the buffer is refused, as the contract has
+            // it
             if (size >= _size)
             {
                 return -1;
@@ -1193,14 +1197,13 @@ d_tests_registry_scoped(void)
                                        "title",
                                        5u).payload.value;
     D_TESTS_REGISTRY_CHECK(env.asked != 0u);
-    D_TESTS_REGISTRY_CHECK(strcmp(
-                               d_option_env_text(
-                                   &printer,
-                                   0u,
-                                   d_option_env_find(&printer,
-                                                     "style",
-                                                     5u).payload.value),
-                               "json") == 0);
+    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(
+                                      &printer,
+                                      0u,
+                                      d_option_env_find(&printer,
+                                                        "style",
+                                                        5u).payload.value),
+                                  "json") == 0);
     D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger,
                                             0u,
                                             d_option_env_find(&logger,
@@ -1210,14 +1213,13 @@ d_tests_registry_scoped(void)
 
 #if D_CFG_OPTION_ENV_SCOPED_IMPORT
     D_TESTS_REGISTRY_CHECK(!imported.is_ok);
-    D_TESTS_REGISTRY_CHECK(strcmp(
-                               d_option_env_text(
-                                   &printer,
-                                   d_option_env_find_scope(&printer,
-                                                           "language",
-                                                           8u).payload.value,
-                                   title),
-                               "le titre") == 0);
+    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(
+                                      &printer,
+                                      d_option_env_find_scope(&printer,
+                                                              "language",
+                                                              8u).payload.value,
+                                      title),
+                                  "le titre") == 0);
     D_TESTS_REGISTRY_CHECK( (heard.count == 1u) &&
                             (strcmp(heard.names,
                                     "DJSREG_PRINTER_COMPILER_KEY_WIDTH;")
@@ -1239,14 +1241,13 @@ d_tests_registry_scoped(void)
                                                             NULL).is_ok);
     (void)d_option_env_registry_import(&registry,
                                        "DJSREG_");
-    D_TESTS_REGISTRY_CHECK(strcmp(
-                               d_option_env_text(
-                                   &printer,
-                                   0u,
-                                   d_option_env_find(&printer,
-                                                     "style",
-                                                     5u).payload.value),
-                               "text") == 0);
+    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(
+                                      &printer,
+                                      0u,
+                                      d_option_env_find(&printer,
+                                                        "style",
+                                                        5u).payload.value),
+                                  "text") == 0);
 
     return;
 }

@@ -14,11 +14,11 @@
 * path:      /tests/djinterp/cpp/option/option_diff_tests_rt_keys.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "./option_diff_tests.hpp"
+#include "./option_diff_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -31,7 +31,8 @@ using DDk   = diff_key;
 {
     ::djinterp::test::DBlockSpec block;
     block.name       = "B.I  runtime key-level diff";
-    block.descriptor = "keys_in / added / removed / common over the map surface";
+    block.descriptor =
+        "keys_in / added / removed / common over the map surface";
 
     // ---- option_keys_in : full key list, insertion order -----------------
 
@@ -62,8 +63,10 @@ using DDk   = diff_key;
         "keys in derived but not base -> the derived-only key",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
-            DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap deriv;
+            deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
             return ( ::djinterp::option_added_keys(base, deriv) ==
                      std::vector<DDk>{ DDk::delta } );
         } });
@@ -74,7 +77,8 @@ using DDk   = diff_key;
         []() -> bool
         {
             DImap base;  base.with(DDk::alpha, 1);
-            DImap deriv; deriv.with(DDk::beta, 1).with(DDk::gamma, 1).with(DDk::delta, 1);
+            DImap deriv;
+            deriv.with(DDk::beta, 1).with(DDk::gamma, 1).with(DDk::delta, 1);
             return ( ::djinterp::option_added_keys(base, deriv) ==
                      std::vector<DDk>{ DDk::beta, DDk::gamma, DDk::delta } );
         } });
@@ -84,7 +88,8 @@ using DDk   = diff_key;
         "derived subset of base -> nothing added",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
             DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 2);
             return ::djinterp::option_added_keys(base, deriv).empty();
         } });
@@ -117,8 +122,10 @@ using DDk   = diff_key;
         "keys in base but not derived -> the base-only key",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
-            DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap deriv;
+            deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
             return ( ::djinterp::option_removed_keys(base, deriv) ==
                      std::vector<DDk>{ DDk::gamma } );
         } });
@@ -128,7 +135,8 @@ using DDk   = diff_key;
         "empty derived -> all base keys removed, base order",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
             DImap deriv;
             return ( ::djinterp::option_removed_keys(base, deriv) ==
                      std::vector<DDk>{ DDk::alpha, DDk::beta, DDk::gamma } );
@@ -140,7 +148,8 @@ using DDk   = diff_key;
         []() -> bool
         {
             DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2);
-            DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap deriv;
+            deriv.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
             return ::djinterp::option_removed_keys(base, deriv).empty();
         } });
 
@@ -161,8 +170,10 @@ using DDk   = diff_key;
         "keys present in both, first-arg order",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
-            DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap deriv;
+            deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
             return ( ::djinterp::option_common_keys(base, deriv) ==
                      std::vector<DDk>{ DDk::alpha, DDk::beta } );
         } });
@@ -172,8 +183,10 @@ using DDk   = diff_key;
         "identical key sets -> the whole set",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
-            DImap deriv; deriv.with(DDk::alpha, 9).with(DDk::beta, 9).with(DDk::gamma, 9);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap deriv;
+            deriv.with(DDk::alpha, 9).with(DDk::beta, 9).with(DDk::gamma, 9);
             return ( ::djinterp::option_common_keys(base, deriv) ==
                      std::vector<DDk>{ DDk::alpha, DDk::beta, DDk::gamma } );
         } });
@@ -204,8 +217,10 @@ using DDk   = diff_key;
         "intersection order tracks the first operand",
         []() -> bool
         {
-            DImap base;  base.with(DDk::gamma, 1).with(DDk::alpha, 1).with(DDk::beta, 1);
-            DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 1).with(DDk::gamma, 1);
+            DImap base;
+            base.with(DDk::gamma, 1).with(DDk::alpha, 1).with(DDk::beta, 1);
+            DImap deriv;
+            deriv.with(DDk::alpha, 1).with(DDk::beta, 1).with(DDk::gamma, 1);
             return ( ::djinterp::option_common_keys(base, deriv) ==
                      std::vector<DDk>{ DDk::gamma, DDk::alpha, DDk::beta } );
         } });
@@ -219,9 +234,12 @@ using DDk   = diff_key;
         {
             DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2);
             DImap deriv; deriv.with(DDk::gamma, 3).with(DDk::beta, 9);
-            return ( ::djinterp::option_added_keys(base, deriv)   == std::vector<DDk>{ DDk::gamma } &&
-                     ::djinterp::option_removed_keys(base, deriv) == std::vector<DDk>{ DDk::alpha } &&
-                     ::djinterp::option_common_keys(base, deriv)  == std::vector<DDk>{ DDk::beta } );
+            return ( ::djinterp::option_added_keys(base, deriv)
+                         == std::vector<DDk>{ DDk::gamma } &&
+                     ::djinterp::option_removed_keys(base, deriv)
+                         == std::vector<DDk>{ DDk::alpha } &&
+                     ::djinterp::option_common_keys(base, deriv)
+                         == std::vector<DDk>{ DDk::beta } );
         } });
 
     return block;

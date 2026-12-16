@@ -8,24 +8,22 @@
 *                                       at each shared key is the exact same
 *                                       type (args pack included).
 *
-*   Both are flat-view aware, so a set written with a multi-expander is congruent
-* to the equivalent set of direct options.  The headline relationship is that
-* type-congruent strictly refines key-congruent: two sets can share a key set
-* yet differ in the option type at some key (a unary option vs the same key with
-* an args pack), which is key-congruent but NOT type-congruent - pinned directly
-* by the last test.
+*   Both are flat-view aware, so a set written with a multi-expander is
+* congruent to the equivalent set of direct options.  The headline relationship
+* is that type-congruent strictly refines key-congruent: two sets can share a
+* key set yet differ in the option type at some key (a unary option vs the same
+* key with an args pack), which is key-congruent but NOT type-congruent - pinned
+* directly by the last test.
 *
 *
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests_congruity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
-// std
-#include <type_traits>
 // djinterp
-#include "option_set_compare_tests.hpp"
+#include "option_set_compare_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -38,15 +36,21 @@ NS_TESTING
 bool congruity_key()
 {
     constexpr bool ok =
-        option_set_key_congruent_v<DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::b>>,
-                                   DOptionSet<DOption<cmp_key::b>, DOption<cmp_key::a>>>  &&
-        !option_set_key_congruent_v<DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::b>>,
-                                    DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::c>>> &&
+        option_set_key_congruent_v<DOptionSet<DOption<cmp_key::a>,
+                                              DOption<cmp_key::b>>,
+                                   DOptionSet<DOption<cmp_key::b>,
+                                              DOption<cmp_key::a>>> &&
+        !option_set_key_congruent_v<DOptionSet<DOption<cmp_key::a>,
+                                               DOption<cmp_key::b>>,
+                                    DOptionSet<DOption<cmp_key::a>,
+                                               DOption<cmp_key::c>>> &&
         option_set_key_congruent_v<DOptionSet<DCmpExpanderAb>,
-                                   DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::b>>>  &&
+                                   DOptionSet<DOption<cmp_key::a>,
+                                              DOption<cmp_key::b>>> &&
         option_set_key_congruent_v<DOptionSet<>, DOptionSet<>>;
 
-    static_assert(ok, "option_set_key_congruent: same key set (reorder / expander congruent; empty congruent)");
+    static_assert(ok,
+                  "option_set_key_congruent: same key set (reorder / expander congruent; empty congruent)");
     return ok;
 }
 
@@ -58,16 +62,21 @@ bool congruity_key()
 bool congruity_type()
 {
     constexpr bool ok =
-        option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::b>>,
-                                    DOptionSet<DOption<cmp_key::b>, DOption<cmp_key::a>>>       &&
-        !option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::b>>,
-                                     DOptionSet<DOption<cmp_key::a, int>, DOption<cmp_key::b>>> &&
+        option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a>,
+                                               DOption<cmp_key::b>>,
+                                    DOptionSet<DOption<cmp_key::b>,
+                                               DOption<cmp_key::a>>> &&
+        !option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a>,
+                                                DOption<cmp_key::b>>,
+                                     DOptionSet<DOption<cmp_key::a, int>,
+                                                DOption<cmp_key::b>>> &&
         option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a, int>>,
-                                    DOptionSet<DOption<cmp_key::a, int>>>                      &&
+                                    DOptionSet<DOption<cmp_key::a, int>>> &&
         !option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a>>,
                                      DOptionSet<DOption<cmp_key::b>>>;
 
-    static_assert(ok, "option_set_type_congruent: identical option type at each key");
+    static_assert(ok,
+                  "option_set_type_congruent: identical option type at each key");
     return ok;
 }
 
@@ -80,10 +89,11 @@ bool congruity_type_stronger_than_key()
     using typed = DOptionSet<DOption<cmp_key::a, int>>;
 
     constexpr bool ok =
-        option_set_key_congruent_v<unary, typed>                               &&
+        option_set_key_congruent_v<unary, typed> &&
         !option_set_type_congruent_v<unary, typed>;
 
-    static_assert(ok, "type-congruent strictly refines key-congruent (same key, different option type)");
+    static_assert(ok,
+                  "type-congruent strictly refines key-congruent (same key, different option type)");
     return ok;
 }
 
@@ -94,7 +104,8 @@ bool congruity_type_stronger_than_key()
 {
     ::djinterp::test::DBlockSpec b;
     b.name       = "III. congruity";
-    b.descriptor = "option_set_key_congruent and the stronger option_set_type_congruent";
+    b.descriptor =
+        "option_set_key_congruent and the stronger option_set_type_congruent";
     b.tests = {
         { "congruity_key",
           "key congruity: same key set, order-insensitive, flat-view aware",

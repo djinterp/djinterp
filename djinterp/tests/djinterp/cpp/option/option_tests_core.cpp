@@ -22,15 +22,15 @@
 * path:      /tests/djinterp/cpp/option/option_tests_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <cstddef>      // std::nullptr_t
+#include <tuple>        // std::tuple, std::tuple_size
+#include <type_traits>  // std::is_same
 // djinterp
-#include "option_tests.hpp"
+#include "option_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -138,7 +138,8 @@ bool core_args_multi_counts()
 // fundamentals coexist in order with the correct arity.
 bool core_args_many()
 {
-    using big = DOption<opt_key::gamma, DArgA, DArgB, DArgC, int, char, bool, long, double>;
+    using big = DOption<opt_key::gamma, DArgA, DArgB, DArgC, int, char, bool,
+                        long, double>;
 
     constexpr bool ok =
         (big::arg_count == 8)                                            &&
@@ -256,8 +257,9 @@ bool core_args_not_flattened()
     using opt = DOption<opt_key::alpha, std::tuple<int, char>>;
 
     constexpr bool ok =
-        (opt::arg_count == 1)                                                    &&
-        std::is_same<opt::args_type, std::tuple<std::tuple<int, char>>>::value   &&
+        (opt::arg_count == 1) &&
+        std::is_same<opt::args_type,
+                     std::tuple<std::tuple<int, char>>>::value &&
         !std::is_same<opt::args_type, std::tuple<int, char>>::value;
 
     static_assert(ok, "a tuple arg is nested, never flattened");
@@ -272,7 +274,7 @@ bool core_args_duplicates_preserved()
     using opt = DOption<opt_key::alpha, DArgA, DArgA, DArgA>;
 
     constexpr bool ok =
-        (opt::arg_count == 3)                                                    &&
+        (opt::arg_count == 3) &&
         std::is_same<opt::args_type, std::tuple<DArgA, DArgA, DArgA>>::value;
 
     static_assert(ok, "duplicate args are preserved, not deduplicated");
@@ -286,15 +288,16 @@ bool core_args_ref_cv_ptr()
 {
     constexpr bool ok =
         std::is_same<DOption<opt_key::alpha, int&>::args_type,
-                     std::tuple<int&>>::value                                    &&
+                     std::tuple<int&>>::value &&
         std::is_same<DOption<opt_key::alpha, const int>::args_type,
-                     std::tuple<const int>>::value                               &&
+                     std::tuple<const int>>::value &&
         std::is_same<DOption<opt_key::alpha, int*>::args_type,
-                     std::tuple<int*>>::value                                    &&
+                     std::tuple<int*>>::value &&
         std::is_same<DOption<opt_key::alpha, const DArgA&>::args_type,
                      std::tuple<const DArgA&>>::value;
 
-    static_assert(ok, "reference / cv / pointer args stored verbatim (no decay)");
+    static_assert(ok,
+                  "reference / cv / pointer args stored verbatim (no decay)");
     return ok;
 }
 
@@ -308,9 +311,9 @@ bool core_args_ref_cv_ptr()
 bool core_type_identity_same()
 {
     constexpr bool ok =
-        std::is_same<DOption<opt_key::alpha>, DOption<opt_key::alpha>>::value          &&
+        std::is_same<DOption<opt_key::alpha>, DOption<opt_key::alpha>>::value &&
         std::is_same<DOption<opt_key::alpha, DArgA>,
-                     DOption<opt_key::alpha, DArgA>>::value                           &&
+                     DOption<opt_key::alpha, DArgA>>::value &&
         std::is_same<DOption<opt_key::alpha, DArgA, DArgB>,
                      DOption<opt_key::alpha, DArgA, DArgB>>::value;
 
@@ -324,14 +327,19 @@ bool core_type_identity_same()
 bool core_type_identity_distinct()
 {
     constexpr bool ok =
-        !std::is_same<DOption<opt_key::alpha>, DOption<opt_key::beta>>::value          &&  // key
+        // key
+        !std::is_same<DOption<opt_key::alpha>, DOption<opt_key::beta>>::value &&
+        // arg set
         !std::is_same<DOption<opt_key::alpha, DArgA>,
-                      DOption<opt_key::alpha, DArgB>>::value                          &&  // arg set
+                      DOption<opt_key::alpha, DArgB>>::value &&
+        // arg order
         !std::is_same<DOption<opt_key::alpha, DArgA, DArgB>,
-                      DOption<opt_key::alpha, DArgB, DArgA>>::value                   &&  // arg order
+                      DOption<opt_key::alpha, DArgB, DArgA>>::value &&
+        // args vs unary
         !std::is_same<DOption<opt_key::alpha, DArgA>,
-                      DOption<opt_key::alpha>>::value                                 &&  // args vs unary
-        !std::is_same<DOption<opt_key::alpha>, DOption<opt_key2::red>>::value;             // key type
+                      DOption<opt_key::alpha>>::value &&
+        // key type
+        !std::is_same<DOption<opt_key::alpha>, DOption<opt_key2::red>>::value;
 
     static_assert(ok, "any key/arg/order difference => distinct type");
     return ok;
@@ -344,7 +352,8 @@ bool core_type_identity_distinct()
 {
     ::djinterp::test::DBlockSpec b;
     b.name       = "core option<>";
-    b.descriptor = "the option<_Key, _Args...> aggregate: unary + args specializations";
+    b.descriptor =
+        "the option<_Key, _Args...> aggregate: unary + args specializations";
     b.tests      = {
         { "core_unary_members",
           "unary option<K>: key_type/key/has_args=false/arg_count=0",

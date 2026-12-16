@@ -24,14 +24,14 @@
 * path:      /tests/djinterp/cpp/option/option_override_tests_lazy.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // std
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same
 // djinterp
-#include "./option_override_tests.hpp"
+#include "./option_override_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -51,10 +51,12 @@ bool lazy_drop_true_yields_dropped()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<true, DKeepDelta, DOption<ov_key::a, DOvP>>::type,
+            typename ih::lazy_delta_only<true, DKeepDelta,
+                                         DOption<ov_key::a, DOvP>>::type,
             dropped>::value;
 
-    static_assert(ok, "lazy_delta_only<true, ...> -> dropped (policy hook untouched)");
+    static_assert(ok,
+                  "lazy_delta_only<true, ...> -> dropped (policy hook untouched)");
     return ok;
 }
 
@@ -64,7 +66,8 @@ bool lazy_false_keep_delta_keeps()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<false, DKeepDelta, DOption<ov_key::a, DOvP>>::type,
+            typename ih::lazy_delta_only<false, DKeepDelta,
+                                         DOption<ov_key::a, DOvP>>::type,
             DOption<ov_key::a, DOvP>>::value;
 
     static_assert(ok, "lazy_delta_only<false, keep_delta, D> -> D");
@@ -77,7 +80,8 @@ bool lazy_false_keep_base_drops()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<false, keep_base, DOption<ov_key::a, DOvP>>::type,
+            typename ih::lazy_delta_only<false, keep_base,
+                                         DOption<ov_key::a, DOvP>>::type,
             dropped>::value;
 
     static_assert(ok, "lazy_delta_only<false, keep_base, D> -> dropped");
@@ -90,7 +94,8 @@ bool lazy_false_drop_extras_drops()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<false, DDropExtras, DOption<ov_key::a, DOvP>>::type,
+            typename ih::lazy_delta_only<false, DDropExtras,
+                                         DOption<ov_key::a, DOvP>>::type,
             dropped>::value;
 
     static_assert(ok, "lazy_delta_only<false, drop_extras, D> -> dropped");
@@ -103,7 +108,8 @@ bool lazy_false_drop_unmatched_base_keeps()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<false, DDropUnmatchedBase, DOption<ov_key::a, DOvP>>::type,
+            typename ih::lazy_delta_only<false, DDropUnmatchedBase,
+                                         DOption<ov_key::a, DOvP>>::type,
             DOption<ov_key::a, DOvP>>::value;
 
     static_assert(ok, "lazy_delta_only<false, drop_unmatched_base, D> -> D");
@@ -120,10 +126,12 @@ bool lazy_true_guards_strict_assert()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<true, DStrictSubset, DOption<ov_key::a, DOvP>>::type,
+            typename ih::lazy_delta_only<true, DStrictSubset,
+                                         DOption<ov_key::a, DOvP>>::type,
             dropped>::value;
 
-    static_assert(ok, "lazy_delta_only<true, strict_subset, D> -> dropped without firing the assert");
+    static_assert(ok,
+                  "lazy_delta_only<true, strict_subset, D> -> dropped without firing the assert");
     return ok;
 }
 
@@ -135,7 +143,7 @@ bool append_if_kept_appends()
     constexpr bool ok =
         std::is_same<
             typename ih::append_if_kept<std::tuple<DOvP, DOvQ>, DOvR>::type,
-            std::tuple<DOvP, DOvQ, DOvR>>::value                                &&
+            std::tuple<DOvP, DOvQ, DOvR>>::value &&
         std::is_same<
             typename ih::append_if_kept<std::tuple<>, DOvR>::type,
             std::tuple<DOvR>>::value;
@@ -152,7 +160,7 @@ bool append_if_kept_skips_dropped()
     constexpr bool ok =
         std::is_same<
             typename ih::append_if_kept<std::tuple<DOvP, DOvQ>, dropped>::type,
-            std::tuple<DOvP, DOvQ>>::value                                      &&
+            std::tuple<DOvP, DOvQ>>::value &&
         std::is_same<
             typename ih::append_if_kept<std::tuple<>, dropped>::type,
             std::tuple<>>::value;
@@ -200,7 +208,8 @@ bool append_if_kept_skips_dropped()
           &append_if_kept_skips_dropped },
     };
 #else
-    b.descriptor = "III. lazy on_delta_only + append_if_kept (skipped: requires C++20)";
+    b.descriptor =
+        "III. lazy on_delta_only + append_if_kept (skipped: requires C++20)";
 #endif
 
     return b;

@@ -22,13 +22,13 @@
 * path:      /tests/djinterp/cpp/option/option_override_tests_merge.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "./option_override_tests.hpp"
+#include "./option_override_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -46,7 +46,8 @@ bool merge_both_have_args()
                                       DOption<ov_key::a, DOvR>>::type,
             DOption<ov_key::a, DOvR, DOvP, DOvQ>>::value;
 
-    static_assert(ok, "merge_args_union: option<K,B...> + option<K,D...> -> option<K,D...,B...>");
+    static_assert(ok,
+                  "merge_args_union: option<K,B...> + option<K,D...> -> option<K,D...,B...>");
     return ok;
 }
 
@@ -60,7 +61,8 @@ bool merge_base_unary()
                                       DOption<ov_key::a, DOvR, DOvS>>::type,
             DOption<ov_key::a, DOvR, DOvS>>::value;
 
-    static_assert(ok, "merge_args_union: option<K> + option<K,D...> -> option<K,D...>");
+    static_assert(ok,
+                  "merge_args_union: option<K> + option<K,D...> -> option<K,D...>");
     return ok;
 }
 
@@ -74,7 +76,8 @@ bool merge_delta_unary()
                                       DOption<ov_key::a>>::type,
             DOption<ov_key::a, DOvP, DOvQ>>::value;
 
-    static_assert(ok, "merge_args_union: option<K,B...> + option<K> -> option<K,B...>");
+    static_assert(ok,
+                  "merge_args_union: option<K,B...> + option<K> -> option<K,B...>");
     return ok;
 }
 
@@ -84,7 +87,8 @@ bool merge_both_unary()
 {
     constexpr bool ok =
         std::is_same<
-            typename merge_args_union<DOption<ov_key::a>, DOption<ov_key::a>>::type,
+            typename merge_args_union<DOption<ov_key::a>,
+                                      DOption<ov_key::a>>::type,
             DOption<ov_key::a>>::value;
 
     static_assert(ok, "merge_args_union: option<K> + option<K> -> option<K>");
@@ -102,7 +106,8 @@ bool merge_delta_wins_order()
                                       DOption<ov_key::a, DOvR>>::type,
             DOption<ov_key::a, DOvR, DOvP>>::value;
 
-    static_assert(ok, "merge_args_union: delta arg precedes base arg (delta-wins order)");
+    static_assert(ok,
+                  "merge_args_union: delta arg precedes base arg (delta-wins order)");
     return ok;
 }
 
@@ -117,7 +122,8 @@ bool merge_no_dedupe()
                                       DOption<ov_key::a, DOvP>>::type,
             DOption<ov_key::a, DOvP, DOvP>>::value;
 
-    static_assert(ok, "merge_args_union: duplicate args are preserved, not deduplicated");
+    static_assert(ok,
+                  "merge_args_union: duplicate args are preserved, not deduplicated");
     return ok;
 }
 
@@ -132,7 +138,8 @@ bool merge_preserves_arg_qualifiers()
                                       DOption<ov_key::a, int&>>::type,
             DOption<ov_key::a, int&, const int>>::value;
 
-    static_assert(ok, "merge_args_union: cv/ref-qualified args concatenated verbatim (D then B)");
+    static_assert(ok,
+                  "merge_args_union: cv/ref-qualified args concatenated verbatim (D then B)");
     return ok;
 }
 
@@ -145,7 +152,8 @@ bool merge_preserves_arg_qualifiers()
 {
     ::djinterp::test::DBlockSpec b;
     b.name       = "II. merge_args_union";
-    b.descriptor = "option-aware arg union: delta args first, base args second, no dedupe";
+    b.descriptor =
+        "option-aware arg union: delta args first, base args second, no dedupe";
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
     b.tests = {
@@ -172,7 +180,8 @@ bool merge_preserves_arg_qualifiers()
           &merge_preserves_arg_qualifiers },
     };
 #else
-    b.descriptor = "II. merge_args_union (skipped: option_override.hpp requires C++20)";
+    b.descriptor =
+        "II. merge_args_union (skipped: option_override.hpp requires C++20)";
 #endif
 
     return b;

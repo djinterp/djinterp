@@ -9,10 +9,10 @@
 * option_set_override and its template parameters are constrained by the
 * OverridePolicy concept (meta/override.hpp), so the header does not compile
 * below C++20 concepts.  The suite is therefore gated WHOLESALE on
-* `D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS`: at C++20 it
-* is the full suite; below that the header is not even included, every section
-* is emitted empty (with a "skipped" descriptor), and the runner links and
-* reports a clean 0/0 rather than failing to build.
+* `D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS`: at C++20
+* it is the full suite; below that the header is not even included, every
+* section is emitted empty (with a "skipped" descriptor), and the runner links
+* and reports a clean 0/0 rather than failing to build.
 *
 *   Only Section I (defopt) is concept-free in principle - it is a bare alias
 * for DOption<> - but it lives in this header, which as a whole needs C++20, so
@@ -30,7 +30,8 @@
 *         option_compose_tests_with_option.cpp   (II.  with_option / _as)
 *         option_compose_tests_with_options.cpp  (III. with_options / _as)
 *         option_compose_tests_compose.cpp       (IV.  compose_options / _as)
-*     - one runner (option_compose_tests_runner.cpp) with main(), emitting a PDF.
+*     - one runner (option_compose_tests_runner.cpp) with main(),
+*       emitting a PDF.
 *
 *   All unit tests live FLAT in namespace djinterp::testing.
 *
@@ -38,7 +39,7 @@
 * path:      /tests/djinterp/cpp/option/option_compose_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -58,11 +59,12 @@ III.  BLOCK PROVIDERS        (one DBlockSpec per section)
 #define DJINTERP_OPTION_COMPOSE_TESTS_ 1
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same, for the sections
 // djinterp
-#include "djinterp/modules/test/cpp/test_defaults.hpp"   // DModuleSpec / DBlockSpec / DTestSpec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DTest's specs and runners
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
-#  include "djinterp/cpp/option/option_compose.hpp" // defopt, with_option(s), compose_options
+#  include "djinterp/cpp/option/option_compose.hpp" // defopt, with_option(s),
+                                                    // compose_options
 #endif
 
 

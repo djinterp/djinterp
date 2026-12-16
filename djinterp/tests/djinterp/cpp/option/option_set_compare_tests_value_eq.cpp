@@ -25,13 +25,11 @@
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests_value_eq.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
-// std
-#include <type_traits>
 // djinterp
-#include "option_set_compare_tests.hpp"
+#include "option_set_compare_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -45,9 +43,11 @@ namespace  // section-local set aliases (built on the fixtures)
                                 DOption<cmp_key::a, DCmpVal<5>>>;
     using DSetAbX = DOptionSet<DOption<cmp_key::a, DCmpVal<5>>,    // b differs
                                 DOption<cmp_key::b, DCmpVal<99>>>;
-    using DSetAc   = DOptionSet<DOption<cmp_key::a, DCmpVal<5>>,    // key c, not b
+    // key c, not b
+    using DSetAc   = DOptionSet<DOption<cmp_key::a, DCmpVal<5>>,
                                 DOption<cmp_key::c, DCmpVal<10>>>;
-    using DSetBare = DOptionSet<DOption<cmp_key::a>,                // no carriers
+    // no carriers
+    using DSetBare = DOptionSet<DOption<cmp_key::a>,
                                 DOption<cmp_key::b>>;
 }
 
@@ -57,11 +57,13 @@ namespace  // section-local set aliases (built on the fixtures)
 bool value_eq_equal()
 {
     constexpr bool ok =
-        option_set_value_eq_v<DSetAb, DSetAb,   extract_cmp_val>               &&
+        option_set_value_eq_v<DSetAb, DSetAb,   extract_cmp_val> &&
         option_set_value_eq_v<DSetAb, DSetAbR, extract_cmp_val>               &&
-        option_set_value_eq<DSetAb, DSetAbR, extract_cmp_val>::value;   // struct form
+        // struct form
+        option_set_value_eq<DSetAb, DSetAbR, extract_cmp_val>::value;
 
-    static_assert(ok, "value_eq: identical and reordered sets are equal (matched by key)");
+    static_assert(ok,
+                  "value_eq: identical and reordered sets are equal (matched by key)");
     return ok;
 }
 
@@ -69,7 +71,8 @@ bool value_eq_equal()
 //   a single differing carried value at a shared key breaks equality.
 bool value_eq_value_differs()
 {
-    constexpr bool ok = !option_set_value_eq_v<DSetAb, DSetAbX, extract_cmp_val>;
+    constexpr bool ok = !option_set_value_eq_v<DSetAb, DSetAbX,
+                                               extract_cmp_val>;
 
     static_assert(ok, "value_eq: one differing value at a key -> not equal");
     return ok;
@@ -82,7 +85,8 @@ bool value_eq_keys_differ()
 {
     constexpr bool ok = !option_set_value_eq_v<DSetAb, DSetAc, extract_cmp_val>;
 
-    static_assert(ok, "value_eq: differing key set -> not equal (congruence gate)");
+    static_assert(ok,
+                  "value_eq: differing key set -> not equal (congruence gate)");
     return ok;
 }
 
@@ -94,11 +98,13 @@ bool value_eq_absent_carrier()
 {
     constexpr bool ok =
         option_set_value_eq_v<DSetBare,
-                              DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::b>>,
-                              extract_cmp_val>                                  &&
+                              DOptionSet<DOption<cmp_key::a>,
+                                         DOption<cmp_key::b>>,
+                              extract_cmp_val> &&
         !option_set_value_eq_v<DSetAb, DSetBare, extract_cmp_val>;
 
-    static_assert(ok, "value_eq: absent==absent at a key; present vs absent -> not equal");
+    static_assert(ok,
+                  "value_eq: absent==absent at a key; present vs absent -> not equal");
     return ok;
 }
 
@@ -121,7 +127,8 @@ bool value_eq_empty()
 {
     ::djinterp::test::DBlockSpec b;
     b.name       = "V. option_set_value_eq";
-    b.descriptor = "parameterized value equality via a self-contained custom extractor";
+    b.descriptor =
+        "parameterized value equality via a self-contained custom extractor";
     b.tests = {
         { "value_eq_equal",
           "identical and reordered sets are equal (matched by key)",

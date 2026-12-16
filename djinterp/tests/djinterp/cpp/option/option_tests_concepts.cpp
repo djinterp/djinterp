@@ -25,13 +25,11 @@
 * path:      /tests/djinterp/cpp/option/option_tests_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
-// std
-#include <type_traits>
 // djinterp
-#include "option_tests.hpp"
+#include "option_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -127,10 +125,13 @@ bool concept_reference_edge()
 {
     constexpr bool ok =
         option_type<DOption<opt_key::alpha>&>            &&   // cleans -> true
-        !unary_option_type<DOption<opt_key::alpha>&>      &&   // member access on ref -> false
-        !args_option_type<DOption<opt_key::alpha, DArgA>&>;    // member access on ref -> false
+        // member access on ref -> false
+        !unary_option_type<DOption<opt_key::alpha>&>      &&
+        // member access on ref -> false
+        !args_option_type<DOption<opt_key::alpha, DArgA>&>;
 
-    static_assert(ok, "Option cleans; UnaryOption/ArgsOption soft-fail on references");
+    static_assert(ok,
+                  "Option cleans; UnaryOption/ArgsOption soft-fail on references");
     return ok;
 }
 
@@ -184,7 +185,8 @@ bool concept_constrains_overloads()
     };
 #else
     // Pre-C++20: option.hpp exposes no concept surface, so nothing to verify.
-    b.descriptor = "Option / UnaryOption / ArgsOption (skipped: concepts require C++20)";
+    b.descriptor =
+        "Option / UnaryOption / ArgsOption (skipped: concepts require C++20)";
 #endif
 
     return b;

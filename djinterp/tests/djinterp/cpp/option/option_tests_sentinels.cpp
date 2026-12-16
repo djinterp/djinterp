@@ -17,16 +17,15 @@
 * path:      /tests/djinterp/cpp/option/option_tests_sentinels.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::is_class, std::is_empty, std::is_same
 // djinterp
-#include "option_tests.hpp"
+#include "option_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -45,7 +44,8 @@ bool sentinel_arg_not_found_shape()
         std::is_nothrow_default_constructible<DArgNotFound>::value      &&
         std::is_standard_layout<DArgNotFound>::value;
 
-    static_assert(ok, "arg_not_found must be an empty, trivially-constructible tag type");
+    static_assert(ok,
+                  "arg_not_found must be an empty, trivially-constructible tag type");
     return ok;
 }
 
@@ -61,7 +61,8 @@ bool sentinel_arg_not_found_distinct()
         !std::is_same<DArgNotFound, DOption<opt_key::alpha>>::value      &&
         !is_option_v<DArgNotFound>;
 
-    static_assert(ok, "arg_not_found must be a distinct, non-option sentinel type");
+    static_assert(ok,
+                  "arg_not_found must be a distinct, non-option sentinel type");
     return ok;
 }
 
@@ -86,7 +87,8 @@ bool sentinel_arg_npos_value()
 bool sentinel_arg_npos_type()
 {
     constexpr bool ok =
-        std::is_same<std::remove_const_t<decltype(arg_npos)>, std::size_t>::value &&
+        std::is_same<std::remove_const_t<decltype(arg_npos)>,
+                     std::size_t>::value &&
         std::is_integral<decltype(arg_npos)>::value                     &&
         std::is_unsigned<decltype(arg_npos)>::value;
 

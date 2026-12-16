@@ -26,13 +26,11 @@
 * path:      /tests/djinterp/cpp/option/option_set_tests_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
-// std
-#include <type_traits>
 // djinterp
-#include "./option_set_tests.hpp"
+#include "./option_set_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -46,9 +44,9 @@ NS_TESTING
 bool concept_keyed()
 {
     constexpr bool ok =
-        keyed_type<DOption<os_key::a>>                                                &&
-        keyed_type<DOption<os_key::b, int>>                                           &&
-        !keyed_type<int>                                                             &&
+        keyed_type<DOption<os_key::a>> &&
+        keyed_type<DOption<os_key::b, int>> &&
+        !keyed_type<int> &&
         !keyed_type<DOptionSet<DOption<os_key::a>>>;
 
     static_assert(ok, "Keyed: options yes; int and option_set no");
@@ -61,9 +59,9 @@ bool concept_keyed()
 bool concept_option_set()
 {
     constexpr bool ok =
-        option_set_type<DOptionSet<DOption<os_key::a>>>                                &&
-        option_set_type<DOptionSet<>>                                                 &&
-        !option_set_type<int>                                                         &&
+        option_set_type<DOptionSet<DOption<os_key::a>>> &&
+        option_set_type<DOptionSet<>> &&
+        !option_set_type<int> &&
         !option_set_type<DOption<os_key::a>>;
 
     static_assert(ok, "OptionSet: option_set<...> yes; int and bare option no");
@@ -78,8 +76,8 @@ bool concept_option_set_contains()
     using set = DOptionSet<DOption<os_key::a>, DOption<os_key::b>>;
 
     constexpr bool ok =
-        option_set_containing<set, os_key::a>                                       &&
-        option_set_containing<set, os_key::b>                                       &&
+        option_set_containing<set, os_key::a> &&
+        option_set_containing<set, os_key::b> &&
         !option_set_containing<set, os_key::c>;
 
     static_assert(ok, "OptionSetContains: declared keys yes, absent key no");
@@ -94,8 +92,8 @@ bool concept_option_set_findable()
     using set = DOptionSet<DOption<os_key::a>, DOption<os_key::b>>;
 
     constexpr bool ok =
-        option_set_findable<set, os_key::a>                                       &&
-        option_set_findable<set, os_key::b>                                       &&
+        option_set_findable<set, os_key::a> &&
+        option_set_findable<set, os_key::b> &&
         !option_set_findable<set, os_key::c>;
 
     static_assert(ok, "OptionSetFindable: found keys yes, missing key no");
@@ -108,11 +106,12 @@ bool concept_option_set_findable()
 bool concept_option_set_non_empty()
 {
     constexpr bool ok =
-        non_empty_option_set_type<DOptionSet<DOption<os_key::a>>>                        &&
-        !non_empty_option_set_type<DOptionSet<>>                                        &&
+        non_empty_option_set_type<DOptionSet<DOption<os_key::a>>> &&
+        !non_empty_option_set_type<DOptionSet<>> &&
         !non_empty_option_set_type<int>;
 
-    static_assert(ok, "OptionSetNonEmpty: non-empty set yes; empty set and non-set no");
+    static_assert(ok,
+                  "OptionSetNonEmpty: non-empty set yes; empty set and non-set no");
     return ok;
 }
 

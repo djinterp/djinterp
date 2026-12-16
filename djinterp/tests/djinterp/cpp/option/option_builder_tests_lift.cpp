@@ -18,14 +18,14 @@
 * path:      /tests/djinterp/cpp/option/option_builder_tests_lift.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // std
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same
 // djinterp
-#include "option_builder_tests.hpp"
+#include "option_builder_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -39,9 +39,11 @@ bool lift_basic()
         std::is_same<
             tuple_to_option_set_t<std::tuple<DOption<ob_enum::a>,
                                              DOption<ob_enum::b, DObSlot<5>>>>,
-            DOptionSet<DOption<ob_enum::a>, DOption<ob_enum::b, DObSlot<5>>>>::value;
+            DOptionSet<DOption<ob_enum::a>,
+                       DOption<ob_enum::b, DObSlot<5>>>>::value;
 
-    static_assert(ok, "tuple_to_option_set: tuple<entries...> -> option_set<entries...>");
+    static_assert(ok,
+                  "tuple_to_option_set: tuple<entries...> -> option_set<entries...>");
     return ok;
 }
 
@@ -65,11 +67,13 @@ bool lift_with_passthrough()
     using set = tuple_to_option_set_t<std::tuple<DOption<ob_enum::a>, DObPass>>;
 
     constexpr bool ok =
-        std::is_same<set, DOptionSet<DOption<ob_enum::a>, DObPass>>::value       &&
-        (set::size == 1)                                                        &&
-        std::is_same<set::flat_options_t, std::tuple<DOption<ob_enum::a>>>::value;
+        std::is_same<set, DOptionSet<DOption<ob_enum::a>, DObPass>>::value &&
+        (set::size == 1) &&
+        std::is_same<set::flat_options_t,
+                     std::tuple<DOption<ob_enum::a>>>::value;
 
-    static_assert(ok, "tuple_to_option_set: a mixed option/passthrough tuple flattens the passthrough");
+    static_assert(ok,
+                  "tuple_to_option_set: a mixed option/passthrough tuple flattens the passthrough");
     return ok;
 }
 

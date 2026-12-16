@@ -21,14 +21,14 @@
 * path:      /tests/djinterp/cpp/option/option_set_tests_expand.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // std
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same
 // djinterp
-#include "./option_set_tests.hpp"
+#include "./option_set_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -43,13 +43,14 @@ bool expand_option_default_wraps()
 {
     constexpr bool ok =
         std::is_same<expand_option_t<DOption<os_key::a>>,
-                     std::tuple<DOption<os_key::a>>>::value                       &&
+                     std::tuple<DOption<os_key::a>>>::value &&
         std::is_same<expand_option_t<DOption<os_key::a, int>>,
-                     std::tuple<DOption<os_key::a, int>>>::value                  &&
+                     std::tuple<DOption<os_key::a, int>>>::value &&
         std::is_same<expand_option_t<DOsNotOption>,
                      std::tuple<DOsNotOption>>::value;
 
-    static_assert(ok, "expand_option default: wrap entry in a single-element tuple");
+    static_assert(ok,
+                  "expand_option default: wrap entry in a single-element tuple");
     return ok;
 }
 
@@ -60,11 +61,13 @@ bool expand_option_multi_expander()
 {
     constexpr bool ok =
         std::is_same<expand_option_t<DOsExpanderBc>,
-                     std::tuple<DOption<os_key::b>, DOption<os_key::c>>>::value    &&
+                     std::tuple<DOption<os_key::b>,
+                                DOption<os_key::c>>>::value &&
         std::is_same<expand_option_t<DOsExpanderD>,
                      std::tuple<DOption<os_key::d>>>::value;
 
-    static_assert(ok, "expand_option: ::expanded_t entry expands to that tuple verbatim");
+    static_assert(ok,
+                  "expand_option: ::expanded_t entry expands to that tuple verbatim");
     return ok;
 }
 
@@ -76,7 +79,8 @@ bool expand_option_passthrough_empty()
     constexpr bool ok =
         std::is_same<expand_option_t<DOsPassthrough>, std::tuple<>>::value;
 
-    static_assert(ok, "expand_option: empty ::expanded_t -> tuple<> (contributes nothing)");
+    static_assert(ok,
+                  "expand_option: empty ::expanded_t -> tuple<> (contributes nothing)");
     return ok;
 }
 
@@ -87,13 +91,15 @@ bool flatten_tuples_concatenates()
 {
     constexpr bool ok =
         std::is_same<
-            flatten_tuples_t<std::tuple<int>, std::tuple<char, double>, std::tuple<>>,
-            std::tuple<int, char, double>>::value                               &&
+            flatten_tuples_t<std::tuple<int>, std::tuple<char, double>,
+                             std::tuple<>>,
+            std::tuple<int, char, double>>::value &&
         std::is_same<
             flatten_tuples_t<std::tuple<int, char>>,
             std::tuple<int, char>>::value;
 
-    static_assert(ok, "flatten_tuples_t: concatenate per-entry tuples in order");
+    static_assert(ok,
+                  "flatten_tuples_t: concatenate per-entry tuples in order");
     return ok;
 }
 
@@ -103,7 +109,7 @@ bool flatten_tuples_concatenates()
 bool flatten_tuples_edge_cases()
 {
     constexpr bool ok =
-        std::is_same<flatten_tuples_t<>, std::tuple<>>::value                   &&
+        std::is_same<flatten_tuples_t<>, std::tuple<>>::value &&
         std::is_same<flatten_tuples_t<std::tuple<>>, std::tuple<>>::value;
 
     static_assert(ok, "flatten_tuples_t: nothing / single-empty -> tuple<>");

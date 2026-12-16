@@ -11,12 +11,13 @@
 *
 *   NOTE ON THE PARTITION ENGINE:
 *   option_builder.hpp's Section III (option_set_from_flat_t) is built on
-* partition_wrap_except_t, historically defined in meta/dtuple_wrap_partition.hpp.
-* That header is no longer in the tree, and the surviving tuple_partition.hpp
-* (the sized/variable slicer) does not carry the wrap-except engine.  A faithful
-* RECONSTRUCTION of dtuple_wrap_partition.hpp (rebuilt from option_builder.hpp's
-* documented contract and its worked _N=3 example) is delivered alongside this
-* suite and wired in through tuple_partition.hpp.  Consequences for coverage:
+* partition_wrap_except_t, historically defined in
+* meta/dtuple_wrap_partition.hpp. That header is no longer in the tree, and the
+* surviving tuple_partition.hpp (the sized/variable slicer) does not carry the
+* wrap-except engine.  A faithful RECONSTRUCTION of dtuple_wrap_partition.hpp
+* (rebuilt from option_builder.hpp's documented contract and its worked _N=3
+* example) is delivered alongside this suite and wired in through
+* tuple_partition.hpp.  Consequences for coverage:
 *     - Sections I (option_partition_wrap) and II (tuple_to_option_set) are
 *       option_builder's own code and are tested directly and faithfully.
 *     - Section III exercises the end-to-end pipeline; its results therefore
@@ -34,7 +35,8 @@
 *         option_builder_tests_wrap.cpp     (I.   option_partition_wrap)
 *         option_builder_tests_lift.cpp     (II.  tuple_to_option_set)
 *         option_builder_tests_pipeline.cpp (III. option_set_from_flat_t)
-*     - one runner (option_builder_tests_runner.cpp) with main(), emitting a PDF.
+*     - one runner (option_builder_tests_runner.cpp) with main(),
+*       emitting a PDF.
 *
 *   All unit tests live FLAT in namespace djinterp::testing.
 *
@@ -42,7 +44,7 @@
 * path:      /tests/djinterp/cpp/option/option_builder_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -62,14 +64,15 @@ III.  BLOCK PROVIDERS        (one DBlockSpec per section)
 #define DJINTERP_OPTION_BUILDER_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same, std::true_type, for the sections
 // djinterp
 // djinterp (resolved via the project include path)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"          // DModuleSpec / DBlockSpec / DTestSpec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DTest's specs and runners
 #ifndef DTEST_SPEC_MODE
-#include "djinterp/cpp/option/option_builder.hpp"  // option_partition_wrap, tuple_to_option_set, option_set_from_flat_t
+#include "djinterp/cpp/option/option_builder.hpp"  // option_partition_wrap,
+                                                   // tuple_to_option_set,
+                                                   // option_set_from_flat_t
 #endif  // !DTEST_SPEC_MODE
 
 NS_DJINTERP
@@ -104,7 +107,8 @@ template<int _N>
 struct DObDesc           // opaque distinguishing slot
 {};
 
-struct DObPass           // passthrough: skipped by the engine, flattened by DOptionSet
+// passthrough: skipped by the engine, flattened by DOptionSet
+struct DObPass
     : DPassthroughMarker
 {
     using expanded_t = std::tuple<>;
@@ -158,7 +162,8 @@ inline
 
     dt::DModuleSpec mod;
     mod.name       = "option_builder.hpp";
-    mod.descriptor = "chunk wrapper, tuple-to-set lift, and the flat-schema pipeline";
+    mod.descriptor =
+        "chunk wrapper, tuple-to-set lift, and the flat-schema pipeline";
 
     mod.blocks.push_back(tt::option_builder_wrap_block());       // I.
     mod.blocks.push_back(tt::option_builder_lift_block());       // II.

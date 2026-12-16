@@ -9,7 +9,6 @@ tests/djinterp/c/functional/test_functional_laws.h	stdint.h
 tests/djinterp/c/functional/test_interp.c	stdint.h
 tests/djinterp/c/functional/test_sequence.c	stdint.h
 tests/djinterp/c/functional/test_tier34.c	stdint.h
-tests/djinterp/cpp/event/event_handler_tests.hpp	cstdint
 tests/djinterp/cpp/functional/test_functional_parity_quantifiers.cpp	cstdint
 tests/djinterp/modules/parse/cpp/parse_tests.hpp	cstdint
 tests/djinterp/modules/test/cpp/output/test_report_tests_unit.cpp	cstdint
@@ -32,8 +31,6 @@ tests/djinterp/modules/test/cpp/test_object_tests_object.cpp	cstdint
 tests/djinterp/modules/test/cpp/test_object_tests_protocol.cpp	cstdint
 tests/djinterp/modules/test/cpp/test_session_tests.hpp	cstdint
 tests/djinterp/modules/test/cpp/test_tree_tests.hpp	cstdint
-tests/djinterp/cpp/option/option_tests.hpp	cstdint
-tests/djinterp/cpp/option/option_tests_sentinels.cpp	cstdint
 tests/djinterp/cpp/paradigm/publisher/publisher_tests_status_token.cpp	cstdint
 tests/djinterp/cpp/sync/atomic_tests_concurrency.cpp	cstdint
 tests/djinterp/cpp/sync/atomic_tests_stamped_ptr.cpp	cstdint

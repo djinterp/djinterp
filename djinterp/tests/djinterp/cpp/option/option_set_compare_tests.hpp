@@ -11,15 +11,15 @@
 * C++20 with no version gating.
 *
 *   NOTE ON THE CORRECTED HEADER:
-*   The shipped header's Section V ("extractors": extract_actual / extract_default
-* / extract_effective) referenced the retired actual<> / default_ option-carrier
-* vocabulary (option_actual_tag_t / option_default_tag_t / actual<> / default_),
-* which option_override.hpp documents as "no longer defined anywhere in the
-* option layer".  That section made the whole header fail to compile.  The
-* corrected header removes Section V and drops the now-dangling
-* `= extract_actual` default on option_set_value_eq (so _Extract is a REQUIRED
-* parameter).  The value-equality trait is still fully covered here: it is
-* extractor-parameterized by design, so the suite exercises it through a
+*   The shipped header's Section V ("extractors": extract_actual /
+* extract_default / extract_effective) referenced the retired actual<> /
+* default_ option-carrier vocabulary (option_actual_tag_t / option_default_tag_t
+* / actual<> / default_), which option_override.hpp documents as "no longer
+* defined anywhere in the option layer".  That section made the whole header
+* fail to compile.  The corrected header removes Section V and drops the
+* now-dangling `= extract_actual` default on option_set_value_eq (so _Extract is
+* a REQUIRED parameter).  The value-equality trait is still fully covered here:
+* it is extractor-parameterized by design, so the suite exercises it through a
 * self-contained custom extractor (extract_cmp_val below) over a local value
 * carrier - no retired vocabulary required.
 *
@@ -31,9 +31,11 @@
 *   LAYOUT:
 *     - one .hpp (this file): declarations + fixtures + block-providers,
 *     - one .cpp per section group of option_set_compare.hpp:
-*         option_set_compare_tests_keylist.cpp   (I + II. key lists + operations)
+*         option_set_compare_tests_keylist.cpp   (I + II. key lists +
+*                                                         operations)
 *         option_set_compare_tests_congruity.cpp (III.   key / type congruity)
-*         option_set_compare_tests_carriers.cpp  (IV.    value carriers + carrier_eq)
+*         option_set_compare_tests_carriers.cpp  (IV.    value carriers +
+*                                                        carrier_eq)
 *         option_set_compare_tests_value_eq.cpp  (V.     option_set_value_eq)
 *     - one runner (option_set_compare_tests_runner.cpp) with main().
 *
@@ -43,7 +45,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -63,14 +65,15 @@ III.  BLOCK PROVIDERS        (one DBlockSpec per section group)
 #define DJINTERP_OPTION_SET_COMPARE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same, for the sections
 // djinterp
 // djinterp (resolved via the project include path)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"             // DModuleSpec / DBlockSpec / DTestSpec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DTest's specs and runners
 #ifndef DTEST_SPEC_MODE
-#include "djinterp/cpp/option/option_set_compare.hpp" // DKeyList, congruity, value carriers, value_eq
+#include "djinterp/cpp/option/option_set_compare.hpp" // DKeyList, congruity,
+                                                      // value carriers,
+                                                      // value_eq
 #endif  // !DTEST_SPEC_MODE
 
 NS_DJINTERP

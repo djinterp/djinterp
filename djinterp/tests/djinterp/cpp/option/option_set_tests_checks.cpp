@@ -24,14 +24,13 @@
 * path:      /tests/djinterp/cpp/option/option_set_tests_checks.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // std
-#include <tuple>
-#include <type_traits>
+#include <tuple>  // std::tuple
 // djinterp
-#include "./option_set_tests.hpp"
+#include "./option_set_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -49,12 +48,14 @@ namespace  // internal-helper alias, local to this TU
 bool checks_are_all_options()
 {
     constexpr bool ok =
-        ic::are_all_options<>::value                                            &&
-        ic::are_all_options<DOption<os_key::a>, DOption<os_key::b, int>>::value   &&
-        !ic::are_all_options<DOption<os_key::a>, DOsNotOption>::value           &&
+        ic::are_all_options<>::value &&
+        ic::are_all_options<DOption<os_key::a>,
+                            DOption<os_key::b, int>>::value &&
+        !ic::are_all_options<DOption<os_key::a>, DOsNotOption>::value &&
         !ic::are_all_options<int>::value;
 
-    static_assert(ok, "are_all_options: true iff every entry satisfies is_option_v");
+    static_assert(ok,
+                  "are_all_options: true iff every entry satisfies is_option_v");
     return ok;
 }
 
@@ -65,14 +66,15 @@ bool checks_are_all_options()
 bool checks_all_same_type()
 {
     constexpr bool ok =
-        ic::all_same_type<>::value                                              &&
-        ic::all_same_type<int>::value                                           &&
-        ic::all_same_type<int, int, int>::value                                 &&
-        !ic::all_same_type<int, int, char>::value                               &&
-        ic::all_same_type<os_key, os_key>::value                                &&
+        ic::all_same_type<>::value &&
+        ic::all_same_type<int>::value &&
+        ic::all_same_type<int, int, int>::value &&
+        !ic::all_same_type<int, int, char>::value &&
+        ic::all_same_type<os_key, os_key>::value &&
         !ic::all_same_type<os_key, DOsKey2>::value;
 
-    static_assert(ok, "all_same_type: true iff every type in the pack is identical");
+    static_assert(ok,
+                  "all_same_type: true iff every type in the pack is identical");
     return ok;
 }
 
@@ -84,11 +86,12 @@ bool checks_all_same_type()
 bool checks_run_set_checks_pass()
 {
     constexpr bool ok =
-        ic::run_set_checks<std::tuple<>>::value                                 &&
+        ic::run_set_checks<std::tuple<>>::value &&
         ic::run_set_checks<std::tuple<DOption<os_key::a>,
                                       DOption<os_key::b>>>::value;
 
-    static_assert(ok, "run_set_checks: ::value == true for empty and valid flat tuples");
+    static_assert(ok,
+                  "run_set_checks: ::value == true for empty and valid flat tuples");
     return ok;
 }
 

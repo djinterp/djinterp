@@ -15,11 +15,11 @@
 * path:      /tests/djinterp/cpp/option/option_diff_tests_rt_values.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "./option_diff_tests.hpp"
+#include "./option_diff_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -64,8 +64,10 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         "common keys whose value differs -> {beta}",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
-            DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap deriv;
+            deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
             return ( ::djinterp::option_changed_keys(base, deriv) ==
                      std::vector<DDk>{ DDk::beta } );
         } });
@@ -75,8 +77,10 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         "common keys whose value matches -> {alpha}",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
-            DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap deriv;
+            deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
             return ( ::djinterp::option_unchanged_keys(base, deriv) ==
                      std::vector<DDk>{ DDk::alpha } );
         } });
@@ -86,8 +90,12 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         "several changed values reported in base order -> {beta,gamma}",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3).with(DDk::delta, 4);
-            DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::gamma, 30).with(DDk::epsilon, 5);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3)
+                .with(DDk::delta, 4);
+            DImap deriv;
+            deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::gamma, 30)
+                .with(DDk::epsilon, 5);
             return ( ::djinterp::option_changed_keys(base, deriv) ==
                      std::vector<DDk>{ DDk::beta, DDk::gamma } );
         } });
@@ -97,8 +105,12 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         "the single matching common value -> {alpha}",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3).with(DDk::delta, 4);
-            DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::gamma, 30).with(DDk::epsilon, 5);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3)
+                .with(DDk::delta, 4);
+            DImap deriv;
+            deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::gamma, 30)
+                .with(DDk::epsilon, 5);
             return ( ::djinterp::option_unchanged_keys(base, deriv) ==
                      std::vector<DDk>{ DDk::alpha } );
         } });
@@ -108,8 +120,10 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         "identical maps have no changed keys",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
-            DImap copy;  copy.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap copy;
+            copy.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
             return ::djinterp::option_changed_keys(base, copy).empty();
         } });
 
@@ -118,8 +132,10 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         "identical maps: every common key is unchanged",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
-            DImap copy;  copy.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap copy;
+            copy.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
             return ( ::djinterp::option_unchanged_keys(base, copy) ==
                      std::vector<DDk>{ DDk::alpha, DDk::beta, DDk::gamma } );
         } });
@@ -142,8 +158,10 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         "changed(1) + added(1) + removed(1) == 3",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
-            DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap deriv;
+            deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
             return (::djinterp::option_diff_count(base, deriv) == 3u);
         } });
 
@@ -152,8 +170,12 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         "changed(2) + added(1) + removed(1) == 4",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3).with(DDk::delta, 4);
-            DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::gamma, 30).with(DDk::epsilon, 5);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3)
+                .with(DDk::delta, 4);
+            DImap deriv;
+            deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::gamma, 30)
+                .with(DDk::epsilon, 5);
             return (::djinterp::option_diff_count(base, deriv) == 4u);
         } });
 
@@ -162,8 +184,10 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         "identical maps diff to zero",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
-            DImap copy;  copy.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap copy;
+            copy.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
             return (::djinterp::option_diff_count(base, copy) == 0u);
         } });
 
@@ -182,7 +206,8 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         "all keys removed against an empty map -> 3",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
             DImap empty;
             return (::djinterp::option_diff_count(base, empty) == 3u);
         } });
@@ -204,8 +229,10 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         "sets_equal is true exactly when the diff is empty",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
-            DImap copy;  copy.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap copy;
+            copy.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
             return ::djinterp::option_sets_equal(base, copy);
         } });
 
@@ -214,8 +241,10 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         "any difference makes sets_equal false",
         []() -> bool
         {
-            DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
-            DImap deriv; deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
+            DImap base;
+            base.with(DDk::alpha, 1).with(DDk::beta, 2).with(DDk::gamma, 3);
+            DImap deriv;
+            deriv.with(DDk::alpha, 1).with(DDk::beta, 20).with(DDk::delta, 4);
             return !::djinterp::option_sets_equal(base, deriv);
         } });
 
@@ -237,11 +266,15 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         []() -> bool
         {
             DCmap base;
-            base.with(DDk::alpha, rgb{ 1, 2, 3 }).with(DDk::beta, rgb{ 0, 0, 0 });
+            base.with(DDk::alpha, rgb{ 1, 2, 3 })
+                .with(DDk::beta, rgb{ 0, 0, 0 });
             DCmap deriv;
-            deriv.with(DDk::alpha, rgb{ 1, 2, 3 }).with(DDk::beta, rgb{ 9, 9, 9 });
-            return ( ::djinterp::option_changed_keys(base, deriv)   == std::vector<DDk>{ DDk::beta } &&
-                     ::djinterp::option_unchanged_keys(base, deriv) == std::vector<DDk>{ DDk::alpha } );
+            deriv.with(DDk::alpha, rgb{ 1, 2, 3 })
+                .with(DDk::beta, rgb{ 9, 9, 9 });
+            return ( ::djinterp::option_changed_keys(base, deriv)
+                         == std::vector<DDk>{ DDk::beta } &&
+                     ::djinterp::option_unchanged_keys(base, deriv)
+                         == std::vector<DDk>{ DDk::alpha } );
         } });
 
     block.tests.push_back({
@@ -250,11 +283,14 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
         []() -> bool
         {
             DCmap base;
-            base.with(DDk::alpha, rgb{ 1, 1, 1 }).with(DDk::beta, rgb{ 2, 2, 2 });
+            base.with(DDk::alpha, rgb{ 1, 1, 1 })
+                .with(DDk::beta, rgb{ 2, 2, 2 });
             DCmap copy;
-            copy.with(DDk::alpha, rgb{ 1, 1, 1 }).with(DDk::beta, rgb{ 2, 2, 2 });
+            copy.with(DDk::alpha, rgb{ 1, 1, 1 })
+                .with(DDk::beta, rgb{ 2, 2, 2 });
             DCmap diff;
-            diff.with(DDk::alpha, rgb{ 1, 1, 1 }).with(DDk::beta, rgb{ 5, 5, 5 });
+            diff.with(DDk::alpha, rgb{ 1, 1, 1 })
+                .with(DDk::beta, rgb{ 5, 5, 5 });
             return ( ::djinterp::option_sets_equal(base, copy)      &&
                      ::djinterp::option_diff_count(base, copy) == 0u &&
                      ::djinterp::option_diff_count(base, diff) == 1u &&

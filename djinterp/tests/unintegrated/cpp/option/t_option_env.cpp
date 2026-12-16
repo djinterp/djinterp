@@ -18,7 +18,7 @@
 * path:      /tests/unintegrated/cpp/option/t_option_env.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf
@@ -94,6 +94,7 @@ void check(
 {
     ++g_checks;
 
+    // a failed check is counted and named by its line.
     if (!_ok)
     {
         ++g_failures;

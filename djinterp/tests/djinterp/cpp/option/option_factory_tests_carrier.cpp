@@ -12,11 +12,11 @@
 * path:      /tests/djinterp/cpp/option/option_factory_tests_carrier.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "./option_factory_tests.hpp"
+#include "./option_factory_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -26,7 +26,8 @@ NS_TESTING
 {
     ::djinterp::test::DBlockSpec block;
     block.name       = "I.  key_carrier";
-    block.descriptor = "NTTP-to-type bridge: ::value / ::value_type, round-trip, identity";
+    block.descriptor =
+        "NTTP-to-type bridge: ::value / ::value_type, round-trip, identity";
 
     // ---- ::value + ::value_type across NTTP kinds ------------------------
 
@@ -36,8 +37,10 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok =
-                ( ::djinterp::key_carrier<DFkey::alpha>::value == DFkey::alpha ) &&
-                same_v< ::djinterp::key_carrier<DFkey::alpha>::value_type, DFkey >;
+                ( ::djinterp::key_carrier<DFkey::alpha>::value
+                  == DFkey::alpha ) &&
+                same_v< ::djinterp::key_carrier<DFkey::alpha>::value_type,
+                       DFkey >;
             static_assert(ok, "key_carrier<fkey::alpha>");
             return ok;
         } });
@@ -98,9 +101,11 @@ NS_TESTING
         "::value can be fed straight back as an NTTP",
         []() -> bool
         {
-            // DOption<key_carrier<k>::value> must name the very same type as DOption<k>
+            // DOption<key_carrier<k>::value> must name the very same type as
+            // DOption<k>
             constexpr bool ok = same_v<
-                ::djinterp::DOption< ::djinterp::key_carrier<DFkey::beta>::value >,
+                ::djinterp::DOption<
+                    ::djinterp::key_carrier<DFkey::beta>::value >,
                 ::djinterp::DOption<DFkey::beta> >;
             static_assert(ok, "option<carrier::value> == option<key>");
             return ok;
@@ -141,7 +146,8 @@ NS_TESTING
         "key_carrier<> occupies a template<typename...> position, keeping identity",
         []() -> bool
         {
-            // used where only typenames are allowed; still distinguishable by key
+            // used where only typenames are allowed; still distinguishable by
+            // key
             constexpr bool ok = !same_v<
                 DTypePack< ::djinterp::key_carrier<DFkey::alpha>,
                            ::djinterp::key_carrier<DFkey::beta> >,

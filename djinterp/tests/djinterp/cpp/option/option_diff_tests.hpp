@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/option/option_diff_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_OPTION_DIFF_TESTS_
@@ -64,18 +64,16 @@ namespace djinterp
 }
 
 // std
-#include <cstddef>
-#include <string>
-#include <tuple>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::false_type, std::true_type
+#include <vector>       // std::vector
 // djinterp
 // djinterp [test] - framework runner + report options surface
-#include "../../../../inc/djinterp/modules/test/cpp/test_options.hpp"
+#include "../../../../inc/djinterp/modules/test/cpp/test_options.hpp"  // DTest's run and report options
 // djinterp [option] - the header under test (extract_actual shim above)
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DTest's specs and runners
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/option/option_diff.hpp"
+#include "../../../../inc/djinterp/cpp/option/option_diff.hpp"  // the header under test
 #endif  // !DTEST_SPEC_MODE
 
 NS_DJINTERP
@@ -207,6 +205,7 @@ struct DTestOptionMap
         const _Key& _key
     ) const
     {
+        // the entries in order of insertion, the key's if it is there.
         for (const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
         {
             if (it->key == _key)
@@ -221,6 +220,7 @@ struct DTestOptionMap
         const _Key& _key
     )
     {
+        // the entries in order of insertion, the key's if it is there.
         for (iterator it = m_entries.begin(); it != m_entries.end(); ++it)
         {
             if (it->key == _key)
@@ -249,6 +249,7 @@ struct DTestOptionMap
         const _Value& _value
     )
     {
+        // a key already there keeps its value.
         if (find(_key) == m_entries.end())
         {
             m_entries.push_back(entry{ _key, _value });
@@ -263,6 +264,7 @@ struct DTestOptionMap
     )
     {
         iterator it = find(_key);
+        // a key already there takes the new value; a new key is appended.
         if (it != m_entries.end())
         {
             it->value = _value;

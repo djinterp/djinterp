@@ -22,13 +22,13 @@
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests_carriers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "option_set_compare_tests.hpp"
+#include "option_set_compare_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -50,17 +50,18 @@ bool carriers_value_absent()
 }
 
 // carriers_value_present
-//   DValuePresent<V> carries the value and its type: has_value true, value == V,
-// value_type == decltype(V).
+//   DValuePresent<V> carries the value and its type: has_value true,
+// value == V, value_type == decltype(V).
 bool carriers_value_present()
 {
     constexpr bool ok =
-        DValuePresent<5>::has_value                                            &&
-        (DValuePresent<5>::value == 5)                                         &&
-        std::is_same<DValuePresent<5>::value_type, int>::value                 &&
+        DValuePresent<5>::has_value &&
+        (DValuePresent<5>::value == 5) &&
+        std::is_same<DValuePresent<5>::value_type, int>::value &&
         std::is_same<DValuePresent<'x'>::value_type, char>::value;
 
-    static_assert(ok, "value_present<V>: has_value, value == V, value_type == decltype(V)");
+    static_assert(ok,
+                  "value_present<V>: has_value, value == V, value_type == decltype(V)");
     return ok;
 }
 
@@ -72,14 +73,15 @@ bool carriers_value_present()
 bool carriers_carrier_eq()
 {
     constexpr bool ok =
-        ic::carrier_eq<DValueAbsent, DValueAbsent>::value                      &&
-        ic::carrier_eq<DValuePresent<5>, DValuePresent<5>>::value              &&
-        !ic::carrier_eq<DValuePresent<5>, DValuePresent<6>>::value             &&
-        !ic::carrier_eq<DValueAbsent, DValuePresent<5>>::value                 &&
-        !ic::carrier_eq<DValuePresent<5>, DValueAbsent>::value                 &&
+        ic::carrier_eq<DValueAbsent, DValueAbsent>::value &&
+        ic::carrier_eq<DValuePresent<5>, DValuePresent<5>>::value &&
+        !ic::carrier_eq<DValuePresent<5>, DValuePresent<6>>::value &&
+        !ic::carrier_eq<DValueAbsent, DValuePresent<5>>::value &&
+        !ic::carrier_eq<DValuePresent<5>, DValueAbsent>::value &&
         ic::carrier_eq<DValuePresent<5>, DValuePresent<5u>>::value;
 
-    static_assert(ok, "carrier_eq: absent==absent; present==present iff values match; value-based");
+    static_assert(ok,
+                  "carrier_eq: absent==absent; present==present iff values match; value-based");
     return ok;
 }
 
@@ -90,7 +92,8 @@ bool carriers_carrier_eq()
 {
     ::djinterp::test::DBlockSpec b;
     b.name       = "IV. value carriers";
-    b.descriptor = "value_absent / value_present and structural carrier_eq (value-based)";
+    b.descriptor =
+        "value_absent / value_present and structural carrier_eq (value-based)";
     b.tests = {
         { "carriers_value_absent",
           "value_absent::has_value == false",

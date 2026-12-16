@@ -15,40 +15,41 @@
 *                           spec tuples, emitted DOptionSet<...> types, and slot
 *                           value tuples.
 *
-*   Everything in option_generator.hpp lives behind D_ENV_LANG_IS_CPP20_OR_HIGHER
-* (auto-NTTP packs, requires-distinguished partial specializations, class-type
-* NTTPs for string values), so the header self-suppresses below C++20.  Each
-* section's block body is therefore gated to C++20 and emits an empty block
-* below it; the declarations, this enum, and same/same_v stay standard-agnostic.
+*   Everything in option_generator.hpp lives behind
+* D_ENV_LANG_IS_CPP20_OR_HIGHER (auto-NTTP packs, requires-distinguished partial
+* specializations, class-type NTTPs for string values), so the header
+* self-suppresses below C++20.  Each section's block body is therefore gated to
+* C++20 and emits an empty block below it; the declarations, this enum, and
+* same/same_v stay standard-agnostic.
 *
-*   fixed_string is pulled in directly (option_generator.hpp does not include it)
-* so the fixtures can author a class-type NTTP string value, exercising the
+*   fixed_string is pulled in directly (option_generator.hpp does not include
+* it) so the fixtures can author a class-type NTTP string value, exercising the
 * remove_cvref path in DKvSpec and the field<fixed_string<N>> emission.
 *
 *
 * path:      /tests/djinterp/cpp/option/option_generator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_OPTION_GENERATOR_TESTS_
 #define DJINTERP_OPTION_GENERATOR_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <string_view>
-#include <tuple>
-#include <type_traits>
+#include <string_view>  // std::string_view, for the sections
+#include <tuple>        // std::tuple, for the sections
+#include <type_traits>  // std::false_type, std::true_type
 // djinterp
 // djinterp [test] - framework runner
-// djinterp [option] - the header under test (pulls in option.hpp + option_set.hpp)
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
+// djinterp [option] - the header under test (pulls in option.hpp +
+// option_set.hpp)
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DTest's specs and runners
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/option/option_generator.hpp"
+#include "../../../../inc/djinterp/cpp/option/option_generator.hpp"  // the header under test
 #endif  // !DTEST_SPEC_MODE
 // djinterp [meta] - class-type NTTP string carrier for the fixtures
-#include "../../../../inc/djinterp/cpp/meta/fixed_string.hpp"
+#include "../../../../inc/djinterp/cpp/meta/fixed_string.hpp"  // DFixedString
 
 NS_DJINTERP
 NS_TESTING

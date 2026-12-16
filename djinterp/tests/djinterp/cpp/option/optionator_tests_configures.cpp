@@ -12,11 +12,11 @@
 * path:      /tests/djinterp/cpp/option/optionator_tests_configures.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
-#include "./optionator_tests.hpp"
+#include "./optionator_tests.hpp"  // suite header
 
 
 NS_DJINTERP
@@ -26,7 +26,8 @@ NS_TESTING
 {
     ::djinterp::test::DBlockSpec block;
     block.name       = "I.  configures";
-    block.descriptor = "is_configurable_stage: adapter presence via completeness";
+    block.descriptor =
+        "is_configurable_stage: adapter presence via completeness";
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -35,7 +36,8 @@ NS_TESTING
         "a tag with a source adapter is configurable",
         []() -> bool
         {
-            constexpr bool ok = ::djinterp::is_configurable_stage<DSrcTag>::value;
+            constexpr bool ok =
+                ::djinterp::is_configurable_stage<DSrcTag>::value;
             static_assert(ok, "src_tag is configurable");
             return ok;
         } });
@@ -58,7 +60,8 @@ NS_TESTING
         "the runtime-argument source tag is configurable too",
         []() -> bool
         {
-            constexpr bool ok = ::djinterp::is_configurable_stage<DCountTag>::value;
+            constexpr bool ok =
+                ::djinterp::is_configurable_stage<DCountTag>::value;
             static_assert(ok, "count_tag is configurable");
             return ok;
         } });
@@ -68,7 +71,8 @@ NS_TESTING
         "a tag with no configures<> specialization is NOT configurable",
         []() -> bool
         {
-            constexpr bool ok = !::djinterp::is_configurable_stage<DUnconfiguredTag>::value;
+            constexpr bool ok =
+                !::djinterp::is_configurable_stage<DUnconfiguredTag>::value;
             static_assert(ok, "unconfigured_tag is not configurable");
             return ok;
         } });
@@ -79,8 +83,10 @@ NS_TESTING
         []() -> bool
         {
             // both verdicts are plain bool constants (true_type / false_type)
-            constexpr bool yes = ::djinterp::is_configurable_stage<DSrcTag>::value;
-            constexpr bool no  = ::djinterp::is_configurable_stage<DUnconfiguredTag>::value;
+            constexpr bool yes =
+                ::djinterp::is_configurable_stage<DSrcTag>::value;
+            constexpr bool no =
+                ::djinterp::is_configurable_stage<DUnconfiguredTag>::value;
             static_assert(yes && !no, "trait is a bool constant");
             return (yes && !no);
         } });
