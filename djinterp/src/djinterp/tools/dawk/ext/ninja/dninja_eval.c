@@ -1399,6 +1399,7 @@ d_internal_path_list(
     return !_out->failed;
 }
 
+// forward declarations
 /**
  * @brief EdgeEnv's LookupVariable: $in, $in_newline and $out from the edge's
  *        paths; any other name its rule's binding, evaluated in the edge's
@@ -1420,6 +1421,30 @@ d_internal_edge_lookup(
     const char*                  _name,
     size_t                       _length,
     struct dj_internal_buffer*   _out
+);
+
+/**
+ * @brief Takes a file, statement by statement, in a scope; the file is kept,
+ *        its text taken.
+ *
+ * @note A refusal the reader made is reported once what came before it has been
+ *       taken.
+ *
+ * @param[in,out] _graph   the build being loaded.
+ * @param[in]     _path    the file's path.
+ * @param[in,out] _text    its text, taken.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @param[in]     _env     the scope's index.
+ * @return true when taken; false otherwise, the build failed.
+ */
+static
+bool
+d_internal_load_file(
+    struct dj_ninja_graph* _graph,
+    const char*            _path,
+    char*                  _text,
+    size_t                 _length,
+    size_t                 _env
 );
 
 /**
@@ -1953,30 +1978,6 @@ d_internal_depth(
 //==============================================================================
 // 7.  STATEMENTS
 //==============================================================================
-
-/**
- * @brief Takes a file, statement by statement, in a scope; the file is kept,
- *        its text taken.
- *
- * @note A refusal the reader made is reported once what came before it has been
- *       taken.
- *
- * @param[in,out] _graph   the build being loaded.
- * @param[in]     _path    the file's path.
- * @param[in,out] _text    its text, taken.
- * @param[in]     _length  the length of `_text`, in bytes.
- * @param[in]     _env     the scope's index.
- * @return true when taken; false otherwise, the build failed.
- */
-static
-bool
-d_internal_load_file(
-    struct dj_ninja_graph* _graph,
-    const char*            _path,
-    char*                  _text,
-    size_t                 _length,
-    size_t                 _env
-);
 
 /**
  * @brief A path evaluated and made canonical; NULL, the build failed, for one

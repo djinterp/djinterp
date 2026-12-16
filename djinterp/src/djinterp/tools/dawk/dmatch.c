@@ -281,6 +281,7 @@ d_internal_position(
     return;
 }
 
+// forward declarations
 /**
  * @brief Whether a relative selector, anchored at a node, finds a match.
  *

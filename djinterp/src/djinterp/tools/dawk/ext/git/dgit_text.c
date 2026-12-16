@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // corresponding header
 // std
@@ -3128,6 +3128,7 @@ static const struct dj_internal_class dj_internal_classes[] =
 //   past it, the pattern and text moved.
 #define D_INTERNAL_GO_ON 2
 
+// forward declarations
 /**
  * @brief Git's dowild, from the pattern at `_p` and the text at `_t`.
  *

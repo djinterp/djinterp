@@ -1068,6 +1068,7 @@ d_internal_add_job(
 
 // the definitions of a paragraph, and the leaves that hold inline content,
 // are read by what follows, as it is declared
+// forward declarations
 /**
  * @brief Takes the definitions from the start of a paragraph.
  *

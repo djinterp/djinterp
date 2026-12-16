@@ -1317,6 +1317,7 @@ d_internal_find_close_tag(
     return D_WIKI_NONE;
 }
 
+// forward declarations
 /**
  * @brief A `<` the preprocessor reads at `_at`: a comment, a tag it drops, or
  *        an extension tag's element.
@@ -1337,6 +1338,28 @@ d_internal_angle(
     size_t                 _at,
     size_t                 _end,
     size_t                 _depth
+);
+
+/**
+ * @brief Writes what wikitext of a stream shows, `_from` to `_to`: links as
+ *        their labels, templates as nothing, emphasis' apostrophes, the HTML
+ *        tags the sanitizer keeps, magic words and marks gone, references read;
+ *        another tag is text.
+ *
+ * @param[in]     _stream  the stream.
+ * @param[in]     _from    where to start.
+ * @param[in]     _to      where to stop.
+ * @param[in,out] _out     the buffer written to.
+ *
+ * Long as a dispatch on what the byte read begins is.
+ */
+static
+void
+d_internal_plain(
+    const struct dj_internal_stream* _stream,
+    size_t                           _from,
+    size_t                           _to,
+    struct dj_wiki_buffer*           _out
 );
 
 /**
@@ -3397,28 +3420,6 @@ d_internal_compare_offsets(
 //==============================================================================
 // 5.  PLAIN TEXT
 //==============================================================================
-
-/**
- * @brief Writes what wikitext of a stream shows, `_from` to `_to`: links as
- *        their labels, templates as nothing, emphasis' apostrophes, the HTML
- *        tags the sanitizer keeps, magic words and marks gone, references read;
- *        another tag is text.
- *
- * @param[in]     _stream  the stream.
- * @param[in]     _from    where to start.
- * @param[in]     _to      where to stop.
- * @param[in,out] _out     the buffer written to.
- *
- * Long as a dispatch on what the byte read begins is.
- */
-static
-void
-d_internal_plain(
-    const struct dj_internal_stream* _stream,
-    size_t                           _from,
-    size_t                           _to,
-    struct dj_wiki_buffer*           _out
-);
 
 
 //==============================================================================

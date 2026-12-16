@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/dawk/dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
@@ -90,6 +90,7 @@ struct dj_internal_parser
     static char dj_internal_error[256];
 #endif
 
+// forward declarations
 /**
  * @brief Parses an expression, assignment included.
  *

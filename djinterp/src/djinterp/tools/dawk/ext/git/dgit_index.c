@@ -3801,6 +3801,7 @@ d_internal_name_of(
     return !_out->shown.failed;
 }
 
+// forward declarations
 /**
  * @brief Shows an untracked directory file by file.
  *
@@ -3815,6 +3816,25 @@ d_internal_scan_all(
     struct dj_internal_untracked* _walk,
     const char*                   _directory,
     bool                          _ignored
+);
+
+/**
+ * @brief Finds whether an untracked directory status shows whole holds anything
+ *        untracked, its ignored - collapsed as git collapses them - noted.
+ *
+ * @param[in,out] _walk       the walk; its lines added to.
+ * @param[in]     _directory  the directory's path from the top.
+ * @param[in,out] _ignored    the ignored found; added to.
+ * @param[out]    _out_found  receives whether anything untracked is there.
+ * @return true when done; false when memory runs out.
+ */
+static
+bool
+d_internal_scan_collapsed(
+    struct dj_internal_untracked* _walk,
+    const char*                   _directory,
+    struct dj_git_status*         _ignored,
+    bool*                         _out_found
 );
 
 /**
@@ -3957,25 +3977,6 @@ d_internal_scan_all(
 
     return went;
 }
-
-/**
- * @brief Finds whether an untracked directory status shows whole holds anything
- *        untracked, its ignored - collapsed as git collapses them - noted.
- *
- * @param[in,out] _walk       the walk; its lines added to.
- * @param[in]     _directory  the directory's path from the top.
- * @param[in,out] _ignored    the ignored found; added to.
- * @param[out]    _out_found  receives whether anything untracked is there.
- * @return true when done; false when memory runs out.
- */
-static
-bool
-d_internal_scan_collapsed(
-    struct dj_internal_untracked* _walk,
-    const char*                   _directory,
-    struct dj_git_status*         _ignored,
-    bool*                         _out_found
-);
 
 /**
  * @brief One name of an untracked directory status shows whole: an ignored one

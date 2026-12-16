@@ -309,6 +309,16 @@ d_internal_resolve_path(
                            _path);
 }
 
+// dj_internal_raw_object
+//   struct: an object's type and bytes, allocated.
+struct dj_internal_raw_object
+{
+    enum dj_git_object_type type;
+    uint8_t*                data;
+    size_t                  size;
+};
+
+// forward declarations
 /**
  * @brief Adds the stores an objects directory's info/alternates names, and
  *        theirs, no deeper than git goes.
@@ -325,6 +335,45 @@ d_internal_alternates(
     struct dj_git_repo* _repo,
     const char*         _objects,
     unsigned            _depth
+);
+
+/**
+ * @brief An object, by name, from the first store that has it: loose there,
+ *        then in each of its packs.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _oid   the object's name.
+ * @param[out]    _out   receives the object.
+ * @return true when read; false when no store has it, or it is unsound, the
+ *         repository saying why.
+ */
+static
+bool
+d_internal_read_any(
+    struct dj_git_repo*            _repo,
+    const struct dj_git_oid*       _oid,
+    struct dj_internal_raw_object* _out
+);
+
+/**
+ * @brief The object at a place in a pack: its deltas walked back, place by
+ *        place, to a base, then applied outward.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _store   the store's index.
+ * @param[in]     _pack    the pack's index in its store.
+ * @param[in]     _offset  the object's place in the pack.
+ * @param[out]    _out     receives the object.
+ * @return true when read; false otherwise, the repository saying why.
+ */
+static
+bool
+d_internal_packed_at(
+    struct dj_git_repo*            _repo,
+    size_t                         _store,
+    size_t                         _pack,
+    uint64_t                       _offset,
+    struct dj_internal_raw_object* _out
 );
 
 /**
@@ -1122,15 +1171,6 @@ struct dj_internal_entry
     struct dj_git_oid base_oid;
 };
 
-// dj_internal_raw_object
-//   struct: an object's type and bytes, allocated.
-struct dj_internal_raw_object
-{
-    enum dj_git_object_type type;
-    uint8_t*                data;
-    size_t                  size;
-};
-
 /**
  * @brief An object's header at a place in a pack: its type and size, the size
  *        seven bits a byte after the first four; then a delta's base - a place
@@ -1654,45 +1694,6 @@ d_internal_cache_keep(
 
     return;
 }
-
-/**
- * @brief An object, by name, from the first store that has it: loose there,
- *        then in each of its packs.
- *
- * @param[in,out] _repo  the repository.
- * @param[in]     _oid   the object's name.
- * @param[out]    _out   receives the object.
- * @return true when read; false when no store has it, or it is unsound, the
- *         repository saying why.
- */
-static
-bool
-d_internal_read_any(
-    struct dj_git_repo*            _repo,
-    const struct dj_git_oid*       _oid,
-    struct dj_internal_raw_object* _out
-);
-
-/**
- * @brief The object at a place in a pack: its deltas walked back, place by
- *        place, to a base, then applied outward.
- *
- * @param[in,out] _repo    the repository.
- * @param[in]     _store   the store's index.
- * @param[in]     _pack    the pack's index in its store.
- * @param[in]     _offset  the object's place in the pack.
- * @param[out]    _out     receives the object.
- * @return true when read; false otherwise, the repository saying why.
- */
-static
-bool
-d_internal_packed_at(
-    struct dj_git_repo*            _repo,
-    size_t                         _store,
-    size_t                         _pack,
-    uint64_t                       _offset,
-    struct dj_internal_raw_object* _out
-);
 
 /**
  * @brief The base a delta needs: back along its pack, or named anywhere.

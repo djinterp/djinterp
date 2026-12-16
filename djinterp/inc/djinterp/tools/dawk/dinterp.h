@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/tools/dawk/dinterp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -91,6 +91,10 @@ TABLE OF CONTENTS
 extern "C"
 {
 #endif  // __cplusplus
+
+// forward declarations
+struct dj_awk_source;
+struct dj_awk_host_function;
 
 
 //==============================================================================
@@ -134,9 +138,6 @@ struct dj_awk_interp;
 // on; it returns false to stop the run.
 typedef bool
 (*dj_awk_fn_poll)(void* _user);
-
-struct dj_awk_source;
-struct dj_awk_host_function;
 
 // 1.2    Output
 //------------------------------------------------------------------------------

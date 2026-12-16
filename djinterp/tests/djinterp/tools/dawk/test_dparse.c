@@ -25,6 +25,7 @@ static int    dj_internal_failed    = 0;
 static char   dj_internal_out[4096];
 static size_t dj_internal_used;
 
+// forward declarations
 /**
  * @brief Appends formatted text to the rendering buffer.
  *
@@ -35,6 +36,17 @@ void
 d_tests_emit(
     const char* _format,
     ...
+);
+
+/**
+ * @brief Renders one node in the parenthesised form the expectations use.
+ *
+ * @param[in] _node  the node to render; may be NULL.
+ */
+static
+void
+d_tests_show(
+    struct dj_awk_node* _node
 );
 
 /*
@@ -70,17 +82,6 @@ d_tests_emit(
 
     return;
 }
-
-/**
- * @brief Renders one node in the parenthesised form the expectations use.
- *
- * @param[in] _node  the node to render; may be NULL.
- */
-static
-void
-d_tests_show(
-    struct dj_awk_node* _node
-);
 
 /**
  * @brief Renders a node's variadic children, separated.

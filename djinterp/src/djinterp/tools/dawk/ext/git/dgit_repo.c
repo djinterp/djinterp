@@ -1404,6 +1404,7 @@ struct dj_internal_source
     bool              included;
 };
 
+// forward declarations
 /**
  * @brief Reads a file's text as git reads it, each setting kept and its
  *        includes followed in its place.
@@ -1424,6 +1425,73 @@ d_internal_load_text(
     const struct dj_internal_source* _source,
     const char*                      _text,
     size_t                           _length
+);
+
+/**
+ * @brief Reads every scope's settings, in git's order.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @return true when read; false otherwise, the repository saying why.
+ *
+ * The system's - unless GIT_CONFIG_NOSYSTEM - the user's, the repository's, the
+ * work tree's when extensions.worktreeConfig is set, and the command's.
+ */
+static
+bool
+d_internal_load_all(
+    struct dj_internal_loader* _loader
+);
+
+/**
+ * @brief Reads a revision without a path, as git's get_oid_1 reads one.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _name    the revision.
+ * @param[in]     _length  its length.
+ * @param[out]    _out     receives the object's name.
+ * @return true when it names an object; false otherwise, the repository saying
+ *         why.
+ *
+ * ~n and ^n off its end, then ^{...}, then a name, a describe's, a prefix in
+ * hex.
+ */
+static
+bool
+d_internal_rev_part(
+    struct dj_git_repo* _repo,
+    const char*         _name,
+    size_t              _length,
+    struct dj_git_oid*  _out
+);
+
+/**
+ * @brief The branch the nth checkout before this one left, @{-n}.
+ *
+ * @param[in] _repo  the repository.
+ * @param[in] _nth   n, from 1.
+ * @return the branch, for the caller to free; NULL for none.
+ */
+static
+char*
+d_internal_prior_checkout(
+    const struct dj_git_repo* _repo,
+    unsigned long             _nth
+);
+
+/**
+ * @brief Reads text that is all decimal digits.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  its length.
+ * @param[out] _out     receives the number.
+ * @return true when it is; false otherwise.
+ */
+static
+bool
+d_internal_digits(
+    const char*    _text,
+    size_t         _length,
+    unsigned long* _out
 );
 
 /**
@@ -1934,21 +2002,6 @@ d_internal_by_branch(
 
     return holds;
 }
-
-/**
- * @brief Reads every scope's settings, in git's order.
- *
- * @param[in,out] _loader  the settings being read.
- * @return true when read; false otherwise, the repository saying why.
- *
- * The system's - unless GIT_CONFIG_NOSYSTEM - the user's, the repository's, the
- * work tree's when extensions.worktreeConfig is set, and the command's.
- */
-static
-bool
-d_internal_load_all(
-    struct dj_internal_loader* _loader
-);
 
 /**
  * @brief Every remote's URL, read by a pass of its own that follows every
@@ -4483,58 +4536,6 @@ d_internal_short(
                                   _length,
                                   _out);
 }
-
-/**
- * @brief Reads a revision without a path, as git's get_oid_1 reads one.
- *
- * @param[in,out] _repo    the repository.
- * @param[in]     _name    the revision.
- * @param[in]     _length  its length.
- * @param[out]    _out     receives the object's name.
- * @return true when it names an object; false otherwise, the repository saying
- *         why.
- *
- * ~n and ^n off its end, then ^{...}, then a name, a describe's, a prefix in
- * hex.
- */
-static
-bool
-d_internal_rev_part(
-    struct dj_git_repo* _repo,
-    const char*         _name,
-    size_t              _length,
-    struct dj_git_oid*  _out
-);
-
-/**
- * @brief The branch the nth checkout before this one left, @{-n}.
- *
- * @param[in] _repo  the repository.
- * @param[in] _nth   n, from 1.
- * @return the branch, for the caller to free; NULL for none.
- */
-static
-char*
-d_internal_prior_checkout(
-    const struct dj_git_repo* _repo,
-    unsigned long             _nth
-);
-
-/**
- * @brief Reads text that is all decimal digits.
- *
- * @param[in]  _text    the text.
- * @param[in]  _length  its length.
- * @param[out] _out     receives the number.
- * @return true when it is; false otherwise.
- */
-static
-bool
-d_internal_digits(
-    const char*    _text,
-    size_t         _length,
-    unsigned long* _out
-);
 
 // dj_internal_reflog_entry
 //   struct: one line of a reflog: the name a ref had, the one it took, and

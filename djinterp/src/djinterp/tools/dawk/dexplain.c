@@ -1541,6 +1541,7 @@ d_internal_settle_program(
 // an instruction ("Add field 2 to total").  Each builds on the others, so the
 // three are declared together.
 
+// forward declarations
 /**
  * @brief A value as a noun phrase.
  *
@@ -1569,6 +1570,60 @@ void
 d_internal_condition(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
+    const struct dj_awk_node*  _node
+);
+
+/**
+ * @brief A statement as an instruction.
+ *
+ * @param[in]     _ex     the explanation being built.
+ * @param[in,out] _t      the text, appended to.
+ * @param[in]     _node   the statement.
+ * @param[in]     _stage  the stage it stands in: before, each, after or a
+ *                        helper.
+ */
+static
+void
+d_internal_instruction(
+    struct dj_awk_explanation* _ex,
+    struct dj_internal_text*   _t,
+    const struct dj_awk_node*  _node,
+    enum dj_awk_explain_stage  _stage
+);
+
+/**
+ * @brief An item for an expression, its phrase its title, and items for its
+ *        parts beneath it.
+ *
+ * @param[in] _ex            the explanation being built.
+ * @param[in] _parent        the parent item's index.
+ * @param[in] _node          the expression.
+ * @param[in] _as_condition  whether it is read as true or false.
+ */
+static
+void
+d_internal_expression_items(
+    struct dj_awk_explanation* _ex,
+    size_t                     _parent,
+    const struct dj_awk_node*  _node,
+    bool                       _as_condition
+);
+
+/**
+ * @brief The items of a statement or of a block's statements, a nested block's
+ *        statements counted as its own and the empty statement as none.
+ *
+ * @note Recursive, as the parser is.
+ *
+ * @param[in] _ex      the explanation being built.
+ * @param[in] _parent  the parent item's index.
+ * @param[in] _node    the statement or block.
+ */
+static
+void
+d_internal_statement_items(
+    struct dj_awk_explanation* _ex,
+    size_t                     _parent,
     const struct dj_awk_node*  _node
 );
 
@@ -3782,24 +3837,6 @@ d_internal_is_counting_loop(
 }
 
 /**
- * @brief A statement as an instruction.
- *
- * @param[in]     _ex     the explanation being built.
- * @param[in,out] _t      the text, appended to.
- * @param[in]     _node   the statement.
- * @param[in]     _stage  the stage it stands in: before, each, after or a
- *                        helper.
- */
-static
-void
-d_internal_instruction(
-    struct dj_awk_explanation* _ex,
-    struct dj_internal_text*   _t,
-    const struct dj_awk_node*  _node,
-    enum dj_awk_explain_stage  _stage
-);
-
-/**
  * @brief An assignment as an instruction: "Set x to 1", "Add field 2 to total",
  *        and the special ones said by what they change.
  *
@@ -4902,24 +4939,6 @@ d_internal_is_condition_child(
 }
 
 /**
- * @brief An item for an expression, its phrase its title, and items for its
- *        parts beneath it.
- *
- * @param[in] _ex            the explanation being built.
- * @param[in] _parent        the parent item's index.
- * @param[in] _node          the expression.
- * @param[in] _as_condition  whether it is read as true or false.
- */
-static
-void
-d_internal_expression_items(
-    struct dj_awk_explanation* _ex,
-    size_t                     _parent,
-    const struct dj_awk_node*  _node,
-    bool                       _as_condition
-);
-
-/**
  * @brief An expression's sentence: what kind of value it is, and its phrase.
  *
  * @param[in]     _ex      the explanation being built.
@@ -5167,24 +5186,6 @@ d_internal_expression_items(
 
     return;
 }
-
-/**
- * @brief The items of a statement or of a block's statements, a nested block's
- *        statements counted as its own and the empty statement as none.
- *
- * @note Recursive, as the parser is.
- *
- * @param[in] _ex      the explanation being built.
- * @param[in] _parent  the parent item's index.
- * @param[in] _node    the statement or block.
- */
-static
-void
-d_internal_statement_items(
-    struct dj_awk_explanation* _ex,
-    size_t                     _parent,
-    const struct dj_awk_node*  _node
-);
 
 /**
  * @brief The item of an if's else arm, "Otherwise:", placed from `else` to the

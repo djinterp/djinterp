@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/dss.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dss.h"  // corresponding header
 // std
@@ -749,6 +749,7 @@ d_internal_string(
 // 3.  PARSING
 //==============================================================================
 
+// forward declarations
 /**
  * @brief Reads one or more terms, appended contiguously, so a run is a first
  *        index and a count.
@@ -762,6 +763,26 @@ static
 bool
 d_internal_value_list(
     struct dj_internal_parser* _parser,
+    uint32_t*                  _out_first,
+    uint32_t*                  _out_count
+);
+
+/**
+ * @brief Reads comma-separated selectors - relative ones, each with an optional
+ *        leading combinator, inside :has() - and stores them as one contiguous
+ *        run.
+ *
+ * @param[in,out] _parser     the parser.
+ * @param[in]     _relative   whether the selectors are relative.
+ * @param[out]    _out_first  receives the first selector's index.
+ * @param[out]    _out_count  receives how many selectors there are.
+ * @return true when read; false otherwise, the parser failed.
+ */
+static
+bool
+d_internal_selector_list(
+    struct dj_internal_parser* _parser,
+    bool                       _relative,
     uint32_t*                  _out_first,
     uint32_t*                  _out_count
 );
@@ -1012,26 +1033,6 @@ d_internal_warn(
 
     return;
 }
-
-/**
- * @brief Reads comma-separated selectors - relative ones, each with an optional
- *        leading combinator, inside :has() - and stores them as one contiguous
- *        run.
- *
- * @param[in,out] _parser     the parser.
- * @param[in]     _relative   whether the selectors are relative.
- * @param[out]    _out_first  receives the first selector's index.
- * @param[out]    _out_count  receives how many selectors there are.
- * @return true when read; false otherwise, the parser failed.
- */
-static
-bool
-d_internal_selector_list(
-    struct dj_internal_parser* _parser,
-    bool                       _relative,
-    uint32_t*                  _out_first,
-    uint32_t*                  _out_count
-);
 
 /**
  * @brief Reads the argument of :nth-child: `odd`, `even`, an integer, or An+B

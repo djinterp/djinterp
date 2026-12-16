@@ -289,6 +289,7 @@ struct dj_internal_place
     #define D_INTERNAL_RS_REGEX 0
 #endif  // D_AWK_STRICT_POSIX
 
+// forward declarations
 /**
  * @brief Evaluates an expression.
  *
