@@ -372,8 +372,7 @@ NS_INTERNAL
                 (std::is_same<Node, typename Facade::node_type>::value),
                 "a node adopts only a node of its own type");
 
-            Node*       node = _child.m_node.get();
-            const Node* above;
+            Node* node = _child.m_node.get();
 
             if ( (!_parent) ||
                  (!node) )
@@ -382,7 +381,7 @@ NS_INTERNAL
             }
 
             // the node would own itself, and never be freed
-            for (above = _parent; above; above = above->parent)
+            for (const Node* above = _parent; above; above = above->parent)
             {
                 if (above == node)
                 {

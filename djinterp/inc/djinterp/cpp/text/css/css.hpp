@@ -2329,7 +2329,7 @@ to_css_color(
     const ::djinterp::DRgb& _c
 )
 {
-    char buf[8];
+    char buf[8];  // filled before it is read
     std::snprintf(buf,
                   sizeof(buf),
                   "#%02x%02x%02x",

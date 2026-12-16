@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/text/output_format.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -150,7 +150,7 @@ write_formatted(
     ...
 ) D_NOEXCEPT
 {
-    va_list args;
+    va_list args;  // filled before it is read
 
     va_start(args,
              _format);

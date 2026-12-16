@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/cpp/text/markup_string_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -1095,7 +1095,7 @@ public:
      */
     std::string render() const
     {
-        context_t   empty_ctx;
+        context_t empty_ctx;
 
         return this->render(empty_ctx);
     }
