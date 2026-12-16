@@ -75,10 +75,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "../../dstring.h"  // dj_string
+#include "../../djinterp.h"               // framework root
+#include "../../dstring.h"                // dj_string
 #include "../../../config/c/util/output/cfg_output_packaging.h"  // D_INTERNAL_OUTPUT_*
-#include "../archive/archive_common.h"  // dj_format_id, dj_archive_options
+#include "../archive/archive_common.h"    // dj_format_id, dj_archive_options
 #include "../compress/compress_common.h"  // dj_codec_id, dj_compress_options
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t

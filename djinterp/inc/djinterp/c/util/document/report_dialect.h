@@ -65,10 +65,10 @@ TABLE OF CONTENTS
 #define DJINTERP_C_UTIL_DOCUMENT_REPORT_DIALECT_H 1
 
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "./document_attributes.h"  // dj_doc_attributes
-#include "./document_renderer.h"  // dj_doc_renderer
-#include "./layout/layout.h"  // dj_layout_node
+#include "../../djinterp.h"             // framework root
+#include "./document_attributes.h"      // dj_doc_attributes
+#include "./document_renderer.h"        // dj_doc_renderer
+#include "./layout/layout.h"            // dj_layout_node
 #include "./layout/layout_interpret.h"  // dj_layout_signature
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t

@@ -78,11 +78,12 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "../../dstring.h"  // dj_string
+#include "../../djinterp.h"                 // framework root
+#include "../../dstring.h"                  // dj_string
 #include "../document/document_template.h"  // dj_doc_template
-#include "./pdf_canvas.h"  // dj_pdf_canvas, dj_pdf_canvas_style
-#include "./pdf_primitives.h"  // dj_pdf_size
+#include "./pdf_canvas.h"                   // dj_pdf_canvas,
+                                            // dj_pdf_canvas_style
+#include "./pdf_primitives.h"               // dj_pdf_size
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 

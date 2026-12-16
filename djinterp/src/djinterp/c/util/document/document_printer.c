@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/util/document/document_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/document/document_printer.h"  // corresponding header
@@ -255,9 +255,9 @@ d_internal_doc_print_html_form(
                                              : D_DOC_FORM_PAIRED;
 }
 
-// d_internal_doc_print_xml
+// dj_internal_doc_print_xml
 //   constant: the XML policy.
-static const struct dj_doc_print_policy d_internal_doc_print_xml =
+static const struct dj_doc_print_policy dj_internal_doc_print_xml =
 {
     d_internal_doc_print_text,
     d_internal_doc_print_attribute,
@@ -265,9 +265,9 @@ static const struct dj_doc_print_policy d_internal_doc_print_xml =
     NULL
 };
 
-// d_internal_doc_print_html
+// dj_internal_doc_print_html
 //   constant: the HTML policy.
-static const struct dj_doc_print_policy d_internal_doc_print_html =
+static const struct dj_doc_print_policy dj_internal_doc_print_html =
 {
     d_internal_doc_print_text,
     d_internal_doc_print_attribute,
@@ -275,9 +275,9 @@ static const struct dj_doc_print_policy d_internal_doc_print_html =
     NULL
 };
 
-// d_internal_doc_html_voids
+// dj_internal_doc_html_voids
 //   constant: HTML's void elements, as html.hpp classifies them.
-static const char* const d_internal_doc_html_voids[] =
+static const char* const dj_internal_doc_html_voids[] =
 {
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
     "meta", "param", "source", "track", "wbr"
@@ -288,9 +288,9 @@ static const char* const d_internal_doc_html_voids[] =
 // 2.  INTERNAL: THE WALK
 //==============================================================================
 
-// d_internal_doc_printer
+// dj_internal_doc_printer
 //   struct: one print: the tree, the options, the policy and the sink.
-struct d_internal_doc_printer
+struct dj_internal_doc_printer
 {
     const struct dj_doc_writer*        writer;
     const struct dj_doc_print_options* options;
@@ -308,8 +308,8 @@ struct d_internal_doc_printer
  */
 static int32_t
 d_internal_doc_put(
-    const struct d_internal_doc_printer* _printer,
-    const char*                          _text
+    const struct dj_internal_doc_printer* _printer,
+    const char*                           _text
 )
 {
     if (_text == NULL)
@@ -332,8 +332,8 @@ d_internal_doc_put(
  */
 static int32_t
 d_internal_doc_indent(
-    const struct d_internal_doc_printer* _printer,
-    size_t                               _depth
+    const struct dj_internal_doc_printer* _printer,
+    size_t                                _depth
 )
 {
     size_t i = 0u;
@@ -364,7 +364,7 @@ d_internal_doc_indent(
  */
 static int32_t
 d_internal_doc_newline(
-    const struct d_internal_doc_printer* _printer
+    const struct dj_internal_doc_printer* _printer
 )
 {
     if (!_printer->options->pretty)
@@ -391,12 +391,12 @@ d_internal_doc_newline(
  */
 static int32_t
 d_internal_doc_line(
-    const struct d_internal_doc_printer* _printer,
-    const struct dj_doc_node*            _node,
-    size_t                               _depth,
-    const char*                          _lead,
-    const char*                          _tail,
-    int32_t                              _escape
+    const struct dj_internal_doc_printer* _printer,
+    const struct dj_doc_node*             _node,
+    size_t                                _depth,
+    const char*                           _lead,
+    const char*                           _tail,
+    int32_t                               _escape
 )
 {
     int32_t done = 0;
@@ -433,8 +433,8 @@ d_internal_doc_line(
  */
 static int32_t
 d_internal_doc_attributes(
-    const struct d_internal_doc_printer* _printer,
-    const struct dj_doc_node*            _node
+    const struct dj_internal_doc_printer* _printer,
+    const struct dj_doc_node*             _node
 )
 {
     const struct dj_doc_attribute* pair = NULL;
@@ -478,8 +478,8 @@ d_internal_doc_attributes(
  */
 static int32_t
 d_internal_doc_close(
-    const struct d_internal_doc_printer* _printer,
-    const char*                          _name
+    const struct dj_internal_doc_printer* _printer,
+    const char*                           _name
 )
 {
     return d_internal_doc_put(_printer,
@@ -492,9 +492,9 @@ d_internal_doc_close(
 
 static int32_t
 d_internal_doc_print_node(
-    const struct d_internal_doc_printer* _printer,
-    dj_index                             _index,
-    size_t                               _depth
+    const struct dj_internal_doc_printer* _printer,
+    dj_index                              _index,
+    size_t                                _depth
 );
 
 /**
@@ -509,9 +509,9 @@ d_internal_doc_print_node(
  */
 static int32_t
 d_internal_doc_content(
-    const struct d_internal_doc_printer* _printer,
-    const struct dj_doc_node*            _node,
-    size_t                               _depth
+    const struct dj_internal_doc_printer* _printer,
+    const struct dj_doc_node*             _node,
+    size_t                                _depth
 )
 {
     const char* name  = _node->name;
@@ -562,9 +562,9 @@ d_internal_doc_content(
  */
 static int32_t
 d_internal_doc_element(
-    const struct d_internal_doc_printer* _printer,
-    const struct dj_doc_node*            _node,
-    size_t                               _depth
+    const struct dj_internal_doc_printer* _printer,
+    const struct dj_doc_node*             _node,
+    size_t                                _depth
 )
 {
     int32_t empty = 0;
@@ -630,9 +630,9 @@ d_internal_doc_element(
  */
 static int32_t
 d_internal_doc_print_node(
-    const struct d_internal_doc_printer* _printer,
-    dj_index                             _index,
-    size_t                               _depth
+    const struct dj_internal_doc_printer* _printer,
+    dj_index                              _index,
+    size_t                                _depth
 )
 {
     const struct dj_doc_node* node = &_printer->writer->nodes[_index];
@@ -723,7 +723,7 @@ d_doc_print_policy_xml(
     void
 )
 {
-    return &d_internal_doc_print_xml;
+    return &dj_internal_doc_print_xml;
 }
 
 /*
@@ -735,7 +735,7 @@ d_doc_print_policy_html(
     void
 )
 {
-    return &d_internal_doc_print_html;
+    return &dj_internal_doc_print_html;
 }
 
 /*
@@ -747,8 +747,8 @@ d_doc_html_is_void_element(
     const char* _name
 )
 {
-    const size_t count = sizeof(d_internal_doc_html_voids) /
-                         sizeof(d_internal_doc_html_voids[0]);
+    const size_t count = sizeof(dj_internal_doc_html_voids) /
+                         sizeof(dj_internal_doc_html_voids[0]);
     size_t       i     = 0u;
 
     if (_name == NULL)
@@ -759,7 +759,7 @@ d_doc_html_is_void_element(
     for (i = 0u; i < count; ++i)
     {
         if (strcmp(_name,
-                   d_internal_doc_html_voids[i]) == 0)
+                   dj_internal_doc_html_voids[i]) == 0)
         {
             return 1;
         }
@@ -812,8 +812,8 @@ d_doc_print(
     const struct dj_doc_print_sink*    _sink
 )
 {
-    struct d_internal_doc_printer printer  = { NULL, NULL, NULL, NULL };
-    struct dj_doc_print_options   defaults = { NULL, NULL, 0 };
+    struct dj_internal_doc_printer printer  = { NULL, NULL, NULL, NULL };
+    struct dj_doc_print_options    defaults = { NULL, NULL, 0 };
 
     if ( (_sink == NULL) ||
          (_sink->write == NULL) )
@@ -832,7 +832,7 @@ d_doc_print(
     printer.options = (_options != NULL) ? _options
                                          : &defaults;
     printer.policy  = (_policy != NULL) ? _policy
-                                        : &d_internal_doc_print_xml;
+                                        : &dj_internal_doc_print_xml;
     printer.sink    = _sink;
 
     return d_internal_doc_print_node(&printer,

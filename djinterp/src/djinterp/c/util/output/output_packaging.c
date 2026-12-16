@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/util/output/output_packaging.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/output/output_packaging.h"  // corresponding header
 // std
@@ -24,9 +24,9 @@
 //   constant: room for an index spelled in full.
 #define D_INTERNAL_OUTPUT_NUMBER  32u
 
-// d_internal_output_codec_suffixes
+// dj_internal_output_codec_suffixes
 //   the suffixes, indexed by dj_codec_id: codec_suffix's.
-static const char* const d_internal_output_codec_suffixes[] =
+static const char* const dj_internal_output_codec_suffixes[] =
 {
     "", ".deflate", ".zz", ".gz", ".bz2", ".xz", ".zst", ".lz4", ".br"
 };
@@ -167,13 +167,13 @@ d_output_codec_suffix(
     const int index = (int)_codec;
 
     if ( (index < 0) ||
-         ((size_t)index >= (sizeof(d_internal_output_codec_suffixes) /
-                            sizeof(d_internal_output_codec_suffixes[0]))) )
+         ((size_t)index >= (sizeof(dj_internal_output_codec_suffixes) /
+                            sizeof(dj_internal_output_codec_suffixes[0]))) )
     {
         return "";
     }
 
-    return d_internal_output_codec_suffixes[index];
+    return dj_internal_output_codec_suffixes[index];
 }
 
 /*

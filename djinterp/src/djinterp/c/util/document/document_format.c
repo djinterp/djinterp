@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/util/document/document_format.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/document_format.h"  // corresponding header
 // std
@@ -20,25 +20,25 @@
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 
-// d_internal_doc_format_row
+// dj_internal_doc_format_row
 //   struct: a format's token and its extension.
-struct d_internal_doc_format_row
+struct dj_internal_doc_format_row
 {
     const char* name;
     const char* extension;
 };
 
-// d_internal_doc_format_alias
+// dj_internal_doc_format_alias
 //   struct: a token a person writes for a format, and the format.
-struct d_internal_doc_format_alias
+struct dj_internal_doc_format_alias
 {
     const char* token;
     int32_t     format;
 };
 
-// d_internal_doc_formats
+// dj_internal_doc_formats
 //   the catalogue's rows, indexed by format.
-static const struct d_internal_doc_format_row d_internal_doc_formats[] =
+static const struct dj_internal_doc_format_row dj_internal_doc_formats[] =
 {
     { "html",     ".html" },
     { "markdown", ".md"   },
@@ -49,10 +49,10 @@ static const struct d_internal_doc_format_row d_internal_doc_formats[] =
     { "xml",      ".xml"  }
 };
 
-// d_internal_doc_format_aliases
+// dj_internal_doc_format_aliases
 //   the aliases, read after the names.
-static const struct d_internal_doc_format_alias
-    d_internal_doc_format_aliases[] =
+static const struct dj_internal_doc_format_alias
+    dj_internal_doc_format_aliases[] =
 {
     { "txt",   (int32_t)D_DOC_FORMAT_TEXT     },
     { "md",    (int32_t)D_DOC_FORMAT_MARKDOWN },
@@ -108,7 +108,7 @@ d_doc_format_name(
                                ? _format
                                : (int32_t)D_DOC_FORMAT_TEXT;
 
-    return d_internal_doc_formats[format].name;
+    return dj_internal_doc_formats[format].name;
 }
 
 /*
@@ -124,7 +124,7 @@ d_doc_format_extension(
                                ? _format
                                : (int32_t)D_DOC_FORMAT_TEXT;
 
-    return d_internal_doc_formats[format].extension;
+    return dj_internal_doc_formats[format].extension;
 }
 
 /*
@@ -150,22 +150,22 @@ d_doc_format_from_name(
     {
         if (d_internal_doc_format_is(_token,
                                      _length,
-                                     d_internal_doc_formats[f].name))
+                                     dj_internal_doc_formats[f].name))
         {
             return f;
         }
     }
 
     for (a = 0u;
-         a < (sizeof(d_internal_doc_format_aliases) /
-              sizeof(d_internal_doc_format_aliases[0]));
+         a < (sizeof(dj_internal_doc_format_aliases) /
+              sizeof(dj_internal_doc_format_aliases[0]));
          ++a)
     {
         if (d_internal_doc_format_is(_token,
                                      _length,
-                                     d_internal_doc_format_aliases[a].token))
+                                     dj_internal_doc_format_aliases[a].token))
         {
-            return d_internal_doc_format_aliases[a].format;
+            return dj_internal_doc_format_aliases[a].format;
         }
     }
 

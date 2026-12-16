@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/util/document/report_dialect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/document/report_dialect.h"  // corresponding header
@@ -137,10 +137,10 @@ d_internal_report_set(
                 _value);
 }
 
-// d_internal_report_descriptors
+// dj_internal_report_descriptors
 //   constant: the report's constructs, as make_report_signature defines
 // them.
-static const struct dj_layout_descriptor d_internal_report_descriptors[] =
+static const struct dj_layout_descriptor dj_internal_report_descriptors[] =
 {
     {
         D_REPORT_OP_BODY, 0u, 0, 0, 0, "body",
@@ -164,13 +164,13 @@ static const struct dj_layout_descriptor d_internal_report_descriptors[] =
     }
 };
 
-// d_internal_report_signature
+// dj_internal_report_signature
 //   constant: the signature over them.
-static const struct dj_layout_signature d_internal_report_signature =
+static const struct dj_layout_signature dj_internal_report_signature =
 {
-    d_internal_report_descriptors,
-    sizeof(d_internal_report_descriptors) /
-        sizeof(d_internal_report_descriptors[0])
+    dj_internal_report_descriptors,
+    sizeof(dj_internal_report_descriptors) /
+        sizeof(dj_internal_report_descriptors[0])
 };
 
 
@@ -429,7 +429,7 @@ d_report_signature(
     void
 )
 {
-    return &d_internal_report_signature;
+    return &dj_internal_report_signature;
 }
 
 

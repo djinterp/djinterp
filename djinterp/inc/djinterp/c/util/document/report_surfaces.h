@@ -59,11 +59,11 @@ TABLE OF CONTENTS
 #define DJINTERP_C_UTIL_DOCUMENT_REPORT_SURFACES_H 1
 
 // djinterp
-#include "../../djinterp.h"  // framework root
+#include "../../djinterp.h"         // framework root
 #include "./document_attributes.h"  // dj_doc_attributes
 #include "./layout/layout_build.h"  // dj_layout_cursor
 #include "./layout/layout_parse.h"  // dj_layout_grammar
-#include "./report_dialect.h"  // dj_report_op
+#include "./report_dialect.h"       // dj_report_op
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 

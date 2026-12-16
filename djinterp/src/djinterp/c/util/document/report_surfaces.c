@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/util/document/report_surfaces.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/document/report_surfaces.h"  // corresponding header
@@ -48,9 +48,9 @@ d_internal_report_closed(
     return d_layout_cursor_close(_cursor);
 }
 
-// d_internal_report_blocks
+// dj_internal_report_blocks
 //   constant: report_grammar's block keywords, in its order.
-static const struct dj_layout_block_word d_internal_report_blocks[] =
+static const struct dj_layout_block_word dj_internal_report_blocks[] =
 {
     { "cover",     D_REPORT_OP_COVER     },
     { "clearpage", D_REPORT_OP_CLEARPAGE },
@@ -58,22 +58,22 @@ static const struct dj_layout_block_word d_internal_report_blocks[] =
     { "section",   D_REPORT_OP_SECTION   }
 };
 
-// d_internal_report_leaves
+// dj_internal_report_leaves
 //   constant: report_grammar's leaf keywords, in its order.
-static const struct dj_layout_leaf_word d_internal_report_leaves[] =
+static const struct dj_layout_leaf_word dj_internal_report_leaves[] =
 {
     { "content", D_LAYOUT_ATOM_BODY_REF },
     { "table",   D_LAYOUT_ATOM_BODY_REF }
 };
 
-// d_internal_report_grammar
+// dj_internal_report_grammar
 //   constant: the grammar over them, rooted at the body.
-static const struct dj_layout_grammar d_internal_report_grammar =
+static const struct dj_layout_grammar dj_internal_report_grammar =
 {
-    d_internal_report_blocks,
-    sizeof(d_internal_report_blocks) / sizeof(d_internal_report_blocks[0]),
-    d_internal_report_leaves,
-    sizeof(d_internal_report_leaves) / sizeof(d_internal_report_leaves[0]),
+    dj_internal_report_blocks,
+    sizeof(dj_internal_report_blocks) / sizeof(dj_internal_report_blocks[0]),
+    dj_internal_report_leaves,
+    sizeof(dj_internal_report_leaves) / sizeof(dj_internal_report_leaves[0]),
     D_REPORT_OP_BODY,
     "title"
 };
@@ -232,5 +232,5 @@ d_report_grammar(
     void
 )
 {
-    return &d_internal_report_grammar;
+    return &dj_internal_report_grammar;
 }

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/document/document_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/document_template.h"  // corresponding header
 // std
@@ -26,32 +26,32 @@
 // 1.  INTERNAL: BINDINGS
 //==============================================================================
 
-// d_internal_doc_env_kind
+// dj_internal_doc_env_kind
 //   enum: what answers a key: nothing, the caller's bindings, or a scope.
-enum d_internal_doc_env_kind
+enum dj_internal_doc_env_kind
 {
     D_INTERNAL_DOC_ENV_NONE  = 0,
     D_INTERNAL_DOC_ENV_USER  = 1,
     D_INTERNAL_DOC_ENV_SCOPE = 2
 };
 
-// d_internal_doc_env
+// dj_internal_doc_env
 //   struct: the bindings in force: none; the caller's; or a scope, whose
 // item answers `scope.field` and the bindings outside it everything else.
-struct d_internal_doc_env
+struct dj_internal_doc_env
 {
-    int32_t                          kind;
-    const struct dj_doc_bindings*    user;
-    const char*                      scope;
-    size_t                           scope_length;
-    struct dj_doc_bindings           item;
-    const struct d_internal_doc_env* outer;
+    int32_t                           kind;
+    const struct dj_doc_bindings*     user;
+    const char*                       scope;
+    size_t                            scope_length;
+    struct dj_doc_bindings            item;
+    const struct dj_internal_doc_env* outer;
 };
 
-// d_internal_doc_run
+// dj_internal_doc_run
 //   struct: one render: the context, the renderer, two strings for
 // interpolated text and a bag for each call's hints, reused throughout.
-struct d_internal_doc_run
+struct dj_internal_doc_run
 {
     const struct dj_doc_template_context* context;
     const struct dj_doc_renderer*         renderer;
@@ -80,7 +80,7 @@ d_internal_doc_text(
  *        `scope.field`, longer than the prefix, else the bindings outside;
  *        a dj_text_placeholder_fn.
  *
- * @param[in]     _context  the bindings, a struct d_internal_doc_env.
+ * @param[in]     _context  the bindings, a struct dj_internal_doc_env.
  * @param[in]     _key      the key.
  * @param[in]     _length   its length.
  * @param[in,out] _out      the string to append to.
@@ -95,8 +95,8 @@ d_internal_doc_env_lookup(
     struct dj_string* _out
 )
 {
-    const struct d_internal_doc_env* env =
-        (const struct d_internal_doc_env*)_context;
+    const struct dj_internal_doc_env* env =
+        (const struct dj_internal_doc_env*)_context;
     const size_t prefix = env->scope_length + 1u;
 
     if (env->kind == (int32_t)D_INTERNAL_DOC_ENV_USER)
@@ -150,9 +150,9 @@ d_internal_doc_env_lookup(
  */
 static int32_t
 d_internal_doc_interpolate(
-    const struct d_internal_doc_env* _env,
-    const char*                      _source,
-    struct dj_string*                _out
+    const struct dj_internal_doc_env* _env,
+    const char*                       _source,
+    struct dj_string*                 _out
 )
 {
     const char* source = (_source != NULL) ? _source : "";
@@ -430,9 +430,9 @@ d_internal_doc_sequenced(
 
 static int32_t
 d_internal_doc_render(
-    struct d_internal_doc_run*       _run,
-    const struct dj_doc_elements*    _elements,
-    const struct d_internal_doc_env* _env
+    struct dj_internal_doc_run*       _run,
+    const struct dj_doc_elements*     _elements,
+    const struct dj_internal_doc_env* _env
 );
 
 /**
@@ -446,7 +446,7 @@ d_internal_doc_render(
  */
 static int32_t
 d_internal_doc_hints(
-    struct d_internal_doc_run*            _run,
+    struct dj_internal_doc_run*           _run,
     const struct dj_doc_template_element* _element
 )
 {
@@ -480,9 +480,9 @@ d_internal_doc_hints(
  */
 static int32_t
 d_internal_doc_sequence(
-    const struct d_internal_doc_run* _run,
-    const char*                      _name,
-    struct dj_doc_sequence*          _sequence
+    const struct dj_internal_doc_run* _run,
+    const char*                       _name,
+    struct dj_doc_sequence*           _sequence
 )
 {
     memset(_sequence,
@@ -513,11 +513,11 @@ d_internal_doc_sequence(
  */
 static int32_t
 d_internal_doc_scope(
-    struct d_internal_doc_env*            _scope,
+    struct dj_internal_doc_env*           _scope,
     const struct dj_doc_template_element* _element,
     const struct dj_doc_sequence*         _sequence,
     size_t                                _index,
-    const struct d_internal_doc_env*      _outer
+    const struct dj_internal_doc_env*     _outer
 )
 {
     memset(_scope,
@@ -545,14 +545,14 @@ d_internal_doc_scope(
  */
 static int32_t
 d_internal_doc_repeat(
-    struct d_internal_doc_run*            _run,
+    struct dj_internal_doc_run*           _run,
     const struct dj_doc_template_element* _element,
-    const struct d_internal_doc_env*      _env
+    const struct dj_internal_doc_env*     _env
 )
 {
-    struct dj_doc_sequence    sequence;  // filled by the lookup
-    struct d_internal_doc_env scope;     // filled for each item
-    size_t                    i = 0u;
+    struct dj_doc_sequence     sequence;  // filled by the lookup
+    struct dj_internal_doc_env scope;     // filled for each item
+    size_t                     i = 0u;
 
     if (!d_internal_doc_sequence(_run,
                                  _element->sequence,
@@ -591,9 +591,9 @@ d_internal_doc_repeat(
  */
 static int32_t
 d_internal_doc_table_row(
-    struct d_internal_doc_run*            _run,
+    struct dj_internal_doc_run*           _run,
     const struct dj_doc_template_element* _element,
-    const struct d_internal_doc_env*      _row
+    const struct dj_internal_doc_env*     _row
 )
 {
     const struct dj_doc_template_element* column = NULL;
@@ -638,14 +638,14 @@ d_internal_doc_table_row(
  */
 static int32_t
 d_internal_doc_table(
-    struct d_internal_doc_run*            _run,
+    struct dj_internal_doc_run*           _run,
     const struct dj_doc_template_element* _element,
-    const struct d_internal_doc_env*      _env
+    const struct dj_internal_doc_env*     _env
 )
 {
     const struct dj_doc_template_element* column = NULL;
     struct dj_doc_sequence                sequence;  // filled by the lookup
-    struct d_internal_doc_env             row;       // filled for each item
+    struct dj_internal_doc_env            row;       // filled for each item
     size_t                                c = 0u;
     size_t                                i = 0u;
 
@@ -710,9 +710,9 @@ d_internal_doc_table(
  */
 static int32_t
 d_internal_doc_list(
-    struct d_internal_doc_run*            _run,
+    struct dj_internal_doc_run*           _run,
     const struct dj_doc_template_element* _element,
-    const struct d_internal_doc_env*      _env
+    const struct dj_internal_doc_env*     _env
 )
 {
     const struct dj_doc_template_element* item = NULL;
@@ -760,9 +760,9 @@ d_internal_doc_list(
  */
 static int32_t
 d_internal_doc_simple(
-    struct d_internal_doc_run*            _run,
+    struct dj_internal_doc_run*           _run,
     const struct dj_doc_template_element* _element,
-    const struct d_internal_doc_env*      _env
+    const struct dj_internal_doc_env*     _env
 )
 {
     const struct dj_doc_renderer* r = _run->renderer;
@@ -833,9 +833,9 @@ d_internal_doc_simple(
  */
 static int32_t
 d_internal_doc_render(
-    struct d_internal_doc_run*       _run,
-    const struct dj_doc_elements*    _elements,
-    const struct d_internal_doc_env* _env
+    struct dj_internal_doc_run*       _run,
+    const struct dj_doc_elements*     _elements,
+    const struct dj_internal_doc_env* _env
 )
 {
     const struct dj_doc_template_element* e  = NULL;
@@ -1241,8 +1241,8 @@ d_doc_render_elements(
 )
 {
     struct dj_doc_template_context none;  // filled below
-    struct d_internal_doc_run      run;   // filled below
-    struct d_internal_doc_env      env;   // filled below
+    struct dj_internal_doc_run     run;   // filled below
+    struct dj_internal_doc_env     env;   // filled below
     int32_t                        ok = 0;
 
     if ( (_elements == NULL) ||

@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/util/document/markup_document_renderer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/markup_document_renderer.h"  // corresponding header
 // std
@@ -43,10 +43,10 @@
 //   constant: room for a number spelled in full, with "pt" after it.
 #define D_INTERNAL_DOC_MU_NUMBER  48u
 
-// d_internal_doc_mu_hints
+// dj_internal_doc_mu_hints
 //   struct: a call's hints: the hints the renderer sets, read first, over the
 // caller's bag, which may be NULL.
-struct d_internal_doc_mu_hints
+struct dj_internal_doc_mu_hints
 {
     const struct dj_doc_attributes* bag;
     const char*                     keys[D_INTERNAL_DOC_MU_OVERRIDES];
@@ -54,9 +54,9 @@ struct d_internal_doc_mu_hints
     size_t                          count;
 };
 
-// d_internal_doc_mu_vocabulary
+// dj_internal_doc_mu_vocabulary
 //   the standard hints, in the order the XML spelling writes them.
-static const char* const d_internal_doc_mu_vocabulary[] =
+static const char* const dj_internal_doc_mu_vocabulary[] =
 {
     D_DOC_ATTR_STYLE,
     D_DOC_ATTR_ALIGN,
@@ -391,12 +391,12 @@ d_internal_doc_mu_number(
  *
  * @return the hints.
  */
-static struct d_internal_doc_mu_hints
+static struct dj_internal_doc_mu_hints
 d_internal_doc_mu_hints_of(
     const struct dj_doc_attributes* _bag
 )
 {
-    struct d_internal_doc_mu_hints hints;  // filled below
+    struct dj_internal_doc_mu_hints hints;  // filled below
 
     memset(&hints,
            0,
@@ -415,9 +415,9 @@ d_internal_doc_mu_hints_of(
  */
 static void
 d_internal_doc_mu_set(
-    struct d_internal_doc_mu_hints* _hints,
-    const char*                     _key,
-    const char*                     _value
+    struct dj_internal_doc_mu_hints* _hints,
+    const char*                      _key,
+    const char*                      _value
 )
 {
     size_t i = 0u;
@@ -453,8 +453,8 @@ d_internal_doc_mu_set(
  */
 static const char*
 d_internal_doc_mu_find(
-    const struct d_internal_doc_mu_hints* _hints,
-    const char*                           _key
+    const struct dj_internal_doc_mu_hints* _hints,
+    const char*                            _key
 )
 {
     size_t i = 0u;
@@ -490,8 +490,8 @@ d_internal_doc_mu_find(
  */
 static const char*
 d_internal_doc_mu_or(
-    const struct d_internal_doc_mu_hints* _hints,
-    const char*                           _key
+    const struct dj_internal_doc_mu_hints* _hints,
+    const char*                            _key
 )
 {
     const char* value = d_internal_doc_mu_find(_hints,
@@ -514,9 +514,9 @@ d_internal_doc_mu_or(
  */
 static void
 d_internal_doc_mu_attribute(
-    struct dj_doc_markup_renderer*        _mu,
-    const struct d_internal_doc_mu_hints* _hints,
-    const char*                           _key
+    struct dj_doc_markup_renderer*         _mu,
+    const struct dj_internal_doc_mu_hints* _hints,
+    const char*                            _key
 )
 {
     const char* value = d_internal_doc_mu_find(_hints,
@@ -550,20 +550,20 @@ d_internal_doc_mu_attribute(
  */
 static void
 d_internal_doc_mu_plain_attributes(
-    struct dj_doc_markup_renderer*        _mu,
-    const struct d_internal_doc_mu_hints* _hints
+    struct dj_doc_markup_renderer*         _mu,
+    const struct dj_internal_doc_mu_hints* _hints
 )
 {
     size_t i = 0u;
 
     for (i = 0u;
-         i < (sizeof(d_internal_doc_mu_vocabulary) /
-              sizeof(d_internal_doc_mu_vocabulary[0]));
+         i < (sizeof(dj_internal_doc_mu_vocabulary) /
+              sizeof(dj_internal_doc_mu_vocabulary[0]));
          ++i)
     {
         d_internal_doc_mu_attribute(_mu,
                                     _hints,
-                                    d_internal_doc_mu_vocabulary[i]);
+                                    dj_internal_doc_mu_vocabulary[i]);
     }
 
     for (i = 0u; i < _mu->profile.extra_attribute_count; ++i)
@@ -590,10 +590,10 @@ d_internal_doc_mu_plain_attributes(
  */
 static void
 d_internal_doc_mu_html_attribute(
-    struct dj_doc_markup_renderer*        _mu,
-    const struct d_internal_doc_mu_hints* _hints,
-    const char*                           _key,
-    const char*                           _name
+    struct dj_doc_markup_renderer*         _mu,
+    const struct dj_internal_doc_mu_hints* _hints,
+    const char*                            _key,
+    const char*                            _name
 )
 {
     const char* value = d_internal_doc_mu_or(_hints,
@@ -678,11 +678,11 @@ d_internal_doc_mu_declare(
  */
 static void
 d_internal_doc_mu_declare_hint(
-    struct dj_doc_markup_renderer*        _mu,
-    const struct d_internal_doc_mu_hints* _hints,
-    const char*                           _key,
-    const char*                           _property,
-    const char*                           _suffix
+    struct dj_doc_markup_renderer*         _mu,
+    const struct dj_internal_doc_mu_hints* _hints,
+    const char*                            _key,
+    const char*                            _property,
+    const char*                            _suffix
 )
 {
     const char* value = d_internal_doc_mu_or(_hints,
@@ -709,8 +709,8 @@ d_internal_doc_mu_declare_hint(
  */
 static void
 d_internal_doc_mu_css_attributes(
-    struct dj_doc_markup_renderer*        _mu,
-    const struct d_internal_doc_mu_hints* _hints
+    struct dj_doc_markup_renderer*         _mu,
+    const struct dj_internal_doc_mu_hints* _hints
 )
 {
     d_internal_doc_mu_html_attribute(_mu,
@@ -796,8 +796,8 @@ d_internal_doc_mu_css_attributes(
  */
 static void
 d_internal_doc_mu_attributes(
-    struct dj_doc_markup_renderer*        _mu,
-    const struct d_internal_doc_mu_hints* _hints
+    struct dj_doc_markup_renderer*         _mu,
+    const struct dj_internal_doc_mu_hints* _hints
 )
 {
     if (_mu->profile.use_css_style)
@@ -876,9 +876,9 @@ d_internal_doc_mu_newline(
  */
 static void
 d_internal_doc_mu_open_tag(
-    struct dj_doc_markup_renderer*        _mu,
-    const char*                           _name,
-    const struct d_internal_doc_mu_hints* _hints
+    struct dj_doc_markup_renderer*         _mu,
+    const char*                            _name,
+    const struct dj_internal_doc_mu_hints* _hints
 )
 {
     d_internal_doc_mu_out(_mu,
@@ -998,9 +998,9 @@ d_internal_doc_mu_close_open_item(
  */
 static void
 d_internal_doc_mu_open_element(
-    struct dj_doc_markup_renderer*        _mu,
-    const char*                           _name,
-    const struct d_internal_doc_mu_hints* _hints
+    struct dj_doc_markup_renderer*         _mu,
+    const char*                            _name,
+    const struct dj_internal_doc_mu_hints* _hints
 )
 {
     if (_name[0] == '\0')
@@ -1106,13 +1106,13 @@ d_internal_doc_mu_inline_element(
  */
 static void
 d_internal_doc_mu_block(
-    struct dj_doc_markup_renderer*        _mu,
-    const char*                           _name,
-    const char*                           _key,
-    size_t                                _key_length,
-    const char*                           _text,
-    size_t                                _length,
-    const struct d_internal_doc_mu_hints* _hints
+    struct dj_doc_markup_renderer*         _mu,
+    const char*                            _name,
+    const char*                            _key,
+    size_t                                 _key_length,
+    const char*                            _text,
+    size_t                                 _length,
+    const struct dj_internal_doc_mu_hints* _hints
 )
 {
     if (_name[0] == '\0')
@@ -1159,10 +1159,10 @@ d_internal_doc_mu_block(
  */
 static void
 d_internal_doc_mu_void(
-    struct dj_doc_markup_renderer*        _mu,
-    const char*                           _name,
-    const struct d_internal_doc_mu_hints* _hints,
-    int32_t                               _is_void
+    struct dj_doc_markup_renderer*         _mu,
+    const char*                            _name,
+    const struct dj_internal_doc_mu_hints* _hints,
+    int32_t                                _is_void
 )
 {
     if (_name[0] == '\0')
@@ -1355,7 +1355,7 @@ d_internal_doc_mu_begin_document(
 )
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
 
     if (mu->profile.emit_xml_declaration)
     {
@@ -1445,7 +1445,7 @@ d_internal_doc_mu_heading(
 )
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
     char                           name[D_INTERNAL_DOC_MU_NUMBER];  // filled
     const size_t level = (_level < 1u) ? 1u : ( (_level > 6u) ? 6u : _level );
 
@@ -1503,7 +1503,7 @@ d_internal_doc_mu_paragraph(
 )
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
 
     d_internal_doc_mu_block(mu,
                             mu->profile.paragraph_element,
@@ -1541,7 +1541,7 @@ d_internal_doc_mu_key_value(
 )
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
 
     if (mu->profile.kv_element[0] == '\0')
     {
@@ -1598,7 +1598,7 @@ d_internal_doc_mu_rule(
 )
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
 
     d_internal_doc_mu_void(mu,
                            mu->profile.rule_element,
@@ -1625,9 +1625,9 @@ d_internal_doc_mu_space(
     const struct dj_doc_attributes* _attrs
 )
 {
-    struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
-    char                           amount[D_INTERNAL_DOC_MU_NUMBER];  // filled
+    struct dj_doc_markup_renderer*  mu    = d_internal_doc_mu_begin(_context);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
+    char                            amount[D_INTERNAL_DOC_MU_NUMBER];  // filled
 
     if (mu->profile.space_element[0] == '\0')
     {
@@ -1676,7 +1676,7 @@ d_internal_doc_mu_page_break(
 )
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(NULL);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(NULL);
 
     if (mu->profile.page_break_element[0] == '\0')
     {
@@ -1717,7 +1717,7 @@ d_internal_doc_mu_begin_list(
 )
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
     const char* const element = _ordered
                                     ? mu->profile.list_ordered_element
                                     : mu->profile.list_unordered_element;
@@ -1770,7 +1770,7 @@ d_internal_doc_mu_list_item(
 )
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
 
     if (mu->list_count == 0u)
     {
@@ -1845,7 +1845,7 @@ d_internal_doc_mu_begin_table(
 )
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
 
     d_internal_doc_mu_clear_columns(mu);
     mu->in_head = 0;
@@ -1877,8 +1877,8 @@ d_internal_doc_mu_table_column(
 )
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
-    struct d_internal_doc_mu_hints none  = d_internal_doc_mu_hints_of(NULL);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
+    struct dj_internal_doc_mu_hints none  = d_internal_doc_mu_hints_of(NULL);
 
     if (!d_internal_doc_mu_keep_align(mu,
                                       d_internal_doc_mu_or(&hints,
@@ -1925,8 +1925,8 @@ d_internal_doc_mu_begin_row(
 )
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
-    struct d_internal_doc_mu_hints none  = d_internal_doc_mu_hints_of(NULL);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
+    struct dj_internal_doc_mu_hints none  = d_internal_doc_mu_hints_of(NULL);
 
     d_internal_doc_mu_close_head(mu);
 
@@ -1966,7 +1966,7 @@ d_internal_doc_mu_cell(
 )
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
-    struct d_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
+    struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
 
     if ( (!d_doc_attributes_has(_attrs,
                                 D_DOC_ATTR_ALIGN)) &&

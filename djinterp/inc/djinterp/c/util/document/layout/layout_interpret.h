@@ -88,10 +88,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../djinterp.h"       // framework root
 #include "../document_attributes.h"  // dj_doc_attributes
-#include "../document_renderer.h"  // dj_doc_renderer
-#include "./layout.h"  // dj_layout_node, dj_layout_atom
+#include "../document_renderer.h"    // dj_doc_renderer
+#include "./layout.h"                // dj_layout_node, dj_layout_atom
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
