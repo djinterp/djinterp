@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -532,10 +532,9 @@ try_archive(
     const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
-    const DArchiveEntry* first;
-
     // an empty vector must not be indexed; pass a null base with count 0
-    first = _items.empty() ? (const DArchiveEntry*)0 : &_items[0];
+    const DArchiveEntry* first =
+        _items.empty() ? (const DArchiveEntry*)0 : &_items[0];
 
     return internal::archive_create(format_traits<Format>::id(),
                                     first,
@@ -632,11 +631,10 @@ archive(
 )
 {
     byte_blob out;
-    status      s;
 
-    s = try_archive<Format>(_items,
-                            out,
-                            _opt);
+    status s = try_archive<Format>(_items,
+                                   out,
+                                   _opt);
 
     // raise on any non-success status
     if (s != status_ok)
@@ -664,10 +662,9 @@ extract(
 )
 {
     entry_list out;
-    status     s;
 
-    s = try_extract<Format>(_in,
-                            out);
+    status s = try_extract<Format>(_in,
+                                   out);
 
     // raise on any non-success status
     if (s != status_ok)

@@ -36,7 +36,7 @@
 * path:      /src/djinterp/cpp/util/archive/archive.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/util/archive/archive.hpp"  // corresponding header
 // std
@@ -96,7 +96,7 @@ lower_entry(
     const DArchiveEntry& _e
 )
 {
-    dj_archive_entry out;
+    dj_archive_entry out = dj_archive_entry();
 
     out.name.data     = _e.name.empty() ? (const char*)0 : _e.name.data();
     out.name.length   = _e.name.size();
@@ -176,14 +176,10 @@ archive_create(
     byte_blob&             _out
 )
 {
-    std::vector<dj_archive_entry>  lowered;
-    std::vector<unsigned char>     stage;
-    dj_archive_options            opt = _opt.lower();
-    dj_pack_sink                  sink;
-    const dj_archive_entry*       base;
+    std::vector<dj_archive_entry> lowered;
+    std::vector<unsigned char>    stage;
+    dj_archive_options            opt  = _opt.lower();
     std::size_t                   need = 0;
-    std::size_t                   i;
-    status                        s;
 
     _out.clear();
 
@@ -197,21 +193,22 @@ archive_create(
 
     lowered.reserve(_count);
 
-    for (i = 0; i < _count; ++i)
+    for (std::size_t i = 0; i < _count; ++i)
     {
         lowered.push_back(lower_entry(_items[i]));
     }
 
     // an empty vector must not be indexed; pass a null base with count 0
-    base = lowered.empty() ? (const dj_archive_entry*)0 : &lowered[0];
+    const dj_archive_entry* base =
+        lowered.empty() ? (const dj_archive_entry*)0 : &lowered[0];
 
     // the stage: a tar.gz's tar, a ZIP's plans and scratch, so that a ZIP
     // compresses each member once; nothing for the other formats
-    s = d_archive_stage_size(_fmt,
-                             base,
-                             _count,
-                             &opt,
-                             &need);
+    status s = d_archive_stage_size(_fmt,
+                                    base,
+                                    _count,
+                                    &opt,
+                                    &need);
 
     if (s != status_ok)
     {
@@ -219,8 +216,8 @@ archive_create(
     }
 
     stage.resize(need);
-    sink.write   = &entry_sink_write;
-    sink.context = &_out;
+
+    dj_pack_sink sink = { &entry_sink_write, &_out };
 
     return d_archive_create_staged_to_sink(_fmt,
                                            base,
@@ -261,19 +258,17 @@ archive_extract(
 {
     DArchiveOptions               defaults;
     dj_archive_options            opt = defaults.lower();
-    dj_archive_layout             layout;
+    dj_archive_layout             layout;  // filled before it is read
     std::vector<dj_archive_entry> slots;
     std::vector<char>             arena;
-    status                        s;
-    std::size_t                   i;
 
     _out.clear();
 
-    s = d_archive_measure(_fmt,
-                          _in,
-                          _n,
-                          &opt,
-                          &layout);
+    status s = d_archive_measure(_fmt,
+                                 _in,
+                                 _n,
+                                 &opt,
+                                 &layout);
 
     if (s != status_ok)
     {
@@ -305,7 +300,7 @@ archive_extract(
 
     _out.reserve(layout.entry_count);
 
-    for (i = 0; i < layout.entry_count; ++i)
+    for (std::size_t i = 0; i < layout.entry_count; ++i)
     {
         _out.push_back(lift_entry(slots[i]));
     }

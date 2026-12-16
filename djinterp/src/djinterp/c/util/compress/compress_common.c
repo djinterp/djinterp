@@ -39,7 +39,7 @@
 * path:      /src/djinterp/c/util/compress/compress_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // corresponding header
 // std
@@ -262,15 +262,13 @@ d_codec_id_from_name(
     enum dj_codec_id* _out_codec
 )
 {
-    int i;
-
     if ( (_name == NULL) ||
          (_out_codec == NULL) )
     {
         return 0;
     }
 
-    for (i = 0; i < D_CODEC_ID_COUNT; ++i)
+    for (int i = 0; i < D_CODEC_ID_COUNT; ++i)
     {
         if (strcmp(_name,
                    dj_internal_codec_names[i]) == 0)
@@ -480,15 +478,13 @@ d_compress_knob_from_name(
     enum dj_compress_knob* _out_knob
 )
 {
-    int i;
-
     if ( (_name == NULL) ||
          (_out_knob == NULL) )
     {
         return 0;
     }
 
-    for (i = 0; i < D_COMPRESS_KNOB_COUNT; ++i)
+    for (int i = 0; i < D_COMPRESS_KNOB_COUNT; ++i)
     {
         if (strcmp(_name,
                    dj_internal_knob_names[i]) == 0)
@@ -516,8 +512,6 @@ d_compress_options_knob_get(
     enum dj_compress_knob             _knob
 )
 {
-    int32_t value;
-
     if ( (_options == NULL) ||
          ((int)_knob < 0)   ||
          ((int)_knob >= D_COMPRESS_KNOB_COUNT) )
@@ -525,6 +519,7 @@ d_compress_options_knob_get(
         return D_COMPRESS_KNOB_UNSET;
     }
 
+    int32_t value;  // filled before it is read
     memcpy(&value,
            ((const unsigned char*)_options) + d_compress_knob_offset(_knob),
            sizeof(int32_t));
@@ -574,14 +569,12 @@ d_compress_options_init(
     struct dj_compress_options* _options
 )
 {
-    int i;
-
     if (_options == NULL)
     {
         return;
     }
 
-    for (i = 0; i < D_COMPRESS_KNOB_COUNT; ++i)
+    for (int i = 0; i < D_COMPRESS_KNOB_COUNT; ++i)
     {
         (void)d_compress_options_knob_set(_options,
                                           (enum dj_compress_knob)i,
@@ -605,15 +598,13 @@ d_compress_options_equal(
     const struct dj_compress_options* _b
 )
 {
-    int i;
-
     if ( (_a == NULL) ||
          (_b == NULL) )
     {
         return (_a == _b) ? 1 : 0;
     }
 
-    for (i = 0; i < D_COMPRESS_KNOB_COUNT; ++i)
+    for (int i = 0; i < D_COMPRESS_KNOB_COUNT; ++i)
     {
         enum dj_compress_knob k = (enum dj_compress_knob)i;
 
@@ -639,14 +630,12 @@ d_compress_options_are_default(
     const struct dj_compress_options* _options
 )
 {
-    int i;
-
     if (_options == NULL)
     {
         return 0;
     }
 
-    for (i = 0; i < D_COMPRESS_KNOB_COUNT; ++i)
+    for (int i = 0; i < D_COMPRESS_KNOB_COUNT; ++i)
     {
         if (d_compress_options_knob_get(_options,
                                         (enum dj_compress_knob)i) !=
@@ -675,7 +664,6 @@ d_compress_options_diff(
 )
 {
     size_t found = 0;
-    int    i;
 
     if ( (_a == NULL) ||
          (_b == NULL) )
@@ -683,7 +671,7 @@ d_compress_options_diff(
         return 0;
     }
 
-    for (i = 0; i < D_COMPRESS_KNOB_COUNT; ++i)
+    for (int i = 0; i < D_COMPRESS_KNOB_COUNT; ++i)
     {
         enum dj_compress_knob k = (enum dj_compress_knob)i;
 
@@ -1000,14 +988,13 @@ d_compress_options_resolve(
     struct dj_compress_options*       _out
 )
 {
-    struct dj_compress_options work;
-
     if ( (_out == NULL) ||
          (!D_CODEC_ID_IS_VALID(_codec)) )
     {
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
+    struct dj_compress_options work;  // filled before it is read
     if (_in == NULL)
     {
         d_compress_options_init(&work);
@@ -1094,7 +1081,6 @@ d_compress_options_validate(
 {
     size_t n = sizeof(dj_internal_knob_ranges) /
                sizeof(dj_internal_knob_ranges[0]);
-    size_t i;
 
     if (_options == NULL)
     {
@@ -1106,10 +1092,8 @@ d_compress_options_validate(
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
-    for (i = 0; i < n; ++i)
+    for (size_t i = 0; i < n; ++i)
     {
-        int32_t v;
-
         if ( (dj_internal_knob_ranges[i].knob != D_COMPRESS_KNOB_LEVEL) &&
              (!d_internal_codec_owns_knob(_codec,
                                           dj_internal_knob_ranges[i].knob)) )
@@ -1117,7 +1101,8 @@ d_compress_options_validate(
             continue;
         }
 
-        v = d_compress_options_knob_get(_options,
+        int32_t v =
+            d_compress_options_knob_get(_options,
                                         dj_internal_knob_ranges[i].knob);
 
         if (v == D_COMPRESS_KNOB_UNSET)
@@ -1339,9 +1324,8 @@ d_codec_available_list(
 )
 {
     size_t found = 0;
-    int    i;
 
-    for (i = 0; i < D_CODEC_ID_COUNT; ++i)
+    for (int i = 0; i < D_CODEC_ID_COUNT; ++i)
     {
         if (!d_codec_is_available((enum dj_codec_id)i))
         {
@@ -1498,7 +1482,6 @@ d_codec_detect(
     };
 
     size_t n = sizeof(order) / sizeof(order[0]);
-    size_t i;
 
     if ( (_data == NULL) ||
          (_out_codec == NULL) )
@@ -1506,7 +1489,7 @@ d_codec_detect(
         return 0;
     }
 
-    for (i = 0; i < n; ++i)
+    for (size_t i = 0; i < n; ++i)
     {
         if (d_codec_signature_matches(order[i],
                                       _data,
@@ -1542,8 +1525,6 @@ d_pack_crc32(
 {
     const unsigned char* p = (const unsigned char*)_data;
     uint32_t             c = _seed ^ 0xFFFFFFFFu;
-    size_t               i;
-    int                  b;
 
     if ( (p == NULL) ||
          (_size == 0u) )
@@ -1551,11 +1532,11 @@ d_pack_crc32(
         return _seed;
     }
 
-    for (i = 0; i < _size; ++i)
+    for (size_t i = 0; i < _size; ++i)
     {
         c ^= (uint32_t)p[i];
 
-        for (b = 0; b < 8; ++b)
+        for (int b = 0; b < 8; ++b)
         {
             uint32_t mask = (uint32_t)(0u - (c & 1u));
 
@@ -1609,7 +1590,6 @@ d_internal_tee_write(
 )
 {
     struct dj_internal_tee* t = (struct dj_internal_tee*)_context;
-    size_t                  taken;
 
     if ( (t == NULL) ||
          (t->inner.write == NULL) )
@@ -1617,10 +1597,10 @@ d_internal_tee_write(
         return 0;
     }
 
-    taken = t->inner.write(t->inner.context,
-                           _data,
-                           _size);
-    t->total += taken;
+    size_t taken = t->inner.write(t->inner.context,
+                                  _data,
+                                  _size);
+    t->total    += taken;
 
     return taken;
 }
@@ -1639,13 +1619,11 @@ d_internal_tee_bind(
     struct dj_pack_sink     _inner
 )
 {
-    struct dj_pack_sink s;
-
     _tee->inner = _inner;
     _tee->total = 0u;
 
-    s.write   = &d_internal_tee_write;
-    s.context = _tee;
+    struct dj_pack_sink s = { .write   = &d_internal_tee_write,
+                              .context = _tee };
 
     return s;
 }
@@ -1747,12 +1725,7 @@ d_internal_unconst(
     const void* _p
 )
 {
-    union
-    {
-        const void* in;
-        void*       out;
-    }
-    u;
+    union { const void* in; void* out; } u = { 0 };
 
     u.in = _p;
 
@@ -1816,10 +1789,9 @@ static
 int
 d_internal_zlib_default_os(void)
 {
-    unsigned char out[32];
-    z_stream      zs;
-    int           os = D_GZIP_OS_UNKNOWN;
+    int os = D_GZIP_OS_UNKNOWN;
 
+    z_stream zs;  // filled before it is read
     memset(&zs,
            0,
            sizeof(zs));
@@ -1834,8 +1806,9 @@ d_internal_zlib_default_os(void)
         return os;
     }
 
-    zs.next_out  = out;
-    zs.avail_out = (uInt)sizeof(out);
+    unsigned char out[32] = { 0 };
+    zs.next_out           = out;
+    zs.avail_out          = (uInt)sizeof(out);
 
     // an empty gzip stream is 20 bytes; OS is the header's tenth
     if ( (deflate(&zs,
@@ -2070,32 +2043,30 @@ d_internal_zlib_compress(
     const struct dj_gzip_header*      _header
 )
 {
-    static const struct dj_gzip_header none = D_GZIP_HEADER_NONE;
-    unsigned char       stage[D_INTERNAL_COMPRESS_CHUNK];
-    z_stream            zs;
-    gz_header           gh;
-    char*               name   = NULL;
-    enum dj_pack_status status = D_PACK_STATUS_OK;
-    int                 rc;
+    static const struct dj_gzip_header none   = D_GZIP_HEADER_NONE;
+    char*                              name   = NULL;
+    enum dj_pack_status                status = D_PACK_STATUS_OK;
 
+    z_stream zs;  // filled before it is read
     memset(&zs,
            0,
            sizeof(zs));
 
-    rc = deflateInit2(&zs,
-                      (int)d_compress_resolve_level(_codec,
-                                                    d_compress_options_knob_get(
-                                                        _options,
-                                                        D_COMPRESS_KNOB_LEVEL)),
-                      Z_DEFLATED,
-                      d_internal_zlib_window_bits(_codec,
-                                                  _options),
-                      (int)d_compress_options_knob_get(
-                               _options,
-                               D_COMPRESS_KNOB_DEFLATE_MEM_LEVEL),
-                      (int)d_compress_options_knob_get(
-                               _options,
-                               D_COMPRESS_KNOB_DEFLATE_STRATEGY));
+    int rc =
+        deflateInit2(&zs,
+                     (int)d_compress_resolve_level(_codec,
+                                                   d_compress_options_knob_get(
+                                                       _options,
+                                                       D_COMPRESS_KNOB_LEVEL)),
+                     Z_DEFLATED,
+                     d_internal_zlib_window_bits(_codec,
+                                                 _options),
+                     (int)d_compress_options_knob_get(
+                              _options,
+                              D_COMPRESS_KNOB_DEFLATE_MEM_LEVEL),
+                     (int)d_compress_options_knob_get(
+                              _options,
+                              D_COMPRESS_KNOB_DEFLATE_STRATEGY));
 
     if (rc != Z_OK)
     {
@@ -2104,6 +2075,7 @@ d_internal_zlib_compress(
              : D_PACK_STATUS_BACKEND_ERROR;
     }
 
+    gz_header gh;  // filled before it is read
     // gzip always writes its header through zlib's record, so the OS byte is
     // the option set's and not zlib's: with no header asked for, the record
     // is one with no name and no time, which changes that byte and no other
@@ -2127,6 +2099,7 @@ d_internal_zlib_compress(
     zs.next_in  = (Bytef*)d_internal_unconst(_in);
     zs.avail_in = (uInt)_in_size;
 
+    unsigned char stage[D_INTERNAL_COMPRESS_CHUNK];  // filled before it is read
     do
     {
         zs.next_out  = stage;
@@ -2187,21 +2160,18 @@ d_internal_zlib_decompress(
     size_t                 _name_capacity
 )
 {
-    unsigned char       stage[D_INTERNAL_COMPRESS_CHUNK];
-    z_stream            zs;
-    gz_header           gh;
     char                stand_in = '\0';
     size_t              capacity = _name_capacity;
     enum dj_pack_status status   = D_PACK_STATUS_OK;
-    int                 rc;
 
+    z_stream zs;  // filled before it is read
     memset(&zs,
            0,
            sizeof(zs));
 
-    rc = inflateInit2(&zs,
-                      d_internal_zlib_window_bits(_codec,
-                                                  NULL));
+    int rc = inflateInit2(&zs,
+                          d_internal_zlib_window_bits(_codec,
+                                                      NULL));
 
     if (rc != Z_OK)
     {
@@ -2216,6 +2186,7 @@ d_internal_zlib_decompress(
         capacity = (size_t)(uInt)~(uInt)0;
     }
 
+    gz_header gh;  // filled before it is read
     if (_header != NULL)
     {
         d_internal_zlib_get_header(&zs,
@@ -2228,6 +2199,7 @@ d_internal_zlib_decompress(
     zs.next_in  = (Bytef*)d_internal_unconst(_in);
     zs.avail_in = (uInt)_in_size;
 
+    unsigned char stage[D_INTERNAL_COMPRESS_CHUNK];  // filled before it is read
     for (;;)
     {
         zs.next_out  = stage;
@@ -2434,33 +2406,32 @@ d_internal_bzip2_compress(
     struct dj_pack_sink               _sink
 )
 {
-    char                 stage[D_INTERNAL_COMPRESS_CHUNK];
-    bz_stream            bz;
     const unsigned char* next   = (const unsigned char*)_in;
     size_t               left   = _in_size;
     enum dj_pack_status  status = D_PACK_STATUS_OK;
-    int                  rc;
 
+    bz_stream bz;  // filled before it is read
     memset(&bz,
            0,
            sizeof(bz));
 
-    rc = BZ2_bzCompressInit(&bz,
-                            (int)d_compress_options_knob_get(
-                                     _options,
-                                     D_COMPRESS_KNOB_BZIP2_BLOCK_SIZE_100K),
-                            (int)d_compress_options_knob_get(
-                                     _options,
-                                     D_COMPRESS_KNOB_BZIP2_VERBOSITY),
-                            (int)d_compress_options_knob_get(
-                                     _options,
-                                     D_COMPRESS_KNOB_BZIP2_WORK_FACTOR));
+    int rc = BZ2_bzCompressInit(&bz,
+                                (int)d_compress_options_knob_get(
+                                         _options,
+                                         D_COMPRESS_KNOB_BZIP2_BLOCK_SIZE_100K),
+                                (int)d_compress_options_knob_get(
+                                         _options,
+                                         D_COMPRESS_KNOB_BZIP2_VERBOSITY),
+                                (int)d_compress_options_knob_get(
+                                         _options,
+                                         D_COMPRESS_KNOB_BZIP2_WORK_FACTOR));
 
     if (rc != BZ_OK)
     {
         return d_internal_bzip2_status(rc);
     }
 
+    char stage[D_INTERNAL_COMPRESS_CHUNK];  // filled before it is read
     for (;;)
     {
         d_internal_bzip2_feed(&bz,
@@ -2516,26 +2487,25 @@ d_internal_bzip2_decompress(
     struct dj_pack_sink _sink
 )
 {
-    char                 stage[D_INTERNAL_COMPRESS_CHUNK];
-    bz_stream            bz;
     const unsigned char* next   = (const unsigned char*)_in;
     size_t               left   = _in_size;
     enum dj_pack_status  status = D_PACK_STATUS_OK;
-    int                  rc;
 
+    bz_stream bz;  // filled before it is read
     memset(&bz,
            0,
            sizeof(bz));
 
-    rc = BZ2_bzDecompressInit(&bz,
-                              0,
-                              0);
+    int rc = BZ2_bzDecompressInit(&bz,
+                                  0,
+                                  0);
 
     if (rc != BZ_OK)
     {
         return d_internal_bzip2_status(rc);
     }
 
+    char stage[D_INTERNAL_COMPRESS_CHUNK];  // filled before it is read
     for (;;)
     {
         d_internal_bzip2_feed(&bz,
@@ -2710,8 +2680,6 @@ d_internal_xz_encoder(
     const struct dj_compress_options* _options
 )
 {
-    lzma_options_lzma lz;
-    lzma_filter       filters[2];
     lzma_mode         mode   = LZMA_MODE_NORMAL;
     lzma_match_finder mf     = LZMA_MF_BT4;
     uint32_t          scalar = 0u;
@@ -2736,6 +2704,7 @@ d_internal_xz_encoder(
         return D_PACK_STATUS_UNSUPPORTED;
     }
 
+    lzma_options_lzma lz;  // filled before it is read
     if (lzma_lzma_preset(&lz,
                          preset))
     {
@@ -2788,10 +2757,11 @@ d_internal_xz_encoder(
         return (rc == LZMA_OK) ? D_PACK_STATUS_OK : d_internal_xz_status(rc);
     }
 
-    filters[0].id      = LZMA_FILTER_LZMA2;
-    filters[0].options = &lz;
-    filters[1].id      = LZMA_VLI_UNKNOWN;
-    filters[1].options = NULL;
+    lzma_filter filters[2] = { 0 };
+    filters[0].id          = LZMA_FILTER_LZMA2;
+    filters[0].options     = &lz;
+    filters[1].id          = LZMA_VLI_UNKNOWN;
+    filters[1].options     = NULL;
 
     const lzma_ret rc = lzma_stream_encoder(_strm,
                                             filters,
@@ -2821,12 +2791,12 @@ d_internal_xz_run(
     struct dj_pack_sink _sink
 )
 {
-    uint8_t             stage[D_INTERNAL_COMPRESS_CHUNK];
     enum dj_pack_status status = D_PACK_STATUS_OK;
 
     _strm->next_in  = (const uint8_t*)_in;
     _strm->avail_in = _in_size;
 
+    uint8_t stage[D_INTERNAL_COMPRESS_CHUNK];  // filled before it is read
     for (;;)
     {
         _strm->next_out  = stage;
@@ -3018,13 +2988,12 @@ d_internal_brotli_compress(
         { D_COMPRESS_KNOB_BROTLI_MODE,         BROTLI_PARAM_MODE },
         { D_COMPRESS_KNOB_BROTLI_LARGE_WINDOW, BROTLI_PARAM_LARGE_WINDOW }
     };
-    uint8_t               stage[D_INTERNAL_COMPRESS_CHUNK];
-    BrotliEncoderState*   state  = BrotliEncoderCreateInstance(NULL,
-                                                               NULL,
-                                                               NULL);
-    const uint8_t*        next   = (const uint8_t*)_in;
-    size_t                left   = _in_size;
-    enum dj_pack_status   status = D_PACK_STATUS_OK;
+    BrotliEncoderState* state  = BrotliEncoderCreateInstance(NULL,
+                                                             NULL,
+                                                             NULL);
+    const uint8_t*      next   = (const uint8_t*)_in;
+    size_t              left   = _in_size;
+    enum dj_pack_status status = D_PACK_STATUS_OK;
 
     if (state == NULL)
     {
@@ -3047,6 +3016,7 @@ d_internal_brotli_compress(
         }
     }
 
+    uint8_t stage[D_INTERNAL_COMPRESS_CHUNK];  // filled before it is read
     do
     {
         uint8_t* out  = stage;
@@ -3128,7 +3098,6 @@ d_internal_brotli_decompress(
     struct dj_pack_sink _sink
 )
 {
-    uint8_t             stage[D_INTERNAL_COMPRESS_CHUNK];
     BrotliDecoderState* state  = BrotliDecoderCreateInstance(NULL,
                                                              NULL,
                                                              NULL);
@@ -3145,6 +3114,7 @@ d_internal_brotli_decompress(
                                     BROTLI_DECODER_PARAM_LARGE_WINDOW,
                                     1u);
 
+    uint8_t stage[D_INTERNAL_COMPRESS_CHUNK];  // filled before it is read
     for (;;)
     {
         uint8_t* out  = stage;
@@ -3247,8 +3217,6 @@ d_internal_compress_prepare(
     struct dj_compress_options*       _resolved
 )
 {
-    enum dj_pack_status status;
-
     if ( ( (_in == NULL) &&
            (_in_size != 0u) ) ||
          (_sink.write == NULL) )
@@ -3261,9 +3229,9 @@ d_internal_compress_prepare(
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
-    status = d_compress_options_resolve(_codec,
-                                        _options,
-                                        _resolved);
+    enum dj_pack_status status = d_compress_options_resolve(_codec,
+                                                            _options,
+                                                            _resolved);
 
     if (status != D_PACK_STATUS_OK)
     {
@@ -3305,27 +3273,24 @@ d_compress_to_sink(
     size_t*                           _out_size
 )
 {
-    struct dj_internal_tee     tally;
-    struct dj_pack_sink        counted;
-    struct dj_compress_options resolved;
-    enum dj_pack_status        status;
-
-    status = d_internal_compress_prepare(_codec,
-                                         _in,
-                                         _in_size,
-                                         _options,
-                                         _sink,
-                                         &resolved);
+    struct dj_compress_options resolved;  // filled before it is read
+    enum dj_pack_status        status = d_internal_compress_prepare(_codec,
+                                                                    _in,
+                                                                    _in_size,
+                                                                    _options,
+                                                                    _sink,
+                                                                    &resolved);
 
     if (status != D_PACK_STATUS_OK)
     {
         return status;
     }
 
+    struct dj_internal_tee tally;  // filled before it is read
     // interpose a tee so the produced size is always known, whatever the
     // caller's sink does with the bytes.
-    counted = d_internal_tee_bind(&tally,
-                                  _sink);
+    struct dj_pack_sink counted = d_internal_tee_bind(&tally,
+                                                      _sink);
 
     switch (_codec)
     {
@@ -3411,7 +3376,7 @@ d_internal_decompress_leaf(
     struct dj_pack_sink _sink
 )
 {
-    enum dj_pack_status status;
+    enum dj_pack_status status = D_PACK_STATUS_OK;
 
     switch (_codec)
     {
@@ -3475,8 +3440,6 @@ d_decompress_to_sink(
     size_t*             _out_size
 )
 {
-    enum dj_pack_status status;
-
     if ( ( (_in == NULL) &&
            (_in_size != 0u) ) ||
          (_sink.write == NULL) )
@@ -3494,6 +3457,7 @@ d_decompress_to_sink(
         return D_PACK_STATUS_UNAVAILABLE;
     }
 
+    enum dj_pack_status status = D_PACK_STATUS_OK;
     if (_codec == D_CODEC_ID_STORE)
     {
         status = d_internal_emit(_sink,
@@ -3510,7 +3474,7 @@ d_decompress_to_sink(
     }
 
     // a tee, so the produced size is known whatever the caller's sink does
-    struct dj_internal_tee tally;
+    struct dj_internal_tee tally;  // filled before it is read
     struct dj_pack_sink    counted = d_internal_tee_bind(&tally,
                                                          _sink);
 
@@ -3545,9 +3509,6 @@ d_compress_gzip_to_sink(
     size_t*                           _out_size
 )
 {
-    struct dj_compress_options resolved;
-    enum dj_pack_status        status;
-
     if (_header == NULL)
     {
         return d_compress_to_sink(D_CODEC_ID_GZIP,
@@ -3570,19 +3531,20 @@ d_compress_gzip_to_sink(
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
-    status = d_internal_compress_prepare(D_CODEC_ID_GZIP,
-                                         _in,
-                                         _in_size,
-                                         _options,
-                                         _sink,
-                                         &resolved);
+    struct dj_compress_options resolved;  // filled before it is read
+    enum dj_pack_status status = d_internal_compress_prepare(D_CODEC_ID_GZIP,
+                                                             _in,
+                                                             _in_size,
+                                                             _options,
+                                                             _sink,
+                                                             &resolved);
 
     if (status != D_PACK_STATUS_OK)
     {
         return status;
     }
 
-    struct dj_internal_tee tally;
+    struct dj_internal_tee tally;  // filled before it is read
     struct dj_pack_sink    counted = d_internal_tee_bind(&tally,
                                                          _sink);
 
@@ -3644,18 +3606,17 @@ d_decompress_gzip_to_sink(
         return D_PACK_STATUS_UNAVAILABLE;
     }
 
-    struct dj_internal_tee tally;
+    struct dj_internal_tee tally;  // filled before it is read
     struct dj_pack_sink    counted = d_internal_tee_bind(&tally,
                                                          _sink);
-    enum dj_pack_status    status;
 
-    status = d_internal_zlib_decompress(D_CODEC_ID_GZIP,
-                                        _in,
-                                        _in_size,
-                                        counted,
-                                        _header,
-                                        _name,
-                                        _name_capacity);
+    enum dj_pack_status status = d_internal_zlib_decompress(D_CODEC_ID_GZIP,
+                                                            _in,
+                                                            _in_size,
+                                                            counted,
+                                                            _header,
+                                                            _name,
+                                                            _name_capacity);
 
     if ( (status == D_PACK_STATUS_OK) &&
          (_out_size != NULL) )
@@ -3700,21 +3661,18 @@ d_internal_run_to_buffer(
     size_t*                           _out_size
 )
 {
-    struct dj_pack_buffer_sink dest;
-    struct dj_pack_sink        sink;
-    enum dj_pack_status        status;
-
     if (_out_size == NULL)
     {
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
+    struct dj_pack_buffer_sink dest;  // filled before it is read
     d_pack_buffer_sink_init(&dest,
                             _out,
                             _out_cap);
-    sink = d_pack_sink_from_buffer(&dest);
+    struct dj_pack_sink sink = d_pack_sink_from_buffer(&dest);
 
-    status = _compressing
+    enum dj_pack_status status = _compressing
            ? d_compress_to_sink(_codec,
                                 _in,
                                 _in_size,

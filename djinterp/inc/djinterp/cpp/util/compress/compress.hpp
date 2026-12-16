@@ -78,7 +78,7 @@
 * path:      /inc/djinterp/cpp/util/compress/compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -873,11 +873,10 @@ compress(
 )
 {
     byte_blob out;
-    status    s;
 
-    s = try_compress<Codec>(_in,
-                            out,
-                            _opt);
+    status s = try_compress<Codec>(_in,
+                                   out,
+                                   _opt);
 
     // raise on any non-success status
     if (s != status_ok)
@@ -905,10 +904,9 @@ decompress(
 )
 {
     byte_blob out;
-    status    s;
 
-    s = try_decompress<Codec>(_in,
-                              out);
+    status s = try_decompress<Codec>(_in,
+                                     out);
 
     // raise on any non-success status
     if (s != status_ok)
