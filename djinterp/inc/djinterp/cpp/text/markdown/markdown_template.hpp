@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -208,13 +208,14 @@ NS_INTERNAL
 NS_END  // internal
 namespace markdown {
 
+// forward declarations
+template<typename Backend>
+class DMarkdownInline;
+
 
 //==============================================================================
 // 2.  BLOCKS (DMarkdownBlock<Backend>)
 //==============================================================================
-
-template<typename Backend>
-class DMarkdownInline;
 
 // DMarkdownBlock
 //   class: thin facade over a backend block storage node. Holds

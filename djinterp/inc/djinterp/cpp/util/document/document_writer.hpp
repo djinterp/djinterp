@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_writer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -96,6 +96,9 @@ TABLE OF CONTENTS
 
 
 NS_DJINTERP
+
+// forward declarations
+class DDocView;
 
 
 //==============================================================================
@@ -297,8 +300,6 @@ private:
 // (first_child -> next_sibling -> ... -> k_none) and yielding a `DDocView`
 // for each. Declared before DDocView and completed inline once DDocView is
 // defined (see below the class).
-class DDocView;
-
 class DChildRange
 {
 public:

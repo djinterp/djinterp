@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -110,7 +110,6 @@ namespace xml {
 // forward declarations
 template<typename Backend>
 class DXmlNode;
-
 template<typename Backend>
 class DXmlDocument;
 

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/text_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_template.h"  // corresponding header
 // std
@@ -35,12 +35,31 @@ D_STATIC_ASSERT(sizeof(D_TEXT_TEMPLATE_DEFAULT_SUFFIX) > 1,
 //==============================================================================
 // 1.  FORWARD DECLARATIONS FOR INTERNAL HELPERS
 //==============================================================================
+
+// forward declarations
+/**
+ * @brief Internal function to free the resources owned by a single binding.
+ *        Frees the key string and, for string bindings, the value string. For
+ *        list bindings, frees the copied separator and empty_text strings from
+ *        the options. Template pointers, function contexts, and list item
+ *        templates are not owned and are not freed.
+ *
+ * @param[in,out] _binding  the binding to free resources for.
+ */
 static
 void
 d_internal_template_free_binding(
     struct dj_text_template_binding* _binding
 );
 
+/**
+ * @brief Internal function to find a binding by key name using d_strequals from
+ *        string_fn.h for length-aware comparison.
+ *
+ * @param[in] _template  the template to search.
+ * @param[in] _key       the key name to find (null-terminated).
+ * @return the index of the binding if found, or -1 if not found.
+ */
 static
 int
 d_internal_template_find_binding(
@@ -48,12 +67,40 @@ d_internal_template_find_binding(
     const char*                    _key
 );
 
+/**
+ * @brief Ensures the binding array has room for at least one more binding. If
+ *        the array is full (binding_count == binding_capacity), doubles the
+ *        capacity by allocating a new array via malloc, copying existing
+ *        bindings with d_memcpy from dmemory.h, zeroing new slots with
+ *        d_memset, and freeing the old array.
+ *
+ * @param[in,out] _template  the template whose binding array to grow if needed.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or
+ *         D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED if the new array could not be
+ *         allocated.
+ */
 static
 enum dj_text_template_error
 d_internal_template_ensure_capacity(
     struct dj_text_template* _template
 );
 
+/**
+ * @brief Resolves a binding to its final string value. For string bindings,
+ *        duplicates and returns the value. For template bindings, recursively
+ *        renders the nested template. For function bindings, invokes the user
+ *        callback. For list bindings, iterates and concatenates rendered items
+ *        with optional separators. Tracks nesting depth against the template's
+ *        max_nesting_depth to prevent infinite recursion.
+ *
+ * @param[in]  _template  the parent template (for max_nesting_depth).
+ * @param[in]  _binding   the binding to resolve.
+ * @param[out] _result    pointer to receive the resolved string
+ *                        (heap-allocated); caller must free this.
+ * @param[out] _length    pointer to receive the length of the result.
+ * @param[in]  _depth     current nesting depth for recursion protection.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
 static
 enum dj_text_template_error
 d_internal_template_resolve_value(
@@ -64,6 +111,16 @@ d_internal_template_resolve_value(
     size_t                                 _depth
 );
 
+/**
+ * @brief Builds a dj_str_interp_context from a template's bindings by
+ *        constructing marker-wrapped keys (prefix + key + suffix) and resolving
+ *        all values (including nested templates and function callbacks).
+ *
+ * @param[in] _template  the template whose bindings to resolve.
+ * @param[in] _context   the str_interp context to populate.
+ * @param[in] _depth     current nesting depth for recursion protection.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
 static
 enum dj_text_template_error
 d_internal_template_build_interp_context(
@@ -72,6 +129,18 @@ d_internal_template_build_interp_context(
     size_t                         _depth
 );
 
+/**
+ * @brief Formats _number into _buf as a decimal string with left-padding. The
+ *        result is at least _width characters wide, padded with _pad_char on
+ *        the left. The buffer must be large enough to hold the result plus a
+ *        null terminator.
+ *
+ * @param[out] _buf       destination buffer.
+ * @param[in]  _buf_size  size of _buf in bytes.
+ * @param[in]  _number    the number to format.
+ * @param[in]  _width     minimum output width (0 = no padding).
+ * @param[in]  _pad_char  character used for left-padding.
+ */
 static
 void
 d_internal_template_format_padded(
@@ -82,6 +151,13 @@ d_internal_template_format_padded(
     char   _pad_char
 );
 
+/**
+ * @brief Returns the number of decimal digits needed to represent _value.
+ *        Returns 1 for _value == 0.
+ *
+ * @param[in] _value  the unsigned integer to measure.
+ * @return the number of decimal digits.
+ */
 static
 size_t
 d_internal_template_digit_count(
@@ -206,15 +282,6 @@ d_text_template_new_with_markers(
     return tmpl;
 }
 
-/**
- * @brief Internal function to free the resources owned by a single binding.
- *        Frees the key string and, for string bindings, the value string. For
- *        list bindings, frees the copied separator and empty_text strings from
- *        the options. Template pointers, function contexts, and list item
- *        templates are not owned and are not freed.
- *
- * @param[in,out] _binding  the binding to free resources for.
- */
 static
 void
 d_internal_template_free_binding(
@@ -482,18 +549,6 @@ d_text_template_get_max_depth(
 // 5.  INTERNAL: BINDING ARRAY CAPACITY MANAGEMENT
 //==============================================================================
 
-/**
- * @brief Ensures the binding array has room for at least one more binding. If
- *        the array is full (binding_count == binding_capacity), doubles the
- *        capacity by allocating a new array via malloc, copying existing
- *        bindings with d_memcpy from dmemory.h, zeroing new slots with
- *        d_memset, and freeing the old array.
- *
- * @param[in,out] _template  the template whose binding array to grow if needed.
- * @return D_TEXT_TEMPLATE_SUCCESS on success, or
- *         D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED if the new array could not be
- *         allocated.
- */
 static
 enum dj_text_template_error
 d_internal_template_ensure_capacity(
@@ -567,14 +622,6 @@ d_internal_template_ensure_capacity(
 // 6.  INTERNAL: BINDING LOOKUP
 //==============================================================================
 
-/**
- * @brief Internal function to find a binding by key name using d_strequals from
- *        string_fn.h for length-aware comparison.
- *
- * @param[in] _template  the template to search.
- * @param[in] _key       the key name to find (null-terminated).
- * @return the index of the binding if found, or -1 if not found.
- */
 static
 int
 d_internal_template_find_binding(
@@ -1186,13 +1233,6 @@ d_text_template_binding_count(
 // 8.  INTERNAL: NUMBER FORMATTING HELPERS
 //==============================================================================
 
-/**
- * @brief Returns the number of decimal digits needed to represent _value.
- *        Returns 1 for _value == 0.
- *
- * @param[in] _value  the unsigned integer to measure.
- * @return the number of decimal digits.
- */
 static
 size_t
 d_internal_template_digit_count(
@@ -1216,18 +1256,6 @@ d_internal_template_digit_count(
     return digits;
 }
 
-/**
- * @brief Formats _number into _buf as a decimal string with left-padding. The
- *        result is at least _width characters wide, padded with _pad_char on
- *        the left. The buffer must be large enough to hold the result plus a
- *        null terminator.
- *
- * @param[out] _buf       destination buffer.
- * @param[in]  _buf_size  size of _buf in bytes.
- * @param[in]  _number    the number to format.
- * @param[in]  _width     minimum output width (0 = no padding).
- * @param[in]  _pad_char  character used for left-padding.
- */
 static
 void
 d_internal_template_format_padded(
@@ -1779,22 +1807,6 @@ d_internal_template_resolve_list(
     return D_TEXT_TEMPLATE_SUCCESS;
 }
 
-/**
- * @brief Resolves a binding to its final string value. For string bindings,
- *        duplicates and returns the value. For template bindings, recursively
- *        renders the nested template. For function bindings, invokes the user
- *        callback. For list bindings, iterates and concatenates rendered items
- *        with optional separators. Tracks nesting depth against the template's
- *        max_nesting_depth to prevent infinite recursion.
- *
- * @param[in]  _template  the parent template (for max_nesting_depth).
- * @param[in]  _binding   the binding to resolve.
- * @param[out] _result    pointer to receive the resolved string
- *                        (heap-allocated); caller must free this.
- * @param[out] _length    pointer to receive the length of the result.
- * @param[in]  _depth     current nesting depth for recursion protection.
- * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
- */
 static
 enum dj_text_template_error
 d_internal_template_resolve_value(
@@ -1853,16 +1865,6 @@ d_internal_template_resolve_value(
 // 10. INTERNAL: INTERP CONTEXT BUILDER
 //==============================================================================
 
-/**
- * @brief Builds a dj_str_interp_context from a template's bindings by
- *        constructing marker-wrapped keys (prefix + key + suffix) and resolving
- *        all values (including nested templates and function callbacks).
- *
- * @param[in] _template  the template whose bindings to resolve.
- * @param[in] _context   the str_interp context to populate.
- * @param[in] _depth     current nesting depth for recursion protection.
- * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
- */
 static
 enum dj_text_template_error
 d_internal_template_build_interp_context(

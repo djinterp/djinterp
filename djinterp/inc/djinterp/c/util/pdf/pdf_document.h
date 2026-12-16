@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/c/util/pdf/pdf_document.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -116,11 +116,8 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
-// struct dj_ostream
-//   forward declaration: save_to writes to a stream (c/util/ostream), which a
-// table only points at, so a backend that never saves to one includes nothing
-// of the stream.
-struct dj_ostream;
+// forward declarations
+struct dj_ostream;  // save_to's stream, only pointed at: nothing included
 
 // dj_pdf_backend
 //   type: the backend protocol. Every slot takes the context as its first

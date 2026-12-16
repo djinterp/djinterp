@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/text/detached.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -79,11 +79,13 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
+// forward declarations
 template<typename Facade>
 class DDetached;
 
 NS_INTERNAL
 
+    // forward declarations
     struct detached_access;
 
 NS_END  // internal

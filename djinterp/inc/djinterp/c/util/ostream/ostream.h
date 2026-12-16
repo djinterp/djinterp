@@ -92,7 +92,7 @@
 * path:      /inc/djinterp/c/util/ostream/ostream.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -162,6 +162,10 @@ TABLE OF CONTENTS
 #endif  // D_INLINE
 
 D_EXTERN_C_BEGIN
+
+// forward declarations
+struct dj_ostream;
+struct dj_string;
 
 
 //==============================================================================
@@ -257,8 +261,6 @@ struct dj_ostream_info
     int32_t is_binary_safe;  // bytes arrive unaltered: no newline rewriting
     int32_t reserved;        // pad; 0
 };
-
-struct dj_ostream;
 
 // 1.2.2
 // dj_ostream_ops
@@ -1243,8 +1245,6 @@ d_ostream_fixed_truncated(
 
 // 5.3    A dj_string
 //------------------------------------------------------------------------------
-struct dj_string;
-
 /**
  * @brief Makes a stream that appends to a dj_string, writing into its spare
  *        capacity in place.
