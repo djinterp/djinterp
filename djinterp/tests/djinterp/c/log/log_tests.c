@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/log/log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./log_tests.h"  // corresponding header
 
@@ -199,6 +199,7 @@ static
 void
 d_tests_log_reset(void)
 {
+    // the log's djin, where it is built, back to its defaults
     if (d_log_djin() != NULL)
     {
         d_option_env_clear(d_log_djin());
@@ -250,6 +251,7 @@ d_tests_log_is(
 {
     (void)d_ostream_flush(&d_tests_log_out.os);
 
+    // the text written so far, against the text expected
     if (strcmp(d_tests_log_out.text,
                _expected) == 0)
     {
@@ -279,6 +281,7 @@ d_tests_log_nested(
 {
     (void)_object;
 
+    // a level refused, past the depth cap, ends the description here
     if (d_desc_enter(_sink,
                      "peer",
                      "peer") == 0)
@@ -405,6 +408,7 @@ d_tests_log_named_is(
                                                   (_key != NULL)
                                                       ? strlen(_key) : 0u);
 
+    // no name, or none expected: both must be none
     if ( (name == NULL) ||
          (_expected == NULL) )
     {
@@ -481,10 +485,13 @@ d_tests_log_any_build(
     D_TEST_CHECK(_suite,
                  (d_log_djin() != NULL) == (D_CFG_LOG_OPTIONS != 0));
 
+    // helpers that only some builds call, named here so that no build finds
+    // them unused
     if ( (wanted == 0) ||
          (d_log_djin() == NULL) )
     {
         (void)d_tests_log_is;
+        (void)d_tests_log_has;
         (void)d_tests_log_put;
     }
 
@@ -811,6 +818,7 @@ d_tests_log_classes(
                    (strcmp(d_msg_class_name(D_MSG_CLASS_ACCESS_UNAUTHENTICATED),
                            "access.unauthenticated") == 0) ));
 
+    // every class has a dotted name, and no two the same
     for (uint32_t i = 0u; i < (uint32_t)D_MSG_CLASS_COUNT; ++i)
     {
         name = d_msg_class_name(i);
@@ -823,6 +831,7 @@ d_tests_log_classes(
             named = false;
         }
 
+        // no earlier class has the same name
         for (uint32_t j = 0u;
              ( (name != NULL) &&
                (j < i) );
@@ -1297,6 +1306,7 @@ d_tests_log_otlp_names(
                                       "hostname",
                                       4u) != NULL);
 
+    // every module in refused is refused
     for (size_t index = 0u;
          index < sizeof(refused) / sizeof(refused[0]);
          ++index)
@@ -1318,6 +1328,7 @@ d_tests_log_otlp_names(
         const struct dj_option_env* const djin = d_log_djin();
         int                               declared = 1;
 
+        // every setting of the log's djin is declared, with a name
         for (size_t index = 0u; index < (size_t)D_LOG_VARS; ++index)
         {
             if ( (djin->vars[index] == NULL) ||
@@ -1404,13 +1415,63 @@ d_tests_log_otlp_names(
     return;
 }
 
+#if D_TESTS_LOG_DEFAULTS
+
+/*
+d_tests_log_caps_cut
+  A body past D_CFG_LOG_BODY_MAX, built where the output is the default
+  knobs'.
+  Tests the following:
+  - a body cut inside a two-byte character keeps no half of it
+*/
+static
+void
+d_tests_log_caps_cut(
+    struct dj_test_suite* _suite
+)
+{
+    char   host[D_CFG_LOG_BODY_MAX + 8] = { 0 };
+    size_t at = 0u;
+
+    d_tests_log_reset();
+
+    // two-byte characters past the cap, so that the cut falls inside one
+    for (at = 0u; at + 2u < sizeof(host); at += 2u)
+    {
+        host[at]      = (char)0xC3;
+        host[at + 1u] = (char)0xA9;
+    }
+
+    host[at] = '\0';
+    D_LOG(tnet,
+          not_found,
+          D_LOG_FACT_TEXT("host",
+                          host));
+    (void)d_tests_log_put("level=debug");
+    D_LOG(tnet,
+          not_found,
+          D_LOG_FACT_TEXT("host",
+                          host));
+    (void)d_ostream_flush(&d_tests_log_out.os);
+    D_TEST_CHECK(_suite,
+                 ( (strstr(d_tests_log_out.text,
+                           "no route to \xC3\xA9") != NULL) &&
+                   (strstr(d_tests_log_out.text,
+                           "\xC3\xA9 host=") != NULL) ));
+
+    return;
+}
+
+#endif  // D_TESTS_LOG_DEFAULTS
+
 /*
 d_tests_log_caps
   The caps on facts and depth.
   Tests the following:
   - past log.facts_max facts are counted, and written as the dropped count
   - past log.depth_max a describer's levels are refused
-  - a body past D_CFG_LOG_BODY_MAX is cut where a character starts
+  - a body past D_CFG_LOG_BODY_MAX is cut where a character starts, by
+    d_tests_log_caps_cut
 */
 static
 void
@@ -1447,36 +1508,7 @@ d_tests_log_caps(
             "to h took over 500 ms host=h timeout_ms=500\n"));
     D_TEST_CHECK(_suite,
                  !d_tests_log_put("facts_max=100000"));
-
-    // a body cut inside a two-byte character keeps no half of it
-    d_tests_log_reset();
-    {
-        char host[D_CFG_LOG_BODY_MAX + 8] = { 0 };
-        size_t at = 0u;
-
-        for (at = 0u; at + 2u < sizeof(host); at += 2u)
-        {
-            host[at]      = (char)0xC3;
-            host[at + 1u] = (char)0xA9;
-        }
-
-        host[at] = '\0';
-        D_LOG(tnet,
-              not_found,
-              D_LOG_FACT_TEXT("host",
-                              host));
-        (void)d_tests_log_put("level=debug");
-        D_LOG(tnet,
-              not_found,
-              D_LOG_FACT_TEXT("host",
-                              host));
-        (void)d_ostream_flush(&d_tests_log_out.os);
-        D_TEST_CHECK(_suite,
-                     ( (strstr(d_tests_log_out.text,
-                               "no route to \xC3\xA9") != NULL) &&
-                       (strstr(d_tests_log_out.text,
-                               "\xC3\xA9 host=") != NULL) ));
-    }
+    d_tests_log_caps_cut(_suite);
 #endif
 
     return;
@@ -1527,15 +1559,118 @@ d_tests_log_writer_record(
     return 0;
 }
 
+#if D_TESTS_LOG_DEFAULTS
+
+/*
+d_tests_log_programs_destinations
+  log.destination, and a stream that failed, built where the output is
+  the default knobs'.
+  Tests the following:
+  - log.destination=none writes nothing, and fails nothing
+  - a file: records appended, whole lines
+  - a stream that failed counts the record as a failure
+*/
+static
+void
+d_tests_log_programs_destinations(
+    struct dj_test_suite* _suite
+)
+{
+    // none, then a file
+    {
+        const char* const path = "log_tests_destination.log";
+        char              text[512] = { 0 };
+        size_t            got = 0u;
+
+        d_log_set_stream(NULL);
+        (void)remove(path);
+        D_TEST_CHECK(_suite,
+                     ( (d_tests_log_put("destination=none")) &&
+                       (d_log_init() == 0) ));
+        D_LOG(tnet,
+              connect_timeout);
+        D_TEST_CHECK(_suite,
+                     ( (d_tests_log_put("destination="
+                                       "log_tests_destination.log")) &&
+                       (d_log_init() == 0) ));
+        D_LOG(tnet,
+              connect_timeout,
+              D_LOG_FACT_TEXT("host",
+                              "db 1"),
+              D_LOG_FACT_INT("timeout_ms",
+                             500));
+        D_LOG(tnet,
+              connect_timeout,
+              D_LOG_FACT_TEXT("host",
+                              "db 1"),
+              D_LOG_FACT_INT("timeout_ms",
+                             500));
+        d_log_shutdown();
+        FILE* file = d_file_open_stream(path,
+                                        "rb");
+
+        // the file's text, read back where it opened
+        if (file != NULL)
+        {
+            got = fread(text,
+                        1u,
+                        sizeof(text) - 1u,
+                        file);
+            (void)d_file_close_stream(file);
+        }
+
+        text[got] = '\0';
+        D_TEST_CHECK(_suite,
+                     strcmp(text,
+                            D_TESTS_LOG_TEXT D_TESTS_LOG_TEXT)
+                     == 0);
+        (void)remove(path);
+        d_tests_log_reset();
+    }
+
+    // a stream that failed
+    {
+        const uint64_t before = d_log_failures();
+
+        (void)d_ostream_close(&d_tests_log_out.os);
+        D_LOG(tnet,
+              connect_timeout);
+        D_TEST_CHECK(_suite,
+                     d_log_failures() == before + 1u);
+        d_tests_log_reset();
+    }
+
+    return;
+}
+
+#else
+
+/*
+d_tests_log_programs_destinations
+  Where the output is not the default knobs' the destinations are left
+  unchecked.
+*/
+static
+void
+d_tests_log_programs_destinations(
+    struct dj_test_suite* _suite
+)
+{
+    (void)_suite;
+
+    return;
+}
+
+#endif  // D_TESTS_LOG_DEFAULTS
+
 /*
 d_tests_log_programs
   A program's own writer, stream and clock.
   Tests the following:
   - a program's writer replaces log.format's, and is given the record
   - a record of a code found at run time, at a level given
-  - log.destination=none writes nothing, and fails nothing
-  - a file: records appended, whole lines
-  - a stream that failed counts the record as a failure
+  - log.destination and a stream that failed, by
+    d_tests_log_programs_destinations
 */
 static
 void
@@ -1589,73 +1724,128 @@ d_tests_log_programs(
     d_log_set_writer(NULL,
                      NULL);
 
-#if D_TESTS_LOG_DEFAULTS
-    // none, then a file
-    {
-        const char* const path = "log_tests_destination.log";
-        char              text[512] = { 0 };
-        size_t            got = 0u;
-
-        d_log_set_stream(NULL);
-        (void)remove(path);
-        D_TEST_CHECK(_suite,
-                     ( (d_tests_log_put("destination=none")) &&
-                       (d_log_init() == 0) ));
-        D_LOG(tnet,
-              connect_timeout);
-        D_TEST_CHECK(_suite,
-                     ( (d_tests_log_put("destination="
-                                       "log_tests_destination.log")) &&
-                       (d_log_init() == 0) ));
-        D_LOG(tnet,
-              connect_timeout,
-              D_LOG_FACT_TEXT("host",
-                              "db 1"),
-              D_LOG_FACT_INT("timeout_ms",
-                             500));
-        D_LOG(tnet,
-              connect_timeout,
-              D_LOG_FACT_TEXT("host",
-                              "db 1"),
-              D_LOG_FACT_INT("timeout_ms",
-                             500));
-        d_log_shutdown();
-        FILE* file = d_file_open_stream(path,
-                                        "rb");
-
-        if (file != NULL)
-        {
-            got = fread(text,
-                        1u,
-                        sizeof(text) - 1u,
-                        file);
-            (void)d_file_close_stream(file);
-        }
-
-        text[got] = '\0';
-        D_TEST_CHECK(_suite,
-                     strcmp(text,
-                            D_TESTS_LOG_TEXT D_TESTS_LOG_TEXT)
-                     == 0);
-        (void)remove(path);
-        d_tests_log_reset();
-    }
-
-    // a stream that failed
-    {
-        const uint64_t before = d_log_failures();
-
-        (void)d_ostream_close(&d_tests_log_out.os);
-        D_LOG(tnet,
-              connect_timeout);
-        D_TEST_CHECK(_suite,
-                     d_log_failures() == before + 1u);
-        d_tests_log_reset();
-    }
-#endif
+    d_tests_log_programs_destinations(_suite);
 
     return;
 }
+
+/**
+ * @brief Whether a time written in a form is the text expected, through a
+ *        fixed stream over text of its own.
+ *
+ * @param[in] _time      ns since 1970, UTC.
+ * @param[in] _how       the form, 0 to 7, as d_log_write_time has it.
+ * @param[in] _expected  the text expected.
+ * @return 1 when it is, 0 otherwise.
+ */
+static
+int
+d_tests_log_time_is(
+    uint64_t    _time,
+    uint32_t    _how,
+    const char* _expected
+)
+{
+    char                    text[64] = { 0 };
+    struct dj_ostream       os = { 0 };
+    struct dj_ostream_fixed fixed = { 0 };
+
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               text,
+                               sizeof(text),
+                               1);
+    d_log_write_time(&os,
+                     _time,
+                     _how);
+    (void)d_ostream_close(&os);
+
+    return (strcmp(text,
+                   _expected) == 0) ? 1 : 0;
+}
+
+#if defined(__unix__) || defined(__APPLE__)
+
+/*
+d_tests_log_times_zone
+  Local time with its offset, where the platform sets a zone by TZ.
+  Tests the following:
+  - local time with its offset, in a zone of a known offset
+*/
+static
+void
+d_tests_log_times_zone(
+    struct dj_test_suite* _suite
+)
+{
+    // the zone as it was, read through option_env's own reader; a zone too
+    // long to keep whole is left as it is, and these checks skipped
+    char          kept[64] = { 0 };
+    size_t        length = 0u;
+    const int32_t zone   = d_option_env_getenv_c(NULL,
+                                                 "TZ",
+                                                 kept,
+                                                 sizeof(kept),
+                                                 &length);
+
+    (void)length;
+
+    // a zone kept whole: these checks, then the zone put back
+    if (zone >= 0)
+    {
+        (void)setenv("TZ",
+                     "UTC+5",
+                     1);
+        tzset();
+        D_TEST_CHECK(_suite,
+                     d_tests_log_time_is(D_TESTS_TIME,
+                                         5u,
+                                         "2025-11-13T10:04:05.123-05:00"));
+        (void)setenv("TZ",
+                     "UTC-5:30",
+                     1);
+        tzset();
+        D_TEST_CHECK(_suite,
+                     d_tests_log_time_is(D_TESTS_TIME,
+                                         4u,
+                                         "2025-11-13T20:34:05+05:30"));
+
+        // the zone put back: as it was where it was set, unset where not
+        if (zone == 1)
+        {
+            (void)setenv("TZ",
+                         kept,
+                         1);
+        }
+        else
+        {
+            (void)unsetenv("TZ");
+        }
+
+        tzset();
+    }
+
+    return;
+}
+
+#else
+
+/*
+d_tests_log_times_zone
+  Where the platform sets no zone by TZ, local time is left unchecked.
+*/
+static
+void
+d_tests_log_times_zone(
+    struct dj_test_suite* _suite
+)
+{
+    (void)_suite;
+
+    return;
+}
+
+#endif  // __unix__ || __APPLE__
 
 /*
 d_tests_log_times
@@ -1663,7 +1853,7 @@ d_tests_log_times
   Tests the following:
   - RFC 3339 in UTC at each precision, from the epoch, across a leap day,
     and at a year's last second
-  - local time with its offset, in a zone of a known offset
+  - local time with its offset, by d_tests_log_times_zone
 */
 static
 void
@@ -1671,105 +1861,38 @@ d_tests_log_times(
     struct dj_test_suite* _suite
 )
 {
-    char                    text[64] = { 0 };
-    struct dj_ostream       os = { 0 };
-    struct dj_ostream_fixed fixed = { 0 };
-    const uint64_t          leap = (uint64_t)1709208000u * 1000000000u + 5u;
+    const uint64_t leap = (uint64_t)1709208000u * 1000000000u + 5u;
 
     (void)d_test_suite_test(_suite,
                             "times");
 
-// D_TESTS_TIME_IS
-//   macro: whether a time written in a form is the text expected, through a
-// fixed stream over text.
-#define D_TESTS_TIME_IS(time, how, expected)                                   \
-    ( (void)d_ostream_init_fixed(&os,                                          \
-                                 &fixed,                                       \
-                                 text,                                         \
-                                 sizeof(text),                                 \
-                                 1),                                           \
-      d_log_write_time(&os,                                                    \
-                       (time),                                                 \
-                       (how)),                                                 \
-      (void)d_ostream_close(&os),                                              \
-      (strcmp(text,                                                            \
-              (expected)) == 0) )
+    D_TEST_CHECK(_suite,
+                 d_tests_log_time_is(0u,
+                                     0u,
+                                     "1970-01-01T00:00:00Z"));
+    D_TEST_CHECK(_suite,
+                 d_tests_log_time_is(D_TESTS_TIME,
+                                     1u,
+                                     "2025-11-13T15:04:05.123Z"));
+    D_TEST_CHECK(_suite,
+                 d_tests_log_time_is(D_TESTS_TIME,
+                                     2u,
+                                     "2025-11-13T15:04:05.123456Z"));
+    D_TEST_CHECK(_suite,
+                 d_tests_log_time_is(D_TESTS_TIME,
+                                     3u,
+                                     "2025-11-13T15:04:05.123456789Z"));
+    D_TEST_CHECK(_suite,
+                 d_tests_log_time_is(leap,
+                                     3u,
+                                     "2024-02-29T12:00:00.000000005Z"));
+    D_TEST_CHECK(_suite,
+                 d_tests_log_time_is((uint64_t)4102444799u *
+                                     1000000000u,
+                                     0u,
+                                     "2099-12-31T23:59:59Z"));
 
-    D_TEST_CHECK(_suite,
-                 D_TESTS_TIME_IS(0u,
-                                 0u,
-                                 "1970-01-01T00:00:00Z"));
-    D_TEST_CHECK(_suite,
-                 D_TESTS_TIME_IS(D_TESTS_TIME,
-                                 1u,
-                                 "2025-11-13T15:04:05.123Z"));
-    D_TEST_CHECK(_suite,
-                 D_TESTS_TIME_IS(D_TESTS_TIME,
-                                 2u,
-                                 "2025-11-13T15:04:05.123456Z"));
-    D_TEST_CHECK(_suite,
-                 D_TESTS_TIME_IS(D_TESTS_TIME,
-                                 3u,
-                                 "2025-11-13T15:04:05.123456789Z"));
-    D_TEST_CHECK(_suite,
-                 D_TESTS_TIME_IS(leap,
-                                 3u,
-                                 "2024-02-29T12:00:00.000000005Z"));
-    D_TEST_CHECK(_suite,
-                 D_TESTS_TIME_IS((uint64_t)4102444799u *
-                                 1000000000u,
-                                 0u,
-                                 "2099-12-31T23:59:59Z"));
-#if defined(__unix__) || defined(__APPLE__)
-    {
-        // the zone as it was, read through option_env's own reader; a
-        // zone too long to keep whole is left as it is, and these checks
-        // skipped
-        char          kept[64] = { 0 };
-        size_t        length = 0u;
-        const int32_t zone   = d_option_env_getenv_c(NULL,
-                                                     "TZ",
-                                                     kept,
-                                                     sizeof(kept),
-                                                     &length);
-
-        (void)length;
-
-        if (zone >= 0)
-        {
-            (void)setenv("TZ",
-                         "UTC+5",
-                         1);
-            tzset();
-            D_TEST_CHECK(_suite,
-                         D_TESTS_TIME_IS(D_TESTS_TIME,
-                                         5u,
-                                         "2025-11-13T10:04:05.123-05:00"));
-            (void)setenv("TZ",
-                         "UTC-5:30",
-                         1);
-            tzset();
-            D_TEST_CHECK(_suite,
-                         D_TESTS_TIME_IS(D_TESTS_TIME,
-                                         4u,
-                                         "2025-11-13T20:34:05+05:30"));
-
-            if (zone == 1)
-            {
-                (void)setenv("TZ",
-                             kept,
-                             1);
-            }
-            else
-            {
-                (void)unsetenv("TZ");
-            }
-
-            tzset();
-        }
-    }
-#endif
-#undef D_TESTS_TIME_IS
+    d_tests_log_times_zone(_suite);
 
     return;
 }
@@ -1821,6 +1944,7 @@ d_tests_log_held(
     D_TEST_CHECK(_suite,
                  seen.records == ( (opened != 0) ? 1u : 0u ));
 
+    // where the held record opened, closing it writes it
     if (opened != 0)
     {
         (void)d_log_close(&held);
@@ -1920,6 +2044,7 @@ d_tests_log_below_compiles(
 {
     const struct dj_msg_code* bad = NULL;
 
+    // a module's template that does not compile is named
     if (d_log_module_check(_module,
                            &bad,
                            NULL) !=
@@ -1991,7 +2116,7 @@ d_tests_log_below(
                                  9u,
                                  (int32_t)D_CONTAINER_STATUS_OK) == NULL);
     D_TEST_CHECK(_suite,
-                 d_log_grade_container_empty == D_MSG_GRADE_SOFT);
+                 d_log_grade_container_empty == (int32_t)D_MSG_GRADE_SOFT);
 
     // the stream: dj_ostream_status's numbers, OK without a row
     D_TEST_CHECK(_suite,
@@ -2015,8 +2140,10 @@ d_tests_log_below(
                                     7u,
                                     (int32_t)D_OSTREAM_OK) == NULL) ));
     D_TEST_CHECK(_suite,
-                 ( (d_log_grade_ostream_failed == D_MSG_GRADE_FAILED) &&
-                   (d_log_grade_ostream_closed == D_MSG_GRADE_REJECTED) ));
+                 ( (d_log_grade_ostream_failed ==
+                    (int32_t)D_MSG_GRADE_FAILED) &&
+                   (d_log_grade_ostream_closed ==
+                    (int32_t)D_MSG_GRADE_REJECTED) ));
 
     // compress and archive: dj_pack_status's numbers, both kinds
     D_TEST_CHECK(_suite,
