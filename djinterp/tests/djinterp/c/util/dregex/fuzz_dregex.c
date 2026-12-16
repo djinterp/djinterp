@@ -61,6 +61,7 @@ d_internal_below(
     return (unsigned)(d_internal_next() % _bound);
 }
 
+// forward declarations
 /**
  * @brief Appends one randomly chosen atom to the pattern under construction.
  *

@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/util/dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dregex.h"  // corresponding header
 // std
@@ -314,6 +314,7 @@ d_internal_class_add_named(
 // concatenation, then repetition, then atoms.  An error latches in the parser
 // status and every production unwinds without further consumption.
 
+// forward declarations
 /**
  * @brief Parses one or more concatenations separated by `|`.
  *
@@ -324,6 +325,22 @@ static
 int
 d_internal_parse_alternation(
     struct dj_internal_parser* _parser
+);
+
+/**
+ * @brief Lowers one parse-tree node and its children into the program.
+ *
+ * @param[in] _emitter  the emitter to extend.
+ * @param[in] _nodes    the parse-tree pool.
+ * @param[in] _index    the index of the node to lower.
+ * @return true if the node lowered successfully; false otherwise.
+ */
+static
+bool
+d_internal_compile_node(
+    struct dj_internal_emitter*    _emitter,
+    const struct dj_internal_node* _nodes,
+    int                            _index
 );
 
 /**
@@ -1354,22 +1371,6 @@ d_internal_emit(
 
     return (int)(_emitter->count++);
 }
-
-/**
- * @brief Lowers one parse-tree node and its children into the program.
- *
- * @param[in] _emitter  the emitter to extend.
- * @param[in] _nodes    the parse-tree pool.
- * @param[in] _index    the index of the node to lower.
- * @return true if the node lowered successfully; false otherwise.
- */
-static
-bool
-d_internal_compile_node(
-    struct dj_internal_emitter*    _emitter,
-    const struct dj_internal_node* _nodes,
-    int                            _index
-);
 
 /**
  * @brief Lowers `_count` copies of a repetition's body, one after another.
