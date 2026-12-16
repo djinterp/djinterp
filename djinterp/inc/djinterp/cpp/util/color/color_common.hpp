@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/cpp/util/color/color_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COLOR_COMMON_HPP
@@ -53,10 +53,10 @@ NS_DJINTERP
 using channel_t = float;
 
 #ifdef D_COLOR_CHANNEL_TYPE
-static_assert(std::is_same<D_COLOR_CHANNEL_TYPE, float>::value,
-              "D_COLOR_CHANNEL_TYPE is retired: channel_t is the C color "
-              "kernel's float, which every color model stores. Remove the "
-              "definition.");
+D_STATIC_ASSERT((std::is_same<D_COLOR_CHANNEL_TYPE, float>::value),
+                "D_COLOR_CHANNEL_TYPE is retired: channel_t is the C color "
+                "kernel's float, which every color model stores. Remove the "
+                "definition.");
 #endif
 
 /**
@@ -167,7 +167,7 @@ struct is_color_model
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 // C++14+ variable-template shorthand (gated).
 template<typename Type>
-D_CONSTEXPR bool is_color_model_v = is_color_model<Type>::value;
+D_CONSTEXPR_VAR bool is_color_model_v = is_color_model<Type>::value;
 #endif
 
 NS_END   // djinterp

@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/util/sort/sort_dispatch.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -159,7 +159,8 @@ struct DSortTagBase
     struct TAG : DSortTagBase,                                                \
                  ENTRY##_traits                                               \
     {                                                                         \
-        static constexpr DSortAlgorithm value = DSortAlgorithm::ENUMERATOR;   \
+        static D_CONSTEXPR_VAR DSortAlgorithm value =                         \
+            DSortAlgorithm::ENUMERATOR;                                       \
                                                                               \
         /**                                                                   \
          * @brief Gives the algorithm's name, for messages.                   \
@@ -606,17 +607,17 @@ name_of(
 template<typename Algorithm = DDynamicAlgorithm>
 class DSorter
 {
-    static_assert(is_sort_tag<Algorithm>::value,
-                  "DSorter takes a sort tag (e.g. DQuickSortTag), or no "
-                  "argument for run-time selection.");
+    D_STATIC_ASSERT(is_sort_tag<Algorithm>::value,
+                    "DSorter takes a sort tag (e.g. DQuickSortTag), or no "
+                    "argument for run-time selection.");
 
 public:
     // algorithm, is_stable, is_in_place, is_adaptive
     //   value: the fixed algorithm's enumerator and properties.
-    static constexpr DSortAlgorithm algorithm   = Algorithm::value;
-    static constexpr bool           is_stable   = Algorithm::is_stable;
-    static constexpr bool           is_in_place = Algorithm::is_in_place;
-    static constexpr bool           is_adaptive = Algorithm::is_adaptive;
+    static D_CONSTEXPR_VAR DSortAlgorithm algorithm   = Algorithm::value;
+    static D_CONSTEXPR_VAR bool           is_stable   = Algorithm::is_stable;
+    static D_CONSTEXPR_VAR bool           is_in_place = Algorithm::is_in_place;
+    static D_CONSTEXPR_VAR bool           is_adaptive = Algorithm::is_adaptive;
 
     /**
      * @brief Gives the fixed algorithm's name.
@@ -715,16 +716,16 @@ public:
 // may sit in a header; from C++17 the members are inline and these would be
 // redundant.
 template<typename Algorithm>
-constexpr DSortAlgorithm DSorter<Algorithm>::algorithm;
+D_CONSTEXPR_VAR DSortAlgorithm DSorter<Algorithm>::algorithm;
 
 template<typename Algorithm>
-constexpr bool DSorter<Algorithm>::is_stable;
+D_CONSTEXPR_VAR bool DSorter<Algorithm>::is_stable;
 
 template<typename Algorithm>
-constexpr bool DSorter<Algorithm>::is_in_place;
+D_CONSTEXPR_VAR bool DSorter<Algorithm>::is_in_place;
 
 template<typename Algorithm>
-constexpr bool DSorter<Algorithm>::is_adaptive;
+D_CONSTEXPR_VAR bool DSorter<Algorithm>::is_adaptive;
 
 #endif  // !C++17
 

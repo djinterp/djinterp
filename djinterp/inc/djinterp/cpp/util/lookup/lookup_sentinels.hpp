@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/cpp/util/lookup/lookup_sentinels.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.03
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_LOOKUP_SENTINELS_HPP
@@ -67,11 +67,7 @@ struct DLookupNotFound
 //        gets its own copy. Harmless for an integral by-value
 //        constant; the only observable difference is the variable's
 //        address, which a sentinel never depends on.
-#if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
-    inline constexpr std::size_t lookup_npos = static_cast<std::size_t>(-1);
-#else
-    static constexpr std::size_t lookup_npos = static_cast<std::size_t>(-1);
-#endif  // D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
+D_CONSTEXPR_INLINE_VAR std::size_t lookup_npos = static_cast<std::size_t>(-1);
 
 NS_END  // djinterp
 
