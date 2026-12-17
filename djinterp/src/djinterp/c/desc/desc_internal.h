@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -2326,7 +2326,9 @@ struct dj_desc
     uint64_t                         parser_digests[D_DESC_PARSERS];
     struct dj_desc_specs*            specs;
     // the lookups its frames made (4.8), and the stamp of its layers they
-    // were made with: none is kept once a layer changes
+    // were made with: none is kept once a layer changes, nor once the layers
+    // are set again, since a layer freed and another made at its address
+    // have the same stamp
     uint64_t                         seen_stamp;
     struct dj_internal_desc_seen     seen[D_INTERNAL_DESC_FRAMES_SEEN];
 };

@@ -1011,12 +1011,59 @@ d_tests_desc_frames_writing(
 // 7.  LOOKUPS KEPT
 //==============================================================================
 
+/**
+ * @brief Reads "put the box on the shelf" through a lexicon of one line,
+ *        made, used, then no longer used and freed.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _line     the lexicon's line.
+ * @param[in]     _role     what the meaning must hold: "(ROLE (np shelf".
+ * @return 1 when it reads so, else 0.
+ */
+static int
+d_tests_desc_frames_through(
+    struct dj_desc* _session,
+    const char*     _line,
+    const char*     _role
+)
+{
+    struct dj_desc_lexicon* words    = d_desc_lexicon_new(&dj_desc_en,
+                                                          "through");
+    char                    out[512] = { 0 };
+    unsigned                penalty  = 0u;
+    int                     held     = ( (words != NULL) &&
+                                         (d_desc_lexicon_load(words,
+                                                              _line,
+                                                              strlen(_line),
+                                                              NULL,
+                                                              0) == 0) &&
+                                         (d_desc_use(_session,
+                                                     words) == D_DESC_OK) )
+                                           ? 1 : 0;
+
+    held = (held != 0) &&
+           (d_tests_desc_frames_read(_session,
+                                     "put the box on the shelf",
+                                     out,
+                                     sizeof(out),
+                                     &penalty) == D_DESC_OK) &&
+           (strstr(out,
+                   _role) != NULL) &&
+           (d_desc_unuse(_session,
+                         words) == D_DESC_OK);
+    d_desc_lexicon_free(words);
+
+    return held;
+}
+
 /*
 d_tests_desc_frames_kept
   The lookups a session keeps for its frames, dropped once a layer changes.
   Tests the following:
   - a verb's frames changed in a lexicon the session reads through
   - a lexicon no longer read through
+  - a lexicon freed, and another made, likely where it was: the other's
+    frames, not what the freed one's lookups kept
 */
 static void
 d_tests_desc_frames_kept(
@@ -1080,6 +1127,33 @@ d_tests_desc_frames_kept(
                                            &penalty) == D_DESC_OK) &&
                  (strstr(out,
                          "(onto (np stack") != NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "a lexicon freed, and another made where it "
+                            "was: the other's frames");
+
+    // a few times over, so that an allocator that gives the freed address
+    // again gives it; each lexicon has two entries, as its stamp counts them,
+    // but put is the second's second, so that what the first's lookup kept
+    // would find another word there
+    for (unsigned i = 0u;
+         i < 4u;
+         ++i)
+    {
+        D_TEST_CHECK(_suite,
+                     d_tests_desc_frames_through(
+                         session,
+                         "verb put past=put frame=\"obj on>atop\"\n"
+                         "noun blicket\n",
+                         "(atop (np shelf"));
+        D_TEST_CHECK(_suite,
+                     d_tests_desc_frames_through(
+                         session,
+                         "noun blicket\n"
+                         "verb put past=put frame=\"obj on>surface\"\n",
+                         "(surface (np shelf"));
+    }
+
     d_desc_free(session);
     d_desc_lexicon_free(words);
 

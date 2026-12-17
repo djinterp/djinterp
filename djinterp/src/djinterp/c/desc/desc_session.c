@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -455,9 +455,12 @@ d_desc_language(
  *        name; and its language's core. An entry of a higher layer hides one of
  *        a lower with its lemma and category, but a pack's hides none and none
  *        hides a pack's: each pack's sense is its domain's (L21 A,
- *        d_desc_spot).
+ *        d_desc_spot). The lookups its frames kept are dropped: a lexicon
+ *        no longer used may be freed, and another made at its address, so
+ *        the layers' stamp alone cannot tell them apart.
  *
- * @param[in,out] _session  the session: its layers and where its packs' begin.
+ * @param[in,out] _session  the session: its layers and where its packs' begin;
+ *                          its kept lookups emptied.
  */
 static void
 d_internal_desc_layers(
@@ -465,6 +468,11 @@ d_internal_desc_layers(
 )
 {
     size_t n = 0;
+
+    memset(_session->seen,
+           0,
+           sizeof(_session->seen));
+    _session->seen_stamp = 0u;
 
     _session->layers[n++] = _session->own;
 
