@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -211,18 +211,9 @@ tests_dispatch_unknown_format();
 bool
 tests_dispatch_capability_switches();
 
-// non-throwing edges + throwing convenience API  (archive_tests_api.cpp)
+// the template API's edges  (archive_tests_api.cpp)
 bool
 tests_try_api_empty_list();
-
-bool
-tests_throwing_roundtrip();
-
-bool
-tests_throwing_error_on_create();
-
-bool
-tests_throwing_error_on_extract();
 
 NS_END  // testing
 NS_END  // djinterp

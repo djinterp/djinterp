@@ -15,7 +15,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/util/archive/archive_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -97,11 +97,8 @@ int main()
     D_AR_RUN(tests_dispatch_unknown_format);
     D_AR_RUN(tests_dispatch_capability_switches);
 
-    // non-throwing edges + throwing convenience API
+    // the template API's edges
     D_AR_RUN(tests_try_api_empty_list);
-    D_AR_RUN(tests_throwing_roundtrip);
-    D_AR_RUN(tests_throwing_error_on_create);
-    D_AR_RUN(tests_throwing_error_on_extract);
 
     std::printf("passed: %d   failed: %d\n", g_passed, g_failed);
 

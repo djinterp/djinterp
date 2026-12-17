@@ -2,16 +2,16 @@
 * djinterp [utility]                                     compress_tests_gzip.cpp
 *
 *   Tests for the gzip pair, compress.hpp's face of the kernel's gzip header
-* functions: try_compress_gzip and try_decompress_gzip, the throwing
-* compress_gzip and decompress_gzip, and DGzipHeader. A header's name, time
-* and OS byte are checked where RFC 1952 puts them in the stream, as well as
-* read back. Where the build has no gzip, each test checks the pair says so.
+* functions: try_compress_gzip and try_decompress_gzip, and DGzipHeader. A
+* header's name, time and OS byte are checked where RFC 1952 puts them in the
+* stream, as well as read back. Where the build has no gzip, each test checks
+* the pair says so.
 *
 *
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_gzip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 // std
@@ -326,68 +326,6 @@ tests_compress_gzip_corrupt()
                                    read) != status_ok);
 
     return true;
-}
-
-/*
-tests_compress_gzip_throwing
-  Tests the following:
-  - compress_gzip and decompress_gzip give what the try_ forms give
-  - each throws DCompressionError on failure, naming itself
-  (trivial pass when exceptions are disabled, or the build has no gzip)
-
-*/
-bool
-tests_compress_gzip_throwing()
-{
-#if D_INTERNAL_COMPRESS_EXCEPTIONS
-    const byte_blob in = test::make_text(256);
-    DGzipHeader     header;
-    DGzipHeader     read;
-    std::string     what;
-
-    if (!codec_is_available<codecs::gzip>())
-    {
-        return true;
-    }
-
-    header.name = "t.txt";
-    D_CP_CHECK(decompress_gzip(compress_gzip(in,
-                                             header),
-                               read) == in);
-    D_CP_CHECK(read.name == "t.txt");
-
-    try
-    {
-        (void)decompress_gzip(byte_blob("garbage"),
-                              read);
-    }
-    catch (const DCompressionError& _error)
-    {
-        what = _error.what();
-    }
-
-    D_CP_CHECK(what.find("decompress_gzip") != std::string::npos);
-
-    what.clear();
-    header.name = std::string("\0",
-                              1);
-
-    try
-    {
-        (void)compress_gzip(in,
-                            header);
-    }
-    catch (const DCompressionError& _error)
-    {
-        what = _error.what();
-    }
-
-    D_CP_CHECK(what.find("compress_gzip") != std::string::npos);
-
-    return true;
-#else
-    return true;
-#endif
 }
 
 NS_END  // testing

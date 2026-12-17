@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 // std
@@ -121,8 +121,7 @@ tests_compress_traits_runtime_matches_dispatch
   Confirms the availability query is well-behaved for every codec.  A codec's
   runtime availability must be stable, and - the meaningful cross-check - a
   codec the runtime can actually run must never be flagged unavailable at
-  compile time (otherwise the throwing API's error paths and any caller gating
-  on the trait would misfire).
+  compile time (otherwise any caller gating on the trait would misfire).
   Tests the following:
   - codec_is_available<Codec>() agrees with codec_available(traits::id()) for
     all nine codecs

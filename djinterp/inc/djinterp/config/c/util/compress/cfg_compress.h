@@ -8,7 +8,6 @@
 *   targets:  c/util/compress/compress_common.h -> D_INTERNAL_COMPRESS_*
 *                 (compress_common.c reads them through it)
 *             cpp/util/compress/compress.hpp  -> D_INTERNAL_COMPRESS_*
-*             cpp/util/archive/archive.hpp    -> D_INTERNAL_COMPRESS_EXCEPTIONS
 *   requires: cfg_common.h (helpers, D_CFG_TESTING);
 *             env/util/compress/env_compress.h for the detection this cascade's
 *             environment layer reads
@@ -42,14 +41,13 @@
 * costs (1). D_CFG_COMPRESS_CHUNK, a streaming leaf's buffer, at least 1024
 * bytes (65536). D_CFG_COMPRESS_DEFAULT_LEVEL, 0 to 9 (6).
 * D_CFG_COMPRESS_GZIP_OS, a byte, or -2 for zlib's (255).
-* D_CFG_COMPRESS_VALIDATE, the range checks (1). D_CFG_COMPRESS_EXCEPTIONS,
-* C++'s throwing API (as the compiler has exceptions).
+* D_CFG_COMPRESS_VALIDATE, the range checks (1).
 *
 *
 * path:      /inc/djinterp/config/c/util/compress/cfg_compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -75,8 +73,6 @@ TABLE OF CONTENTS
          3.  D_CFG_COMPRESS_GZIP_OS
     5.  Validation
          1.  D_CFG_COMPRESS_VALIDATE
-    6.  C++ surface
-         1.  D_CFG_COMPRESS_EXCEPTIONS
 2.  VALIDATION
     ----------
     1.  Literals and ranges
@@ -89,8 +85,7 @@ TABLE OF CONTENTS
          3.  D_INTERNAL_COMPRESS_BROTLI_ENCODE / _DECODE
          4.  D_INTERNAL_COMPRESS_ZLIB_WRAP / _GZIP_WRAP
          5.  D_INTERNAL_COMPRESS_ZLIB_LEAF
-         6.  D_INTERNAL_COMPRESS_PIN_THREADS / _PIN_DEFAULTS / _VALIDATE /
-              _EXCEPTIONS
+         6.  D_INTERNAL_COMPRESS_PIN_THREADS / _PIN_DEFAULTS / _VALIDATE
          7.  D_INTERNAL_COMPRESS_CHUNK / _DEFAULT_LEVEL / _GZIP_OS
 */
 
@@ -259,30 +254,6 @@ TABLE OF CONTENTS
     #define D_CFG_COMPRESS_VALIDATE 1
 #endif  // D_CFG_COMPRESS_VALIDATE
 
-// 1.6    C++ surface
-//------------------------------------------------------------------------------
-// 1.6.1
-// D_CFG_COMPRESS_EXCEPTIONS
-//   knob: compile the throwing convenience API (`compress<gzip>(data)`).
-// Defaults from the compiler's exception support; set 0 to omit it even where
-// exceptions are enabled. The non-throwing try_* API is always present and is
-// unaffected, so turning this off narrows the surface rather than degrading it.
-//   Until 2026.10.31 compress.hpp decided this itself, as
-// D_ENV_COMPRESSION_HAS_EXCEPTIONS; a build that still sets that name gets it
-// as this knob's default, and reads the answer as
-// D_INTERNAL_COMPRESS_EXCEPTIONS, which is all that is defined now.
-#ifndef D_CFG_COMPRESS_EXCEPTIONS
-    #if defined(D_ENV_COMPRESSION_HAS_EXCEPTIONS)
-        #define D_CFG_COMPRESS_EXCEPTIONS D_ENV_COMPRESSION_HAS_EXCEPTIONS
-    #elif ( defined(__cpp_exceptions) ||                                       \
-            defined(__EXCEPTIONS)     ||                                       \
-            defined(_CPPUNWIND) )
-        #define D_CFG_COMPRESS_EXCEPTIONS 1
-    #else
-        #define D_CFG_COMPRESS_EXCEPTIONS 0
-    #endif
-#endif  // D_CFG_COMPRESS_EXCEPTIONS
-
 
 //==============================================================================
 // 2.  VALIDATION
@@ -323,9 +294,6 @@ TABLE OF CONTENTS
 #endif
 #if !D_CFG_IS_BOOL(D_CFG_COMPRESS_VALIDATE)
     #error "D_CFG_COMPRESS_VALIDATE must be 0 or 1"
-#endif
-#if !D_CFG_IS_BOOL(D_CFG_COMPRESS_EXCEPTIONS)
-    #error "D_CFG_COMPRESS_EXCEPTIONS must be 0 or 1"
 #endif
 
 #if ( D_CFG_NORM(D_CFG_COMPRESS_CHUNK) < 1024 )
@@ -460,9 +428,9 @@ TABLE OF CONTENTS
         (D_ENV_COMPRESSION_HAVE_ZLIBNG) ) )
 
 // 3.1.6
-// D_INTERNAL_COMPRESS_PIN_THREADS / _PIN_DEFAULTS / _VALIDATE / _EXCEPTIONS
-//   resolved: the determinism, validation and surface gates, normalised to a
-// strict 0/1 so a module may use them in `#if` without D_CFG_IS_ON.
+// D_INTERNAL_COMPRESS_PIN_THREADS / _PIN_DEFAULTS / _VALIDATE
+//   resolved: the determinism and validation gates, normalised to a strict 0/1
+// so a module may use them in `#if` without D_CFG_IS_ON.
 //   In a test build the two determinism gates are forced on regardless of the
 // user's setting: a parity suite run against a build that lets the backend pick
 // its own thread count is not measuring parity, and silently producing a green
@@ -490,14 +458,6 @@ TABLE OF CONTENTS
     #define D_INTERNAL_COMPRESS_VALIDATE 1
 #else
     #define D_INTERNAL_COMPRESS_VALIDATE 0
-#endif
-
-// D_INTERNAL_COMPRESS_EXCEPTIONS
-//   resolved: 1 under D_CFG_COMPRESS_EXCEPTIONS.
-#if D_CFG_IS_ON(D_CFG_COMPRESS_EXCEPTIONS)
-    #define D_INTERNAL_COMPRESS_EXCEPTIONS 1
-#else
-    #define D_INTERNAL_COMPRESS_EXCEPTIONS 0
 #endif
 
 // 3.1.7

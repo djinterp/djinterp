@@ -49,14 +49,20 @@
 *
 * HOW TO USE
 * ----------
-*   Name a codec by its tag and compress or decompress a buffer; the try_ forms
-* return a status instead of throwing:
+*   Name a codec by its tag and compress or decompress a buffer. Each call
+* returns a status, status_ok or why it failed, and writes its bytes to the
+* buffer it is given:
 *
 *     using namespace djinterp::codecs;
 *
-*     byte_blob packed = compress<gzip>(data);           // throwing
-*     byte_blob back   = decompress<gzip>(packed);
-*     status    s      = try_compress<zstd>(data, out);  // non-throwing
+*     byte_blob packed;
+*     byte_blob back;
+*     status    s = try_compress<gzip>(data, packed);
+*
+*     if (s == status_ok)
+*     {
+*         s = try_decompress<gzip>(packed, back);
+*     }
 *
 * OPTIONS
 * -------
@@ -65,20 +71,18 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_COMPRESS_EXCEPTIONS, whether the throwing API is compiled (it follows
-* the compiler's exception support). The compression kernel's knobs
-* (config/c/util/compress/cfg_compress.h) reach it through compress_common.h:
-* D_CFG_COMPRESS_ALL and the D_CFG_COMPRESS_CODEC_* knobs, which codecs are
-* compiled in; D_CFG_COMPRESS_PIN_THREADS and D_CFG_COMPRESS_PIN_DEFAULTS,
-* determinism; D_CFG_COMPRESS_CHUNK, D_CFG_COMPRESS_DEFAULT_LEVEL and
-* D_CFG_COMPRESS_GZIP_OS, sizes and defaults; and D_CFG_COMPRESS_VALIDATE, the
-* range checks.
+*   The compression kernel's knobs (config/c/util/compress/cfg_compress.h)
+* reach it through compress_common.h: D_CFG_COMPRESS_ALL and the
+* D_CFG_COMPRESS_CODEC_* knobs, which codecs are compiled in;
+* D_CFG_COMPRESS_PIN_THREADS and D_CFG_COMPRESS_PIN_DEFAULTS, determinism;
+* D_CFG_COMPRESS_CHUNK, D_CFG_COMPRESS_DEFAULT_LEVEL and D_CFG_COMPRESS_GZIP_OS,
+* sizes and defaults; and D_CFG_COMPRESS_VALIDATE, the range checks.
 *
 *
 * path:      /inc/djinterp/cpp/util/compress/compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -98,8 +102,6 @@ TABLE OF CONTENTS
     -------------
 7.  NON-THROWING TEMPLATE API
     -------------------------
-8.  THROWING CONVENIENCE API
-    ------------------------
 */
 
 #ifndef DJINTERP_UTIL_COMPRESS_HPP
@@ -125,16 +127,6 @@ TABLE OF CONTENTS
                                                        // the transforms
 #include "./compress_options.hpp"  // DCompressOptions (full, codec-aware)
 
-
-//   The throwing convenience API is compiled only under
-// D_INTERNAL_COMPRESS_EXCEPTIONS: D_CFG_COMPRESS_EXCEPTIONS, which defaults
-// from the compiler's exception support, resolved in cfg_compress.h (through
-// compress_common.h). The non-throwing try_* API is always available.
-
-#if D_INTERNAL_COMPRESS_EXCEPTIONS
-    // std
-    #include <stdexcept>  // std::runtime_error
-#endif
 
 NS_DJINTERP
 
@@ -831,155 +823,6 @@ try_decompress_gzip(
                                             _header,
                                             _out);
 }
-
-
-//==============================================================================
-// 8.  THROWING CONVENIENCE API
-//==============================================================================
-
-#if D_INTERNAL_COMPRESS_EXCEPTIONS
-
-// DCompressionError
-//   class: exception thrown by the convenience API on failure.
-class DCompressionError : public std::runtime_error
-{
-public:
-    /**
-     * @brief Constructs the error compress() and its kin throw.
-     *
-     * @param[in] _what  the message: the call, the codec and the status.
-     */
-    explicit
-    DCompressionError(
-        const std::string& _what
-    )
-        : std::runtime_error(_what)
-    {}
-};
-
-/**
- * @brief Compresses bytes.
- *
- * @tparam    Codec  the codec's tag.
- * @param[in] _in    the bytes.
- * @param[in] _opt   the options.
- * @return the compressed bytes.
- */
-template<typename Codec>
-byte_blob
-compress(
-    const byte_blob&        _in,
-    const DCompressOptions& _opt = DCompressOptions()
-)
-{
-    byte_blob out;
-
-    status s = try_compress<Codec>(_in,
-                                   out,
-                                   _opt);
-
-    // raise on any non-success status
-    if (s != status_ok)
-    {
-        throw DCompressionError(std::string("compress<")
-                                + codec_traits<Codec>::name()
-                                + ">: "
-                                + status_message(s));
-    }
-
-    return out;
-}
-
-/**
- * @brief Decompresses bytes.
- *
- * @tparam    Codec  the codec's tag.
- * @param[in] _in    the compressed bytes.
- * @return the bytes.
- */
-template<typename Codec>
-byte_blob
-decompress(
-    const byte_blob& _in
-)
-{
-    byte_blob out;
-
-    status s = try_decompress<Codec>(_in,
-                                     out);
-
-    // raise on any non-success status
-    if (s != status_ok)
-    {
-        throw DCompressionError(std::string("decompress<")
-                                + codec_traits<Codec>::name()
-                                + ">: "
-                                + status_message(s));
-    }
-
-    return out;
-}
-
-/**
- * @brief Compresses bytes as gzip, with a header.
- *
- * @param[in] _in      the bytes.
- * @param[in] _header  the header.
- * @param[in] _opt     the options.
- * @return the gzip stream.
- */
-inline
-byte_blob
-compress_gzip(
-    const byte_blob&        _in,
-    const DGzipHeader&      _header,
-    const DCompressOptions& _opt = DCompressOptions()
-)
-{
-    byte_blob    out;
-    const status s = try_compress_gzip(_in,
-                                       out,
-                                       _header,
-                                       _opt);
-
-    if (s != status_ok)
-    {
-        throw DCompressionError(std::string("compress_gzip: ") +
-                                status_message(s));
-    }
-
-    return out;
-}
-
-/**
- * @brief Decompresses a gzip stream's first member, reading its header.
- *
- * @param[in]  _in      the gzip stream.
- * @param[out] _header  the member's header.
- * @return the bytes.
- */
-inline
-byte_blob
-decompress_gzip(
-    const byte_blob& _in,
-    DGzipHeader&     _header
-)
-{
-    byte_blob    out;
-    const status s = try_decompress_gzip(_in,
-                                         out,
-                                         _header);
-
-    if (s != status_ok)
-    {
-        throw DCompressionError(std::string("decompress_gzip: ") +
-                                status_message(s));
-    }
-
-    return out;
-}
-
-#endif  // D_INTERNAL_COMPRESS_EXCEPTIONS
 
 NS_END  // djinterp
 

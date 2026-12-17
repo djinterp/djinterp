@@ -24,11 +24,8 @@
 *                                   decode errors, forced backend error)
 *   - compress_tests_options.cpp    generic level plumbing and each codec's
 *                                   level / block-size clamp
-*   - compress_tests_throwing.cpp   the throwing convenience API and
-*                                   DCompressionError (gated on exceptions)
 *   - compress_tests_gzip.cpp       the gzip pair: DGzipHeader written and
-*                                   read back, by both the try_ and the
-*                                   throwing forms
+*                                   read back
 *
 *   Build-agnostic by design. The facade compiles every codec but only the ones
 * whose backend this build detected actually run; the rest return
@@ -45,7 +42,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -59,8 +56,7 @@ TABLE OF CONTENTS
     4.  compress_tests_roundtrip.cpp
     5.  compress_tests_api.cpp
     6.  compress_tests_options.cpp
-    7.  compress_tests_throwing.cpp
-    8.  Gzip's header (compress_tests_gzip.cpp)
+    7.  Gzip's header (compress_tests_gzip.cpp)
 */
 
 #ifndef DJINTERP_TESTS_COMPRESS_
@@ -232,27 +228,7 @@ tests_compress_options_brotli_levels();
 bool
 tests_compress_options_store_ignores_level();
 
-// 1.7    compress_tests_throwing.cpp
-//------------------------------------------------------------------------------
-bool
-tests_compress_throwing_success_matches_try();
-
-bool
-tests_compress_throwing_roundtrip();
-
-bool
-tests_compress_throwing_throws_on_failure();
-
-bool
-tests_compress_throwing_what_message();
-
-bool
-tests_compress_throwing_error_type();
-
-bool
-tests_compress_throwing_decompress_throws();
-
-// 1.8    Gzip's header (compress_tests_gzip.cpp)
+// 1.7    Gzip's header (compress_tests_gzip.cpp)
 //------------------------------------------------------------------------------
 bool
 tests_compress_gzip_default_header();
@@ -268,9 +244,6 @@ tests_compress_gzip_os_choices();
 
 bool
 tests_compress_gzip_corrupt();
-
-bool
-tests_compress_gzip_throwing();
 
 NS_END  // testing
 NS_END  // djinterp

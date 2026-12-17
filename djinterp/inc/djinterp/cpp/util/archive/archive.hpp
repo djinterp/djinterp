@@ -46,14 +46,20 @@
 *
 * HOW TO USE
 * ----------
-*   Name a format by its tag and archive a list of entries, or extract one; the
-* try_ forms return a status instead of throwing:
+*   Name a format by its tag and archive a list of entries, or extract one.
+* Each call returns a status, status_ok or why it failed, and writes what it
+* makes to the container it is given:
 *
 *     using namespace djinterp::formats;
 *
-*     byte_blob  blob  = archive<zip>(entries);              // throwing
-*     status     s     = try_archive<tar_gz>(entries, out);  // non-throwing
-*     entry_list items = extract<zip>(blob);
+*     byte_blob  blob;
+*     entry_list items;
+*     status     s = try_archive<zip>(entries, blob);
+*
+*     if (s == status_ok)
+*     {
+*         s = try_extract<zip>(blob, items);
+*     }
 *
 * OPTIONS
 * -------
@@ -74,7 +80,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -92,8 +98,6 @@ TABLE OF CONTENTS
     ----------------------------------------
 6.  NON-THROWING TEMPLATE API
     -------------------------
-7.  THROWING CONVENIENCE API
-    ------------------------
 */
 
 #ifndef DJINTERP_UTIL_ARCHIVE_HPP
@@ -109,10 +113,9 @@ TABLE OF CONTENTS
 #else
 
 // std
-#include <cstddef>    // std::size_t
-#include <stdexcept>  // std::runtime_error
-#include <string>     // std::string
-#include <vector>     // std::vector
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "../../djinterp.hpp"                         // framework root
 #include "../../../env/util/archive/env_archive.h"    // D_ENV_ARCHIVE_*,
@@ -589,96 +592,6 @@ format_is_readable()
 {
     return internal::format_can_read(format_traits<Format>::id());
 }
-
-
-//==============================================================================
-// 7.  THROWING CONVENIENCE API
-//==============================================================================
-
-#if D_INTERNAL_COMPRESS_EXCEPTIONS
-
-// DArchiveError
-//   class: exception thrown by the convenience API on failure.
-class DArchiveError : public std::runtime_error
-{
-public:
-    /**
-     * @brief Constructs the error archive() and extract() throw.
-     *
-     * @param[in] _what  the message: the call, the format and the status.
-     */
-    explicit
-    DArchiveError(
-        const std::string& _what
-    )
-        : std::runtime_error(_what)
-    {}
-};
-
-/**
- * @brief Builds an archive of entries.
- *
- * @tparam    Format  the format's tag.
- * @param[in] _items  the entries.
- * @param[in] _opt    the options.
- * @return the archive's bytes.
- */
-template<typename Format>
-byte_blob
-archive(
-    const entry_list&      _items,
-    const DArchiveOptions& _opt = DArchiveOptions()
-)
-{
-    byte_blob out;
-
-    status s = try_archive<Format>(_items,
-                                   out,
-                                   _opt);
-
-    // raise on any non-success status
-    if (s != status_ok)
-    {
-        throw DArchiveError(std::string("archive<")
-                            + format_traits<Format>::name()
-                            + ">: "
-                            + status_message(s));
-    }
-
-    return out;
-}
-
-/**
- * @brief Extracts an archive's members.
- *
- * @tparam    Format  the format's tag.
- * @param[in] _in     the archive's bytes.
- * @return the members.
- */
-template<typename Format>
-entry_list
-extract(
-    const byte_blob& _in
-)
-{
-    entry_list out;
-
-    status s = try_extract<Format>(_in,
-                                   out);
-
-    // raise on any non-success status
-    if (s != status_ok)
-    {
-        throw DArchiveError(std::string("extract<")
-                            + format_traits<Format>::name()
-                            + ">: "
-                            + status_message(s));
-    }
-
-    return out;
-}
-
-#endif  // D_INTERNAL_COMPRESS_EXCEPTIONS
 
 NS_END  // djinterp
 
