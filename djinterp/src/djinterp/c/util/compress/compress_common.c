@@ -113,17 +113,17 @@ d_pack_status_name(
 {
     switch (_status)
     {
-        case D_PACK_STATUS_OK:               { return "ok"; }
-        case D_PACK_STATUS_UNAVAILABLE:      { return "unavailable"; }
-        case D_PACK_STATUS_UNSUPPORTED:      { return "unsupported"; }
-        case D_PACK_STATUS_INVALID_ARGUMENT: { return "invalid_argument"; }
-        case D_PACK_STATUS_CORRUPT_INPUT:    { return "corrupt_input"; }
-        case D_PACK_STATUS_TRUNCATED_INPUT:  { return "truncated_input"; }
-        case D_PACK_STATUS_WRONG_PASSWORD:   { return "wrong_password"; }
-        case D_PACK_STATUS_BUFFER_TOO_SMALL: { return "buffer_too_small"; }
-        case D_PACK_STATUS_NO_MEMORY:        { return "no_memory"; }
-        case D_PACK_STATUS_SINK_ERROR:       { return "sink_error"; }
-        case D_PACK_STATUS_BACKEND_ERROR:    { return "backend_error"; }
+        case D_PACK_STATUS_OK:               return "ok";
+        case D_PACK_STATUS_UNAVAILABLE:      return "unavailable";
+        case D_PACK_STATUS_UNSUPPORTED:      return "unsupported";
+        case D_PACK_STATUS_INVALID_ARGUMENT: return "invalid_argument";
+        case D_PACK_STATUS_CORRUPT_INPUT:    return "corrupt_input";
+        case D_PACK_STATUS_TRUNCATED_INPUT:  return "truncated_input";
+        case D_PACK_STATUS_WRONG_PASSWORD:   return "wrong_password";
+        case D_PACK_STATUS_BUFFER_TOO_SMALL: return "buffer_too_small";
+        case D_PACK_STATUS_NO_MEMORY:        return "no_memory";
+        case D_PACK_STATUS_SINK_ERROR:       return "sink_error";
+        case D_PACK_STATUS_BACKEND_ERROR:    return "backend_error";
     }
 
     return "unknown";
@@ -1362,13 +1362,13 @@ d_codec_signature_length(
 {
     switch (_codec)
     {
-        case D_CODEC_ID_ZLIB:   { return 2; }
-        case D_CODEC_ID_GZIP:   { return 3; }
-        case D_CODEC_ID_BZIP2:  { return 3; }
-        case D_CODEC_ID_XZ:     { return 6; }
-        case D_CODEC_ID_ZSTD:   { return 4; }
-        case D_CODEC_ID_LZ4:    { return 4; }
-        default:                { return 0; }
+        case D_CODEC_ID_ZLIB:   return 2;
+        case D_CODEC_ID_GZIP:   return 3;
+        case D_CODEC_ID_BZIP2:  return 3;
+        case D_CODEC_ID_XZ:     return 6;
+        case D_CODEC_ID_ZSTD:   return 4;
+        case D_CODEC_ID_LZ4:    return 4;
+        default:                return 0;
     }
 }
 
@@ -1725,9 +1725,12 @@ d_internal_unconst(
     const void* _p
 )
 {
-    union { const void* in; void* out; } u = { 0 };
-
-    u.in = _p;
+    union
+    {
+        const void* in;
+        void*       out;
+    }
+    u = { .in = _p };
 
     return u.out;
 }
@@ -2346,12 +2349,12 @@ d_internal_bzip2_status(
 {
     switch (_rc)
     {
-        case BZ_MEM_ERROR:        { return D_PACK_STATUS_NO_MEMORY; }
+        case BZ_MEM_ERROR:        return D_PACK_STATUS_NO_MEMORY;
         case BZ_DATA_ERROR:
-        case BZ_DATA_ERROR_MAGIC: { return D_PACK_STATUS_CORRUPT_INPUT; }
-        case BZ_UNEXPECTED_EOF:   { return D_PACK_STATUS_TRUNCATED_INPUT; }
-        case BZ_PARAM_ERROR:      { return D_PACK_STATUS_INVALID_ARGUMENT; }
-        default:                  { return D_PACK_STATUS_BACKEND_ERROR; }
+        case BZ_DATA_ERROR_MAGIC: return D_PACK_STATUS_CORRUPT_INPUT;
+        case BZ_UNEXPECTED_EOF:   return D_PACK_STATUS_TRUNCATED_INPUT;
+        case BZ_PARAM_ERROR:      return D_PACK_STATUS_INVALID_ARGUMENT;
+        default:                  return D_PACK_STATUS_BACKEND_ERROR;
     }
 }
 
@@ -2623,13 +2626,13 @@ d_internal_xz_status(
     switch (_rc)
     {
         case LZMA_MEM_ERROR:
-        case LZMA_MEMLIMIT_ERROR:     { return D_PACK_STATUS_NO_MEMORY; }
+        case LZMA_MEMLIMIT_ERROR:     return D_PACK_STATUS_NO_MEMORY;
         case LZMA_FORMAT_ERROR:
-        case LZMA_DATA_ERROR:         { return D_PACK_STATUS_CORRUPT_INPUT; }
-        case LZMA_BUF_ERROR:          { return D_PACK_STATUS_TRUNCATED_INPUT; }
-        case LZMA_OPTIONS_ERROR:      { return D_PACK_STATUS_INVALID_ARGUMENT; }
-        case LZMA_UNSUPPORTED_CHECK:  { return D_PACK_STATUS_UNSUPPORTED; }
-        default:                      { return D_PACK_STATUS_BACKEND_ERROR; }
+        case LZMA_DATA_ERROR:         return D_PACK_STATUS_CORRUPT_INPUT;
+        case LZMA_BUF_ERROR:          return D_PACK_STATUS_TRUNCATED_INPUT;
+        case LZMA_OPTIONS_ERROR:      return D_PACK_STATUS_INVALID_ARGUMENT;
+        case LZMA_UNSUPPORTED_CHECK:  return D_PACK_STATUS_UNSUPPORTED;
+        default:                      return D_PACK_STATUS_BACKEND_ERROR;
     }
 }
 

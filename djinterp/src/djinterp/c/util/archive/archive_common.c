@@ -46,7 +46,7 @@
 * path:      /src/djinterp/c/util/archive/archive_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // corresponding header
 // std
@@ -303,12 +303,12 @@ d_format_default_codec(
 {
     switch (_format)
     {
-        case D_FORMAT_ID_ZIP:      { return D_CODEC_ID_DEFLATE; }
-        case D_FORMAT_ID_TAR:      { return D_CODEC_ID_STORE; }
+        case D_FORMAT_ID_ZIP:      return D_CODEC_ID_DEFLATE;
+        case D_FORMAT_ID_TAR:      return D_CODEC_ID_STORE;
         case D_FORMAT_ID_GZ:
-        case D_FORMAT_ID_TAR_GZ:   { return D_CODEC_ID_GZIP; }
-        case D_FORMAT_ID_SEVENZIP: { return D_CODEC_ID_XZ; }
-        case D_FORMAT_ID_RAR:      { return D_CODEC_ID_STORE; }
+        case D_FORMAT_ID_TAR_GZ:   return D_CODEC_ID_GZIP;
+        case D_FORMAT_ID_SEVENZIP: return D_CODEC_ID_XZ;
+        case D_FORMAT_ID_RAR:      return D_CODEC_ID_STORE;
     }
 
     return D_CODEC_ID_STORE;
@@ -415,8 +415,8 @@ d_internal_archive_knob_value(
 
     switch (_knob)
     {
-        case D_ARCHIVE_KNOB_LEVEL:      { return _options->level; }
-        case D_ARCHIVE_KNOB_STORE_ONLY: { return _options->store_only; }
+        case D_ARCHIVE_KNOB_LEVEL:      return _options->level;
+        case D_ARCHIVE_KNOB_STORE_ONLY: return _options->store_only;
         case D_ARCHIVE_KNOB_PRESERVE_PERMISSIONS:
         {
             return _options->preserve_permissions;
@@ -425,18 +425,18 @@ d_internal_archive_knob_value(
         {
             return _options->preserve_mtime;
         }
-        case D_ARCHIVE_KNOB_ZIP_METHOD:     { return _options->zip.method; }
-        case D_ARCHIVE_KNOB_ZIP_ENCRYPTION: { return _options->zip.encryption; }
-        case D_ARCHIVE_KNOB_ZIP_ZIP64:      { return _options->zip.zip64; }
-        case D_ARCHIVE_KNOB_ZIP_UTF8_NAMES: { return _options->zip.utf8_names; }
-        case D_ARCHIVE_KNOB_TAR_FORMAT:     { return _options->tar.format; }
+        case D_ARCHIVE_KNOB_ZIP_METHOD:     return _options->zip.method;
+        case D_ARCHIVE_KNOB_ZIP_ENCRYPTION: return _options->zip.encryption;
+        case D_ARCHIVE_KNOB_ZIP_ZIP64:      return _options->zip.zip64;
+        case D_ARCHIVE_KNOB_ZIP_UTF8_NAMES: return _options->zip.utf8_names;
+        case D_ARCHIVE_KNOB_TAR_FORMAT:     return _options->tar.format;
         case D_ARCHIVE_KNOB_TAR_NUMERIC_OWNER:
         {
             return _options->tar.numeric_owner;
         }
-        case D_ARCHIVE_KNOB_GZ_STORE_NAME:  { return _options->gz.store_name; }
-        case D_ARCHIVE_KNOB_GZ_STORE_MTIME: { return _options->gz.store_mtime; }
-        case D_ARCHIVE_KNOB_GZ_OS:          { return _options->gz.os; }
+        case D_ARCHIVE_KNOB_GZ_STORE_NAME:  return _options->gz.store_name;
+        case D_ARCHIVE_KNOB_GZ_STORE_MTIME: return _options->gz.store_mtime;
+        case D_ARCHIVE_KNOB_GZ_OS:          return _options->gz.os;
         case D_ARCHIVE_KNOB_SEVENZIP_METHOD:
         {
             return _options->sevenzip.method;
@@ -457,8 +457,8 @@ d_internal_archive_knob_value(
         {
             return _options->sevenzip.threads;
         }
-        case D_ARCHIVE_KNOB_RAR_LEVEL: { return _options->rar.level; }
-        case D_ARCHIVE_KNOB_RAR_SOLID: { return _options->rar.solid; }
+        case D_ARCHIVE_KNOB_RAR_LEVEL: return _options->rar.level;
+        case D_ARCHIVE_KNOB_RAR_SOLID: return _options->rar.solid;
         case D_ARCHIVE_KNOB_RAR_RECOVERY_RECORD:
         {
             return _options->rar.recovery_record;
@@ -494,8 +494,8 @@ d_internal_archive_knob_text(
 
     switch (_knob)
     {
-        case D_ARCHIVE_KNOB_COMMENT:      { return _options->comment; }
-        case D_ARCHIVE_KNOB_ZIP_PASSWORD: { return _options->zip.password; }
+        case D_ARCHIVE_KNOB_COMMENT:      return _options->comment;
+        case D_ARCHIVE_KNOB_ZIP_PASSWORD: return _options->zip.password;
         case D_ARCHIVE_KNOB_GZ_ORIGINAL_NAME:
         {
             return _options->gz.original_name;
@@ -504,8 +504,8 @@ d_internal_archive_knob_text(
         {
             return _options->sevenzip.password;
         }
-        case D_ARCHIVE_KNOB_RAR_PASSWORD: { return _options->rar.password; }
-        default:                          { return empty; }
+        case D_ARCHIVE_KNOB_RAR_PASSWORD: return _options->rar.password;
+        default:                          return empty;
     }
 }
 
@@ -1315,9 +1315,9 @@ d_format_backend_id(
                      ? D_ENV_ARCHIVE_BACKEND_BUILTIN
                      : D_ENV_ARCHIVE_PREFERRED_TAR;
         }
-        case D_FORMAT_ID_GZ:       { return D_ENV_ARCHIVE_BACKEND_BUILTIN; }
-        case D_FORMAT_ID_SEVENZIP: { return D_ENV_ARCHIVE_PREFERRED_7Z; }
-        case D_FORMAT_ID_RAR:      { return D_ENV_ARCHIVE_PREFERRED_RAR_WRITE; }
+        case D_FORMAT_ID_GZ:       return D_ENV_ARCHIVE_BACKEND_BUILTIN;
+        case D_FORMAT_ID_SEVENZIP: return D_ENV_ARCHIVE_PREFERRED_7Z;
+        case D_FORMAT_ID_RAR:      return D_ENV_ARCHIVE_PREFERRED_RAR_WRITE;
     }
 
     return D_ENV_ARCHIVE_BACKEND_NONE;
@@ -1493,12 +1493,12 @@ d_format_signature_length(
 {
     switch (_format)
     {
-        case D_FORMAT_ID_ZIP:      { return 4; }
-        case D_FORMAT_ID_TAR:      { return (int)D_INTERNAL_TAR_BLOCK; }
+        case D_FORMAT_ID_ZIP:      return 4;
+        case D_FORMAT_ID_TAR:      return (int)D_INTERNAL_TAR_BLOCK;
         case D_FORMAT_ID_GZ:
-        case D_FORMAT_ID_TAR_GZ:   { return 3; }
-        case D_FORMAT_ID_SEVENZIP: { return 6; }
-        case D_FORMAT_ID_RAR:      { return 7; }
+        case D_FORMAT_ID_TAR_GZ:   return 3;
+        case D_FORMAT_ID_SEVENZIP: return 6;
+        case D_FORMAT_ID_RAR:      return 7;
     }
 
     return 0;
@@ -3953,11 +3953,11 @@ d_internal_zip_codec_for_method(
     // stream labelled 14 is an archive no other reader opens.
     switch (_method)
     {
-        case D_ZIP_METHOD_DEFLATE: { return D_CODEC_ID_DEFLATE; }
-        case D_ZIP_METHOD_BZIP2:   { return D_CODEC_ID_BZIP2; }
-        case D_ZIP_METHOD_ZSTD:    { return D_CODEC_ID_ZSTD; }
-        case D_ZIP_METHOD_XZ:      { return D_CODEC_ID_XZ; }
-        default:                   { return D_CODEC_ID_STORE; }
+        case D_ZIP_METHOD_DEFLATE: return D_CODEC_ID_DEFLATE;
+        case D_ZIP_METHOD_BZIP2:   return D_CODEC_ID_BZIP2;
+        case D_ZIP_METHOD_ZSTD:    return D_CODEC_ID_ZSTD;
+        case D_ZIP_METHOD_XZ:      return D_CODEC_ID_XZ;
+        default:                   return D_CODEC_ID_STORE;
     }
 }
 
@@ -5534,6 +5534,7 @@ d_internal_tar_gz_create(
     }
 
     struct dj_gzip_header header;  // filled before it is read
+
     return d_internal_gz_header_of(_options,
                                    empty,
                                    newest,

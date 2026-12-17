@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_packaging.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -320,8 +320,7 @@ struct DOutputConfig
           codec(static_cast<DCodecId>(D_INTERNAL_OUTPUT_CODEC)),
           format(static_cast<format_id>(D_INTERNAL_OUTPUT_FORMAT)),
           archive_name("archive")
-    {
-    }
+    {}
 };
 
 
@@ -343,8 +342,7 @@ public:
      */
     virtual
     ~DOutputSink()
-    {
-    }
+    {}
 
     /**
      * @brief Takes one named payload: once a document in none or compress mode,
@@ -385,8 +383,7 @@ public:
         path_fn _path
     )
         : m_path(static_cast<path_fn&&>(_path))
-    {
-    }
+    {}
 
     /**
      * @brief Writes a payload to the path its name maps to, opened binary and
@@ -445,8 +442,7 @@ public:
         : m_out(_out),
           m_separator(_separator),
           m_count(0)
-    {
-    }
+    {}
 
     /**
      * @brief Appends a payload to the buffer, after the separator from the
