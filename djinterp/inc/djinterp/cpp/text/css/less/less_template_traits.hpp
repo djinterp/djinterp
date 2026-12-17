@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/text/css/less/less_template_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -141,7 +141,7 @@ struct has_less_rule_kind_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_less_rule_kind_method<Type>::value) ||
-              (has_get_less_rule_kind_method<Type>::value) );
+          (has_get_less_rule_kind_method<Type>::value) );
 };
 
 
@@ -177,7 +177,7 @@ struct has_variable_name_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_variable_name_method<Type>::value) ||
-              (has_get_variable_name_method<Type>::value) );
+          (has_get_variable_name_method<Type>::value) );
 };
 
 // has_is_detached_ruleset_method
@@ -227,7 +227,7 @@ struct has_mixin_selector_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_mixin_selector_method<Type>::value) ||
-              (has_get_mixin_selector_method<Type>::value) );
+          (has_get_mixin_selector_method<Type>::value) );
 };
 
 // has_parameters_method / has_get_parameters_method
@@ -258,7 +258,7 @@ struct has_parameters_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_parameters_method<Type>::value) ||
-              (has_get_parameters_method<Type>::value) );
+          (has_get_parameters_method<Type>::value) );
 };
 
 // has_arguments_method
@@ -332,7 +332,7 @@ struct has_guard_clause_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_guard_clause_method<Type>::value) ||
-              (has_get_guard_clause_method<Type>::value) );
+          (has_get_guard_clause_method<Type>::value) );
 };
 
 // has_is_guarded_method
@@ -488,7 +488,7 @@ struct has_less_dialect_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_less_dialect_method<Type>::value) ||
-              (has_get_less_dialect_method<Type>::value) );
+          (has_get_less_dialect_method<Type>::value) );
 };
 
 
@@ -530,7 +530,7 @@ struct has_any_less_render_method
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_render_to_less_source_method<Type>::value) ||
-              (has_compile_less_to_css_method<Type>::value) );
+          (has_compile_less_to_css_method<Type>::value) );
 };
 
 
@@ -546,7 +546,7 @@ struct is_less_rule
 {
     static D_CONSTEXPR_VAR bool value =
         ( (::djinterp::css::is_css_rule<Type>::value) &&
-              (has_less_rule_kind_access<Type>::value) );
+          (has_less_rule_kind_access<Type>::value) );
 };
 
 // is_less_rule_loose
@@ -566,7 +566,7 @@ struct is_less_variable_declaration
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_variable_name_access<Type>::value) &&
-              (::djinterp::css::has_value_access<Type>::value) );
+          (::djinterp::css::has_value_access<Type>::value) );
 };
 
 // is_less_mixin
@@ -613,7 +613,7 @@ struct is_less_stylesheet
 {
     static D_CONSTEXPR_VAR bool value =
         ( (::djinterp::css::is_css_stylesheet<Type>::value) &&
-              (has_less_dialect_access<Type>::value) );
+          (has_less_dialect_access<Type>::value) );
 };
 
 // is_less_stylesheet_loose
@@ -730,8 +730,8 @@ struct is_less_backend_complete
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_less_rule_type_alias<Type>::value) &&
-              (has_less_stylesheet_type_alias<Type>::value) &&
-              (has_make_less_stylesheet_method<Type>::value) );
+          (has_less_stylesheet_type_alias<Type>::value) &&
+          (has_make_less_stylesheet_method<Type>::value) );
 };
 
 

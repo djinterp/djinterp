@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown_template_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -144,7 +144,7 @@ struct has_block_kind_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_block_kind_method<Type>::value) ||
-              (has_get_block_kind_method<Type>::value) );
+          (has_get_block_kind_method<Type>::value) );
 };
 
 // has_inline_kind_method
@@ -180,7 +180,7 @@ struct has_inline_kind_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_inline_kind_method<Type>::value) ||
-              (has_get_inline_kind_method<Type>::value) );
+          (has_get_inline_kind_method<Type>::value) );
 };
 
 
@@ -409,7 +409,7 @@ struct has_heading_level_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_heading_level_method<Type>::value) ||
-              (has_get_heading_level_method<Type>::value) );
+          (has_get_heading_level_method<Type>::value) );
 };
 
 // has_list_ordered_method
@@ -601,9 +601,9 @@ struct has_any_render_method
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_render_to_markdown_method<Type>::value) ||
-              (has_render_to_html_method<Type>::value) ||
-              (has_render_to_xml_method<Type>::value) ||
-              (has_render_to_plaintext_method<Type>::value) );
+          (has_render_to_html_method<Type>::value) ||
+          (has_render_to_xml_method<Type>::value) ||
+          (has_render_to_plaintext_method<Type>::value) );
 };
 
 

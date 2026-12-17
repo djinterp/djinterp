@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/text/html/html_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -449,8 +449,8 @@ struct DHtmlDialect
     // omits it.
     static D_CONSTEXPR_VAR bool emit_xml_declaration =
         ( (Flag == DHtmlVersion::xhtml1_strict) ||
-              (Flag == DHtmlVersion::xhtml1_transitional) ||
-              (Flag == DHtmlVersion::xhtml1_frameset) );
+          (Flag == DHtmlVersion::xhtml1_transitional) ||
+          (Flag == DHtmlVersion::xhtml1_frameset) );
 
     /// feature gating
 
@@ -475,9 +475,9 @@ struct DHtmlDialect
     // the kind enum to cover them.
     static D_CONSTEXPR_VAR bool legacy_presentational_allowed =
         ( (Flag == DHtmlVersion::html4_transitional) ||
-              (Flag == DHtmlVersion::html4_frameset) ||
-              (Flag == DHtmlVersion::xhtml1_transitional) ||
-              (Flag == DHtmlVersion::xhtml1_frameset) );
+          (Flag == DHtmlVersion::html4_frameset) ||
+          (Flag == DHtmlVersion::xhtml1_transitional) ||
+          (Flag == DHtmlVersion::xhtml1_frameset) );
 
     /// doctype
 

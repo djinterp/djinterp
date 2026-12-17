@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -753,8 +753,8 @@ struct is_xml_element
 {
     static D_CONSTEXPR_VAR bool value =
         ( (is_xml_node<Type>::value) &&
-              ( (has_attributes_method<Type>::value) ||
-                (has_get_attributes_method<Type>::value) ) );
+          ( (has_attributes_method<Type>::value) ||
+            (has_get_attributes_method<Type>::value) ) );
 };
 
 // DXmlNodeClass
@@ -783,7 +783,7 @@ struct DXmlNodeClass
     // attributes
     static D_CONSTEXPR_VAR bool has_attrs =
         ( (has_attributes_method<Type>::value) ||
-              (has_get_attributes_method<Type>::value) );
+          (has_get_attributes_method<Type>::value) );
     static D_CONSTEXPR_VAR bool has_find_attr =
         has_find_attribute_method<Type>::value;
     static D_CONSTEXPR_VAR bool has_set_attr  =
@@ -808,8 +808,8 @@ struct DXmlNodeClass
     // mutability
     static D_CONSTEXPR_VAR bool is_mutable =
         ( (has_set_attr) ||
-              (has_add_kid)  ||
-              (has_set_text_method<Type>::value) );
+          (has_add_kid)  ||
+          (has_set_text_method<Type>::value) );
 };
 
 
@@ -851,7 +851,7 @@ struct has_root_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_root_element_method<Type>::value) ||
-              (has_document_element_method<Type>::value) );
+          (has_document_element_method<Type>::value) );
 };
 
 // has_version_method

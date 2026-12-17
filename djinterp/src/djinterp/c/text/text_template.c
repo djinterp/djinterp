@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/text_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_template.h"  // corresponding header
 // std
@@ -1878,8 +1878,8 @@ d_internal_template_build_interp_context(
     {
         // build the marked key: prefix + key + suffix
         size_t marked_key_len = _template->marker.prefix_length
-                       + _template->bindings[i].key_length
-                       + _template->marker.suffix_length;
+                              + _template->bindings[i].key_length
+                              + _template->marker.suffix_length;
 
         char* marked_key = malloc(marked_key_len + 1);
         if (!marked_key)
@@ -2243,8 +2243,8 @@ d_text_template_wrap_keys(
         if (best_index >= 0)
         {
             size_t wrapped_len = _template->marker.prefix_length
-                        + best_len
-                        + _template->marker.suffix_length;
+                               + best_len
+                               + _template->marker.suffix_length;
 
             // check output space
             if (out_pos + wrapped_len >= _buffer_size)
@@ -2315,7 +2315,7 @@ d_text_template_wrap_keys_alloc(
     size_t input_len     = d_strnlen(_input,
                                      1048576);
     size_t max_expansion = _template->marker.prefix_length
-                  + _template->marker.suffix_length;
+                         + _template->marker.suffix_length;
     size_t buffer_size   = input_len + (input_len * max_expansion) + 1;
 
     char* buffer = malloc(buffer_size);

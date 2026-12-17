@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/text/html/html.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -1831,8 +1831,8 @@ struct is_html_document
 {
     static D_CONSTEXPR_VAR bool value =
         ( (xml::is_xml_document<Type>::value) &&
-              ( (has_doctype_access<Type>::value) ||
-                (has_html_version_method<Type>::value) ) );
+          ( (has_doctype_access<Type>::value) ||
+            (has_html_version_method<Type>::value) ) );
 };
 
 // is_html_document_loose
@@ -1938,7 +1938,7 @@ struct is_html_backend_complete
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_html_element_type_alias<Type>::value) &&
-              (has_html_document_type_alias<Type>::value) );
+          (has_html_document_type_alias<Type>::value) );
 };
 
 

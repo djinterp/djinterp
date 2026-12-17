@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -456,7 +456,7 @@ struct DXmlDialect
     // namespaced elements.
     static D_CONSTEXPR_VAR bool emit_namespace_declarations =
         ( (Flag != DXmlDialectFlag::custom) &&
-              (Flag != DXmlDialectFlag::unspecified) );
+          (Flag != DXmlDialectFlag::unspecified) );
 
     /// character set rules
 

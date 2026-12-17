@@ -39,7 +39,7 @@
 * path:      /src/djinterp/c/util/compress/compress_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // corresponding header
 // std
@@ -3673,17 +3673,17 @@ d_internal_run_to_buffer(
     struct dj_pack_sink sink = d_pack_sink_from_buffer(&dest);
 
     enum dj_pack_status status = _compressing
-           ? d_compress_to_sink(_codec,
-                                _in,
-                                _in_size,
-                                _options,
-                                sink,
-                                NULL)
-           : d_decompress_to_sink(_codec,
-                                  _in,
-                                  _in_size,
-                                  sink,
-                                  NULL);
+                               ? d_compress_to_sink(_codec,
+                                                    _in,
+                                                    _in_size,
+                                                    _options,
+                                                    sink,
+                                                    NULL)
+                               : d_decompress_to_sink(_codec,
+                                                      _in,
+                                                      _in_size,
+                                                      sink,
+                                                      NULL);
 
     if (status != D_PACK_STATUS_OK)
     {

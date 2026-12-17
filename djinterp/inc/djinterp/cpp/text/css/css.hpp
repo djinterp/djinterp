@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/text/css/css.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -1304,7 +1304,7 @@ struct has_at_rule_kind_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_at_rule_kind_method<Type>::value) ||
-              (has_get_at_rule_kind_method<Type>::value) );
+          (has_get_at_rule_kind_method<Type>::value) );
 };
 
 // has_at_keyword_method / has_get_at_keyword_method
@@ -1335,7 +1335,7 @@ struct has_at_keyword_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_at_keyword_method<Type>::value) ||
-              (has_get_at_keyword_method<Type>::value) );
+          (has_get_at_keyword_method<Type>::value) );
 };
 
 // has_prelude_method / has_get_prelude_method
@@ -1590,7 +1590,7 @@ struct has_declarations_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_declarations_method<Type>::value) ||
-              (has_get_declarations_method<Type>::value) );
+          (has_get_declarations_method<Type>::value) );
 };
 
 // has_declaration_count_method
@@ -1750,7 +1750,7 @@ struct has_syntax_mode_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_syntax_mode_method<Type>::value) ||
-              (has_get_syntax_mode_method<Type>::value) );
+          (has_get_syntax_mode_method<Type>::value) );
 };
 
 // 15.8   Render method detection
@@ -1799,8 +1799,8 @@ struct has_any_render_method
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_render_to_css_method<Type>::value) ||
-              (has_render_to_minified_css_method<Type>::value) ||
-              (has_render_to_scss_method<Type>::value) );
+          (has_render_to_minified_css_method<Type>::value) ||
+          (has_render_to_scss_method<Type>::value) );
 };
 
 // 15.9   Composite classifiers
@@ -1833,10 +1833,10 @@ struct is_css_rule
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_rule_kind_access<Type>::value) &&
-              ( (has_selector_access<Type>::value) ||
-                (has_at_keyword_access<Type>::value) ||
-                (has_declarations_access<Type>::value) ||
-                (has_rules_access<Type>::value) ) );
+          ( (has_selector_access<Type>::value) ||
+            (has_at_keyword_access<Type>::value) ||
+            (has_declarations_access<Type>::value) ||
+            (has_rules_access<Type>::value) ) );
 };
 
 // is_css_rule_loose
@@ -1877,8 +1877,8 @@ struct is_css_stylesheet
 {
     static D_CONSTEXPR_VAR bool value =
         ( ( (has_css_level_access<Type>::value) ||
-                (has_syntax_mode_access<Type>::value) ) &&
-              (has_rules_access<Type>::value) );
+            (has_syntax_mode_access<Type>::value) ) &&
+          (has_rules_access<Type>::value) );
 };
 
 // is_css_stylesheet_loose
@@ -2027,8 +2027,8 @@ struct is_css_backend_complete
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_rule_type_alias<Type>::value) &&
-              (has_declaration_type_alias<Type>::value) &&
-              (has_stylesheet_type_alias<Type>::value) );
+          (has_declaration_type_alias<Type>::value) &&
+          (has_stylesheet_type_alias<Type>::value) );
 };
 
 // 15.12  Variable templates

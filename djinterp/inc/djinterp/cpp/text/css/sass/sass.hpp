@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/text/css/sass/sass.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -913,7 +913,7 @@ struct has_sass_rule_kind_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_sass_rule_kind_method<Type>::value) ||
-              (has_get_sass_rule_kind_method<Type>::value) );
+          (has_get_sass_rule_kind_method<Type>::value) );
 };
 
 // has_sass_at_rule_kind_method
@@ -957,7 +957,7 @@ struct has_variable_name_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_variable_name_method<Type>::value) ||
-              (has_get_variable_name_method<Type>::value) );
+          (has_get_variable_name_method<Type>::value) );
 };
 
 // has_is_default_method
@@ -1016,7 +1016,7 @@ struct has_mixin_name_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_mixin_name_method<Type>::value) ||
-              (has_get_mixin_name_method<Type>::value) );
+          (has_get_mixin_name_method<Type>::value) );
 };
 
 // has_function_name_method / has_get_function_name_method
@@ -1047,7 +1047,7 @@ struct has_function_name_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_function_name_method<Type>::value) ||
-              (has_get_function_name_method<Type>::value) );
+          (has_get_function_name_method<Type>::value) );
 };
 
 // has_parameters_method
@@ -1079,7 +1079,7 @@ struct has_parameters_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_parameters_method<Type>::value) ||
-              (has_get_parameters_method<Type>::value) );
+          (has_get_parameters_method<Type>::value) );
 };
 
 // has_accepts_content_block_method
@@ -1313,7 +1313,7 @@ struct has_sass_syntax_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_sass_syntax_method<Type>::value) ||
-              (has_get_sass_syntax_method<Type>::value) );
+          (has_get_sass_syntax_method<Type>::value) );
 };
 
 // has_sass_dialect_method
@@ -1379,8 +1379,8 @@ struct has_any_sass_render_method
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_render_to_scss_source_method<Type>::value) ||
-              (has_render_to_sass_source_method<Type>::value) ||
-              (has_compile_to_css_method<Type>::value) );
+          (has_render_to_sass_source_method<Type>::value) ||
+          (has_compile_to_css_method<Type>::value) );
 };
 
 // 11.9   Composite classifiers
@@ -1395,7 +1395,7 @@ struct is_sass_rule
 {
     static D_CONSTEXPR_VAR bool value =
         ( (::djinterp::css::is_css_rule<Type>::value) &&
-              (has_sass_rule_kind_access<Type>::value) );
+          (has_sass_rule_kind_access<Type>::value) );
 };
 
 // is_sass_rule_loose
@@ -1416,7 +1416,7 @@ struct is_sass_variable_declaration
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_variable_name_access<Type>::value) &&
-              (::djinterp::css::has_value_access<Type>::value) );
+          (::djinterp::css::has_value_access<Type>::value) );
 };
 
 // is_sass_mixin_declaration
@@ -1476,7 +1476,7 @@ struct is_sass_stylesheet
 {
     static D_CONSTEXPR_VAR bool value =
         ( (::djinterp::css::is_css_stylesheet<Type>::value) &&
-              (has_sass_syntax_access<Type>::value) );
+          (has_sass_syntax_access<Type>::value) );
 };
 
 // is_sass_stylesheet_loose
@@ -1602,8 +1602,8 @@ struct is_sass_backend_complete
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_sass_rule_type_alias<Type>::value) &&
-              (has_sass_stylesheet_type_alias<Type>::value) &&
-              (has_make_sass_stylesheet_method<Type>::value) );
+          (has_sass_stylesheet_type_alias<Type>::value) &&
+          (has_make_sass_stylesheet_method<Type>::value) );
 };
 
 
