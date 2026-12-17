@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -37,7 +37,8 @@
 // preposition, set one by a role that is no preposition (L59 B), sleep none,
 // carry an object or none, say a clause with that, want one with to, keep an
 // object; stay none and refuse "near", hide an object and refuse "by" and
-// "near" (DS37 A).
+// "near" (DS37 A); and stash, a verb with no frames at all, which no core
+// verb is since V1 gave each its frames (DS28 A, DS71 B).
 static const char* const dj_internal_tests_desc_frames_words =
     "verb put past=put frame=\"obj onto>onto on>onto into>into in>into\"\n"
     "verb set past=set frame=\"obj on>surface in>inside\"\n"
@@ -48,6 +49,7 @@ static const char* const dj_internal_tests_desc_frames_words =
     "verb keep past=kept frame=obj\n"
     "verb stay frame=\"\" refuses=near\n"
     "verb hide past=hid participle=hidden frame=obj refuses=\"by near\"\n"
+    "verb stash\n"
     "noun shelf plural=shelves\n";
 
 /**
@@ -845,12 +847,12 @@ d_tests_desc_frames_relative(
     D_TEST_CHECK(_suite,
                  (d_tests_desc_frames_read(
                      session,
-                     "read the file that you saved on the stack",
+                     "print the file that you stashed on the stack",
                      out,
                      sizeof(out),
                      &penalty) == D_DESC_OK) &&
                  (strstr(out,
-                         "(tense past))))) (on (np stack") != NULL));
+                         "(tense past))))) (onto (np stack") != NULL));
 
     (void)d_test_suite_test(_suite,
                             "no adjunct: the noun's");
@@ -984,7 +986,7 @@ d_tests_desc_frames_writing(
                             "a .framed slot writes a verb with frames only");
 
     static const char* const unframed =
-        "(statement (clause be (subj (np box (det the) (rel (clause save "
+        "(statement (clause be (subj (np box (det the) (rel (clause stash "
         "(subj (pronoun you)) (obj (gap)) (onto (np shelf (det the))))))) "
         "(comp (adj open))))";
     const struct dj_desc_term* term = d_desc_term_read(session,
@@ -1077,7 +1079,7 @@ d_tests_desc_frames_kept(
                                            sizeof(out),
                                            &penalty) == D_DESC_OK) &&
                  (strstr(out,
-                         "(on (np stack") != NULL));
+                         "(onto (np stack") != NULL));
     d_desc_free(session);
     d_desc_lexicon_free(words);
 
