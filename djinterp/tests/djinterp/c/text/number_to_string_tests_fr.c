@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_fr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // djinterp
@@ -20,7 +20,7 @@
 
 /*
 d_tests_number_to_string_fr_cardinal
-  nts_fr_cardinal_i64.
+  d_nts_fr_cardinal_i64.
   Tests the following:
   - et un in the tens to soixante-dix; quatre-vingts and its s
   - cents and its s; mille, never pluralised
@@ -64,7 +64,7 @@ d_tests_number_to_string_fr_cardinal(void)
           "huit" }
     };
 
-    return d_tests_number_to_string_rows(&nts_fr_cardinal_i64,
+    return d_tests_number_to_string_rows(&d_nts_fr_cardinal_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
@@ -72,7 +72,7 @@ d_tests_number_to_string_fr_cardinal(void)
 
 /*
 d_tests_number_to_string_fr_ordinal
-  nts_fr_ordinal_i64.
+  d_nts_fr_ordinal_i64.
   Tests the following:
   - premier, then unième in a compound
   - the ordinal suffix on the last word, its e dropped
@@ -111,7 +111,7 @@ d_tests_number_to_string_fr_ordinal(void)
           "huitième" }
     };
 
-    return d_tests_number_to_string_rows(&nts_fr_ordinal_i64,
+    return d_tests_number_to_string_rows(&d_nts_fr_ordinal_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
@@ -119,7 +119,7 @@ d_tests_number_to_string_fr_ordinal(void)
 
 /*
 d_tests_number_to_string_fr_abbrev
-  nts_fr_ordinal_abbrev_i64.
+  d_nts_fr_ordinal_abbrev_i64.
   Tests the following:
   - 1er and every other value with e; the sign kept
   - commas by flag
@@ -151,7 +151,7 @@ d_tests_number_to_string_fr_abbrev(void)
         { INT64_MIN, D_NTS_FR_FLAGS_DEFAULT, "-9223372036854775808e" }
     };
 
-    return d_tests_number_to_string_rows(&nts_fr_ordinal_abbrev_i64,
+    return d_tests_number_to_string_rows(&d_nts_fr_ordinal_abbrev_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_en.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // djinterp
@@ -20,7 +20,7 @@
 
 /*
 d_tests_number_to_string_en_cardinal
-  nts_cardinal_i64.
+  d_nts_cardinal_i64.
   Tests the following:
   - zero; the tens joined by a hyphen; hundreds with "and"
   - thousands and millions, with and without commas
@@ -50,7 +50,7 @@ d_tests_number_to_string_en_cardinal(void)
           "seventy-five thousand, eight hundred and eight" }
     };
 
-    return d_tests_number_to_string_rows(&nts_cardinal_i64,
+    return d_tests_number_to_string_rows(&d_nts_cardinal_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
@@ -58,7 +58,7 @@ d_tests_number_to_string_en_cardinal(void)
 
 /*
 d_tests_number_to_string_en_ordinal
-  nts_ordinal_i64.
+  d_nts_ordinal_i64.
   Tests the following:
   - the last word made ordinal: zeroth, twenty-first, millionth
   - the same values and flags as the cardinals
@@ -86,7 +86,7 @@ d_tests_number_to_string_en_ordinal(void)
           "seventy-five thousand, eight hundred and eighth" }
     };
 
-    return d_tests_number_to_string_rows(&nts_ordinal_i64,
+    return d_tests_number_to_string_rows(&d_nts_ordinal_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
@@ -94,7 +94,7 @@ d_tests_number_to_string_en_ordinal(void)
 
 /*
 d_tests_number_to_string_en_abbrev
-  nts_ordinal_abbrev_i64.
+  d_nts_ordinal_abbrev_i64.
   Tests the following:
   - st, nd, rd and th by the last two digits; the grouping commas
   - the sign kept on a negative value
@@ -117,7 +117,7 @@ d_tests_number_to_string_en_abbrev(void)
         { INT64_MIN, D_NTS_FLAGS_DEFAULT, "-9,223,372,036,854,775,808th" }
     };
 
-    return d_tests_number_to_string_rows(&nts_ordinal_abbrev_i64,
+    return d_tests_number_to_string_rows(&d_nts_ordinal_abbrev_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));

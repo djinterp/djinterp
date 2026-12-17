@@ -9,19 +9,19 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 
 // std
 #include <string.h>  // memcmp, memset, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // nts_cardinal_i64
-#include "../../../../inc/djinterp/c/text/number_to_string_es.h"  // nts_es_cardinal_i64
-#include "../../../../inc/djinterp/c/text/number_to_string_fr.h"  // nts_fr_cardinal_i64
-#include "../../../../inc/djinterp/c/text/number_to_string_it.h"  // nts_it_cardinal_i64
-#include "../../../../inc/djinterp/c/text/number_to_string_la.h"  // nts_la_cardinal_i64
-#include "../../../../inc/djinterp/c/text/number_to_string_pt.h"  // nts_pt_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // d_nts_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_es.h"  // d_nts_es_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_fr.h"  // d_nts_fr_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_it.h"  // d_nts_it_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_la.h"  // d_nts_la_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_pt.h"  // d_nts_pt_cardinal_i64
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"   // d_test_suite_check_text_at
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN
@@ -40,24 +40,24 @@ struct dj_tests_number_to_string_writer
 static const struct dj_tests_number_to_string_writer
 dj_internal_tests_number_to_string_writers[] =
 {
-    { "nts_cardinal_i64",          &nts_cardinal_i64          },
-    { "nts_ordinal_i64",           &nts_ordinal_i64           },
-    { "nts_ordinal_abbrev_i64",    &nts_ordinal_abbrev_i64    },
-    { "nts_es_cardinal_i64",       &nts_es_cardinal_i64       },
-    { "nts_es_ordinal_i64",        &nts_es_ordinal_i64        },
-    { "nts_es_ordinal_abbrev_i64", &nts_es_ordinal_abbrev_i64 },
-    { "nts_fr_cardinal_i64",       &nts_fr_cardinal_i64       },
-    { "nts_fr_ordinal_i64",        &nts_fr_ordinal_i64        },
-    { "nts_fr_ordinal_abbrev_i64", &nts_fr_ordinal_abbrev_i64 },
-    { "nts_it_cardinal_i64",       &nts_it_cardinal_i64       },
-    { "nts_it_ordinal_i64",        &nts_it_ordinal_i64        },
-    { "nts_it_ordinal_abbrev_i64", &nts_it_ordinal_abbrev_i64 },
-    { "nts_la_cardinal_i64",       &nts_la_cardinal_i64       },
-    { "nts_la_ordinal_i64",        &nts_la_ordinal_i64        },
-    { "nts_la_ordinal_abbrev_i64", &nts_la_ordinal_abbrev_i64 },
-    { "nts_pt_cardinal_i64",       &nts_pt_cardinal_i64       },
-    { "nts_pt_ordinal_i64",        &nts_pt_ordinal_i64        },
-    { "nts_pt_ordinal_abbrev_i64", &nts_pt_ordinal_abbrev_i64 }
+    { "d_nts_cardinal_i64",          &d_nts_cardinal_i64          },
+    { "d_nts_ordinal_i64",           &d_nts_ordinal_i64           },
+    { "d_nts_ordinal_abbrev_i64",    &d_nts_ordinal_abbrev_i64    },
+    { "d_nts_es_cardinal_i64",       &d_nts_es_cardinal_i64       },
+    { "d_nts_es_ordinal_i64",        &d_nts_es_ordinal_i64        },
+    { "d_nts_es_ordinal_abbrev_i64", &d_nts_es_ordinal_abbrev_i64 },
+    { "d_nts_fr_cardinal_i64",       &d_nts_fr_cardinal_i64       },
+    { "d_nts_fr_ordinal_i64",        &d_nts_fr_ordinal_i64        },
+    { "d_nts_fr_ordinal_abbrev_i64", &d_nts_fr_ordinal_abbrev_i64 },
+    { "d_nts_it_cardinal_i64",       &d_nts_it_cardinal_i64       },
+    { "d_nts_it_ordinal_i64",        &d_nts_it_ordinal_i64        },
+    { "d_nts_it_ordinal_abbrev_i64", &d_nts_it_ordinal_abbrev_i64 },
+    { "d_nts_la_cardinal_i64",       &d_nts_la_cardinal_i64       },
+    { "d_nts_la_ordinal_i64",        &d_nts_la_ordinal_i64        },
+    { "d_nts_la_ordinal_abbrev_i64", &d_nts_la_ordinal_abbrev_i64 },
+    { "d_nts_pt_cardinal_i64",       &d_nts_pt_cardinal_i64       },
+    { "d_nts_pt_ordinal_i64",        &d_nts_pt_ordinal_i64        },
+    { "d_nts_pt_ordinal_abbrev_i64", &d_nts_pt_ordinal_abbrev_i64 }
 };
 
 // D_TESTS_NUMBER_TO_STRING_WRITERS
@@ -253,10 +253,10 @@ d_tests_number_to_string_cut_utf8(void)
         size_t      full;
     } rows[] =
     {
-        { &nts_fr_cardinal_i64, 0, 3u, "z", 5u },
-        { &nts_fr_cardinal_i64, 0, 4u, "z\xC3\xA9", 5u },
-        { &nts_it_cardinal_i64, 23, 9u, "ventitr", 9u },
-        { &nts_es_cardinal_i64, 16, 8u, "diecis", 10u }
+        { &d_nts_fr_cardinal_i64, 0, 3u, "z", 5u },
+        { &d_nts_fr_cardinal_i64, 0, 4u, "z\xC3\xA9", 5u },
+        { &d_nts_it_cardinal_i64, 23, 9u, "ventitr", 9u },
+        { &d_nts_es_cardinal_i64, 16, 8u, "diecis", 10u }
     };
     char   text[16];
     bool   ok = true;

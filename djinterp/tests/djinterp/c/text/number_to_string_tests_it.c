@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_it.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // djinterp
@@ -18,7 +18,7 @@
 
 /*
 d_tests_number_to_string_it_cardinal
-  nts_it_cardinal_i64.
+  d_nts_it_cardinal_i64.
   Tests the following:
   - a vowel elided before uno and otto: ventuno, ventotto
   - tré where a 3 ends a compound word, tre elsewhere: centotré, milletré,
@@ -50,7 +50,7 @@ d_tests_number_to_string_it_cardinal(void)
         { 103000000, D_NTS_IT_FLAGS_DEFAULT, "centotré milioni" }
     };
 
-    return d_tests_number_to_string_rows(&nts_it_cardinal_i64,
+    return d_tests_number_to_string_rows(&d_nts_it_cardinal_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
@@ -58,7 +58,7 @@ d_tests_number_to_string_it_cardinal(void)
 
 /*
 d_tests_number_to_string_it_ordinal
-  nts_it_ordinal_i64.
+  d_nts_it_ordinal_i64.
   Tests the following:
   - primo to decimo, then -esimo on the last word
   - the stress mark dropped and the vowel kept: ventitreesimo, centotreesimo,
@@ -90,7 +90,7 @@ d_tests_number_to_string_it_ordinal(void)
           "un milione duecentotrentaquattromilacinquecentosessantasettesimo" }
     };
 
-    return d_tests_number_to_string_rows(&nts_it_ordinal_i64,
+    return d_tests_number_to_string_rows(&d_nts_it_ordinal_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
@@ -98,7 +98,7 @@ d_tests_number_to_string_it_ordinal(void)
 
 /*
 d_tests_number_to_string_it_abbrev
-  nts_it_ordinal_abbrev_i64.
+  d_nts_it_ordinal_abbrev_i64.
   Tests the following:
   - the degree sign; grouping by dots, by flag; meno for a minus
 */
@@ -113,7 +113,7 @@ d_tests_number_to_string_it_abbrev(void)
         { -1234, D_NTS_IT_FLAG_GROUP_DOTS, "meno 1.234°" }
     };
 
-    return d_tests_number_to_string_rows(&nts_it_ordinal_abbrev_i64,
+    return d_tests_number_to_string_rows(&d_nts_it_ordinal_abbrev_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));

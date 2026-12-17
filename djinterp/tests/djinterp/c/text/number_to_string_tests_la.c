@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_la.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // djinterp
@@ -20,7 +20,7 @@
 
 /*
 d_tests_number_to_string_la_cardinal
-  nts_la_cardinal_i64.
+  d_nts_la_cardinal_i64.
   Tests the following:
   - nihil for zero; et between the parts, by flag
   - thousands as milia, with commas by flag; minus for a minus
@@ -44,7 +44,7 @@ d_tests_number_to_string_la_cardinal(void)
         { -44, D_NTS_LA_FLAGS_DEFAULT, "minus quadraginta quattuor" }
     };
 
-    return d_tests_number_to_string_rows(&nts_la_cardinal_i64,
+    return d_tests_number_to_string_rows(&d_nts_la_cardinal_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
@@ -52,7 +52,7 @@ d_tests_number_to_string_la_cardinal(void)
 
 /*
 d_tests_number_to_string_la_ordinal
-  nts_la_ordinal_i64.
+  d_nts_la_ordinal_i64.
   Tests the following:
   - masculine ordinals: primus, vicesimus primus
   - bis millesimus and millies millesimus
@@ -73,7 +73,7 @@ d_tests_number_to_string_la_ordinal(void)
         { -9, D_NTS_LA_FLAGS_DEFAULT, "minus nonus" }
     };
 
-    return d_tests_number_to_string_rows(&nts_la_ordinal_i64,
+    return d_tests_number_to_string_rows(&d_nts_la_ordinal_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
@@ -81,7 +81,7 @@ d_tests_number_to_string_la_ordinal(void)
 
 /*
 d_tests_number_to_string_la_abbrev
-  nts_la_ordinal_abbrev_i64.
+  d_nts_la_ordinal_abbrev_i64.
   Tests the following:
   - Roman numerals and a period, to MMMCMXCIX.; the sign kept
   - digits and a period for 0, and past 3999, to INT64_MIN
@@ -101,7 +101,7 @@ d_tests_number_to_string_la_abbrev(void)
         { INT64_MIN, D_NTS_LA_FLAGS_DEFAULT, "-9223372036854775808." }
     };
 
-    return d_tests_number_to_string_rows(&nts_la_ordinal_abbrev_i64,
+    return d_tests_number_to_string_rows(&d_nts_la_ordinal_abbrev_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));

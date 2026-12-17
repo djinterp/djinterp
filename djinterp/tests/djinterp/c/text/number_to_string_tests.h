@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -129,7 +129,7 @@ d_tests_number_to_string_text_is(
 // 2.1    English
 //------------------------------------------------------------------------------
 /**
- * @brief Tests nts_cardinal_i64.
+ * @brief Tests d_nts_cardinal_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -137,7 +137,7 @@ bool
 d_tests_number_to_string_en_cardinal(void);
 
 /**
- * @brief Tests nts_ordinal_i64.
+ * @brief Tests d_nts_ordinal_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -145,7 +145,7 @@ bool
 d_tests_number_to_string_en_ordinal(void);
 
 /**
- * @brief Tests nts_ordinal_abbrev_i64.
+ * @brief Tests d_nts_ordinal_abbrev_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -155,7 +155,7 @@ d_tests_number_to_string_en_abbrev(void);
 // 2.2    Spanish
 //------------------------------------------------------------------------------
 /**
- * @brief Tests nts_es_cardinal_i64.
+ * @brief Tests d_nts_es_cardinal_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -163,7 +163,7 @@ bool
 d_tests_number_to_string_es_cardinal(void);
 
 /**
- * @brief Tests nts_es_ordinal_i64.
+ * @brief Tests d_nts_es_ordinal_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -171,7 +171,7 @@ bool
 d_tests_number_to_string_es_ordinal(void);
 
 /**
- * @brief Tests nts_es_ordinal_abbrev_i64.
+ * @brief Tests d_nts_es_ordinal_abbrev_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -181,7 +181,7 @@ d_tests_number_to_string_es_abbrev(void);
 // 2.3    French
 //------------------------------------------------------------------------------
 /**
- * @brief Tests nts_fr_cardinal_i64.
+ * @brief Tests d_nts_fr_cardinal_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -189,7 +189,7 @@ bool
 d_tests_number_to_string_fr_cardinal(void);
 
 /**
- * @brief Tests nts_fr_ordinal_i64.
+ * @brief Tests d_nts_fr_ordinal_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -197,7 +197,7 @@ bool
 d_tests_number_to_string_fr_ordinal(void);
 
 /**
- * @brief Tests nts_fr_ordinal_abbrev_i64.
+ * @brief Tests d_nts_fr_ordinal_abbrev_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -207,7 +207,7 @@ d_tests_number_to_string_fr_abbrev(void);
 // 2.4    Italian
 //------------------------------------------------------------------------------
 /**
- * @brief Tests nts_it_cardinal_i64.
+ * @brief Tests d_nts_it_cardinal_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -215,7 +215,7 @@ bool
 d_tests_number_to_string_it_cardinal(void);
 
 /**
- * @brief Tests nts_it_ordinal_i64.
+ * @brief Tests d_nts_it_ordinal_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -223,7 +223,7 @@ bool
 d_tests_number_to_string_it_ordinal(void);
 
 /**
- * @brief Tests nts_it_ordinal_abbrev_i64.
+ * @brief Tests d_nts_it_ordinal_abbrev_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -233,7 +233,7 @@ d_tests_number_to_string_it_abbrev(void);
 // 2.5    Latin
 //------------------------------------------------------------------------------
 /**
- * @brief Tests nts_la_cardinal_i64.
+ * @brief Tests d_nts_la_cardinal_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -241,7 +241,7 @@ bool
 d_tests_number_to_string_la_cardinal(void);
 
 /**
- * @brief Tests nts_la_ordinal_i64.
+ * @brief Tests d_nts_la_ordinal_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -249,7 +249,7 @@ bool
 d_tests_number_to_string_la_ordinal(void);
 
 /**
- * @brief Tests nts_la_ordinal_abbrev_i64.
+ * @brief Tests d_nts_la_ordinal_abbrev_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -259,7 +259,7 @@ d_tests_number_to_string_la_abbrev(void);
 // 2.6    Portuguese
 //------------------------------------------------------------------------------
 /**
- * @brief Tests nts_pt_cardinal_i64.
+ * @brief Tests d_nts_pt_cardinal_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -267,7 +267,7 @@ bool
 d_tests_number_to_string_pt_cardinal(void);
 
 /**
- * @brief Tests nts_pt_ordinal_i64.
+ * @brief Tests d_nts_pt_ordinal_i64.
  *
  * @return true if every check passed, else false.
  */
@@ -275,7 +275,7 @@ bool
 d_tests_number_to_string_pt_ordinal(void);
 
 /**
- * @brief Tests nts_pt_ordinal_abbrev_i64.
+ * @brief Tests d_nts_pt_ordinal_abbrev_i64.
  *
  * @return true if every check passed, else false.
  */

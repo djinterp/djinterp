@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_es.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // djinterp
@@ -20,7 +20,7 @@
 
 /*
 d_tests_number_to_string_es_cardinal
-  nts_es_cardinal_i64.
+  d_nts_es_cardinal_i64.
   Tests the following:
   - veintiuno, and veintiún before mil
   - mil uno, cien mil, dos mil millones: the long scale
@@ -48,7 +48,7 @@ d_tests_number_to_string_es_cardinal(void)
           "mil ochocientos ocho" }
     };
 
-    return d_tests_number_to_string_rows(&nts_es_cardinal_i64,
+    return d_tests_number_to_string_rows(&d_nts_es_cardinal_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
@@ -56,7 +56,7 @@ d_tests_number_to_string_es_cardinal(void)
 
 /*
 d_tests_number_to_string_es_ordinal
-  nts_es_ordinal_i64.
+  d_nts_es_ordinal_i64.
   Tests the following:
   - primero and undécimo; tens and units as two words
   - one word for a thousand's multiple: dosmilésimo, cienmilésimo
@@ -80,7 +80,7 @@ d_tests_number_to_string_es_ordinal(void)
         { 1000001, D_NTS_ES_FLAGS_DEFAULT, "millonésimo primero" }
     };
 
-    return d_tests_number_to_string_rows(&nts_es_ordinal_i64,
+    return d_tests_number_to_string_rows(&d_nts_es_ordinal_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
@@ -88,7 +88,7 @@ d_tests_number_to_string_es_ordinal(void)
 
 /*
 d_tests_number_to_string_es_abbrev
-  nts_es_ordinal_abbrev_i64.
+  d_nts_es_ordinal_abbrev_i64.
   Tests the following:
   - the masculine ordinal indicator after a period
   - grouping by dots, by flag
@@ -104,7 +104,7 @@ d_tests_number_to_string_es_abbrev(void)
         { 1234, D_NTS_ES_FLAG_GROUP_DOTS, "1.234.º" }
     };
 
-    return d_tests_number_to_string_rows(&nts_es_ordinal_abbrev_i64,
+    return d_tests_number_to_string_rows(&d_nts_es_ordinal_abbrev_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));

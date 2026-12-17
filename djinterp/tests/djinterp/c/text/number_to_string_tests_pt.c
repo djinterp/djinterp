@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_pt.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // djinterp
@@ -19,7 +19,7 @@
 
 /*
 d_tests_number_to_string_pt_cardinal
-  nts_pt_cardinal_i64.
+  d_nts_pt_cardinal_i64.
   Tests the following:
   - cem alone and cento e before units; mil e cem
   - um milhão e mil; the short scale's bilhão
@@ -43,7 +43,7 @@ d_tests_number_to_string_pt_cardinal(void)
         { 1000000000, D_NTS_PT_FLAGS_DEFAULT, "um bilhão" }
     };
 
-    return d_tests_number_to_string_rows(&nts_pt_cardinal_i64,
+    return d_tests_number_to_string_rows(&d_nts_pt_cardinal_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
@@ -51,7 +51,7 @@ d_tests_number_to_string_pt_cardinal(void)
 
 /*
 d_tests_number_to_string_pt_ordinal
-  nts_pt_ordinal_i64.
+  d_nts_pt_ordinal_i64.
   Tests the following:
   - décimo primeiro; thousands as multiples: segundo milésimo
   - milionésimo and bilionésimo
@@ -79,7 +79,7 @@ d_tests_number_to_string_pt_ordinal(void)
         { 1000000000, D_NTS_PT_FLAGS_DEFAULT, "bilionésimo" }
     };
 
-    return d_tests_number_to_string_rows(&nts_pt_ordinal_i64,
+    return d_tests_number_to_string_rows(&d_nts_pt_ordinal_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
@@ -87,7 +87,7 @@ d_tests_number_to_string_pt_ordinal(void)
 
 /*
 d_tests_number_to_string_pt_abbrev
-  nts_pt_ordinal_abbrev_i64.
+  d_nts_pt_ordinal_abbrev_i64.
   Tests the following:
   - the masculine ordinal indicator after a period
   - grouping by dots, by flag; menos for a minus
@@ -103,7 +103,7 @@ d_tests_number_to_string_pt_abbrev(void)
         { -1234, D_NTS_PT_FLAG_GROUP_DOTS, "menos 1.234.º" }
     };
 
-    return d_tests_number_to_string_rows(&nts_pt_ordinal_abbrev_i64,
+    return d_tests_number_to_string_rows(&d_nts_pt_ordinal_abbrev_i64,
                                          rows,
                                          sizeof(rows) /
                                              sizeof(rows[0]));
